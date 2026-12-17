@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
 Status: active; existing S03 npm identities is first, then S01→S02→S04.
-Version1.3. Read [project plan](../project-plan.md),
+Version1.4. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Pinned source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -149,6 +149,15 @@ same-key overrides, local exact/prefix bases, namespace/escape negatives and
 relative/plugin controls on fresh actual staged outputs. Each receives complete
 paired Book and delivery gates. New CCs reread accepted S03 input/API before edits.
 
+S03's independent paired review supplies a concrete additional existing PIMP
+control for S02: source0dc1cd23/Book4b63c1ab's generator→npm:astring1.9.0
+program stages correct dependency identity but relocated run fails because its
+member alias map is absent. SOURCE target/p12-a03/s03/cdc01/alias01 and
+run-alias01.log preserve the input/generated output/failure; canonical registry-
+name consumer runs0. S03 corrects the overbroad Book claim, not this runtime
+defect. S02 must make the retained alias witness work without consumer-map or
+generated-output edits and update its already-owned Book structure lesson.
+
 S04 proves generated exports plus the admitted shipped payload through a real
 local Deno npm-compatible consumer, including nested targets/private negatives.
 This is not npm pack/publish readiness. Current lykn publish --npm --dry-run
@@ -254,6 +263,9 @@ as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
 
+- 2026-12-17 v1.4: S03 independent Book/runtime review retains generator alias
+  failure as an explicit existing PIMP/S02 receiving control; prose correction
+  does not replace the planned member-map repair or soften its acceptance.
 - 2026-12-17 v1.3: S03 actual transitive npm/Node launch exposed missing gate
   preflight. Carry restricted native PATH/proof, conditional unrun disclosure,
   original failure retention and separately authorized CI effects into every

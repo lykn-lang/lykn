@@ -1,0 +1,76 @@
+# Slice03 — CC proposed close
+
+Assignment cc-prompt.md (392199d7), pre-edit correction
+cc-prompt-iteration01.md (0d6316c2), and gate correction
+cc-prompt-iteration02.md (09370103). One executed correction pass of five.
+The dated CDC release preceded product changes. Complete source-cited
+receipts, failures and command evidence are in
+[cc-evidence](artifacts/cc-evidence.md). The original inherited-PATH
+gates caused actual local npm/Node launches. Those historical runs are
+noncompliant, and the restricted-PATH reruns do not erase them.
+
+Source 0dc1cd2377579995f76a2ec1f52c3ee879b821ec,
+branch codex/p12-a03-source. Explicit paths
+- crates/lykn-cli/src/config.rs
+- crates/lykn-cli/src/dist.rs
+- crates/lykn-cli/tests/publishing_cross_package.rs
+- crates/lykn-cli/tests/npm_dependency_metadata.rs
+- docs/guides/15-lykn-cli.md
+- docs/guides/10-project-structure.md
+
+Book 4b63c1ab13410bc13e0868a2b1785b3dba208407,
+branch codex/p12-a03-book. Explicit paths
+- src/part6/chapter30/4-lykn-cli.md
+- src/part6/chapter30/5-project-structure.md
+
+Both tracked trees clean. All commits carry the required trailers.
+No source or Book integration or remote delivery has been performed by CC.
+
+## Ledger walk
+
+| Row | CC disposition | Evidence and remaining gate |
+| --- | --- | --- |
+| N01 | proposed done | config identity parser and exact scoped/unscoped/subpath tests; actual manifest in producer01 |
+| N02 | proposed done | deterministic conflict and literal-space unit controls, legacy collision, contextual CLI integration |
+| N03 | proposed done | invalid/ignored/legacy controls, three package kinds, existing plugin gates and unchanged source config |
+| N04 | proposed done | actual relocated producer01 run01 exit0; producer02 negative run-negative01 exit1; original red remains in readiness01 |
+| N05 | proposed done with limits | check05, publishing02, fresh02, workspace-dist02 and committed citations01 exit0; two conditional npm bodies unrun per full gate, npm-skip01/02 document this |
+| N06 | proposed done | both source guides and both Book lessons teach member-owned identities and complete producer/consumer example |
+| N07 | proposed done | book-fences02 8/8, book-test01 15/15, normal render01 HTML+EPUB, unpacked actual href destinations checked |
+| N08 | proposed done for CC portion | intake, dated release, all attempts and actual policy breach preserved; CDC independent review and retrospective pending |
+| N09 | pending CDC delivery | Exact remote CI, public Pages/latest EPUB and integrated fresh artifacts/consumer require CDC integration |
+| N10 | pending CDC delivery | Normal planning push/readback, formal close and bubble-up require CDC action |
+
+These ten rows match the opening ledger. CC attestations await independent
+reproduction. The governing ledger remains CDC-owned.
+
+## Supporting artifacts
+
+The canonical contributor record is artifacts/cc-evidence.md. CDC preserved
+the raw historical npm-policy-incident01 logs under artifacts/. The source
+target/p12-a03/s03/cc01 directory contains the retained focused, full-gate,
+skip, fresh, staging, runtime and citation logs, producer fixtures and copied
+warm cache. The two relocated consumers are
+/private/tmp/lykn-p12-a03-consumer-cc01 and
+/private/tmp/lykn-p12-a03-consumer-negative-cc01. Book
+target/p12-a03/s03/cc01 contains fence outputs, test-build/render logs,
+HTML, EPUB and unpacked EPUB. These generated outputs are ignored and
+remain in their owning worktrees for review. The preserved prompts and this
+report are first-class slice records.
+
+## Bubble-up to the arc
+
+S03 supplies the metadata identity and explicit-version contract needed
+by the portable staging arc. The candidate demonstrates generated metadata
+and actual relocated execution on the warm Deno/macOS ARM64 setup. The
+source and Book commits are ready for CDC review and delivery.
+
+The version-text ambiguity was resolved before edits. Full source gates
+also revealed conditional npm subprocesses, which required a restricted
+PATH and explicit unrun-body accounting. No root/member propagation or
+export/files repair was added. The arc sequence and remaining slices
+retain their assigned work.
+
+The specified local metadata and paired lessons are present. Independent
+acceptance, remote publication and planning delivery remain pending.
+No npm pack, cold-install, universal platform or package-ready claim is made.

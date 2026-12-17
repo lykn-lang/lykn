@@ -1,6 +1,6 @@
 # Slice03 — Faithful npm dependency identities
 
-Version1.2,2026-12-17. Status: first gate correction issued; acceptance open.
+Version1.3,2026-12-17. Status: prose/API documentation repair intake; acceptance open.
 First executed slice of Arc03: **S03→S01→S02→S04**. Original IDs retained.
 Read [arc plan](../arc-plan.md), [ledger](ledger.md), [complete prompt](cc-prompt.md).
 
@@ -68,7 +68,7 @@ merge, tag, registry release, unrelated push or next arc.
 
 ## Current assignment / checkpoint
 
-Current prompt: [follow-up02](cc-prompt-iteration02.md), read with preserved01 and
+Current prompt: [follow-up03](cc-prompt-iteration03.md), read with preserved02/01 and
 initial prompt. Phase1 assignment was full required reading with recovered truncation and source-cited
 contract readback while both tracked trees remain clean at pinned inputs. CC
 records actual receipts/contract, candidate command plan and missing inputs,
@@ -108,10 +108,12 @@ plans/ledger/review/retro/remote endpoints. No Operator reconfirmation needed.
 | --- | --- | --- | --- |
 | 2026-12-17 | cc-prompt.md,392199d7 | Initial complete S03 first-executed intake assignment | Preserved; contract supplemented by01 while intake active |
 | 2026-12-17 | cc-prompt-iteration01.md | Initial §3.2 internal-space/range ambiguity; preserve opaque version text, reject edge whitespace/controls | Intake reviewed; phase2 released by dated committed checkpoint |
-| 2026-12-17 | cc-prompt-iteration02.md | Actual inherited-PATH local npm/Node execution inside two full gates; preserve original evidence, fresh restricted-PATH full proof with conditional npm bodies explicitly unrun | Active gate-correction pass1/5; no prior compliance claim |
+| 2026-12-17 | cc-prompt-iteration02.md | Actual inherited-PATH local npm/Node execution inside two full gates; preserve original evidence, fresh restricted-PATH full proof with conditional npm bodies explicitly unrun | Executed/returned stable pair for review; historical launches remain noncompliant |
+| 2026-12-17 | cc-prompt-iteration03.md | Independent Review01: generator staged runtime claim, cache preparation wording, ordinary heading context and required public # Errors docs | Active intake-only; CDC source gates retain execution ownership until dated03 release |
 
-Completed implementation refinement passes:0/5; follow-up02 assigns first real
-pass. Follow-up01 corrected the pre-edit contract while intake was underway.
+Completed implementation refinement passes:1/5 (02 compliant gate correction);
+03 assigns second real pass, initially readback only. Follow-up01 corrected the
+pre-edit contract while intake was underway.
 The original intake chronology, noncompliant later launches and all raw proof
 remain preserved; fresh proof cannot erase historical execution. No historical
 exception extends and no local npm/Node permission is added. Source gate
@@ -122,6 +124,9 @@ for independent verification/retrospective; no additional generic inventory.
 
 ## Version history
 
+- 2026-12-17 v1.3: independent actual consumer/prose inspection exposes bounded
+  documentation findings; preserve current pair/witnesses and issue03 intake
+  before comment/Book repair. Existing PIMP/S02 capability is not silently added.
 - 2026-12-17 v1.2: preserve actual local tool-policy breach and source-derived
   conditional test calls; issue02 for fresh unmodified restricted-PATH source
   gates, explicit unrun npm population and independent reproof, no retroactivity.

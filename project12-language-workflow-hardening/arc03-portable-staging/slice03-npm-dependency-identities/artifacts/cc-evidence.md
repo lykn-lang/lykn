@@ -184,3 +184,138 @@ These commands are planned, unrun at this checkpoint.
 
 Phase 1 ready for CDC review. Source and Book pins remain clean as above.
 Await committed dated phase 2 release in slice-plan.md before product edits.
+
+## Phase 2 implementation and attempts, 2026-12-17
+
+Read the dated 15:57 UTC release in slice-plan at planning 3a3e0f4b
+against preserved initial 392199d7 and follow-up 0d6316c2 before edits.
+Source and Book remained clean at their pinned baselines until release.
+CC owns both trees until stable handoff. Created the absent source/Book
+target/p12-a03/s03/cc01 roots after checking -e and -L. Original readiness
+outputs remain untouched.
+
+Source implements typed structural extraction, ordered literal-version
+conflicts and contextual staging errors. Runtime, tooling and macro
+metadata tested using the actual CLI. Added both source guides and both
+Chapter30 lessons. No source config, Cargo, CI, snapshots, exports/files
+or root/member propagation changes.
+
+### Source attempts
+
+Logs below are in SOURCE/target/p12-a03/s03/cc01.
+- cargo test -p lykn-cli --lib config::tests::test_extract_npm_deps
+  focused01.log exit101, 8/9 passed. Test incorrectly assumed alias order
+  followed version ordering. Corrected the oracle to check both aliases
+  and unchanged reverse-order equality. focused02.log exit0, 9/9.
+- cargo test -p lykn-cli --test npm_dependency_metadata
+  integration01.log exit0, 2/2. Checks actual dist for runtime/tooling/macro,
+  exact generated dependencies, unchanged input, and contextual failures.
+- make check check01.log exit2, Clippy result_large_err after the new
+  DistError grew to 144 bytes. Boxed the typed source error.
+- make check check02.log exit2 at rustfmt. cargo fmt --all changed only
+  allowed source files.
+- make check check03.log exit2 after Clippy/fmt succeeded, existing macro
+  expansion returned OS EPERM. Direct candidate check reproduced this
+  under sandbox execution.
+- make check check04.log exit0 with narrowly escalated execution after
+  the EPERM. Full build/lint/test passed, 487 documentation tests.
+- make test-publishing publishing01.log exit0, 31 dist unit tests and
+  the full CLI integration population, including the two new tests.
+- make fresh-artifacts fresh01.log exit0, five workspace build packages.
+  Candidate bin/lykn and target/release/lykn SHA256
+  bfa7cdfb421499f76b3f525dda06a27f8b974b88a4ba15a2b94c5fbfed81893a.
+- bin/lykn dist workspace-dist01.log exit0, five staged packages.
+  package.json SHA256 lang
+  cfb6533264f3fff9ff66854bca255e4aeaf8a2fccd233eeb02f8ba3e22cdad2d,
+  browser 8946ca680c6eb615ddf720d6fa5b50b7eac3af59101b076320de23b8c35eb283,
+  testing 04a7d4d3e16913743d83d4f559ebc422647fa53709672d3c4e24bbc258e532c9,
+  htmx ff773ba0f5addc2d1e625542f53f83a6e308e502db111b1957d69eb61057ba0e,
+  consl 329c44dc72464c3bbaedb4de64814fa0f3710d70893c4f82c60232b07988779f.
+
+Important execution limitation. The source gates above used PATH
+/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime:$HOME/.cargo/bin:$PATH.
+This inherited /opt/homebrew/bin/npm and node. Existing CLI publishing tests
+probe npm and invoke pack when available, including when reached via
+make check. CDC independently found actual npm/Node pack debug logs.
+I did not directly invoke npm or Node, but the inherited PATH allowed their
+execution contrary to the local execution restriction. Rust's successful
+test capture does not expose per-pack output in these logs. Preserve these
+attempts; source acceptance and closure await CDC reconciliation.
+No further inherited-PATH gates were run.
+
+### Actual consumer
+
+producer01 has a root with no imports and a runtime member declaring both
+astring aliases. The unmodified staged payload was copied to
+/private/tmp/lykn-p12-a03-consumer-cc01/payload/npm-check. stage01.log exit0,
+generated package.json contains only astring 1.9.0. The owning consumer
+project.json has empty imports and nodeModulesDir auto. Candidate
+bin/lykn run --no-prompt --cached-only payload/npm-check/mod.js from the
+consumer exited 0 in run01.log. The copied warm Deno cache lives in
+cc01/deno-cache01. diff -r -x node_modules against the staged package
+returned 0 after execution. Deno created node_modules during execution.
+The original baseline invalid-version run02 and bare-only successful
+control remain in readiness01. A separately staged producer02 and complete
+payload at /private/tmp/lykn-p12-a03-consumer-negative-cc01 produced the
+expected assertion failure, run-negative01.log exit1, with no generated
+payload edits. Platform and warm-cache limitations remain.
+
+### Book attempts
+
+Candidate bin/lykn test --docs with both absolute Chapter30 paths and
+--fence lisp produced book-fences01.log exit0, 7 CLI blocks. Added one
+structure example, preserved first output in Book cc01/fences01, reran
+book-fences02.log exit0, 7 CLI plus 1 structure, 0 skipped. Generated
+outputs retained in Book cc01/fences02. These are compile checks only.
+The separate staged runtime proof above checks actual execution.
+Book make test-build book-test01.log exit0, 15 tests passed plus fmt/clippy.
+After CDC's immediate absent-path check and internal release, ran
+make build-mdbook PUBLISH_CONTENT=target/p12-a03/s03/cc01/book01
+with PATH /private/tmp/lykn-p12-a01-tools/bin:$HOME/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin.
+render01.log exit0, HTML and EPUB complete, with the existing
+mdbook-mermaid 0.5.0/0.5.4 compatibility warning. EPUB SHA256
+baeee85c9831db43e767c8fa738bed13b727a9cc8cc670b09f2b6f3f8c3dd338.
+HTML changed-page SHA256 36ee7648286a819587f6e00b9b0680910b3e54fb85eeae1f9e46177cc979e7af
+and 0196c4e319ae8066b168f2a7c2f3931f1477f82e73d1f0e33b9b96a405108b93.
+Full EPUB extracted to Book cc01/epub-unpacked01. Both changed pages,
+the example text and relative 4-lykn-cli.html link and destination were
+inspected in HTML and EPUB. Retain both formats and logs.
+
+## Follow-up02, gate correction pass 1/5
+
+Read complete cc-prompt-iteration02.md (09370103) and current slice plan,
+ledger, both existing npm test bodies and Makefile dependencies before
+execution. No product repair was required for this correction. The prior
+check04/publishing01 are noncompliant historical attempts, with actual
+retained npm launches in npm-policy-incident01. They cannot establish
+policy-compliant acceptance. The irreversible launches remain recorded.
+
+Native /usr/bin/which npm node with the exact prescribed PATH exited 1 with
+no output. Every following source gate and child used this PATH with no
+inherited suffix:
+`/private/tmp/lykn-p12-a03-source/bin:/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime:/Users/oubiwann/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin`.
+Known compiler macro sandbox EPERM required narrowly escalated execution.
+
+- make check check05.log exit0, including 487 documentation tests.
+- make test-publishing publishing02.log exit0, 31 dist unit tests and
+  all CLI test binaries. Two conditional npm bodies did not run in each
+  full gate. Cargo reports their early returns as ok.
+- cargo test -p lykn-cli --test publishing_dry_run
+  npm_dry_run_produces_expected_file_list -- --nocapture:
+  npm-skip01.log exit0, explicit SKIP: npm not found on PATH.
+- cargo test -p lykn-cli --test publishing_real_packages
+  real_packages_dry_run_npm -- --nocapture:
+  npm-skip02.log exit0, explicit SKIP: npm not found on PATH.
+  Neither check constitutes a successful npm pack.
+- make fresh-artifacts fresh02.log exit0 and bin/lykn dist
+  workspace-dist02.log exit0. Binary and five manifest hashes match
+  the earlier recorded values. No npm/Node invocation was added.
+- After source commit 0dc1cd2377579995f76a2ec1f52c3ee879b821ec,
+  make check-cited-paths citations01.log exit0, 64 documents and
+  601 historical census citations.
+
+Book commit 4b63c1ab13410bc13e0868a2b1785b3dba208407 retains the
+unchanged reviewed candidate from before the correction. The previously
+released render01 and its actual HTML/EPUB and href evidence remain
+unchanged. No repeat render was performed. Both commits have the required
+contiguous trailers. Source and Book status were clean after commits.
