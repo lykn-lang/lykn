@@ -123,6 +123,12 @@ closing/verification/retro files at opening.
 
 ## Assignment history
 
+- 2026-12-17 iteration01: early CDC read-only review of6b53630b/3175d64 found
+  acquisition/evaluator frozen-lock wording conflated in generated README and
+  Book30. Initial assignment retained; numbered follow-up requires cited
+  readback/committed release before correction, fresh embedded README host and
+  complete corrected-pair proof under cc02. Refinement1/5; no runtime/pin change.
+
 - 2026-12-17: actual full intake/source-cited readback and independent clean
   pinned HEAD/status/index checks accepted before dependent work. Committed CDC
   release is in artifacts/cc-evidence.md; P01done, nine technical/delivery rows
