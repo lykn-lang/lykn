@@ -19,6 +19,21 @@ stays open under A3-04 with the unchanged explicit re-entry trigger above.
 The earlier pending-after-proof phrase records the original receiving cutoff.
 See [P12 independent arc proof](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/cdc-verification.md).
 
+## Dated receiving queue — 2026-12-17
+
+Distinct retained shape under existing A3-04/D-2609-UNUS; no new warning audit,
+compiler repair, generic walker or source/Book implementation is commissioned.
+
+| Queue ID | Residual and retained input | Evidence/state | Re-entry trigger | Status |
+| --- | --- | --- | --- | --- |
+| UNUS-CALL-01 | Complete native tutorial declares assert-person and calls it inside both typed async create/reopen functions, yet standalone native compilation reports unused binding4:7. [Exact unchanged complete witness](../../project12-language-workflow-hardening/arc02-dependency-config-and-native-setup/slice02-native-setup-guidance/artifacts/native-assert-person-reference.lykn). | Inherited before Arc02: retained exactc1b native-preflight-missing-map/target/author01/missing-map.log already reports this warning before import-resolution failure; its program is byte-identical to the preserved Mycelium10ea smoke source. Current124945c1 cc02 raw/frozen logs and P12 independent actual Book-program driver again show warning while assertions execute/pass. Native generated JS retains function assertPerson and both real calls (43/83); no suppression/underscore change. This is a direct source/log witness, not a new reduced-probe survey or general diagnosis. | Before claiming this wider UNUS shape repaired, reproduce the exact warning on a pinned current compiler, trace the typed/async function-body reference ownership and retain genuine-unused/key/property/nearest-scope negatives; obtain a bounded source/Book assignment and independent full verification. Preserve real calls and assertions; do not rename/suppress them to silence diagnostics. | open; A3-04 retains ownership |
+
+P12 [current independent record](../../project12-language-workflow-hardening/arc02-dependency-config-and-native-setup/slice02-native-setup-guidance/cdc-verification.md)
+retains exact old/current inputs and actual native proof. P12 does not promise
+warning-free compilation, expand Arc02 into an unused-reference repair, or close
+UNUS-IF-01/the wider D-2609-UNUS population. Book native trust/runtime teaching
+remains valid; the inherited compiler warning is a separate diagnostic defect.
+
 2026-09-14 CDC: [Slice08 partial review](slice08-document-route-design/cdc-verification.md)
 verifies DR-02/03/05. DR-01/04 and A3-08 remain open for licence and final
 bootstrap-scope/authority review. All arc rows are unchanged; no route proof,

@@ -1,0 +1,140 @@
+;; Independent driver. Runs only after stable paired candidate/build handoff.
+(bind host "/private/tmp/lykn-p12-a02-source/bin/lykn")
+(bind deno "/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime/deno")
+(bind book "/private/tmp/lykn-p12-a02-book/src/part6/chapter30/4-lykn-cli.md")
+(bind out "/private/tmp/lykn-p12-a02-source/target/p12-a02/s02/cdc01/native01")
+(bind suffix "node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node")
+(bind env-scope "--allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI")
+(bind decoder (new TextDecoder))
+(bind records (array))
+(bind environment (obj
+  :PATH "/private/tmp/lykn-p12-a02-source/bin:/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime:/usr/bin:/bin:/usr/sbin:/sbin"
+  :DENO_DIR "/Users/oubiwann/lab/lykn/mycelium/workbench/turso-smoke-cache"
+  :XDG_CACHE_HOME (template out "/xdg")
+  :HOME (template out "/home") :TMPDIR (template out "/tmp")
+  :NO_COLOR "1" :DENO_NO_UPDATE_CHECK "1"))
+
+(func demand :args (:boolean ok :string message) :returns :boolean
+  :body (if (not ok) (throw (new Error message))) true)
+
+(async (func exists :args (:string path) :returns :boolean
+  :body (try (await (Deno:stat path)) true (catch err false))))
+
+(async (func observe
+  :args (:string name :string executable :array args :string cwd
+         :number expected :string needle :object extra-env)
+  :returns :object
+  :body
+  (bind child (new Deno:Command executable
+    (obj :args args :cwd cwd :clearEnv true
+      :env (Object:assign (obj) environment extra-env)
+      :stdout "piped" :stderr "piped" :stdin "null")))
+  (bind result (await (child:output)))
+  (bind observation (obj :name name :executable executable :args args :cwd cwd
+    :code result:code :stdout (decoder:decode result:stdout)
+    :stderr (decoder:decode result:stderr)))
+  (await (Deno:write-text-file (template out "/" name ".json")
+    (JSON:stringify observation null 2)))
+  (records:push observation)
+  (console:log name result:code)
+  (demand (= result:code expected) (template name " wrong exit: " observation:stderr))
+  (bind combined (template observation:stdout observation:stderr))
+  (demand (or (= needle "")
+    (combined:includes needle))
+    (template name " missing actual oracle: " needle " " observation:stderr))
+  observation))
+
+;; Refuse to reuse a prior driver run or overwrite original observations.
+(await (Deno:mkdir out))
+(for-of name (array "home" "tmp" "xdg" "parent")
+  (await (Deno:mkdir (template out "/" name))))
+(bind parent (template out "/parent"))
+(bind raw (template parent "/native-demo"))
+(bind parent-config "{\n  \"nodeModulesDir\": \"manual\"\n}\n")
+(await (Deno:write-text-file (template parent "/deno.json") parent-config))
+(bind text (await (Deno:read-text-file book)))
+(bind parts (text:split "```lisp\n"))
+(bind programs (parts:map
+  (fn (:string part) (get (part:split "\n```") 0))))
+(bind native (programs:filter
+  (fn (:string part) (part:includes "(import \"@tursodatabase/database\" (connect))"))))
+(demand (= native:length 1) "Book must contain exactly one complete native program")
+(bind program (get native 0))
+(await (Deno:write-text-file (template out "/book-program.lykn") program))
+(await (observe "scaffold" host (array "new" "native-demo") parent 0 "" (obj)))
+(bind original-project (await (Deno:read-text-file (template raw "/project.json"))))
+(await (Deno:write-text-file (template out "/scaffold-project.json") original-project))
+(bind overlay-path (template raw "/project.local.json"))
+(demand (await (exists overlay-path)) "Source-checkout scaffold overlay expected")
+(await (Deno:copy-file overlay-path (template out "/scaffold-overlay.json")))
+(await (Deno:remove overlay-path))
+(bind cfg (Object:assign (obj) (JSON:parse original-project) (obj :nodeModulesDir "auto")))
+(await (Deno:write-text-file (template raw "/project.json")
+  (template (JSON:stringify cfg null 2) "\n")))
+(await (Deno:mkdir (template raw "/packages/native-example")))
+(await (Deno:write-text-file (template raw "/packages/native-example/mod.lykn") program))
+(demand (not (await (exists (template raw "/deno.json")))) "Nearer Deno config is forbidden")
+(demand (not (await (exists (template raw "/node_modules")))) "Ambient control requires fresh layout")
+(await (observe "ambient-manual" deno
+  (array "info" "npm:@tursodatabase/database@0.8.4") raw 1 "manual" (obj)))
+(bind parent-lock (template parent "/deno.lock"))
+(bind parent-lock-before (if (await (exists parent-lock))
+  (await (Deno:read-text-file parent-lock)) null))
+(await (observe "owning-add" host
+  (array "add" "npm:@tursodatabase/database@0.8.4") raw 0 "added" (obj)))
+(demand (= parent-config (await (Deno:read-text-file (template parent "/deno.json"))))
+  "Candidate changed parent config")
+(demand (= parent-lock-before (if (await (exists parent-lock))
+  (await (Deno:read-text-file parent-lock)) null)) "Candidate changed parent lock")
+(bind added (JSON:parse (await (Deno:read-text-file (template raw "/project.json")))))
+(demand (= (get added:imports "@tursodatabase/database") "npm:@tursodatabase/database@0.8.4") "Bare pin")
+(demand (= (get added:imports "@tursodatabase/database/") "npm:@tursodatabase/database@0.8.4/") "Slash pin")
+(demand (not (await (exists overlay-path))) "Raw overlay absent")
+(demand (not (await (exists (template raw "/target/lykn/project.effective.json")))) "Raw effective config absent")
+(demand (await (exists (template raw "/" suffix))) "Actual root native file missing")
+(bind base (array "run" "--no-prompt" "--cached-only" "--deny-net" "--deny-run" "--deny-write"))
+(bind source "packages/native-example/mod.lykn")
+(bind raw-scopes (array "--allow-read=./node_modules" env-scope (template "--allow-ffi=./" suffix)))
+(bind raw-run (fn (:array scopes :array tail)
+  (base:concat scopes (array source "--") tail)))
+(await (observe "raw-denied" host
+  (raw-run (array "--allow-read=./node_modules" env-scope) (array "smoke" "target/native01.db"))
+  raw 1 "Requires ffi access" (obj)))
+(demand (not (await (exists (template raw "/target/native01.db")))) "Denied FFI created DB")
+(await (observe "raw-smoke" host (raw-run raw-scopes (array "smoke" "target/native01.db")) raw 0 "PASS smoke" (obj)))
+(await (observe "raw-frozen" host
+  (raw-run (raw-scopes:concat (array "--frozen")) (array "verify" "target/native01.db")) raw 0 "PASS verify" (obj)))
+(await (observe "raw-absent" host
+  (raw-run (raw-scopes:concat (array "--frozen")) (array "verify" "target/absent01.db")) raw 1 "" (obj)))
+(for-of ext (array "" "-wal" "-shm")
+  (demand (not (await (exists (template raw "/target/absent01.db" ext)))) "Absent verifier created file"))
+(await (observe "raw-no-env" host
+  (raw-run (array "--allow-read=./node_modules" (template "--allow-ffi=./" suffix))
+    (array "verify" "target/native01.db")) raw 1 "NAPI_RS_NATIVE_LIBRARY_PATH" (obj)))
+(await (observe "raw-missing-native" host (raw-run raw-scopes (array "verify" "target/native01.db"))
+  raw 1 "MODULE_NOT_FOUND" (obj :NAPI_RS_NATIVE_LIBRARY_PATH (template raw "/node_modules/absent-native.node"))))
+(await (Deno:write-text-file (template out "/raw-owner-after-add.json")
+  (await (Deno:read-text-file (template raw "/project.json")))))
+(await (Deno:write-text-file overlay-path
+  "{\n  \"imports\": {\"native-demo/\": \"./target/lykn/build/native-demo/\"}\n}\n"))
+(bind effective-scopes (array "--allow-read=./target/lykn/node_modules" env-scope
+  (template "--allow-ffi=./target/lykn/" suffix)))
+(await (observe "overlay-wrong-ffi" host
+  (raw-run (array "--allow-read=./target/lykn/node_modules" env-scope (template "--allow-ffi=./" suffix))
+    (array "smoke" "target/overlay01.db")) raw 1 "Requires ffi access" (obj)))
+(await (observe "overlay-smoke" host (raw-run effective-scopes (array "smoke" "target/overlay01.db")) raw 0 "PASS smoke" (obj)))
+(await (observe "overlay-frozen" host
+  (raw-run (effective-scopes:concat (array "--frozen")) (array "verify" "target/overlay01.db")) raw 0 "PASS verify" (obj)))
+(bind effective (JSON:parse (await (Deno:read-text-file (template raw "/target/lykn/project.effective.json")))))
+(demand (= (get effective "workspace") undefined) "Effective config retained workspace")
+(demand (await (exists (template raw "/target/lykn/" suffix))) "Actual target native file missing")
+(demand (await (exists (template raw "/deno.lock"))) "Root lock missing")
+(demand (await (exists (template raw "/target/lykn/deno.lock"))) "Effective lock missing")
+(bind missing (template out "/missing-map"))
+(await (Deno:mkdir missing))
+(await (Deno:write-text-file (template missing "/project.json") "{\n  \"imports\": {}\n}\n"))
+(await (Deno:write-text-file (template missing "/main.lykn") program))
+(await (observe "missing-map" host
+  (base:concat (array "main.lykn" "--" "verify" "target/absent.db")) missing 1 "not in import map" (obj)))
+(await (Deno:write-text-file (template out "/observations.json") (JSON:stringify records null 2)))
+(console:log "PASS independent native controls" records:length)

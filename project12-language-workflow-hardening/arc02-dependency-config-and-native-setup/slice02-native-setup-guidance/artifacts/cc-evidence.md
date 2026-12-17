@@ -459,3 +459,97 @@ Book2c51ecf7893daf45ea7085174c35ac10f75d9e75, both clean/indexes empty.
 This focused checkpoint is committed before internal follow-up02 edit/control
 release. Original initial candidate/report and cc01 facts remain preserved.
 No acceptance or retroactive conflict proof is supplied by the readback.
+
+## Follow-up 02 — corrected candidate
+
+CDC committed checkpoint 9d6e91ce142c35083bb7a9b0c81de778e4f826dd before
+release. Source changes only guide14 headings and quick-reference entries.
+The original 523c74e0/2c51ecf7 pair remains preserved. Its cc01 parent was
+project.json, which Deno does not discover as ambient config. The native
+runs were valid for that setup and did not prove the claimed conflict.
+This is follow-up02, the first substantive candidate correction after
+setup clarification01.
+
+### Genuine ambient conflict and coupled native proof
+
+New source target/p12-a02/s02/cc02 contains all outputs. The native Deno
+cache is an owned copy of the retained warm Turso cache. The owned xdg-cache
+and deno-cache were copied from cc01 for the affected documentation checks.
+Deno 2.9.6 on macOS ARM64, source bin first on PATH, no Node/npm executable.
+The parent deno.json contains {"nodeModulesDir":"manual"} and has SHA256
+2e5a477a3f4f1088caccabfa7140a8102025a97efeffe2b895f7e7dc307ad71f.
+No parent deno.lock existed after ambient info, add or runtime. Parent config
+compared byte-identical to parent-after-ambient.json. No nearer deno.json,
+node_modules or local overlay existed in native-raw before the ambient
+control. Scaffold overlay and original config bytes are retained; only the
+owned scaffold overlay was removed. The owner set nodeModulesDir:auto.
+
+From native-raw, ambient-info.log exited 1 with the explicit manual-mode
+npm entrypoint error. This was genuine Deno discovery without --config.
+add.log then exited 0 from that same owner, with exact bare/slash pins,
+owner deno.lock and native node_modules. The actual native file was Mach-O
+ARM64, 16,719,728 bytes. The raw lock SHA256 is
+3d5756415c891ec3123eeaa8ec63fae5232b08cac658a9f920b02667dfdb941d.
+No symlink, forced mode, lifecycle flag or implicit grant was added.
+
+raw-no-ffi.log exited 1 with NotCapable for the selected file. raw-smoke.log
+and raw-frozen.log exited 0 with the exact row and read-only reopen. The
+complete actual Book program was extracted verbatim into the owned fixture.
+raw-absent.log exited 1 and no missing01.db or sidecar exists. The native
+database and WAL remain despite Deno deny-write. overlay-add.log exited 0
+for a separate owner under the same ambient parent. The preserved scaffold
+overlay was replaced with a nonempty self-import. The generated effective
+config rebases it and removes workspace. overlay-wrong-ffi.log exited 1
+with the selected target/lykn native file's NotCapable cause. overlay-smoke.log
+and overlay-frozen.log exited 0 with the exact target file grant. Raw and
+effective locks are separately retained and had the same SHA256 above.
+The overlay database and WAL remain. Existing missing-map/env/binary
+observations remain scoped to cc01.
+
+### Follow-up command record
+
+Commands use the same source bin, Deno 2.9.6 and system PATH as above.
+XDG_CACHE_HOME is SOURCE target/p12-a02/s02/cc02/xdg-cache. DENO_DIR is
+cc02/native-deno-cache for native commands and cc02/deno-cache for gates.
+The following native commands ran from native-raw with combined output
+relative to that directory.
+
+```sh
+deno info npm:@tursodatabase/database@0.8.4 > ../ambient-info.log 2>&1
+lykn add npm:@tursodatabase/database@0.8.4 > ../add.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI packages/native-example/mod.lykn -- smoke target/native01.db > ../raw-no-ffi.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- smoke target/native01.db > ../raw-smoke.log 2>&1
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/native01.db > ../raw-frozen.log 2>&1
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/missing01.db > ../raw-absent.log 2>&1
+```
+
+Ambient info, no-FFI and absent exit 1. Add, smoke and frozen exit 0.
+For native-overlay the actual commands follow.
+
+```sh
+lykn add npm:@tursodatabase/database@0.8.4 > ../overlay-add.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./target/lykn/node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- smoke target/overlay01.db > ../overlay-wrong-ffi.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./target/lykn/node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./target/lykn/node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- smoke target/overlay01.db > ../overlay-smoke.log 2>&1
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./target/lykn/node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./target/lykn/node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/overlay01.db > ../overlay-frozen.log 2>&1
+```
+
+Overlay add exits 0, wrong FFI exits 1, smoke and frozen exit 0.
+From source root the following succeeded. The successful docs command selected
+the source config parent, and the generated test directory was absent at the
+copy destination. The Book remained unchanged.
+
+```sh
+make fresh-artifacts > target/p12-a02/s02/cc02/fresh.log 2>&1
+bin/lykn test --docs docs/guides/14-no-node-boundary.md --fence lykn > target/p12-a02/s02/cc02/guide-fences01.log 2>&1
+cp -R target/lykn/test/doctest target/p12-a02/s02/cc02/guide-fences01
+bin/lykn test --docs /private/tmp/lykn-p12-a02-book/src/part6/chapter28/1-why-deno.md --docs /private/tmp/lykn-p12-a02-book/src/part6/chapter30/4-lykn-cli.md --docs /private/tmp/lykn-p12-a02-book/src/part8/chapter37/8-production.md --fence lisp > /private/tmp/lykn-p12-a02-book/target/p12-a02/s02/cc02/fences01.log 2>&1
+cp -R target/lykn/test/doctest /private/tmp/lykn-p12-a02-book/target/p12-a02/s02/cc02/fences01
+make check-cited-paths > target/p12-a02/s02/cc02/cited.log 2>&1
+```
+
+Guide14 14/14, 0 skipped. Book 6/6, 0 skipped. Citation gate passed after
+the new source commit. Diff from 523c74e0 is only six prose/table lines
+changed and no fences or executable source changed. The full check04 and
+normal Book formats remain evidence at their original actual candidates.
+No Book commit or new rendering was warranted. New-source exact hosted CI,
+delivery and independent composition remain outstanding with CDC.

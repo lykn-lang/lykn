@@ -1,5 +1,45 @@
 # Arc02 S02 author closing report
 
+## Follow-up 02 — current proposed pair
+
+Source `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb` on
+`codex/p12-a02-source` and Book
+`2c51ecf7893daf45ea7085174c35ac10f75d9e75` on
+`codex/p12-a02-book` are clean with empty indexes. Only source guide14
+headings and quick-reference entries changed in this follow-up. Book content
+remains unchanged. Both original candidate commits remain preserved.
+
+The initial cc01 parent was project.json, which Deno's ambient discovery
+does not select. Its native results remain valid for that setup and do not
+establish the ambient conflict. Follow-up02 used a real parent deno.json
+with manual mode. Ambient info failed on that mode before the successful
+candidate add and native execution on the same owner. Parent bytes remained
+unchanged and its lock remained absent. New outputs are in source and Book
+`target/p12-a02/s02/cc02/`. See the appended command and evidence record.
+
+| Row | Current author assessment |
+| --- | --- |
+| N01 | Proposed satisfied. Ambient manual failure, explicit owner auto add success and unchanged parent establish the corrected conflict. Raw and effective configs and locks inspected. |
+| N02 | Proposed satisfied. Actual selected ARM64 library and both exact-file FFI denials observed in cc02. Package/loader inspection remains scoped to 0.8.4. |
+| N03 | Proposed satisfied. Raw and effective smoke and fresh frozen readonly verify pass; absent database fails without creating a database or sidecar. Native WAL retained. |
+| N04 | Proposed satisfied. Wrong raw grant under overlay fails on target file. Native deny-write boundary reproduced. Missing-map, missing-env and missing-binary evidence remains at its actual cc01 setup. |
+| N05 | Proposed satisfied. Fresh artifacts, guide14 14/14 and committed citation gate pass in cc02. Diff from initial source is prose/headings/tables only. Full check04 remains evidence at 523c74e0 for unchanged executable and fence populations. Exact new hosted CI remains pending. |
+| N06 | Proposed satisfied. All three Book lessons unchanged and coherent with corrected source reference. Complete native program and links preserved. |
+| N07 | Proposed satisfied for author scope. New Book fence run 6/6, zero skips, with actual generated snapshot. Separate native executions pass. Existing Book tools 15/15 and normal HTML/EPUB at 2c51ecf7 remain valid. Whole-Book composition remains independent. |
+| N08 | Proposed author work complete. Both checkpoints and original candidate evidence preserved. One setup clarification and one substantive correction within the five-follow-up limit. CDC review and retrospective remain pending. |
+| N09 | Open. Exact source/Book delivery, CI, Pages and latest EPUB remain CDC-owned. |
+| N10 | Open. Planning closure, normal push and exact readback remain CDC-owned. |
+
+Source fresh, guide-fences01, cited and native logs and fixture bytes are in
+cc02. Book fences01.log and fences01 contain the new compile proof. No new
+renderer was run because Book bytes are unchanged. The warm-cache macOS
+ARM64 native results carry the same platform limits as the initial proof.
+The original report below records the initial proposal and its invalid
+ambient-conflict inference. Source/Book commands and index operations stop
+at this handoff. No CC push or planning Git action occurred.
+
+## Original author proposal — superseded by follow-up 02
+
 2026-12-17. Implementation CC OpenAI gpt-6-luna high. This is the author's
 proposed-done handoff for native setup guidance. Independent acceptance,
 delivery and retrospective remain CDC-owned. Arc03 is outside this report.

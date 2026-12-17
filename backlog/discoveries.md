@@ -2376,3 +2376,15 @@ their disposition does not waive current technical, Book or delivery gates.
   reruns passed2/2; local failure was not reproduced. One unchanged failed-job
   retry is separate evidence, not a repair. No assertion/grant/gate weakening
   or runner redesign is authorized by this receiving note.
+
+## Arc02 native tutorial UNUS receiving note — 2026-12-17
+
+Existing D-2609-UNUS retains a distinct concrete [P07 UNUS-CALL-01 receiver](../project07-core-library-research/arc03-findings-and-integration/ledger.md#dated-receiving-queue--2026-12-17):
+complete native tutorial helper assert-person has real calls inside both typed
+async create/reopen bodies, yet standalone compilation warns unused4:7. The
+preserved c1b preflight log already contains this warning; current124945c1
+logs/native runtime preserve calls and passing assertions. [Exact witness](../project12-language-workflow-hardening/arc02-dependency-config-and-native-setup/slice02-native-setup-guidance/artifacts/native-assert-person-reference.lykn)
+is unchanged from the committed Mycelium10ea program. This is direct retained
+evidence, not a new warning audit, global cause claim or Arc02 compiler repair.
+The open receiving row has explicit bounded source/Book reentry and negatives;
+do not suppress/rename a used helper or close wider UNUS by native success.

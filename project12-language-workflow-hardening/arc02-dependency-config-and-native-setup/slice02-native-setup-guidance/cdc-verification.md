@@ -36,3 +36,58 @@ iteration02 corrects the two concrete gaps; Book2c51 content stays unchanged
 unless another actual Book defect is established. Existing normal format bytes
 remain valid for that unchanged Book. Final affected proof and independent
 child/arc composition, exact remote delivery and planning acceptance remain.
+
+## Corrected pair and inherited diagnostic boundary — 2026-12-17
+
+Stable corrected SOURCE124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb / unchanged
+BOOK2c51ecf7893daf45ea7085174c35ac10f75d9e75 independently confirmed clean.
+Diff from523c74e0 is exactly the six guide14 prose/table corrections; no Rust,
+JS, Lykn fence or Book content changed. Original fullcheck04 remains evidence
+of its actual executable population, not a relabelled new-head full run.
+
+Parent reviewed all corrected heading/reference rows and complete follow-up02
+evidence. The new cc02/deno.json is a genuine manual Deno parent. Actual ambient
+info fails for that restriction, then candidate add/native succeeds on the same
+auto owner; unlike cc01's project.json parent, this proves the specified setup.
+Parent's own new Lykn-only driver independently extracts the complete actual
+Book fence and runs13 real commands, all expected outcomes: scaffold0,
+ambient-manual1,owning-add0,raw-denied1,raw-smoke0,raw-frozen0,raw-absent1,
+raw-no-env1,raw-missing-native1,overlay-wrong-ffi1,overlay-smoke0,
+overlay-frozen0,missing-map1. Parent bytes/lock state and exact pins asserted,
+raw absence, native files/both locks and absent DB/sidecars checked. Outputs
+SOURCE target/p12-a02/s02/cdc01/native-driver01.log and native01/*.json retain
+full native arguments/cwd/clear environment/exits/stdout/stderr. No mock or
+permission injection substitutes for actual Lykn/Deno/Turso. Cache is retained
+warm Mycelium Turso, macOS ARM64/Deno2.9.6. Driver helper warnings are retained.
+
+The actual Book helper warning is inherited, not a new native failure: original
+c1b native-preflight-missing-map/target/author01/missing-map.log reports unused
+assert-person4:7 before Deno import-resolution failure. A direct diff of that
+complete input versus preserved original smoke source is empty. The same
+function has real calls in both create/reopen bodies; current generated JS
+retains both. [Exact retained source](artifacts/native-assert-person-reference.lykn)
+and new OPEN P07 UNUS-CALL-01 under existing A3-04/D-2609-UNUS preserve this
+distinct typed/async reference shape and bounded reentry. No new warning audit,
+suppression, underscore rename, runtime repair or warning-free contract. Native
+assertions remain intact and pass. Existing CLI warning teaching plus explicit
+receiver is sufficient; no additional Book edit is justified by this inherited
+diagnostic alone. Wider UNUS-IF-01/P07 obligations remain open.
+
+## Independent formats and remaining navigation finding
+
+Parent affected source-guide fences16/16 and changed Book6/6 pass on124945c1 /
+Book2c51, with actual config-parent generated tests copied after success to
+new cdc01/guide-fences01 and Book cdc01/fences01. Parent Book tools15/15 and
+normal HTML/EPUB build pass in new cdc01/book01/render01.log, independently
+checked absent before execution. All earlier author formats remain intact.
+
+Actual EPUB inspection exposes a remaining N07 blocker, despite successful
+renderer exit: the two new why-Deno/production links retain relative
+4-lykn-cli.md#native-npm-addons-with-lykn-add hrefs. EPUB contains only the
+corresponding .html entry and its native heading has no matching id. HTML
+has the generated id and rewritten .html href, so HTML works but EPUB does
+not. This is inspection of these exact new links, not a global link audit.
+Preserved Book cdc01/book01/epub/Lykn.epub is the original failing artifact.
+Iteration03 is limited to cross-format-safe concrete section references in
+those two Book lessons, not publisher-tool repair, native code or source edits.
+Local acceptance stays open until corrected normal formats/navigation pass.

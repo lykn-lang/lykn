@@ -1,0 +1,66 @@
+;; Embedded Turso persistence smoke test. Run from the project root.
+(import "@tursodatabase/database" (connect))
+
+(func assert-person
+  :args (:array rows)
+  :returns :boolean
+  :body
+  (if (not (= rows:length 1))
+    (throw (new Error
+      (template "Expected exactly one saved person; got " rows:length))))
+  (bind person (get rows 0))
+  (if (not (and (= person:id 1)
+                (= person:name "Sofie")
+                (= person:answer 42)))
+    (throw (new Error
+      (template "Unexpected saved person: " (JSON:stringify person)))))
+  true)
+
+(async
+  (func query-person
+    :args (:object db)
+    :returns :array
+    :body (await (db:all "SELECT id, name, answer FROM lykn_smoke ORDER BY id"))))
+
+(async (func create-and-query
+  :args (:string path)
+  :returns :boolean
+  :body
+  (bind db (await (connect path)))
+  (try
+    (await (db:exec
+      "CREATE TABLE IF NOT EXISTS lykn_smoke (id INTEGER PRIMARY KEY, name TEXT NOT NULL, answer INTEGER NOT NULL)"))
+    ;; Parameters carry values; the SQL contains no interpolated user data.
+    (await (db:run
+      "INSERT INTO lykn_smoke (id, name, answer) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET name = excluded.name, answer = excluded.answer"
+      1 "Sofie" 42))
+    (bind rows (await (query-person db)))
+    (assert-person rows)
+    (console:log "PASS create, insert and query:" rows)
+    true
+    (finally (await (db:close))))))
+
+(async (func reopen-and-query
+  :args (:string path)
+  :returns :boolean
+  :body
+  ;; A verifier must neither create a missing database nor write seed data.
+  (bind db (await (connect path (obj :readonly true :fileMustExist true))))
+  (try
+    (bind rows (await (query-person db)))
+    (assert-person rows)
+    (console:log "PASS reopen existing database read-only:" rows)
+    true
+    (finally (await (db:close))))))
+
+(bind mode (?? (get Deno:args 0) "smoke"))
+(bind path (?? (get Deno:args 1) "target/turso-smoke.db"))
+(if (not (or (= mode "smoke") (= mode "verify")))
+  (throw (new Error "Usage: mod.lykn [smoke|verify] [database-path]")))
+
+(console:log "Runtime:" Deno:version)
+(console:log "Database:" path)
+(if (= mode "smoke")
+  (await (create-and-query path)))
+(await (reopen-and-query path))
+(console:log "PASS" mode)

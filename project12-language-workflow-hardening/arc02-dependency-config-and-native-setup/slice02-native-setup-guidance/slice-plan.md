@@ -3,7 +3,7 @@
 Status: open, phase1 fully read and independently reviewed; committed pre-edit
 checkpoint47462804 preceded internal phase2 release; initial candidate held for
 bounded follow-up02 with focused intake independently checked before release;
-version1.4;2026-12-17. S01's exact hosted
+version1.5;2026-12-17. S01's exact hosted
 source/Book and actual planning receipt9cb0414a closed10/10 before dispatch.
 No dependent edits are released before CDC checkpoint. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
 fork-none. Full Arc02-only Autonomous authority persists; stop before Arc03.
@@ -149,6 +149,12 @@ requires fresh independent composition, coupled add→native controls and whole
 Book/changed union proof. No source-only acceptance or Arc03 dispatch.
 
 ## Version history
+
+- 2026-12-17 v1.5: source/proof corrections independently reproduce13/13 native
+  and16/16source+6/6Book fences. Actual EPUB format inspection finds both new
+  cross-chapter .md# links invalid despite renderer success. Iteration03 only
+  corrects two Book section references, preserving original rendered bytes and
+  all prior native/code evidence; no publisher/runtime repair or warning suppression.
 
 - 2026-12-17 v1.4: full focused follow-up02 readback independently checked at
   clean523c74e0/Book2c51; committed checkpoint precedes corrective edits/new
