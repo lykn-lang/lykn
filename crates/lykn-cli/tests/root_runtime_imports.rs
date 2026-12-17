@@ -125,6 +125,10 @@ fn root_npm_defaults_respect_exact_member_keys_and_normalize_once() {
     let fixture = Fixture::new();
     fixture.write("project.json", r#"{"workspace":["./packages/demo","./lib/other","./packages/macros"],"imports":{"db":"npm:@tursodatabase/database@0.8.4","db/":"npm:@tursodatabase/database@0.8.4/","choice":"npm:astring@1.0.0","disabled":"npm:unused@1","local/":"./packages/demo/"}}"#);
     fixture.write("packages/demo/deno.json", r#"{"name":"@fixture/demo","version":"1.0.0","exports":"./main.js","imports":{"choice":"npm:astring@2.0.0","disabled":"jsr:@scope/unused@1","legacy/":"./packages/legacy/"}}"#);
+    fixture.write(
+        "packages/demo/packages/legacy/mod.lykn",
+        "(bind value 42)\n(exports value)\n",
+    );
     success(fixture.cli(&["dist"]));
     assert_eq!(
         fixture.read_json("target/lykn/dist/demo/package.json")["dependencies"],
@@ -293,7 +297,7 @@ fn exact_shared_external_override_runs_from_member_config() {
 }
 
 #[test]
-fn unresolved_root_member_overlaps_reject_before_staging() {
+fn invalid_member_targets_reject_before_staging() {
     let fixture = Fixture::new();
     fixture.write(
         "lib/other/root-helper.lykn",
@@ -308,44 +312,15 @@ fn unresolved_root_member_overlaps_reject_before_staging() {
         "(import \"helper\" (VALUE))\n(if (!= VALUE 42) (throw (new Error \"Expected member helper 42\")))\n",
     );
     fixture.write("target/lykn/dist/sentinel", "unchanged");
-    for (root_alias, root_target, member_alias, member_target) in [
-        (
-            "helper",
-            "./lib/other/root-helper.lykn",
-            "helper",
-            "./member-helper.lykn",
-        ),
-        (
-            "helper/",
-            "./lib/other/",
-            "helper/file.js",
-            "./member-helper.lykn",
-        ),
-        (
-            "helper/file.js",
-            "./lib/other/root-helper.lykn",
-            "helper/",
-            "./",
-        ),
-        (
-            "helper",
-            "npm:astring@1.9.0",
-            "helper",
-            "./member-helper.lykn",
-        ),
-        (
-            "helper/",
-            "npm:astring@1.9.0/",
-            "helper/file.js",
-            "npm:astring@1.9.0",
-        ),
-        (
-            "demo/",
-            "./packages/demo/",
-            "@lykn/demo/",
-            "./member-helper.lykn",
-        ),
+    for (member_alias, member_target) in [
+        ("helper", "./missing.lykn"),
+        ("helper", "./../other/root-helper.lykn"),
+        ("helper", "/tmp/outside.js"),
+        ("helper", "file:///tmp/outside.js"),
+        ("helper/", "./member-helper.lykn"),
     ] {
+        let root_alias = "helper";
+        let root_target = "./lib/other/root-helper.lykn";
         let project = json!({"workspace":["./packages/demo","./lib/other"],"imports":{root_alias:root_target}});
         let member = json!({"name":"@fixture/demo","version":"1.0.0","exports":"./main.js","imports":{member_alias:member_target}});
         fixture.write("project.json", &project.to_string());
@@ -357,9 +332,8 @@ fn unresolved_root_member_overlaps_reject_before_staging() {
         assert!(
             !output.status.success()
                 && stderr.contains("deno.json")
-                && stderr.contains("project.json")
                 && stderr.contains(member_alias)
-                && stderr.contains(root_alias),
+                && stderr.contains(member_target),
             "{stderr}"
         );
         assert_eq!(

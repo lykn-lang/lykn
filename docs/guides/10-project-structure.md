@@ -349,16 +349,17 @@ Root local mappings do not create registry dependencies.
 
 Ordinary workspace staging writes raw root runtime defaults to the
 generated root configuration. Registered runtime and tooling local
-targets map to live owned outputs, with source suffixes normalized and
-compatibility aliases for legacy rewritten prefixes. Missing, unsupported,
-escaping, symlinked or conflicting local targets fail staging. Arbitrary
-development paths do not automatically ship. Keep the whole staged
-workspace together to retain its root mappings. Member-local runtime
-aliases remain a separate staging limitation. An exact shared external
-alias can be overridden in the member's generated config. Other
-overlapping root and member aliases involving local targets or prefixes
-fail staging with both config paths and targets. Nonoverlapping member
-aliases are still not carried into the generated config.
+targets map to live owned outputs, with source suffixes normalized.
+Each member's raw imports are written at its generated `deno.json` base.
+Local member targets must belong to that member, including when an owned
+`.js` output is backed by a Lykn source and has not been built yet.
+Directory prefixes retain their layout. Deno resolves member and root
+mappings at their respective bases. Legacy rewritten root prefixes
+receive matching member compatibility aliases, including exact keys
+beneath a prefix. Conflicting explicit and generated aliases fail staging.
+Missing, escaping, symlinked, nested-owner or ambiguous local targets fail
+before staging. Arbitrary development paths do not automatically ship.
+Keep the whole staged workspace together to retain its root mappings.
 See ID-04d in the CLI guide for the staging rules and limits.
 
 ---

@@ -1075,23 +1075,24 @@ partial output, since staging proceeds package by package.
 The generated root `project.json` carries raw runtime defaults once for
 the ordinary workspace. Registered runtime and tooling local source or
 build targets map to live owned outputs, with source suffixes normalized.
-Legacy rewritten prefix imports receive matching compatibility aliases.
-Missing, unsupported, escaping, symlinked or conflicting local targets
-fail staging. Arbitrary development paths do not automatically ship.
-Keep the entire staged workspace together. A package copied alone cannot
-inherit mappings from a missing root. Member-local runtime aliases remain
-a separate staging limitation, and npm metadata alone cannot resolve an
-arbitrary generator alias. A subpath must also be exported by the actual
-registry package for a consumer to use it.
+Each runtime or tooling member's raw imports are written at its own
+generated `deno.json` base. External npm, JSR and HTTP(S) targets retain
+their spelling, including custom aliases such as `generator` pointing
+to `npm:astring@1.9.0`. Member-local targets must belong to that member.
+Live `.lykn`, `.lyk` and owned `.js` output spellings map to staged
+JavaScript, even before a fresh build. Directory prefixes retain their
+layout. Use root mappings for cross-member edges.
 
-For an exact alias shared by root and member, external npm, JSR and
-HTTP(S) targets can be overridden in the member's generated `deno.json`.
-Other overlapping root and member keys, including prefix overlaps and
-generated compatibility aliases, fail before staging with both config
-paths and targets. Nonoverlapping member-only aliases remain outside
-runtime staging. Use a root mapping for the whole workspace when its
-target is a registered owned output. Existing mapped build targets and
-their ancestors must be free of symlinks, including dangling links.
+Deno resolves member and root mappings at their respective bases.
+Legacy rewritten root prefixes receive matching member compatibility
+aliases for the emitted spelling, including exact keys beneath the
+prefix and nested prefixes. Incompatible explicit and generated aliases
+fail staging. Missing, escaping, symlinked, nested-owner or ambiguous local
+targets fail before output is cleared. Existing mapped build targets and
+ancestors must be free of symlinks, including dangling links. Arbitrary
+development paths do not automatically ship. Keep the whole staged workspace
+together. A package copied alone cannot inherit mappings from a missing root.
+A registry subpath must also be exported by the actual dependency.
 
 An explicit root `nodeModulesDir` travels with the ordinary workspace.
 An absent or null value leaves Deno's default in effect. Legacy boolean

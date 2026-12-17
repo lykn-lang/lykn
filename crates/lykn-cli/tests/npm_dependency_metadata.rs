@@ -69,6 +69,9 @@ fn generated_metadata_uses_registry_identity_for_each_package_kind() {
                 "lang/": "./packages/lang/"
             }),
         );
+        let legacy_source = fixture.root.join("packages/demo/packages/lang/mod.lykn");
+        fs::create_dir_all(legacy_source.parent().unwrap()).unwrap();
+        fs::write(&legacy_source, "(bind value 42)\n(exports value)\n").unwrap();
         let before = fixture.source_config();
         let output = fixture.dist();
         assert!(

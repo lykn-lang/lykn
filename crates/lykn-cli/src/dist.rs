@@ -78,13 +78,13 @@ pub enum DistError {
         message: String,
     },
 
-    /// A member import would shadow a root mapping that staging cannot preserve.
-    #[error("invalid staged import in {} for {alias:?} targeting {target:?} (root {root}): overlapping mappings cannot be staged safely", path.display())]
+    /// An ordinary member import cannot be represented at its staged base.
+    #[error("invalid staged import in {} for {alias:?} targeting {target:?}: {message}", path.display())]
     MemberImport {
         path: PathBuf,
         alias: String,
         target: String,
-        root: Box<RootImportContext>,
+        message: String,
     },
 }
 
@@ -1119,47 +1119,173 @@ fn staged_runtime_imports(
     Ok(staged)
 }
 
-fn import_keys_overlap(a: &str, b: &str) -> bool {
-    a == b || (a.ends_with('/') && b.starts_with(a)) || (b.ends_with('/') && a.starts_with(b))
+fn member_import_error(
+    package: &WorkspacePackage,
+    alias: &str,
+    target: &str,
+    message: impl Into<String>,
+) -> DistError {
+    DistError::MemberImport {
+        path: package.source.join("deno.json"),
+        alias: alias.to_owned(),
+        target: target.to_owned(),
+        message: message.into(),
+    }
 }
 
-// Ordinary member maps are still only staged for exact shared external
-// overrides. Other overlaps need member-base mapping support before they can
-// safely replace the root default.
+// A member map is relative to its own generated directory. Resolve against
+// live source ownership so a fresh build need not already contain the output.
+fn staged_member_target(
+    package: &WorkspacePackage,
+    packages: &[WorkspacePackage],
+    alias: &str,
+    target: &str,
+) -> Result<String, DistError> {
+    let invalid = |message: &str| member_import_error(package, alias, target, message);
+    if external_runtime_target(target) {
+        return Ok(target.to_owned());
+    }
+    if !target.starts_with("./") || target.contains(['?', '#', '%', '\\']) {
+        return Err(invalid("unsupported local target"));
+    }
+    let prefix = alias.ends_with('/');
+    if prefix != target.ends_with('/') {
+        return Err(invalid("alias and target must agree on directory prefix"));
+    }
+    let relative = if target == "./" {
+        PathBuf::new()
+    } else {
+        clean_relative_path(target.trim_end_matches('/'))
+            .ok_or_else(|| invalid("unsafe local target"))?
+    };
+    let root = package
+        .source
+        .canonicalize()
+        .map_err(|_| invalid("cannot resolve member root"))?;
+    validate_mapped_build_path(&root, &relative)
+        .map_err(|_| invalid("target or ancestor is symlinked or cannot be inspected"))?;
+    let source_target = root.join(&relative);
+    let canonical = source_target.canonicalize();
+    // An emitted .js spelling may name a live Lykn source whose output does
+    // not yet exist. Its corresponding source is checked in the inventory.
+    if prefix
+        && !canonical
+            .as_ref()
+            .is_ok_and(|path| path == &source_target && path.is_dir())
+    {
+        return Err(invalid(
+            "prefix target is missing, symlinked or not a directory",
+        ));
+    }
+    if canonical.as_ref().is_ok_and(|path| path != &source_target) {
+        return Err(invalid("target resolves through a symlink"));
+    }
+    let nested = nested_workspace_members(package, packages)?;
+    if nested
+        .iter()
+        .any(|member| source_target.starts_with(&member.root))
+    {
+        return Err(invalid("target belongs to a nested workspace member"));
+    }
+    let entries = package_js_output_sources(&package.source, &nested)?;
+    let mut matches = Vec::new();
+    let mut outputs = HashSet::new();
+    for (source, output) in entries {
+        let source_relative = source
+            .strip_prefix(&package.source)
+            .map_err(|_| invalid("invalid source inventory"))?;
+        let selected = if prefix {
+            source_relative.starts_with(&relative)
+        } else {
+            source_relative == relative || output == relative
+        };
+        if !selected {
+            continue;
+        }
+        if source.canonicalize().ok().as_ref() != Some(&root.join(source_relative)) {
+            return Err(invalid("owned output resolves through a symlink"));
+        }
+        if !outputs.insert(output.clone()) {
+            return Err(invalid("target has ambiguous live JavaScript outputs"));
+        }
+        matches.push(output);
+    }
+    if matches.is_empty() || (!prefix && matches.len() != 1) {
+        return Err(invalid("target has no unique live owned JavaScript output"));
+    }
+    let output = if prefix { relative } else { matches.remove(0) };
+    let suffix = output.to_string_lossy().replace('\\', "/");
+    Ok(if prefix && suffix.is_empty() {
+        "./".to_owned()
+    } else if prefix {
+        format!("./{suffix}/")
+    } else {
+        format!("./{suffix}")
+    })
+}
+
+// Preserve each member's own map and add only aliases required by the
+// root-driven legacy rewrite. Deno retains the root defaults at the root.
 fn plan_member_overrides(
     project_root: &Path,
     packages: &[WorkspacePackage],
     root_imports: &IndexMap<String, String>,
-    staged_root: &IndexMap<String, String>,
 ) -> Result<Vec<IndexMap<String, String>>, DistError> {
     let mut plans = Vec::with_capacity(packages.len());
     for package in packages {
         let mut overrides = IndexMap::new();
         if package.config.lykn.kind != PackageKind::MacroModule {
             for (alias, target) in &package.config.imports {
-                for (root_alias, staged_target) in staged_root {
-                    if !import_keys_overlap(alias, root_alias) {
+                let staged = staged_member_target(package, packages, alias, target)?;
+                overrides.insert(alias.clone(), staged);
+            }
+            let mut compatibility = Vec::new();
+            for (alias, staged) in &overrides {
+                for (root_alias, root_target) in root_imports {
+                    if !root_alias.ends_with('/')
+                        || !(root_target.starts_with("./packages/")
+                            || root_target.starts_with("./target/lykn/build/"))
+                    {
                         continue;
                     }
-                    let root_target = root_imports.get(root_alias).unwrap_or(staged_target);
-                    if alias == root_alias
-                        && external_runtime_target(root_target)
-                        && external_runtime_target(target)
-                    {
-                        overrides.insert(alias.clone(), target.clone());
-                    } else {
-                        return Err(DistError::MemberImport {
-                            path: package.source.join("deno.json"),
-                            alias: alias.clone(),
-                            target: target.clone(),
-                            root: Box::new(RootImportContext {
-                                path: project_root.join("project.json"),
-                                alias: root_alias.clone(),
-                                target: root_target.clone(),
-                            }),
-                        });
+                    if alias.starts_with(root_alias) {
+                        compatibility.push((
+                            format!("@lykn/{alias}"),
+                            staged.clone(),
+                            alias.clone(),
+                            root_alias.clone(),
+                            root_target.clone(),
+                        ));
+                    } else if alias.ends_with('/') && root_alias.starts_with(alias) {
+                        let suffix = &root_alias[alias.len()..];
+                        compatibility.push((
+                            format!("@lykn/{root_alias}"),
+                            format!("{staged}{suffix}"),
+                            alias.clone(),
+                            root_alias.clone(),
+                            root_target.clone(),
+                        ));
                     }
                 }
+            }
+            for (generated, staged, alias, root_alias, root_target) in compatibility {
+                if overrides
+                    .get(&generated)
+                    .is_some_and(|existing| existing != &staged)
+                {
+                    let root = RootImportContext {
+                        path: project_root.join("project.json"),
+                        alias: root_alias,
+                        target: root_target,
+                    };
+                    return Err(member_import_error(
+                        package,
+                        &alias,
+                        &package.config.imports[&alias],
+                        format!("incompatible generated alias {generated:?} (root {root})"),
+                    ));
+                }
+                overrides.insert(generated, staged);
             }
         }
         plans.push(overrides);
@@ -2432,8 +2558,8 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     } else {
         None
     };
-    let member_overrides = if let Some(root) = &runtime_imports {
-        plan_member_overrides(project_root, &packages, &project_config.imports, root)?
+    let member_overrides = if runtime_imports.is_some() {
+        plan_member_overrides(project_root, &packages, &project_config.imports)?
     } else {
         vec![IndexMap::new(); packages.len()]
     };
