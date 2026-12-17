@@ -2,14 +2,15 @@
 
 ## CDC delivery disposition — 2026-12-17
 
-N01–N09 independently accepted at source124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb /
+N01–N10 independently accepted at source124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb /
 Booka83053c500fed491f9fe17c513179dd235c55ac9. Exact normal FF-only pushes and
 remote readbacks succeeded, source CI50023595305 all6jobs SUCCESS and public
 Book50023601032 build/deploy/latest SUCCESS. Actual public Pages content and
 downloaded rolling EPUB digest/corrected hrefs verified. Separate integrated
 release-home fresh own-bin/five packages plus13/13 real add/native controls
 pass; no stale installed binary is accepted. Full evidence/limits and preserved
-corrections are in cdc-verification.md. N10 planning receipt is still pending;
+corrections are in cdc-verification.md. Normal planning close4505ef32 was pushed
+and independently read back, completing N10;
 fresh independent assembled arc acceptance remains distinct. Earlier author
 proposals below are history, not independent acceptance of their old inferences.
 

@@ -1,8 +1,8 @@
 # Arc02 S02 acceptance ledger
 
-2026-12-17: N01–N08 independently accepted locally at source124945c1 /
-Booka83053c5. N09 exact remote/public/integrated endpoint is done; N10 awaits
-actual planning push/readback.
+2026-12-17: closed10/10 at source124945c1/Booka83053c5. Exact source CI,
+public Book publication, integrated route and normal planning4505ef32
+push/readback complete. Independent assembled arc closure remains separate.
 S01 receipt9cb0414a preceded dispatch. Original phase1 all-open state and every
 follow-up remain in history; no acceptance is inherited from readiness.
 
@@ -17,4 +17,4 @@ follow-up remain in history; no acceptance is inherited from readiness.
 | N07 | Book compilation/runtime/normal formats are independently verified | Changed union nonzero and whole Book later, no new skips; separate native runtime population; tools/HTML/EPUB/rendered/nav | correctness-grade | Book contract | done | Parent6/6 fences/tools15/15/native13; cc04 new6/6; parent actual new formats/href/nav inspection | Whole-Book/arc union remains D04; compile/runtime populations distinct |
 | N08 | Intake, preservation, local pair and review are complete | Full pre-edit intake+CDC checkpoint, exact clean commits, author10-row report/artifact inventory, CDC review/retro | serious | Autonomous process | done | [Review](cdc-verification.md), [retrospective](cdc-retrospective.md), full author/evidence and checkpoints | Four numbered follow-ups/5;03 unimplemented; all formats retained |
 | N09 | Exact accepted pair reaches authorized remote/public endpoint | Fresh refs, safe preserved rebase/revalidation, FF-only release0.6/Bookmain push/readback, exact CI/Pages/latest EPUB | correctness-grade | Standing per-close authority | done | [Exact delivery/CI/public receipt and integrated13/13](cdc-verification.md#n09-complete-exact-hosted-and-integrated-endpoint), source50023595305 and Book50023601032 SUCCESS | No rebase needed, no retry this endpoint, no force/merge/registry tag |
-| N10 | Complete S02 planning close reaches remote | Explicit own paths, safe shared synchronization, normal push/exact readback and final arc handoff | correctness-grade | Per-slice cadence | open | — | Arc closure independent; stop before Arc03 |
+| N10 | Complete S02 planning close reaches remote | Explicit own paths, safe shared synchronization, normal push/exact readback and final arc handoff | correctness-grade | Per-slice cadence | done | Actual normal planning push/readback4505ef32bac1c1b950cca823754d9be6bd318654, [receipt](cdc-verification.md#n10-planning-receipt) | Remote was ancestor; no foreign rewrite. Arc closure independent; stop before Arc03 |
