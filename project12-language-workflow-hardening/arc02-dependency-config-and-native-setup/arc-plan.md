@@ -1,11 +1,13 @@
 # Arc02 — Dependency configuration and native setup
 
 Status: active, S01 closed10/10 after actual planning readback21b525d4;
-S02 phase1 issued at clean538b/37cf; version1.4. Governing [project plan](../project-plan.md),
+S02 local technical acceptance at124945c1/a83053c5, exact remote pushes done,
+hosted/planning delivery pending; version1.5. Governing [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Inspect source in `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
-`release/0.6.x` currentc1b83f6447b218b747432f16ab1e0fb44c5e91d0; the
-earlier roadmapc12 baseline is historical. Book input8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199.
+`release/0.6.x` now124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb; Book main
+nowa83053c500fed491f9fe17c513179dd235c55ac9 after authorized FF-only pushes.
+Arc02 initialc1b83f64/8fa1a55d and earlier roadmapc12 inputs are historical.
 
 ## Current authority and execution
 
@@ -170,6 +172,11 @@ independent arc reviewer actual coupled proof. Do not extend this completed
 bounded setup inspection into a generic loader/platform audit.
 
 ## Version history
+
+- 2026-12-17 v1.5: S02 local N01–N08 accepted after real parent-config and
+  cross-format navigation corrections; exact source124945c1/Booka83053c5
+  FF-pushed/read back, hosted endpoints pending. Fresh independent assembled
+  arc execution remains a separate required gate, not child-pointer inference.
 
 - 2026-12-17 v1.4: issue complete S02 phase1 after scoped actual fresh source/
   inherited Book/native readiness on clean live538b/37cf. No native runtime bug

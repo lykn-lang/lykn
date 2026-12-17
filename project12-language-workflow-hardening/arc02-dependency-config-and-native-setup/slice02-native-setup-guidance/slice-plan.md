@@ -1,9 +1,10 @@
 # Arc02 S02 — Native setup guidance
 
-Status: open, phase1 fully read and independently reviewed; committed pre-edit
-checkpoint47462804 preceded internal phase2 release; initial candidate held for
-bounded follow-up02 with focused intake independently checked before release;
-version1.6;2026-12-17. S01's exact hosted
+Status: local technical acceptance N01–N08; exact accepted source124945c1 /
+Booka83053c5 FF-integrated/pushed/read back, hosted and planning endpoints
+pending. Phase1 checkpoint47462804 and all focused pre-edit checkpoints remain
+preserved; corrected04 functional links independently inspected in both formats.
+Version1.7;2026-12-17. S01's exact hosted
 source/Book and actual planning receipt9cb0414a closed10/10 before dispatch.
 No dependent edits are released before CDC checkpoint. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
 fork-none. Full Arc02-only Autonomous authority persists; stop before Arc03.
@@ -149,6 +150,11 @@ requires fresh independent composition, coupled add→native controls and whole
 Book/changed union proof. No source-only acceptance or Arc03 dispatch.
 
 ## Version history
+
+- 2026-12-17 v1.7: final local paired acceptance after04 Book correction;
+  exact124945c1/a83053c5 FF-pushed/read back with no target drift/rebase.
+  Hosted CI/publication, integrated-home proof and planning close remain open;
+  fresh independent assembled-arc execution begins on this exact stable pair.
 
 - 2026-12-17 v1.6:03 plain-only proposal read but never released/implemented;
   original functional-link contract retained. Bounded actual renderer probe
