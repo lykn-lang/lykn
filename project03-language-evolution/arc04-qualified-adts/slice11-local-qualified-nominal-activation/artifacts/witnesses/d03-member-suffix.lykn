@@ -1,0 +1,3 @@
+(type Label (Text :string value))
+(bind indexed (Label:Text[0] "ordinary indexed call"))
+(bind chained (Label:Text:call null "ordinary deeper call"))

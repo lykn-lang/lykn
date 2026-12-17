@@ -1,0 +1,11 @@
+(type Pair (Both :number left :number right))
+
+(macro d03-expand-payload (items)
+  `(kernel:spread ,items))
+
+(func spread-direct
+  :args (:array items)
+  :returns :any
+  :body (Pair:Both (d03-expand-payload items)))
+
+(bind spread-nested (Pair:Both (d03-expand-payload #a(1 2))))

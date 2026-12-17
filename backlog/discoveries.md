@@ -2429,3 +2429,9 @@ do not suppress/rename a used helper or close wider UNUS by native success.
   compiler entrypoint lifecycle contract before repair. Slice 11 keeps using
   a fresh process for the macro occurrence witness and macro-free inputs
   for same-process owner-context recovery.
+- **Contract note:** The
+  [accepted S01 design](../project03-language-evolution/arc04-qualified-adts/slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md)
+  already distinguishes the explicit `resetMacros` API from automatic
+  isolation. This replay adds concrete public and browser observations.
+  It is a documented integration limitation and a potential maintenance
+  follow-up, not a new S11 acceptance condition.

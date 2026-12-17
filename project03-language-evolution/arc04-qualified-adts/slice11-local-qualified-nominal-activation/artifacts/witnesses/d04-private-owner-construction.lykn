@@ -1,0 +1,32 @@
+(type Label Missing (Text :string value))
+(type Author (Text :string value))
+(type Attributes (Named :number __proto__))
+
+(bind label-owner Label)
+(bind text (label-owner:Text "hello"))
+(bind other (Author:Text "hello"))
+(bind detached label-owner:Text)
+(bind copied (detached "hello" 42))
+(bind unit label-owner:Missing)
+(bind attribute (Attributes:Named 7))
+
+(bind brand-key (Symbol:for "lykn.adt.owner.v1"))
+(bind brand (Object:get-own-property-descriptor text brand-key))
+(bind other-brand (Object:get-own-property-descriptor other brand-key))
+(bind copied-brand (Object:get-own-property-descriptor copied brand-key))
+(bind tag (Object:get-own-property-descriptor text "tag"))
+(bind payload (Object:get-own-property-descriptor text "value"))
+(bind proto-field (Object:get-own-property-descriptor attribute "__proto__"))
+
+(console:log "namespace-frozen" (Object:is-frozen Label))
+(console:log "singleton" (=== unit Label:Missing) (Object:is-frozen unit))
+(console:log "fresh-fielded" (not (=== text copied)) (=== brand:value copied-brand:value))
+(console:log "different-owner" (not (=== brand:value other-brand:value)))
+(console:log "tag" tag:value tag:writable tag:enumerable tag:configurable)
+(console:log "brand" (typeof brand:value) brand:writable brand:enumerable brand:configurable)
+(console:log "payload" payload:value payload:writable payload:enumerable payload:configurable)
+(console:log "prototype-data" proto-field:value proto-field:writable
+             (=== (Object:get-prototype-of attribute) Object:prototype))
+
+(set! text:value "edited")
+(console:log "mutable-payload" text:value)
