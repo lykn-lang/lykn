@@ -13,3 +13,9 @@ Canonical mdBook HTML and EPUB builds passed and the archive integrity
 check succeeded. The native baseline and post-change renderer output
 was byte-identical and observed matched in-app DOM. The representative
 parser printed the intended heading, code block and blank line.
+
+## Local release integration — 2026-12-17
+
+Arc08 and Arc09 were integrated together into Lykn `release/0.6.x` and
+Book `main`. The [joint integration record](../arc09-binding-discoverability/crc-verification.md#local-release-integration--2026-12-17)
+records the exact revisions, patch comparison, and full rerun.
