@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.14"
+version: "1.15"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -136,7 +136,11 @@ The [source census](artifacts/d07-source-migration-census.md) and
 latest-pinned populations. The [independent preflight](artifacts/d07-independent-preflight.md)
 reproduces the budget and export constraints. [Delivery 09](cc-prompt-iteration09.md)
 is the parallel evidence assignment for the compiler activation frontier.
-Delivery 08 remains the active source and Book authoring assignment.
+Delivery 08 remains the active reader-facing authoring assignment.
+[Delivery 10](cc-prompt-iteration10.md) covers manageable private
+fixture migrations identified by D07 and exercised by the D09 probe,
+without changing the same-unit activation rule or legacy exports.
+The compiler fixture handoff follows the D08 source authoring lock.
 
 ## Outcome
 
@@ -280,6 +284,9 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.15. Assign the verified private fixture migration
+  boundaries while keeping default activation and export work open.
 
 - 2026-12-17 v1.14. Preserve the joined census and independent runtime
   preflight, then open the scratch-only compiler activation probe.
