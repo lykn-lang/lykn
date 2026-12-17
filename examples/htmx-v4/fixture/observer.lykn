@@ -702,7 +702,7 @@
           #a("activate-observer" activate-observer))
           (if (!= (js:typeof (get helper 1)) "function")
             (throw (new Error (template "observer helper binding unavailable: " (get helper 0))))
-            null)))
+            null))
         (listen-runtime "htmx:config:request")
         (listen-runtime "htmx:before:request")
         (listen-runtime "htmx:before:response")
@@ -753,6 +753,6 @@
             "; visibility=" document:visibilityState))
         (catch error
           (fail-terminal (template "runtime activation failed: " error:name ":" error:message))
-          (set! runtime-status:textContent "runtime activation failed; controls remain disabled"))))
+          (set! runtime-status:textContent "runtime activation failed; controls remain disabled")))))
 
 (exports activate-observer)
