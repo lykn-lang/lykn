@@ -24,6 +24,12 @@ This is source/gate progress, not S2 acceptance: staged/served/native checks,
 eight S2 rows and all composition rows below remain open. S03 preparation is
 read-only while S2 completes; no source integration, publication or Arc04 launch.
 
+First actual S2 browser startup failed before action clicks because four
+observer property reads emitted impossible comparisons. Its fifth/final
+[correction](slice02-request-configuration-and-forms/cc-prompt-iteration05.md)
+is restricted to that fixture defect; all original evidence and all open S2/
+composition rows remain. No product HCON mismatch or S03 activation is inferred.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | VC-01 | Frozen core requirements, source seams and every applicable case/reference have a v4 disposition and owner | Forward/reverse walk of the exact Arc01 core inventory, including skips, replacements and missing native oracles | correctness-grade | V4 matrix; HT02 | open | | No mock runner result or v2 acceptance counts as v4 proof |

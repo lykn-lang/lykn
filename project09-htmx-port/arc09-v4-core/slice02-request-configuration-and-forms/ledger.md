@@ -171,6 +171,26 @@ Actual build/dist/staged consumer/classic/served guard and IAB are next; all8 RF
 and Arc09 composition remain open. Read-only S03 source-map preparation does
 not activate it or authorize source work before S2 acceptance.
 
+Actual first IAB [startup failed before clicks](artifacts/refinement04-startup-observation.md)
+at15d0c811, runId879fb96a-bdff-447f-918d-be75e0f01d69. Trace/ingress/ACKs
+were empty. [CRC independently confirmed](artifacts/refinement04-hcon-activation-finding01-crc.md)
+four necessarily false emitted property-read comparisons, not a parser/product
+mismatch. [Gate/incident report02](artifacts/refinement04-gate-return02.md) and
+[complete packet](artifacts/refinement04-final-gates02.tar.gz), SHA
+9f8547b8cc6dfd0c2bbcd46624861fef63e5655048d42cd859af823f955e209e,
+preserve actual source/staging/lock/served/raw evidence. [Served guard review](artifacts/refinement04-served-review01-crc.md)
+proves only assets/zero-ingress, not startup. Server stopped with exit130,
+port8139 free, all27 hashes unchanged. Exact staged-test lock state remains an
+explicit provenance caveat; the original source lock is restored and clean.
+
+[Refinement05](cc-prompt-iteration05.md) is the fifth/final actual pass, one
+source path: bind native keys arrays and read named lengths in the observer.
+All expectations, controls, package/tool pins and immutable prior inputs remain.
+No product/parser/compiler repair, scope reduction or budget reset. Require
+independent source/emission review, fresh committed-tree full gate and affected
+served/native proof. All8 RFs remain open; no sixth source pass without explicit
+Operator disposition if convergence fails.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/

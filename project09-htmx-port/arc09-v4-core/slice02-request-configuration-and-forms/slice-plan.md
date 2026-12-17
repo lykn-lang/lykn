@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.9"
+version: "1.10"
 ---
 
 # Request configuration and forms
@@ -164,7 +164,31 @@ passes remain separately recorded against the unchanged shared cap.
 
 ## Authority and checkpoint
 
-### Current corrective assignment — refinement04
+### Current corrective assignment — refinement05
+
+2026-12-17: [cc-prompt-iteration05.md](cc-prompt-iteration05.md) is the fifth
+and final allowed actual refinement, predecessor04. First IAB upstream ESM
+startup at source15d0c811 failed before any action; all runtime/profile/RF
+claims remain open. The [actual observation](artifacts/refinement04-startup-observation.md)
+and [independent diagnosis](artifacts/refinement04-hcon-activation-finding01-crc.md)
+identify only four wrong authored property reads in observer82–85. Bind native
+keys arrays then read their named lengths; preserve all HCON expectations.
+Only the observer source is owned by this correction. No product/parser/compiler
+change, extra stimulus or budget reset. Require semantic kernel/JS review,
+new committed-tree canonical gate, applicable unchanged-component evidence,
+new immutable served guard and full existing IAB packet. Source15d0c811 and its
+passing full check/served guard remain historical bounded evidence, not startup
+acceptance. At the cap without convergence, surface the open blocker/decision.
+
+Author readiness: CDC loaded the complete prompt-authoring guide1–532 and
+iteration/retention sections, inspected actual source/emission and source
+guides anti-pattern ID-47/ID-37, core ID-28 and surface colon/keyword sections.
+Root and CRC independently confirmed the necessarily false emitted comparisons;
+the same-form census has only4 results. The named-array repair fits the pinned
+surface language, retains actual oracles and needs no new fixture API or test
+harness. Sketch remains unexecuted until CC; actual native readiness is required.
+
+### Prior correction — refinement04
 
 2026-12-17: current correction is
 [cc-prompt-iteration04.md](cc-prompt-iteration04.md), predecessor refinement03.
@@ -443,6 +467,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.10 — Issue fifth and final refinement after actual IAB startup
+  failed before clicks. Preserve the firsthand/native observation and independent
+  four-form diagnosis; restrict repair to observer property access, retain all
+  original oracles and actual old evidence, with no product/parser/compiler change.
 
 - 2026-12-17 v1.9 — Preserve exact proposed356-case accounting and independent
   selector-owner clarification, including unrun ordinary variants. Record actual
