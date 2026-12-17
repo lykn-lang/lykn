@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -65,9 +65,10 @@ native controls and corrected cross-format links. Both candidates are FF-pushed/
 read back; source50023595305/Book50023601032 hosted endpoints SUCCESS,
 integrated own-bin/packages13/13 and planning close970695fb readback complete.
 Fresh selected independent CDC reproduced native13/13,union6/6,whole457/457
-and normalformats. Final assembled close/retro/receipt review remains pending; no
-final acceptance is inferred. Arc02/project remain active;
-no Arc03 assignment or historical-loss waiver is inferred.
+and normalformats. Fresh independent CDC ACCEPTED assembled46a34beb close/
+retrospective/receipts and confirmed actual publication4f4d56e2. Arc02 closes
+6/6,20child rows and P12-02 is done. Project12 remains active for later owning
+arcs/project-wide criteria; stop before Arc03. No historical-loss waiver extends.
 
 ## Historical Arc01 execution and decisions
 
@@ -403,6 +404,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.11: fresh independent final acceptance and actual normal
+  publication4f4d56e2 confirmed; Arc02 closes6/6,20child rows, P12-02 done.
+  Exact source124945c1/Booka83053c5 hosted/public endpoints and bounded
+  residual/chronology limits retained. Project stays active; Arc03 unopened.
 
 - 2026-12-17 v1.10: both Arc02 slices close10/10 through actual hosted,
   public Book and planning endpoints. Fresh independent assembled technical

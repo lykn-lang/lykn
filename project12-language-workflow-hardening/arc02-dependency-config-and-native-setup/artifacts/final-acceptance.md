@@ -102,3 +102,21 @@ Native OS access is not confined by Deno JS write grants. No cold-cache,
 cross-platform, serverless, compiled-native production or graphical-reader
 verdict is claimed. Arc02 acceptance does not close the project-wide criteria
 or authorize Arc03. No blocker remains for final planning publication/readback.
+
+## Actual acceptance publication receipt
+
+2026-12-17: independent read-only git ls-remote returned planning
+4f4d56e2f1f2cc8ae0e7eae91f405a740391ceff. I inspected its complete delta
+from assessed46a34beb: only this unaltered104-line assessment and the
+coordinator's recognition in cdc-verification.md were added. The committed
+assessment matched the reviewer-authored file byte for byte;46a34beb is an
+ancestor. The accepted assembled records are therefore actually published,
+not awaiting a predicted receipt. Live source release/0.6.x remains exact
+124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb and Book main remains exact
+a83053c500fed491f9fe17c513179dd235c55ac9. No product drift or new concern
+requires repeated hosted/product execution. Readback bytes are retained at
+source target/p12-a02/arc/cdc-independent01/published-lang-refs01.txt and
+published-book-refs01.txt. Foreign planning state remains untouched. This
+satisfies the outstanding publication condition for the accepted arc; the
+coordinator may close D06/P12-02 using this actual receipt. This appended
+receipt itself has no asserted future commit hash. Stop before Arc03 remains.

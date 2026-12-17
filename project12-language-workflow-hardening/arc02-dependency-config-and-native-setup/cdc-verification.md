@@ -10,8 +10,9 @@ is copied from its retained review output, with executable driver also tracked.
 Final assessment of this assembled closure/retrospective and actual hosted/
 public/planning receipts has now independently ACCEPTED candidate46a34beb;
 the [reviewer's final assessment](artifacts/final-acceptance.md) supplies the
-actual capability/delivery/chronology verdict. D06/P12-02 remain open only
-until normal publication/readback of these accepted records actually occurs.
+actual capability/delivery/chronology verdict. Accepted records were normally
+published/read back4f4d56e2f1f2cc8ae0e7eae91f405a740391ceff and independently
+confirmed by that reviewer. D06/P12-02 are done; Arc02 closes6/6 and20child rows.
 
 ## Direct assembled evidence
 
@@ -63,8 +64,11 @@ residual receivers are P08 AD-SP01/CLI-04 and P07 UNUS-CALL-01/A3-04; wider
 owners retain their work. No extra CLI command, runtime repair, lock/install/
 grant policy, Arc03 staging work, unrelated propagation or registry release.
 
-Current D01–D05 technical/delivery acceptance is supported by actual assembled
-proof and exact child endpoints. D06 requires fresh independent review of these
-committed close records, retrospective and actual delivery/planning receipts,
-then normal final planning publication/readback. Project remains active for
-later owning arcs and project-wide Book/adopter criteria.
+All D01–D06 acceptance is supported by actual assembled proof, exact child
+endpoints and fresh independent final assessment/publication confirmation.
+The reviewer inspected the complete46a34beb→4f4d56e2 publication delta and
+byte-compared its unaltered assessment. Its appended actual receipt is retained
+in final-acceptance.md. Project remains active for later owning arcs and
+project-wide Book/adopter criteria; stop before Arc03. This additive status/
+receipt is normally published next, with actual readback returned as evidence,
+without predicting its own hash or repeating proved product gates.

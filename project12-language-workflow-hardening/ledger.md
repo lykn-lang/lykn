@@ -8,7 +8,9 @@ delivery accepted atc0b5acde/e7d0d4e9; actual shared-writer handoff and normal
 planning push/readback21b525d4 close S01 10/10. S02 closes10/10 at124945c1/
 a83053c5 with actual hosted/public success and planning970695fb receipt.
 Fresh independent native13/13,union6/6,whole457/457/19unchanged exclusions
-and normalformats pass; P12-02 stays open for final assembled closure/receipt review.
+and normalformats pass. Fresh independent final acceptance and actual normal
+publication4f4d56e2 independently confirmed; P12-02 is done. Other project-wide
+criteria remain open; no Arc03 assignment is opened.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.
@@ -16,7 +18,7 @@ Book, integration or independent-review acceptance. Evidence begins as attested;
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P12-01 | Arc01 delivers dependable control flow and reference diagnostics | Independent child reviews and composed typed throw/try/member controls on maintained affected routes | correctness-grade | DX03–05 | done | All three slices closed10/10; c1b/8fa runtime/native/Book composition and actual delivery reproduced; fresh independent arc assembly accepted at2df19a2f and actual acceptance publication a506080d independently confirmed | Existing broader JSCF/UNUS findings retain concrete residual owners; Arc01 closed7/7 |
-| P12-02 | Arc02 delivers explicit project configuration and scoped native setup | Conflicting/clean config controls, failed and passing native grants with resolved config/library paths | correctness-grade | DX01/07 | open | — | Native runtime success and setup guidance are distinct claims |
+| P12-02 | Arc02 delivers explicit project configuration and scoped native setup | Conflicting/clean config controls, failed and passing native grants with resolved config/library paths | correctness-grade | DX01/07 | done | Arc02 closed6/6,20child rows; fresh independent13native/6union/457whole and normalformats, exact124/a830 CI/publication, final acceptance46a34beb and actual publication4f4d56e2 independently confirmed | Native runtime/setup claims remain distinct and warm macOS ARM64 bounded; residual owners stay open |
 | P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | open | — | No publish required; application staging contract must be settled |
 | P12-04 | Arc04 delivers verified provider/header/deployment recipes | Fresh generated provider four named tests, literal Headers assertions, actual tutorial deployment command | correctness-grade | DX06/08/10 | open | — | Network setup failure does not prove dependency incompatibility |
 | P12-05 | Every delivery change has a paired accepted Lykn Book update | Walk all twelve planned slices and final changed files against Book revisions, fence/runtime/command and rendered evidence | correctness-grade | Duncan 2026-12-16 follow-up | open | — | No slice closes with Book delivery postponed |

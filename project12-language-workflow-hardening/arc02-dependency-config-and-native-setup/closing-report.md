@@ -1,9 +1,9 @@
-# Arc02 closing report — proposed final acceptance
+# Arc02 closing report — accepted and published
 
-2026-12-17. Both slices close10/10. The assembled local capability and exact
-source/public Book delivery are proved; fresh independent review of this
-assembled close/retrospective and actual delivery/planning receipts is the
-remaining D06 gate. No Arc03 assignment is opened.
+2026-12-17. Arc02 closes6/6, both slices10/10 (20child rows). Fresh independent
+CDC ACCEPTED assembled46a34beb capability/close/retrospective and actual
+delivery receipts. Accepted records normal-pushed/read back4f4d56e2f1f2cc8ae0e7eae91f405a740391ceff
+and independently confirmed, completing D06/P12-02. No Arc03 assignment is opened.
 
 Adding dependencies now prepares the project being edited, including latest
 lookup, cache preparation and best-effort kind detection, with native owning
@@ -67,5 +67,7 @@ deno.json negative;03 plain-only direction was never implemented,04 restored
 functional navigation. Four numbered follow-ups count within five. No Arc01
 historical exception applies. Shared planning reconciliation retained both
 foreign histories after actual writer handoff; later normal own-path pushes
-preserved live foreign P03/P09 work without another rewrite. Final independent
-closure/receipt review remains required before this proposed close is accepted.
+preserved live foreign P03/P09 work without another rewrite. The fresh
+[final acceptance and actual publication receipt](artifacts/final-acceptance.md)
+complete formal closure; final additive status publication is a receipt step,
+not another product change or a self/future-hash assertion.
