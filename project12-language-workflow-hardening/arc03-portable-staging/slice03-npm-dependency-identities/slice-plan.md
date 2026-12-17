@@ -1,6 +1,6 @@
 # Slice03 — Faithful npm dependency identities
 
-Version1.0,2026-12-17. Status: issued, intake-only; implementation not released.
+Version1.1,2026-12-17. Status: phase1 independently reviewed; phase2 released.
 First executed slice of Arc03: **S03→S01→S02→S04**. Original IDs retained.
 Read [arc plan](../arc-plan.md), [ledger](ledger.md), [complete prompt](cc-prompt.md).
 
@@ -69,19 +69,45 @@ merge, tag, registry release, unrelated push or next arc.
 ## Current assignment / checkpoint
 
 Current prompt: [follow-up01](cc-prompt-iteration01.md), read with preserved
-initial prompt. Phase1 only: full required reading with recovered truncation and source-cited
+initial prompt. Phase1 assignment was full required reading with recovered truncation and source-cited
 contract readback while both tracked trees remain clean at pinned inputs. CC
 records actual receipts/contract, candidate command plan and missing inputs,
 then yields **before dependent edits or implementation tests**. CDC independently
 checks the readback and commits a dated phase2 release here before CC edits.
-This initial entry is not that release and does not assert intake compliance.
+The initial entry did not release implementation; the following dated decision
+does, after actual intake and independent review.
+
+### CDC phase2 release — 2026-12-17 15:57 UTC
+
+CDCgpt-6.1-sol high read the complete actual
+[CC intake/readback](artifacts/cc-evidence.md) after CC yielded, checked the
+source-cited parser/caller/order/raw-versus-effective/publish/consumer claims
+against inspected baseline definitions, and independently rechecked both clean
+tracked pins124945c1/a83053c5. Own bin and release hash remain4033aad6…f61a4;
+no implementation or candidate gate preceded the reading checkpoint. Required
+reading receipts are CC-attested; the readback's governing behavioral claims
+were independently assessed, rather than treating a checklist as acceptance.
+Follow-up01's actual later chronology and exact internal-space/edge/control
+contract are explicit and understood. No missing required input or semantic
+blocker remains for this bounded S03 implementation.
+
+**Release phase2 now, after this decision is committed.** CC owns the allowed
+source/Book product files/index/build execution until stable paired yield.
+Implement initial prompt plus preserved01, with no expansion into S01/S02/S04;
+all N01–N10 remain open. Keep attempts/outputs and the required literal render
+absence checkpoint. CDC does not run concurrent task builds/installs during
+CC ownership. At yield CC supplies the canonical attested row walk/artifact
+inventory/bubble-up required by closing guidance (closing-report.md), with
+N09/N10 honestly pending CDC delivery; that report is not independent acceptance.
+Conditional close guidance must be read before writing it. CDC alone updates
+plans/ledger/review/retro/remote endpoints. No Operator reconfirmation needed.
 
 ## Assignment history
 
 | Date | Prompt | Predecessor/reason | Disposition |
 | --- | --- | --- | --- |
 | 2026-12-17 | cc-prompt.md,392199d7 | Initial complete S03 first-executed intake assignment | Preserved; contract supplemented by01 while intake active |
-| 2026-12-17 | cc-prompt-iteration01.md | Initial §3.2 internal-space/range ambiguity; preserve opaque version text, reject edge whitespace/controls | Active intake-only, before CDC phase2 release |
+| 2026-12-17 | cc-prompt-iteration01.md | Initial §3.2 internal-space/range ambiguity; preserve opaque version text, reject edge whitespace/controls | Intake reviewed; phase2 released by dated committed checkpoint |
 
 Executed implementation refinement passes:0/5. Follow-up01 corrects the
 pre-edit contract while intake is underway; no implementation was yet released.
@@ -89,5 +115,7 @@ Initial prompt and actual later-reading chronology remain preserved.
 
 ## Version history
 
+- 2026-12-17 v1.1: actual complete CC intake/readback reviewed independently;
+  clean immutable product inputs verified, phase2 released only after commit.
 - 2026-12-17 v1.0: source-grounded complete S03 first-executed open set, paired
   Book and ten-row delivered endpoint; intake-only issue, no implementation yet.
