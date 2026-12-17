@@ -57,7 +57,9 @@ the loader's generic npm-install suggestion.
 Use a fresh project at s02/cc01/native-raw, owning config nodeModulesDir:auto,
 and a conflicting manual parent. Actual candidate `lykn add npm:@tursodatabase/database@0.8.4`
 must succeed without symlink, retain exact import pair and leave nonowner bytes.
-Source-grounded initial-execution clarification: native new.rs301–365 can find
+The dated [initial-execution clarification01](cc-prompt-amendment01.md) preserves
+the post-checkpoint sequence without altering issued707a or initial reading.
+Source-grounded clarification: native new.rs301–365 can find
 local testing beside invocation cwd/executable and write a nonempty testing
 project.local.json (guide15 ID00 describes this). Inspect actual scaffold before
 calling a fixture raw. Preserve generated owned overlay bytes/provenance, then
