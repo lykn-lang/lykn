@@ -319,3 +319,69 @@ unchanged reviewed candidate from before the correction. The previously
 released render01 and its actual HTML/EPUB and href evidence remain
 unchanged. No repeat render was performed. Both commits have the required
 contiguous trailers. Source and Book status were clean after commits.
+
+## Follow-up03 intake only
+
+Read complete cc-prompt-iteration03.md (5b3f75ff), current slice plan,
+ledger and CDC Review01, preserved original prompt and follow-ups01/02,
+and the cited actual source and Book sections. Read Rust
+rust-guidelines/guides/03-error-handling.md EH-14 in full, lines529–565.
+The original full manifest and its recovered reading receipts remain above.
+No claim of earlier compliance is added. Both tracked trees were clean
+at intake, source 0dc1cd2377579995f76a2ec1f52c3ee879b821ec and
+Book 4b63c1ab13410bc13e0868a2b1785b3dba208407, on the assigned branches.
+
+### Four findings and proposed bounded repairs
+
+1. N06. Book 5-project-structure.md:70–90 shows generator as an alias
+   for astring, then points to the CLI staged example. dist.rs:1926–1956
+   emits imports only when supplied, and stage_runtime:1223–1230 passes
+   staged_imports. build_dist:2076–2086 creates that map only for plugin
+   workspaces. Ordinary member imports generate npm identity metadata
+   without preserving arbitrary runtime aliases. CDC Review01's actual
+   cdc01/run01.log succeeds with canonical astring, while run-alias01.log
+   fails on generator. Retain the custom identity example and explain
+   its runtime mapping requirement and compile-only fence. Keep the
+   canonical runnable astring lesson, without a consumer-map workaround.
+2. N06. Book 4-lykn-cli.md:883–889 says no npm package installation.
+   The actual cdc01/run01.log reports Initialize astring@1.9.0 and CDC
+   inspected node_modules/astring pointing into .deno. main.rs:724–740
+   selects the owning config for run, and :828–833 passes it to Deno.
+   The example's nodeModulesDir auto prepares cached package files.
+   Explain this preparation and the absence of a separate npm CLI or
+   publication step. Preserve warm-cache and platform limitations.
+3. N06/N07. Book 4-lykn-cli.md:645 starts the native addon h2 and
+   :824 puts the pure-JS metadata h3 under it. Promote the metadata
+   lesson to its own ordinary h2 and preserve native grants and trust
+   material at :786–822. Review the complete rendered headings and
+   relative chapter links in both HTML and EPUB.
+4. N06. config.rs:482–495 exposes a fallible extract_npm_deps without
+   an Errors section. EH-14 requires one for public fallible functions.
+   Its Invalid variant names an unsupported target and alias; Conflict
+   names a package and two distinct literal version requests. Parser
+   :499–560 accepts explicit structural npm identities with optional
+   subpaths, preserves internal ASCII spaces and does no range solving.
+   Add only the public doc comment, with those two failure conditions.
+
+No executable change is needed. Retain independently reproduced
+executable gates at0dc1 only after proving the final source diff is
+documentation-only. After a committed CDC release, use restricted PATH
+and native which proof, fresh own-bin/five packages, fmt and committed
+citation checks. Retest changed Book fences with both absolute docs
+paths, preserve actual generated outputs, and render normal HTML/EPUB
+to new cc02/book01 after CDC's immediate literal absence check. Retain
+unchanged Book tooling test evidence if its subtree remains unchanged.
+No missing required inputs found. No product edits, builds or renders
+have occurred for03. Await CDC's committed dated phase2 release.
+
+### Intake citation correction before release
+
+CDC identified transposed line references in finding 4. Reread the actual
+numbered source at0dc1. config.rs:458–475 defines NpmDependencyError,
+including Invalid and Conflict. The private parser is :477–515.
+The public function and its existing documentation are :517–524, with
+error construction at :528–533 and :545–555. The previous :482 and
+:499–560 references were inaccurate. The required # Errors section
+belongs immediately before the public function at :521. This correction
+was made after the initial readback and before any product edit or
+build. The substantive finding remains unchanged.

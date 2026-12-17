@@ -41,6 +41,14 @@ Independent executable source gates are now reproduced at0dc1; final Rustdoc-onl
 identity/citation and repaired Book proof remain pending03. No product code was
 edited by CDC.
 
+Own additional runtime negative fixture negative01 stages0, then an unedited
+outside-ancestry package exits1 with the expected assertion demanding41 while
+astring generates42. Its run-negative01.log is retained. Plain payload diff
+initially reports only Deno-created node_modules; explicit exclusion of that
+runtime preparation directory gives exit0/payload-diff01.log. Generated code and
+metadata bytes are unchanged by the consumer. These are actual expected
+failures/preparation effects, not failed metadata-normalization proof.
+
 Own static fixtures copy the exact Book canonical assertion and generator
 variant into new producer/alias inputs, stage through actual candidate bin,
 then copy whole unedited packages into new outside-ancestry consumers. Both

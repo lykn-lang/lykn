@@ -1,6 +1,6 @@
 # Slice03 — Faithful npm dependency identities
 
-Version1.3,2026-12-17. Status: prose/API documentation repair intake; acceptance open.
+Version1.3,2026-12-17. Status: bounded prose/API documentation repair released; acceptance open.
 First executed slice of Arc03: **S03→S01→S02→S04**. Original IDs retained.
 Read [arc plan](../arc-plan.md), [ledger](ledger.md), [complete prompt](cc-prompt.md).
 
@@ -102,6 +102,25 @@ N09/N10 honestly pending CDC delivery; that report is not independent acceptance
 Conditional close guidance must be read before writing it. CDC alone updates
 plans/ledger/review/retro/remote endpoints. No Operator reconfirmation needed.
 
+### CDC03 phase2 release — 2026-12-17 16:35 UTC
+
+CDC reviewed CC's complete03 intake/readback and actual cited definitions /
+Book context. One transposed function-line citation was corrected in CC's own
+dated appended receipt before this release, with original wording retained.
+The four behavioral findings and bounded remedies are understood. Source
+0dc1cd2377579995f76a2ec1f52c3ee879b821ec and Book
+4b63c1ab13410bc13e0868a2b1785b3dba208407 independently rechecked clean.
+CDC's own full safe-PATH check/publishing gates have finished successfully;
+two conditional npm checks remain explicitly unrun, not pack passes.
+
+**After this checkpoint is committed, release03 phase2:** CC owns source/Book
+mutation/index/builds for only the config.rs Rustdoc and two Book prose/context
+repairs specified in03. All executable source remains unchanged. Prior outputs,
+generator failure, canonical/negative proof and initial noncompliance history
+stay intact. New cc02 render paths require the immediate independent absence
+checkpoint. CDC will do no concurrent task builds or product edits before stable
+yield. All rows remain open; no source/Book integration or acceptance yet.
+
 ## Assignment history
 
 | Date | Prompt | Predecessor/reason | Disposition |
@@ -109,7 +128,7 @@ plans/ledger/review/retro/remote endpoints. No Operator reconfirmation needed.
 | 2026-12-17 | cc-prompt.md,392199d7 | Initial complete S03 first-executed intake assignment | Preserved; contract supplemented by01 while intake active |
 | 2026-12-17 | cc-prompt-iteration01.md | Initial §3.2 internal-space/range ambiguity; preserve opaque version text, reject edge whitespace/controls | Intake reviewed; phase2 released by dated committed checkpoint |
 | 2026-12-17 | cc-prompt-iteration02.md | Actual inherited-PATH local npm/Node execution inside two full gates; preserve original evidence, fresh restricted-PATH full proof with conditional npm bodies explicitly unrun | Executed/returned stable pair for review; historical launches remain noncompliant |
-| 2026-12-17 | cc-prompt-iteration03.md | Independent Review01: generator staged runtime claim, cache preparation wording, ordinary heading context and required public # Errors docs | Active intake-only; CDC source gates retain execution ownership until dated03 release |
+| 2026-12-17 | cc-prompt-iteration03.md | Independent Review01: generator staged runtime claim, cache preparation wording, ordinary heading context and required public # Errors docs | Intake reviewed/citation corrected; bounded phase2 released by dated committed checkpoint |
 
 Completed implementation refinement passes:1/5 (02 compliant gate correction);
 03 assigns second real pass, initially readback only. Follow-up01 corrected the
