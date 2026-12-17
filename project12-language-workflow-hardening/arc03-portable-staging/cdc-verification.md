@@ -10,6 +10,20 @@ own current composition/Book and assesses actual final records/receipts.
 Initial fresh read-only intake precedes committed reviewed execution release.
 No source/Book repair is delegated to the independent reviewer.
 
+## Reviewed execution release
+
+2026-12-17. Coordinating CDC read the complete220-line fresh
+[intake/oracle report](artifacts/independent-composition.md), including recovered
+bounded output, and independently observed both task trees clean at the exact
+pair below. The source-cited plan satisfies the issued packet. Provider-local
+overrides of BOTH inherited astring keys must be genuine config inputs;
+dependencies:{} and unchanged admitted payload are actual oracles, with no
+consumer rescue or generated edits. Fresh reviewer now exclusively owns
+source/Book build, helper, test and ignored-output execution through local
+composition yield. Parent retains Git/planning and performs no competing
+product calls. Normal render still awaits FOUR immediate other-actor checks
+of the report's exact book01/render01.log paths. S05–S08 remain open.
+
 Current exact pair4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7 /
 51ae10d9b8454d318ef01663be4bca8c68844326 has successful exact sourceCI50168897141
 all6 and Book50168910927 Pages/latest, actual publicHTML3 byte equality and

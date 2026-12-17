@@ -151,7 +151,9 @@ finding. Fresh fetched source release90c and Bookmainadf remain ancestors;
 langmain7f7 unchanged, no rebase/composition drift. E09 actual product delivery
 and E10 planning close receipts remain open. [Selected raw evidence](artifacts/review01/)
 preserves original exact-af runtime inputs/results and current Book proof;
-full raw gate logs and generated populations remain in their ignored homes.
+full raw gate logs and explicitly snapshotted Book populations remain in their
+ignored homes. Conventional ephemeral full-source doctest output is not claimed
+as a separately archived original population.
 
 ## Actual authorized delivery — E09 accepted
 
