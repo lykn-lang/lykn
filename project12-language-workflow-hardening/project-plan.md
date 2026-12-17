@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.23"
+version: "1.24"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -66,9 +66,13 @@ all6 and Book50151915950 Pages/latest pass, public asset897723923/payloads and
 fresh integrated own-bin shadow42/generator0 verified. All10 child rows done:
 complete close/retro/bubble-up normally published and remotely read back at
 eff0c22e975baead34440b0bd1dfab08432e1e51. Final close metadata6c33d8e0 is also
-published/read back. S04 full assignment now issues intake-only at clean90c/adf
-with resolved exports/files/compatibility contract; all10 child rows and fresh
-arc assembly remain open. No dependent edits before reviewed committed checkpoint.
+published/read back. S04 full assignment initially issued intake-only at clean90c/adf
+with resolved exports/files/compatibility contract. Full actual source-cited intake
+and pre-edit clarification were reviewed at independently clean pins before
+checkpoint027bb7992207b07b913e9ef8998f22a9e8793672, normally published/read back.
+E01done/nineopen; CC now owns allowed product/index/build phase2 exclusively.
+Active planning writes use /private/tmp/lykn-p12-a03-planning-sync01 to preserve
+active foreign canonicalP09 work. Fresh arc assembly remains open.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
 here; current proof uses fresh verified materialization. S02/S04 and independent
 assembled arc remain open; no future scope or runtime success is inferred.
