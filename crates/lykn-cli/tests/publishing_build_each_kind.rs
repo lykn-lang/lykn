@@ -314,11 +314,15 @@ fn build_macro_module_produces_correct_dist() {
     let lykn_meta = &parsed["lykn"];
     assert_eq!(lykn_meta["kind"], "macro-module");
 
-    // package.json includes .lykn in files
+    // The literal payload includes the copied macro source.
     let pkg_json = fs::read_to_string(dist.join("package.json")).unwrap();
+    let pkg_json: serde_json::Value = serde_json::from_str(&pkg_json).unwrap();
     assert!(
-        pkg_json.contains("*.lykn"),
-        "package.json files array should include *.lykn"
+        pkg_json["files"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("mod.lykn")),
+        "package.json files array should include mod.lykn"
     );
 }
 

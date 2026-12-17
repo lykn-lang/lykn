@@ -550,6 +550,24 @@ from workspace organization.
 
 ---
 
+## Public package paths and staged files
+
+Package exports choose public paths independently of module-level
+`(exports)` bindings. Runtime and tooling packages can declare a string
+entry or an object of exact public keys in `deno.json`. Targets may name
+`.lykn`, `.lyk` or `.js` sources and resolve to current member-owned JavaScript.
+`lykn dist` writes those outputs to both Deno and npm metadata. The npm
+`main` field names the `.` target when present. Helper-only and empty maps
+have no `main`. Omitted or null exports retain an npm `mod.js` default only
+when a current owned output exists, while Deno retains null.
+
+The generated npm `files` array lists eligible staged files by relative path,
+including private JavaScript, present README and LICENSE files, and declared
+plugin assets and descriptor. Public exports govern package imports separately
+from payload membership. Macro modules retain their generated `VERSION` stub
+and source-copy behavior. This local staging metadata does not establish a
+registry publication or npm pack result.
+
 ## ID-26: The lykn Compilation Pipeline
 
 **Strength**: MUST

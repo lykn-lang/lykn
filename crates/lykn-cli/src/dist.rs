@@ -53,6 +53,14 @@ pub enum DistError {
         message: String,
     },
 
+    /// A public export or eligible staged payload cannot be represented safely.
+    #[error("invalid public exports for {package} at {}: {message}", path.display())]
+    PublicExports {
+        package: String,
+        path: PathBuf,
+        message: String,
+    },
+
     /// Workspace identities or generated package output directories collide.
     #[error("ambiguous workspace package identity at {}: {message}", path.display())]
     WorkspaceIdentity { path: PathBuf, message: String },
@@ -432,6 +440,189 @@ fn package_exports(
         }
     }
     Ok(result)
+}
+
+// The same admitted targets drive both metadata formats. The Deno value
+// retains the source declaration's string/object/null form.
+struct PublicExports {
+    deno: serde_json::Value,
+    targets: BTreeMap<String, PathBuf>,
+}
+
+impl PublicExports {
+    fn from_targets(exports: &BTreeMap<String, ExportTarget>, string_form: bool) -> Self {
+        let targets = exports
+            .iter()
+            .map(|(key, target)| (key.clone(), target.output.clone()))
+            .collect::<BTreeMap<_, _>>();
+        let mut result = Self {
+            deno: serde_json::Value::Null,
+            targets,
+        };
+        let npm = result.npm_targets();
+        result.deno = if string_form {
+            serde_json::Value::String(npm["."].clone())
+        } else {
+            serde_json::Value::Object(
+                npm.into_iter()
+                    .map(|(key, value)| (key, value.into()))
+                    .collect(),
+            )
+        };
+        result
+    }
+
+    fn npm_targets(&self) -> BTreeMap<String, String> {
+        self.targets
+            .iter()
+            .map(|(key, output)| {
+                (
+                    key.clone(),
+                    format!("./{}", output.to_string_lossy().replace('\\', "/")),
+                )
+            })
+            .collect()
+    }
+}
+
+fn public_export_error(pkg: &PackageConfig, root: &Path, message: impl Into<String>) -> DistError {
+    DistError::PublicExports {
+        package: pkg.name.clone(),
+        path: root.join("deno.json"),
+        message: message.into(),
+    }
+}
+
+fn ordinary_public_exports(
+    root: &Path,
+    pkg: &PackageConfig,
+    nested: &[NestedWorkspaceMember],
+) -> Result<PublicExports, DistError> {
+    let sources = package_js_output_sources(root, nested).map_err(|error| {
+        public_export_error(
+            pkg,
+            root,
+            match &error {
+                DistError::Io { path, .. }
+                    if fs::symlink_metadata(path)
+                        .is_ok_and(|metadata| metadata.file_type().is_symlink()) =>
+                {
+                    format!(
+                        "dangling symlink in current export inventory: {}",
+                        path.display()
+                    )
+                }
+                _ => format!(
+                    "cannot inspect current export inventory for {}: {error}",
+                    pkg.exports
+                ),
+            },
+        )
+    })?;
+    if pkg.exports.is_null() {
+        let mut targets = BTreeMap::new();
+        let mut mods = sources
+            .iter()
+            .filter(|(_, output)| output == Path::new("mod.js"));
+        if let Some((source, _)) = mods.next() {
+            if mods.next().is_some() {
+                return Err(public_export_error(
+                    pkg,
+                    root,
+                    "ambiguous implicit mod.js output",
+                ));
+            }
+            let canonical_root = root
+                .canonicalize()
+                .map_err(|_| public_export_error(pkg, root, "cannot resolve package root"))?;
+            let canonical = source
+                .canonicalize()
+                .map_err(|_| public_export_error(pkg, root, "missing implicit mod.js source"))?;
+            if !canonical.starts_with(&canonical_root)
+                || nested
+                    .iter()
+                    .any(|member| canonical.starts_with(&member.root))
+            {
+                return Err(public_export_error(
+                    pkg,
+                    root,
+                    "implicit mod.js source is outside the owning package",
+                ));
+            }
+            targets.insert(".".to_owned(), PathBuf::from("mod.js"));
+        }
+        return Ok(PublicExports {
+            deno: serde_json::Value::Null,
+            targets,
+        });
+    }
+    let exports = package_exports(root, pkg).map_err(|error| {
+        let detail = match error {
+            DistError::Plugin { path, message, .. } => format!("{}: {message}", path.display()),
+            other => other.to_string(),
+        };
+        public_export_error(pkg, root, format!("declaration {}: {detail}", pkg.exports))
+    })?;
+    let canonical_root = root.canonicalize().map_err(|error| {
+        public_export_error(pkg, root, format!("cannot resolve package root: {error}"))
+    })?;
+    for (key, target) in &exports {
+        let invalid = |message: &str| {
+            public_export_error(
+                pkg,
+                root,
+                format!(
+                    "export {key:?} targeting {}: {message}",
+                    target.source.display()
+                ),
+            )
+        };
+        let raw_target = if let Some(value) = pkg.exports.as_str() {
+            value
+        } else {
+            pkg.exports
+                .get(key)
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or_default()
+        };
+        if key.contains(['*', '?', '#', '%']) || raw_target.contains(['*', '?', '#', '%']) {
+            return Err(invalid("unsupported public key or target"));
+        }
+        let canonical = target
+            .source
+            .canonicalize()
+            .map_err(|_| invalid("missing source"))?;
+        if !canonical.starts_with(&canonical_root)
+            || nested
+                .iter()
+                .any(|member| canonical.starts_with(&member.root))
+        {
+            return Err(invalid("source is outside the owning package"));
+        }
+        let mut matches = sources
+            .iter()
+            .filter(|(_, output)| output == &target.output);
+        let Some((source, _)) = matches.next() else {
+            return Err(invalid("no current owned JavaScript output"));
+        };
+        if matches.next().is_some() {
+            return Err(public_export_error(
+                pkg,
+                root,
+                format!(
+                    "export {key:?}: multiple sources both emit {}",
+                    target.output.display()
+                ),
+            ));
+        }
+        if source.canonicalize().ok().as_ref() != Some(&canonical) {
+            return Err(invalid("unowned JavaScript output"));
+        }
+    }
+    Ok(PublicExports::from_targets(
+        &exports,
+        pkg.exports.is_string(),
+    ))
 }
 
 fn validate_plugin(
@@ -1468,20 +1659,6 @@ fn package_js_output_sources(
     Ok(sources)
 }
 
-fn normalized_plugin_exports(exports: &BTreeMap<String, ExportTarget>) -> serde_json::Value {
-    serde_json::Value::Object(
-        exports
-            .iter()
-            .map(|(key, target)| {
-                (
-                    key.clone(),
-                    serde_json::Value::String(format!("./{}", target.output.to_string_lossy())),
-                )
-            })
-            .collect(),
-    )
-}
-
 fn write_plugin_descriptor(
     dist_dir: &Path,
     pkg: &PackageConfig,
@@ -1643,23 +1820,37 @@ fn stage_runtime(
     }
     generate_dts_stubs(&dist_dir)?;
     copy_root_files(project_root, &dist_dir);
-    let normalized_exports = plugin_payload
-        .as_ref()
-        .map(|(exports, _)| normalized_plugin_exports(exports));
+    let public_exports = if let Some((exports, _)) = &plugin_payload {
+        PublicExports::from_targets(exports, false)
+    } else {
+        ordinary_public_exports(&pkg_path, pkg_config, nested_members)?
+    };
     let plugin_meta = pkg_config.lykn.plugin.as_ref().map(|_| &pkg_config.lykn);
     write_deno_json(
         &dist_dir,
         pkg_config,
         plugin_meta,
-        normalized_exports.as_ref(),
+        Some(&public_exports.deno),
         imports.plugin.or(imports.member),
     )?;
-    write_package_json(&dist_dir, pkg_config, imports.root)?;
     if let (Some(plugin), Some((exports, _))) =
         (pkg_config.lykn.plugin.as_ref(), plugin_payload.as_ref())
     {
         write_plugin_descriptor(&dist_dir, pkg_config, plugin, exports)?;
     }
+    let assets = plugin_payload
+        .as_ref()
+        .map_or(&[][..], |(_, assets)| assets.as_slice());
+    let files = admitted_files(
+        &dist_dir,
+        pkg_config,
+        &current_outputs,
+        assets,
+        false,
+        plugin_payload.is_some(),
+    )?;
+    verify_public_files(&dist_dir, pkg_config, &public_exports, &files)?;
+    write_package_json(&dist_dir, pkg_config, imports.root, &public_exports, &files)?;
     write_build_stamp(&dist_dir)?;
 
     Ok(())
@@ -1693,7 +1884,17 @@ fn stage_macro_module(
 
     copy_root_files(project_root, &dist_dir);
     write_deno_json(&dist_dir, pkg_config, Some(&pkg_config.lykn), None, None)?;
-    write_package_json(&dist_dir, pkg_config, None)?;
+    let mut targets = BTreeMap::new();
+    targets.insert(".".to_owned(), PathBuf::from("mod.js"));
+    let public_exports = PublicExports {
+        deno: serde_json::Value::String("./mod.js".to_owned()),
+        targets,
+    };
+    let mut outputs = package_js_outputs(&pkg_path, nested_members)?;
+    outputs.insert(PathBuf::from("mod.js"));
+    let files = admitted_files(&dist_dir, pkg_config, &outputs, &[], true, false)?;
+    verify_public_files(&dist_dir, pkg_config, &public_exports, &files)?;
+    write_package_json(&dist_dir, pkg_config, None, &public_exports, &files)?;
     write_build_stamp(&dist_dir)?;
 
     Ok(())
@@ -2396,11 +2597,99 @@ fn write_deno_json(
     write_text(&dist_dir.join("deno.json"), &format!("{json}\n"))
 }
 
+// Select only current outputs and explicitly eligible staged files. In
+// particular, a stale build artifact cannot add itself to the payload.
+fn admitted_files(
+    dist: &Path,
+    pkg: &PackageConfig,
+    outputs: &HashSet<PathBuf>,
+    assets: &[PathBuf],
+    macro_module: bool,
+    plugin: bool,
+) -> Result<BTreeSet<String>, DistError> {
+    let mut files = BTreeSet::new();
+    let mut admit = |relative: &Path| -> Result<(), DistError> {
+        let path = dist.join(relative);
+        if !fs::symlink_metadata(&path).is_ok_and(|metadata| metadata.file_type().is_file()) {
+            return Err(public_export_error(
+                pkg,
+                dist,
+                format!("missing staged payload file {}", relative.display()),
+            ));
+        }
+        let name = relative.to_str().ok_or_else(|| {
+            public_export_error(
+                pkg,
+                dist,
+                format!("non-UTF-8 payload path {}", relative.display()),
+            )
+        })?;
+        if clean_relative_path(name).as_deref() != Some(relative)
+            || name.contains(['*', '?', '[', ']', '{', '}', '!'])
+        {
+            return Err(public_export_error(
+                pkg,
+                dist,
+                format!("unsafe literal payload path {name:?}"),
+            ));
+        }
+        files.insert(name.replace('\\', "/"));
+        Ok(())
+    };
+    for output in outputs {
+        // Macro source modules need not have been compiled into JavaScript.
+        if !macro_module || dist.join(output).is_file() {
+            admit(output)?;
+        }
+    }
+    if macro_module {
+        for path in package_files(dist, |path| {
+            path.extension()
+                .is_some_and(|extension| extension == "lykn" || extension == "lyk")
+        })? {
+            admit(path.strip_prefix(dist).unwrap_or(&path))?;
+        }
+    }
+    for name in ["README.md", "LICENSE"] {
+        if dist.join(name).is_file() {
+            admit(Path::new(name))?;
+        }
+    }
+    for asset in assets {
+        admit(asset)?;
+    }
+    if plugin {
+        admit(Path::new("lykn-plugin.json"))?;
+    }
+    Ok(files)
+}
+
+fn verify_public_files(
+    dist: &Path,
+    pkg: &PackageConfig,
+    exports: &PublicExports,
+    files: &BTreeSet<String>,
+) -> Result<(), DistError> {
+    for (key, target) in &exports.targets {
+        let name = target.to_string_lossy().replace('\\', "/");
+        if !files.contains(&name) || !dist.join(target).is_file() {
+            return Err(public_export_error(
+                pkg,
+                dist,
+                format!("export {key:?} target {name:?} is not an admitted staged file"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Generate a `package.json` for npm publishing.
 fn write_package_json(
     dist_dir: &Path,
     pkg_config: &config::PackageConfig,
     root_imports: Option<&IndexMap<String, String>>,
+    public_exports: &PublicExports,
+    files: &BTreeSet<String>,
 ) -> Result<(), DistError> {
     let mut imports = IndexMap::new();
     if let Some(root) = root_imports {
@@ -2425,19 +2714,12 @@ fn write_package_json(
         deps_map.insert(name.clone(), serde_json::Value::String(version.clone()));
     }
 
-    let mut exports_map = serde_json::Map::new();
-    exports_map.insert(
-        ".".to_string(),
-        serde_json::Value::String("./mod.js".to_string()),
-    );
-
-    let package = serde_json::json!({
+    let mut package = serde_json::json!({
         "name": pkg_config.name,
         "version": pkg_config.version,
         "type": "module",
-        "main": "./mod.js",
-        "exports": exports_map,
-        "files": ["*.js", "*.lykn", "*.lyk", "README.md", "LICENSE"],
+        "exports": public_exports.npm_targets(),
+        "files": files,
         "keywords": ["lisp", "s-expression", "lykn"],
         "author": "Duncan McGreggor",
         "license": "Apache-2.0",
@@ -2450,6 +2732,12 @@ fn write_package_json(
         },
         "dependencies": deps_map,
     });
+    if let Some(target) = public_exports.npm_targets().get(".") {
+        package
+            .as_object_mut()
+            .expect("package is an object")
+            .insert("main".to_owned(), serde_json::Value::String(target.clone()));
+    }
 
     let json = serde_json::to_string_pretty(&package)?;
     write_text(&dist_dir.join("package.json"), &format!("{json}\n"))
@@ -2547,16 +2835,25 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
 /// mappings and unsafe or ambiguous source outputs can return
 /// [`DistError::RootImport`], [`DistError::MemberImport`] or
 /// [`DistError::SourceModuleImport`]. Plugin validation can return
-/// [`DistError::Plugin`]. Import planning and initial plugin validation run
-/// before the dist directory is cleared.
+/// [`DistError::Plugin`]. Invalid ordinary public declarations or staged
+/// payload validation can return [`DistError::PublicExports`]. Import planning
+/// and initial export validation run before the dist directory is cleared.
 ///
-/// Later compilation, npm dependency metadata, serialization or file
-/// operations can return [`DistError::Language`],
+/// Later compilation, payload validation, npm dependency metadata,
+/// serialization or file operations can return [`DistError::Language`],
 /// [`DistError::NpmDependencies`], [`DistError::Serialize`] or
 /// [`DistError::Io`]. Sequential staging can leave partial output on failure.
 pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     let project_config = config::read_project_config(&project_root.join("project.json"))?;
     let packages = workspace_packages(project_root, &project_config)?;
+    for package in &packages {
+        if package.config.lykn.kind != PackageKind::MacroModule
+            && package.config.lykn.plugin.is_none()
+        {
+            let nested = nested_workspace_members(package, &packages)?;
+            ordinary_public_exports(&package.source, &package.config, &nested)?;
+        }
+    }
     let staged_imports = if packages
         .iter()
         .any(|package| package.config.lykn.plugin.is_some())
@@ -3081,11 +3378,14 @@ mod tests {
         let parsed: serde_json::Value = serde_json::from_str(&deno_json).unwrap();
         assert!(parsed.get("lykn").is_some());
 
-        // Check package.json includes .lykn and .lyk in files
+        // The literal payload includes the current macro source and VERSION stub.
         let pkg_json =
             fs::read_to_string(root.join("target/lykn/dist/testing/package.json")).unwrap();
-        assert!(pkg_json.contains("*.lykn"));
-        assert!(pkg_json.contains("*.lyk"));
+        let pkg_json: serde_json::Value = serde_json::from_str(&pkg_json).unwrap();
+        assert_eq!(
+            pkg_json["files"],
+            serde_json::json!(["LICENSE", "README.md", "mod.js", "mod.lykn"])
+        );
     }
 
     #[test]

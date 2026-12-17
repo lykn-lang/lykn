@@ -35,6 +35,16 @@ impl Fixture {
         );
     }
 
+    // Import-only members in these fixtures have no mod source to export.
+    fn member_without_exports(&self, path: &str, name: &str, kind: &str, imports: Value) {
+        self.write(
+            &format!("{path}/deno.json"),
+            &json!({"name":name,"version":"1.0.0","exports":null,
+                "lykn":{"kind":kind},"imports":imports})
+            .to_string(),
+        );
+    }
+
     fn dist(&self) -> Output {
         Command::new(env!("CARGO_BIN_EXE_lykn"))
             .arg("dist")
@@ -249,7 +259,7 @@ fn raw_and_staged_workspace_agree_on_opposing_prefixes() {
     f.project(json!({"workspace":["./packages/demo","./packages/root"],
         "imports":{"legacy/nested/":"./packages/root/","other/":"./packages/root/",
             "local/specific.js":"./target/lykn/build/root/value.js"}}));
-    f.member("packages/root", "@test/root", "runtime", json!({}));
+    f.member_without_exports("packages/root", "@test/root", "runtime", json!({}));
     f.write(
         "packages/root/value.lykn",
         "(bind VALUE 7)\n(exports VALUE)\n",
@@ -338,7 +348,7 @@ fn invalid_targets_and_generated_alias_collisions_fail_before_clear() {
         "./nested/mod.lykn",
         "./helper.lykn?query",
     ] {
-        f.member(
+        f.member_without_exports(
             "packages/demo",
             "@test/demo",
             "runtime",
@@ -363,7 +373,7 @@ fn invalid_targets_and_generated_alias_collisions_fail_before_clear() {
             b"unchanged"
         );
     }
-    f.member(
+    f.member_without_exports(
         "packages/demo",
         "@test/demo",
         "runtime",
@@ -402,7 +412,7 @@ fn member_symlinks_and_ambiguous_outputs_are_rejected() {
         f.root.join("packages/demo/link.lykn"),
     )
     .unwrap();
-    f.member(
+    f.member_without_exports(
         "packages/demo",
         "@test/demo",
         "runtime",
@@ -416,7 +426,7 @@ fn member_symlinks_and_ambiguous_outputs_are_rejected() {
         f.root.join("packages/demo/helper.js"),
     )
     .unwrap();
-    f.member(
+    f.member_without_exports(
         "packages/demo",
         "@test/demo",
         "runtime",
@@ -434,7 +444,7 @@ fn member_symlinks_and_ambiguous_outputs_are_rejected() {
         f.root.join("packages/demo/link-dir"),
     )
     .unwrap();
-    f.member(
+    f.member_without_exports(
         "packages/demo",
         "@test/demo",
         "runtime",
@@ -448,7 +458,7 @@ fn member_symlinks_and_ambiguous_outputs_are_rejected() {
     );
     fs::remove_file(f.root.join("packages/demo/link-dir")).unwrap();
     f.write("packages/demo/helper.js", "export const VALUE = 7;\n");
-    f.member(
+    f.member_without_exports(
         "packages/demo",
         "@test/demo",
         "runtime",

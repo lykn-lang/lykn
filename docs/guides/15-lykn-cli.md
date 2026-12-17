@@ -1053,6 +1053,23 @@ Example package `deno.json` with lykn metadata:
 accepted in 0.6.x for migration, but new docs and workflows should use
 `lykn dist`.
 
+For runtime and tooling packages, declared public paths map to current
+member-owned JavaScript in both generated metadata files. A string declares
+the root entry. An object declares exactly its keys, including `.` only when
+specified. npm `main` names that root target when present. Omitted or null
+exports retain the legacy npm `mod.js` entry only when the current output
+exists. Otherwise npm exports is empty and `main` is absent. Deno retains
+null. Macro modules keep their separate generated `VERSION` stub and source
+copying behavior.
+
+The npm `files` array lists eligible staged files as sorted literal relative
+paths. It includes current JavaScript, present README and LICENSE files, and
+declared plugin assets and descriptor. Macro source files are included when
+staged. Private JavaScript can be present in `files` while absent from the
+public export map. The metadata accompanies the payload automatically.
+Inspect both fields and exercise a local consumer to check the boundary.
+Local resolution alone does not establish npm packing or registry publication.
+
 For an ordinary workspace, runtime and tooling package metadata includes
 root external npm defaults. A member's `deno.json` imports override
 root entries with the same alias key before dependency normalization.

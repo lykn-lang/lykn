@@ -12,11 +12,9 @@ expression: value
     ".": "./mod.js"
   },
   "files": [
-    "*.js",
-    "*.lykn",
-    "*.lyk",
+    "LICENSE",
     "README.md",
-    "LICENSE"
+    "mod.js"
   ],
   "keywords": [
     "lisp",
