@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: planned
-version: "0.1"
+version: "0.2"
 planned-release: unassigned
 depends-on: [arc07-scoped-let]
 related: [arc05-binding-semantics-and-hygienic-emission, arc08-grouped-mutation, project08-maintenance, project10-surface-examples]
@@ -96,3 +96,6 @@ and independent slice and arc closure with CDC retrospectives.
 
 - 2026-12-17 v0.1 — Plan the example census and updates, explicit Book lesson
   and scope-based LLM authoring and review guidance.
+- 2026-12-17 v0.2 — Operator authorizes Arc09 after Arc08 close, using the
+  same Sol 6.1/high and separate Luna 6/high assignments. Planned until the
+  accepted Arc08 source and Book candidates are available as the baselines.

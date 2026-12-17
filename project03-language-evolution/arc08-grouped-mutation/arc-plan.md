@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
-status: planned
-version: "0.1"
+status: active
+version: "0.2"
 planned-release: unassigned
 depends-on: []
 related: [arc05-binding-semantics-and-hygienic-emission, arc07-scoped-let, arc09-binding-discoverability, project08-maintenance, project10-surface-examples]
@@ -93,3 +93,8 @@ retrospectives. Release targeting and promotion are separate decisions.
 
 - 2026-12-17 v0.1 — Plan both mutation forms and the compiler, formatter,
   example, source guidance and Book delivery.
+- 2026-12-17 v0.2 — Open [S01](slice01-compiler-parity/slice-plan.md) under
+  the Operator's explicit Arc08 then Arc09 execution authority. The endpoint
+  is independent closure of both arcs. Use `codex/p03-grouped-mutation` and
+  `codex/p03-grouped-mutation-book` in the dedicated sibling task worktrees.
+  Sol 6.1/high coordinates. Separate Luna 6/high contexts implement and review.
