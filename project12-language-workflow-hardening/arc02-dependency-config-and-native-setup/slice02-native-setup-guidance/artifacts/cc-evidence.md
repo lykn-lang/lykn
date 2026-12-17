@@ -577,3 +577,26 @@ The probe's actual HTML and EPUB show bare .html chapter links resolve in both o
 Implement only the two Book references with ../chapter30/4-lykn-cli.html and ../../part6/chapter30/4-lykn-cli.html, with prose naming Chapter30's CLI lesson and Native npm addons with lykn add. This preserves the link to the concrete recipe and surrounding trust, readonly and deployment qualifiers. The tracked chapter remains .md. Do not add source HTML or change publisher tools, native code, commands or source guides. The original03 direction was premature and04 supersedes only that direction.
 
 After checkpoint and release run the affected Book fence selector with actual source124 host, six passes and zero skips, and snapshot actual successful generated staging to new cc04/fences01. Reuse source16/16 and native13/13 at their actual source pin and Book tools15/15 at unchanged tools. Propose the exact normal renderer command for a fresh independent absence check immediately before execution, then inspect actual HTML/EPUB href destinations, heading and navigation. No visual verdict. Preserve all prior logs and artifacts. Commit only two Book files with both trailers and no source commit. Parent owns planning Git and delivery. Await committed checkpoint and internal implementation release.
+
+## Follow-up04 author yield — current proposed pair
+
+After CDC's committed intake checkpoint 650757fa and internal release, changed only Book src/part6/chapter28/1-why-deno.md and src/part8/chapter37/8-production.md. Both references point to the rendered CLI chapter .html without fragments and name the native section in prose. The source chapter remains Markdown. No source edits, source commit, native rerun or publisher change occurred.
+
+From source root, with the retained source/Deno tool PATH and cc01 XDG_CACHE_HOME and DENO_DIR, the following passed.
+
+```sh
+bin/lykn test --docs /private/tmp/lykn-p12-a02-book/src/part6/chapter28/1-why-deno.md --docs /private/tmp/lykn-p12-a02-book/src/part6/chapter30/4-lykn-cli.md --docs /private/tmp/lykn-p12-a02-book/src/part8/chapter37/8-production.md --fence lisp > /private/tmp/lykn-p12-a02-book/target/p12-a02/s02/cc04/fences01.log 2>&1
+cp -R target/lykn/test/doctest /private/tmp/lykn-p12-a02-book/target/p12-a02/s02/cc04/fences01
+```
+
+The actual source-host selection generated six tests, all passed with zero skipped. The successful config-parent generated staging was copied to the previously absent fences01 directory. The existing assert-person warning remains unchanged.
+
+After CDC's immediate independent absence check for both destination and log, from Book root with retained Book tools and Deno on PATH, the narrowly network-escalated normal build passed.
+
+```sh
+make build-mdbook PUBLISH_CONTENT=target/p12-a02/s02/cc04/book01 > target/p12-a02/s02/cc04/render01.log 2>&1
+```
+
+HTML and EPUB were produced. The existing mdbook-mermaid version warning remains. Actual HTML and EPUB both contain ../chapter30/4-lykn-cli.html from why-Deno and ../../part6/chapter30/4-lykn-cli.html from production. The HTML relative destinations exist, and the EPUB contains OEBPS/part6/chapter30/4-lykn-cli.html with the native heading. Both references name the section. HTML prev/next links and adjacent chapter files were inspected for the three affected chapters. EPUB nav.xhtml and toc.ncx contain the affected chapters and their adjacent chapters. ZIP integrity passed. This inspection covers the two references and affected navigation, without a visual reader verdict.
+
+Book commit a83053c500fed491f9fe17c513179dd235c55ac9 contains exactly the two named files and contiguous Codex and Billo AI trailers. Source remains 124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb. Both full porcelain states and cached name lists were empty at yield. Source native13/13, source guide16/16 and prior full check retain their original pins and scope. Book tools15/15 remain at unchanged tool source. Earlier rendered artifacts, including the defective EPUB, remain intact. Follow-up03 was intake-only and never implemented. No cc03 execution or source/Book push occurred. Parent owns exact CI, delivery, independent composition, Pages, EPUB and planning closure. All product commands have stopped.

@@ -109,3 +109,38 @@ stay unchanged, with original13/13 native and16/16 source fence proof retained
 at their actual pins. Renderer execution still waits for CDC's immediate
 independent absence check of its exact new directory and log. Acceptance,
 remote delivery and independent assembled arc closure remain open.
+
+## Current local technical acceptance — 2026-12-17
+
+Stable source124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb and corrected
+Booka83053c500fed491f9fe17c513179dd235c55ac9 are independently confirmed
+clean after explicit CC execution/index yield. CDC read the full two-file
+Book correction and both complete lessons. Only chapter href/section-name
+prose changed; program, commands, source guides and trust qualifiers did not.
+CC04 newly selected6/6 fences,0skip, with actual generated staging preserved.
+Parent's prior16/16 source and6/6 Book proof retains its exact unchanged
+executable/fence population; no new-head full-source run is claimed.
+
+Normal owning cc04/book01 HTML/EPUB and render01.log are new and preserved;
+CDC checked both directory/log absent including symlinks immediately before
+release. CDC independently read both complete actual EPUB origin entries,
+HTML hrefs, actual packaged destination, native section heading and relevant
+context/navigation. Both bare.html relative paths resolve to the existing
+CLI chapter in both formats. The explicit section name locates the recipe;
+no absent EPUB fragment id is relied on. Adjacent previous/next HTML targets
+remain present and EPUB ZIP integrity passes. This is actual output inspection,
+not a graphical browser/ereader verdict. Prior failing formats remain intact.
+
+N01–N08 are accepted locally, with the author full make check04/citation,
+parent13/13 actual native controls, source16/16, Book6/6 and tools15/15 at
+their explicitly recorded pins/populations. Four numbered follow-ups of five;
+03 was never implemented. No process exception or scope reduction is used.
+The retrospective records both author and coordinator correction costs.
+
+Fresh fetch finds source main7f7da5ab, release538b90af and Bookmain37cf4340
+unchanged, each delivery candidate exactly2 commits ahead/0behind. No rebase
+or drift-driven test rerun is needed. Planning remote9cb0414a is an ancestor
+of local planning (13ahead/0behind at observation); foreign live P03/P09
+changes remain outside own-path commits. N09/N10 remain open until actual
+normal push/readback, exact hosted CI/publication and planning delivery.
+Fresh independent assembled-arc execution/closure remains mandatory.

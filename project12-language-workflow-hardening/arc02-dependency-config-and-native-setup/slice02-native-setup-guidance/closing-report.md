@@ -1,6 +1,31 @@
 # Arc02 S02 author closing report
 
-## Follow-up 02 — current proposed pair
+## Follow-up 04 — current proposed pair
+
+Source `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb` and Book
+`a83053c500fed491f9fe17c513179dd235c55ac9` are clean with empty indexes.
+Only the why-Deno and production references changed in this Book commit.
+Both link the rendered CLI chapter and name its native npm section. The
+source guides, native program and executable commands remain unchanged.
+
+N01–N06 retain the scoped source and native evidence described below.
+N07 has fresh Book 6/6 fence proof with zero skips and normal HTML/EPUB
+rendering in cc04. Both actual rendered chapter links resolve, the native
+heading is present, and the affected adjacent chapters and navigation
+entries remain present. Book tools 15/15 retain their original scope.
+N08 author work is proposed complete. N09 and N10 remain open for CDC
+delivery, exact CI, Pages, latest EPUB and planning closure. Fresh independent
+arc composition remains pending. No visual reader verdict is claimed.
+
+The initial parent project.json did not establish Deno's ambient conflict.
+Follow-up 02 corrected that proof. Follow-up 03's plain-only direction was
+intake-only and never implemented. Follow-up 04 preserves functional chapter
+navigation after the bounded renderer probe. The original failing EPUB and
+all earlier outputs remain intact. Four numbered follow-ups include the
+setup clarification and the unimplemented 03 direction. No source commit or
+CC push was needed. All product commands stop at this handoff.
+
+## Follow-up 02 — earlier proposed pair
 
 Source `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb` on
 `codex/p12-a02-source` and Book
