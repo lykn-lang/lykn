@@ -900,8 +900,8 @@ When mixing, surface forms can contain kernel forms freely. The compiler handles
 1. **Load**: `docs/guides/05-type-discipline.md`, `docs/guides/06-functions-closures.md`
 2. **Apply**:
    - `(type Result (Ok :any value) (Err :string message))` — local algebraic data type
-   - `(func map-result :args ((Result r) :function f) :body (match r ((Result:Ok v) (Result:Ok (f v))) ((Result:Err e) (Result:Err e))))` — owner-qualified match and construction
-   - `(func unwrap :args ((Result r)) :body (match r ((Result:Ok v) v) ((Result:Err e) (throw (new Error e)))))` — unwrap or throw
+   - `(func map-result :args (:Result r :function f) :returns :Result :body (match r ((Result:Ok v) (Result:Ok (f v))) ((Result:Err e) (Result:Err e))))` — owner-qualified match and construction
+   - `(func unwrap :args (:Result r) :returns :any :body (match r ((Result:Ok v) v) ((Result:Err e) (do (throw (new Error e))))))` — unwrap or throw
 
 ### Task: "Convert a JS options-object API to lykn"
 
