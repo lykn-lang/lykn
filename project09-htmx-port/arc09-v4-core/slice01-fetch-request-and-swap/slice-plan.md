@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Usable v4 Fetch request and selected swap
@@ -26,11 +26,12 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The current assignment is [cc-prompt-iteration02.md](cc-prompt-iteration02.md),
+The current assignment is [cc-prompt-iteration03.md](cc-prompt-iteration03.md),
 required-full with this plan and [ledger](ledger.md). The initial
-[cc-prompt.md](cc-prompt.md) is preserved. Five follow-up refinements maximum;
+[cc-prompt.md](cc-prompt.md) is preserved. Five executed repair passes maximum;
 new contexts never reset the budget. Refinement01 returned for further readiness
-correction; refinement02 is issued. None is accepted.
+correction; prompt02 was superseded before dependent source edits. Prompt03
+amends that still-unexecuted second repair pass. None is accepted.
 Supporting evidence in
 `artifacts/` serves actual validation/reproduction/review: command summaries,
 failures, exact candidate/tool IDs, primary/raw native receipts and review. Use
@@ -139,11 +140,30 @@ actual example startup remain execution prerequisites, not asserted successes.
   remain unchanged. Root browser release is held until CRC readiness.
 
 - 2026-12-17 `cc-prompt-iteration02.md`: second refinement, predecessor
-  `cc-prompt-iteration01.md`, active for RF02/RF04/RF07 captured identity/order
+  `cc-prompt-iteration01.md`, issued for RF02/RF04/RF07 captured identity/order
   gating and remaining original gates. Same roles, source branch and endpoint;
-  no RF acceptance or IAB release.
+  no RF acceptance or IAB release. Superseded before dependent source edits by03.
+- 2026-12-17 `cc-prompt-iteration03.md`: bounded amendment to the unexecuted
+  second repair; predecessor02 remains byte-identical. CC confirmed no source
+  edits and clean c91d03e when held. Add route-specific generic response IDs and
+  actual bare-source-scoped lookup, preserving original browser controls and
+  the identity/order repair. Third numbered follow-up, second executed pass
+  pending; the five-executed-pass limit is unchanged.
 
 ## Actual role dispatch and directive acknowledgement
+
+2026-12-17 predelivery amendment: CDC source inspection found generic responses
+reuse `chosen`/`decoy`/`outside-response` IDs, so shared verb-result PATCH/DELETE
+after PUT would enter upstream's matching-ID CSS settling (b3ad39a1408,
+2325–2341), contrary to this basic specimen's zero-task boundary. Global bare
+lookup could also read the preceding GET result. Root approved the bounded
+fixture amendment; CC explicitly confirmed clean c91d03e/no dependent edits.
+Prompt03 carries prompt02's complete unchanged identity/order recipe plus the
+concrete two-file fixture correction. This is not a product defect, scope drop,
+new browser stimulus or extra executed pass. Existing HTTP controls rerun because
+server bytes change; no new suite. Author inspected actual target reuse, native
+matching-ID rule and query receivers; consequential choices resolved before
+handoff. Same explicitly selected roles/source endpoint and original RFs remain.
 
 2026-12-17 refinement02 issue: predecessor refinement01 returned source
 `e2502141b27f6949b093b703223cb25486d5791f`, then lint-only observer rename

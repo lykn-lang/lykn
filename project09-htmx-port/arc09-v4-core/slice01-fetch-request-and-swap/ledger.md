@@ -41,5 +41,8 @@ gate. Raw doer [run03](artifacts/refinement01-protocol-run03.log), its
 [earlier failed run](artifacts/refinement01-protocol-failed.log), and
 [implementation record](artifacts/refinement01-cc-record.md) retain exact scope,
 failures and qualifications. Neither an HTTP oracle pass nor package staging
-closes a required native RF. Current assignment: `cc-prompt-iteration02.md`;
-second refinement of five, same approved roles and source worktree.
+closes a required native RF. Prompt02 was held before dependent source edits,
+then superseded by `cc-prompt-iteration03.md`: same still-unexecuted second repair
+of five, plus route-specific generic response IDs and bare-source-scoped queries
+to remove source-proven fixture confounds. Original prompt02 is preserved. Same
+approved roles, source worktree, case controls and RF obligations; no IAB run.
