@@ -1943,6 +1943,15 @@ compatibility evidence, not a claim that this semantic risk is repaired.
   work. No new dependency, preprocessor, external ticket, other arc dispatch,
   Book integration or publication is authorized here.
 
+- **2026-12-17 reproduced in Project03 Arc04 Slice11:** the paired Book
+  4e4ef4c6 EPUB retained new Chapter 10 and Chapter 14 .md hrefs although
+  their archive targets were .html. Independent Sol review checked both
+  actual renderers. Book 385e35fa replaces only ten newly added chapter
+  and section links with precise TOC reference text. The corrected exact
+  upstream composition rendered and passed EPUB archive integrity.
+  Older EPUB links and the renderer remain with this open discovery.
+  [Slice 11 joined verification](../project03-language-evolution/arc04-qualified-adts/slice11-local-qualified-nominal-activation/artifacts/d08-d10-joined-verification.md).
+
 ## D-2612-ADTT — payload tag overwrites the current ADT discriminant
 
 - **Discovered:** 2026-12-14 during Project03 Arc01 S25 closure-evidence scoping.
