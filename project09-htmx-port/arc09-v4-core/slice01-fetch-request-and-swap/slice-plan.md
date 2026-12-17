@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Usable v4 Fetch request and selected swap
@@ -26,14 +26,15 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The current assignment is [cc-prompt-iteration04.md](cc-prompt-iteration04.md),
+The current assignment is [cc-prompt-iteration05.md](cc-prompt-iteration05.md),
 required-full with this plan and [ledger](ledger.md). The initial
 [cc-prompt.md](cc-prompt.md) is preserved. Five executed repair passes maximum;
 new contexts never reset the budget. Refinement01 returned for further readiness
 correction; prompt02 was superseded before dependent source edits. Prompt03
-started that second repair phase; prompt04 continues it with explicit case-shape
-corrections before any returned candidate. Two actual repair phases including
-the in-progress one; all four issued prompts retained. None is accepted.
+started the second repair phase; prompt04 continued it before returning58f,
+which failed its first actual upstream native specimen. Prompt05 is the third
+actual repair cycle. All five issued documents are preserved;02 was unexecuted,
+03/04 one executing phase. No budget reset and no RF acceptance.
 Supporting evidence in
 `artifacts/` serves actual validation/reproduction/review: command summaries,
 failures, exact candidate/tool IDs, primary/raw native receipts and review. Use
@@ -157,7 +158,60 @@ actual example startup remain execution prerequisites, not asserted successes.
   approved consolidation of actual TextNode418 and insertion DOM witness fixes
   in this executable phase. No new stimuli/claims, budget reset or product fix.
 
+- 2026-12-17 `cc-prompt-iteration05.md`: predecessor04 returned with observed
+  first-native fixture failure. Active third actual repair, observer-only scope/
+  typed results, preserved failed inputs and fresh same-model role contexts.
+
 ## Actual role dispatch and directive acknowledgement
+
+2026-12-17 observed native failure and refinement05: source candidate
+`58f9855c15705562c218521ed1259896855e0fee` was clean. Its actual full make check
+passed, retained as [gzip log](artifacts/refinement04-make-check.log.gz);
+decompressed bytes SHA-256 `42a7c3bf7880d337ac061335399e9a1face7568d0c91a10fb1a67bf06c4800d7`
+(542468 bytes). [CRC readiness](artifacts/refinement04-crc-readiness.md), SHA-256
+`c427f09d0e0652b66c43921aadedd3453d2a00891e4700b08d8dc4882f2d9d2f`,
+cleared source/emission, all16 copy/hash comparisons, existing8 HTTP controls,
+and19 real GET preflight routes only. [Served manifest](artifacts/refinement04-served-manifest.sha256)
+SHA-256 `a170305401017c52156bc1c5f417bb3e996f78015f880f6d72741b4a48b8cb98`
+remains unchanged. These successes did not execute the actual observer ACK path.
+The [independent58f HTTP control output](artifacts/refinement04-crc-protocol.stdout)
+has SHA-256 `d602a43520ca777c8b7033ab8caa97b5095072b46ec38a72260027fbb1c39808`;
+it remains HTTP predicate evidence, not product/browser proof.
+
+The [root-owned first native receipt](artifacts/refinement04-upstream-classic-failure.md),
+SHA-256 `838bb6a723901ed06d591fe18f20d6c67743e86508b4c701d055ad43f2d94633`,
+records one GET in IAB tab150/run7c036118-db8c-4b24-b734-54cc95f03754: real wire
+and ten phases observed, then `phaseContract is not defined` before ACK. No
+other action/mode ran; this is not a passed GET gate. [Raw server receipt](artifacts/refinement04-upstream-classic-receipts.json)
+SHA-256 `8fffae9583a312b134b40dbad8caa686b8a1c492225e919eb7ed964441ea9d35`
+has appcount1/completion200/zeroACK. [Native service record](artifacts/refinement04-native-service.md)
+preserves launch, zero baseline, metadata-only archive, actual stop130,
+post-stop lsof1/no listener, and all16 post-stop hashes unchanged.
+
+[Independent diagnosis](artifacts/refinement04-crc-diagnosis.md), SHA-256
+`22474698b8a26acc4aa043b32d0028b2e8a7e7f9fa87be544cd1d613b0d97b09`,
+confirms unclosed expected-path nests six helpers, making postAck's calls
+unresolvable and returning a function under a string guard; bare decoy text also
+violates the witness boolean contract. All are authored fixture defects. The
+earlier readiness report is preserved, not silently revised to imply detection.
+Prompt05 gives a shallow literal route Map, proper module boundaries, actual
+callee availability before ready, and boolean decoy comparison; all original
+checks/actions/pins remain. Author inspected actual failed source/emission and
+all20 helper declarations, relevant function/type/typeof guidance, and resolved
+the causal repair. No product/compiler issue or new framework is inferred.
+
+Fresh explicit Luna/high CC `/root/htmx_v4_cdc/v4_a09_s01_scope_cc` and distinct
+CRC `/root/htmx_v4_cdc/v4_a09_s01_scope_crc` replace completed prior contexts to
+avoid carrying the missed-scope assumption. Source ownership transfers solely to
+new CC at dispatch; old contexts remain stopped, records retained. This is the
+third actual repair, not a new slice/budget. All RFs stay open. Root alone runs
+the next fresh IAB specimen after independent new-byte readiness, never retries
+the failed page. Actual role dispatch is recorded on handoff.
+
+Concurrent synchronization observation before this write: planning/tracking
+cf40fea23870e19f76485909c4f8b9a2617096a1 contains exactly the same Project09
+tree as e972b359 (native diff empty). This task performed no push/rebase/sync;
+prior prompt IDs remain. Foreign Project03 working paths were preserved.
 
 2026-12-17 continuation: CDC's whole case/predicate walk identified418's genuine
 TextNode (so added-class snapshots null, not false→true) and the inserted-control

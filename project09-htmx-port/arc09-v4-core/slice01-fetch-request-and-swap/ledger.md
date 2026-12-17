@@ -54,3 +54,21 @@ retaining actual case stimuli and every original acceptance row.03's two-file
 delta and actual parse failure are preserved; no budget reset or inferred
 product failure. All rows remain open pending coherent source/gates, independent
 native-readiness review and actual upstream/candidate IAB receipts.
+
+## Actual first native failure at58f and third repair
+
+All RFs remain open. The independently guarded58f fixture reached exactly one
+upstream-classic native GET, then failed its observer ACK with an actual
+unhandled `phaseContract is not defined`. Native wire/ten phases were observed,
+but the required gate failed; later actions and all other modes are unrun.
+[Primary](artifacts/refinement04-upstream-classic-failure.md),
+[raw receipt](artifacts/refinement04-upstream-classic-receipts.json) and
+[independent source/emission diagnosis](artifacts/refinement04-crc-diagnosis.md)
+retain the failure. No product/upstream mismatch or acceptance is inferred.
+
+Prompt05 is current: third actual repair after the second returned candidate's
+native failure. It repairs actual lexical scope, string/boolean returns and
+binding readiness in observer only; unchanged prior checks remain subject to
+new independent applicability. Fresh explicit Luna/high implementation/review
+contexts replace completed contexts without resetting history/budget. Original
+four native modes and every RF obligation remain required.
