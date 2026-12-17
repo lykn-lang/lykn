@@ -2177,7 +2177,8 @@ function expandDirectBind(args, env) {
   const emitted = emitSurfaceForm(
     { type: 'Bind', args },
     { sym, array, gensym: env.generatedNames.next, generatedNames: env.generatedNames,
-      isKeyword, typeContext: env.typeContext, ownerScope: env.ownerScope },
+      isKeyword, typeContext: env.typeContext, ownerScope: env.ownerScope,
+      annotationGuardsEnabled: env.qualifiedCallValidation },
   );
   const emittedForms = Array.isArray(emitted) ? emitted : [emitted];
   const kernel = emittedForms[0];
@@ -2255,6 +2256,7 @@ function expandScopedLet(node, env, use) {
       { type: "Bind", args },
       { sym, array, gensym: cur.generatedNames.next, generatedNames: cur.generatedNames,
         isKeyword, typeContext: cur.typeContext, ownerScope: cur.ownerScope,
+        annotationGuardsEnabled: cur.qualifiedCallValidation,
       },
     );
     const declarations = (Array.isArray(emitted) ? emitted : [emitted]).map(markKernel);
@@ -2595,6 +2597,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
             { type: "Bind", args },
             { sym, array, gensym: cur.generatedNames.next, generatedNames: cur.generatedNames,
               isKeyword, typeContext: cur.typeContext, ownerScope: cur.ownerScope,
+              annotationGuardsEnabled: cur.qualifiedCallValidation,
               sourceOccurrence: form },
           );
           const emitted = Array.isArray(kernel) ? kernel : [kernel];
@@ -2631,6 +2634,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         sym, array, gensym: env.generatedNames.next, generatedNames: env.generatedNames,
         isKeyword, typeContext: env.typeContext, ownerScope: env.ownerScope,
         qualifiedPatternsEnabled: env.qualifiedCallValidation,
+        annotationGuardsEnabled: env.qualifiedCallValidation,
         sourceOccurrence: form,
       });
       const kernelUse = use === "Protected"
@@ -3084,6 +3088,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
       }
     }
     env.typeContext.finalizeQualifiedPatternTokens();
+    env.typeContext.finalizeOwnerAnnotationChecks(result);
   }
   if (compilerPrivateAtomCount !== compilerPrivateAtomsAtStart) {
     finalizeCompilerPrivateAtoms(result);

@@ -235,6 +235,7 @@ mod tests {
             SExpr::Keyword {
                 value: "key".to_string(),
                 span: s(),
+                annotation_occurrence: None,
             },
             num(42.0),
         ];

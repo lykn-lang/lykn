@@ -47,7 +47,11 @@ impl<'a> Parser<'a> {
         match token {
             Token::LParen => self.parse_list(span.start),
             Token::Atom(s) => Ok(SExpr::atom(s, span)),
-            Token::Keyword(s) => Ok(SExpr::Keyword { value: s, span }),
+            Token::Keyword(s) => Ok(SExpr::Keyword {
+                value: s,
+                span,
+                annotation_occurrence: None,
+            }),
             Token::String(s) => Ok(SExpr::String { value: s, span }),
             Token::Number(n) => Ok(SExpr::Number { value: n, span }),
             Token::Bool(b) => Ok(SExpr::Bool { value: b, span }),

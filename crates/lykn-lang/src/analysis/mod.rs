@@ -10,7 +10,7 @@ pub mod scope;
 mod type_names;
 pub mod type_registry;
 
-use crate::ast::sexpr::SExpr;
+use crate::ast::sexpr::{AnnotationOccurrenceId, SExpr};
 use crate::ast::surface::{ClassMemberForm, Pattern, SurfaceForm, ThreadingStep, TypeAnnotation};
 use crate::binding::{BindingKind, binding_names_in_pattern};
 use crate::diagnostics::{Diagnostic, Severity};
@@ -85,6 +85,36 @@ impl AnalyzedUnit {
 
     pub(crate) fn active_local_type_at(&self, source_ordinal: usize) -> bool {
         self.local_types.is_active_at(source_ordinal)
+    }
+
+    /// Returns active local type declarations in source declaration order.
+    pub(crate) fn active_local_type_ordinals(&self) -> impl Iterator<Item = usize> + '_ {
+        (0..self.forms.len()).filter(|ordinal| self.local_types.is_active_at(*ordinal))
+    }
+
+    /// Resolves the nominal owner of one authentic annotation occurrence,
+    /// returning its declaration ordinal only when that private owner has
+    /// already been activated by a qualified Source use.
+    pub(crate) fn active_annotation_owner_ordinal(
+        &self,
+        occurrence: AnnotationOccurrenceId,
+    ) -> Option<usize> {
+        let owner = self.lexical_owners.annotation_owner(occurrence)?;
+        let ordinal = self.local_types.owner_source_ordinal(owner)?;
+        self.local_types.is_active_at(ordinal).then_some(ordinal)
+    }
+
+    pub(crate) fn active_annotation_owners(
+        &self,
+    ) -> impl Iterator<Item = (AnnotationOccurrenceId, usize)> + '_ {
+        self.lexical_owners
+            .annotation_owners()
+            .filter_map(|(occurrence, owner)| {
+                let ordinal = self.local_types.owner_source_ordinal(owner)?;
+                self.local_types
+                    .is_active_at(ordinal)
+                    .then_some((occurrence, ordinal))
+            })
     }
 
     pub(crate) fn qualified_pattern_specs(&self) -> Vec<(u64, usize, String, Vec<String>)> {
@@ -1182,6 +1212,7 @@ mod tests {
                             type_ann: TypeAnnotation {
                                 name: "number".into(),
                                 span: span(),
+                                occurrence: None,
                             },
                             name: "a".into(),
                             name_span: span(),
@@ -1192,6 +1223,7 @@ mod tests {
                             type_ann: TypeAnnotation {
                                 name: "number".into(),
                                 span: span(),
+                                occurrence: None,
                             },
                             name: "b".into(),
                             name_span: span(),
@@ -1202,6 +1234,7 @@ mod tests {
                     returns: Some(TypeAnnotation {
                         name: "number".into(),
                         span: span(),
+                        occurrence: None,
                     }),
                     pre: None,
                     post: None,
@@ -1261,6 +1294,7 @@ mod tests {
                             type_ann: TypeAnnotation {
                                 name: "number".into(),
                                 span: span(),
+                                occurrence: None,
                             },
                             name: "a".into(),
                             name_span: span(),
@@ -1271,6 +1305,7 @@ mod tests {
                             type_ann: TypeAnnotation {
                                 name: "number".into(),
                                 span: span(),
+                                occurrence: None,
                             },
                             name: "b".into(),
                             name_span: span(),
@@ -1391,6 +1426,7 @@ mod tests {
             type_ann: Some(TypeAnnotation {
                 name: "number".into(),
                 span: span(),
+                occurrence: None,
             }),
             value: SExpr::Number {
                 value: 42.0,
@@ -1417,6 +1453,7 @@ mod tests {
             type_ann: Some(TypeAnnotation {
                 name: "number".into(),
                 span: span(),
+                occurrence: None,
             }),
             value: SExpr::String {
                 value: "hello".into(),
@@ -1444,6 +1481,7 @@ mod tests {
                 type_ann: Some(TypeAnnotation {
                     name: "number".into(),
                     span: span(),
+                    occurrence: None,
                 }),
                 value: SExpr::String {
                     value: "wrong".into(),
@@ -1473,6 +1511,7 @@ mod tests {
             type_ann: Some(TypeAnnotation {
                 name: "any".into(),
                 span: span(),
+                occurrence: None,
             }),
             value: SExpr::String {
                 value: "hello".into(),
@@ -1499,6 +1538,7 @@ mod tests {
             type_ann: Some(TypeAnnotation {
                 name: "number".into(),
                 span: span(),
+                occurrence: None,
             }),
             value: SExpr::atom("NaN", span()),
             span: span(),
@@ -1520,6 +1560,7 @@ mod tests {
             type_ann: Some(TypeAnnotation {
                 name: "number".into(),
                 span: span(),
+                occurrence: None,
             }),
             value: SExpr::List {
                 values: vec![SExpr::atom("compute", span())],
@@ -1546,6 +1587,7 @@ mod tests {
             type_ann: Some(TypeAnnotation {
                 name: "number".into(),
                 span: span(),
+                occurrence: None,
             }),
             value: SExpr::Null { span: span() },
             span: span(),
@@ -1577,6 +1619,7 @@ mod tests {
             type_ann: TypeAnnotation {
                 name: "number".into(),
                 span: span(),
+                occurrence: None,
             },
             name: name.into(),
             name_span: span(),
@@ -1744,6 +1787,7 @@ mod tests {
             type_ann: Some(TypeAnnotation {
                 name: "boolean".into(),
                 span: span(),
+                occurrence: None,
             }),
             value: SExpr::Bool {
                 value: true,
@@ -1825,6 +1869,90 @@ mod tests {
         )
         .expect("strict source classifies");
         analyze_strict_source(forms)
+    }
+
+    #[test]
+    fn shared_annotation_token_resolves_per_expanded_occurrence() {
+        fn collect_target_keywords(expr: &SExpr, out: &mut Vec<SExpr>) {
+            match expr {
+                SExpr::Keyword { value, .. } if value == "target" => out.push(expr.clone()),
+                SExpr::List { values, .. } => {
+                    for child in values {
+                        collect_target_keywords(child, out);
+                    }
+                }
+                SExpr::Cons { car, cdr, .. } => {
+                    collect_target_keywords(car, out);
+                    collect_target_keywords(cdr, out);
+                }
+                _ => {}
+            }
+        }
+
+        fn splice_shared_target(expr: &mut SExpr, shared: &SExpr, seen: &mut usize) {
+            match expr {
+                SExpr::Keyword { value, .. } if value == "target" => {
+                    *seen += 1;
+                    if *seen == 2 {
+                        *expr = shared.clone();
+                    }
+                }
+                SExpr::List { values, .. } => {
+                    for child in values {
+                        splice_shared_target(child, shared, seen);
+                    }
+                }
+                SExpr::Cons { car, cdr, .. } => {
+                    splice_shared_target(car, shared, seen);
+                    splice_shared_target(cdr, shared, seen);
+                }
+                _ => {}
+            }
+        }
+
+        let source = r#"
+            (type First (One :string value))
+            (type Second (Two :string value))
+            (bind first (First:One "first"))
+            (bind second (Second:Two "second"))
+            (func first-check :args (:any input) :returns :any :body
+              (bind target First)
+              (bind :target selected input)
+              selected)
+            (func second-check :args (:any input) :returns :any :body
+              (bind target Second)
+              (bind :target selected input)
+              selected)
+        "#;
+        let mut parsed = crate::reader::read(source).expect("Source reads");
+        let mut keywords = Vec::new();
+        for form in &parsed {
+            collect_target_keywords(form, &mut keywords);
+        }
+        assert_eq!(keywords.len(), 2, "fixture has two annotation uses");
+        let shared = &keywords[0];
+        let mut seen = 0;
+        for form in &mut parsed {
+            splice_shared_target(form, shared, &mut seen);
+        }
+        assert_eq!(seen, 2, "second use is a clone of the first token");
+
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("strict Source classifies");
+        let unit = analyze_strict_source(forms).expect("strict Source analyzes");
+        let mut owners: Vec<_> = unit
+            .active_annotation_owners()
+            .map(|(_, owner_ordinal)| owner_ordinal)
+            .collect();
+        owners.sort_unstable();
+        assert_eq!(owners, [0, 1]);
     }
 
     fn only_error(failure: &AnalysisFailure) -> &crate::diagnostics::Diagnostic {

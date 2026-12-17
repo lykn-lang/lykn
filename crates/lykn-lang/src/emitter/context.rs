@@ -1,5 +1,5 @@
 use super::gensym::EmitterGensym;
-use crate::ast::sexpr::CompletionValueId;
+use crate::ast::sexpr::{AnnotationOccurrenceId, CompletionValueId};
 use crate::error::LyknError;
 use std::collections::HashMap;
 
@@ -8,6 +8,25 @@ pub(super) struct QualifiedPatternEmission {
     pub(super) owner_token: String,
     pub(super) tag: String,
     pub(super) fields: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct NamedFieldGuard {
+    pub(super) name: String,
+    pub(super) type_name: String,
+    pub(super) active_owner_ordinal: Option<usize>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct NamedCaseGuard {
+    pub(super) tag: String,
+    pub(super) fields: Vec<NamedFieldGuard>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct NamedTypeGuard {
+    pub(super) owner_token: String,
+    pub(super) cases: Vec<NamedCaseGuard>,
 }
 
 /// Describes how the result of an emitted expression will be used.
@@ -32,6 +51,8 @@ pub struct EmitterContext {
     pub(super) active_local_type: bool,
     pub(super) active_local_owner_token: Option<String>,
     pub(super) qualified_patterns: HashMap<u64, QualifiedPatternEmission>,
+    pub(super) annotation_owner_ordinals: HashMap<AnnotationOccurrenceId, usize>,
+    pub(super) named_type_guards: HashMap<usize, NamedTypeGuard>,
     /// Deterministic name generator for intermediate bindings.
     pub gensym: EmitterGensym,
     /// Whether we're currently inside a class body (enables `assign`).
@@ -56,6 +77,8 @@ impl EmitterContext {
             active_local_type: false,
             active_local_owner_token: None,
             qualified_patterns: HashMap::new(),
+            annotation_owner_ordinals: HashMap::new(),
+            named_type_guards: HashMap::new(),
             in_class_body: false,
             legacy_statement_match: false,
             direct_return_region: false,

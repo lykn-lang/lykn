@@ -4783,6 +4783,7 @@ mod tests {
                         type_ann: TypeAnnotation {
                             name: "any".to_owned(),
                             span,
+                            occurrence: None,
                         },
                         name: "undefined".to_owned(),
                         name_span: span,

@@ -1,10 +1,29 @@
-use crate::ast::sexpr::SExpr;
+use crate::ast::sexpr::{AnnotationOccurrenceId, SExpr};
 use crate::reader::source_loc::Span;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct TypeAnnotation {
     pub name: String,
     pub span: Span,
+    pub(crate) occurrence: Option<AnnotationOccurrenceId>,
+}
+
+impl TypeAnnotation {
+    /// Construct an annotation for caller-built AST without Source occurrence
+    /// metadata. Such annotations retain the legacy non-nominal behavior.
+    pub fn new(name: impl Into<String>, span: Span) -> Self {
+        Self {
+            name: name.into(),
+            span,
+            occurrence: None,
+        }
+    }
+}
+
+impl PartialEq for TypeAnnotation {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name && self.span == other.span
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -510,6 +529,7 @@ mod tests {
             type_ann: TypeAnnotation {
                 name: ty.to_string(),
                 span: s(),
+                occurrence: None,
             },
             name: name.to_string(),
             name_span: s(),
@@ -558,6 +578,7 @@ mod tests {
                     type_ann: TypeAnnotation {
                         name: "object".to_string(),
                         span: s(),
+                        occurrence: None,
                     },
                     pattern: Box::new(inner),
                     span: s(),
@@ -611,6 +632,7 @@ mod tests {
                     type_ann: TypeAnnotation {
                         name: "object".to_string(),
                         span: s(),
+                        occurrence: None,
                     },
                     pattern: Box::new(inner),
                     span: s(),
@@ -680,6 +702,7 @@ mod tests {
             type_ann: TypeAnnotation {
                 name: "number".to_string(),
                 span: s(),
+                occurrence: None,
             },
             name: "x".to_string(),
             name_span: custom_span,

@@ -22,7 +22,9 @@ use super::context::{EmitterContext, ExprContext};
 use super::contracts::{
     emit_post_check_with_predicate, emit_pre_check_with_predicate, replace_tilde,
 };
-use super::type_checks::{emit_return_type_check, emit_type_check, emit_type_check_value};
+use super::type_checks::{
+    emit_annotation_return_type_check, emit_annotation_type_check, emit_type_check,
+};
 
 fn codegen_error(message: impl Into<String>, span: Span) -> LyknError {
     LyknError::Codegen(Diagnostic {
@@ -3365,7 +3367,17 @@ fn emit_bind(
     // Non-literal value: emit const + runtime type check
     let name_str = name.as_atom().unwrap_or("<expr>");
     let check = if name.is_atom() {
-        emit_type_check_value(&emitted_name, name_str, type_kw, "bind", "binding", span)
+        type_ann.and_then(|annotation| {
+            emit_annotation_type_check(
+                &emitted_name,
+                name_str,
+                annotation,
+                "bind",
+                "binding",
+                span,
+                ctx,
+            )
+        })
     } else {
         // Preserve the existing unsupported typed-pattern check behavior.
         emit_type_check(name_str, type_kw, "bind", "binding", span)
@@ -4182,12 +4194,14 @@ fn emit_active_local_type(
             let mut body = Vec::new();
             if !ctx.strip_assertions {
                 for field in &constructor.fields {
-                    if let Some(check) = emit_type_check(
+                    if let Some(check) = emit_annotation_type_check(
+                        &atom(&field.name),
                         &field.name,
-                        &field.type_ann.name,
+                        &field.type_ann,
                         &constructor.name,
                         "field",
                         field.name_span,
+                        ctx,
                     ) {
                         body.push(check);
                     }
@@ -4412,23 +4426,25 @@ fn prepare_typed_param(
                 let element_name = ctx.gensym.preferred(&element_stem);
                 SExpr::atom(&element_name, tp.name_span)
             };
-            if let Some(check) = emit_type_check_value(
+            if let Some(check) = emit_annotation_type_check(
                 &element,
                 if is_discard { &tp.name } else { &element_stem },
-                &tp.type_ann.name,
+                &tp.type_ann,
                 func_name,
                 "rest arg",
                 tp.name_span,
+                ctx,
             ) {
                 checks.push(list(vec![atom("for-of"), element, name, check]));
             }
-        } else if let Some(check) = emit_type_check_value(
+        } else if let Some(check) = emit_annotation_type_check(
             &name,
             &tp.name,
-            &tp.type_ann.name,
+            &tp.type_ann,
             func_name,
             label,
             tp.name_span,
+            ctx,
         ) {
             checks.push(check);
         }
@@ -4753,13 +4769,14 @@ fn project_object_fields(
                     }
                 }
 
-                if let Some(check) = emit_type_check_value(
+                if let Some(check) = emit_annotation_type_check(
                     &selected,
                     alias_name,
-                    &type_ann.name,
+                    type_ann,
                     func_name,
                     "arg",
                     *alias_name_span,
+                    ctx,
                 ) {
                     checks.push(check);
                 }
@@ -5495,9 +5512,7 @@ fn emit_tail_try_function_body(
     };
     let mut checks = Vec::new();
     if let Some(ret) = &clause.returns
-        && ret.name != "any"
-        && ret.name != "void"
-        && let Some(check) = emit_return_type_check(&exit.value, &ret.name, name, ret.span)
+        && let Some(check) = emit_annotation_return_type_check(&exit.value, ret, name, ctx)
     {
         checks.push(check);
     }
@@ -5851,7 +5866,7 @@ fn emit_func_single_mode(
                     let converted = convert_to_expression(last, ctx, clause.span);
                     items.push(list(vec![atom("const"), atom(&result_var), converted]));
                     if let Some(check) =
-                        emit_return_type_check(&result_var, &ret.name, name, ret.span)
+                        emit_annotation_return_type_check(&result_var, ret, name, ctx)
                     {
                         items.push(check);
                     }
@@ -6931,13 +6946,14 @@ fn prepare_callable_iterator_projection(
                     ]),
                 ]));
                 checks.extend(prepared.checks);
-                if let Some(check) = emit_type_check_value(
+                if let Some(check) = emit_annotation_type_check(
                     &selected,
                     alias_name,
-                    &type_ann.name,
+                    type_ann,
                     func_name,
                     "arg",
                     *alias_name_span,
+                    ctx,
                 ) {
                     checks.push(check);
                 }
@@ -7183,7 +7199,7 @@ fn emit_genfunc_single(
             if yields_ann.name != "any" {
                 raw_body
                     .into_iter()
-                    .map(|expr| instrument_yields(&expr, &yields_ann.name, name, &mut ctx.gensym))
+                    .map(|expr| instrument_yields(&expr, yields_ann, name, ctx))
                     .collect()
             } else {
                 raw_body
@@ -7248,9 +7264,7 @@ fn emit_genfn_expr(
             if yields_ann.name != "any" {
                 raw_body
                     .into_iter()
-                    .map(|expr| {
-                        instrument_yields(&expr, &yields_ann.name, "anonymous", &mut ctx.gensym)
-                    })
+                    .map(|expr| instrument_yields(&expr, yields_ann, "anonymous", ctx))
                     .collect()
             } else {
                 raw_body
@@ -7283,9 +7297,9 @@ fn emit_genfn_expr(
 /// with runtime type checks on the yielded value. Leaves `(yield* ...)` unchanged.
 fn instrument_yields(
     expr: &SExpr,
-    yields_type: &str,
+    yields_annotation: &TypeAnnotation,
     func_name: &str,
-    gensym: &mut super::gensym::EmitterGensym,
+    ctx: &mut EmitterContext,
 ) -> SExpr {
     match expr {
         SExpr::List { values, span } if !values.is_empty() => {
@@ -7294,11 +7308,17 @@ fn instrument_yields(
 
             // (yield expr) -> instrument with type check IIFE
             if head == Some("yield") && values.len() >= 2 {
-                let inner = instrument_yields(&values[1], yields_type, func_name, gensym);
-                let var_name = gensym.next("yv");
-                if let Some(check) =
-                    emit_type_check(&var_name, yields_type, func_name, "yield", *span)
-                {
+                let inner = instrument_yields(&values[1], yields_annotation, func_name, ctx);
+                let var_name = ctx.gensym.next("yv");
+                if let Some(check) = emit_annotation_type_check(
+                    &atom(&var_name),
+                    "yielded value",
+                    yields_annotation,
+                    func_name,
+                    "yield",
+                    *span,
+                    ctx,
+                ) {
                     let iife = list(vec![list(vec![
                         atom("=>"),
                         list(vec![]),
@@ -7325,7 +7345,7 @@ fn instrument_yields(
             // Recurse into all sub-expressions
             let new_values: Vec<SExpr> = values
                 .iter()
-                .map(|v| instrument_yields(v, yields_type, func_name, gensym))
+                .map(|v| instrument_yields(v, yields_annotation, func_name, ctx))
                 .collect();
             SExpr::List {
                 values: new_values,
@@ -8533,6 +8553,7 @@ mod tests {
         TypeAnnotation {
             name: name.to_string(),
             span: s(),
+            occurrence: None,
         }
     }
 

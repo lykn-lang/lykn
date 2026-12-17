@@ -4,7 +4,8 @@
  */
 
 import { toJsIdentifier } from "./identifier.js";
-import { clearCompilerPrivateAtom } from "./compiler-private-atoms.js";
+import { clearCompilerPrivateAtom, compilerPrivateAtomInfo } from "./compiler-private-atoms.js";
+import { markKernel } from "./kernel-mark.js";
 
 const PRELUDE_CASES = [
   ["Some", ["value"]],
@@ -54,6 +55,7 @@ export function createSurfaceTypeContext() {
   const moduleOwners = new WeakSet();
   const activeNamespaceNames = new Map();
   const requests = [];
+  const annotationChecksByPrefix = new Map();
   let sealed = false;
   let qualifiedPatternsEnabled = false;
   const rootScope = Object.freeze(Object.create(null));
@@ -354,7 +356,9 @@ export function createSurfaceTypeContext() {
     /** Private prepared-unit inspection: closed owner/case identities only. */
     inspectRequests() {
       if (!sealed) return null;
-      return Object.freeze(requests.map((handle) => {
+      return Object.freeze(requests.filter((handle) =>
+        requestFacts.get(handle).metadata.kind !== "annotation-check"
+      ).map((handle) => {
         const fact = requestFacts.get(handle);
         return Object.freeze({
           handle,
@@ -509,6 +513,97 @@ export function createSurfaceTypeContext() {
         fact.tokenPlaceholder.value = tokenName;
         clearCompilerPrivateAtom(fact.tokenPlaceholder);
       }
+    },
+
+    /**
+     * Attach a deferred private owner guard to the actual checked annotation.
+     * The compiler-private atom marker survives AST rebuilding until unit
+     * settlement, so macro-spliced annotations retain their lexical request.
+     */
+    recordOwnerAnnotationCheck(request, placeholder, fallback, build) {
+      requireOpen();
+      const marker = compilerPrivateAtomInfo(placeholder);
+      if (!requestFacts.has(request) || !marker || !fallback || typeof build !== "function") return;
+      annotationChecksByPrefix.set(marker.prefix, Object.freeze({ request, fallback, build }));
+    },
+
+    /** Replace legacy structural checks only for activated private owners. */
+    finalizeOwnerAnnotationChecks(forms) {
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      const markTree = (node) => {
+        if (!node || typeof node !== "object") return;
+        if (Array.isArray(node.values)) {
+          markKernel(node);
+          for (const child of node.values) markTree(child);
+        } else if (node.type === "cons") {
+          markTree(node.car);
+          markTree(node.cdr);
+        }
+      };
+      const walk = (node, replace) => {
+        if (!node || typeof node !== "object") return;
+        if (node.type === "atom") {
+          const marker = compilerPrivateAtomInfo(node);
+          const entry = marker && annotationChecksByPrefix.get(marker.prefix);
+          if (entry) {
+            const requestFact = requestFacts.get(entry.request);
+            const owner = requestFact?.resolution;
+            const tokenName = activeOwnerTokens.get(owner);
+            let replacement = entry.fallback;
+            if (tokenName) {
+              const ownerFact = ownerFacts.get(owner);
+              const cases = [...(ownerFact?.casesByRawName.values() ?? [])].map((handle) => {
+                const item = caseFacts.get(handle);
+                const fieldOwners = item && caseFieldOwners.get(item);
+                const fieldTypes = item && caseFieldTypes.get(item);
+                return {
+                  rawName: item.rawName,
+                  normalizedName: item.normalizedName,
+                  fields: item.fields.map((fieldName, index) => {
+                    const fieldOwner = fieldOwners?.[index] ?? null;
+                    const nestedOwnerFact = ownerFacts.get(fieldOwner);
+                    const nestedOwnerTokenName = activeOwnerTokens.get(fieldOwner) ?? null;
+                    const nestedCases = nestedOwnerTokenName && nestedOwnerFact
+                      ? [...nestedOwnerFact.casesByRawName.values()].map((nestedHandle) => {
+                        const nestedCase = caseFacts.get(nestedHandle);
+                        return { rawName: nestedCase.rawName, normalizedName: nestedCase.normalizedName };
+                      })
+                      : [];
+                    return {
+                      rawName: fieldName,
+                      typeName: fieldTypes?.[index] ?? null,
+                      normalizedName: toJsIdentifier(fieldName),
+                      ownerTokenName: nestedOwnerTokenName,
+                      ownerCases: nestedCases,
+                    };
+                  }),
+                };
+              });
+              replacement = entry.build({
+                ownerName: ownerFact?.rawName ?? requestFact.rawName,
+                tokenName,
+                cases,
+              });
+            }
+            markTree(replacement);
+            clearCompilerPrivateAtom(node);
+            replace(replacement);
+            walk(replacement, replace);
+            return;
+          }
+          return;
+        }
+        if (Array.isArray(node.values)) {
+          node.values.forEach((child, index) => walk(child, (replacement) => {
+            node.values[index] = replacement;
+          }));
+        } else if (node.type === "cons") {
+          walk(node.car, (replacement) => { node.car = replacement; });
+          walk(node.cdr, (replacement) => { node.cdr = replacement; });
+        }
+      };
+      forms.forEach((form, index) => walk(form, (replacement) => { forms[index] = replacement; }));
+      annotationChecksByPrefix.clear();
     },
 
     /** Record a fully parsed declaration from the actual Pass-2 emitter. */

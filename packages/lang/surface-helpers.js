@@ -67,6 +67,8 @@ const STATEMENT_ONLY_HEADS = [
   "import",
 ];
 
+let nextOwnerAnnotationMarker = 0;
+
 const CONTROL_TRANSFER_HEADS = ["return", "throw", "break", "continue"];
 
 // Private occurrence markers used only between typed parameter emission and
@@ -1216,11 +1218,120 @@ export function typeMatchesLiteral(typeName, literalType) {
  * Build a type check assertion for a parameter.
  * Returns a kernel (if (check) (throw (new TypeError msg))) form, or null for :any.
  */
-export function buildTypeCheck(paramNode, typeKw, funcName, label) {
-  return buildTypeCheckFor(paramNode, typeKw, funcName, label, paramNode.value);
+export function buildTypeCheck(paramNode, typeKw, funcName, label, ownerContext = null) {
+  return buildTypeCheckFor(paramNode, typeKw, funcName, label, paramNode.value, ownerContext);
 }
 
-function buildTypeCheckFor(paramNode, typeKw, funcName, label, sourceName) {
+function annotationError(paramNode, typeName, funcName, label, sourceName) {
+  const hasPunct = (s) => /[^a-zA-Z0-9_-]/.test(s);
+  const jsFuncName = toJsIdentifier(funcName);
+  const dispFunc = jsFuncName !== funcName && hasPunct(funcName)
+    ? `${jsFuncName} (${funcName})`
+    : jsFuncName;
+  const jsParamName = toJsIdentifier(sourceName);
+  const dispParam = jsParamName !== sourceName && hasPunct(sourceName)
+    ? `${jsParamName} (${sourceName})`
+    : jsParamName;
+  const msgText = label === "return"
+    ? `${dispFunc}: return value expected ${typeName}, got `
+    : label
+    ? `${dispFunc}: ${label} '${dispParam}' expected ${typeName}, got `
+    : `${dispFunc} '${dispParam}': expected ${typeName}, got `;
+  return array(sym("new"), hostReference("TypeError"),
+    array(sym("+"), { type: "string", value: msgText },
+      array(sym("typeof"), paramNode)));
+}
+
+function ownerMembershipGuard(paramNode, typeName, funcName, label, sourceName, owner, {
+  fullBoundary = false,
+  generatedNames,
+} = {}) {
+  const freshName = (hint) => generatedNames?.next?.(hint) ?? gensym(hint);
+  const throwStmt = array(sym("throw"),
+    annotationError(paramNode, typeName, funcName, label, sourceName));
+  const invalid = (condition) => array(sym("if"), condition, throwStmt);
+  const badObject = array(sym("||"),
+    array(sym("==="), paramNode, sym("null")),
+    array(sym("!=="), array(sym("typeof"), paramNode), { type: "string", value: "object" }));
+  const brandKey = array(hostReference("SymbolFor"), { type: "string", value: "lykn.adt.owner.v1" });
+  const brand = array(sym("get"), paramNode, brandKey);
+  const tagName = freshName("adtTag");
+  const tag = sym(tagName.value);
+  const knownTag = owner.cases.reduce((test, item) => {
+    const equality = array(sym("==="), tag, { type: "string", value: item.normalizedName });
+    return test === null ? equality : array(sym("||"), test, equality);
+  }, null) ?? { type: "boolean", value: false };
+  const body = [
+    invalid(badObject),
+    invalid(array(sym("!=="), brand, sym(owner.tokenName))),
+    array(sym("const"), tagName, array(sym("get"), paramNode, { type: "string", value: "tag" })),
+    invalid(array(sym("!"), knownTag)),
+  ];
+  if (fullBoundary) {
+    for (const item of owner.cases) {
+      const fieldChecks = [];
+      for (const field of item.fields) {
+        if (!field.typeName || field.typeName === "any") continue;
+        const selected = freshName("adtField");
+        fieldChecks.push(array(sym("const"), selected,
+          array(sym("get"), paramNode, { type: "string", value: field.normalizedName })));
+        if (field.ownerTokenName) {
+          const nestedOwner = {
+            tokenName: field.ownerTokenName,
+            cases: field.ownerCases,
+          };
+          fieldChecks.push(ownerMembershipGuard(sym(selected.value), field.typeName,
+            item.rawName, "field", field.rawName, nestedOwner, { generatedNames }));
+        } else {
+          const fieldType = { type: "keyword", value: field.typeName };
+          fieldChecks.push(buildTypeCheckFor(sym(selected.value), fieldType,
+            item.rawName, "field", field.rawName));
+        }
+      }
+      if (fieldChecks.length > 0) {
+        body.push(array(sym("if"), array(sym("==="), tag,
+          { type: "string", value: item.normalizedName }),
+          array(sym("block"), ...fieldChecks)));
+      }
+    }
+  }
+  return array(sym("block"), ...body);
+}
+
+function buildTypeCheckFor(paramNode, typeKw, funcName, label, sourceName, ownerContext = null) {
+  const typeName = typeKw.value;
+  if (typeName === "any") return null;
+
+  const build = (target) => buildBuiltinOrStructuralTypeCheck(
+    target, typeKw, funcName, label, sourceName,
+  );
+  const typeContext = ownerContext?.typeContext;
+  const ownerScope = ownerContext?.ownerScope;
+  if (!ownerContext?.annotationGuardsEnabled) return build(paramNode);
+  const request = typeContext?.captureOwnerRequest?.(typeName, ownerScope, {
+    kind: "annotation-check",
+    occurrence: ownerContext?.occurrence ?? typeKw,
+    slot: ownerContext?.slot ?? null,
+  });
+  if (request) {
+    const valueTemp = ownerContext.generatedNames?.next?.("adtAnnotationValue") ??
+      gensym("adtAnnotationValue");
+    const valueRef = sym(valueTemp.value);
+    const fallback = build(valueRef);
+    if (!fallback) return null;
+    const marker = compilerPrivateAtom({}, `lyknOwnerAnnotationCheck${nextOwnerAnnotationMarker++}`);
+    typeContext.recordOwnerAnnotationCheck(request, marker, fallback, (owner) =>
+      ownerMembershipGuard(valueRef, typeName, funcName, label, sourceName,
+        { ...owner, tokenName: owner.tokenName }, {
+          fullBoundary: true,
+          generatedNames: ownerContext?.generatedNames,
+        }));
+    return array(sym("block"), array(sym("const"), valueTemp, paramNode), marker);
+  }
+  return build(paramNode);
+}
+
+function buildBuiltinOrStructuralTypeCheck(paramNode, typeKw, funcName, label, sourceName) {
   const typeName = typeKw.value;
   if (typeName === "any") return null;
 
@@ -1239,10 +1350,7 @@ function buildTypeCheckFor(paramNode, typeKw, funcName, label, sourceName) {
     : label
     ? `${dispFunc}: ${label} '${dispParam}' expected ${typeName}, got `
     : `${dispFunc} '${dispParam}': expected ${typeName}, got `;
-  const msg = {
-    type: "string",
-    value: msgText,
-  };
+  const msg = { type: "string", value: msgText };
   const typeofParam = array(sym("typeof"), paramNode);
   const errorMsg = array(sym("+"), msg, typeofParam);
   const throwStmt = array(
@@ -1342,22 +1450,22 @@ function preparedValue(name) {
   return discard;
 }
 
-function prepareLeaf(name, typeKw, funcName, label = "arg") {
+function prepareLeaf(name, typeKw, funcName, label = "arg", ownerContext = null) {
   const actual = preparedValue(name);
-  const check = buildTypeCheckFor(actual, typeKw, funcName, label, name.value);
+  const check = buildTypeCheckFor(actual, typeKw, funcName, label, name.value, ownerContext);
   return { actual, pattern: actual, checks: check ? [check] : [] };
 }
 
-function prepareRestChecks(collection, typeKw, funcName, sourceName) {
+function prepareRestChecks(collection, typeKw, funcName, sourceName, ownerContext = null) {
   if (typeKw.value === "any") return [];
   const element = compilerPrivateAtom({}, "discardElement");
-  const check = buildTypeCheckFor(element, typeKw, funcName, "rest arg", sourceName);
+  const check = buildTypeCheckFor(element, typeKw, funcName, "rest arg", sourceName, ownerContext);
   return check ? [array(sym("for-of"), element, collection, check)] : [];
 }
 
-function prepareObjectSimpleField(field, funcName) {
+function prepareObjectSimpleField(field, funcName, ownerContext = null) {
   if (field.skip) return { pattern: field.name, checks: [] };
-  const leaf = prepareLeaf(field.name, field.typeKw, funcName);
+  const leaf = prepareLeaf(field.name, field.typeKw, funcName, "arg", ownerContext);
   const pattern = field.defaultValue
     ? field.name.value === "_"
       ? array(
@@ -1372,13 +1480,14 @@ function prepareObjectSimpleField(field, funcName) {
   return { pattern, checks: leaf.checks };
 }
 
-function prepareNestedParamField(field, funcName, ordinaryTracking) {
-  const nested = prepareTypedParam(field.pattern, funcName, { ordinaryTracking });
+function prepareNestedParamField(field, funcName, ordinaryTracking, ownerContext = null) {
+  const nested = prepareTypedParam(field.pattern, funcName, { ordinaryTracking, ownerContext });
   if (!field.alias) return nested;
   const alias = sym("alias");
   if (field.typeKw && field.typeKw.value !== "any") {
     const guardValue = ordinaryTracking ? { ...field.alias } : field.alias;
-    const check = buildTypeCheckFor(guardValue, field.typeKw, funcName, "arg", field.alias.value);
+    const check = buildTypeCheckFor(guardValue, field.typeKw, funcName, "arg", field.alias.value,
+      ownerContext);
     if (check) {
       nested.checks.push(check);
       if (ordinaryTracking) {
@@ -1392,9 +1501,9 @@ function prepareNestedParamField(field, funcName, ordinaryTracking) {
 }
 
 /** Prepare one parsed parameter once for its emitted pattern and guards. */
-export function prepareTypedParam(p, funcName, { ordinaryTracking = false } = {}) {
+export function prepareTypedParam(p, funcName, { ordinaryTracking = false, ownerContext = null } = {}) {
   if (!p.destructured) {
-    const leaf = prepareLeaf(p.name, p.typeKw, funcName, p.isRest ? "rest arg" : "arg");
+    const leaf = prepareLeaf(p.name, p.typeKw, funcName, p.isRest ? "rest arg" : "arg", ownerContext);
     if (p.defaultValue) {
       return { ...leaf, pattern: array(sym("default"), leaf.actual, p.defaultValue) };
     }
@@ -1402,7 +1511,7 @@ export function prepareTypedParam(p, funcName, { ordinaryTracking = false } = {}
       return {
         ...leaf,
         pattern: array(sym("rest"), leaf.actual),
-        checks: prepareRestChecks(leaf.actual, p.typeKw, funcName, p.name.value),
+        checks: prepareRestChecks(leaf.actual, p.typeKw, funcName, p.name.value, ownerContext),
       };
     }
     return leaf;
@@ -1412,8 +1521,8 @@ export function prepareTypedParam(p, funcName, { ordinaryTracking = false } = {}
   if (p.kind === "object") {
     const fields = p.fields.map((field) => {
       const prepared = field.nested
-        ? prepareNestedParamField(field, funcName, ordinaryTracking)
-        : prepareObjectSimpleField(field, funcName);
+        ? prepareNestedParamField(field, funcName, ordinaryTracking, ownerContext)
+        : prepareObjectSimpleField(field, funcName, ownerContext);
       checks.push(...prepared.checks);
       return prepared.pattern;
     });
@@ -1423,20 +1532,21 @@ export function prepareTypedParam(p, funcName, { ordinaryTracking = false } = {}
   const fields = p.fields.map((field) => {
     if (field.skip) return field.name;
     if (field.nested) {
-      const prepared = prepareNestedParamField(field, funcName, ordinaryTracking);
+      const prepared = prepareNestedParamField(field, funcName, ordinaryTracking, ownerContext);
       checks.push(...prepared.checks);
       return prepared.pattern;
     }
-    const leaf = prepareLeaf(field.name, field.typeKw, funcName);
+    const leaf = prepareLeaf(field.name, field.typeKw, funcName, "arg", ownerContext);
     checks.push(...leaf.checks);
     return field.defaultValue
       ? array(sym("default"), leaf.actual, field.defaultValue)
       : leaf.actual;
   });
   if (p.rest) {
-    const rest = prepareLeaf(p.rest.name, p.rest.typeKw, funcName, "rest arg");
+    const rest = prepareLeaf(p.rest.name, p.rest.typeKw, funcName, "rest arg", ownerContext);
     fields.push(array(sym("rest"), rest.actual));
-    checks.push(...prepareRestChecks(rest.actual, p.rest.typeKw, funcName, p.rest.name.value));
+    checks.push(...prepareRestChecks(rest.actual, p.rest.typeKw, funcName, p.rest.name.value,
+      ownerContext));
   }
   return { actual: null, pattern: array(sym("array"), ...fields), checks };
 }
@@ -1455,7 +1565,7 @@ function bindOneObjectProperty(owner, property, initializers) {
   );
 }
 
-function projectObjectFields(fields, owner, funcName, gensym, initializers, checks) {
+function projectObjectFields(fields, owner, funcName, gensym, initializers, checks, ownerContext = null) {
   for (const field of fields) {
     if (field.nested &&
       (field.typeKw?.value !== "any" || objectProjectionNeeded(field.pattern))) {
@@ -1466,16 +1576,17 @@ function projectObjectFields(fields, owner, funcName, gensym, initializers, chec
         initializers,
       );
       if (field.pattern.kind === "object") {
-        projectObjectFields(
+          projectObjectFields(
           field.pattern.fields,
           selected,
           funcName,
           gensym,
           initializers,
           checks,
+            ownerContext,
         );
       } else {
-        const nested = prepareTypedParam(field.pattern, funcName);
+        const nested = prepareTypedParam(field.pattern, funcName, { ownerContext });
         initializers.push(
           array(sym("const"), nested.pattern, selected),
         );
@@ -1488,6 +1599,7 @@ function projectObjectFields(fields, owner, funcName, gensym, initializers, chec
           funcName,
           "arg",
           field.alias.value,
+          ownerContext,
         );
         if (check) checks.push(check);
       }
@@ -1495,7 +1607,7 @@ function projectObjectFields(fields, owner, funcName, gensym, initializers, chec
     }
 
     if (field.nested) {
-      const nested = prepareTypedParam(field.pattern, funcName);
+        const nested = prepareTypedParam(field.pattern, funcName, { ownerContext });
       bindOneObjectProperty(
         owner,
         array(sym("alias"), field.alias, nested.pattern),
@@ -1505,7 +1617,7 @@ function projectObjectFields(fields, owner, funcName, gensym, initializers, chec
       continue;
     }
 
-    const leaf = prepareObjectSimpleField(field, funcName);
+    const leaf = prepareObjectSimpleField(field, funcName, ownerContext);
     bindOneObjectProperty(
       owner,
       leaf.pattern,
@@ -1518,8 +1630,10 @@ function projectObjectFields(fields, owner, funcName, gensym, initializers, chec
 /** Prepare a selected multi-clause parameter with exact nested object values. */
 // Prepare the bounded iterator only after dispatch. Writable temporaries are
 // private to the setter; the clause's source bindings remain const.
-export function prepareMultiClauseIteratorParams(params, funcName, gensym, argAccesses, sourceForms) {
-  const prepared = params.map((p) => prepareTypedParam(p, funcName, { ordinaryTracking: true }));
+export function prepareMultiClauseIteratorParams(params, funcName, gensym, argAccesses, sourceForms,
+  ownerContext = null) {
+  const prepared = params.map((p) => prepareTypedParam(p, funcName,
+    { ordinaryTracking: true, ownerContext }));
   const patterns = prepared.map((p) => p.actual ?? p.pattern);
   const plan = callableIteratorProjection(patterns, { typedDiscard: true });
   if (!plan || sourceForms.some((node) => node?.type === "string" && node.value === "use strict")) return null;
@@ -1536,9 +1650,9 @@ export function prepareMultiClauseIteratorParams(params, funcName, gensym, argAc
   };
 }
 
-export function prepareMultiClauseParam(p, funcName, gensym, argAccess) {
+export function prepareMultiClauseParam(p, funcName, gensym, argAccess, ownerContext = null) {
   if (!objectProjectionNeeded(p)) {
-    const prepared = prepareTypedParam(p, funcName);
+    const prepared = prepareTypedParam(p, funcName, { ownerContext });
     const binding = p.destructured
       ? prepared.pattern
       : prepared.actual ?? prepared.pattern;
@@ -1557,6 +1671,7 @@ export function prepareMultiClauseParam(p, funcName, gensym, argAccess) {
     gensym,
     initializers,
     checks,
+    ownerContext,
   );
   return { initializers, checks };
 }
@@ -1698,15 +1813,15 @@ function lowerLegacyCatchBinding(node) {
 }
 
 /** Prepare a normal-source Bind binder and its optional scalar annotation. */
-export function prepareTypedBind(pattern, typeKw, funcName = "bind") {
+export function prepareTypedBind(pattern, typeKw, funcName = "bind", ownerContext = null) {
   if (pattern?.type === "atom") {
     const actual = preparedValue(pattern);
     const check = typeKw
-      ? buildTypeCheckFor(actual, typeKw, funcName, "", pattern.value)
+      ? buildTypeCheckFor(actual, typeKw, funcName, "", pattern.value, ownerContext)
       : null;
     return { pattern: actual, actual, checks: check ? [check] : [] };
   }
-  const check = buildTypeCheck(pattern, typeKw, funcName, "");
+  const check = buildTypeCheck(pattern, typeKw, funcName, "", ownerContext);
   return {
     pattern: lowerDiscardBindingPattern(pattern),
     actual: pattern,

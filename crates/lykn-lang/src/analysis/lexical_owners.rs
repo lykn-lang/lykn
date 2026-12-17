@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::{
     ast::{
-        sexpr::SExpr,
+        sexpr::{AnnotationOccurrenceId, SExpr},
         surface::{ArrayParamElement, DestructuredField, ParamShape, SurfaceForm, TypeAnnotation},
     },
     binding::{BindingKind, binding_names_in_pattern, binding_occurrences, kernel_param_names},
@@ -89,6 +89,7 @@ struct ClassifiedClause<'a> {
 pub(super) struct LexicalOwners {
     fields: HashMap<FieldLocator, OwnerRef>,
     module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
+    annotation_owners: HashMap<AnnotationOccurrenceId, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     forward_owners: HashMap<String, OwnerRef>,
     visible: HashMap<String, Option<OwnerRef>>,
@@ -135,6 +136,7 @@ struct QualifiedPatternUse {
 pub(super) struct OwnerFacts {
     fields: HashMap<FieldLocator, OwnerRef>,
     module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
+    annotation_owners: HashMap<AnnotationOccurrenceId, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     qualified_patterns: HashMap<u64, CaseRef>,
 }
@@ -147,6 +149,7 @@ impl LexicalOwners {
         Self {
             fields: HashMap::new(),
             module_bindings: HashMap::new(),
+            annotation_owners: HashMap::new(),
             function_headers: HashMap::new(),
             forward_owners,
             visible: HashMap::new(),
@@ -530,6 +533,11 @@ impl LexicalOwners {
                     if let Some(owner) =
                         lookup_owner(&field.type_ann.name, &self.visible, &self.forward_owners)
                     {
+                        if self.capture_qualified_calls
+                            && let Some(occurrence) = field.type_ann.occurrence
+                        {
+                            self.annotation_owners.insert(occurrence, owner.clone());
+                        }
                         self.fields.insert(
                             FieldLocator {
                                 source_ordinal,
@@ -646,6 +654,11 @@ impl LexicalOwners {
             && BuiltinDtsType::parse(&type_ann.name).is_none()
             && let Some(owner) = lookup_owner(&type_ann.name, &self.visible, &self.forward_owners)
         {
+            if self.capture_qualified_calls
+                && let Some(occurrence) = type_ann.occurrence
+            {
+                self.annotation_owners.insert(occurrence, owner.clone());
+            }
             self.module_bindings.insert(
                 ModuleBindingLocator {
                     source_ordinal,
@@ -822,6 +835,11 @@ impl LexicalOwners {
                 continue;
             }
             if let Some(owner) = lookup_owner(&annotation.name, scope, &self.forward_owners) {
+                if self.capture_qualified_calls
+                    && let Some(occurrence) = annotation.occurrence
+                {
+                    self.annotation_owners.insert(occurrence, owner.clone());
+                }
                 captured.insert(annotation.name.to_string(), owner);
             }
         }
@@ -879,6 +897,19 @@ impl LexicalOwners {
             else {
                 continue;
             };
+            if self.capture_qualified_calls
+                && let Some(annotation) = slot
+                    .name_index
+                    .checked_sub(1)
+                    .and_then(|index| values.get(index))
+                    .filter(|expr| expr.is_keyword())
+                && let Some(annotation_name) = annotation.as_keyword()
+                && BuiltinDtsType::parse(annotation_name).is_none()
+                && let Some(owner) = lookup_owner(annotation_name, scope, &self.forward_owners)
+                && let Some(occurrence) = annotation.annotation_occurrence_id()
+            {
+                self.annotation_owners.insert(occurrence, owner);
+            }
             self.observe_expr(
                 value,
                 scope,
@@ -1522,6 +1553,20 @@ impl LexicalOwners {
                     else {
                         continue;
                     };
+                    if self.capture_qualified_calls
+                        && let Some(annotation) = slot
+                            .name_index
+                            .checked_sub(1)
+                            .and_then(|index| items.get(index))
+                            .filter(|expr| expr.is_keyword())
+                        && let Some(annotation_name) = annotation.as_keyword()
+                        && BuiltinDtsType::parse(annotation_name).is_none()
+                        && let Some(owner) =
+                            lookup_owner(annotation_name, &let_scope, &self.forward_owners)
+                        && let Some(occurrence) = annotation.annotation_occurrence_id()
+                    {
+                        self.annotation_owners.insert(occurrence, owner);
+                    }
                     self.observe_expr(
                         value,
                         &let_scope,
@@ -2185,6 +2230,7 @@ impl LexicalOwners {
         OwnerFacts {
             fields: self.fields,
             module_bindings: self.module_bindings,
+            annotation_owners: self.annotation_owners,
             function_headers: self.function_headers,
             qualified_patterns: self.resolved_pattern_cases,
         }
@@ -2192,6 +2238,18 @@ impl LexicalOwners {
 }
 
 impl OwnerFacts {
+    pub(super) fn annotation_owner(&self, occurrence: AnnotationOccurrenceId) -> Option<&OwnerRef> {
+        self.annotation_owners.get(&occurrence)
+    }
+
+    pub(super) fn annotation_owners(
+        &self,
+    ) -> impl Iterator<Item = (AnnotationOccurrenceId, &OwnerRef)> {
+        self.annotation_owners
+            .iter()
+            .map(|(occurrence, owner)| (*occurrence, owner))
+    }
+
     pub(super) fn qualified_pattern_cases(&self) -> impl Iterator<Item = (u64, &CaseRef)> {
         self.qualified_patterns.iter().map(|(id, case)| (*id, case))
     }
