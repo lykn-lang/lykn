@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Request configuration and forms
@@ -93,6 +93,51 @@ source-based intake covers literal server oracles/global ingress, byte-preservin
 multipart reads, true DOM/Fetch and existing phase/cleanup checks. All8 RFs,
 scope, pins, root-exclusive IAB and the shared five-refinement cap are unchanged.
 No additional generic framework, validator campaign or browser is authorized.
+
+### Initial implementation decisions and failed fixture self-check
+
+2026-12-17: the auxiliary fixture assignment covers the existing S2 families:
+method/action and native fallback; early/late method channels, QUERY and DIALOG;
+validation and submitters; successful controls, explicit includes and shadow
+roots; vals/header/config ordering; malformed JSON; mode; actual startup
+prefix/meta-character/inheritance; exact frozen guest literals; multipart and
+held-body cleanup; and global unknown-route ingress. Public `__HCON` checks
+remain required. This is required initial coverage, not a transfer of any later
+owner or a substitute for the preserved S1 cases.
+
+The `ctx.values` seam needs special care: pinned source applies it before
+`htmx:config:request`, so setting it in that event cannot prove the earlier
+ordering. CDC approved factoring the actual production pipeline at the pinned
+`__createRequestContext(sourceElement, sourceEvent)` and
+`__handleTriggerEvent(ctx)` boundaries. The same functions must serve ordinary
+handlers and the fixture's actual native-click test, which can set values on
+the actual created context before invoking the real handler. Expose only these
+upstream-equivalent internal methods on the current `htmx` object; do not add
+an entrypoint, test-only implementation, synthetic event or broad Ajax API.
+This is a bounded S2 seam decision within the owned runtime path; S09 retains
+the full imperative API contract. The source witnesses are pinned
+`src/htmx.js:375–428,471–545` and
+`test/tests/unit/__handleTriggerEvent.js:70,79`.
+
+The first scratch native protocol self-check ran nine controls: eight passed,
+including the real multipart positive, while wrong `X-Probe` was incorrectly
+accepted with HTTP200. The multipart draft had misplaced the probe comparison
+in the authored form topology. A direct pristine Git4bc source/emission
+comparison establishes that the S1 comparison is independent; the earlier
+informal attribution to an existing S1 defect is withdrawn. This is a new
+scratch fixture regression, not an upstream or product mismatch.
+
+The helper retained the failing emitted files and raw server receipts in its
+owned scratch and stopped that server with exit130; CDC had leased only native
+protocol traffic on loopback8139, with no IAB. The exact failed source was edited
+before it was snapshotted and is unavailable; do not reconstruct it or claim
+complete failure-input retention. Its full emitted hashes, native argv/logs and
+the repaired result will be attached on return. The correction must retain the
+same independent header reject and rerun the same nine real controls on a fresh
+process. No successful browser/native-runtime or full RF result follows from
+this initial implementation self-check. There has not yet been a complete S2
+candidate returned to independent review; failures and actual later refinement
+passes remain separately recorded against the unchanged shared cap.
 
 ## Authority and checkpoint
 

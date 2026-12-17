@@ -13,6 +13,15 @@ continues while an explicitly assigned auxiliary CC prepares the required native
 fixture only in scratch; the actual source writer and independent CRC remain
 separate. See the current plan for exact role ownership and failure history.
 
+Initial native fixture self-check: eight of nine protocol controls passed; the
+wrong-header reject exposed a new scratch multipart form-topology regression.
+Pristine S1 source/emission comparison rules out the initial S1-origin claim.
+Failing emitted files/raw receipts survive, but the exact failed source was
+edited before capture and is unavailable. The server stopped; the same nine
+controls require fresh corrected execution. All rows remain open. The plan
+also records the approved actual create/handle context seam for `ctx.values`;
+no config-event shortcut, synthetic event or full Ajax API is accepted.
+
 All rows start `open`. Slice01 at source `4bcdf3c1daac66335659d953bbf94ebe75fd31c8` is an accepted bounded prerequisite; no family-wide behavior transfers from S1. Origin populations are the frozen Arc01 V4 matrix rows V4-HCON, V4-ATTR-VERBS, V4-FORM-VALUES, V4-ATTR-INHERIT, V4-CONFIG and V4-SECURITY. Every applicable case/reference and every one of the 23 HtmxConfig members must resolve to a single owner and evidence status. Slice-specific case IDs are stable; CC/CRC attach exact source paths, test names, native run IDs, hashes and any unrun/owner disposition before closure.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
