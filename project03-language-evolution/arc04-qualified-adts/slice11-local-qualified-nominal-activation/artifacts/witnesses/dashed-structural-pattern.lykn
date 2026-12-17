@@ -1,0 +1,6 @@
+(bind record (obj :created-at 41))
+(console:log record:created-at)
+(console:log
+  (match record
+    ((obj :created-at time) time)
+    (_ "fallback")))

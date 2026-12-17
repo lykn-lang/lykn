@@ -2000,6 +2000,24 @@ compatibility evidence, not a claim that this semantic risk is repaired.
 - **Kind** — Bug.
 - **Status** — Routed to the existing [Project 11 runtime prelude and optional combinators record](../project11-adt-research/arc01-adt-capability-audit/slice01-current-support/artifacts/deferred-work.md#runtime-constructor-reproduction-from-slice-26).
 
+## D-2612-OBKY — Object-pattern presence and selection use different key spellings
+
+- **Observed** — A record built with `(obj :created-at 41)` reads as
+  `41` through Lykn member access. An object pattern for
+  `(obj :created-at time)` on the same record selects its fallback.
+  Real native checked and stripped, public Source, and browser
+  compiler outputs each print `41` then `fallback` in Deno 2.9.6.
+- **Pin and cause** — At `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`
+  in the clean `release/0.6.x` source checkout, both compiler routes
+  construct and fetch `createdAt`, but test presence with the literal
+  `"created-at"`. [Exact minimal Lykn input](../project03-language-evolution/arc04-qualified-adts/slice11-local-qualified-nominal-activation/artifacts/witnesses/dashed-structural-pattern.lykn).
+- **Disposition** — S11's paired example uses explicit `createdAt`
+  wire keys with an actual Deno KV control. Route the general compiler
+  behavior to a future compiler semantics intake that can preserve
+  literal foreign keys and audit source key normalization. No repair
+  or policy change is assigned here.
+  [Book boundary evidence](../project03-language-evolution/arc04-qualified-adts/slice11-local-qualified-nominal-activation/artifacts/book-boundary-disposition.md).
+
 ## D-2612-AWGR — Native emission applies member access before await
 
 **Status** — Open runtime reproduction. Found while checking the async
