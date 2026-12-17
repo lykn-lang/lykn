@@ -62,7 +62,7 @@ and entry points. Source code goes in feature directories.
 ```
 project/
 ├── project.json            ;; workspace config
-├── deno.lock               ;; lockfile (auto-generated)
+├── deno.lock               ;; default generated lockfile, when enabled
 ├── .gitignore              ;; ignore target/, bin/
 ├── Makefile                ;; build tasks
 ├── README.md
@@ -70,7 +70,7 @@ project/
 │   └── lykn
 ├── packages/
 │   └── my-project/
-│       ├── deno.json       ;; package config
+│       ├── deno.json       ;; package metadata
 │       ├── mod.lykn        ;; library entry point
 │       ├── main.lykn       ;; application entry point
 │       ├── auth/
@@ -95,14 +95,14 @@ my-project/
 ├── project.json             ;; workspace root (lykn CLI reads this)
 ├── README.md
 ├── LICENSE
-├── deno.lock
+├── deno.lock                ;; default generated lockfile, when enabled
 ├── Makefile                 ;; lykn commands + make tasks
 ├── .gitignore
 ├── bin/
 │   └── lykn                 ;; lykn CLI binary
 ├── packages/
 │   └── my-project/          ;; lykn source (workspace member)
-│       ├── deno.json        ;; package config (name, version, exports, lykn.kind)
+│       ├── deno.json        ;; package metadata (name, version, exports, lykn.kind)
 │       ├── mod.lykn         ;; library entry point (surface syntax)
 │       ├── auth/
 │       │   ├── mod.lykn
@@ -142,7 +142,8 @@ my-project/
 - `project.json` at workspace root — import maps, tasks, workspace members
 - `.lykn` source (surface syntax) and `.lyk` source (kernel syntax)
   in `packages/<name>/` (workspace member)
-- Each package has its own `deno.json` (name, version, exports)
+- Each package has its own `deno.json` (name, version, exports). The owning
+  workspace's `project.json` supplies runtime imports.
 - `lykn build` writes intermediate `.js` output to `target/lykn/build/<pkg>/`,
   recursively preserving package-relative paths for nested `.lykn`, `.lyk`, and
   hand-written `.js` files
@@ -156,7 +157,8 @@ my-project/
 - Tests in `.lykn`/`.lyk` run through `lykn test`; JS tests may import built
   package output under `target/lykn/build/` when testing Deno APIs directly
 - `bin/lykn` for the CLI binary
-- `lykn test`, `lykn lint`, `lykn run` wrap Deno with `--config project.json`
+- Deno-backed project commands use the owning `project.json`; source linting
+  is native.
 
 ---
 
@@ -326,11 +328,11 @@ access time. Extract shared dependencies into a third module.
 **Strength**: SHOULD
 
 **Summary**: If you're writing deep relative paths, use import map
-aliases in `deno.json`.
+aliases in the owning `project.json`.
 
 ```lykn
 ;; Good — import map alias
-;; deno.json: { "imports": { "@shared/": "./shared/" } }
+;; project.json: { "imports": { "@shared/": "./shared/" } }
 (import "@shared/strings.js" (slugify))
 ```
 
@@ -362,12 +364,12 @@ the edges.
 
 ---
 
-## ID-15: `deno.json` as the Single Config Source
+## ID-15: `project.json` as the Workspace Config Source
 
 **Strength**: SHOULD
 
-**Summary**: Centralize imports, tasks, and compiler options in
-`deno.json`. Lint and format config also goes in `deno.json`.
+**Summary**: Centralize workspace imports and runtime settings in the owning
+`project.json`. Package `deno.json` files carry package identity and exports.
 
 ```json
 {
@@ -395,8 +397,11 @@ the edges.
 
 **Strength**: SHOULD
 
-**Summary**: Use the `imports` field in `deno.json` for bare specifier
-mapping.
+**Summary**: Use the `imports` field in the owning `project.json` for bare
+specifier mapping. `lykn add` writes an exact bare alias and its slash alias
+there, then asks Deno to prepare the dependency with that committed config.
+Invocation from a nested directory finds the nearest owning project. A local
+development overlay is not rewritten by ordinary add.
 
 ```lykn
 ;; Source files use clean bare specifiers
@@ -483,8 +488,12 @@ or in a mirrored `test/` directory.
 
 **Strength**: SHOULD
 
-**Summary**: Commit `deno.lock` to version control for reproducible
-builds.
+**Summary**: Commit the lockfile selected by the workspace's Deno configuration
+when using a lock. Deno controls the default `deno.lock`, a configured relative
+lock path, or disabled locking. Preparation may update the selected lock and
+the configured `node_modules` state. Inspect those changes alongside the import
+pair. A failed cache step can leave the pair written; correct the cause and
+retry, or remove both aliases if abandoning the dependency.
 
 ---
 
@@ -577,14 +586,14 @@ the authoritative code and normal project workflows start from the lykn CLI.
 | 12 | No circular imports | MUST | Extract shared dependencies |
 | 13 | Import map aliases | SHOULD | Eliminate deep relative paths |
 | 14 | Separate pure from I/O | SHOULD | Pure core, I/O at edges |
-| 15 | `deno.json` config | SHOULD | Single source of truth |
+| 15 | `project.json` config | SHOULD | Workspace runtime settings |
 | 16 | Import maps | SHOULD | Centralized versions |
 | 17 | Env vars for config | SHOULD | Runtime configuration |
 | 18 | Centralize constants | SHOULD | One place to change |
 | 19 | `type` replaces `@typedef` | SHOULD | Runtime-validated types |
 | 20 | Co-locate tests | SHOULD | Visible alongside code |
 | 21 | Test utilities separate | CONSIDER | Keep out of production |
-| 22 | `deno.lock` | SHOULD | Reproducible builds |
+| 22 | Deno lock configuration | SHOULD | Commit the selected lock when enabled |
 | 23 | `jsr:` over `npm:` | CONSIDER | Native Deno registry |
 | 24 | Vendor for offline | CONSIDER | Air-gapped builds |
 | 25 | Workspaces for monorepos | CONSIDER | Shared config |

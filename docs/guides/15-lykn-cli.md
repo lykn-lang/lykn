@@ -315,6 +315,29 @@ effective configuration instead. This run contract does not change the separate
 
 ---
 
+## ID-04k: `lykn add` — Add a Registry Library
+
+**Strength**: SHOULD
+
+`lykn add npm:astring@1.9.0` adds the library to the nearest owning
+`project.json`, even when invoked from a nested directory. A `jsr:@scope/name`
+specifier is also accepted. Omit the version to resolve the registry's latest
+version and store its exact pin. The root `imports` receives both the bare key
+and a slash key, with matching pinned specifiers.
+
+Lykn prepares the dependency with Deno using that committed configuration and
+the owning root as its working directory. The local development overlay and
+member package metadata are left alone. Deno follows the owner's
+`nodeModulesDir` and lock settings, including custom relative or disabled
+locks. Inspect any generated lock and `node_modules` changes. If latest lookup
+fails, imports are unchanged. If preparation fails after the pair is written,
+the command exits unsuccessfully and leaves the pair in place. Correct the
+cause and retry, or remove both aliases when abandoning the add.
+
+Ordinary add imports a library. Use `lykn plugin add` for a project command.
+
+---
+
 ## ID-04f: Local executable plugin commands
 
 **Strength**: SHOULD
@@ -1164,6 +1187,7 @@ that the JS codegen consumes.
 | Command | Description |
 |---------|-------------|
 | `lykn new NAME` | Create new project |
+| `lykn add REGISTRY:NAME[@VERSION]` | Add an exact-pinned library |
 | `lykn compile FILE` | Compile to JS (stdout) |
 | `lykn compile FILE -o OUT` | Compile to file |
 | `lykn compile FILE --strip-assertions` | Production build |
