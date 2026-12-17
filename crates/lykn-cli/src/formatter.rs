@@ -448,6 +448,21 @@ fn render_source_expr_at_limit(
         }
         let inline = render_compact_expr(expr, view, source)?;
         let inline_fits = !inline.contains('\n') && max_display_width(&inline, column) <= width;
+        if is_grouped_mutation(values)
+            && values.len() == 2
+            && let Some(SExpr::List {
+                values: clauses, ..
+            }) = values.get(1)
+            && !clauses.is_empty()
+            && clauses
+                .iter()
+                .all(|clause| matches!(clause, SExpr::List { .. }))
+        {
+            if !original.contains('\n') && inline_fits {
+                return Ok(inline);
+            }
+            return render_grouped_mutation(values, clauses, view, source, width, column);
+        }
         if let Some(binding) = data_binding(values, view, source) {
             if !original.contains('\n') && inline_fits {
                 return Ok(inline);
@@ -495,6 +510,44 @@ fn render_source_expr_at_limit(
         message: "formatter could not map a parsed token to source bytes".into(),
         location: span.start,
     })
+}
+
+fn is_grouped_mutation(values: &[SExpr]) -> bool {
+    values
+        .first()
+        .is_some_and(|head| is_named(head, "multi-set!") || is_named(head, "multi-swap!"))
+}
+
+fn render_grouped_mutation(
+    values: &[SExpr],
+    clauses: &[SExpr],
+    view: &SourceView,
+    source: &str,
+    width: usize,
+    column: usize,
+) -> Result<String, LyknError> {
+    let mut output = String::from("(");
+    output.push_str(&render_compact_expr(&values[0], view, source)?);
+    output.push('\n');
+    output.push_str(&" ".repeat(column + 2));
+    output.push('(');
+    let clause_column = column + 3;
+    for (index, clause) in clauses.iter().enumerate() {
+        if index > 0 {
+            output.push('\n');
+            output.push_str(&" ".repeat(clause_column));
+        }
+        let clause_width = width.saturating_sub(usize::from(index + 1 == clauses.len()) * 2);
+        output.push_str(&render_source_expr(
+            clause,
+            view,
+            source,
+            clause_width,
+            clause_column,
+        )?);
+    }
+    output.push_str("))");
+    Ok(output)
 }
 
 fn render_data_binding(
