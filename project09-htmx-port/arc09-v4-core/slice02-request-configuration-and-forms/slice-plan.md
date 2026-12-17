@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.5"
+version: "1.6"
 ---
 
 # Request configuration and forms
@@ -164,16 +164,30 @@ passes remain separately recorded against the unchanged shared cap.
 
 ## Authority and checkpoint
 
-### Current corrective assignment
+### Current corrective assignment — refinement02
 
-2026-12-17: current main-CC correction is
+2026-12-17: current correction is
+[cc-prompt-iteration02.md](cc-prompt-iteration02.md), following the preserved
+first correction below. Actual source09994780/emission63e7f6d0/kernelbc4c9fc0
+were copied/hash-checked before this issue. Root confirmed pass01's lexical/
+result-flow and genuine ShadowRoot repairs, then found inherited `this` owner
+resolution and selector result-order/global differences. Consolidate exact scan
+flags, wrapper normalization and connected-root fallback into this same selector
+correction. This is actual review-return pass2 of5, not multiple partial returns
+or a reset. Reuse current prefix-meta and GET-include actions for discriminating
+oracles; preserve existing supported innerHTML and detached-source observation,
+not a S06 swap-style expansion. All eight RFs remain open; native S2 is pending.
+
+### Prior correction — refinement01
+
+2026-12-17: the first main-CC correction was
 [cc-prompt-iteration01.md](cc-prompt-iteration01.md), predecessor preserved
 [cc-prompt.md](cc-prompt.md). Root reviewed actual274d59c7 source/2f9c964b
 emission from the retained core checkpoint and found helpers enclosed inside
 `targetFor` plus genuine ShadowRoot rejection in production `process`. These
 two deterministic findings are one consolidated actual review-return
-refinement, the first of five. Status: issued, active upon exact committed
-handoff and CC's matching intake. Remaining original fixture preparation
+refinement, the first of five. Status: returned for review; root confirmed those
+specific repaired boundaries in09994780/63e7f6d0, with no RF acceptance. Remaining original fixture preparation
 continues with recorded disjoint ownership. Root confirmed prior partial
 fixture self-check corrections do not charge two refinements. No acceptance
 or native readiness follows from the previous parser/import pass.
@@ -362,6 +376,10 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.6 — Record returned pass01 at its actual scope and issue the
+  consolidated request-selector correction as pass2/5, reusing existing native
+  controls and preserving complete-case accounting beyond the working census.
 
 - 2026-12-17 v1.5 — Issue the first actual review-return refinement for retained
   module-boundary/result-flow and genuine ShadowRoot findings. Keep shared cap,
