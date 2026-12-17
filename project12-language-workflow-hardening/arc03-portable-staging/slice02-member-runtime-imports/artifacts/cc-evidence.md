@@ -218,3 +218,190 @@ dangling path requires fresh literal numbered destinations and checks.
 No render occurred in intake. No missing required input identified after
 recovering truncated reads. The command correction is binding; no change to
 scope, approval, or evidence requirements is implied.
+
+## Phase 2 implementation and paired yield
+
+CDC committed the independent pre-edit release at `71c25e53`. I implemented
+the original issued prompt and correction01 without changing either. Product
+source commit `4e484cd37d525eb50c2c266f651fad6f906e9cec` and Book commit
+`adf82b6a9302060fb37c091bf0217aec997b557a` are clean on the specified slice
+branches. Both carry the contiguous Codex and Billo AI trailers. The first
+Book commit attempt failed before acquiring the shared worktree index lock
+under the sandbox. The same exact four-path commit succeeded with narrow
+tool escalation. No source/Book fetch, integration or push was performed.
+
+### Implementation readback
+
+* `crates/lykn-cli/src/dist.rs:1138` validates each ordinary member target
+  against its own canonical source and live JS-output inventory
+  (`:1450`), excluding nested owners and rejecting unsafe paths, symlinked
+  ancestors, missing and ambiguous output. A `.js` spelling can be backed
+  by live Lykn before an output exists. External targets retain their literal
+  values. Contextual errors use the member config, alias and target (`:1122`).
+* `dist.rs:1229` retains each member map at the generated member base.
+  Legacy root-prefix rewrites (`:1564`) receive compatible member aliases
+  for exact and nested keys, including a broader member prefix over a narrower
+  root prefix. Incompatible explicit/generated keys fail. Root defaults remain
+  at the root, and the npm metadata path retains exact-key selection and
+  `config.rs:536` normalization. Plugin and macro policies remain separate.
+  `dist.rs:2541` plans before clearing dist. Sequential staging can still
+  leave partial output on other failures.
+* `tests/member_runtime_imports.rs:92,182,215,247,312,391` exercises two
+  owners, runtime/tooling, exact/prefix/source/output spellings, the real
+  generator, local override of root npm, opposing raw/staged prefixes,
+  collision and invalid/symlink/ambiguous inputs. The previous conservative
+  overlap negatives in `root_runtime_imports.rs` become genuine invalid
+  targets; the new positive controls preserve their distinguishing cases.
+  `npm_dependency_metadata.rs` adds the actual nested legacy source.
+* Source guides 10 and 15 describe the ownership and limits. Book chapter16
+  module design introduces local aliases, chapter30 CLI and project structure
+  explain generator identity and member bases, and chapter31 deployment gives
+  the full relocated workspace example. Whole-workspace Deno resolution,
+  npm metadata, registry exports and standalone-package limits remain distinct.
+
+### Actual executions
+
+Source logs and snapshots below are under
+`/private/tmp/lykn-p12-a03-source/target/p12-a03/s02/cc01/`. The literal
+validation PATH was `/private/tmp/lykn-p12-a03-source/bin:/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime:/Users/oubiwann/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin`.
+Book prepended `/private/tmp/lykn-p12-a01-tools/bin`. Native `which npm node`
+returned 1 with no output for both. Deno 2.9.6 aarch64-apple-darwin,
+rustc 1.97.0, mdbook 0.5.4, epub 0.5.4, mermaid 0.17.1. All source commands
+used the initially empty owned `xdg-cache` and owned `deno-cache`. The latter
+was copied warm from Mycelium's `workbench/turso-smoke-cache`; after
+`focused-other01` failed four plugin cases loading uncached JSR, only the
+`remote` subtree from S01 `cc01/deno-cache` was copied into the current Deno
+cache. No prior XDG was copied. Current extracted compiler, deno.json and
+deno.lock matched their embedded source hashes respectively
+`76f96315e92fd9c48dafee5935a66bbb5ac97928b6acd91c29c7a2fecd954f4b`,
+`d5babd2afb670544d35588b81be6bcf44b945d680fa981ddbe9bc8f27added70`,
+`739f42d4212589d44d2d621943be66739b4ccd9747a3823699f2bdeeb29db728`.
+
+* `shadow-red01` failed on wrong cwd; `shadow-red02` rejected root/member
+  overlap, exit 1. `alias-red-stage01` exited 0 and `alias-red-run01` exited
+  1 on missing generator import. Current `shadow-stage01`/`shadow-run01`
+  exited 0, actual 42; source-only root control `shadow-root-stage01` and
+  `shadow-root-run01` exited 0, actual 7. `alias-stage01`/`alias-run01`
+  exited 0 with generated generator mapping and astring 1.9.0 identity.
+  Whole copies were unedited; `cmp` verified the relocated alias config,
+  package metadata and JS against producer output after execution.
+* `member-focused01` passed 5; `member-focused02` passed 5/6, with a missing
+  raw root JS target in the new test fixture. Corrected that fixture;
+  `member-focused03` passed 6/6. `focused-other01` exited 101 for the four
+  uncached JSR loads. After the remote-cache copy, `focused-other02` passed
+  plugin 9/9 and failed one old metadata fixture with a nonexistent member
+  prefix. Added genuine owned source; `focused-other03` passed all seven
+  requested suites. `invalid-reject01` exited 1 on the member symlink;
+  `invalid-before01.sha256` and `invalid-after01.sha256` compare equal for
+  config, outside source and dist sentinel.
+* `make check` `check01` exited 2 after 266/267 Rust tests because the
+  sandbox denied the scoped loopback listener. `check02` outside sandbox
+  reached two failed `native_test` cases, `trailing_deno_deny_remains_effective_after_existing_all_grant`
+  and `directory_run_keeps_symlink_alias_name_and_executes_selected_test`.
+  Both reported the debug binary older than crates sources. The debug binary
+  mtime 13:46:57 preceded the final test fixture mtime 13:53:00. The tests
+  set `LYKN_BIN=CARGO_BIN_EXE_lykn`, and `native/test.rs:568–583` compares
+  that binary against all Rust source/test mtimes. No prior debug hash was
+  captured, so its contents cannot be established retrospectively. Touching
+  the already modified `dist.rs` forced a genuine rebuild without content
+  changes. `check03` outside sandbox exited 0, Rust/lint/format/clippy green,
+  1776 suite tests (98 steps), 490 doc blocks passed and 15 skipped.
+* `make test-publishing` `publishing01` exited 2 at the same sandbox loopback
+  denial, `publishing02` exited 0 outside sandbox. Separate unchanged
+  `npm-dry-unrun01` and `npm-real-unrun01` targeted tests each report Cargo
+  1/1 with `SKIP: npm not found on PATH`. Both npm bodies remain unrun.
+  No npm pack or publication proof is claimed.
+* `fresh-artifacts01` and `own-dist01` exited 0 for lang, browser, testing,
+  htmx and consl. `citations01` ran after the source commit and passed 64
+  documents with 601 historical citations accepted through the census.
+  Baseline bin SHA256 was `557cfbddc8e9186447ec5696ef452458ff2c86becbdcb1a5cafa4df295d96feb`.
+  The final bin and release binary both hash to
+  `7fd099bf65b1c21b082a95e39f7048cd8a5dd9b97312ce74ed48fd19e33df5ed`.
+  Baseline bin/build/dist/doctest were copied into fresh `baseline-*` paths
+  before the Makefile refreshed ordinary outputs.
+* The retained original Mycelium native source was staged and copied whole
+  outside source ancestry. `native-prepare01` used explicit
+  `deno install --config project.json --cached-only`, reusing three cached
+  packages and downloading zero. The actual Mach-O arm64 library SHA256 was
+  `262ffe6e4fd0dcb5aef9d5098bd93f09ab4e2ddab34ee9551bfd7b2e0488b916`.
+  `native-deny01` exited 1 with NotCapable for FFI. `native-workflow01`
+  exited 1 because the consumer's database directory was absent. After
+  creating only that owned directory, `native-workflow02` exited 0 with
+  35/35 checks. Browser execution was not run. Runtime used the exact
+  platform FFI file, scoped read paths, loopback network, denied run/write,
+  and the three named NAPI environment permissions. Native OS I/O remains
+  outside Deno filesystem scopes.
+* `smoke-stage01`/`smoke-prepare01` exited 0; `smoke-run01` created and
+  queried the row, `smoke-verify01` reopened read-only in a fresh process,
+  and `smoke-absent01` exited 1 without creating the absent DB. The smoke
+  used denied net/run/write, scoped node_modules read, the same exact FFI
+  file and three environment names. Sidecars remain in the owned consumer.
+* `book-fences01` used source bin from source cwd, all four absolute Book
+  paths and `--fence lisp`, 14 passed, 0 skipped. The actual generated
+  doctests were immediately copied to `book-doctest01`. The separate complete
+  Book deployment example staged and ran from the whole copied workspace,
+  `book-example-stage01`/`book-example-run01`, actual 42. The CLI generator
+  example with `nodeModulesDir=auto` staged and ran from its copied workspace,
+  `book-generator-stage01`/`book-generator-run01`, exit 0 with cached
+  astring initialized. These use warm cache, not a cold registry.
+* Book `target/p12-a03/s02/cc01/test-build01.log` records fmt/clippy and
+  15 tests passed. Corrected `make build-mdbook PUBLISH_CONTENT=.../book01`
+  `render01.log` exited 2 on sandbox DNS for the Creative Commons badge.
+  After the independent four absent-path checks, the identical normal
+  renderer to `book02` under narrow network escalation exited 0, with the
+  existing mermaid 0.5.0/0.5.4 version warning. `epub-crc02.log` reports
+  clean CRC, EPUB SHA256
+  `12361b4ce74566891ddd0adcaaa4631f4d891a7078407245dc33cb476b1767d0`.
+  I inspected the four actual HTML/EPUB passages, fences, relative `.html`
+  links and EPUB nav entries against their target files. No PDF, browser,
+  graphical or edition-wide human acceptance is claimed.
+
+`source-commit01.diff` and Book `book-commit01.diff` retain the exact
+committed changes. No generated payload or config was hand-edited. Both
+product trees are clean. I yield exclusive source/Book mutation, index and
+build execution ownership to CDC now. Independent acceptance, delivery,
+public verification and planning closure remain CDC's work.
+
+### Literal native handoff completion — captured by CDC after yield
+
+CDC requested the missing complete argv as a read-only factual handoff. The
+same CC returned the following actual prior invocations without edits/reruns;
+these remain CC attestation, not new independent proof. Source/Book ownership
+stayed with CDC. All commands used literal environment:
+
+```
+PATH='/private/tmp/lykn-p12-a03-source/bin:/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime:/Users/oubiwann/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin' XDG_CACHE_HOME='/private/tmp/lykn-p12-a03-source/target/p12-a03/s02/cc01/xdg-cache' DENO_DIR='/private/tmp/lykn-p12-a03-source/target/p12-a03/s02/cc01/deno-cache'
+```
+
+Workflow producer `/private/tmp/lykn-p12-a03-s02-cc01/native-producer`, actual
+command cwd `/private/tmp/lykn-p12-a03-s02-consumer-cc01/native`, whole copied
+dist. Exact denial and success (logs under SOURCE/target/p12-a03/s02/cc01):
+
+```
+lykn run --no-prompt --cached-only --frozen --deny-run --deny-write --allow-net=127.0.0.1 --allow-read=./node_modules,./full-stack-spike/client.js --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI full-stack-spike/workflow-checks.js
+lykn run --no-prompt --cached-only --frozen --deny-run --deny-write --allow-net=127.0.0.1 --allow-read=./node_modules,./full-stack-spike/client.js --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node full-stack-spike/workflow-checks.js
+```
+
+Redirects respectively native-deny01.log and native-workflow01.log/02.log. Both
+success-command attempts used narrow loopback tool escalation; unchanged02
+followed native mkdir target. Denial1, initial setup1, success0/35 as above.
+
+Smoke producer `/private/tmp/lykn-p12-a03-s02-cc01/smoke-producer`, command cwd
+`/private/tmp/lykn-p12-a03-s02-consumer-cc01/smoke`. Actual create/verify/absent:
+
+```
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node turso-smoke/mod.js -- smoke target/smoke01.db
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node turso-smoke/mod.js -- verify target/smoke01.db
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node turso-smoke/mod.js -- verify target/absent01.db
+```
+
+Logs smoke-run01/verify01/absent01:0/0/1, absent !-e/!-L before/after. mkdir target
+preceded smoke. Both native consumers first ran literal `deno install --config
+project.json --cached-only` under the same environment; whole dist was copied
+before preparation. No generated metadata/payload rescue.
+
+Book actual producers `/private/tmp/lykn-p12-a03-s02-cc01/book-example/producer`
+and `.../book-generator/producer`; each sibling consumer receives its entire
+dist. From producer `lykn dist`; from respective consumer `lykn run --no-prompt
+--cached-only app/main.js` or `lykn run --no-prompt --cached-only npm-check/mod.js`,
+same environment. Output42 and exit0 respectively as already recorded.

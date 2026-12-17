@@ -132,3 +132,16 @@ provenance and unique immediate independently checked render paths bind every
 phase2 gate. Preserve all failures and prior outputs. Source-grounded controls
 must make retained shadow42 and generator42 genuinely run without consumer or
 generated-map rescue; all paired/full/remote/integrated/planning gates remain.
+
+### Independent review01 — executable proof green, API doc held
+
+Stable clean author pair4e484cd3/adf82b6a yielded to CDC. Independent full source,
+publishing, own5packages/citations, current empty-XDG bytes, native35/denial/
+frozen read-only/no-create, retained shadow42/root-only7 and generator0, Book14/
+tools15/current normalformats/CRC and complete examples/destinations pass. No
+executable defect found. Final row walk found modified public build_dist has
+no promised # Errors section (Rust EH-14/API-20). [Preserved02](cc-prompt-iteration02.md)
+commissions only that docblock, intake/checkpoint before edit, focused Rustdoc/
+format/citation checks and explicit retained4e/adf proof. No repeated unchanged
+full/runtime/Book gates, no no-op Book commit or product integration yet. M06
+held; all remaining delivery/closure criteria remain open pending actual proof.
