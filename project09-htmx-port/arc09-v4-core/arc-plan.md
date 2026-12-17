@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.8"
+version: "1.9"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,13 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current gate, 2026-12-17:** [the requested S2 audit and consolidated proposal are independently reviewed](slice02-request-configuration-and-forms/artifacts/fixture-audit07-approval.md)
+and await Operator approval before application/rerun. All44 cases have explicit
+static dispositions; the two-file patch remains scratch-only, source c1fd1b50
+is unchanged, and all S2/composition rows stay open. Normal scratch emission
+does not establish native behavior. No new applied pass, S03, publication or
+integration follows from this review.
 
 **Current assignment, 2026-12-17:** Operator approved [a finite44-case S2 fixture audit and consolidated proposed diff](slice02-request-configuration-and-forms/cc-prompt-iteration07.md),
 independently reviewed before approval to apply/rerun. No source mutation,
@@ -140,7 +147,7 @@ paths, docs, staged-package checks and adequate real tests.
 | Slice | Useful delivered increment | Actual prerequisite / contract families |
 | --- | --- | --- |
 | [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
-| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Source c1fd1b50; four-target exception delivered, fresh served proof clear, real upstream ESM row13 query-oracle mismatch blocks at actual5+1. All8 rows remain open; candidate native/profile proof pending. Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
+| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Source c1fd1b50 unchanged; complete44-case static audit and exact two-file proposal independently reviewed, held for Operator approval to apply/rerun. Applied history remains5+1. All8 rows open; native matrix pending. Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
 | 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
 | 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
@@ -166,6 +173,10 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.9 — S2 static44-case audit and consolidated fixture patch
+  are reviewable and independently checked, with source unchanged and explicit
+  approval before application/native rerun. Preserve every open row and limit.
 
 - 2026-12-17 v1.8 — Operator authorizes all41 default/three profile static
   fixture review and a consolidated scratch patch; explicit approval remains
