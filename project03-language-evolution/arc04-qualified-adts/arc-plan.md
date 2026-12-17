@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.18"
+version: "2.19"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -26,6 +26,11 @@ is independently verified at published compiler `538b90af` and Book
 records hosted compiler CI and the deployed Book. Arc04 retains the deferred
 TB-02 geometries, with re-entry when a subsequent slice has an exact
 dependency on a held shape.
+
+2026-12-17. Duncan authorized [S14](slice14-generator-iterator-typed-discard/slice-plan.md)
+for one fixed typed positional discard in the existing one-selection
+generator iterator path. It carries that specific TB-02 residual, with
+the original S10 close and S11 activation handoff preserved.
 
 2026-12-15. [S10 contextual void admission](slice10-typed-boundary-prerequisites/artifacts/release-void-promotion.md)
 is published at release `c12e0da7` and Book `28d1e050`. TB-03 is done.
