@@ -168,9 +168,9 @@
   :args (:any snapshot)
   :returns :boolean
   :body
-    (bind source-id snapshot:sourceId)
+    (bind witness-source-id snapshot:sourceId)
     (bind stable-key snapshot:requestKey)
-    (bind expected-route (expected-path source-id))
+    (bind expected-route (expected-path witness-source-id))
     (bind result-text snapshot:resultText)
     (bind refs-same (and (= snapshot:sameCtx true) (= snapshot:sameRequest true)))
     (bind config-count (phase-count stable-key "htmx:config:request"))
@@ -190,7 +190,7 @@
     (bind no-swap (= snapshot:responseStatus 204))
     (bind cleanup-ok
       (and snapshot:afterCleanup:controlReleased snapshot:afterCleanup:indicatorReleased))
-    (if (= source-id "config-cancel-button")
+    (if (= witness-source-id "config-cancel-button")
       (and refs-same
            (= config-count 1)
            (= before-count 0)
@@ -201,7 +201,7 @@
            (= snapshot:controlDisabled false)
            (= snapshot:indicatorActive false)
            cleanup-ok)
-      (if (= source-id "before-cancel-button")
+      (if (= witness-source-id "before-cancel-button")
         (and refs-same
              (= config-count 1)
              (= before-count 1)
@@ -245,25 +245,25 @@
                     (= after-settle-snapshot:firstContentAdded true)))
              cleanup-ok
              (= snapshot:responseStatus
-               (if (= source-id "status-418-button") 418
-                 (if (= source-id "status-204-button") 204 200)))
-             (if (or (= source-id "get-form") (= source-id "post-form"))
+               (if (= witness-source-id "status-418-button") 418
+                 (if (= witness-source-id "status-204-button") 204 200)))
+             (if (or (= witness-source-id "get-form") (= witness-source-id "post-form"))
                (form-data-proof:has stable-key)
                true)
-             (if (= source-id "explicit-inherited-button")
+             (if (= witness-source-id "explicit-inherited-button")
                (and snapshot:chosenText
                     (not snapshot:decoyText)
                     snapshot:outsideSame)
-               (if (= source-id "bare-parent-button")
+               (if (= witness-source-id "bare-parent-button")
                  (and snapshot:bareParentUnchanged
                       (snapshot:bareChosenText:includes expected-route)
                       snapshot:bareDecoyText)
-                 (if (= source-id "direct-override-button")
+                 (if (= witness-source-id "direct-override-button")
                    (and snapshot:directParentUnchanged
                         (result-text:includes expected-route))
-                   (if (= source-id "status-204-button")
+                   (if (= witness-source-id "status-204-button")
                      snapshot:statusTargetUnchanged
-                     (if (= source-id "status-418-button")
+                     (if (= witness-source-id "status-418-button")
                        (and (= snapshot:responseStatus 418)
                             (result-text:includes "actual-status-418-body"))
                        (result-text:includes expected-route)))))))))))
