@@ -2435,3 +2435,22 @@ do not suppress/rename a used helper or close wider UNUS by native success.
   isolation. This replay adds concrete public and browser observations.
   It is a documented integration limitation and a potential maintenance
   follow-up, not a new S11 acceptance condition.
+
+## Portable staging composition cache discovery — 2026-12-17
+
+### `D-2612-ECAC` — same-version embedded compiler bytes can stay stale
+
+- **What:** Current d91e3ba6 native check succeeds but an isolated copy of an
+  earlier extracted compiler retains old JavaScript when version and metadata
+  match; fresh empty XDG extracts current bytes instead.
+- **Where:** `crates/lykn-lang/src/expander/embedded.rs:17–65`, readiness checks
+  version plus deno.json/lock, with no JavaScript content comparison.
+- **How found:** `cdc-review`, S01 mechanical composition after incoming
+  same-version grouped-mutation compiler changes.
+- **Guess:** Medium cache coherence impact; no additional functional failure
+  demonstrated. **Kind:** `bug`.
+- **Status:** `routed` to [committed P08 EC-01 receiver](../project08-maintenance/ledger.md#dated-receiving-queue--2026-12-17).
+- **Owner/re-entry:** P08 maintenance MP-03/04 before same-version embedded
+  payload or CLI cache-lifecycle changes; [exact hashes, commands and limits](../project12-language-workflow-hardening/arc03-portable-staging/slice01-root-runtime-imports/artifacts/embedded-cache-residual.md).
+  P12 current proof uses empty attempt-owned materialization caches, distinct
+  from warm Deno/npm package caches. No Arc03 compiler/cache repair is inferred.

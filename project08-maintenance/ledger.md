@@ -23,3 +23,9 @@ equality; Slice06's expanded5-row endpoint is closed.
 | MP-03 | Maintenance increments preserve shared compiler/toolchain behavior | Arc composition and affected source-native gates at actual integration revisions | correctness-grade | Cross-project work | open | | Do not inherit green CI from another commit |
 | MP-04 | Pending work retains owner, decisions and re-entry; accepted work reaches affected guides/book/project owners | Check residual routing and parent addenda against child close reports | serious | Anti-silent-drop | open | | Do not require the programme itself to close to publish a finite result |
 | MP-05 | External issue state matches evidence and authority | Read back planning links/comments; later closure requires separate acceptance/authority | serious | Operator GitHub request | open | | Posting the initial tracking notes does not close this ongoing row |
+
+## Dated receiving queue — 2026-12-17
+
+| ID | Finding and actual evidence | Owner/status | Re-entry and required proof |
+| --- | --- | --- | --- |
+| EC-01 / D-2612-ECAC | Current d91e3ba6 binary reuses older extracted compiler.js when version0.6.0, deno.json and deno.lock agree; isolated same-version check0 leaves old hash6391 unchanged versus current embedded76f9. [Exact witness, hashes and limits](../project12-language-workflow-hardening/arc03-portable-staging/slice01-root-runtime-imports/artifacts/embedded-cache-residual.md) | P08 maintenance MP-03/MP-04, **open**; no implementation assignment | Before same-version embedded payload or CLI refresh/cache lifecycle work, settle content identity; compare old/fresh same-metadata extraction and missing-config controls, verify affected materialized/native/public routes, pair guidance/Book if workflow changes. No demonstrated functional failure beyond stale reuse, no global cache audit or new command/grants. P12 uses fresh empty materialization caches for current acceptance. |

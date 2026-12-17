@@ -404,3 +404,105 @@ at2352/2366. Ordinary member write_deno_json therefore receives None.
 Add ordinary per-member external override maps independently of that
 preserve-bytes switch and validate before clear or compilation. Source and
 Book remain clean at e6/b3; no dependent product execution or edits.
+
+## Follow-up03 stable paired yield — 2026-12-17
+
+After committed release15dcc042, source e54eb622ca3cd979a93a8c814bfe48b704e9bf4d
+and Book ef604da9ede95cabf3e7b9b113d21768bd78afce are clean. Both commits
+have the required contiguous Codex and Billo AI trailers. Source changes
+dist.rs, two manually reviewed snapshots, root_runtime_imports.rs,
+publishing_build_each_kind.rs and guides10/15. Book changes chapter30 CLI
+and structure and chapter31 deployment. Chapter38's existing bounded
+distinction remains, and chapter16 was context only. Full binary diffs are
+in SOURCE/target/p12-a03/s01/cc03/source-final.diff and
+BOOK/target/p12-a03/s01/cc03/book-final.diff.
+
+The ordinary pre-stage plan carries exact shared external overrides in
+member deno.json separately from the plugin preserve-bytes switch.
+Unresolved exact/local and prefix overlaps, including generated root
+compatibility keys, reject with both config paths and targets before dist
+clear or compilation. Nonoverlapping member-only aliases remain S02-owned.
+Mapped build paths inspect existing components with symlink_metadata,
+including dangling links, and check actual owned output paths under mapped
+prefixes. Absent fresh output paths remain valid. Unrelated handwritten-JS
+behavior is unchanged. No global filesystem safety claim follows.
+
+With restricted native PATH, /usr/bin/which npm node exited1 empty.
+DENO_DIR is an owned copy of cc01/deno-cache, itself copied from the
+retained warm Mycelium cache. XDG_CACHE_HOME is fresh cc03/xdg-cache and
+DENO_NO_UPDATE_CHECK=1. No Python/Node/npm/Elixir executed. Logs below
+are in SOURCE/target/p12-a03/s01/cc03 unless specified.
+
+focused01.log failed 1/8 because the diagnostic lacked the root config
+filename. After correction focused02.log passed 8/8 including actual
+relocated astring1.9.0 external override42 and early local/prefix rejection.
+The symlink test uses genuine compiler output outside the mapped namespace,
+exact/prefix/parent/dangling controls and unchanged bytes. unit01.log
+passed 31/31 including the two manually inspected snapshots and preserved
+legacy rewrite/caret controls. Synthetic browser fixture now uses a distinct
+root runtime-lang alias and genuine member-relative legacy lang/ source.
+The per-kind rewrite fixture removes its redundant copied member alias
+only in temporary setup.
+
+release01 rebuilt successfully with SHA b9a58fac... before a subsequent
+error representation correction. make-check01 failed Clippy result_large_err;
+the root context was boxed. release02.log records the genuine final
+optimized build. binary-before02.sha256 captured release and bin SHA256
+25074e3071ac85250d2c18ca91e26921e0b0c7f4c14bdb9481c3de12b57198dc
+before native consumer execution. No Rust/test changes followed. The same
+hash appears in binary-after-gates01.sha256 and
+binary-after-native01.sha256. Previous cc01 native workflow retains its
+uncaptured prior executable hash limitation.
+
+make-check02.log passed full make check outside sandbox for the existing
+scoped loopback test, suite 1765 passed (98 steps), docs487 passed with
+15 skipped blocks. publishing01.log failed the existing loopback test
+with OS permission denied; unchanged publishing02.log passed under narrow
+sandbox escalation. fresh-artifacts01.log and own-dist01.log passed for
+all five packages. npm-dry-unrun01.log and npm-real-unrun01.log each
+show a separate SKIP: npm not found on PATH, despite Cargo reporting 1/1
+green. Both conditional bodies remain unrun; no npm pack/publish readiness.
+Committed citations01.log passed 64 documents/601 historical citations.
+
+Fresh shadow-reject01.log shows the retained admitted root7/member42
+graph rejected1 with both configs and targets, before dist creation.
+S02 must restore actual stage0/run0/42. Fresh build-link-before01.sha256
+and build-link-after01.sha256 match d2f0b36641619cba9881721fce5c0ea6ca5a8f600e30b724842e89c3b183647a
+after build-link-reject01.log exits1 on the mapped symlink. The outside
+seed was compiled from Lykn in the isolated owned fixture. Original review01
+hash mutation and all earlier failed attempts remain preserved.
+
+Fresh /private/tmp/lykn-p12-a03-s01-cc03-native-producer and
+...-native-consumer stage the unchanged original root-only Turso app and
+copy the entire dist outside source ancestry. native-stage01 and
+native-prepare01 logs exit0, Deno cached-only install reuses three packages
+and downloads zero. native-deny-ffi01.log exits1 with actual NotCapable FFI.
+native-workflow01.log exits1 because the consumer database target directory
+was absent. After mkdir target, native-workflow02.log exits0 with 35/35
+actual HTTP/database checks. Scoped grants match the cc01 command, including
+the exact macOS ARM64 native library, 127.0.0.1 and named environment keys.
+Browser execution remains unrun. Native code has OS privileges beyond Deno
+filesystem scopes. Fresh ...-smoke-producer/consumer stage and prepare the
+retained smoke program. smoke-run01.log creates/queries/reopens, and
+smoke-verify01.log verifies in a fresh read-only process. smoke-absent01.log
+exits1 for missing fileMustExist; absent file and symlink checks both pass.
+Platform is macOS ARM64, Deno2.9.6, warm cache only.
+
+BOOK/target/p12-a03/s01/cc03/test-build01.log passed15/15. docs01.log
+passed13/13 compile-only across four commissioned chapters (12 blocks)
+and unchanged chapter16 context (1 block). Actual generated files saved
+as book-doctest01. A fresh complete producer copied from the prior documented
+example staged0 and the whole dist copied to an external consumer ran0,
+PASS portable workspace 42, in source book-example-stage01/run01 logs.
+After CDC's four immediate independent !-e/!-L checks, normal
+make build-mdbook PUBLISH_CONTENT=target/p12-a03/s01/cc03/book01
+passed under narrow network escalation for the existing Creative Commons
+image. render01.log retains the mdbook-mermaid0.5.0 vs mdbook0.5.4
+warning. HTML and actual unpacked EPUB prose, chapter links, nav.xhtml
+and toc.ncx destinations were inspected. epub-review01 retains the selected
+actual files. EPUB SHA256 4a4799f7e5037aa8d4b9895947060c3f8495bf9ebff453b25a1cc386424a579a.
+No browser, PDF/Calibre or human edition acceptance claimed.
+
+R01 remains accepted. R02–10 are CC attestations pending CDC independent
+review and delivery. CC transfers product mutation, index and build execution
+ownership to CDC now. No further product execution by CC while reviewed.

@@ -79,3 +79,121 @@ Book gates and explicit unchanged-history retention. Old35be/e6/B3 proof remains
 at its actual pins. No waiver, partial acceptance, force, publication or scope
 expansion into all member maps is inferred. Subsequent review appends actual
 reproduced verdicts; this failed review is retained.
+
+## Review02 — current technical pair accepted, delivery pending
+
+CDC independently accepts R02–R08 on source
+`d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57` and Book
+`a3da36ad895aeb5d51cbb3e336c77e483fc47b3f`, both clean. R09/R10 remain open.
+This supplements rather than replaces the failed review above. Current
+implementation preserves the deliberately partial S01 boundary: exact shared
+external overrides work, unresolved local/prefix shadowing rejects early, and
+member-only maps remain S02-owned. S02 must make the admitted local42 graph run.
+
+### Rebase, actual source and executable identity
+
+CC03 yielded clean e54eb622/ef604da9. Fresh targets d8a4e4e4/ea141dc1 contained
+independent grouped-mutation changes:31 source paths and5 other Book chapters,
+with no overlap in this eight-source/four-Book change. Four named recovery refs
+under `refs/recovery/p12-a03/s01` retain both author and target tips. Explicit
+clean rebases replayed three source and two Book commits; every range-diff entry
+was `=`. No manual conflict repair or reviewer-authored product code occurred.
+CDC fully refreshed changed Lykn SKILL/core-idiom guidance before new-lineage
+proof. Historical full487-doc runs remain at their original pins.
+
+Fresh current full build and own dist use an initially empty attempt-owned XDG
+materialization cache, copied warm registry cache and literal restricted native
+PATH (source/bin, pinned Deno, Cargo, system directories; no Homebrew/suffix).
+Native npm/node lookup returned1/empty. Current bin and frozen external tool
+before/after runtime execution both hash
+`557cfbddc8e9186447ec5696ef452458ff2c86becbdcb1a5cafa4df295d96feb`.
+Current extracted compiler bytes match current embedded payload; see the narrow
+[EC-01 cache residual](artifacts/embedded-cache-residual.md), now received by P08.
+Fresh materialization is distinct from warm npm/Deno package caches.
+
+### Independently reproduced executable gates
+
+Raw current source logs: `/private/tmp/lykn-p12-a03-source/target/p12-a03/s01/cdc02`.
+CDC ran canonical `make check`: exit0, all source groups green, **490 docs passed**,
+0 failed,15 existing ignored; `make test-publishing` exit0; actual own `lykn dist`
+staged all5 packages; citations64 documents/601 frozen historical references.
+Root integration controls8/8 cover config policy, metadata selection, local
+namespace/output ownership, exact shared external override and symlink matrix.
+The full publishing target is unchanged. Separate visible invocations of its
+two conditional npm tests each returned Cargo1green with `SKIP: npm not found
+on PATH`: both pack bodies are **unrun**, not npm/package publication proof.
+No Node/npm/Python/Elixir execution was used for this current acceptance.
+Earlier S03 noncompliant launches remain disclosed and unaccepted; existing
+automatic hosted toolchain effects are a separately authorized population.
+
+Actual native CLI controls on current immutable tool, whole unedited dist
+copies outside source ancestry:
+
+- Root build-output positive stage0/run0 prints42, including a genuinely absent
+  build target resolved through live source ownership.
+- Registered root7/member42 local shadow rejects1 before the dist exists, with
+  config/alias/target context. It is the preserved S02 re-entry, not a silent7.
+- Mapped native symlink rejects1 before outside write. Outside SHA before and
+  after both `d2f0b36641619cba9881721fce5c0ea6ca5a8f600e30b724842e89c3b183647a`;
+  native comparison0. The8 focused controls additionally retain prefix,
+  parent and dangling variants. No global compiler write-safety claim.
+- Genuine root JSR generator versus member npm astring override stage0/run0
+  prints42 with unchanged generated configs. This proves runtime precedence,
+  beyond npm metadata inspection. Member-only maps are not inferred supported.
+- The complete independently reconstructed four-Book deployment example stages0,
+  whole-copies and runs0, `PASS portable workspace 42`, using exact source and
+  local prefix targets. No consumer map or generated-output rescue.
+- Original retained Turso app stage0, relocated preparation0, actual FFI denial1,
+  then exact scoped native permission succeeds **35/35**. Raw root/poison-overlay
+  hashes agree before/after; only raw imports, explicit auto policy and workspace
+  appear in generated root. Fresh separate smoke create0, new-process read-only
+  reopen0, absent-DB verify1; native absent and non-symlink checks0, no create.
+
+Native library is actual Mach-O arm64 Turso0.8.4, SHA256
+`262ffe6e4fd0dcb5aef9d5098bd93f09ab4e2ddab34ee9551bfd7b2e0488b916`.
+Deno2.9.6/macOS ARM64, warm npm package cache, exact `.node` FFI grant and three
+loader env names only; runtime denies subprocess/write, uses loopback-only app
+network and no-network smoke. Native library filesystem I/O is outside Deno's
+FS sandbox. Browser35-route execution is explicitly not run. No cross-platform,
+cold-registry, standalone-package, npm pack or registry readiness claim.
+
+Retained current setup failures are not mislabeled product evidence: guessed
+cc03/turso-cache did not exist, so first cached preparation/runtime failed;
+verified cc03/deno-cache copied to fresh turso-cache02 then passed. Explicit
+target mkdir preceded real native DB tests. No missing-cache failure counts as
+FFI denial, and no prior-cache byte-validity claim is made.
+
+### Independent paired prose, fences, normal formats and navigation
+
+CDC read all four changed Book contexts and source guides10/15 against actual
+stager/config code. Root/default ownership, exact shared external selection,
+conservative local/prefix rejection, member-only/generator limitation and
+browser boundary agree. Chapter38's pre-existing directory compile is Arc04
+context, not proved by this staging increment. Current prose never claims
+standalone npm packaging or browser resolution from workspace metadata.
+
+Normal Book tool tests15/15. First docs command from Book cwd failed because
+that checkout has no project.json; its log and generated files are preserved.
+Correct actual checkout-resident current SOURCE/bin/lykn, SOURCE cwd and four
+absolute Book paths with `test --docs ... --fence lisp` passed **12/12**,0skip.
+Actual source config-parent generated doctests were immediately copied to
+`cdc02/book-doctest02`. Compile fences are separate from the actual42/native
+runtime controls above, with no implicit grants or fake Book config injection.
+
+Book raw outputs `/private/tmp/lykn-p12-a03-book/target/p12-a03/s01/cdc02`:
+normal `book01` HTML+EPUB succeeded after the required independent immediate
+four !-e/!-L checks for exact directory/log paths. Narrow image-network setup
+escalation only; unchanged normal config, retained mermaid-version warning.
+EPUB SHA256 `301c4a61b96500f2620bf3689b34c6f4bc56ffb966367a32f9e0d31e6dd70db3`;
+full ZIP CRC0. CDC inspected actual four HTML and extracted EPUB paragraphs,
+complete program/config fences, headings and surrounding teaching context.
+All five distinct new chapter-reference targets (six occurrences) resolve by
+actual native file tests in each format, ten checks0. EPUB nav.xhtml/toc.ncx
+contain all four chapters; actual HTML previous/next context remains present.
+Verified rendered `.html` chapter targets plus explicit section names are used;
+no broken cross-format `.md`/fragment substitution. No designated human edition
+acceptance, browser screenshot or global navigation audit is claimed.
+
+**Verdict:** R01–R08 technically accepted, exact pair clean. R09/R10 wait for
+fresh remote/FF/push/CI/public/integrated and planning receipts. No new product
+change or repeated full source gate is needed absent subsequent drift/finding.

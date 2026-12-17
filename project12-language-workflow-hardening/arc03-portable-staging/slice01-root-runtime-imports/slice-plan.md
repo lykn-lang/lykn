@@ -167,3 +167,23 @@ fences/commands/tools/normal formats and immediate independent absent paths.
 R02–10 remain open until independently reproduced/current delivery. S02 must
 still make the retained admitted local shadow graph succeed42; no permanent
 unsupported disposition, broad filesystem safety claim or historical waiver.
+
+### Current independent composition and technical acceptance — 2026-12-17
+
+After clean CC03 yield, preserved author e54eb622/ef604da9 and refreshed target
+d8a4e4e4/ea141dc1 via four recovery refs. Mechanical conflict-free rebase,
+all range-diff entries `=`, gives source d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57
+and Book a3da36ad895aeb5d51cbb3e336c77e483fc47b3f. CDC independently reviewed
+new guidance/context and reproduced full current source490docs, publishing,
+own5packages, native35/scoped/denial/read-only/no-create, early guard/outside
+hashes, real external override42, actual Book workspace42, Book12fences,
+15tools and normal HTML/EPUB/actual destinations. [Review02](cdc-verification.md#review02--current-technical-pair-accepted-delivery-pending)
+accepts R01–R08, preserving prior failures and exact old pins. EC-01 confirmed
+same-version extracted-byte reuse has a real P08 receiver; current acceptance
+uses fresh empty XDG caches and verified current embedded bytes. Warm registry
+caches and local two conditional npm bodies unrun remain explicit.
+
+Both product trees are clean and stable. CDC retains sole mutable build/index
+ownership for delivery; CC remains yielded. Fresh target refs remain ancestors;
+R09/R10 await authorized FF normal pushes, exact hosted/public/integrated proof
+and planning receipts. No S02 dispatch or full-slice close is claimed yet.
