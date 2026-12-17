@@ -140,9 +140,9 @@
 (same (match-effects:join ",") "zero,zero-cleanup,check:42,other,other-cleanup,check:43")
 (type TailOption (TailSome :number value) TailNone)
 (func if-let-tail :args () :returns :number :body
-  (if-let ((TailSome value) (TailSome 42)) (try value (finally 99)) 0))
+  (if-let ((TailOption:TailSome value) (TailOption:TailSome 42)) (try value (finally 99)) 0))
 (same (if-let-tail) 42)
-(bind maybe-tail (fn () (when-let ((TailSome value) (TailSome 42)) (try value (finally 99)))))
+(bind maybe-tail (fn () (when-let ((TailOption:TailSome value) (TailOption:TailSome 42)) (try value (finally 99)))))
 (same (maybe-tail) 42)
 (async (func post-await :args () :returns :number
   :post (await (Promise:resolve (do (async-effects:push "post-await") (= ~ local))))
