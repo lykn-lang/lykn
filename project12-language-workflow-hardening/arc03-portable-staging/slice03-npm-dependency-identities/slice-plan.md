@@ -1,6 +1,6 @@
 # Slice03 — Faithful npm dependency identities
 
-Version1.1,2026-12-17. Status: phase1 independently reviewed; phase2 released.
+Version1.2,2026-12-17. Status: first gate correction issued; acceptance open.
 First executed slice of Arc03: **S03→S01→S02→S04**. Original IDs retained.
 Read [arc plan](../arc-plan.md), [ledger](ledger.md), [complete prompt](cc-prompt.md).
 
@@ -68,7 +68,7 @@ merge, tag, registry release, unrelated push or next arc.
 
 ## Current assignment / checkpoint
 
-Current prompt: [follow-up01](cc-prompt-iteration01.md), read with preserved
+Current prompt: [follow-up02](cc-prompt-iteration02.md), read with preserved01 and
 initial prompt. Phase1 assignment was full required reading with recovered truncation and source-cited
 contract readback while both tracked trees remain clean at pinned inputs. CC
 records actual receipts/contract, candidate command plan and missing inputs,
@@ -108,13 +108,23 @@ plans/ledger/review/retro/remote endpoints. No Operator reconfirmation needed.
 | --- | --- | --- | --- |
 | 2026-12-17 | cc-prompt.md,392199d7 | Initial complete S03 first-executed intake assignment | Preserved; contract supplemented by01 while intake active |
 | 2026-12-17 | cc-prompt-iteration01.md | Initial §3.2 internal-space/range ambiguity; preserve opaque version text, reject edge whitespace/controls | Intake reviewed; phase2 released by dated committed checkpoint |
+| 2026-12-17 | cc-prompt-iteration02.md | Actual inherited-PATH local npm/Node execution inside two full gates; preserve original evidence, fresh restricted-PATH full proof with conditional npm bodies explicitly unrun | Active gate-correction pass1/5; no prior compliance claim |
 
-Executed implementation refinement passes:0/5. Follow-up01 corrects the
-pre-edit contract while intake is underway; no implementation was yet released.
-Initial prompt and actual later-reading chronology remain preserved.
+Completed implementation refinement passes:0/5; follow-up02 assigns first real
+pass. Follow-up01 corrected the pre-edit contract while intake was underway.
+The original intake chronology, noncompliant later launches and all raw proof
+remain preserved; fresh proof cannot erase historical execution. No historical
+exception extends and no local npm/Node permission is added. Source gate
+acceptance remains held while CC corrects current evidence. Existing automatic
+GitHub CI effects are separately authorized. Supporting raw incident logs in
+artifacts/npm-policy-incident01 concretely establish the retained launch scope
+for independent verification/retrospective; no additional generic inventory.
 
 ## Version history
 
+- 2026-12-17 v1.2: preserve actual local tool-policy breach and source-derived
+  conditional test calls; issue02 for fresh unmodified restricted-PATH source
+  gates, explicit unrun npm population and independent reproof, no retroactivity.
 - 2026-12-17 v1.1: actual complete CC intake/readback reviewed independently;
   clean immutable product inputs verified, phase2 released only after commit.
 - 2026-12-17 v1.0: source-grounded complete S03 first-executed open set, paired

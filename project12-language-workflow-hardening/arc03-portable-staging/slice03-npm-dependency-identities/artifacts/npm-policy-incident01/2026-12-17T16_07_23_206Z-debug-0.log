@@ -1,0 +1,69 @@
+0 verbose cli /opt/homebrew/Cellar/node/26.3.0/bin/node /opt/homebrew/bin/npm
+1 info using npm@11.16.0
+2 info using node@v26.3.0
+3 silly config load:file:/opt/homebrew/lib/node_modules/npm/npmrc
+4 silly config load:file:/private/tmp/lykn-p12-a03-source/target/lykn/dist/lang/.npmrc
+5 silly config load:file:/Users/oubiwann/.npmrc
+6 silly config load:file:/opt/homebrew/etc/npmrc
+7 verbose title npm pack
+8 verbose argv "pack" "--dry-run"
+9 verbose logfile logs-max:10 dir:/Users/oubiwann/.npm/_logs/2026-12-17T16_07_23_206Z-
+10 verbose logfile /Users/oubiwann/.npm/_logs/2026-12-17T16_07_23_206Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+14 notice
+15 notice 📦  @lykn/lang@0.6.0
+16 notice Tarball Contents
+17 notice 811B LICENSE
+17 notice 24.8kB README.md
+17 notice 50.1kB binding-projection.js
+17 notice 36.8kB binding.js
+17 notice 68.0kB classifier.js
+17 notice 1.5kB compiler-private-atoms.js
+17 notice 79.3kB compiler.js
+17 notice 518B deferred-function-body.js
+17 notice 1.3kB expander-browser.js
+17 notice 127.4kB expander-core.js
+17 notice 983B expander.js
+17 notice 1.9kB function-clauses.js
+17 notice 127B host-invocation-browser.js
+17 notice 3.7kB host-invocation-kernel.js
+17 notice 877B host-invocation-shared.js
+17 notice 8.8kB host-invocation.js
+17 notice 9.8kB icu-parser.js
+17 notice 9.5kB identifier.js
+17 notice 3.7kB kernel-forms.js
+17 notice 1.5kB kernel-mark.js
+17 notice 8.3kB lexical-regions.js
+17 notice 777B macro-import-form.js
+17 notice 22.0kB macro-imports-deno.js
+17 notice 938B mod.js
+17 notice 537B package.json
+17 notice 32.2kB protected-host.js
+17 notice 10.6kB reader.js
+17 notice 1.4kB reserved-words.js
+17 notice 17.5kB source-binding-transport.js
+17 notice 3.0kB surface-ast.js
+17 notice 83.3kB surface-helpers.js
+17 notice 14.1kB surface-type-context.js
+17 notice 12.4kB surface.js
+17 notice 8.3kB writer-origin-projection.js
+17 notice 3.3kB writer-origin-state.js
+17 notice 357B writer-registry.js
+18 notice Tarball Details
+19 notice name: @lykn/lang
+20 notice version: 0.6.0
+21 notice filename: lykn-lang-0.6.0.tgz
+22 notice package size: 150.4 kB
+23 notice unpacked size: 650.7 kB
+24 notice shasum: 950b9dbac9d7769b974fd4dccac131c4c50873b9
+25 notice integrity: sha512-2pPVVnXvHbUyE[...]Xmcu4hadX2HWg==
+26 notice total files: 36
+27 notice
+28 verbose cwd /private/tmp/lykn-p12-a03-source/target/lykn/dist/lang
+29 verbose os Darwin 24.6.0
+30 verbose node v26.3.0
+31 verbose npm  v11.16.0
+32 verbose exit 0
+33 info ok

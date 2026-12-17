@@ -1,0 +1,40 @@
+0 verbose cli /opt/homebrew/Cellar/node/26.3.0/bin/node /opt/homebrew/bin/npm
+1 info using npm@11.16.0
+2 info using node@v26.3.0
+3 silly config load:file:/opt/homebrew/lib/node_modules/npm/npmrc
+4 silly config load:file:/private/tmp/lykn-p12-a03-source/target/lykn/dist/testing/.npmrc
+5 silly config load:file:/Users/oubiwann/.npmrc
+6 silly config load:file:/opt/homebrew/etc/npmrc
+7 verbose title npm pack
+8 verbose argv "pack" "--dry-run"
+9 verbose logfile logs-max:10 dir:/Users/oubiwann/.npm/_logs/2026-12-17T16_07_23_728Z-
+10 verbose logfile /Users/oubiwann/.npm/_logs/2026-12-17T16_07_23_728Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+14 notice
+15 notice 📦  @lykn/testing@0.6.0
+16 notice Tarball Contents
+17 notice 811B LICENSE
+17 notice 24.8kB README.md
+17 notice 8.8kB helpers.js
+17 notice 7.2kB macros.js
+17 notice 32B mod.js
+17 notice 674B mod.lykn
+17 notice 513B package.json
+18 notice Tarball Details
+19 notice name: @lykn/testing
+20 notice version: 0.6.0
+21 notice filename: lykn-testing-0.6.0.tgz
+22 notice package size: 15.8 kB
+23 notice unpacked size: 42.8 kB
+24 notice shasum: 6c81a76c7ded42f78321feaf4424c071b455b50f
+25 notice integrity: sha512-RqXFzfX4tVJIR[...]iP6d4gbw1jMVg==
+26 notice total files: 7
+27 notice
+28 verbose cwd /private/tmp/lykn-p12-a03-source/target/lykn/dist/testing
+29 verbose os Darwin 24.6.0
+30 verbose node v26.3.0
+31 verbose npm  v11.16.0
+32 verbose exit 0
+33 info ok

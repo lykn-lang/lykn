@@ -1,0 +1,37 @@
+0 verbose cli /opt/homebrew/Cellar/node/26.3.0/bin/node /opt/homebrew/bin/npm
+1 info using npm@11.16.0
+2 info using node@v26.3.0
+3 silly config load:file:/opt/homebrew/lib/node_modules/npm/npmrc
+4 silly config load:file:/private/var/folders/_j/0spgkqmj781_drg31_1tzgtr0000gn/T/.tmpB5M3xP/target/lykn/dist/fixture-runtime/.npmrc
+5 silly config load:file:/Users/oubiwann/.npmrc
+6 silly config load:file:/opt/homebrew/etc/npmrc
+7 verbose title npm pack
+8 verbose argv "pack" "--dry-run"
+9 verbose logfile logs-max:10 dir:/Users/oubiwann/.npm/_logs/2026-12-17T16_07_21_967Z-
+10 verbose logfile /Users/oubiwann/.npm/_logs/2026-12-17T16_07_21_967Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+14 notice
+15 notice 📦  @lykn/fixture-runtime@0.0.1
+16 notice Tarball Contents
+17 notice 11B LICENSE
+17 notice 18B README.md
+17 notice 32B mod.js
+17 notice 521B package.json
+18 notice Tarball Details
+19 notice name: @lykn/fixture-runtime
+20 notice version: 0.0.1
+21 notice filename: lykn-fixture-runtime-0.0.1.tgz
+22 notice package size: 495 B
+23 notice unpacked size: 582 B
+24 notice shasum: 212d7d723dc9f35ce68bd6dfb5566e4e278b2c8f
+25 notice integrity: sha512-/4DdfJCGqL3OM[...]fO7QQEYw+AtYw==
+26 notice total files: 4
+27 notice
+28 verbose cwd /private/var/folders/_j/0spgkqmj781_drg31_1tzgtr0000gn/T/.tmpB5M3xP/target/lykn/dist/fixture-runtime
+29 verbose os Darwin 24.6.0
+30 verbose node v26.3.0
+31 verbose npm  v11.16.0
+32 verbose exit 0
+33 info ok

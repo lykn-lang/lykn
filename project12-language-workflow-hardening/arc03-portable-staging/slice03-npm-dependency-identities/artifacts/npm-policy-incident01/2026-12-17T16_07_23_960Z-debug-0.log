@@ -1,0 +1,39 @@
+0 verbose cli /opt/homebrew/Cellar/node/26.3.0/bin/node /opt/homebrew/bin/npm
+1 info using npm@11.16.0
+2 info using node@v26.3.0
+3 silly config load:file:/opt/homebrew/lib/node_modules/npm/npmrc
+4 silly config load:file:/private/tmp/lykn-p12-a03-source/target/lykn/dist/htmx/.npmrc
+5 silly config load:file:/Users/oubiwann/.npmrc
+6 silly config load:file:/opt/homebrew/etc/npmrc
+7 verbose title npm pack
+8 verbose argv "pack" "--dry-run"
+9 verbose logfile logs-max:10 dir:/Users/oubiwann/.npm/_logs/2026-12-17T16_07_23_960Z-
+10 verbose logfile /Users/oubiwann/.npm/_logs/2026-12-17T16_07_23_960Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824
+14 notice
+15 notice 📦  @lykn/htmx@0.0.0-dev
+16 notice Tarball Contents
+17 notice 811B LICENSE
+17 notice 24.8kB README.md
+17 notice 178B browser.js
+17 notice 123B mod.js
+17 notice 514B package.json
+17 notice 32.9kB runtime.js
+18 notice Tarball Details
+19 notice name: @lykn/htmx
+20 notice version: 0.0.0-dev
+21 notice filename: lykn-htmx-0.0.0-dev.tgz
+22 notice package size: 17.6 kB
+23 notice unpacked size: 59.3 kB
+24 notice shasum: 45461da8771533b7fc44972e2a2ccb6edf355bf7
+25 notice integrity: sha512-QUd+PRDnwIhTr[...]ShvAbUkz4zcLQ==
+26 notice total files: 6
+27 notice
+28 verbose cwd /private/tmp/lykn-p12-a03-source/target/lykn/dist/htmx
+29 verbose os Darwin 24.6.0
+30 verbose node v26.3.0
+31 verbose npm  v11.16.0
+32 verbose exit 0
+33 info ok
