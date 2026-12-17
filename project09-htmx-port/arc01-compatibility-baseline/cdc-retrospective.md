@@ -84,3 +84,48 @@ The four re-entry conditions and exhausted budget are explicit in the
 explicit bounded fixture pass with dependent gates, or a pause. New contexts,
 source unions, publication or elapsed time do not extend that authority. No
 Arc09/product implementation or new integration was started at this stop.
+
+## V4 iteration07 closure synthesis
+
+2026-12-16. The v4 arc now delivers a static upstream contract plus the bounded
+real reference/native/package entrance proof. This is distinct from full v4
+implementation or project completion. This synthesis reads the two slice
+retrospectives, preserved failed attempts, current independent records and all
+five complete iteration07 operator receipts; it does not infer process causes
+from the number of corrections or prescribe a different model.
+
+Across both slices, source accounting and consuming-boundary evidence supplied
+different checks. Slice01 fixed exact release/case/owner populations; Slice02
+proved selected real behaviors and exposed where static success was insufficient.
+The one explicitly approved post-cap pass repaired the concrete four-condition
+handoff without changing original IDs or silently resetting the cap. Accepted
+A/HF02/package evidence survived through exact-byte applicability instead of
+being rerun or expanded. Fresh Arc review checked recomposition, not merely
+that child reports were named closed.
+
+The successful counterexamples are concrete: genuinely held A before B and
+native history restores; two real stalled HTTP bodies with settled reader cleanup;
+one initial persistent GET before frame release; and actual uncaught browser
+errors rejected after successful primary requests. Candidate inventories stayed
+intact through native execution. The generated128-file union matched independent
+build output, with only the expected dist stamp differences. These facts support
+this arc's capability, not broad package/type/browser readiness.
+
+The difficult pattern was also shared: apparently small host-boundary details
+needed direct output/behavior review. CDC and CRC both contributed corrections
+and mistakes. Wrong source shapes and cell access appeared before freeze;
+reading extents and raw-stream wording were overstated; cwd discipline failed
+during a reviewer recapture. Root confirmed only ignored generated-output effect
+in another checkout, with unknown prior bytes and no cleanup. Own relative-path
+and selector mistakes remained visible. Preserved evidence makes those limits
+reviewable; it does not undo the side effect or prove better future performance.
+
+Earlier immutable-input and readiness recommendations were adopted for this
+pass and had the observed exact-hash/one-request outcomes above. Their comparative
+effectiveness is unevaluated. Generated receiver/cell/snapshot checks should stay
+at the consumed path, and command provenance should be captured at first use
+with explicit cwd/absolute external output. A missing documentary split should
+normally be qualified, not repaired by unrelated execution. These are scoped
+watch items for the next authorized project work; no methodology edit or new
+investigation is enacted. Product, downstream adoption, docs/book and human
+gates retain their owners; Project09 remains active and Arc09 is not started.

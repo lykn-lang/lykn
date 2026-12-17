@@ -38,3 +38,11 @@ and logging composition obligation.
   remain open at the five-refinement cap, with a concrete
   [Operator re-entry choice](arc01-compatibility-baseline/artifacts/v4-open-arc-handoff.md).
   These child/arc-row results do not close HT01/04/06 or the project.
+
+- 2026-12-16 — Arc01's [v4 close](arc01-compatibility-baseline/closing-report.md#v4-iteration07-bounded-close)
+  accepts both slices and all3 HB rows at bounded static/reference/native/package
+  strengths after the single explicit07 exception. [Fresh Arc CRC](arc01-compatibility-baseline/artifacts/v4-iteration07-arc-crc.md)
+  and [CDC verification](arc01-compatibility-baseline/cdc-verification.md#v4-iteration07-design-and-composition-acceptance)
+  verify composition, not child-status inheritance. HT01/04/06 and other project
+  gates stay open for their own project reconciliation/full product/human
+  obligations; this arc close does not silently accept them or start Arc09.

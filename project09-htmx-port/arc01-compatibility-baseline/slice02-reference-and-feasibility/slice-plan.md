@@ -1,12 +1,12 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: active
-version: "1.15"
+status: closed
+version: "1.16"
 depends-on: [slice01-upstream-contract]
 ---
 
-# Reference and feasibility proof — active v4 amendment
+# Reference and feasibility proof — closed v4 amendment
 
 The Operator issued this Slice02 on 2026-12-16 within the rest-of-Arc01
 Autonomous assignment, including independent composition review and closure.
@@ -130,13 +130,14 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current review: iteration07 is the explicitly authorized one-pass post-cap
-remediation, recorded at the end of this plan and issued in its numbered prompt.
-The original five refinements remain exhausted history. HF02 and independently
-reproduced HF03 are done; HF01/HF04 stay open pending the four repaired conditions
-and affected independent native/reproduction review. The original open handoff
-remains the criterion and provenance; the Operator has now authorized its narrow
-remediation choice. No close is inferred from package success.
+Current disposition: all four HF rows are independently accepted for the
+bounded iteration07 candidate (128 files,32 inputs/28 Lykn,33 build,63 dist).
+The [v4 close](closing-report.md#v4-iteration07-accepted-close) and
+[exact durable packet](artifacts/v4-feasibility/iteration07/README.md) preserve
+all native/independent evidence and applicable older proof. The final committed
+close candidate receives fresh Arc CRC link/preservation review before handback.
+The original five-refinement cap remains history; exactly one explicit07 pass
+was authorized and completed. No08 or next arc is authorized by this close.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
@@ -451,3 +452,17 @@ Runtime invocation must explicitly isolate cache/lock metadata even where the
 frozen author packet omits those flags. B uses a fresh process per mode because
 its held gates are process-owned; D's six fresh-tab cases share one append-only
 process. All original packets remain unchanged and review inputs identifiable.
+
+- 2026-12-16 v1.16 — Record accepted four-condition07 outcome and S02 close,
+  preserve original cap/failed records, and retain old HF02/A/package evidence
+  only by exact-byte applicability. Native servers stopped; no product delta.
+
+Final closing roles: CC `/root/htmx_v4_cdc/v4_bd07_cc` supplied the unchanged
+v4 doer-close proposal in a separate report root. Assigned S02 CRC
+`/root/htmx_v4_cdc/v4_iteration07_crc` accepted all4 HF rows and that proposal.
+Fresh Arc close CRC `/root/htmx_v4_cdc/v4_arc01_close_crc` was explicitly spawned
+GPT-6 Luna/high/fork-none for distinct HB/Arc composition and final durable-tree
+review. Both fixture CCs stayed independent of reviewers. Root alone used IAB;
+CDC retained canonical/index ownership and wrote separate design verification
+and retrospectives. The one reviewer cwd incident is disclosed in the packet;
+no foreign generated output supplies acceptance and nothing was cleaned.

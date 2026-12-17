@@ -1,0 +1,486 @@
+(import "./streams-body-reader.js" (bounded-json-body))
+(bind upstream "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+(bind built "target/lykn/build/htmx-fixture")
+(bind gates (new Map))
+(bind attempts (new Map))
+(bind initial-released (new Map))
+(bind initial-held (new Map))
+(bind duplicate-before-release (new Map))
+(bind receipts (array))
+(bind sequence (cell 0))
+
+(func record
+  :args (:string run-id :string kind :any detail)
+  :returns :object
+  :body
+    (swap! sequence (fn (:number value) (+ value 1)))
+    (bind entry
+          (obj :runId run-id
+               :kind kind
+               :sequence (express sequence)
+               :timestamp (Date:now)
+               :detail detail))
+    (receipts:push entry)
+    entry)
+
+(func reply
+  :args (:string body :string mime :number status)
+  :returns :object
+  :body (new Response body (obj :status status :headers (new Headers
+    #a(#a("Content-Type" mime) #a("Cache-Control" "no-store"))))))
+
+(func json-reply
+  :args (:any body :number status)
+  :returns :object
+  :body (new Response (JSON:stringify body) (obj :status status :headers
+    (new Headers #a(#a("Content-Type" "application/json")
+                    #a("Cache-Control" "no-store"))))))
+
+(async
+  (func bounded-gate
+    :args (:any gate :string stage)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (bind timeout (new Promise (fn
+                                   (:any resolve)
+                                   (reset!
+                                     timer
+                                     (setTimeout
+                                       (fn () (resolve (template "timeout:" stage)))
+                                       12000)))))
+      (try
+        (await (Promise:race #a((get gate "promise") timeout)))
+        (finally (clearTimeout (express timer))))))
+
+(async
+  (func bounded-json
+    :args (:any request :any url :string stage)
+    :returns :any
+    :body
+      (await
+        (bounded-json-body request stage
+          (fn (:any diagnostic)
+            (record
+              (?? (url:searchParams:get "run") "server")
+              "body-reader-cleanup"
+              (assoc diagnostic
+                :method request:method
+                :url request:url
+                :path url:pathname
+                :runId (url:searchParams:get "run"))))))))
+
+(func home-page
+  :args (:string mode :string run-id)
+  :returns :string
+  :body
+    (template
+      "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn stream sentinel</title></head><body data-run-id=\""
+      run-id
+      "\"><h1>Finite and persistent stream controls</h1><p id=\"ready\">loading</p><button id=\"finite\" hx-post=\"/streams/finite?run="
+      run-id
+      "\" hx-ext=\"sse\" hx-target=\"#finite-result\" hx-indicator=\"#finite-indicator\" hx-disable=\"#finite-control\" disabled>Run finite POST</button><button id=\"finite-control\">Separate held control</button><span id=\"finite-indicator\" class=\"htmx-indicator\">held</span><div id=\"finite-result\">finite-initial</div><button id=\"persistent\" hx-ext=\"sse\" hx-trigger=\"click\" hx-target=\"#persistent-result\" disabled>Connect persistent GET</button><button id=\"release-initial\" disabled>Release held first connection</button><div id=\"persistent-result\">persistent-initial</div><button id=\"close-persistent\" disabled>Drain receipts and finish</button><pre id=\"trace\"></pre>"
+      (if
+        (= mode "classic")
+        "<script type=\"module\" src=\"/browser/streams-observer.js\"></script><script src=\"/assets/htmx.js\"></script><script src=\"/assets/ext/hx-sse.js\"></script><script type=\"module\" src=\"/browser/streams-classic-entry.js\"></script>"
+        "<script type=\"module\" src=\"/browser/streams-esm-entry.js\"></script>")
+      "</body></html>"))
+
+(async
+  (func route-home
+    :args (:any request :any url)
+    :returns :object
+    :body
+      (bind run-id (?? (url:searchParams:get "run") (crypto:randomUUID)))
+      (record
+        run-id
+        "page-served"
+        (obj :mode (?? (url:searchParams:get "mode") "classic")))
+      (reply
+        (home-page (?? (url:searchParams:get "mode") "classic") run-id)
+        "text/html; charset=utf-8"
+        200)))
+
+(async
+  (func route-asset
+    :args (:any request :any url)
+    :returns :object
+    :body
+      (bind path (cond
+        ((= url:pathname "/assets/htmx.js") (template upstream "/htmx.js"))
+        ((= url:pathname "/assets/htmx.esm.js") (template upstream "/htmx.esm.js"))
+        ((= url:pathname "/assets/ext/hx-sse.js") (template upstream "/ext/hx-sse.js"))
+        ((= url:pathname "/browser/streams-classic-entry.js")
+          (template built "/streams-classic-entry.js"))
+        ((= url:pathname "/browser/streams-esm-entry.js")
+          (template built "/streams-esm-entry.js"))
+        ((= url:pathname "/browser/streams-observer.js")
+          (template built "/streams-observer.js"))
+        (:else (throw (new Error (template "unmapped stream asset: " url:pathname))))))
+      (bind source (await (Deno:read-text-file path)))
+      (record "assets" "asset-served" (obj :path url:pathname :file path))
+      (reply source "text/javascript; charset=utf-8" 200)))
+
+(async
+  (func route-receipt
+    :args (:any request :any url)
+    :returns :object
+    :body
+      (bind body (await (bounded-json request url "receipt-json-body")))
+      (bind entry (record body:runId "browser-receipt" body))
+      (json-reply (obj :acknowledged true :sequence entry:sequence) 200)))
+
+(async
+  (func route-ack
+    :args (:any request :any url)
+    :returns :object
+    :body
+      (bind body (await (bounded-json request url "ack-json-body")))
+      (bind key (template body:stage ":" body:runId))
+      (bind gate (gates:get key))
+      (bind initial-release-valid
+        (and
+          (= body:stage "persistent-initial-release")
+          gate
+          (= (attempts:get body:runId) 1)
+          (initial-held:get body:runId)
+          (not (duplicate-before-release:get body:runId))))
+      (if (= body:stage "persistent-initial-release")
+        (if initial-release-valid
+          (do
+            ((get gate "resolve") body)
+            (initial-released:set body:runId true))
+          null)
+        (if gate ((get gate "resolve") body) null))
+      (bind acknowledged
+        (if (= body:stage "persistent-initial-release")
+          initial-release-valid
+          (if gate true false)))
+      (record
+        body:runId
+        "gate-acknowledged"
+        (obj :stage body:stage :detail body:detail :found acknowledged))
+      (json-reply (obj :acknowledged acknowledged :key key) 200)))
+
+(func enqueue-frame
+  :args (:any controller :any encoder :string run-id :string frame)
+  :returns :void
+  :body
+    (bind bytes (Array:from (encoder:encode frame)))
+    (controller:enqueue (encoder:encode frame))
+    (record
+      run-id
+      "frame-written"
+      (obj :frame frame :bytes bytes :timestamp (Date:now))))
+
+(func enqueue-bytes
+  :args (:any controller :string run-id :string label :any bytes)
+  :returns :void
+  :body
+    (controller:enqueue bytes)
+    (record run-id "response-byte-write"
+      (obj :label label :bytes (Array:from bytes) :timestamp (Date:now))))
+
+(func enqueue-cafe-frame
+  :args (:any controller :any encoder :string run-id)
+  :returns :void
+  :body
+    (enqueue-bytes controller run-id "cafe-prefix"
+      (encoder:encode "data: <strong id='persistent-value'>caf"))
+    (enqueue-bytes controller run-id "cafe-c3" (Uint8Array:of 195))
+    (enqueue-bytes controller run-id "cafe-a9" (Uint8Array:of 169))
+    (enqueue-bytes controller run-id "cafe-suffix"
+      (encoder:encode "</strong>\n\n")))
+
+(async
+  (func await-frame-gate
+    :args (:any gate :string stage)
+    :returns :void
+    :body
+      (if gate
+        (do
+          (bind result (await (bounded-gate gate stage)))
+          (if (= result (template "timeout:" stage)) (throw (new Error result))))
+        null)))
+
+(async
+  (func serve-persistent
+    :args
+      (
+        :any controller
+        :any encoder
+        :string run-id
+        :number attempt
+        :any stage-gates)
+    :returns :void
+    :body
+      (cond
+        ((= attempt 0)
+          (do
+            (enqueue-frame controller encoder run-id "id: base\n\n")
+            (enqueue-frame
+              controller
+              encoder
+              run-id
+              "event: named-check\ndata: named\n\n")
+            (await (await-frame-gate (get stage-gates "named") "persistent-named"))
+            (enqueue-frame
+              controller
+              encoder
+              run-id
+              "data: <b id='persistent-value'>unnamed</b>\n\n")
+            (await
+              (await-frame-gate (get stage-gates "unnamed1") "persistent-unnamed-1"))
+            (controller:close)))
+        ((= attempt 1)
+          (do
+            (enqueue-cafe-frame controller encoder run-id)
+            (await
+              (await-frame-gate (get stage-gates "unnamed2") "persistent-unnamed-2"))
+            (controller:close)))
+        ((= attempt 2)
+          (do
+            (enqueue-frame controller encoder run-id "id: only-2\n\n")
+            (controller:close)))
+        ((= attempt 3)
+          (do
+            (enqueue-frame
+              controller
+              encoder
+              run-id
+              "id: bad\0id\ndata: nul-ignored\n\n")
+            (await
+              (await-frame-gate (get stage-gates "unnamed3") "persistent-unnamed-3"))
+            (controller:close)))
+        ((= attempt 4)
+          (do (enqueue-frame controller encoder run-id "id:\n\n") (controller:close)))
+        ((= attempt 5)
+          (do (enqueue-frame
+                controller
+                encoder
+                run-id
+                "event: close-me\ndata: server-close\n\n")
+            (controller:close)))
+        (:else
+          (do
+            (record run-id "unexpected-persistent-attempt" (obj :attempt attempt))
+            (setTimeout (fn () (controller:close)) 15000))))))
+
+(async
+  (func route-finite
+    :args (:any request :any url)
+    :returns :object
+    :body
+      (bind run-id (url:searchParams:get "run"))
+      (record
+        run-id
+        "finite-open"
+        (obj
+          :method request:method
+          :path url:pathname
+          :accept (request:headers:get "Accept")))
+      (bind first (Promise:withResolvers))
+      (gates:set (template "finite-first-swap:" run-id) first)
+      (bind released (Promise:withResolvers))
+      (gates:set (template "finite-release-observed:" run-id) released)
+      (bind second (Promise:withResolvers))
+      (gates:set (template "finite-second-swap:" run-id) second)
+      (bind encoder (new TextEncoder))
+      (bind
+        stream
+        (new
+          ReadableStream
+          (obj
+            :start
+            (async
+              (fn
+                (:any controller)
+                (do
+                  (enqueue-frame
+                    controller
+                    encoder
+                    run-id
+                    "data: <strong id='finite-value'>finite-one</strong>\n\n")
+                  (bind ack1 (await (bounded-gate first "finite-first-swap")))
+                  (if
+                    (= ack1 "timeout:finite-first-swap")
+                    (controller:error (new Error ack1))
+                    (do
+                      (enqueue-frame
+                        controller
+                        encoder
+                        run-id
+                        "event: hx:release\ndata:\n\n")
+                      (record run-id "release-frame-written" (obj :after ack1))
+                      (bind
+                        ack2
+                        (await
+                          (bounded-gate released "finite-release-observed")))
+                      (if
+                        (= ack2 "timeout:finite-release-observed")
+                        (controller:error (new Error ack2))
+                        (do
+                          (enqueue-frame
+                            controller
+                            encoder
+                            run-id
+                            "data: <strong id='finite-value'>finite-two</strong>\n\n")
+                          (bind
+                            ack3
+                            (await
+                              (bounded-gate second "finite-second-swap")))
+                          (if
+                            (= ack3 "timeout:finite-second-swap")
+                            (controller:error (new Error ack3))
+                            (do
+                              (record run-id "finite-eof" (obj :after ack3))
+                              (controller:close)))))))))
+              :cancel
+              (fn
+                (:any reason)
+                (record run-id "finite-cancel" (obj :reason reason)))))))
+      (new
+        Response
+        stream
+        (obj
+          :status 200
+          :headers
+          (new
+            Headers
+            #a(#a("Content-Type" "text/event-stream") #a("Cache-Control" "no-store")))))))
+
+(async
+  (func route-persistent
+    :args (:any request :any url)
+    :returns :object
+    :body
+      (bind run-id (url:searchParams:get "run"))
+      (bind count (?? (attempts:get run-id) 0))
+      (attempts:set run-id (+ count 1))
+      (if
+        (and (> count 0) (not (initial-released:get run-id)))
+        (do
+          (duplicate-before-release:set run-id true)
+          (record run-id "duplicate-initial-persistent-request" (obj :attempt count))
+          (throw (new Error "persistent reconnect occurred before initial release")))
+        null)
+      (record
+        run-id
+        "persistent-request"
+        (obj
+          :attempt count
+          :method request:method
+          :accept (request:headers:get "Accept")
+          :lastEventId (request:headers:get "Last-Event-ID")))
+      (bind named-gate (if (= count 0) (Promise:withResolvers) null))
+      (bind initial-gate (if (= count 0) (Promise:withResolvers) null))
+      (bind unnamed1-gate (if (= count 0) (Promise:withResolvers) null))
+      (bind unnamed2-gate (if (= count 1) (Promise:withResolvers) null))
+      (bind unnamed3-gate (if (= count 3) (Promise:withResolvers) null))
+      (if named-gate (gates:set (template "persistent-named:" run-id) named-gate))
+      (if
+        initial-gate
+        (gates:set (template "persistent-initial-release:" run-id) initial-gate))
+      (if
+        unnamed1-gate
+        (gates:set (template "persistent-unnamed-1:" run-id) unnamed1-gate))
+      (if
+        unnamed2-gate
+        (gates:set (template "persistent-unnamed-2:" run-id) unnamed2-gate))
+      (if
+        unnamed3-gate
+        (gates:set (template "persistent-unnamed-3:" run-id) unnamed3-gate))
+      (bind stage-gates
+            (obj :named named-gate
+                 :unnamed1 unnamed1-gate
+                 :unnamed2 unnamed2-gate
+                 :unnamed3 unnamed3-gate))
+      (bind encoder (new TextEncoder))
+      (bind
+        stream
+        (new
+          ReadableStream
+          (obj
+            :start
+            (async
+              (fn
+                (:any controller)
+                (do
+                  (if
+                    initial-gate
+                    (do
+                      (initial-held:set run-id true)
+                      (record
+                        run-id
+                        "persistent-initial-held"
+                        (obj :attempt count :gate "persistent-initial-release"))
+                      (await
+                        (await-frame-gate
+                          initial-gate
+                          "persistent-initial-release")))
+                    null)
+                  (await
+                    (serve-persistent
+                      controller
+                      encoder
+                      run-id
+                      count
+                      stage-gates)))))
+            :cancel
+            (fn
+              (:any reason)
+              (record run-id "persistent-cancel" (obj :reason reason))))))
+      (new
+        Response
+        stream
+        (obj
+          :status 200
+          :headers
+          (new
+            Headers
+            #a(#a("Content-Type" "text/event-stream") #a("Cache-Control" "no-store")))))))
+
+(func route-404
+  :args (:any request :any url)
+  :returns :object
+  :body (record "unknown" "not-found" (obj :method request:method :path url:pathname))
+    (reply "not found" "text/plain; charset=utf-8" 404))
+
+(bind
+  routes
+  (new
+    Map
+    #a
+  (#a("GET /" route-home)
+     #a("GET /health" (fn (:any request :any url) (reply "handlers-ready" "text/plain" 200)))
+     #a("GET /assets/htmx.js" route-asset)
+     #a("GET /assets/htmx.esm.js" route-asset)
+     #a("GET /assets/ext/hx-sse.js" route-asset)
+     #a("GET /browser/streams-classic-entry.js" route-asset)
+     #a("GET /browser/streams-esm-entry.js" route-asset)
+     #a("GET /browser/streams-observer.js" route-asset)
+     #a("POST /streams/receipt" route-receipt)
+     #a("GET /streams/receipts" (fn (:any request :any url) (json-reply (obj :receipts receipts) 200)))
+     #a("POST /streams/ack" route-ack)
+     #a("POST /streams/finite" route-finite)
+     #a("GET /streams/persistent" route-persistent))))
+
+(async
+  (func dispatch
+    :args (:any request)
+    :returns :object
+    :body
+      (bind url (new URL request:url))
+      (bind key (template request:method " " url:pathname))
+      (bind route (routes:get key))
+      (record
+        (?? (url:searchParams:get "run") "server")
+        "request"
+        (obj
+          :method request:method
+          :path url:pathname
+          :accept (request:headers:get "Accept")
+          :lastEventId (request:headers:get "Last-Event-ID")))
+      (if route (await (route request url)) (route-404 request url))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port 8115) dispatch)

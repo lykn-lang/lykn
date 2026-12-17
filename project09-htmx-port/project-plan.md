@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.51"
+version: "1.52"
 planned-release: null
 depends-on: []
 blocks: []
@@ -52,14 +52,15 @@ contract.
 
 The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
-**Arc01 Slice01 is statically closed; Slice02 remains open during the one
-explicitly approved post-cap fixture pass.** HF02 native interop, exact composed
-HF03 package proof and static HB01 are independently accepted at their stated
-strengths. HF01/HF04/HB02/HB03 stay open. The original cap and four conditions are
-preserved in the reviewed open handoff; the Operator's subsequent remediation
-choice is recorded in [iteration07](arc01-compatibility-baseline/slice02-reference-and-feasibility/cc-prompt-iteration07.md).
-Only affected real gates rerun; no product source repair, source integration or
-Arc09 execution is authorized.
+**Arc01 is closed at bounded v4 contract/reference/native-package feasibility
+strength.** Both slices and HB01–03 are independently accepted after the one
+explicit post-cap iteration07. The [v4 close](arc01-compatibility-baseline/closing-report.md#v4-iteration07-bounded-close),
+[fresh Arc CRC](arc01-compatibility-baseline/artifacts/v4-iteration07-arc-crc.md)
+and [CDC gate](arc01-compatibility-baseline/cdc-verification.md#v4-iteration07-design-and-composition-acceptance)
+retain exact evidence, original failures/cap and all limits. Project09 remains
+active. Full v4 core/SSE/product delivery and human/project gates stay open;
+no tracked product source integration, publication or Arc09 execution is
+authorized by this bounded close.
 Earlier handoff/package commits were published by a separate concurrent sync
 observed at 504a9f93; the final CRC addendum qualifies that timing. Current
 iteration07 records are local unless separately synchronized; this CDC task
@@ -174,7 +175,7 @@ consumer exercises ordinary traffic and lifecycle behavior on loopback.
 
 | Arc | Deliverable | Actual prerequisite | Status |
 | --- | --- | --- | --- |
-| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Active; Slice01 static and Slice02 bounded native HF-02 accepted; upstream/package/composition proof remains open |
+| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen4.0.2 contract/test inventory, release mapping and bounded host/package proof | Selected release, current source/compiler pin and retained v2 evidence | Closed at bounded v4 strengths; both slices and all3 HB rows independently accepted. Full parity/product/human gates remain downstream. |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Historical native request/swap subset against 2.0.11 | Historical source and oracles in close report | Complete only for recorded v2 scope; preserved |
 | [03 Full v2 core parity](arc03-full-core-parity/arc-plan.md) | Historical trigger, inheritance, request and DOM work on 2.0.11 | Original v2 control and source pins | Superseded for active delivery. Retain bounded acceptance and open observations. |
 | 04 v4 SSE | Complete 4.0.2 SSE, using the actual compatible extension/response/swap host | Accepted core hooks and request/context/swap/cleanup behavior used by SSE | Planned; can start when those bounded inputs are accepted |
@@ -301,3 +302,10 @@ dependent gates, or pause the arc; no extra pass follows from this record.
 - 2026-12-16 v1.51 — Arc01/Slice02 received explicit four-condition fixture
   remediation authority after the preserved refinement cap. One pass and only
   affected checks are authorized; Project09 and all outstanding gates stay open.
+
+- 2026-12-16 v1.52 — Arc01/Slice02's explicitly authorized four-condition
+  iteration07 closes the bounded v4 compatibility entrance proof after distinct
+  CC, S02 CRC, fresh Arc CRC and CDC gates. No new project capability/order is
+  introduced. Project HT rows and downstream acceptance remain separately open;
+  do not start Arc09 or publish from this close. Ignored-output cwd incident is
+  retained without restoration; no tracked product source change supplies proof.

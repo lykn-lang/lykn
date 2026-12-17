@@ -99,3 +99,49 @@ not completed upstream parity. Immutable batches and external metadata were
 adopted within this run and produced checkable final scopes, but startup and
 terminal criteria still failed. That mixed outcome is not a controlled comparison.
 The Operator, not a new scratch root, decides any post-cap remediation or pause.
+
+## V4 iteration07 closure follow-through
+
+2026-12-16. CDC's evidence cut is the one explicit post-cap pass and final128-file
+union. The intended outcome was the four remaining fixture/oracle conditions,
+not a product port. All four now have actual bounded native evidence and
+independent S02 acceptance; unchanged interop/consumer proof remains scoped.
+The earlier open-at-cap analysis is preserved, not relabeled as a successful run.
+
+Prefreeze generated-output review again mattered. Checks caught incorrect async
+resolved-value/receiver/cell access, malformed source nesting, startup readiness
+and event snapshots after awaits. Green source checks were useful but did not
+prove real DOM/Fetch behavior. B's real response routes, both C stalled bodies,
+one held initial connection per mode, and all D genuine error variants supplied
+the actual consuming-boundary evidence. Native outputs distinguished failed
+policies while retaining otherwise successful request/cleanup facts. These are
+specific successful checks, not evidence that every future fixture is correct.
+
+Intake counts and report language required correction: C's initial126-line
+reading claim was inaccurate; the complete203-line prompt was reloaded and the
+old attestation qualified. CRC report stream/pointer claims were corrected in
+distinct addenda. A missing Error-class source filter stayed explicit; the
+actual native class/source/order guard satisfied this run's criterion. The TCP
+collector's eof flag conflated timeout with EOF; actual500bytes and timeout were
+reported without claiming EOF. Neither observation establishes a compiler defect
+or an unread instruction by itself.
+
+CDC also erred: fmt/check were initially pointed at a directory, and one
+preservation redirection used a relative records path. Both failed before the
+intended operation; corrected explicit inputs/absolute paths passed without
+source changes. More seriously, an unnecessary reviewer dist stream recapture
+omitted workdir and refreshed ignored output in another checkout. Its prior
+bytes are unknown; no tracked source or old capture file changed and nothing
+was cleaned. The valid earlier scratch generation remains independently scoped.
+Requesting documentary precision must not turn into unneeded execution.
+
+Follow-through: the prior recommendations for immutable roots and actual
+readiness/resource gates were used;120/123/128 hashes and before/after inventories
+held, and actual one-GET/reader/error gates passed. That is one application,
+not a controlled improvement comparison. The recurring receiver/cell/snapshot
+errors show prompts alone did not remove those risks. For the next authorized
+fixture task, the owner should check the consumed generated path before freeze
+and preserve exact cwd/output ownership on every command. If a stream or exit
+wasn't separately captured, record that limit before deciding a rerun is needed.
+Fresh review should challenge that decision; no new framework rule or model
+conclusion is adopted here. Arc01 closes; no next-arc work starts from this record.

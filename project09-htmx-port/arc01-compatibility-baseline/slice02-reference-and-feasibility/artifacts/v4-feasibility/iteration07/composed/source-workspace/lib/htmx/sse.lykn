@@ -1,0 +1,4 @@
+(import "./helper.js" (helper-marker))
+(exports sse-marker)
+
+(bind sse-marker (template "htmx-feasibility-sse:" helper-marker))

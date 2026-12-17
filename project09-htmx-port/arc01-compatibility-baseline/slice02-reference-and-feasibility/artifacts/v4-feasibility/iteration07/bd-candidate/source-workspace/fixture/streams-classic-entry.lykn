@@ -1,0 +1,3 @@
+(import "./streams-observer.js" (initialize))
+(bind htmx window:htmx)
+(await (initialize htmx "classic"))

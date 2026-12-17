@@ -1,0 +1,48 @@
+(import "./streams-observer.js" (initialize wait-initial-process activate-persistent))
+(import "/assets/htmx.esm.js" htmx)
+
+(async
+  (func load-sse
+    :returns :void
+    :body
+      (bind script (document:createElement "script"))
+      (set! script:src "/assets/ext/hx-sse.js")
+      (bind add (js:bind script:addEventListener script))
+      (bind remove (js:bind script:removeEventListener script))
+      (bind timer (cell null))
+      (bind on-load (cell null))
+      (bind on-error (cell null))
+      (bind promise (new Promise (fn (:any resolve :any reject)
+        (reset! on-load (fn () (resolve true)))
+        (reset! on-error (fn () (reject (new Error "SSE script load failed"))))
+        (add "load" (express on-load) (obj :once true))
+        (add "error" (express on-error) (obj :once true))
+        (reset!
+          timer
+          (setTimeout (fn () (reject (new Error "SSE script load timeout"))) 10000)))))
+      (document:head:appendChild script)
+      (try (await promise)
+        (finally
+          (clearTimeout (express timer))
+          (remove "load" (express on-load))
+          (remove "error" (express on-error))
+          (script:remove)))
+      null))
+
+(async
+  (func start
+    :returns :void
+    :body
+      (if (!= window:htmx htmx)
+        (throw (new Error "ESM default and upstream window adapter differ")))
+      (await (wait-initial-process))
+      (await (load-sse))
+      (await (initialize htmx "esm"))
+      (await (activate-persistent htmx))))
+
+(bind startup (start))
+(startup:catch
+  (fn (:any error)
+    (bind ready (document:getElementById "ready"))
+    (set! ready:textContent
+      (template "startup failed: " error:name " " error:message))))

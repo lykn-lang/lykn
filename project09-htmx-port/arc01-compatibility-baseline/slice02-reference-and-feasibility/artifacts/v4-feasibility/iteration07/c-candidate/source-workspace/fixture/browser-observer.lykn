@@ -1,0 +1,355 @@
+(bind diagnostics-element (document:getElementById "diagnostics"))
+(bind status-element (document:getElementById "observer-status"))
+(bind probe-form (document:getElementById "probe-form"))
+(bind probe-button (document:getElementById "probe-button"))
+(bind cancel-form (document:getElementById "cancel-form"))
+(bind cancel-button (document:getElementById "cancel-button"))
+(bind error-form (document:getElementById "error-form"))
+(bind error-button (document:getElementById "error-button"))
+(bind indicator-element (document:getElementById "request-indicator"))
+(bind sibling-element (document:getElementById "sibling"))
+(bind client-events (array))
+(bind client-sequence (cell 0))
+(bind sibling-before sibling-element)
+
+(func append-event
+  :args (:string name :any event)
+  :returns :object
+  :body
+    (swap! client-sequence (fn (:number value) (+ value 1)))
+    (bind detail (?? event:detail null))
+    (bind ctx (if detail detail:ctx null))
+    (bind selected-element (document:getElementById "selected"))
+    (bind decoy-element (document:getElementById "decoy"))
+    (bind target-element (document:getElementById "target"))
+    (bind indicator-style (window:getComputedStyle indicator-element))
+    (bind entry
+          (obj :name name
+               :sequence (express client-sequence)
+               :time (Date:now)
+               :eventType event:type
+               :targetId (?? event:target:id null)
+               :sourceId (if (and ctx ctx:sourceElement) ctx:sourceElement:id null)
+               :status (if (and ctx ctx:response) ctx:response:status null)
+               :bodyUsed
+                 (if
+                   (and ctx ctx:response ctx:response:raw)
+                   ctx:response:raw:bodyUsed
+                   null)
+               :requestType
+                 (if (and ctx ctx:request)
+                   (get ctx:request:headers "HX-Request-Type")
+                   null)
+               :selectedText (if selected-element selected-element:textContent null)
+               :decoyPresent (if decoy-element true false)
+               :targetText (if target-element target-element:textContent null)
+               :siblingSame (= sibling-before (document:getElementById "sibling"))
+               :probeButtonDisabled probe-button:disabled
+               :cancelButtonDisabled cancel-button:disabled
+               :errorButtonDisabled error-button:disabled
+               :indicatorClass indicator-element:className
+               :indicatorOpacity indicator-style:opacity
+               :indicatorVisibility indicator-style:visibility
+               :errorMessage event:message
+               :rejectionMessage
+                 (if event:reason event:reason:message null)
+               :detailType (if ctx "request-context" "event-only")))
+    (client-events:push entry)
+    entry)
+
+(func configure-probe
+  :args (:any event)
+  :returns :void
+  :body
+    (bind ctx event:detail:ctx)
+    (if (= ctx:sourceElement:id "probe-form")
+      (do
+        (ctx:request:body:set "probe" "changed-by-config-event")
+        (Reflect:set ctx:request:headers "X-Lykn-Probe" "changed-by-config-event")
+        (append-event "htmx:config:request" event))))
+
+(func capture-event
+  :args (:string name :any event)
+  :returns :void
+  :body (append-event name event))
+
+(func cancel-before-request
+  :args (:any event)
+  :returns :void
+  :body
+    (if (= event:detail:ctx:sourceElement:id "cancel-form")
+      (do
+        (event:preventDefault)
+        (client-events:push
+          (obj
+            :name "cancel:prevented"
+            :runId document:body:dataset:runId
+            :time (Date:now)
+            :defaultPrevented event:defaultPrevented)))))
+
+(async
+  (func bounded-await
+    :args (:any pending :string stage)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (bind timeout
+        (new Promise
+          (fn (:any resolve :any reject)
+            (reset! timer
+              (setTimeout
+                (fn () (reject (new Error (template "timeout:" stage))))
+                5000)))))
+      (try
+        (await (Promise:race #a(pending timeout)))
+        (finally (clearTimeout (express timer))))))
+
+(async
+  (func bounded-receipt
+    :args (:any values)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (bind controller (new AbortController))
+      (bind timeout
+        (new Promise
+          (fn (:any resolve)
+            (reset! timer
+              (setTimeout (fn () (resolve "receipt-timeout")) 5000)))))
+      (try
+        (bind response
+          (await (Promise:race
+            #a(
+              (fetch "/receipt"
+                (obj
+                  :method "POST"
+                  :headers (new Headers #a(#a("Content-Type" "application/json")))
+                  :signal controller:signal
+                  :body (JSON:stringify values)))
+              timeout))))
+        (if (= response "receipt-timeout")
+          (do
+            (controller:abort)
+            response)
+          (do
+            (bind body (await (bounded-await (response:text) "receipt-ack-body")))
+            (bind acknowledgement (JSON:parse body))
+            (obj
+              :status response:status
+              :ok response:ok
+              :ack (get acknowledgement "ack")
+              :count (get acknowledgement "count"))))
+        (catch error
+          (controller:abort)
+          (throw error))
+        (finally (clearTimeout (express timer))))))
+
+(async
+  (func run-probe
+    :returns :void
+    :body
+      (bind after-listener (cell null))
+      (bind settled-listener (cell null))
+      (try
+        (bind after-promise (new Promise
+          (fn (:any resolve)
+            (bind listener
+              (fn (:any event)
+                (if (= event:detail:ctx:sourceElement:id "probe-form")
+                  (resolve event))))
+            (reset! after-listener listener)
+            (bind listen (js:bind document:body:addEventListener document:body))
+            (listen "htmx:after:request" listener))))
+        (bind settled-promise (new Promise
+          (fn (:any resolve)
+            (bind listener
+              (fn (:any event)
+                (if (= event:detail:ctx:sourceElement:id "probe-form")
+                  (resolve event))))
+            (reset! settled-listener listener)
+            (bind listen (js:bind document:body:addEventListener document:body))
+            (listen "htmx:finally:request" listener))))
+        (probe-form:requestSubmit)
+        (await (bounded-await after-promise "probe-after-request"))
+        (await (bounded-await settled-promise "probe-finally-request"))
+        (bind
+          remove-listener
+          (js:bind document:body:removeEventListener document:body))
+        (remove-listener "htmx:after:request" (express after-listener))
+        (remove-listener "htmx:finally:request" (express settled-listener))
+        (await (bounded-await
+          (new Promise (fn (:any resolve) (setTimeout resolve 0)))
+          "probe-settlement-task"))
+        (bind target-after (document:getElementById "target"))
+        (bind indicator-style (window:getComputedStyle indicator-element))
+        (client-events:push
+          (obj
+            :name "probe:settled"
+            :requestId document:body:dataset:runId
+            :sequence (express client-sequence)
+            :time (Date:now)
+            :buttonDisabled probe-button:disabled
+            :indicatorClass indicator-element:className
+            :indicatorOpacity indicator-style:opacity
+            :indicatorVisibility indicator-style:visibility
+            :targetText target-after:textContent))
+        (bind receipt
+          (await (bounded-receipt
+            (obj
+              :runId document:body:dataset:runId
+              :mode document:body:dataset:mode
+              :visibilityState document:visibilityState
+              :userAgent navigator:userAgent
+              :events client-events))))
+        (bind label
+          (if (and receipt:ok receipt:ack)
+            (template "request observer complete: " (JSON:stringify receipt))
+            (template "request receipt failed: " (JSON:stringify receipt))))
+        (set! status-element:textContent label)
+        (catch error
+          (set! status-element:textContent
+            (template "request observer error: " error:message)))
+        (finally
+          (bind
+            remove-listener
+            (js:bind document:body:removeEventListener document:body))
+          (if (express after-listener)
+            (remove-listener "htmx:after:request" (express after-listener))
+            null)
+          (if (express settled-listener)
+            (remove-listener "htmx:finally:request" (express settled-listener))
+            null)))))
+
+(async
+  (func run-secondary-case
+    :args (:string case-name :any form :any button :boolean wait-after)
+    :returns :void
+    :body
+      (bind first-listener (cell null))
+      (bind final-listener (cell null))
+      (bind first-event-name
+        (if wait-after "htmx:after:request" "htmx:before:request"))
+      (try
+        (bind first-promise
+          (new Promise
+            (fn (:any resolve)
+              (bind listener
+                (fn (:any event)
+                  (if (= event:detail:ctx:sourceElement:id form:id)
+                    (resolve event))))
+              (reset! first-listener listener)
+              (bind listen (js:bind document:body:addEventListener document:body))
+              (listen first-event-name listener))))
+        (bind final-promise
+          (new Promise
+            (fn (:any resolve)
+              (bind listener
+                (fn (:any event)
+                  (if (= event:detail:ctx:sourceElement:id form:id)
+                    (resolve event))))
+              (reset! final-listener listener)
+              (bind listen (js:bind document:body:addEventListener document:body))
+              (listen "htmx:finally:request" listener))))
+        (form:requestSubmit)
+        (await (bounded-await first-promise (template case-name "-first-event")))
+        (await (bounded-await final-promise (template case-name "-finally")))
+        (bind remove-listener
+          (js:bind document:body:removeEventListener document:body))
+        (remove-listener first-event-name (express first-listener))
+        (remove-listener "htmx:finally:request" (express final-listener))
+        (await (bounded-await
+          (new Promise (fn (:any resolve) (setTimeout resolve 0)))
+          (template case-name "-settlement-task")))
+        (bind target-after (document:getElementById "target"))
+        (bind indicator-style (window:getComputedStyle indicator-element))
+        (client-events:push
+          (obj
+            :name (template case-name ":settled")
+            :runId document:body:dataset:runId
+            :time (Date:now)
+            :buttonDisabled button:disabled
+            :indicatorClass indicator-element:className
+            :indicatorOpacity indicator-style:opacity
+            :indicatorVisibility indicator-style:visibility
+            :targetText target-after:textContent))
+        (bind receipt
+          (await (bounded-receipt
+            (obj
+              :runId document:body:dataset:runId
+              :mode document:body:dataset:mode
+              :visibilityState document:visibilityState
+              :userAgent navigator:userAgent
+              :case case-name
+              :events client-events))))
+        (bind label
+          (if (and receipt:ok receipt:ack)
+            (template case-name " observation acknowledged: "
+              (JSON:stringify receipt))
+            (template case-name " receipt failed: "
+              (JSON:stringify receipt))))
+        (set! status-element:textContent label)
+        (catch error
+          (set! status-element:textContent
+            (template case-name " observation error: " error:message)))
+        (finally
+          (bind remove-listener
+            (js:bind document:body:removeEventListener document:body))
+          (if (express first-listener)
+            (remove-listener first-event-name (express first-listener))
+            null)
+          (if (express final-listener)
+            (remove-listener "htmx:finally:request" (express final-listener))
+            null)))))
+
+(bind listen-body (js:bind document:body:addEventListener document:body))
+(bind listen-window (js:bind window:addEventListener window))
+(listen-window "error" (fn (:any event) (capture-event "window:error" event)))
+(listen-window
+  "unhandledrejection"
+  (fn (:any event) (capture-event "window:unhandledrejection" event)))
+(listen-body "htmx:config:request" (fn (:any event) (configure-probe event)))
+(listen-body
+  "htmx:before:request"
+  (fn (:any event) (capture-event "htmx:before:request" event)))
+(listen-body
+  "htmx:before:request"
+  (fn (:any event) (cancel-before-request event)))
+(listen-body
+  "htmx:before:response"
+  (fn (:any event) (capture-event "htmx:before:response" event)))
+(listen-body
+  "htmx:after:request"
+  (fn (:any event) (capture-event "htmx:after:request" event)))
+(listen-body
+  "htmx:response:error"
+  (fn (:any event) (capture-event "htmx:response:error" event)))
+(listen-body
+  "htmx:before:swap"
+  (fn (:any event) (capture-event "htmx:before:swap" event)))
+(listen-body
+  "htmx:after:swap"
+  (fn (:any event) (capture-event "htmx:after:swap" event)))
+(listen-body
+  "htmx:finally:request"
+  (fn (:any event) (capture-event "htmx:finally:request" event)))
+(bind listen-probe (js:bind probe-button:addEventListener probe-button))
+(listen-probe "click" (fn () (run-probe)))
+(bind listen-cancel (js:bind cancel-button:addEventListener cancel-button))
+(listen-cancel
+  "click"
+  (fn ()
+    (run-secondary-case "cancel" cancel-form cancel-button false)))
+(bind listen-error (js:bind error-button:addEventListener error-button))
+(listen-error
+  "click"
+  (fn ()
+    (run-secondary-case "error" error-form error-button true)))
+(set! diagnostics-element:textContent
+  (template
+    "mode="
+    document:body:dataset:mode
+    " visibility="
+    document:visibilityState
+    " ua="
+    navigator:userAgent))
+(set! status-element:textContent "observer-ready")
