@@ -2,14 +2,21 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
-status: active
-version: "1.55"
+status: closed
+version: "1.56"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
 # Typed guard and boundary prerequisites
 
-[Delivery 28](cc-prompt-iteration28.md) is open for the approved two
+2026-12-17. The [bounded handoff to S11](closing-report.md) is closed.
+The [promotion receipt](artifacts/d28-promotion.md) records D28 on
+`release/0.6.x` at `538b90af` with D27 and D29, and paired Book `main`
+at `37cf4340`. Five Book sections were checked against the compiler.
+Arc04 retains the deferred TB-02 shapes and the close records the
+separate S11–S13 and Arc06 responsibilities.
+
+[Delivery 28](cc-prompt-iteration28.md) opened work on the approved two
 selections from one iterator in named synchronous generators, from
 published `d7ab04f4`. The source and Book have dedicated task worktrees.
 D27 remains separately owned. The native per-element preparation and
@@ -19,7 +26,7 @@ the chosen implementation. Luna 6 High authors and Sol 6.1 High reviews.
 
 The [D28 delivery receipt](artifacts/two-selections-one-iterator-delivery.md)
 records the verified compiler `7c939a36`, Book `7f130e1`, and the remaining
-Slice 10 boundaries. Promotion is pending separate authority.
+Slice 10 boundaries at that checkpoint.
 The [independently verified rebase](artifacts/two-selections-one-iterator-rebase.md)
 accepts compiler `96ab9222` on published `2f15f7cb` and Book
 `422d91ea` on `8fa1a55d`. The paired replay preserves D27/D29
@@ -405,6 +412,8 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
 | `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, independently accepted at `4b951146` |
 | `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta accepted at `7f1def67` with final compiler re-pin |
+| [D30](cc-prompt-iteration30.md) | D28 and rebased D27 | Composed and verified the compiler and Book on the first release pin |
+| [D31](cc-prompt-iteration31.md) | D30 | Replayed D28 on the release containing D29 and independently reverified the handoff |
 
 ## Outcome
 
@@ -467,8 +476,13 @@ Arc06.
 
 ## Version history
 
+- 2026-12-17 v1.56. Publish the verified D28 compiler and Book pair and
+  close the bounded S11 handoff. Defer the remaining TB-02 geometries
+  with explicit re-entry criteria.
 - 2026-12-17 v1.55. Independently accept the rebased D28 compiler
   and Book pair after green hosted D27/D29 release validation.
+- 2026-12-17 v1.54. Record the D27/D29 release validation and the paired
+  D28 rebase assignment in published planning at `ad252ae1`.
 
 - 2026-12-16 v1.53. Accept selected-clause typed positional discard
   projection after independent replay on the latest release base.

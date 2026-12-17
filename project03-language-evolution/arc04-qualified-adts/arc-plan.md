@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.15"
+version: "2.17"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,13 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-17. [S10's bounded handoff to S11](slice10-typed-boundary-prerequisites/closing-report.md)
+is independently verified at published compiler `538b90af` and Book
+`37cf4340`. The [promotion receipt](slice10-typed-boundary-prerequisites/artifacts/d28-promotion.md)
+records hosted compiler CI and the deployed Book. Arc04 retains the deferred
+TB-02 geometries, with re-entry when a subsequent slice has an exact
+dependency on a held shape.
 
 2026-12-15. [S10 contextual void admission](slice10-typed-boundary-prerequisites/artifacts/release-void-promotion.md)
 is published at release `c12e0da7` and Book `28d1e050`. TB-03 is done.
@@ -151,7 +158,9 @@ inputs, not newly fabricated historical slices.
 
 S04–S07 keep their downstream identities and transfer as shown below.
 The local core has completed its native S08 and public S09 preparation.
-S10 is open. Size S11–S13 against actual source before opening each.
+S10 has closed its bounded handoff. Size S11–S13 against actual source
+before opening each. Prove the exact selected-value and effect paths
+each slice uses, including any dependency on a deferred TB-02 geometry.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
@@ -383,6 +392,11 @@ survive this detour, including every YAML and human-review obligation.
 
 ## Version history
 
+- 2026-12-17 v2.17. Record the published D28 compiler and Book pair
+  for S10's verified handoff to S11.
+- 2026-12-17 v2.16. Record S10's independently verified bounded handoff,
+  the local compiler and Book candidates, and Arc04 ownership of the
+  deferred geometries.
 - 2026-12-15 v2.15. Record verified publication of the S10 void compiler
   increment and its paired Book pages.
 

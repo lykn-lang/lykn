@@ -113,3 +113,24 @@ exiting zero. Root independently reproduced the same outcomes. The
 primitive, remaining source-binding and generator design gaps, pending void
 admission and exact local source/Book heads. Neither a production mechanism
 nor another ledger row is accepted by this evidence.
+
+## D30 and D31 final composition
+
+Sol 6.1 High independently accepted compiler
+`04e89752b1b0fa517665731d75d209c429f30e41` and Book
+`1161cce6ca3f29926ef32b8105f6f0a61c9dec3c`. The compiler's sole parent
+is published D29 `2f15f7cb`, containing D27. The
+[independent successor review](artifacts/d27-d28-independent-review.md)
+records the repeated transport, Source, effect-ordering and held-shape
+controls. The [joint verification receipt](artifacts/d27-d28-composition.md)
+adds root's exact canonical suite, cold routes, Book execution and
+configured renders. The [close](closing-report.md) disposes all five
+rows and carries the unfulfilled TB-02 criterion to Arc04.
+
+## Published D28 and paired Book
+
+Sol 6.1 High independently verified the patch-equivalent deployment pair,
+compiler `538b90af` and Book `37cf4340`. The
+[promotion receipt](artifacts/d28-promotion.md) binds the exact ref
+readbacks, compiler CI, deployment, and independently reproduced Book
+verification to these pins.
