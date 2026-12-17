@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.24"
+version: "1.25"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -73,6 +73,12 @@ checkpoint027bb7992207b07b913e9ef8998f22a9e8793672, normally published/read back
 E01done/nineopen; CC now owns allowed product/index/build phase2 exclusively.
 Active planning writes use /private/tmp/lykn-p12-a03-planning-sync01 to preserve
 active foreign canonicalP09 work. Fresh arc assembly remains open.
+
+Current S04 af2021e9/8d151fde has independent source/full490/public42/7/private/
+native35 proof, E01–E06 done. Paired prose followup01 is released byd6ef0821
+after actual clean source-cited readback, only three prose files/new formats;
+no executable/native/full proof is relabeled a rerun at later documentation
+pins. E07–E10, exact product delivery and fresh assembled arc remain open.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
 here; current proof uses fresh verified materialization. S02/S04 and independent
 assembled arc remain open; no future scope or runtime success is inferred.

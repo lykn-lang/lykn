@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01/S02 closed10/10 each; S04 reviewed pre-edit release.
-Version1.17. Read [project plan](../project-plan.md),
+Status: active; S03/S01/S02 closed10/10 each; S04 E01–E06 done, paired prose correction/current formats active.
+Version1.18. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -51,6 +51,16 @@ releases phase2 only after its commit. E01 done/nine open; CC exclusively owns
 allowed product/index/build until stable yield. Active planning records now use
 /private/tmp/lykn-p12-a03-planning-sync01 to preserve concurrent canonicalP09
 work; public packet66df is equal to original0ea, shared adoption remains separate.
+
+Current S04 initial pairaf2021e9/8d151fde independently passes full1776/98+
+490docs, publishing/own5/citations, only-admitted public42/helper7/private denial,
+whole Deno42/7 and originalnative35/denial/read-only/frozen/no-create.
+[Verification](slice04-public-exports-and-files/cdc-verification.md) completes
+E01–E06. Preserved followup01 documents actual literal-filename restrictions in
+three prose files only; reviewed pre-edit checkpointd6ef0821 releases that
+correction/new Book formats, retaining executable proof ataf. E07–E10 and fresh
+assembled arc remain open. Isolated planning safely retains remote P03 closing
+history with equal-patch rebase/publication5dbddb35; canonical remains untouched.
 
 Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially
