@@ -101,3 +101,6 @@ retrospectives. Release targeting and promotion are separate decisions.
 - 2026-12-17 — [Close S01](slice01-compiler-parity/closing-report.md) after
   independent review of the native diagnostics correction. [Open S02](slice02-formatter/slice-plan.md)
   on the accepted compiler and pinned source worktree.
+- 2026-12-17 — Open [S03](slice03-examples-book/slice-plan.md) Book-only
+  authoring from the accepted compiler while S02's formatter review runs
+  independently. The source edits and composition use the accepted S02 tip.
