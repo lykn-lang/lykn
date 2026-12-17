@@ -1,10 +1,10 @@
 # Slice02 acceptance ledger
 
-Issued, intake-only; all ten rows open. CDC independently accepts; CC attests.
+2026-12-17 M01 independently accepted before edits; nine rows open. CDC accepts; CC attests.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| M01 | Full read-first intake and committed reviewed pre-edit checkpoint | Clean exact source/Book pins, recovered manifest, actual source-cited contract readback | correctness-grade | Autonomous | open | — | No dependent edits before CDC release |
+| M01 | Full read-first intake and committed reviewed pre-edit checkpoint | Clean exact source/Book pins, recovered manifest, actual source-cited contract readback | correctness-grade | Autonomous | done | [Actual CC intake](artifacts/cc-evidence.md), [CDC pre-edit checkpoint](slice-plan.md#cdc-reviewed-pre-edit-checkpoint--2026-12-17) | Clean d91/a3da; correction01 read before edits, no render ran |
 | M02 | Raw ordinary member maps survive at their owning base | Actual generated per-member maps/external targets; root defaults not duplicated; no overlays/dev/grants | correctness-grade | PIMP | open | — | Runtime/tooling; plugin/macro policies separate |
 | M03 | Local targets map to confined live owned outputs | Exact/prefix, .lykn/.lyk/owned .js, nested/stale/escape/symlink/collision negatives | correctness-grade | Joint contract | open | — | No arbitrary copy-all/global build safety claim |
 | M04 | Root/member precedence and actual legacy spelling are faithful | Root7/member42 and root-only7; exact/prefix overlap; generated @lykn compatibility and explicit collision controls | correctness-grade | S01 retained blocker | open | — | Temporary S01 rejection must become actual relocated42 |

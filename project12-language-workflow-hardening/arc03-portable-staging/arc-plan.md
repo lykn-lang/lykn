@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01 closed10/10 each; S02 issued intake-only, then S04.
-Version1.12. Read [project plan](../project-plan.md),
+Status: active; S03/S01 closed10/10 each; S02 reviewed pre-edit release, then S04.
+Version1.13. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -23,10 +23,11 @@ Pages/latest EPUB green, actual public bytes/digest and integrated own-bin42
 checked. Actual planning55bf465f closes S01 R01–R10. [Current verification](slice01-root-runtime-imports/cdc-verification.md).
 Confirmed same-version extraction EC-01 is open with precise P08 receiving row;
 current proof uses empty materialization caches. [S02 full assignment](slice02-member-runtime-imports/cc-prompt.md)
-now issued on fresh clean d91/a3da, phase1 intake-only. All ten Mrows open;
-actual CDC-reviewed committed pre-edit release must precede dependent edits.
+issued on fresh clean d91/a3da. Actual full source-cited intake and correction01
+precede the reviewed committed phase2 release; M01 done, nine rows open.
+CC exclusively owns allowed product/index/build work until stable paired yield.
 
-Current [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
+Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially
 read-first only; actual full intake/readback and CDC-reviewed pre-edit decision
 5713d5b7 then released initial phase2, R01 done and nine rows open. Current8510 original root
@@ -333,6 +334,11 @@ the Book lesson. Then rerun the original app relocation with Arc01/02 inputs
 as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
+
+- 2026-12-17 v1.13: S02 actual clean full-intake/source-cited readback accepted
+  before edits; preserved01 fixes invalid initial render target before execution.
+  Reviewed committed checkpoint releases phase2, M01done/nineopen; no scope or
+  proof weakening, helper-policy/emptyXDG/paired/remote gates remain mandatory.
 
 - 2026-12-17 v1.12: actual planning55bf465f closes S01 ten rows; fresh unchanged
   d91/a3da clean inputs ground issued S02 complete prompt, intake-only. Retain

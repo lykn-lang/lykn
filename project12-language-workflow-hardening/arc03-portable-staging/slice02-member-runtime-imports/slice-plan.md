@@ -1,7 +1,7 @@
 ---
 slice: slice02-member-runtime-imports
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # Slice02 — Member runtime imports
@@ -101,3 +101,34 @@ normal HTML/EPUB config and unchanged immediate four absence checks. Issued
 initial c0b66ab3 stays unchanged; S01 actual formats used the correct target.
 Intake remains held for complete manifest/readback and committed CDC checkpoint.
 Pre-edit setup correction, no semantic implementation refinement yet.
+
+### CDC reviewed pre-edit checkpoint — 2026-12-17
+
+CDCgpt-6.1-sol/high read the complete actual220-line [CC intake/readback](artifacts/cc-evidence.md),
+including recovered reading scopes, source-cited ownership/caller/error/order
+contract, original shadow/generator witnesses, all ten row oracles, four paired
+Book lessons and actual Makefile correction01. Independently checked the
+readback against current raw/effective readers, accepted normalizer, root/member
+planner, live inventory, root-driven rewrite, StageImports/plugin byte switch,
+runtime/tooling/macro routes and preclear/partial-output ordering. Actual full
+Book Makefile/config confirms corrected build-mdbook/PUBLISH_CONTENT normal
+HTML/EPUB path; original bad command remains preserved and unexecuted.
+
+Both product trees independently remain tracked clean at exact d91e3ba6/a3da36ad.
+Reading receipts remain CC attestation, not proof of attention/comprehension;
+CDC independently assessed actual behavioral readback. No missing required
+input or unresolved consequential contract remains. M01 accepted; M02–M10 open.
+No implementation/test/render occurred before this decision. Initial c0b66ab3
+and numbered01/c7ffe1fa remain unchanged; setup correction is not a semantic
+implementation refinement. No historical output-loss or tool-policy waiver.
+
+**After this checkpoint is committed, release phase2 implementation now.** CC
+owns allowed source/Book mutation/index/build execution until stable paired
+yield; CDC performs no competing task builds/installs. CDC retains planning/
+ref/remote integration authority. Restricted literal PATH, two conditional npm
+bodies unrun, all helpers/JSON/orchestration Lykn/noPython/Node/npm/Elixir/--jq,
+fresh empty materialization XDG/current embedded bytes, explicit warm Deno cache
+provenance and unique immediate independently checked render paths bind every
+phase2 gate. Preserve all failures and prior outputs. Source-grounded controls
+must make retained shadow42 and generator42 genuinely run without consumer or
+generated-map rescue; all paired/full/remote/integrated/planning gates remain.
