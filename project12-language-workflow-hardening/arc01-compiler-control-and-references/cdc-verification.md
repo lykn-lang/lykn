@@ -313,3 +313,35 @@ mutation/index/build-output ownership back to coordinating CDC, retaining only
 authorship of this uncommitted verification record for later requested final
 closure/remote follow-up. Technical/composition assessment is complete at
 c1b/8fa; formal S03/Arc01 acceptance remains held for08 and09/10 as above.
+
+## Operator disposition of the historical preservation exception — 2026-12-16
+
+Coordinating CDC relayed the Operator's explicit instruction:
+
+> Yes, accept the documented preservation exception and finish Slice03 delivery and Arc01 closure, including the pushes and CI/Book publication checks.
+
+I assess this as an explicit disposition of the precise exception presented
+above: the irrecoverable loss of the initial rejected Bookc5 rendered HTML/EPUB
+that iteration01 overwrote. It resolves that historical preservation hold for
+S03-08 under an authorized exception. The completed independent technical and
+composition verdict remains valid at unchanged sourcec1b83f64 / Book8fa1a55d;
+no new product execution or weaker evidence is needed to reassess that loss.
+I have no remaining objection to accepting the corrected local attempt on this
+basis, with the ordinary S03-08 closing traceability and retrospective still
+accounted for in its canonical close records.
+
+This disposition does not establish that the lost original bytes survived,
+retroactively make the original late intake compliant, or convert generated
+reproductions into historical originals. The preserved chronology, surviving
+refs/source/logs/reports/controls, valid fresh read-first checkpoint and actual
+current-pair independent proof remain as recorded. No current code, Book,
+composition, CI/publication or delivery gate is waived.
+
+The earlier HELD/pending-Operator statements above retain their actual review
+cutoffs and are superseded only for this explicitly dispositioned exception.
+S03-09/10, actual source/Book/planning delivery, closing assembly and final
+independent arc acceptance remain pending. Coordinating CDC owns safe planning
+synchronization and all authorized integration/push operations; this reviewer
+performs no product, index, ref or external mutation. This additive record is
+yielded for preservation, pending the requested exact final delivery/workflow
+and closure-record follow-up.
