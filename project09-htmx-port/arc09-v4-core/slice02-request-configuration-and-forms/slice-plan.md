@@ -3,10 +3,26 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.12"
+version: "1.13"
 ---
 
 # Request configuration and forms
+
+## Current assignment — one Operator-approved post-cap HTML pass
+
+2026-12-17: the Operator explicitly approved one fixture-only post-cap pass to
+add the four missing `hx-target="#advanced-result"` attributes, execute the full
+existing matrix upstream-first in IAB and continue Arc09 if S2 independently
+passes. [Iteration06](cc-prompt-iteration06.md) records the exact one-file/four-
+addition boundary, existing explicit Luna/high CC/CRC roles and current clean
+source408960e4. This is actual5+1 by exception, not a cap reset. The prior
+blocked handoff and every issued prompt remain historical evidence. No further
+source repair is authorized if this exception encounters another blocker.
+
+Unchanged package/compiler/test evidence retains original identities and limits;
+new HTML, whole served tree/actual routes/zero baseline and full native matrix
+require fresh independent proof. Root remains sole IAB operator. All eight RFs
+remain open; no merge/rebase/sync/push or other-arc authority is created.
 
 ## Current gate — blocked after refinement05
 
@@ -497,6 +513,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.13 — Record explicit Operator exception for exactly four HTML
+  targets and full upstream-first native matrix; issue preserved iteration06
+  under existing Sol/Luna roles. Retain actual5+1 count, earlier failures and
+  unchanged-input gates without expansion; continue Arc09 only after S2 passes.
 
 - 2026-12-17 v1.12 — Preserve final two-path source408960e4, identical-tree
   full gate and affected package proof; record real upstream ESM row9 ACK409

@@ -1,5 +1,12 @@
 # Arc09 v4 core composition ledger
 
+**Current authority, 2026-12-17:** [Operator-approved post-cap S2 iteration06](slice02-request-configuration-and-forms/cc-prompt-iteration06.md)
+adds exactly four HTML targets, retains unchanged-input evidence and freshly
+verifies the full existing upstream-first IAB matrix. Actual5+1, no reset;
+all8 S2 and all10 composition rows remain open. On independent S2 acceptance,
+continue Arc09 under the standing same-model Autonomous authority. Stop on a
+new real blocker; no integration, publication or other-arc execution.
+
 **Current gate, 2026-12-17:** [S2 is open after its final permitted refinement](slice02-request-configuration-and-forms/artifacts/refinement05-blocked-handoff.md).
 Source408960e4 and affected package/served gates are retained, but actual upstream
 ESM row9 failed the fixture target ACK after seven matched request cases.
