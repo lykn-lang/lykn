@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.51"
+version: "1.52"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -277,6 +277,15 @@ independently reviews.
 accepts `c47022a7` on the published task branch. Runtime evidence
 preserves private discard identity, guard order, async rejection
 and the existing held generator and selected-clause shapes.
+The [independent D27 rebase](artifacts/ordinary-typed-iterator-discard-rebase.md)
+accepts patch-equivalent `5c53f3f7` on published release `c1b83f64`.
+
+[Delivery 29](cc-prompt-iteration29.md) opens the same single typed
+positional discard in the existing bounded iterator setup of a
+winning multi-clause arm. It starts on `codex/adt-typed-boundaries-21`
+from verified `5c53f3f7`. Luna 6 High implements and Sol 6.1 High
+independently reviews. The separately recorded D28 generator and
+Book work retains its own integration path.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and

@@ -135,6 +135,11 @@ accepts `c47022a7` on the published task branch. Generator and
 selected-clause discard composition and wider iterator shapes
 remain open under TB-02.
 
+The [independent D27 rebase](artifacts/ordinary-typed-iterator-discard-rebase.md)
+accepts `5c53f3f7` on published release `c1b83f64`.
+[Delivery 29](cc-prompt-iteration29.md) continues the bounded
+typed-discard case in the winning multi-clause arm.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
 | TB-01 | The existing `:symbol`, `:bigint` and `:promise` builtin guards agree in native and public Source. | [Independent predicate verification](cdc-verification.md#initial-assignment--builtin-runtime-predicates) reproduces actual checked guards, accepted and rejected values, host hygiene and native stripping at `683a1cc4`. The separate overload-selection baseline remains recorded. | done |
