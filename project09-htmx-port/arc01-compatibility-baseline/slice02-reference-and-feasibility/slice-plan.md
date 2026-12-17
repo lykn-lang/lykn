@@ -399,3 +399,26 @@ Final evidence/handoff commits after that verified sync are local.
 
 - 2026-12-16 v1.14 — Record independently accepted HF03, fresh Arc01 reviewer,
   exact final cap and open re-entry handoff. No v4 slice or arc close is issued.
+
+## Explicit post-cap remediation authority — iteration07
+
+On 2026-12-16 the Operator approved: “Go ahead with the four fixture fixes in
+the same Autonomous Mode with Sol 6.1/high and Luna 6/high. Rerun only the
+affected checks in-app, then close Arc01 if independent review passes.”
+[Iteration07](cc-prompt-iteration07.md) is ONE post-cap pass under the original
+HF/HB IDs and preserved five-refinement history, not a reset or automatic08.
+It supersedes dated no-remediation authority statements above. HF02/HF03/HB01
+retain their accepted strengths subject to CRC byte/dependency applicability;
+remaining gates stay open until independent review. The four handoff conditions
+and only dependent real native/reproduction checks are in scope. Root exclusively
+operates IAB; CDC owns canonical Project09; new disjoint C and B/D Luna/high
+implementation contexts precede separate Luna/high independent review. Role IDs
+will be recorded on dispatch. Local planning commits; no push/source/next arc.
+
+Author readiness: CDC reloaded exact handoff, live clean planning cad7f322,
+actual final compiler/source union, serve-file Promise guard, current reader,
+C entrypoint/body processing and D terminal branches; applied Lykn cell/return/
+receiver and async lifecycle rules. Prompt fixes concrete B document fallback,
+C genuine fixed-length held upload and one initial native connection gate, and
+D real timer-thrown ErrorEvent controls. These are testable source-grounded
+recipes with actual wire/DOM negative oracles; no acceptance criterion is waived.
