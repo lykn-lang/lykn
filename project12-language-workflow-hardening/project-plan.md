@@ -52,7 +52,12 @@ formats/attempt evidence; no Arc01 historical-loss exception extends. Paired
 Book examples, real relocated consumers, normal HTML/EPUB and actual useful
 href/destination/context/navigation checks remain mandatory. Edition/designated
 human gates stay separate. P07/P08 residual owners remain open. Current work is
-source-grounded arc/S01–S02 ownership design; no CC prompt is issued yet.
+source-grounded arc design and first useful S03 npm-identity delivery. Actual
+source dependency orders existing slices S03→S01→S02→S04; root propagation
+must consume the correct shared normalizer. All names/IDs remain; shared
+S01/S02 interactions are finalized before their dispatch. The complete first
+S03 prompt is issued intake-only; CDC's committed pre-edit release still gates
+dependent implementation.
 
 ## Historical Arc02 authority and completed execution — 2026-12-17
 
