@@ -59,6 +59,13 @@ no style/family expansion or RF acceptance. The working312-case/21-reference
 readback remains provisional until additional explicit source witnesses and
 complete master forward/reverse membership are reconciled.
 
+The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
+the exact36-file auxiliary proposal and real current-backend protocol: four
+positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
+unlocked body and completed client exit0. Setup failures, direct Deno invocation,
+raw ACK-only multipart limit and actual server interrupt exit1 are preserved.
+This is composition/HTTP evidence, not final frontend/product/RF acceptance.
+
 All rows start `open`. Slice01 at source `4bcdf3c1daac66335659d953bbf94ebe75fd31c8` is an accepted bounded prerequisite; no family-wide behavior transfers from S1. Origin populations are the frozen Arc01 V4 matrix rows V4-HCON, V4-ATTR-VERBS, V4-FORM-VALUES, V4-ATTR-INHERIT, V4-CONFIG and V4-SECURITY. Every applicable case/reference and every one of the 23 HtmxConfig members must resolve to a single owner and evidence status. Slice-specific case IDs are stable; CC/CRC attach exact source paths, test names, native run IDs, hashes and any unrun/owner disposition before closure.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
