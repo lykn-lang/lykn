@@ -139,3 +139,27 @@ review assignment. Acknowledgement and intake are pending at dispatch, not
 implied by role creation. CC and CRC received exact prompt/directive paths and
 source ownership, with the required complete intake/readback before dependent
 work. The initial implementation is underway; no runtime acceptance claimed.
+
+2026-12-17 intake checkpoint: CRC acknowledged directive01 and supplied a
+source-cited scope readback. Its first alleged header wording mismatch was
+checked against the exact prompt, withdrawn as a conflation with the v2 source,
+and preserved with its correction in the reviewer record; no defect or
+refinement request stands. CC supplied a source-cited readback covering native
+references, exact headers, phase cancellation and exclusions before source edits.
+Its locked native CLI build reports 0.6.0, SHA-256
+`ea355b0557b1b6135b64d91caa5314688d0dc8e0d9d5cbe525d500ab279914d5`,
+Rust/Cargo1.97.0 and Deno2.9.6; baseline build reports all five packages built.
+These are CC-attested prerequisites, not independent product or browser acceptance.
+Source/tool output and full intake remain in the allowed implementation record
+for review and minimal durable transport at candidate return. CDC read both
+actual intake records. No refinement has been executed.
+
+2026-12-17 staffing adjustment: CC confirmed the example is unstarted and can be
+implemented separately. [Directive02](../cdc-directive02.md) decomposes that
+unit of the initial assignment to another explicit Luna/high author in owned
+scratch, preserving CC's sole source branch writer/generation ownership and the
+distinct CRC. This protects implementation/review headroom; no acceptance,
+required checks or refinement budget changes. Baseline Deno build cache was the
+default cache, not isolated; preserve that qualification. Every subsequent
+candidate/subprocess DENO_DIR must be absolute and owned. No inherited-cache
+cleanup or redundant baseline rerun is requested.
