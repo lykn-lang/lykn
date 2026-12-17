@@ -21,6 +21,8 @@ export function Reset(cell, value) {
 export function SetProp(target, value) {
   return { type: "SetProp", target, value };
 }
+export function MultiSet(clauses) { return { type: "MultiSet", clauses }; }
+export function MultiSwap(clauses) { return { type: "MultiSwap", clauses }; }
 export function SetSymbol(obj, key, value) {
   return { type: "SetSymbol", obj, key, value };
 }

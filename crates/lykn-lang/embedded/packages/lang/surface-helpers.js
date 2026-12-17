@@ -43,6 +43,8 @@ export function hostReference(reference) {
 }
 
 const STATEMENT_ONLY_HEADS = [
+  "multi-set!",
+  "multi-swap!",
   "while",
   "for",
   "for-of",

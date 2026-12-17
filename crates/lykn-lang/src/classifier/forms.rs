@@ -483,6 +483,46 @@ fn walk_no_else_if_expression(expr: &SExpr, position: ExprUse, out: &mut Vec<Dia
                 "swap!" => {
                     walk_args(&values[1..], ExprUse::Value, out);
                 }
+                "multi-set!" => {
+                    if position.is_consumed() {
+                        out.push(err(
+                            "multi-set! is a statement form and has no value",
+                            *span,
+                        ));
+                    }
+                    if let Some(SExpr::List {
+                        values: clauses, ..
+                    }) = values.get(1)
+                    {
+                        for clause in clauses {
+                            if let SExpr::List { values, .. } = clause {
+                                if let Some(value) = values.get(1) {
+                                    walk_no_else_if_expression(value, ExprUse::Value, out);
+                                }
+                            }
+                        }
+                    }
+                }
+                "multi-swap!" => {
+                    if position.is_consumed() {
+                        out.push(err(
+                            "multi-swap! is a statement form and has no value",
+                            *span,
+                        ));
+                    }
+                    if let Some(SExpr::List {
+                        values: clauses, ..
+                    }) = values.get(1)
+                    {
+                        for clause in clauses {
+                            if let SExpr::List { values, .. } = clause {
+                                for value in values {
+                                    walk_no_else_if_expression(value, ExprUse::Value, out);
+                                }
+                            }
+                        }
+                    }
+                }
                 "reset!" | "set!" => {
                     if let Some(value) = values.get(2) {
                         walk_no_else_if_expression(value, ExprUse::Value, out);
@@ -1284,6 +1324,8 @@ fn classify_surface_form_with_capture<'tree>(
         "cell" => classify_cell(args, span),
         "express" => classify_express(args, span),
         "swap!" => classify_swap(args, span),
+        "multi-set!" => classify_multi_set(args, span),
+        "multi-swap!" => classify_multi_swap(args, span),
         "reset!" => classify_reset(args, span),
         "set!" => classify_set(args, span),
         "set-symbol!" => classify_set_symbol(args, span),
@@ -1962,6 +2004,96 @@ fn classify_swap(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
         extra_args: args[2..].to_vec(),
         span,
     })
+}
+
+fn classify_multi_set(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
+    if args.len() != 1 {
+        return Err(err("multi-set! requires exactly one clause list", span));
+    }
+    let SExpr::List { values, .. } = &args[0] else {
+        return Err(err(
+            "multi-set! requires a parenthesized clause list",
+            args[0].span(),
+        ));
+    };
+    if values.is_empty() {
+        return Err(err(
+            "multi-set! requires at least one clause",
+            args[0].span(),
+        ));
+    }
+    let mut clauses = Vec::with_capacity(values.len());
+    for clause in values {
+        let SExpr::List {
+            values,
+            span: clause_span,
+        } = clause
+        else {
+            return Err(err(
+                "multi-set! clause must be (target value)",
+                clause.span(),
+            ));
+        };
+        if values.len() != 2 {
+            return Err(err(
+                "multi-set! clause must be (target value)",
+                *clause_span,
+            ));
+        }
+        let classified = classify_set(&values[..], *clause_span)?;
+        if let SurfaceForm::Set { target, value, .. } = classified {
+            clauses.push((target, value));
+        }
+    }
+    Ok(SurfaceForm::MultiSet { clauses, span })
+}
+
+fn classify_multi_swap(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
+    if args.len() != 1 {
+        return Err(err("multi-swap! requires exactly one clause list", span));
+    }
+    let SExpr::List { values, .. } = &args[0] else {
+        return Err(err(
+            "multi-swap! requires a parenthesized clause list",
+            args[0].span(),
+        ));
+    };
+    if values.is_empty() {
+        return Err(err(
+            "multi-swap! requires at least one clause",
+            args[0].span(),
+        ));
+    }
+    let mut clauses = Vec::with_capacity(values.len());
+    for clause in values {
+        let SExpr::List {
+            values,
+            span: clause_span,
+        } = clause
+        else {
+            return Err(err(
+                "multi-swap! clause must be (target updater ...)",
+                clause.span(),
+            ));
+        };
+        if values.len() < 2 {
+            return Err(err(
+                "multi-swap! clause requires a target and updater",
+                *clause_span,
+            ));
+        }
+        let classified = classify_swap(values, *clause_span)?;
+        if let SurfaceForm::Swap {
+            target,
+            func,
+            extra_args,
+            ..
+        } = classified
+        {
+            clauses.push((target, func, extra_args));
+        }
+    }
+    Ok(SurfaceForm::MultiSwap { clauses, span })
 }
 
 fn classify_reset(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
@@ -4250,6 +4382,54 @@ mod tests {
         let result = form("swap!", vec![atom("c")]);
         assert!(result.is_err());
         assert!(result.unwrap_err().message.contains("at least 2"));
+    }
+
+    #[test]
+    fn test_classify_multi_set_valid_and_malformed_groups() {
+        let valid = form(
+            "multi-set!",
+            vec![list(vec![
+                list(vec![atom("box:x"), num(1.0)]),
+                list(vec![atom("box:y"), num(2.0)]),
+            ])],
+        )
+        .unwrap();
+        assert!(matches!(valid, SurfaceForm::MultiSet { clauses, .. } if clauses.len() == 2));
+        assert!(
+            form("multi-set!", vec![list(vec![])])
+                .unwrap_err()
+                .message
+                .contains("at least one")
+        );
+        assert!(
+            form(
+                "multi-set!",
+                vec![list(vec![list(vec![atom("x"), num(1.0)])])]
+            )
+            .unwrap_err()
+            .message
+            .contains("property path")
+        );
+    }
+
+    #[test]
+    fn test_classify_multi_swap_accepts_extra_arguments() {
+        let valid = form(
+            "multi-swap!",
+            vec![list(vec![list(vec![
+                atom("cell"),
+                atom("update"),
+                num(2.0),
+            ])])],
+        )
+        .unwrap();
+        assert!(matches!(valid, SurfaceForm::MultiSwap { clauses, .. } if clauses[0].2.len() == 1));
+        assert!(
+            form("multi-swap!", vec![list(vec![list(vec![atom("cell")])])])
+                .unwrap_err()
+                .message
+                .contains("target and updater")
+        );
     }
 
     #[test]

@@ -550,6 +550,56 @@ fn visit_surface(
                 path.truncate(path.len().saturating_sub(2));
             }
         }
+        SurfaceForm::MultiSet { clauses, .. } => {
+            for (index, (target, value)) in clauses.iter().enumerate() {
+                for (offset, expr) in [target, value].into_iter().enumerate() {
+                    path.extend([index, offset]);
+                    visit_expr(
+                        expr,
+                        root,
+                        path,
+                        scope,
+                        forms,
+                        collected,
+                        out,
+                        Retention::Executable,
+                    );
+                    path.truncate(path.len().saturating_sub(2));
+                }
+            }
+        }
+        SurfaceForm::MultiSwap { clauses, .. } => {
+            for (index, (target, func, extra)) in clauses.iter().enumerate() {
+                for (offset, expr) in [target, func].into_iter().enumerate() {
+                    path.extend([index, offset]);
+                    visit_expr(
+                        expr,
+                        root,
+                        path,
+                        scope,
+                        forms,
+                        collected,
+                        out,
+                        Retention::Executable,
+                    );
+                    path.truncate(path.len().saturating_sub(2));
+                }
+                for (arg, expr) in extra.iter().enumerate() {
+                    path.extend([index, arg + 2]);
+                    visit_expr(
+                        expr,
+                        root,
+                        path,
+                        scope,
+                        forms,
+                        collected,
+                        out,
+                        Retention::Executable,
+                    );
+                    path.truncate(path.len().saturating_sub(2));
+                }
+            }
+        }
         SurfaceForm::Reset { target, value, .. }
         | SurfaceForm::Set { target, value, .. }
         | SurfaceForm::NotEq {

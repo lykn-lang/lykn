@@ -1148,7 +1148,13 @@ function expandFunctionRegions(form, env, layout, use) {
   for (const path of clause.bodyPaths) {
     const child = atOccurrencePath(form, path);
     const requestedRole = roles[path[0]] ?? "Legacy";
-    const role = useAtFunctionBoundary(child, requestedRole);
+    let role = useAtFunctionBoundary(child, requestedRole);
+    const isGroupedStatement = child?.type === "list" && child.values.length > 0 &&
+      ["multi-set!", "multi-swap!"].includes(formHead(child.values[0]));
+    if (isGroupedStatement &&
+        clause.bodyPaths.at(-1)?.join("/") === path.join("/")) {
+      role = "Statement";
+    }
     const expanded = role === "Value"
       ? expandSingle(child, cur, role, "function body value")
       : expandAt(child, cur, role, null, null,
@@ -2456,6 +2462,10 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   if (surfaceHead !== null && !isKernel(form)) {
     const astNode = classifySurfaceForm(surfaceHead, form.values.slice(1));
     if (astNode) {
+      if ((astNode.type === "MultiSet" || astNode.type === "MultiSwap") &&
+          use !== "Statement" && use !== "DirectStatement") {
+        throw new Error(`${surfaceHead} is a statement form and has no value`);
+      }
       if (astNode.type === "Bind") {
         const args = astNode.args;
         const typed = args[0]?.type === "keyword";
