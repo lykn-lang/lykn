@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
-status: planned
-version: "0.2"
+status: active
+version: "0.3"
 planned-release: unassigned
 depends-on: [arc07-scoped-let]
 related: [arc05-binding-semantics-and-hygienic-emission, arc08-grouped-mutation, project08-maintenance, project10-surface-examples]
@@ -99,3 +99,9 @@ and independent slice and arc closure with CDC retrospectives.
 - 2026-12-17 v0.2 — Operator authorizes Arc09 after Arc08 close, using the
   same Sol 6.1/high and separate Luna 6/high assignments. Planned until the
   accepted Arc08 source and Book candidates are available as the baselines.
+- 2026-12-17 v0.3 — Open Arc09 from the closed Arc08 source `edc81976` and
+  Book `0cf05779`. The same Sol 6.1/high coordination and separate Luna
+  6/high implementation and review apply. [S01](slice01-surface-examples/slice-plan.md)
+  starts the source examples while the independently owned
+  [Book draft](slice03-book-guidance/slice-plan.md) uses the established
+  Arc07 binding contract. Guide work follows S01; closure composes all three.

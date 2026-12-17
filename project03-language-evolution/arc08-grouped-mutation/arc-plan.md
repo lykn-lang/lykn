@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
-status: active
-version: "0.2"
+status: closed
+version: "0.3"
 planned-release: unassigned
 depends-on: []
 related: [arc05-binding-semantics-and-hygienic-emission, arc07-scoped-let, arc09-binding-discoverability, project08-maintenance, project10-surface-examples]
@@ -107,3 +107,6 @@ retrospectives. Release targeting and promotion are separate decisions.
 - 2026-12-17 — [Close S02](slice02-formatter/closing-report.md) at
   `5bff3d75`. S03 now owns the source guidance and examples in addition
   to the Book.
+- 2026-12-17 v0.3 — [Close Arc08](closing-report.md) at the accepted source
+  `edc81976` and Book `0cf05779`, after the checked-statement repair and
+  full source and Book gates.

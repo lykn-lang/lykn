@@ -329,8 +329,8 @@ historical S03 assignment22 remains unexecuted.
 | [Arc04 qualified ADTs](arc04-qualified-adts/arc-plan.md) | Closed owner/case semantics, coherent local qualified values/matching/guards, declarations and trusted initialization | Existing identity retained; S01/S02 and bounded prerequisites accepted; remaining local candidates S08–S13 are roadmap only |
 | [Arc06 ADT modules and library integration](arc06-adt-modules-and-library-integration/arc-plan.md) | Imported ABI, selective emission, actual build/JSON composition and API/docs/book/human handoff | Planning stub receives former Arc04 S04–S07 responsibilities, preserving the existing experiment checkpoint |
 | [Arc07 scoped let and binding guidance](arc07-scoped-let/arc-plan.md) | Sequential body-scoped let with existing destructuring and ordinary shadowing, plus source and book guidance | Closed at independently verified local source and Book pins. Release target unassigned. |
-| [Arc08 grouped mutation](arc08-grouped-mutation/arc-plan.md) | Ordered `multi-set!` and `multi-swap!` across both compilers, formatter goldens, runnable examples, source guidance and the Book | Planned in Autonomous Mode. Exact implementation pins and release target are open. |
-| [Arc09 binding discoverability](arc09-binding-discoverability/arc-plan.md) | Examples, agent guidance and Book instruction for single `bind`, grouped `bind` and scoped `let` | Planned independently of Arc08. Uses the accepted Arc07 binding semantics. |
+| [Arc08 grouped mutation](arc08-grouped-mutation/arc-plan.md) | Ordered `multi-set!` and `multi-swap!` across both compilers, formatter goldens, runnable examples, source guidance and the Book | Closed at exact local source and Book candidates. |
+| [Arc09 binding discoverability](arc09-binding-discoverability/arc-plan.md) | Examples, agent guidance and Book instruction for single `bind`, grouped `bind` and scoped `let` | Active in Autonomous Mode on accepted Arc08 and Arc07 inputs. |
 
 Numbers identify records, not execution order. Arc04 metadata work can consume
 already accepted lexical/unit inputs; nominal activation and Arc06 consumers
