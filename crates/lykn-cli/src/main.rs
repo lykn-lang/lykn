@@ -1163,7 +1163,7 @@ fn cmd_add(specifier: &str) {
         Some(v) => v.clone(),
         None => {
             eprintln!("Resolving latest version of {}…", spec.name);
-            match add::resolve_latest_version(&spec) {
+            match add::resolve_latest_version(&spec, &project_json) {
                 Ok(v) => v,
                 Err(e) => {
                     eprintln!("error: could not resolve {}: {e}", spec.name);
@@ -1183,7 +1183,7 @@ fn cmd_add(specifier: &str) {
     // not mid-build. (The macro axis: a MacroModule's bare key is the macro
     // specifier, so `import-macros` resolves via the same pair.)
     let bare = &pair[0].1;
-    if let Err(e) = add::cache_specifier(bare) {
+    if let Err(e) = add::cache_specifier(bare, &project_json) {
         eprintln!(
             "warning: added {bare} to project.json, but it did not resolve: {e}\n\
              fix the specifier or re-run `lykn add`."
@@ -1191,7 +1191,7 @@ fn cmd_add(specifier: &str) {
         process::exit(1);
     }
 
-    let kind = add::detect_kind(&spec, &version);
+    let kind = add::detect_kind(&spec, &version, &project_json);
     let kind_note = match kind {
         lykn_cli::config::PackageKind::MacroModule => " (macro module — usable via import-macros)",
         lykn_cli::config::PackageKind::Tooling => " (tooling)",

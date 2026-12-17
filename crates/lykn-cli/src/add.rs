@@ -127,7 +127,7 @@ fn latest_query(spec: &Specifier) -> (String, &'static str) {
 
 /// Resolve the latest published version of `spec` by fetching registry metadata
 /// **through deno** (no Rust HTTP client). Returns the exact version string.
-pub fn resolve_latest_version(spec: &Specifier) -> Result<String, String> {
+pub fn resolve_latest_version(spec: &Specifier, project_json: &Path) -> Result<String, String> {
     let (url, field) = latest_query(spec);
     let script = format!(
         "const r = await fetch({url:?}); \
@@ -139,7 +139,7 @@ pub fn resolve_latest_version(spec: &Specifier) -> Result<String, String> {
     );
     // `deno eval` runs with all permissions implicitly — it rejects `-A`/
     // `--allow-net`; `fetch` works without a flag.
-    let out = run_deno(&["eval", "--ext=js", &script])?;
+    let out = run_deno("eval", &["--ext=js", &script], project_json)?;
     let version = String::from_utf8_lossy(&out).trim().to_string();
     if version.is_empty() {
         return Err(format!("empty version resolving latest for {}", spec.name));
@@ -149,20 +149,37 @@ pub fn resolve_latest_version(spec: &Specifier) -> Result<String, String> {
 
 /// Populate the Deno cache for `specifier`, so a bad add fails **now** rather
 /// than mid-build. Uses `deno info` (resolves + caches without executing).
-pub fn cache_specifier(specifier: &str) -> Result<(), String> {
-    run_deno(&["info", specifier]).map(|_| ())
+pub fn cache_specifier(specifier: &str, project_json: &Path) -> Result<(), String> {
+    run_deno("info", &[specifier], project_json).map(|_| ())
+}
+
+/// Construct a child rooted at the same committed config that add edits.
+fn deno_command(subcommand: &str, args: &[&str], project_json: &Path) -> Result<Command, String> {
+    let root = project_json
+        .parent()
+        .ok_or_else(|| format!("project config has no parent: {}", project_json.display()))?;
+    let mut command = Command::new("deno");
+    command
+        .arg(subcommand)
+        .arg("--config")
+        .arg(project_json)
+        .args(args)
+        .current_dir(root);
+    Ok(command)
 }
 
 /// Run `deno` with `args`, returning stdout on success or a message on failure
 /// (including the not-installed case).
-fn run_deno(args: &[&str]) -> Result<Vec<u8>, String> {
-    let out = Command::new("deno").args(args).output().map_err(|e| {
-        if e.kind() == std::io::ErrorKind::NotFound {
-            "lykn add requires Deno — install from https://deno.land".to_string()
-        } else {
-            format!("failed to run deno: {e}")
-        }
-    })?;
+fn run_deno(subcommand: &str, args: &[&str], project_json: &Path) -> Result<Vec<u8>, String> {
+    let out = deno_command(subcommand, args, project_json)?
+        .output()
+        .map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                "lykn add requires Deno — install from https://deno.land".to_string()
+            } else {
+                format!("failed to run deno: {e}")
+            }
+        })?;
     if out.status.success() {
         Ok(out.stdout)
     } else {
@@ -176,7 +193,7 @@ fn run_deno(args: &[&str]) -> Result<Vec<u8>, String> {
 /// gets the same bare+slash pair — the bare key *is* the macro specifier, so
 /// `(import-macros "jsr:@scope/pkg" …)` resolves — so this is informational /
 /// validating, not a different write.
-pub fn detect_kind(spec: &Specifier, version: &str) -> PackageKind {
+pub fn detect_kind(spec: &Specifier, version: &str, project_json: &Path) -> PackageKind {
     if spec.registry != Registry::Jsr {
         return PackageKind::Runtime;
     }
@@ -185,7 +202,7 @@ pub fn detect_kind(spec: &Specifier, version: &str) -> PackageKind {
         "const r = await fetch({url:?}); if (!r.ok) {{ console.log(''); }} \
          else {{ const j = await r.json(); console.log((j.lykn && j.lykn.kind) || ''); }}"
     );
-    match run_deno(&["eval", "--ext=js", &script]) {
+    match run_deno("eval", &["--ext=js", &script], project_json) {
         Ok(out) => kind_from_str(String::from_utf8_lossy(&out).trim()),
         Err(_) => PackageKind::Runtime,
     }
@@ -344,6 +361,7 @@ pub(crate) fn indent_unit(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ffi::OsStr;
 
     #[test]
     fn parse_jsr_scoped_with_and_without_version() {
@@ -410,6 +428,42 @@ mod tests {
         assert_eq!(kind_from_str("tooling"), PackageKind::Tooling);
         assert_eq!(kind_from_str("runtime"), PackageKind::Runtime);
         assert_eq!(kind_from_str(""), PackageKind::Runtime);
+    }
+
+    #[test]
+    fn preparation_commands_use_native_owner_config_and_cwd() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("project space λ");
+        let config = root.join("project.json");
+        for (subcommand, args) in [
+            ("eval", vec!["--ext=js", "console.log('latest')"]),
+            ("info", vec!["npm:astring@1.9.0"]),
+            ("eval", vec!["--ext=js", "console.log('kind')"]),
+        ] {
+            let command = deno_command(subcommand, &args, &config).unwrap();
+            assert_eq!(command.get_program(), OsStr::new("deno"));
+            assert_eq!(command.get_current_dir(), Some(root.as_path()));
+            let actual: Vec<_> = command.get_args().collect();
+            let mut expected = vec![
+                OsStr::new(subcommand),
+                OsStr::new("--config"),
+                config.as_os_str(),
+            ];
+            expected.extend(args.iter().map(OsStr::new));
+            assert_eq!(actual, expected);
+        }
+        assert!(deno_command("info", &[], Path::new("/")).is_err());
+    }
+
+    #[test]
+    fn kind_lookup_failure_remains_runtime() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing_root = dir.path().join("missing").join("project.json");
+        let spec = parse_specifier("jsr:@example/package@1.0.0").unwrap();
+        assert_eq!(
+            detect_kind(&spec, "1.0.0", &missing_root),
+            PackageKind::Runtime
+        );
     }
 
     const TEMPLATE: &str = r#"{
