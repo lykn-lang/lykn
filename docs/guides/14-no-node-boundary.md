@@ -66,7 +66,7 @@ guessing, no `index.js` resolution.
 
 ---
 
-## ID-05: No `package.json` — Use `deno.json`
+## ID-05: Use Lykn Project and Member Configuration
 
 **Strength**: MUST-AVOID
 
@@ -123,7 +123,7 @@ The command writes the exact bare and slash import pair in the owning
 
 ---
 
-## ID-28: No `deno add` — Edit `project.json` `imports` Directly
+## ID-28: Use `lykn add` for the Owning Project
 
 **Strength**: MUST-AVOID
 
@@ -345,11 +345,11 @@ Deno/Web APIs for new code.
 | 02 | `module.exports` | MUST-AVOID | ESM `export` |
 | 03 | Extensionless imports | MUST-AVOID | Explicit `.js` |
 | 04 | `index.js` | SHOULD-AVOID | `mod.js` |
-| 05 | `package.json` | MUST-AVOID | `deno.json` |
-| 06 | `node_modules` | MUST-AVOID | Global cache |
-| 07 | `npm install` | MUST-AVOID | edit `project.json` `imports`; `deno cache` to prefetch for offline |
+| 05 | authored `package.json` | MUST-AVOID | `project.json` and member `deno.json` |
+| 06 | unnecessary `node_modules` | CONSIDER-AVOIDING | Cache by default, local layout for native addons |
+| 07 | `npm install` | MUST-AVOID | `lykn add` in the owning project |
 | 27 | `npm publish` | MUST-AVOID | `lykn publish --npm` |
-| 28 | `deno add` | MUST-AVOID | edit `project.json` `imports` |
+| 28 | `deno add` | MUST-AVOID | `lykn add` for the owning `project.json` |
 | 08 | `.eslintrc`/`.prettierrc` | MUST-AVOID | `deno.json` |
 | 09 | `tsconfig.json` | MUST-AVOID | `deno.json` |
 | 10 | `process.env` | SHOULD-AVOID | `Deno:env:get` |
