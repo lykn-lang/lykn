@@ -98,3 +98,6 @@ retrospectives. Release targeting and promotion are separate decisions.
   is independent closure of both arcs. Use `codex/p03-grouped-mutation` and
   `codex/p03-grouped-mutation-book` in the dedicated sibling task worktrees.
   Sol 6.1/high coordinates. Separate Luna 6/high contexts implement and review.
+- 2026-12-17 — [Close S01](slice01-compiler-parity/closing-report.md) after
+  independent review of the native diagnostics correction. [Open S02](slice02-formatter/slice-plan.md)
+  on the accepted compiler and pinned source worktree.
