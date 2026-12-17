@@ -1,0 +1,2 @@
+error: [ERR_PACKAGE_PATH_NOT_EXPORTED] Package subpath './helper' is not defined by "exports" in '/private/tmp/lykn-p12-a03-s04-readiness01/target/consumer01/node_modules/@readiness/nonmod/package.json' imported from 'file:///private/tmp/lykn-p12-a03-s04-readiness01/target/consumer01/subpath.js'
+    at file:///private/tmp/lykn-p12-a03-s04-readiness01/target/consumer01/subpath.js:1:22

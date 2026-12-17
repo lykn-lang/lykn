@@ -1,0 +1,3 @@
+(import "@readiness/nonmod/helper" (helper))
+(if (not (= helper 7)) (throw (new Error "incorrect helper value")))
+(console:log "helper" helper)

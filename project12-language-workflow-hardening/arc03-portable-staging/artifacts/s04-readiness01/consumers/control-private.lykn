@@ -1,0 +1,2 @@
+(import "@readiness/control/private.js" (secret))
+(console:log "unexpected private control access" secret)

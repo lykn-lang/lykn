@@ -1,0 +1,6 @@
+error: Uncaught (in promise) Error: literal files entry required: *.js
+    throw new Error(`literal files entry required: ${relative}`);
+          ^
+    at cleanFile (file:///private/tmp/lykn-p12-a03-s04-readiness01/target/helpers/literal-payload02.js:9:11)
+    at Array.map (<anonymous>)
+    at file:///private/tmp/lykn-p12-a03-s04-readiness01/target/helpers/literal-payload02.js:38:33

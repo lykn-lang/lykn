@@ -1,0 +1,1 @@
+{"name":"@readiness/nonmod","version":"0.0.1","exports":{".":"./entry.js","./helper":"./nested/helper.js"},"lykn":{"kind":"runtime"}}

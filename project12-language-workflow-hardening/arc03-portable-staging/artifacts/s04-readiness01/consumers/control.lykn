@@ -1,0 +1,4 @@
+(import "@readiness/control" (answer))
+(import "@readiness/control/helper" (helper))
+(if (not (= (+ answer helper) 49)) (throw (new Error "incorrect control values")))
+(console:log "object control" answer helper)

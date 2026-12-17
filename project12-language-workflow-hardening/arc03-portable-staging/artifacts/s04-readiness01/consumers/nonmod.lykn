@@ -1,0 +1,3 @@
+(import "@readiness/nonmod" (answer))
+(if (not (= answer 42)) (throw (new Error "incorrect nonmod value")))
+(console:log "nonmod" answer)

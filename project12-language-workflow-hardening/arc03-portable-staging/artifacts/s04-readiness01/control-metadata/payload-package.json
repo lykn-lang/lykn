@@ -1,0 +1,1 @@
+{"name":"@readiness/control","version":"0.0.1","type":"module","main":"./entry.js","exports":{".":"./entry.js","./helper":"./nested/helper.js"},"files":["entry.js","nested/helper.js","private.js"]}

@@ -1,0 +1,3 @@
+(import "@readiness/main-control" (answer))
+(if (not (= answer 42)) (throw (new Error "incorrect main control value")))
+(console:log "main control" answer)

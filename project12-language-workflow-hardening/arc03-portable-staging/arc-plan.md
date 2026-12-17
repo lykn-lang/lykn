@@ -183,6 +183,14 @@ ignores existing package.json, so cannot substitute for our generated metadata/
 files proof. Surface a genuinely unmet stronger gate before claiming readiness;
 no publication/hidden Node command. General metadata/licensing policy stays out.
 
+Bounded selected CDC [S04 lookup inputs/history](artifacts/s04-readiness01/README.md)
+retain immutable8510/f745 local resolver and literal-admission feasibility,
+default-lock correction and original prohibited JS command construction plus
+fresh literal replay. These are readiness controls, not a repaired stager or
+independent acceptance. The helper's unsupported-glob rejection does not prove
+an existing npm files glob bug. S04 must use accepted S02/current untouched
+generated metadata and actually admitted payload; exact npm pack stays unrun.
+
 Chapter38 advertised by the project roadmap is retained: S01 adds the bounded
 staged-runtime-graph versus browser-assets distinction in
 src/part8/chapter38/6-deploy.md, linked to Chapter31's actual staging lesson

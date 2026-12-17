@@ -1,0 +1,4 @@
+error: Error reading config file 'file:///private/tmp/lykn-p12-a03-s04-readiness01/project.json'.
+
+Caused by:
+    No such file or directory (os error 2)
