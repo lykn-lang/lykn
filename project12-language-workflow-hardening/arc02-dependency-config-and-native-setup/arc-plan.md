@@ -107,6 +107,65 @@ Arc composition runs add from the conflicting-parent case, uses that resulting
 config for the supported native workflow, demonstrates the scoped denial and
 success, then gives Arc03/04 an exact reproducible recipe/revision handoff.
 
+## S02 source-grounded design preparation — 2026-12-17
+
+Before dispatch, CDC inspected the committed Mycelium input at
+10ea1cafb17dd5a05ac30aaee3552d9f021d77b4:
+project07-full-stack/artifacts/spikes/01-turso-persistence/app/README.md,
+project.json and complete smoke source, plus retained denied/successful logs.
+Its old symlink and target-based native recipe is historical setup evidence,
+not a universal prerequisite. Sourcec1b main.rs dev_config/cmd_run and config.rs
+effective-config construction already forward caller grants and choose raw or
+effective config correctly. No new native-runtime/CLI diagnostic bug is observed.
+**Current design:** guidance-only source/Book delivery is sufficient; no doctor,
+install command or manufactured CLI code edit is adopted. Reopen a consequential
+UX choice only if actual accepted-S01 execution reveals a new unmet contract.
+
+CDC copied the exact freshly built immutablec1b baseline executable (SHA256
+ea355b0557b1b6135b64d91caa5314688d0dc8e0d9d5cbe525d500ab279914d5)
+and committed native source into separate owned preflight projects, outside
+CC's mutable trees. Explicit-config Deno preparation is a contributor prototype;
+S01 add→native composition still must run on its accepted candidate. Actual
+`lykn run` observations at Turso0.8.4/Deno2.9.6/macOS ARM64 include:
+
+- Raw project.json/no overlay: real FFI denial exits1 inside loader's cause chain;
+  exact root node_modules native-file grant succeeds with create/insert/query,
+  readonly reopen and a fresh-process frozen verifier. Missing DB verifier
+  exits1 and creates no file.
+- Nonempty development overlay: actual generated config is
+  target/lykn/project.effective.json; runtime creates target/lykn/node_modules
+  and target/lykn/deno.lock separately from add's raw-root preparation. Granting
+  the raw-root file fails with the target native path in the FFI cause. Granting
+  that exact target file succeeds, including frozen fresh-process verification.
+- Missing import-map alias fails before loader execution. Missing explicitly
+  selected native override reports MODULE_NOT_FOUND; missing env grant names
+  NAPI_RS_NATIVE_LIBRARY_PATH. These are distinct from a present-file FFI denial.
+
+Inspected actual package metadata, Darwin-arm64 loader branch and fallback.
+Three environment reads are NAPI_RS_NATIVE_LIBRARY_PATH,
+NAPI_RS_ENFORCE_VERSION_CHECK and NAPI_RS_FORCE_WASI. The actual .node file is
+a Mach-O64-bit ARM64 shared library. Third-party loader npm-install suggestions
+are diagnostic text, not commands to execute. A misleading optional-dependency
+headline does not establish missing bytes or an installation requirement.
+
+Narrow grants control which trusted native library is admitted, not its later
+OS syscalls. The copied smoke program actually creates its local DB with
+Deno --deny-write while FFI is allowed; readonly/fileMustExist are library
+options, not proof of a Deno-native I/O sandbox. This agrees with the primary
+[Deno security model](https://docs.deno.com/runtime/fundamentals/security/),
+[FFI](https://docs.deno.com/runtime/fundamentals/ffi/) and
+[Node-API guidance](https://docs.deno.com/runtime/fundamentals/node/).
+No new automatic native trust/grant or lifecycle policy is inferred.
+
+Raw evidence remains separately preserved at
+/private/tmp/lykn-p12-a02-native-preflight/target/author01/,
+the sibling -overlay and -missing-map projects' target/author01/. These are
+same-CDC readiness observations, not independent S02/arc acceptance or a cold/
+cross-platform result. S02 will re-pin accepted S01, execute the real add route,
+retain complete changed/whole Book and command/format gates, and give the fresh
+independent arc reviewer actual coupled proof. Do not extend this completed
+bounded setup inspection into a generic loader/platform audit.
+
 ## Version history
 
 - 2026-12-17 v1.1: Activated both slices with explicit selected models, paired
