@@ -184,3 +184,193 @@ immediately before the later renderer call: CC must propose that concrete
 command at render readiness and wait internally for renewed CDC absence check.
 Permission to perform ordinary implementation will be conveyed after this
 checkpoint commit; no further Operator confirmation is required.
+
+## Phase 2 — author evidence
+
+CDC committed pre-edit checkpoint 47462804e0f2d0de3d58dba8f80257c4a22fa5fb
+before releasing implementation. The subsequent canonical cc-prompt-iteration01.md
+at 1669dd86 records the scaffold clarification. I read it and
+command_host/native/new.rs:301–350 before dependent controls. The actual
+source-checkout scaffold wrote testing/testing-slash imports in its local
+overlay. Exact owned bytes are retained in scaffold-overlay.json and
+overlay-scaffold-local.json, and the original raw scaffold config in
+scaffold-project.json. Only the owned disposable raw fixture overlay was
+removed. Its effective config was absent during raw runs. The manual parent
+config in cc01/project.json remained unchanged. One numbered setup follow-up,
+zero semantic candidate repairs. The original issued prompt remains intact.
+
+### Native runtime observations
+
+All paths below are under SOURCE target/p12-a02/s02/cc01. Runtime is macOS
+ARM64, Deno 2.9.6, with the retained warm
+/Users/oubiwann/lab/lykn/mycelium/workbench/turso-smoke-cache DENO_DIR.
+PATH was the source bin, retained Deno runtime, ~/.cargo/bin and system
+directories, excluding Node/npm executables. Native selected file was
+inspected with file and ls and is a 16,719,728-byte Mach-O ARM64 shared
+library. The loader and package metadata are preserved in each fixture's
+node_modules/.deno tree. Logs contain stdout and stderr.
+
+- scaffold01/02/03.log exited 0. The first exploratory native-setup scaffold
+  was inspected and left intact. native-raw and native-overlay were then
+  scaffolded separately. The raw owning config received nodeModulesDir:auto;
+  add01.log records actual lykn add npm:@tursodatabase/database@0.8.4 exit 0.
+  Both exact import keys are present in native-raw/project.json. No symlink
+  was created manually. Native raw deno.lock and node_modules are retained.
+- raw-no-ffi.log exited 1 with the selected file's NotCapable ffi cause.
+  raw-smoke.log exited 0 with exact row and read-only reopen, and raw-frozen.log
+  exited 0 in a fresh process. Both ran with explicit deny-net/run/write.
+  The library created native-raw/target/native01.db and its WAL despite
+  deny-write, demonstrating the native trust boundary. raw-absent.log exited
+  1 for the absent database. ls confirmed no missing01.db or sidecars.
+- overlay-add.log exited 0. The nonempty native-overlay/project.local.json
+  overrides the self-import. overlay-wrong-ffi.log exited 1 with NotCapable
+  for the actual target/lykn/node_modules file. The generated
+  target/lykn/project.effective.json rebases the self-import and omits
+  workspace. Both raw and effective locks and native layouts are retained.
+  overlay-smoke.log and overlay-frozen.log exited 0 with exact target-file
+  FFI permission and target/lykn/node_modules read scope.
+- missing-map.log exited 1 at import resolution before loading the package.
+  raw-no-env.log exited 1 naming NAPI_RS_NATIVE_LIBRARY_PATH.
+  raw-missing-native.log and raw-missing-native02.log exited 1 on read
+  permission during Deno's lookup of a path outside the allowed module root.
+  raw-missing-native03.log exited 1 with MODULE_NOT_FOUND for the absent
+  override inside the permitted module root. These earlier attempts remain
+  intact. Only the native-library-path override was set for these controls.
+  Ordinary runs set none of the three loader variables.
+
+The complete program in the guide and Book was compared byte-for-byte with
+the source fixture's packages/native-example/mod.lykn within the bare fence
+using diff. Smoke creates the table, performs parameterized upsert, checks
+the exact row, closes in finally and opens readonly/fileMustExist. Verify
+performs no schema or seed operation. The compiler warns about the nested
+assert-person binding. Actual runtime assertions execute and pass. No production
+portability or cold-cache claim follows from these runs.
+
+### Source and Book gates
+
+fresh.log passed make fresh-artifacts. check.log failed at the citation gate
+on the tutorial-only inline path. I rephrased the path into its file and
+directory components, retaining full executable paths in the shell examples.
+check02.log passed citations, Clippy and formatting but hit OS error 1 in the
+macro cache. Source pass0.rs:22–30 and embedded.rs:17–27 use XDG_CACHE_HOME
+for Lykn cache. I copied the existing Lykn and standard Deno caches into the
+owned cc01 home and used XDG_CACHE_HOME and DENO_DIR explicitly. The direct
+check-probe01.log succeeded. check03.log then failed the actual Rust loopback
+test because the sandbox denied 127.0.0.1 binding. A narrowly escalated
+unchanged make check with the same owned caches passed in check04.log.
+Rust CLI 267/267, Deno suite 1765 passed with 98 steps, docs 487 passed and
+15 skipped by existing policy. No new exclusion was added. The successful
+check includes the changed source guide's compile fence.
+
+Source commit 523c74e02bd8b51cbd23c776d37d605bb25f4a11 contains the two
+named guides. cited.log passed make check-cited-paths at that commit.
+Book tools01.log passed make test-build, 15/15. fences01.log passed all
+three changed lessons with 6 compile blocks, 0 skipped. Why-Deno and production
+have no Lisp blocks. After success the actual config-parent generated
+target/lykn/test/doctest was copied to Book cc01/fences01. The bare native
+fence compiles only, while the separate native controls execute the program.
+
+CDC independently checked each proposed renderer destination absent immediately
+before execution. render01.log failed because sandbox DNS blocked download
+of the existing Creative Commons badge; partial book01 remains intact.
+The narrowly network-escalated normal make build-mdbook with book02 passed
+in render02.log. HTML and Lykn.epub were generated. The renderer reported
+the existing mdbook-mermaid 0.5.0/0.5.4 version warning. Inspected all three
+rendered HTML passages and their navigation links, the corresponding EPUB
+entries and nav/toc presence. unzip -t passed. No renderer configuration or
+asset was changed.
+
+### Native command record
+
+The following command lines use the source bin/lykn executable, which was also
+first on PATH. The common environment was PATH consisting of source bin,
+ /private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime,
+ /Users/oubiwann/.cargo/bin, /usr/bin, /bin, /usr/sbin and /sbin, and
+DENO_DIR as recorded above. Each redirection is relative to the indicated
+fixture. Output is retained in the named log. No loader variables were set
+except the explicit override in the missing-native controls.
+
+In native-raw, the add exited 0.
+
+```sh
+lykn add npm:@tursodatabase/database@0.8.4 > ../add01.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI packages/native-example/mod.lykn -- smoke target/native01.db > ../raw-no-ffi.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- smoke target/native01.db > ../raw-smoke.log 2>&1
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/native01.db > ../raw-frozen.log 2>&1
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/missing01.db > ../raw-absent.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/native01.db > ../raw-no-env.log 2>&1
+```
+
+The first missing-native attempt set NAPI_RS_NATIVE_LIBRARY_PATH to the
+absolute native-raw/missing-native.node path and used the raw-smoke grants,
+with verify target/native01.db and raw-missing-native.log. The second added
+./missing-native.node to the read list and wrote raw-missing-native02.log.
+Both exited 1 on read probing. The successful diagnostic distinction used the
+following override inside the allowed module root, exit 1.
+
+```sh
+NAPI_RS_NATIVE_LIBRARY_PATH=/private/tmp/lykn-p12-a02-source/target/p12-a02/s02/cc01/native-raw/node_modules/missing-native.node lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/native01.db > ../raw-missing-native03.log 2>&1
+```
+
+In native-overlay, add exited 0 and the three runtime observations exited
+1, 0 and 0 respectively.
+
+```sh
+lykn add npm:@tursodatabase/database@0.8.4 > ../overlay-add.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./target/lykn/node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- smoke target/overlay01.db > ../overlay-wrong-ffi.log 2>&1
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write --allow-read=./target/lykn/node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./target/lykn/node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- smoke target/overlay01.db > ../overlay-smoke.log 2>&1
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./target/lykn/node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./target/lykn/node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node packages/native-example/mod.lykn -- verify target/overlay01.db > ../overlay-frozen.log 2>&1
+```
+
+In missing-map the following exited 1.
+
+```sh
+lykn run --no-prompt --cached-only --deny-net --deny-run --deny-write packages/native-example/mod.lykn -- verify target/missing-map.db > ../missing-map.log 2>&1
+```
+
+### Gate commands and preservation
+
+All source commands ran from /private/tmp/lykn-p12-a02-source with the source
+bin and Deno 2.9.6 first on PATH. fresh.log and the first two check attempts
+used the default cache locations. check03, check04, the Book fence run and
+cited.log used XDG_CACHE_HOME at the owned cc01/xdg-cache and DENO_DIR at
+cc01/deno-cache. check04 alone required loopback access outside the sandbox.
+
+```sh
+make fresh-artifacts > target/p12-a02/s02/cc01/fresh.log 2>&1
+make check > target/p12-a02/s02/cc01/check.log 2>&1
+make check > target/p12-a02/s02/cc01/check02.log 2>&1
+make check > target/p12-a02/s02/cc01/check03.log 2>&1
+make check > target/p12-a02/s02/cc01/check04.log 2>&1
+make check-cited-paths > target/p12-a02/s02/cc01/cited.log 2>&1
+bin/lykn test --docs /private/tmp/lykn-p12-a02-book/src/part6/chapter28/1-why-deno.md --docs /private/tmp/lykn-p12-a02-book/src/part6/chapter30/4-lykn-cli.md --docs /private/tmp/lykn-p12-a02-book/src/part8/chapter37/8-production.md --fence lisp > /private/tmp/lykn-p12-a02-book/target/p12-a02/s02/cc01/fences01.log 2>&1
+cp -R target/lykn/test/doctest /private/tmp/lykn-p12-a02-book/target/p12-a02/s02/cc01/fences01
+```
+
+The copy followed the successful fence run and an absence check. The actual
+generated directory was selected by the source config parent. No output
+directory override was assumed. Book commands ran from
+/private/tmp/lykn-p12-a02-book with the retained book tools and Deno on PATH.
+
+```sh
+make test-build BOOK_TOOL_TARGET_DIR=target/p12-a02/s02/cc01/book-tools01 > target/p12-a02/s02/cc01/tools01.log 2>&1
+make build-mdbook PUBLISH_CONTENT=target/p12-a02/s02/cc01/book01 > target/p12-a02/s02/cc01/render01.log 2>&1
+make build-mdbook PUBLISH_CONTENT=target/p12-a02/s02/cc01/book02 > target/p12-a02/s02/cc01/render02.log 2>&1
+```
+
+CDC checked each renderer destination and log absent at execution. The first
+failed on sandbox DNS; the second used narrowly escalated network access and
+passed. Both outputs remain. Book's first local commit attempt could not
+create the external shared Git index lock under the sandbox. A narrowly
+escalated explicit-path add/commit succeeded. Source and Book full porcelain
+status and cached diff were empty at the final readback. Both commit messages
+have the required contiguous coauthor trailers. No push or planning Git
+operation was performed by CC.
+
+## Author yield
+
+Source 523c74e02bd8b51cbd23c776d37d605bb25f4a11 and Book
+2c51ecf7893daf45ea7085174c35ac10f75d9e75 are clean. All ten row dispositions
+are in closing-report.md. Source and Book commands, builds and index operations
+are stopped for CDC review. One numbered setup clarification, zero semantic
+candidate refinements. No remote, publication or planning acceptance claimed.

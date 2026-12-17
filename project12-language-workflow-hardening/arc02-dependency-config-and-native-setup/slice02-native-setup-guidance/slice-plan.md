@@ -1,7 +1,8 @@
 # Arc02 S02 — Native setup guidance
 
 Status: open, phase1 fully read and independently reviewed; committed pre-edit
-checkpoint47462804 preceded internal phase2 release; version1.2;2026-12-17. S01's exact hosted
+checkpoint47462804 preceded internal phase2 release; initial candidate held for
+bounded follow-up02; version1.3;2026-12-17. S01's exact hosted
 source/Book and actual planning receipt9cb0414a closed10/10 before dispatch.
 No dependent edits are released before CDC checkpoint. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
 fork-none. Full Arc02-only Autonomous authority persists; stop before Arc03.
@@ -147,6 +148,12 @@ requires fresh independent composition, coupled add→native controls and whole
 Book/changed union proof. No source-only acceptance or Arc03 dispatch.
 
 ## Version history
+
+- 2026-12-17 v1.3: initial523c74e0/Book2c51 candidate read-only review finds
+  inconsistent guide14 heading/quickrefs and parent project.json masquerading
+  as ambient Deno conflict. Preserve original facts; issue iteration02 for
+  coherent prose plus actual deno.json→add→native proof, no runtime policy
+  change. Book content otherwise coherent; no manufactured paired edit.
 
 - 2026-12-17 v1.2: fresh independent preparatory review caught source-checkout
   scaffold testing overlay before any dependent raw/native control. Require
