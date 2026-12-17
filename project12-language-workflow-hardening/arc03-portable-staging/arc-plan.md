@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03 closed10/10; next S01→S02→S04.
-Version1.6. Read [project plan](../project-plan.md),
+Status: active; S03 closed10/10; S01 issued intake-only; then S02→S04.
+Version1.7. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -10,8 +10,18 @@ Current accepted/pushed S03 source8510de1eae6b72c888e7b26dcd583d61675cd5b6 /
 Bookf745425741aa2d160ca338d4f7a09e910e89f9cd; exact sourceCI50106972289 and
 Book50106987555 succeed, actual public Pages/latest EPUB and integrated own-bin
 consumer verified. Actual planning receipt13ee05da closes ten child rows.
-Final closing metadata is published/read back before S01 dispatch. Remaining
+Final closing metadataeadc8830 is published/read back before S01 dispatch. Remaining
 three slices and assembled arc criteria remain open.
+
+Current [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
+issued25934129 pins accepted8510/f745 after fresh target fetch; selected fresh
+CC is phase1 read-first only, not released to edit. Current8510 original root
+Turso shape stages0 and whole relocated dist runs1 missing its root mapping;
+new retained /private/tmp/lykn-p12-a03-s01-readiness01 and relocated01 prove the
+actual input red without relabeling old124 evidence. Six native Deno2.9.6 policy
+forms auto/manual/none/true/false/null are accepted; preserve their semantics,
+not a string-only representation. S01 pairs four named Book chapters and all
+ten source/Book/delivery/planning criteria; required checkpoint remains open.
 
 ## Active execution and dependency order
 
@@ -268,6 +278,10 @@ the Book lesson. Then rerun the original app relocation with Arc01/02 inputs
 as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
+
+- 2026-12-17 v1.7: issue S01 complete source-grounded packet on accepted8510 /
+  f745, preserve current original-app red and six native config forms; selected
+  CC intake-only, no dependent edit before committed CDC-reviewed checkpoint.
 
 - 2026-12-17 v1.6: actual planning13ee05da normal push/readback closes S03
   ten-row child; root/member/exports work and independent arc composition remain

@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.14"
+version: "1.15"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -47,7 +47,10 @@ Git is the supported fallback. The opening observation of no implementation
 was historical: S03 now delivers source8510de1e and Bookf7454257, FF-pushed to
 release0.6/Bookmain with exact source CI50106972289 and Book50106987555 success,
 actual public Pages/latest EPUB and integrated own-bin/consumer checked. Its
-actual planning receipt13ee05da closes S03 ten rows; S01 is not yet issued.
+actual planning receipt13ee05da closes S03 ten rows; final closing metadata
+eadc8830 is published/read back. S01 complete assignment issued25934129 now
+pins accepted8510/f745 and selected fresh CC phase1 intake only; no dependent
+edits before its actual CDC-reviewed committed checkpoint.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -459,6 +462,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.15: issue complete S01 root-runtime packet25934129 on actual
+  accepted8510/f745 after S03 final close publication; current relocated Turso
+  red and native policy forms ground scope. Fresh selected CC remains intake-
+  only until its source-cited readback receives a committed CDC checkpoint.
 
 - 2026-12-17 v1.14: actual planning13ee05da receipt closes first-executed S03
   ten rows; remaining three Arc03 slices/composition stay open and S01 opening

@@ -1,6 +1,6 @@
 # Arc03 acceptance ledger
 
-2026-12-17 active; all rows open. Execution S03→S01→S02→S04 preserves
+2026-12-17 active; S03 done, other seven rows open. Execution S03→S01→S02→S04 preserves
 original identities; normalizer is a concrete prerequisite for correct root
 npm metadata. S07/S08 add the standing remote/independent closure endpoints,
 preserving all original six criteria.
