@@ -312,3 +312,16 @@ f7f8daa13204058ee1b189ec2ddc0bc78ec7b46b6d0db6efa445836108577a08;
 dist stderr92130f8db649176d7f706901740d1ebf7d78430f0714cea9b10ecc5e9ad896b6;
 both stdout files are empty SHA256e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.
 These hashes are preservation observations, not test success or ownership claims.
+
+### Exact-SHA source CI completion
+
+Source CI49954399612 completed SUCCESS at
+c1b83f6447b218b747432f16ab1e0fb44c5e91d0:
+https://github.com/lykn-lang/lykn/actions/runs/49954399612 . All six jobs pass:
+publishing pipeline, lint, bundle size, documentation, Rust/JS/Lykn tests and
+full Rust integration. Complete hosted output is retained at source
+target/p12-a01/arc-close/source-ci.log. Book build and deploy both pass at
+8fa as recorded above; its existing actions report Node20-deprecation/forced
+Node24 annotations. These are hosted action implementation warnings, not local
+Node execution or permission to alter workflows. Rows08/09 are done; row10 and
+formal close await safe canonical planning synchronization/readback.

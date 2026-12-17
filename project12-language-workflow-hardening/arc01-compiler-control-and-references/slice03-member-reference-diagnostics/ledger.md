@@ -1,9 +1,9 @@
 # S03 acceptance ledger
 
-Rows01–07 reproduced at sourcec1b83f64 / Book8fa1a55d, including the conditional
-classifier explanation and fresh independent whole-arc composition. S03-08 remains
-held for the historical render-preservation exception;09/10 pending actual
-delivery. No acceptance or source-only/delayed Book close is implied.
+Rows01–09 are done at sourcec1b83f64 / Book8fa1a55d, including independent
+composition, the explicitly accepted historical preservation exception and
+actual successful source CI/Book publication. Row10 remains pending controlled
+planning synchronization/push/readback; formal slice close waits for it.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -14,6 +14,6 @@ delivery. No acceptance or source-only/delayed Book close is implied.
 | S03-05 | Actual delivery/full source gates pass | Fresh candidate bin/packages; native/public/browser/JSON/cold embedded runtime, make check, committed citation and affected package/delivery tests | correctness-grade | Source gates | done | reproduced; CDC row05 |1344 library;1763 corpus/94;486 docs;64/601 citations |
 | S03-06 | Paired Book teaches receiver use and honest warnings | Three mapped files plus directly affected conditional classifier page reviewed in context; useful lessons retained; compile diagnostic demonstrated accurately | correctness-grade | Duncan Book mandate; original conditional scope | done | reproduced; CDC current-pair addendum and arc independent verification | Iteration03 resolves blanket no-analysis claim; no technical findings remain |
 | S03-07 | Book examples/normal formats pass at paired revisions | Repeated changed-path selectors/fence tags/nonzero counts; native positive/genuine warning/default-strip/check commands; HTML/EPUB/tools/render/navigation | correctness-grade | Book gates | done | reproduced;14/14 final S03 fences; native classifier positive/negative; new HTML/EPUB; retained applicable prior native/tools proof | Arc37/37 changed and452/452 whole with19 existing exclusions; rendered-file review |
-| S03-08 | Local delivery/evidence/scope remain complete | Exact clean paired commits, full intake/readback,8-row implementation walk, CDC review/retro and receiving owners | serious | Autonomous/work verification | open | Independent technical PASS; CDC preservation-exception record; Operator disposition pending | Initial rejected HTML/EPUB overwritten; no waiver;3/5 refinements complete |
-| S03-09 | Accepted pair reaches remote release and published Book | Live main/release/0.6.x/planning/Book-main checks, preserved necessary rebase/reverification, FF targets, normal push/readback and actual CI/publication | correctness-grade | Operator per-slice amendment | open | — | Lang main unchanged; Book Pages/latest EPUB authorized |
+| S03-08 | Local delivery/evidence/scope remain complete | Exact clean paired commits, full intake/readback,8-row implementation walk, CDC review/retro and receiving owners | serious | Autonomous/work verification | done | Reproduced technical/current intake/scope; Operator explicitly accepts only documented historical initial-render loss; fresh independent assessment | Accepted loss is not repaired preservation; original late intake remains noncompliant;3/5 refinements |
+| S03-09 | Accepted pair reaches remote release and published Book | Live main/release/0.6.x/planning/Book-main checks, preserved necessary rebase/reverification, FF targets, normal push/readback and actual CI/publication | correctness-grade | Operator per-slice amendment | done | Reproduced remote c1b/8fa; source CI49954399612 SUCCESS, Book publication49954415822 SUCCESS; integrated fresh artifacts/8 route tests | Lang main unchanged; Book Pages/latest EPUB completed |
 | S03-10 | S03 planning close reaches remote planning | Preserve foreign histories/dirty state, normal FF synchronization and push/readback with exact source/Book pins | correctness-grade | Operator per-slice amendment | open | — | No force/merge/planning-to-source integration |
