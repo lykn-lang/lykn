@@ -1,0 +1,521 @@
+const lyknIntrinsicArrayIsArray0 = Array.isArray;
+const lyknIntrinsicTypeError0 = TypeError;
+const version = "4.0.2";
+const config = { prefix: "data-hx-", implicitInheritance: false, defaultSettleDelay: 1, defaultTimeout: 60000, defaultSwap: "innerHTML", noSwap: [204, 304], requestClass: "htmx-request", addedClass: "htmx-added", swappingClass: "htmx-swapping", settlingClass: "htmx-settling" };
+const processed = new WeakMap();
+const initialized = { value: false };
+function attr(element, name) {
+  if (typeof name !== "string") {
+    throw new lyknIntrinsicTypeError0("attr: arg 'name' expected string, got " + typeof name);
+  }
+  const value = element.getAttribute(name);
+  return value === null ? element.getAttribute(name.replace(new RegExp("^hx-"), config.prefix)) : value;
+}
+function attrOwner(element, name) {
+  if (typeof name !== "string") {
+    throw new lyknIntrinsicTypeError0("attrOwner: arg 'name' expected string, got " + typeof name);
+  }
+  if (attr(element, name) !== null || attr(element, name + ":inherited") !== null) {
+    return element;
+  } else {
+    {
+      const current = { value: element.parentElement };
+      const owner = { value: null };
+      while (current.value !== null && owner.value === null) {
+        {
+          const item = current.value;
+          if (attr(item, name + ":inherited") !== null) {
+            owner.value = item;
+          } else {
+            current.value = item.parentElement;
+          }
+        }
+      }
+      return owner.value;
+    }
+  }
+}
+function inheritedAttr(element, name, enabled) {
+  if (typeof name !== "string") {
+    throw new lyknIntrinsicTypeError0("inheritedAttr: arg 'name' expected string, got " + typeof name);
+  }
+  if (typeof enabled !== "boolean") {
+    throw new lyknIntrinsicTypeError0("inheritedAttr: arg 'enabled' expected boolean, got " + typeof enabled);
+  }
+  const direct = attr(element, name);
+  const explicit = attr(element, name + ":inherited");
+  if (direct !== null) {
+    return direct;
+  } else {
+    if (explicit !== null) {
+      return explicit;
+    } else {
+      if (enabled) {
+        {
+          const current = { value: element.parentElement };
+          const result = { value: null };
+          while (current.value !== null && result.value === null) {
+            {
+              const item = current.value;
+              const value = attr(item, name + ":inherited");
+              if (value !== null) {
+                result.value = value;
+              } else {
+                current.value = item.parentElement;
+              }
+            }
+          }
+          return result.value;
+        }
+      } else {
+        return null;
+      }
+    }
+  }
+}
+function actionInfo(element) {
+  const action = inheritedAttr(element, "hx-action", false);
+  const method = inheritedAttr(element, "hx-method", true);
+  if (action) {
+    return { action: action, method: method ?? "GET", explicitMethod: method, actionAttribute: true };
+  } else {
+    {
+      const result = { value: null };
+      for (const verb of ["get", "post", "put", "patch", "delete"]) {
+        {
+          const path = inheritedAttr(element, `hx-${verb}`, false);
+          if (result.value === null && path !== null) {
+            result.value = { action: path, method: verb.toUpperCase(), explicitMethod: verb.toUpperCase(), actionAttribute: false };
+          }
+        }
+      }
+      return result.value;
+    }
+  }
+}
+function targetFor(element, selector) {
+  return selector === null ? element : selector === "this" ? attrOwner(element, "hx-target") ?? element : document.querySelector(selector);
+}
+function triggerEvent(target, name, detail) {
+  if (typeof name !== "string") {
+    throw new lyknIntrinsicTypeError0("triggerEvent: arg 'name' expected string, got " + typeof name);
+  }
+  const recipient = target && target.isConnected ? target : document;
+  const event = new CustomEvent(name, { detail: detail, bubbles: true, cancelable: true, composed: true });
+  const result__gensym0 = recipient.dispatchEvent(event);
+  if (typeof result__gensym0 !== "boolean") {
+    throw new lyknIntrinsicTypeError0("triggerEvent: return value expected boolean, got " + typeof result__gensym0);
+  }
+  return result__gensym0;
+}
+function setHeader(headers, name, value) {
+  if (typeof name !== "string") {
+    throw new lyknIntrinsicTypeError0("setHeader: arg 'name' expected string, got " + typeof name);
+  }
+  if (typeof value !== "string") {
+    throw new lyknIntrinsicTypeError0("setHeader: arg 'value' expected string, got " + typeof value);
+  }
+  Object.defineProperty(headers, name, { value: value, enumerable: true, configurable: true, writable: true });
+}
+function extractResponseHeaders(responseHeaders) {
+  const normalized = {};
+  for (const pair of responseHeaders) {
+    {
+      const name = pair[0];
+      const value = pair[1];
+      const lowerName = name.toLowerCase();
+      if (lowerName.startsWith("hx-")) {
+        const key = lowerName.slice(3);
+        const normalizedKey = key.replace(new RegExp("-", "g"), "");
+        Object.defineProperty(normalized, normalizedKey, { value: value, enumerable: true, configurable: true, writable: true });
+      }
+    }
+  }
+  return normalized;
+}
+function parseTimeout(value) {
+  if (typeof value === "number") {
+    return value;
+  } else {
+    if (typeof value === "string") {
+      {
+        const text = value.trim.toLowerCase();
+        const amount = Number.parseFloat(text);
+        return Number.isNaN(amount) ? null : text.endsWith("ms") ? amount : text.endsWith("s") ? amount * 1000 : text.endsWith("m") ? amount * 60000 : amount;
+      }
+    } else {
+      return null;
+    }
+  }
+}
+function queryValues(formData, url) {
+  const keys = Array.from(formData.keys());
+  for (const key of keys) {
+    url.searchParams.delete(key);
+  }
+  for (const pair of formData) {
+    url.searchParams.append(pair[0], pair[1]);
+  }
+}
+function appendSourceValue(formData, element) {
+  const name = element.getAttribute("name");
+  const kind = element.type ? element.type.toLowerCase() : "";
+  if (((name !== null && name !== "") && !element.disabled) && (element.matches("input,select,textarea,button") || element.matches("[name]"))) {
+    if ((kind === "checkbox" || kind === "radio") && !element.checked) {
+      null;
+    } else {
+      if (element.tagName === "SELECT" && element.multiple) {
+        for (const option of element.querySelectorAll("option:checked")) {
+          formData.append(name, option.value);
+        }
+      } else {
+        formData.append(name, element.value);
+      }
+    }
+  }
+}
+function collectFormData(element, method, event) {
+  if (typeof method !== "string") {
+    throw new lyknIntrinsicTypeError0("collectFormData: arg 'method' expected string, got " + typeof method);
+  }
+  const form = element.matches("form") ? element : element.form !== null ? element.form : element.closest("form");
+  const submitter = event.submitter ? event.submitter : form && element.type === "submit" ? element : null;
+  const queryMethod = method === "GET" || method === "DELETE";
+  if (queryMethod && !element.matches("form")) {
+    {
+      const formData = new FormData();
+      appendSourceValue(formData, element);
+      return formData;
+    }
+  } else {
+    if (form) {
+      return submitter ? new FormData(form, submitter) : new FormData(form);
+    } else {
+      {
+        const formData = new FormData();
+        appendSourceValue(formData, element);
+        return formData;
+      }
+    }
+  }
+}
+function makeTask(ctx, fragment) {
+  return { type: "main", fragment: fragment, target: ctx.target, swapSpec: { style: ctx.swap }, sourceElement: ctx.sourceElement, transition: false };
+}
+function removeSwappingClass(target) {
+  if (target) {
+    target.classList.remove(config.swappingClass);
+  } else {
+    null;
+  }
+}
+async function swapResponse(ctx) {
+  const templateNode = document.createElement("template");
+  templateNode.innerHTML = ctx.text;
+  const fragment = { value: templateNode.content };
+  if (ctx.select) {
+    const currentFragment = fragment.value;
+    const selected = Array.from(currentFragment.querySelectorAll(ctx.select));
+    const selectedFragment = document.createDocumentFragment();
+    Reflect.apply(selectedFragment.append, selectedFragment, selected);
+    fragment.value = selectedFragment;
+  }
+  const actualFragment = fragment.value;
+  const tasks = [makeTask(ctx, actualFragment)];
+  const swapTarget = { value: null };
+  try {
+    if (triggerEvent(ctx.sourceElement, "htmx:before:swap", { ctx: ctx, tasks: tasks })) {
+      if (tasks.length === 0) {
+        return triggerEvent(ctx.sourceElement, "htmx:after:swap", { ctx: ctx });
+      } else {
+        {
+          const task = tasks[0];
+          const target = task.target;
+          swapTarget.value = target;
+          const style = task.swapSpec.style ?? config.defaultSwap;
+          if (!target.isConnected) {
+            return null;
+          } else {
+            if (config.noSwap.includes(ctx.response.status) || style === "none") {
+              return triggerEvent(ctx.sourceElement, "htmx:after:swap", { ctx: ctx });
+            } else {
+              if (style === "innerHTML") {
+                {
+                  target.classList.add(config.swappingClass);
+                  const children = Array.from(target.children);
+                  for (const child of children) {
+                    cleanup(child);
+                  }
+                  Reflect.apply(target.replaceChildren, target, Array.from(task.fragment.childNodes));
+                  const newContent = Array.from(target.childNodes);
+                  const settleDetail = { task: task, newContent: newContent, settleTasks: [] };
+                  target.classList.remove(config.swappingClass);
+                  triggerEvent(target, "htmx:before:settle", settleDetail);
+                  for (const child of newContent) {
+                    if (child.classList) {
+                      child.classList.add(config.addedClass);
+                    }
+                  }
+                  await new Promise(resolve => globalThis.setTimeout(resolve, config.defaultSettleDelay));
+                  triggerEvent(target, "htmx:after:settle", settleDetail);
+                  for (const child of newContent) {
+                    if (child.classList) {
+                      child.classList.remove(config.addedClass);
+                      process(child);
+                    }
+                  }
+                  if (!ctx.sourceElement.isConnected && target.isConnected) {
+                    ctx.sourceElement = target;
+                  }
+                  return triggerEvent(ctx.sourceElement, "htmx:after:swap", { ctx: ctx });
+                }
+              } else {
+                throw new Error(`Unsupported v4 swap style: ${style}`);
+              }
+            }
+          }
+        }
+      }
+    } else {
+      return null;
+    }
+  } finally {
+    removeSwappingClass(swapTarget.value);
+    triggerEvent(ctx.sourceElement, "htmx:finally:swap", { ctx: ctx });
+  }
+}
+function cleanup(element) {
+  const record = processed.get(element);
+  if (record) {
+    element.removeEventListener(record.event, record.listener);
+    processed.delete(element);
+  }
+  for (const child of Array.from(element.children)) {
+    cleanup(child);
+  }
+}
+function selectDisabledElements(source, selector) {
+  const result__gensym1 = selector === null || selector === "" ? [] : selector === "this" ? [source] : (() => {
+    const root = source.getRootNode();
+    const selected = Array.from(root.querySelectorAll(selector));
+    if (source.matches(selector)) {
+      selected.unshift(source);
+    }
+    return selected;
+  })();
+  if (!lyknIntrinsicArrayIsArray0(result__gensym1)) {
+    throw new lyknIntrinsicTypeError0("selectDisabledElements: return value expected array, got " + typeof result__gensym1);
+  }
+  return result__gensym1;
+}
+function selectIndicatorElements(source, selector) {
+  const result__gensym2 = selector === null ? [source] : selectDisabledElements(source, selector);
+  if (!lyknIntrinsicArrayIsArray0(result__gensym2)) {
+    throw new lyknIntrinsicTypeError0("selectIndicatorElements: return value expected array, got " + typeof result__gensym2);
+  }
+  return result__gensym2;
+}
+function enableElements(elements) {
+  if (!lyknIntrinsicArrayIsArray0(elements)) {
+    throw new lyknIntrinsicTypeError0("enableElements: arg 'elements' expected array, got " + typeof elements);
+  }
+  for (const element of elements) {
+    element.disabled = false;
+  }
+}
+async function issueRequest(ctx) {
+  ctx.status = "issuing";
+  const source = ctx.sourceElement;
+  const timeoutValue = ctx.request.timeout !== null ? parseTimeout(ctx.request.timeout) : config.defaultTimeout;
+  const timeoutId = timeoutValue > 0 ? globalThis.setTimeout(() => ctx.request.abort("timeout"), timeoutValue) : null;
+  for (const element of ctx.indicators) {
+    element.classList.add(config.requestClass);
+  }
+  for (const element of ctx.disabledElements) {
+    element.disabled = true;
+  }
+  try {
+    if (!ctx.fetch) {
+      ctx.fetch = globalThis.fetch.bind(globalThis);
+    }
+    setHeader(ctx.request.headers, "HX-Request-Type", ctx.target === document.body || ctx.select ? "full" : "partial");
+    if (!triggerEvent(source, "htmx:before:request", { ctx: ctx })) {
+      return null;
+    } else {
+      {
+        const response = await ctx.fetch(ctx.request.action, ctx.request);
+        ctx.response = { raw: response, status: response.status, headers: response.headers };
+        ctx.hx = extractResponseHeaders(response.headers);
+        if (triggerEvent(source, "htmx:before:response", { ctx: ctx })) {
+          {
+            ctx.text = await response.text();
+            if (triggerEvent(source, "htmx:after:request", { ctx: ctx })) {
+              {
+                if (response.status >= 400) {
+                  triggerEvent(source, "htmx:response:error", { ctx: ctx });
+                }
+                if (ctx.status === "issuing" && ctx.target.isConnected) {
+                  {
+                    ctx.status = "response received";
+                    if (config.noSwap.includes(response.status)) {
+                      ctx.swap = "none";
+                    }
+                    await swapResponse(ctx);
+                    return ctx.status = "swapped";
+                  }
+                } else {
+                  return null;
+                }
+              }
+            } else {
+              return null;
+            }
+          }
+        } else {
+          return null;
+        }
+      }
+    }
+  } catch (error) {
+    ctx.status = `error: ${error}`;
+    return !(error.name === "AbortError") || ctx.request.signal.reason === "timeout" ? triggerEvent(source, "htmx:error", { ctx: ctx, error: error }) : null;
+  } finally {
+    if (timeoutId) {
+      globalThis.clearTimeout(timeoutId);
+    }
+    triggerEvent(source, "htmx:finally:request", { ctx: ctx });
+    for (const element of ctx.indicators) {
+      element.classList.remove(config.requestClass);
+    }
+    enableElements(ctx.disabledElements);
+  }
+}
+async function request(element, event, info) {
+  const targetSelector = inheritedAttr(element, "hx-target", true);
+  const target = targetFor(element, targetSelector);
+  const select = inheritedAttr(element, "hx-select", true);
+  const disabledSelector = inheritedAttr(element, "hx-disable", false);
+  const disabledElements = selectDisabledElements(element, disabledSelector);
+  const indicatorSelector = inheritedAttr(element, "hx-indicator", true);
+  const indicators = selectIndicatorElements(element, indicatorSelector);
+  if (target) {
+    const controller = new AbortController();
+    const form = element.matches("form") ? element : element.form ? element.form : element.closest("form");
+    const submitter = event.submitter ? event.submitter : form && element.type === "submit" ? element : null;
+    const submitterMethod = event.submitter ? event.submitter.getAttribute("formmethod") : null;
+    const elementMethod = element.getAttribute("method");
+    const methodValue = info.explicitMethod ? info.method : (submitterMethod || elementMethod) || "GET";
+    const method = { value: methodValue.toUpperCase() };
+    const formData = collectFormData(element, method.value, event);
+    const actionParts = info.action.split("#");
+    const action = actionParts[0];
+    const anchor = actionParts[1];
+    const headers = {};
+    setHeader(headers, "HX-Request", "true");
+    setHeader(headers, "HX-Source", `${element.tagName.toLowerCase()}${element.id ? `#${encodeURI(element.id)}` : ""}`);
+    setHeader(headers, "HX-Current-URL", location.href);
+    setHeader(headers, "Accept", "text/html");
+    const requestOptions = { method: method.value, headers: headers, credentials: "same-origin", signal: controller.signal, mode: "same-origin", timeout: config.defaultTimeout, body: formData, form: !element.matches("form") && (method.value === "GET" || method.value === "DELETE") ? null : form, submitter: submitter, validate: (element.matches("form") && !element.noValidate) && (event.submitter ? !event.submitter.formNoValidate : true), abort: controller.abort.bind(controller) };
+    setHeader(headers, "HX-Target", `${target.tagName.toLowerCase()}${target.id ? `#${encodeURI(target.id)}` : ""}`);
+    const ctx = { sourceElement: element, sourceEvent: event, status: "created", target: target, select: select, disabledElements: disabledElements, indicators: indicators, swap: inheritedAttr(element, "hx-swap", true) ?? config.defaultSwap, fetch: null, request: Object.assign(requestOptions, { action: action, anchor: anchor }) };
+    ctx.request.body = formData;
+    if (!triggerEvent(element, "htmx:config:request", { ctx: ctx })) {
+      null;
+    } else {
+      method.value = ctx.request.method.toUpperCase();
+      ctx.request.method = method.value;
+      ctx.request.mode = "same-origin";
+      if (method.value === "GET" || method.value === "DELETE") {
+        const url = new URL(ctx.request.action, document.baseURI);
+        queryValues(ctx.request.body, url);
+        const serializedAction = { value: url.href };
+        if (url.origin === location.origin) {
+          serializedAction.value = `${url.pathname}${url.search}`;
+        }
+        ctx.request.action = serializedAction.value;
+        ctx.request.body = null;
+      } else {
+        if (form && form.enctype.toLowerCase() === "multipart/form-data") {
+          null;
+        } else {
+          ctx.request.body = new URLSearchParams(ctx.request.body);
+        }
+      }
+    }
+  }
+  return null;
+}
+function processElement(element) {
+  const info = actionInfo(element);
+  const old = processed.get(element);
+  const ignored = element.closest("[hx-ignore]") !== null || element.closest("[data-hx-ignore]") !== null;
+  if (ignored) {
+    null;
+  } else {
+    if (old) {
+      null;
+    } else {
+      if (info) {
+        const eventName = element.matches("form") ? "submit" : element.matches("input,select,textarea") ? "change" : "click";
+        const listener = async event => isModifierLinkClick(element, event) ? null : (value_box__gensym3 => value_box__gensym3[0])(await (async () => {
+          if (shouldCancel(element, event)) {
+            event.preventDefault();
+          }
+          return [await request(element, event, info)];
+          return [undefined];
+        })());
+        element.addEventListener(eventName, listener);
+        processed.set(element, { event: eventName, listener: listener });
+      }
+    }
+  }
+}
+function process(root) {
+  if (root) {
+    processElement(root);
+    for (const element of Array.from(root.querySelectorAll("*"))) {
+      processElement(element);
+    }
+  }
+}
+function isModifierLinkClick(element, event) {
+  const result__gensym4 = (event.type === "click" && ((event.ctrlKey || event.metaKey) || event.shiftKey)) && element.closest("a[href]") !== null;
+  if (typeof result__gensym4 !== "boolean") {
+    throw new lyknIntrinsicTypeError0("isModifierLinkClick (modifier-link-click?): return value expected boolean, got " + typeof result__gensym4);
+  }
+  return result__gensym4;
+}
+function shouldCancel(element, event) {
+  const result__gensym5 = event.type === "submit" ? element.matches("form") : event.type === "click" && event.button === 0 ? (() => {
+    const button = element.closest("button,input[type=submit],input[type=image]");
+    const form = button ? button.form ? button.form : button.closest("form") : null;
+    const submitButton = ((button && !button.disabled) && form) && ((button.type === "submit" || button.type === "image") || button.tagName === "BUTTON" && button.type === "");
+    return submitButton ? true : (() => {
+      const link = element.closest("a");
+      return link && link.href ? (() => {
+        const href = link.getAttribute("href");
+        return !((href && href.startsWith("#")) && href.length > 1);
+      })() : false;
+    })();
+  })() : false;
+  if (typeof result__gensym5 !== "boolean") {
+    throw new lyknIntrinsicTypeError0("shouldCancel (should-cancel?): return value expected boolean, got " + typeof result__gensym5);
+  }
+  return result__gensym5;
+}
+function initialize() {
+  if (typeof document === "undefined" || initialized.value) {
+    null;
+  } else {
+    initialized.value = true;
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => process(document.body), { once: true });
+    } else {
+      process(document.body);
+    }
+  }
+}
+const htmx = { version: version, config: config, process: process };
+export {version, config, process, htmx};
+export default htmx;
+initialize();

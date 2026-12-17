@@ -85,3 +85,17 @@ observer topology defect, not a product/compiler claim. Prompt06 is current,
 fourth actual repair within cap5; exact minimal closure repair, real13-file syntax
 check and independent lexical/served review precede any fresh root IAB release.
 No original case, native mode or row is dropped; old58f failure stays failed.
+
+## 41bd calibration, candidate dispatch failure and final repair
+
+All RFs remain open. [41bd native record](artifacts/refinement06-native-and-dispatch.md)
+distinguishes the full upstream-classic calibration from the candidate's first
+GET failure (config only, zero HTTP/ACK), preserving both primary/raw evidence
+and independent causal review. Actual compiler kernel/direct JS confirm a
+fourth serialization-if operand omitted the dispatch, not a compiler defect.
+Prompt07 is current: fifth/final actual repair, minimal product-source close
+relocation only. Observer and all calibrated fixture inputs stay immutable.
+Retain upstream-classic only by exact applicability; next order is fresh
+candidate-classic first GET/full matrix, upstream-ESM, candidate-ESM. No sixth
+repair or RF acceptance is inferred from readiness. Single-task/settle timing
+limits remain Slice06-owned and cannot support full parity claims.

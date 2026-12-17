@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
 status: active
-version: "1.6"
+version: "1.7"
 ---
 
 # Usable v4 Fetch request and selected swap
@@ -26,7 +26,7 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The current assignment is [cc-prompt-iteration06.md](cc-prompt-iteration06.md),
+The current assignment is [cc-prompt-iteration07.md](cc-prompt-iteration07.md),
 required-full with this plan and [ledger](ledger.md). The initial
 [cc-prompt.md](cc-prompt.md) is preserved. Five executed repair passes maximum;
 new contexts never reset the budget. Refinement01 returned for further readiness
@@ -34,8 +34,11 @@ correction; prompt02 was superseded before dependent source edits. Prompt03
 started the second repair phase; prompt04 continued it before returning58f,
 which failed its first actual upstream native specimen. Prompt05's third repair
 returned0715 and failed independent generated-syntax review before IAB. Prompt06
-is the fourth actual cycle (one further actual cycle remains after it). All six
-issued documents are preserved;02 was unexecuted,03/04 one executing phase.
+was the fourth actual cycle: its41bd observer passed syntax and the full native
+upstream-classic calibration, but the candidate's first GET stopped after config
+with no HTTP or ACK. Prompt07 is the fifth and final actual repair: the minimal
+product dispatch-parenthesis correction. All seven numbered issued documents
+are preserved;02 was unexecuted,03/04 one executing phase.
 No budget reset and no RF acceptance.
 Supporting evidence in
 `artifacts/` serves actual validation/reproduction/review: command summaries,
