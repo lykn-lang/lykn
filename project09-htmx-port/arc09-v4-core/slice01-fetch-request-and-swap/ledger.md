@@ -22,3 +22,24 @@ product defect or a failed IAB observation. Source build/cold identity/staging/
 IIFE/example/route-200 reports remain doer-attested at their recorded inputs;
 none is promoted to an independently accepted RF. Refinement01 addresses those
 oracle gaps and completes the originally required full/native/review gates.
+
+## Refinement01 independent return and refinement02
+
+2026-12-17, candidate c91d03eb: all RF rows remain open. The
+[unchanged independent source return](artifacts/refinement01-crc-readiness.md)
+requires RF02's captured intermediate ctx/request equality to gate the whole-case
+observer result. RF04 additionally requires real arrival order, not merely phase
+counts. Refinement02 supplies fixed per-case phase/identity folds in the existing
+observer and preserves every previous witness. These are oracle defects, not a
+claim of failed product behavior. No IAB specimen has run.
+
+Independent build/dist5, cold1/1 and IIFE observations and separately reproduced
+eight real HTTP predicate controls remain narrow evidence for unchanged inputs,
+subject to final byte applicability. CC's c91 full make success is attested with
+an incomplete tool transcript, not a complete retained log or independent full
+gate. Raw doer [run03](artifacts/refinement01-protocol-run03.log), its
+[earlier failed run](artifacts/refinement01-protocol-failed.log), and
+[implementation record](artifacts/refinement01-cc-record.md) retain exact scope,
+failures and qualifications. Neither an HTTP oracle pass nor package staging
+closes a required native RF. Current assignment: `cc-prompt-iteration02.md`;
+second refinement of five, same approved roles and source worktree.

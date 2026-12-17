@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Usable v4 Fetch request and selected swap
@@ -26,10 +26,11 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The current assignment is [cc-prompt-iteration01.md](cc-prompt-iteration01.md),
+The current assignment is [cc-prompt-iteration02.md](cc-prompt-iteration02.md),
 required-full with this plan and [ledger](ledger.md). The initial
 [cc-prompt.md](cc-prompt.md) is preserved. Five follow-up refinements maximum;
-new contexts never reset the budget. Refinement01 is issued; none is accepted.
+new contexts never reset the budget. Refinement01 returned for further readiness
+correction; refinement02 is issued. None is accepted.
 Supporting evidence in
 `artifacts/` serves actual validation/reproduction/review: command summaries,
 failures, exact candidate/tool IDs, primary/raw native receipts and review. Use
@@ -137,7 +138,53 @@ actual example startup remain execution prerequisites, not asserted successes.
   predicate. Existing native case families, core scope and independent gates
   remain unchanged. Root browser release is held until CRC readiness.
 
+- 2026-12-17 `cc-prompt-iteration02.md`: second refinement, predecessor
+  `cc-prompt-iteration01.md`, active for RF02/RF04/RF07 captured identity/order
+  gating and remaining original gates. Same roles, source branch and endpoint;
+  no RF acceptance or IAB release.
+
 ## Actual role dispatch and directive acknowledgement
+
+2026-12-17 refinement02 issue: predecessor refinement01 returned source
+`e2502141b27f6949b093b703223cb25486d5791f`, then lint-only observer rename
+`c91d03ebbf423e8a8af0bf303865ccac0d5f2910` (24 changed lines; product/server/
+protocol bytes unchanged). CC reports full make check exit0, lint252/zero and
+docs486/zero, with truncated tool transcript and no complete make log. The
+[preserved CC record](artifacts/refinement01-cc-record.md) retains that limit,
+the first PATH-triggered installer effect/unknown pre-state, and the corrected
+digest transcription. Actual [final eight-control HTTP log](artifacts/refinement01-protocol-run03.log)
+and [earlier failed protocol run](artifacts/refinement01-protocol-failed.log)
+are distinct native oracle evidence, not browser proof. CDC directly verified
+final log SHA-256 `8450b8cf649ba4a4fd8a02d9cccd8a13d9a9eccabc1926289e4cc533f0d5e7ee`.
+
+The [version-qualified independent CRC return](artifacts/refinement01-crc-readiness.md)
+finds that intermediate strict ctx/request identity and event arrival order do
+not gate the final observer predicate. Independent package build/dist5,
+cold1/1 and IIFE observations remain narrow checks; all RFs stay open.
+The later [expanded CRC reproduction](artifacts/refinement01-crc-reproduction.md),
+SHA-256 `36526916affc8b2d147d0a0a61702b48d54fa9c6705a9edabf5610e9c209de3c`,
+retains that first return verbatim and adds emitted inspection, accepted staged
+config/owned-lock IIFE, cold staged consumer and the real eight-control run.
+[Independent raw HTTP output](artifacts/refinement01-crc-protocol.stdout) has
+SHA-256 `8f8041f42a61dad60a3b59acb031d6774e4d19e3bdda16980abd247161307fee`.
+These independently reproduced checks do not establish browser behavior.
+Refinement02 preserves existing captured phases/case controls and adds minimal
+first-failure identity/order folds to the existing observer, with no new stimulus
+or framework. CDC re-inspected c91 functions and pinned source configuration,
+config cancellation, request/swap/settle/terminal sequence before issue. Guide
+application: source Lykn strict `=` reference equality, controlled cell/express
+and bound receiver rules; prompt-authoring causal repair and correction review;
+testing proportionate source/emission plus original native checks. Exact
+204 no-settle/around-swap and config-cancel sink are specified, not inferred
+from a generic no-swap label. Parent/root corroborated this fixed-fold design.
+Same explicit Luna/high CC/CRC contexts are retained; CRC authors no fixes and
+root retains exclusive IAB. This is the second of five refinements, not a reset.
+
+Author readiness: inspected actual functions/callers, resolved expected phases
+from b3ad39a, specified executable private fold/fail-closed diagnostics and
+affected gates, retained exact unchanged inputs subject to CRC applicability,
+and bounded the complete-reading packet. No material design question remains
+for this observer-only repair; actual product/native conclusions remain open.
 
 2026-12-17, initial open-set/prompt commit
 `98efd797d457737ce36a84c8e76683083d3fa75c`:
