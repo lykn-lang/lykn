@@ -75,6 +75,72 @@
       #a("HX-Target" target)
       #a("HX-Request-Type" request-type))))
 
+(func multipart-body
+  :returns :any
+  :body
+    (bind body (new FormData))
+    (body:append "upload"
+      (new File #a((new Uint8Array #a(0 195 169 255)))
+        "s2-binary.bin" (obj :type "application/octet-stream")))
+    (body:append "upload"
+      (new File #a((new Uint8Array #a(111 107)))
+        "s2-repeat.txt" (obj :type "text/plain")))
+    body)
+
+(async
+  (func held-partial-body-check
+    :returns :void
+    :body
+      (bind probe (crypto:randomUUID))
+      (bind started-at (Date:now))
+      (bind wire-status (cell null))
+      (bind wire-error (cell null))
+      (bind source-controller (cell null))
+      (bind source-close-error (cell null))
+      (bind partial-stream
+        (new ReadableStream
+          (obj :start
+            (fn (:any controller)
+              (reset! source-controller controller)
+              (controller:enqueue (new Uint8Array #a(0 195 169 255)))))))
+      (try
+        (bind wire-response
+          (await (fetch
+            (template origin "/protocol/held-partial?probe=" probe)
+            (obj :method "POST" :body partial-stream :duplex "half"
+              :signal (AbortSignal:timeout 9000)))))
+        (reset! wire-status wire-response:status)
+        (catch error
+          (reset! wire-error (obj :name error:name :message error:message))
+          null))
+      (try
+        (bind upload-controller (express source-controller))
+        (upload-controller:close)
+        (catch error
+          (reset! source-close-error (obj :name error:name :message error:message))
+          null))
+      (bind receipt-response
+        (await (fetch
+          (template origin "/protocol/held-partial-receipt?probe=" probe)
+          (obj :signal (AbortSignal:timeout 5000)))))
+      (bind receipt (await (read-json receipt-response "held-partial-receipt")))
+      (require
+        (and (= receipt-response:status 200)
+             (= receipt:probe probe)
+             (= receipt:errorName "TimeoutError")
+             (= receipt:readerCancelSettled true)
+             (= receipt:readerReleased true)
+             (= receipt:requestBodyLocked false)
+             (= receipt:cleanupErrors:length 0)
+             (or (= (express wire-status) 408) (express wire-error)))
+        "held partial HTTP body awaited reader cancellation and released body lock")
+      (console:log
+        (JSON:stringify
+          (obj :heldPartialProbe probe :wireStatus (express wire-status)
+            :wireError (express wire-error) :elapsedMs (- (Date:now) started-at)
+            :sourceCloseError (express source-close-error)
+            :cleanupErrors receipt:cleanupErrors :serverReceipt receipt)))))
+
 (async
   (func send-request
     :args (:any state :string method :string path :string source :string target :string request-type :any body :any extra-headers)
@@ -125,6 +191,9 @@
         "/request/post?runId=PLACEHOLDER" "form#post-form" "div#post-result" "partial"
         "field=changed&repeat=one&repeat=two"
         #a(#a("Content-Type" "application/x-www-form-urlencoded") #a("X-Probe" "changed")) true ""))
+      (await (run-control "positive native multipart wire body" "multipart-form" "POST"
+        "/request/multipart?runId=PLACEHOLDER" "form#multipart-form" "div#multipart-result" "partial"
+        (multipart-body) null true ""))
       (await (run-control "positive cancellation with zero global entries" "config-cancel-button" "NONE"
         "" "button#config-cancel-button" "button#config-cancel-button" "partial" null null true ""))
       (await (run-control "reject wrong GET method" "get-form" "HEAD"
@@ -143,8 +212,12 @@
       (await (run-control "reject cancelled case with unknown global request" "config-cancel-button" "GET"
         "/protocol/unknown" "button#config-cancel-button" "button#config-cancel-button" "partial" ""
         null false "global-entry-count"))
+      (await (held-partial-body-check))
       (if (= (express failed) 0)
         (console:log (template "PROTOCOL CHECK PASS: " (express total) " literal controls"))
         (throw (new Error (template "protocol checks failed: " (express failed) "/" (express total)))))))
 
-(await (run-protocol-checks))
+(await
+  (if (= (get Deno.args 0) "held-partial-only")
+    (held-partial-body-check)
+    (run-protocol-checks)))

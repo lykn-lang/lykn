@@ -5,6 +5,8 @@
 (bind terminal-status (document:getElementById "terminal-status"))
 (bind mode document:body:dataset:mode)
 (bind run-id document:body:dataset:runId)
+(bind search-params (new URLSearchParams window:location:search))
+(bind profile (?? (search-params:get "profile") "default"))
 (bind events (array))
 (bind failures (array))
 (bind ctx-by-request (new Map))
@@ -17,9 +19,14 @@
 (bind form-data-proof (new Map))
 (bind task-request-key (new Map))
 (bind old-source (cell null))
+(bind shadow-control (cell null))
+(bind request-mode-before (new Map))
+(bind request-probe-before (new Map))
 (bind terminal-count (cell 0))
 (bind request-count (cell 0))
 (bind outside-reference (document:getElementById "selected-outside"))
+(bind prefix-meta-sibling-element (document:getElementById "prefix-meta-sibling"))
+(bind prefix-meta-sibling-initial prefix-meta-sibling-element:textContent)
 (bind indicator-element (document:getElementById "request-indicator"))
 (bind bare-parent-element (document:getElementById "bare-parent-result"))
 (bind direct-parent-element (document:getElementById "direct-parent-result"))
@@ -31,7 +38,15 @@
 (bind native-listen (js:bind document:addEventListener document))
 (bind window-listen (js:bind window:addEventListener window))
 (bind enable-ids #a(
-  "get-button" "post-button" "put-button" "patch-button" "delete-button"
+  "get-button" "post-button" "multipart-send-button" "prepare-files-button"
+  "put-button" "patch-button" "delete-button"
+  "truthy-action-button" "empty-action-button" "query-body-button"
+  "early-config-button" "late-config-button" "dialog-button"
+  "invalid-button" "validate-button" "novalidate-button" "controls-button"
+  "nonform-get-button" "nonform-delete-button" "get-include-button"
+  "native-fallback-button" "values-launch-button" "mode-button" "malformed-button"
+  "guest-js-action-button" "guest-javascript-action-button"
+  "prefix-meta-button"
   "bare-parent-button" "explicit-inherited-button" "direct-override-button"
   "alias-button" "config-cancel-button" "before-cancel-button"
   "status-418-button" "status-204-button" "process-twice-button"
@@ -45,6 +60,48 @@
     (set! trace-element:textContent
       (template trace-element:textContent (JSON:stringify value) "\n")))
 
+(func assert-runtime-hcon
+  :args (:any hcon)
+  :returns :void
+  :body
+    (bind parsed (hcon:parse "delay:100ms once:false count:42 sse.mode:once from:<ul > li/>"))
+    (bind split-values (hcon:split "[a,b],(c,d),<e,f/>,\"g,h\",i"))
+    (bind merged (hcon:merge (obj :sse (obj :mode "once")) (obj :sse (obj :maxRetries 5))))
+    (bind falsey (hcon:parse "changed:false count:0 blank:''"))
+    (bind empty-false (hcon:parse false))
+    (bind empty-zero (hcon:parse 0))
+    (bind empty-null (hcon:parse null))
+    (bind empty-string (hcon:parse ""))
+    (if (and (= parsed:delay "100ms") (= parsed:once false) (= parsed:count 42)
+             (= parsed:sse:mode "once") (= parsed:from "ul > li")
+             (= split-values:length 5) (= (get split-values 0) "[a,b]")
+             (= (get split-values 1) "(c,d)") (= (get split-values 2) "<e,f/>")
+             (= (get split-values 3) "\"g,h\"") (= (get split-values 4) "i")
+             (= merged:sse:mode "once") (= merged:sse:maxRetries 5)
+             (= falsey:changed false) (= falsey:count 0) (= falsey:blank "")
+             (= (Object:keys empty-false):length 0)
+             (= (Object:keys empty-zero):length 0)
+             (= (Object:keys empty-null):length 0)
+             (= (Object:keys empty-string):length 0))
+      null
+      (throw (new Error "runtime HCON parse/split/merge or falsey corpus mismatch"))))
+
+(func ack-invalid-form
+  :args (:string case-id :string route)
+  :returns :void
+  :body
+    (setTimeout
+      (fn ()
+        (bind form (document:getElementById case-id))
+        (bind required-control (form:querySelector "input[required]"))
+        (post-ack
+          (obj :runId run-id :mode mode :sourceId case-id
+            :requestKey (template run-id "|" route) :url null
+            :formInvalid (not required-control:validity:valid)
+            :formNoValidate form:noValidate
+            :hxValidate (form:getAttribute "hx-validate"))))
+      150))
+
 (func fail-terminal
   :args (:string message)
   :returns :void
@@ -53,19 +110,42 @@
     (set! terminal-status:textContent
       (template "FAILED: " message)))
 
+(bind control-by-source (new Map #a(
+  #a("multipart-form" "multipart-send-button")
+  #a("multipart-fallback-form" "multipart-fallback-send-button")
+  #a("get-form" "get-button")
+  #a("post-form" "post-button")
+  #a("query-body-form" "query-body-button")
+  #a("early-config-form" "early-config-button")
+  #a("native-fallback-form" "native-fallback-button")
+  #a("values-form" "values-launch-button")
+  #a("novalidate-form" "novalidate-button")
+  #a("controls-form" "controls-button")
+  #a("invalid-form" "invalid-button")
+  #a("validate-form" "validate-button"))))
+(bind advanced-route-sources (new Set #a(
+  "truthy-action-button" "empty-action-button" "query-body-form"
+  "early-config-form" "late-config-button" "dialog-button"
+  "novalidate-form" "controls-form" "nonform-get-button"
+  "nonform-delete-button" "get-include-button" "native-fallback-form"
+  "values-form" "mode-button" "no-inheritance-button" "append-order-button")))
+
 (func control-for
   :args (:string source-id)
   :returns :any
   :body
-    (if (= source-id "get-form") (document:getElementById "get-button")
-      (if (= source-id "post-form") (document:getElementById "post-button")
-        (document:getElementById source-id))))
+    (if (= source-id "shadow-include-button")
+      (express shadow-control)
+      (do
+        (bind mapped-id (control-by-source:get source-id))
+        (document:getElementById (?? mapped-id source-id)))))
 
 (func indicator-for
   :args (:string source-id)
   :returns :any
   :body
-    (if (or (= source-id "get-form") (= source-id "post-form"))
+    (if (or (= source-id "multipart-form") (= source-id "multipart-fallback-form")
+        (or (= source-id "get-form") (= source-id "post-form")))
       indicator-element
       (control-for source-id)))
 
@@ -75,31 +155,61 @@
   :body
     (if (and ctx ctx:request ctx:request:action)
       (do
-        (bind request-url (new URL ctx:request:action window:location:href))
-        (template run-id "|" request-url:pathname))
+        (if (or (ctx:request:action:startsWith "js:")
+                (ctx:request:action:startsWith "javascript:"))
+          (template run-id "|guest|" ctx:request:action)
+          (do
+            (bind request-url (new URL ctx:request:action window:location:href))
+            (template run-id "|" request-url:pathname))))
       ""))
 
 (func result-for
   :args (:string source-id)
   :returns :any
   :body
-    (if (= source-id "get-form") (document:getElementById "get-result")
-      (if (= source-id "post-form") (document:getElementById "post-result")
-        (if (or (= source-id "put-button") (or (= source-id "patch-button") (= source-id "delete-button")))
-          (document:getElementById "verb-result")
-          (if (= source-id "bare-parent-button") (document:getElementById "bare-parent-button")
-            (if (= source-id "explicit-inherited-button") (document:getElementById "selected-target")
-              (if (= source-id "direct-override-button") (document:getElementById "direct-child-result")
-                (if (= source-id "alias-button") (document:getElementById "alias-result")
-                  (if (or (= source-id "status-418-button") (= source-id "status-204-button"))
-                    (document:getElementById "status-result")
-                    (if (= source-id "once-button") (document:getElementById "process-result")
-                      (if (= source-id "insert-button") (document:getElementById "insert-target")
-                        (if (= source-id "inserted-button") (document:getElementById "insert-result") null))))))))))))
+    (if (advanced-route-sources:has source-id)
+      (document:getElementById "advanced-result")
+      (if (= source-id "prefix-meta-button")
+        (document:getElementById "prefix-meta-result")
+        (if (= source-id "shadow-include-button")
+          (express shadow-control)
+          (if (= source-id "multipart-form") (document:getElementById "multipart-result")
+            (if (= source-id "multipart-fallback-form") (document:getElementById "multipart-fallback-result")
+            (if (= source-id "get-form") (document:getElementById "get-result")
+              (if (= source-id "post-form") (document:getElementById "post-result")
+                (if (or (= source-id "put-button") (or (= source-id "patch-button") (= source-id "delete-button")))
+                  (document:getElementById "verb-result")
+                  (if (= source-id "bare-parent-button") (document:getElementById "bare-parent-button")
+                    (if (= source-id "explicit-inherited-button") (document:getElementById "selected-target")
+                      (if (= source-id "direct-override-button") (document:getElementById "direct-child-result")
+                        (if (= source-id "alias-button") (document:getElementById "alias-result")
+                          (if (or (= source-id "status-418-button") (= source-id "status-204-button"))
+                            (document:getElementById "status-result")
+                            (if (= source-id "once-button") (document:getElementById "process-result")
+                              (if (= source-id "insert-button") (document:getElementById "insert-target")
+                                (if (= source-id "inserted-button") (document:getElementById "insert-result") null)))))))))))))))))
 
 (bind expected-routes (new Map #a(
   #a("get-form" "/request/get")
   #a("post-form" "/request/post")
+  #a("truthy-action-button" "/request/truthy-action")
+  #a("empty-action-button" "/request/empty-action")
+  #a("query-body-form" "/request/query-body")
+  #a("early-config-form" "/request/early-config")
+  #a("late-config-button" "/request/late-config")
+  #a("native-fallback-form" "/request/native-fallback")
+  #a("nonform-get-button" "/request/nonform-get")
+  #a("nonform-delete-button" "/request/nonform-delete")
+  #a("get-include-button" "/request/get-include")
+  #a("values-form" "/request/values")
+  #a("mode-button" "/request/mode")
+  #a("malformed-button" "/request/malformed")
+  #a("prefix-meta-button" "/request/prefix-meta")
+  #a("shadow-include-button" "/request/shadow-include")
+  #a("no-inheritance-button" "/request/no-inheritance")
+  #a("append-order-button" "/request/append-order")
+  #a("multipart-form" "/request/multipart")
+  #a("multipart-fallback-form" "/request/multipart-fallback")
   #a("put-button" "/request/put")
   #a("patch-button" "/request/patch")
   #a("delete-button" "/request/delete")
@@ -176,7 +286,16 @@
     (bind expected
       (if snapshot:sourceDetached
         #a()
-        (if (= contract-source-id "config-cancel-button")
+        (if (or (= contract-source-id "guest-js-action-button")
+                (= contract-source-id "guest-javascript-action-button"))
+          #a("htmx:config:request")
+          (if (= contract-source-id "malformed-button")
+          #a("htmx:error")
+          (if (= contract-source-id "dialog-button")
+            #a("htmx:config:request")
+            (if (or (= contract-source-id "invalid-form") (= contract-source-id "validate-form"))
+              #a()
+              (if (= contract-source-id "config-cancel-button")
           #a("htmx:config:request")
           (if (= contract-source-id "before-cancel-button")
             #a("htmx:config:request" "htmx:before:request" "htmx:finally:request")
@@ -184,7 +303,7 @@
               #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:before:swap" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")
               (if (= status 418)
                 #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:response:error" "htmx:before:swap" "htmx:before:settle" "htmx:after:settle" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")
-                #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:before:swap" "htmx:before:settle" "htmx:after:settle" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")))))))
+                  #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:before:swap" "htmx:before:settle" "htmx:after:settle" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")))))))))))
     (bind expected-index (cell 0))
     (bind identity-failure (cell null))
     (bind order-failure (cell null))
@@ -194,7 +313,7 @@
           (bind task-only
             (or (= item:eventType "htmx:before:settle")
                 (= item:eventType "htmx:after:settle")))
-          (if (and (not task-only)
+          (if (and (not task-only) (!= contract-source-id "malformed-button")
                    (or (!= item:sameCtx true) (!= item:sameRequest true)))
             (if (express identity-failure)
               null
@@ -248,6 +367,43 @@
     (bind no-swap (= snapshot:responseStatus 204))
     (bind cleanup-ok
       (and snapshot:afterCleanup:controlReleased snapshot:afterCleanup:indicatorReleased))
+    (if (= witness-source-id "malformed-button")
+      (return (and phase-result:ok (= (phase-count stable-key "htmx:error") 1)
+                   (= snapshot:errorName "SyntaxError")
+                   (= config-count 0) (= finally-count 0) (= before-count 0)))
+      null)
+    (if (or (= witness-source-id "guest-js-action-button")
+            (= witness-source-id "guest-javascript-action-button"))
+      (return (and phase-result:ok (= config-count 1) (= before-count 0)
+                   (= finally-count 0) (= snapshot:guestResult true)
+                   (= snapshot:guestCleaned true)
+                   (= snapshot:action snapshot:expectedGuestAction)))
+      null)
+    (if (= witness-source-id "dialog-button")
+      (return (and phase-result:ok (= config-count 1) (= before-count 0) (= finally-count 0)))
+      null)
+    (if (= witness-source-id "prefix-meta-button")
+      (return
+        (and refs-same phase-result:ok
+             (= config-count 1) (= before-count 1) (= before-response-count 1)
+             (= after-request-count 1) (= finally-count 1)
+             (result-text:includes expected-route)
+             (= snapshot:prefixTargetId "prefix-meta-result")
+             snapshot:prefixActualTarget
+             (= snapshot:prefixSourceConnected false)
+             (= snapshot:prefixSiblingPresent true)
+             snapshot:prefixSiblingSameNode
+             (= snapshot:prefixSiblingText prefix-meta-sibling-initial)))
+      null)
+    (if (or (= witness-source-id "invalid-form") (= witness-source-id "validate-form"))
+      (return
+        (and phase-result:ok
+             (= config-count 0) (= before-count 0) (= finally-count 0)
+             snapshot:formInvalid
+             (if (= witness-source-id "invalid-form")
+               (and (= snapshot:formNoValidate false) (= snapshot:hxValidate null))
+               (and (= snapshot:formNoValidate true) (= snapshot:hxValidate "true")))))
+      null)
     (if (= witness-source-id "config-cancel-button")
       (and refs-same phase-result:ok
            (= config-count 1)
@@ -315,6 +471,59 @@
              (if (or (= witness-source-id "get-form") (= witness-source-id "post-form"))
                (form-data-proof:has stable-key)
                true)
+             (if (or (= witness-source-id "get-form") (= witness-source-id "post-form")
+                     (= witness-source-id "put-button") (= witness-source-id "patch-button")
+                     (= witness-source-id "multipart-form") (= witness-source-id "multipart-fallback-form")
+                     (= witness-source-id "native-fallback-form") (= witness-source-id "controls-form")
+                     (= witness-source-id "novalidate-form"))
+               (and snapshot:requestFormSame (= snapshot:credentials "same-origin")
+                    (= snapshot:sourceFormId snapshot:requestFormId)
+                    (= snapshot:requestFormId
+                      (if (= witness-source-id "get-form") "get-form"
+                        (if (= witness-source-id "post-form") "post-form"
+                          (if (= witness-source-id "put-button") "put-form"
+                            (if (= witness-source-id "patch-button") "patch-form"
+                              (if (= witness-source-id "multipart-form") "multipart-form"
+                                (if (= witness-source-id "multipart-fallback-form") "multipart-fallback-form"
+                                  (if (= witness-source-id "native-fallback-form") "native-fallback-form"
+                                    (if (= witness-source-id "controls-form") "controls-form" "novalidate-form")))))))))
+                    (= snapshot:requestSubmitterType snapshot:rawSubmitterType)
+                    (= snapshot:requestSubmitterId snapshot:rawSubmitterId))
+               true)
+             (if (= witness-source-id "put-button") (= snapshot:bodyText "put=inside") true)
+             (if (= witness-source-id "patch-button")
+               (and (= snapshot:bodyText "patch=inside&submitter=source")
+                    (= snapshot:sourceEventType "click")
+                    (= snapshot:rawSubmitterType "undefined")
+                    (= snapshot:requestSubmitterType "undefined")
+                    (= snapshot:sourceDefaultPrevented true))
+               true)
+             (if (= witness-source-id "get-form")
+               (and (= snapshot:anchor "s2-anchor")
+                    (not (snapshot:url:includes "#")))
+               true)
+             (if (= witness-source-id "post-form")
+               (and (= snapshot:formEnctype "multipart/form-data")
+                    (= snapshot:hxEncoding "application/x-www-form-urlencoded"))
+               true)
+             (if (or (= witness-source-id "get-form") (= witness-source-id "post-form")
+                     (= witness-source-id "multipart-form") (= witness-source-id "multipart-fallback-form")
+                     (= witness-source-id "native-fallback-form") (= witness-source-id "controls-form")
+                     (= witness-source-id "novalidate-form"))
+               (and (= snapshot:rawSubmitterType "object")
+                    (= snapshot:sourceEventType "submit")
+                    (= snapshot:rawSubmitterId
+                      (if (= witness-source-id "get-form") "get-button"
+                        (if (= witness-source-id "post-form") "post-button"
+                          (if (= witness-source-id "multipart-form") "multipart-send-button"
+                            (if (= witness-source-id "multipart-fallback-form") "multipart-fallback-send-button"
+                              (if (= witness-source-id "native-fallback-form") "native-fallback-button"
+                                (if (= witness-source-id "controls-form") "controls-button" "novalidate-button"))))))))
+               true)
+             (if (= witness-source-id "multipart-form") (= snapshot:hxEncoding "multipart/form-data") true)
+             (if (= witness-source-id "multipart-fallback-form")
+               (and (= snapshot:formEnctype "multipart/form-data") (= snapshot:hxEncoding null))
+               true)
              (if (= witness-source-id "insert-button")
                (and (= snapshot:insertSourceConnected false)
                     (= snapshot:insertedButtonId "inserted-button")
@@ -352,10 +561,14 @@
     (bind event-ctx (if has-ctx detail:ctx null))
     (bind event-request (if (and event-ctx event-ctx:request) event-ctx:request null))
     (bind event-body (if (and event-request event-request:body) event-request:body null))
+    (bind source-form (if (and event-ctx event-ctx:sourceElement)
+      (if event-ctx:sourceElement:form event-ctx:sourceElement:form
+        (event-ctx:sourceElement:closest "form")) null))
+    (bind request-form (if event-request event-request:form null))
     (bind stable-key
       (if (and detail detail:task (task-request-key:has detail:task))
         (task-request-key:get detail:task)
-        (request-key event-ctx)))
+        (if (= event:type "htmx:error") (template run-id "|/request/malformed") (request-key event-ctx))))
     (bind original-source-id
       (if (case-id-by-request:has stable-key) (case-id-by-request:get stable-key)
         (if (= name "programmatic-detached-source-click") name
@@ -422,6 +635,9 @@
            (first-content:classList:contains "htmx-added") null)
          :settleTasksCount (if (and detail detail:settleTasks) detail:settleTasks:length null)
          :eventDefaultPrevented event:defaultPrevented
+         :sourceDefaultPrevented (if (and event-ctx event-ctx:sourceEvent)
+           event-ctx:sourceEvent:defaultPrevented null)
+         :sourceEventType (if (and event-ctx event-ctx:sourceEvent) event-ctx:sourceEvent:type null)
          :sourceId original-source-id
          :sameCtx same-ctx
          :sameRequest same-request
@@ -430,11 +646,61 @@
          :indicatorActive (if watched-indicator (watched-indicator:className:includes "htmx-request") false)
          :status (if event-ctx event-ctx:status null)
          :method (if event-request event-request:method null)
+         :requestMode (if event-request event-request:mode null)
+         :requestModeBefore (if (request-mode-before:has stable-key) (request-mode-before:get stable-key) null)
+         :probeBeforeEvent (if (request-probe-before:has stable-key) (request-probe-before:get stable-key) null)
          :url (if event-request event-request:action null)
+         :action (if event-request event-request:action null)
+         :expectedGuestAction (if (= original-source-id "guest-js-action-button") "js:window.testExecuted = true"
+           (if (= original-source-id "guest-javascript-action-button") "javascript:window.testExecuted = true" null))
+         :anchor (if event-request event-request:anchor null)
+         :credentials (if event-request event-request:credentials null)
+         :requestFormSame (if (or (= original-source-id "get-form") (= original-source-id "post-form")
+             (= original-source-id "put-button") (= original-source-id "patch-button")
+             (= original-source-id "multipart-form") (= original-source-id "multipart-fallback-form")
+             (= original-source-id "native-fallback-form") (= original-source-id "controls-form")
+             (= original-source-id "novalidate-form"))
+           (= request-form source-form) null)
+         :sourceFormId (if source-form source-form:id null)
+         :requestFormId (if request-form request-form:id null)
+         :rawSubmitterType (if event-ctx (js:typeof event-ctx:sourceEvent:submitter) "undefined")
+         :rawSubmitterId (if (and event-ctx event-ctx:sourceEvent event-ctx:sourceEvent:submitter)
+           event-ctx:sourceEvent:submitter:id null)
+         :requestSubmitterType (if event-request (js:typeof event-request:submitter) "undefined")
+         :requestSubmitterId (if (and event-request event-request:submitter)
+           event-request:submitter:id null)
+         :bodyText (if (and event-request event-request:body
+                    (= event-request:body:constructor:name "URLSearchParams"))
+                    (event-request:body:toString) null)
+         :formEnctype (if source-form source-form:enctype null)
+         :hxEncoding (if source-form (source-form:getAttribute "hx-encoding") null)
+         :bodyClass (if (and event-request event-request:body)
+           event-request:body:constructor:name null)
          :probeHeader (if event-request (get event-request:headers "X-Probe") null)
          :rawResponseBodyUsed (if raw-response raw-response:bodyUsed null)
          :responseStatus (if (and event-ctx event-ctx:response) event-ctx:response:status null)
+         :errorName (if (and detail detail:error) detail:error:name null)
+         :guestResult (if (or (= original-source-id "guest-js-action-button")
+                              (= original-source-id "guest-javascript-action-button"))
+                        (= window:testExecuted true) null)
+         :guestCleaned (if (or (= original-source-id "guest-js-action-button")
+                               (= original-source-id "guest-javascript-action-button"))
+                         (not (Reflect:has window "testExecuted")) null)
          :resultText result-text
+         :prefixTargetId (if (= original-source-id "prefix-meta-button") result-element:id null)
+         :prefixActualTarget (if (and (= original-source-id "prefix-meta-button") event-ctx)
+           (= event-ctx:target result-element)
+           null)
+         :prefixSourceConnected (if (= original-source-id "prefix-meta-button") watched-control:isConnected null)
+         :prefixSiblingPresent (if (= original-source-id "prefix-meta-button")
+           (!= (document:getElementById "prefix-meta-sibling") null)
+           null)
+         :prefixSiblingText (if (= original-source-id "prefix-meta-button")
+           (if prefix-meta-sibling-element prefix-meta-sibling-element:textContent null)
+           null)
+         :prefixSiblingSameNode (if (= original-source-id "prefix-meta-button")
+           (= prefix-meta-sibling-element (document:getElementById "prefix-meta-sibling"))
+           null)
          :insertSourceConnected (if (= original-source-id "insert-button") watched-control:isConnected null)
          :insertedButtonId (if inserted-button inserted-button:id null)
          :insertedButtonTag (if inserted-button inserted-button:tagName null)
@@ -466,7 +732,10 @@
       (bind expected-http
         (if (and snapshot:url
                  (!= snapshot:sourceId "config-cancel-button")
-                 (!= snapshot:sourceId "before-cancel-button"))
+                 (!= snapshot:sourceId "before-cancel-button")
+                 (!= snapshot:sourceId "dialog-button")
+                 (!= snapshot:sourceId "guest-js-action-button")
+                 (!= snapshot:sourceId "guest-javascript-action-button"))
           true
           (if snapshot:url false null)))
       (bind phase-result (phase-contract snapshot))
@@ -553,13 +822,13 @@
     (bind has-ctx (and detail detail:ctx))
     (bind ctx (if has-ctx detail:ctx null))
     (bind has-request (and ctx ctx:request))
-    (bind source-id (if (and ctx ctx:sourceElement) ctx:sourceElement:id ""))
+    (bind source-id (if (and ctx ctx:sourceElement) ctx:sourceElement:id (if event:target event:target:id "")))
     (if (and (= event-name "htmx:before:swap") has-ctx detail:tasks)
       (for-of task detail:tasks (task-request-key:set task (request-key ctx)))
       null)
     (if (and (!= event-name "htmx:before:settle")
              (!= event-name "htmx:after:settle")
-             (not has-ctx))
+             (and (not has-ctx) (!= event-name "htmx:error")))
       (fail-terminal (template event-name " arrived without its required ctx"))
       null)
     (if (and (= event-name "htmx:config:request") (not has-request))
@@ -591,6 +860,20 @@
             (ctx:request:body:set "field" "changed")
             (Reflect:set ctx:request:headers "X-Probe" "changed"))
           null)
+        (if (= source-id "late-config-button") (set! ctx:request:method "POST") null)
+        (if (= source-id "mode-button")
+          (do
+            (request-mode-before:set stable-key ctx:request:mode)
+            (set! ctx:request:mode "cors"))
+          null)
+        (if (= source-id "values-form")
+          (do
+            (request-probe-before:set stable-key (get ctx:request:headers "X-Probe"))
+            (if (!= (get ctx:request:headers "i1") "test")
+              (fail-terminal "guest hx-headers value i1 was not applied before config:request")
+              null)
+            (Reflect:set ctx:request:headers "X-Probe" "event-stage"))
+          null)
         (if (= source-id "status-204-button")
           (reset! status-at-204 status-element:textContent)
           null)
@@ -620,6 +903,24 @@
         (fail-terminal (template event-name " arrived without detail.task")))
       null)
     (append-trace snapshot)
+    (if (= event-name "htmx:error") (post-ack snapshot) null)
+    (if (and (= event-name "htmx:config:request")
+             (or (= source-id "guest-js-action-button")
+                 (= source-id "guest-javascript-action-button")))
+      (setTimeout
+        (fn ()
+          (bind latest (phase-snapshot snapshot:requestKey "htmx:config:request"))
+          (bind guest-result (= window:testExecuted true))
+          (Reflect:deleteProperty window "testExecuted")
+          (if latest
+            (post-ack (assoc (assoc latest :guestResult guest-result)
+              :guestCleaned (not (Reflect:has window "testExecuted"))))
+            (fail-terminal "guest action config event snapshot is missing")))
+        0)
+      null)
+    (if (and (= event-name "htmx:config:request") (= source-id "dialog-button"))
+      (setTimeout (fn () (post-ack snapshot)) 100)
+      null)
     (if (= source-id "config-cancel-button")
       (setTimeout
         (fn ()
@@ -650,6 +951,18 @@
               (fail-terminal "finally cleanup did not release control and indicator"))
             (post-ack (assoc snapshot :afterCleanup after-cleanup)))
           0))
+      null)
+    (if (and (= event-name "htmx:finally:request") (= source-id "prefix-meta-button"))
+      (setTimeout
+        (fn ()
+          (bind stable-key snapshot:requestKey)
+          (bind detached-control (if (control-by-request:has stable-key)
+            (control-by-request:get stable-key)
+            null))
+          (if detached-control
+            (verify-detached-source detached-control)
+            (fail-terminal "prefix-meta target swap did not retain its original source reference")))
+        0)
       null))
 
 (func listen-runtime
@@ -679,6 +992,17 @@
         (if (!= runtime-version "4.0.2")
           (throw (new Error (template "expected runtime 4.0.2; received " runtime-version)))
           null)
+        (bind hcon (cell null))
+        (if runtime:__HCON
+          (reset! hcon runtime:__HCON)
+          (if runtime:registerExtension
+            (runtime:registerExtension "lykn-s2-hcon-probe"
+              (obj :init (fn (:any api) (reset! hcon api:HCON))))
+            null))
+        (if (not (express hcon))
+          (throw (new Error "runtime does not expose HCON through its candidate seam or real extension init"))
+          null)
+        (assert-runtime-hcon (express hcon))
         (for-of helper #a(
           #a("append-trace" append-trace)
           #a("fail-terminal" fail-terminal)
@@ -714,6 +1038,7 @@
         (listen-runtime "htmx:before:settle")
         (listen-runtime "htmx:after:settle")
         (listen-runtime "htmx:finally:request")
+        (listen-runtime "htmx:error")
         (await
           (new Promise
             (fn (:any resolve)
@@ -726,9 +1051,67 @@
                  (= baseline:runId run-id))
           null
           (throw (new Error (template "page baseline failed: " baseline-response:status " " (JSON:stringify baseline)))))
-        (for-of id enable-ids
-          (bind control (document:getElementById id))
-          (if control (set! control:disabled false) null))
+        (if (= profile "default")
+          (for-of id enable-ids
+            (bind control (document:getElementById id))
+            (if control (set! control:disabled false) null))
+          (if (= profile "prefix-meta")
+            (do (bind profile-button (document:getElementById "prefix-meta-button")) (set! profile-button:disabled false))
+            (if (= profile "no-inheritance")
+              (do (bind profile-button (document:getElementById "no-inheritance-button")) (set! profile-button:disabled false))
+              (if (= profile "append-order")
+                (do (bind profile-button (document:getElementById "append-order-button")) (set! profile-button:disabled false))
+                null))))
+        (if (= profile "default")
+          (do
+            (bind shadow-host (document:getElementById "shadow-host"))
+            (bind shadow-root (shadow-host:attachShadow (obj :mode "open")))
+            (bind shadow-input (document:createElement "input"))
+            (set! shadow-input:name "shadow")
+            (set! shadow-input:value "inside")
+            (bind shadow-button (document:createElement "button"))
+            (set! shadow-button:id "shadow-include-button")
+            (set! shadow-button:type "button")
+            (set! shadow-button:textContent "POST native control from a real ShadowRoot")
+            (shadow-button:setAttribute "hx-post" (template "/request/shadow-include?runId=" run-id))
+            (shadow-button:setAttribute "hx-include" "input")
+            (shadow-button:setAttribute "hx-target" "this")
+            (reset! shadow-control shadow-button)
+            (shadow-root:append shadow-input shadow-button)
+            (runtime:process shadow-root)
+            (set! shadow-button:disabled false)
+            (bind values-launch-button (document:getElementById "values-launch-button"))
+            (bind values-form (document:getElementById "values-form"))
+            (set! window:foo (fn () (return (obj :v1 "test" :v2 42))))
+            (values-launch-button:addEventListener "click"
+              (async (fn (:any event)
+                (try
+                  (if (selected-mode:startsWith "upstream-")
+                    (await (runtime:ajax "POST" (values-form:getAttribute "hx-post")
+                      (obj :source values-form :event event
+                        :values (obj :field "override" :contextOnly "ctx"))))
+                    (do
+                      (bind ctx (runtime:__createRequestContext values-form event))
+                      (if ctx (set! ctx:values (obj :field "override" :contextOnly "ctx")) null)
+                      (if ctx (await (runtime:__handleTriggerEvent ctx)) null)))
+                  (catch error
+                    (fail-terminal (template "values seam failed: " error:name ":" error:message)))
+                  (finally (Reflect:deleteProperty window "foo"))))))
+            (bind invalid-button (document:getElementById "invalid-button"))
+            (invalid-button:addEventListener "click"
+              (fn () (ack-invalid-form "invalid-form" "/request/invalid")))
+            (bind validate-button (document:getElementById "validate-button"))
+            (validate-button:addEventListener "click"
+              (fn () (ack-invalid-form "validate-form" "/request/validate")))
+            (bind guest-js-button (document:getElementById "guest-js-action-button"))
+            (bind guest-javascript-button (document:getElementById "guest-javascript-action-button"))
+            (Reflect:deleteProperty window "testExecuted")
+            (document:addEventListener "click"
+              (fn (:any event)
+                (if (or (= event:target guest-js-button) (= event:target guest-javascript-button))
+                  (Reflect:deleteProperty window "testExecuted")
+                  null)) true))
+          null)
         (bind process-button (document:getElementById "process-twice-button"))
         (process-button:addEventListener "click"
           (fn (:any event)
@@ -746,6 +1129,26 @@
             (if detached-source
               (verify-detached-source detached-source)
               (fail-terminal "saved source reference is missing"))))
+        (bind prepare-files-button (document:getElementById "prepare-files-button"))
+        (prepare-files-button:addEventListener "click"
+          (fn (:any event)
+            (bind transfer (new DataTransfer))
+            (bind binary-file
+              (new File #a((new Uint8Array #a(0 195 169 255)))
+                "s2-binary.bin" (obj :type "application/octet-stream")))
+            (bind repeated-file
+              (new File #a((new Uint8Array #a(111 107)))
+                "s2-repeat.txt" (obj :type "text/plain")))
+            (transfer:items:add binary-file)
+            (transfer:items:add repeated-file)
+            (bind upload-input (document:getElementById "multipart-upload"))
+            (set! upload-input:files transfer:files)
+            (bind fallback-upload-input (document:getElementById "multipart-fallback-upload"))
+            (set! fallback-upload-input:files transfer:files)
+            (bind fallback-send-button (document:getElementById "multipart-fallback-send-button"))
+            (set! fallback-send-button:disabled false)
+            (set! terminal-status:textContent
+              "native File objects prepared with DataTransfer; click either multipart submit control")))
         (set! runtime-status:textContent
           (template selected-mode ": runtime=" runtime-version
             "; process-twice handler installed; public auto-initialization turn settled; no manual process call; native action pending"

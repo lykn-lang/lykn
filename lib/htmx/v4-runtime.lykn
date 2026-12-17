@@ -1,3 +1,5 @@
+(import "./v4-hcon.js" (hcon-parse hcon-split hcon-merge))
+
 (bind version "4.0.2")
 (bind config
   (obj
@@ -6,6 +8,8 @@
     :defaultSettleDelay 1
     :defaultTimeout 60000
     :defaultSwap "innerHTML"
+    :mode "same-origin"
+    :metaCharacter null
     :noSwap #a(204 304)
     :requestClass "htmx-request"
     :addedClass "htmx-added"
@@ -13,72 +17,126 @@
     :settlingClass "htmx-settling"))
 (bind processed (new WeakMap))
 (bind initialized (cell false))
+(bind async-function-shape (async (fn () null)))
+(bind async-function-prototype (Object:getPrototypeOf async-function-shape))
+(bind async-function-constructor async-function-prototype:constructor)
+
+(func apply-startup-config
+  :returns :void
+  :body
+  (if (= (typeof document) "undefined")
+    null
+    (do
+      (bind meta-config (document:querySelector "meta[name='htmx-config']"))
+      (if meta-config (hcon-merge meta-config:content config)))))
+
+(func maybe-adjust-meta-character
+  :args (:string name)
+  :returns :string
+  :body
+  (if config:metaCharacter
+    (name:replace (new RegExp ":" "g") config:metaCharacter)
+    name))
+
+(func attr-name
+  :args (:any element :string name)
+  :returns :any
+  :body
+  (bind adjusted (maybe-adjust-meta-character name))
+  (bind alias (if config:prefix (adjusted:replace (new RegExp "hx-") config:prefix) null))
+  (if (element:hasAttribute adjusted)
+    adjusted
+    (if (and alias (element:hasAttribute alias)) alias null)))
 
 (func attr
   :args (:any element :string name)
   :returns :any
   :body
-  (bind value (element:getAttribute name))
-  (if (= value null)
-    (element:getAttribute (name:replace (new RegExp "^hx-") config:prefix))
-    value))
+  (bind actual-name (attr-name element name))
+  (if actual-name (element:getAttribute actual-name) null))
 
-(func attr-owner
-  :args (:any element :string name)
+(func find-attribute-parent
+  :args (:any element :string name :boolean enabled)
   :returns :any
   :body
-  (if (or (!= (attr element name) null) (!= (attr element (+ name ":inherited")) null))
-    element
+  (bind current (cell element:parentElement))
+  (bind owner (cell null))
+  (while (and (express current) (= (express owner) null))
     (do
-      (bind current (cell element:parentElement))
-      (bind owner (cell null))
-      (while (and (!= (express current) null) (= (express owner) null))
-        (do
-          (bind item (express current))
-          (if (!= (attr item (+ name ":inherited")) null)
-            (reset! owner item)
-            (reset! current item:parentElement))))
-      (express owner))))
+      (bind parent (express current))
+      (bind direct (attr parent name))
+      (bind explicit (attr parent (+ name ":inherited")))
+      (bind append (attr-name parent (+ name ":inherited:append")))
+      (if (or (and enabled (!= direct null))
+          (or (and (not enabled) (!= explicit null)) append))
+        (reset! owner parent)
+        (reset! current parent:parentElement))))
+  (express owner))
 
-(func inherited-attr
-  :args (:any element :string name :boolean enabled)
+(func attribute-value
+  :args (:any element :string name :boolean enabled :any collector)
   :returns :any
   :body
   (bind direct (attr element name))
   (bind explicit (attr element (+ name ":inherited")))
   (if (!= direct null)
-    direct
+    (if collector (collector direct element) direct)
     (if (!= explicit null)
-      explicit
-      (if enabled
-        (do
-          (bind current (cell element:parentElement))
-          (bind result (cell null))
-          (while (and (!= (express current) null) (= (express result) null))
-            (do
-              (bind item (express current))
-              (bind value (attr item (+ name ":inherited")))
-              (if (!= value null)
-                (reset! result value)
-                (reset! current item:parentElement))))
-          (express result))
-        null))))
+      (if collector (collector explicit element) explicit)
+      (do
+        (bind append-name (?? (attr-name element (+ name ":append")) (attr-name element (+ name ":inherited:append"))))
+        (if append-name
+          (do
+            (bind append-value (element:getAttribute append-name))
+            (if collector (collector append-value element))
+            (bind parent (find-attribute-parent element name enabled))
+            (bind parent-value (if parent
+              (attribute-value parent name enabled collector)
+              null))
+            (if parent-value
+              (do
+                (bind combined (template parent-value "," append-value))
+                (combined:replace (new RegExp "[{}]" "g") ""))
+              append-value))
+          (do
+            (bind parent (find-attribute-parent element name enabled))
+            (if parent
+              (attribute-value parent name config:implicitInheritance collector)
+              null)))))))
+
+(func inherited-attr
+  :args (:any element :string name :boolean enabled)
+  :returns :any
+  :body
+  (attribute-value element name enabled null))
+
+(func find-this-elements
+  :args (:any element :string name)
+  :returns :array
+  :body
+  (bind owners (array))
+  (attribute-value element name config:implicitInheritance
+    (fn (:string value :any owner)
+      (for-of token (value:split (new RegExp "\\s*[,:]\\s*"))
+        (if (= token "this") (owners:push owner) null))
+      null))
+  owners)
 
 (func action-info
   :args (:any element)
   :returns :any
   :body
   (bind action (inherited-attr element "hx-action" false))
-  (bind method (inherited-attr element "hx-method" true))
+  (bind method (inherited-attr element "hx-method" config:implicitInheritance))
   (if action
-    (obj :action action :method (?? method "GET") :explicitMethod method :actionAttribute true)
+    (obj :action action :explicitMethod method :actionAttribute true)
     (do
       (bind result (cell null))
-      (for-of verb #a("get" "post" "put" "patch" "delete")
+      (for-of verb #a("get" "post" "put" "patch" "delete" "query")
         (do
           (bind path (inherited-attr element (template "hx-" verb) false))
           (if (and (= (express result) null) (!= path null))
-            (reset! result (obj :action path :method (verb:toUpperCase) :explicitMethod (verb:toUpperCase) :actionAttribute false)))))
+            (reset! result (obj :action path :explicitMethod (verb:toUpperCase) :actionAttribute false)))))
       (express result))))
 
 (func target-for
@@ -86,10 +144,9 @@
   :returns :any
   :body
   (if (= selector null)
-    element
-    (if (= selector "this")
-      (?? (attr-owner element "hx-target") element)
-      (document:querySelector selector))))
+    (return element)
+    (return (get (find-all-ext element selector "hx-target") 0))))
+
 
 (func trigger-event
   :args (:any target :string name :any detail)
@@ -150,41 +207,240 @@
   (for-of pair form-data
     (url:searchParams:append (get pair 0) (get pair 1))))
 
-(func append-source-value
-  :args (:any form-data :any element)
-  :returns :void
-  :body
-  (bind name (element:getAttribute "name"))
-  (bind kind (if element:type (element:type:toLowerCase) ""))
-  (if (and (!= name null) (!= name "") (not element:disabled)
-        (or (element:matches "input,select,textarea,button") (element:matches "[name]")))
-    (if (and (or (= kind "checkbox") (= kind "radio")) (not element:checked))
-      null
-      (if (and (= element:tagName "SELECT") element:multiple)
-        (for-of option (element:querySelectorAll "option:checked")
-          (form-data:append name option:value))
-        (form-data:append name element:value)))))
-
-(func collect-form-data
-  :args (:any element :string method :any event)
+(func javascript-content
+  :args (:any value)
   :returns :any
   :body
-  (bind form (if (element:matches "form") element (if (!= element:form null) element:form (element:closest "form"))))
-  (bind submitter (if event:submitter event:submitter (if (and form (= element:type "submit")) element null)))
-  (bind query-method (or (= method "GET") (= method "DELETE")))
-  (if (and query-method (not (element:matches "form")))
+  (if (and value (value:startsWith "js:"))
+    (value:slice 3)
+    (if (and value (value:startsWith "javascript:"))
+      (value:slice 11)
+      null)))
+
+(func execute-guest
+  :args (:any receiver :any scope :string code :boolean expression :boolean async?)
+  :returns :any
+  :body
+  (bind keys (Array:from (Object:keys scope)))
+  (bind values (Array:from (Object:values scope)))
+  (bind function-arguments (Array:from keys))
+  (bind body (if expression (template "return (" code ")") code))
+  (function-arguments:push body)
+  (bind constructor (if async? async-function-constructor Function))
+  (bind guest (Reflect:construct constructor function-arguments))
+  (Reflect:apply guest receiver values))
+
+(func resolve-attribute-object
+  :args (:any receiver :string name :any ctx)
+  :body
+  (bind value (inherited-attr receiver name config:implicitInheritance))
+  (if (not value)
+    null
     (do
-      (bind form-data (new FormData))
-      (append-source-value form-data element)
-      form-data)
-    (if form
-      (if submitter
-        (new FormData form submitter)
-        (new FormData form))
-      (do
-        (bind form-data (new FormData))
-        (append-source-value form-data element)
-        form-data))))
+      (bind code (javascript-content value))
+      (if code
+        (do
+          (bind object-code (if (code:startsWith "{") code (template "{" code "}")))
+          (execute-guest receiver (obj :ctx ctx) object-code true true))
+        (hcon-parse value)))))
+
+(func query-elt-and-descendants
+  :args (:any element :string selector)
+  :returns :array
+  :body
+  (bind result (Array:from (element:querySelectorAll selector)))
+  (if (element:matches selector) (result:unshift element))
+  result)
+
+(func find-scan-target
+  :args (:any source :string selector :boolean forward :boolean global?)
+  :returns :any
+  :body
+  (bind root (selector-root source global?))
+  (bind candidates (Array:from (root:querySelectorAll selector)))
+  (bind found (cell null))
+  (for-of candidate candidates
+    (do
+      (bind relation (source:compareDocumentPosition candidate))
+      (if (if forward
+        (= relation 4)
+        (= relation 2))
+        (if forward
+          (if (= (express found) null) (reset! found candidate))
+          (reset! found candidate)))))
+  (express found))
+
+(func find-selector-part
+  :args (:any source :string query :boolean global? :any this-attribute)
+  :returns :array
+  :body
+  (bind actual-query query)
+  (bind result (cell #a()))
+  (bind handled (cell false))
+  (if (= actual-query "this")
+    (do
+      (if this-attribute
+        (reset! result (find-this-elements source this-attribute))
+        (reset! result #a(source)))
+      (reset! handled true)))
+  (if (and (not (express handled)) (actual-query:startsWith "closest "))
+    (do
+      (bind found (source:closest (actual-query:slice 8)))
+      (if found (reset! result #a(found)) (reset! result #a()))
+      (reset! handled true)))
+  (if (and (not (express handled)) (actual-query:startsWith "findAll "))
+    (do
+      (reset! result (Array:from (source:querySelectorAll (actual-query:slice 8))))
+      (reset! handled true)))
+  (if (and (not (express handled)) (actual-query:startsWith "find "))
+    (do
+      (bind found (source:querySelector (actual-query:slice 5)))
+      (if found (reset! result #a(found)) (reset! result #a()))
+      (reset! handled true)))
+  (if (and (not (express handled)) (or (= actual-query "next") (= actual-query "nextElementSibling")))
+    (do
+      (if source:nextElementSibling (reset! result #a(source:nextElementSibling)) (reset! result #a()))
+      (reset! handled true)))
+  (if (and (not (express handled)) (or (= actual-query "previous") (= actual-query "previousElementSibling")))
+    (do
+      (if source:previousElementSibling (reset! result #a(source:previousElementSibling)) (reset! result #a()))
+      (reset! handled true)))
+  (if (and (not (express handled)) (actual-query:startsWith "next "))
+    (do
+      (bind found (find-scan-target source (actual-query:slice 5) true global?))
+      (if found (reset! result #a(found)) (reset! result #a()))
+      (reset! handled true)))
+  (if (and (not (express handled)) (actual-query:startsWith "previous "))
+    (do
+      (bind found (find-scan-target source (actual-query:slice 9) false global?))
+      (if found (reset! result #a(found)) (reset! result #a()))
+      (reset! handled true)))
+  (if (and (not (express handled)) (= actual-query "host"))
+    (do
+      (bind root (source:getRootNode))
+      (if root:host (reset! result #a(root:host)) (reset! result #a()))
+      (reset! handled true)))
+  (if (and (not (express handled)) (= actual-query "document"))
+    (do (reset! result #a(document)) (reset! handled true)))
+  (if (and (not (express handled)) (= actual-query "body"))
+    (do (reset! result #a(document:body)) (reset! handled true)))
+  (if (and (not (express handled)) (= actual-query "window"))
+    (do (reset! result #a(window)) (reset! handled true)))
+  (if (not (express handled))
+    (do
+      (bind selector (if (and (actual-query:startsWith "<") (actual-query:endsWith "/>")) (actual-query:slice 1 -2) actual-query))
+      (bind root (selector-root source global?))
+      (reset! result (Array:from (root:querySelectorAll selector)))))
+  (express result))
+
+(func selector-root
+  :args (:any source :boolean global?)
+  :returns :any
+  :body
+  (if (and source source:isConnected source:getRootNode)
+    (source:getRootNode (obj :composed global?))
+    document))
+
+(func extended-selector?
+  :args (:string selector)
+  :returns :boolean
+  :body
+  (or (= selector "this")
+    (or (= selector "next")
+      (or (= selector "nextElementSibling")
+        (or (= selector "previous")
+          (or (= selector "previousElementSibling")
+            (or (= selector "document")
+              (or (= selector "window")
+                (or (= selector "body")
+                  (or (= selector "host")
+                    (or (selector:startsWith "closest ")
+                      (or (selector:startsWith "find ")
+                        (or (selector:startsWith "findAll ")
+                          (or (selector:startsWith "next ")
+                            (selector:startsWith "previous ")))))))))))))))
+
+(func find-all-ext
+  :args (:any source :any selector :any this-attribute)
+  :returns :array
+  :body
+  (bind global? (and selector (selector:startsWith "global ")))
+  (bind actual-selector (if global? (selector:slice 7) selector))
+  (bind results #a())
+  (bind unprocessed #a())
+  (for-of part (if actual-selector (hcon-split actual-selector) #a())
+    (do
+      (bind normalized-part (part:trim))
+      (bind normalized (if (and (normalized-part:startsWith "<") (normalized-part:endsWith "/>"))
+        (normalized-part:slice 1 -2)
+        normalized-part))
+      (if (extended-selector? normalized)
+        (do
+          (bind found (find-selector-part source normalized global? this-attribute))
+          (for-of item found (results:push item)))
+        (unprocessed:push normalized))))
+  (if (> unprocessed:length 0)
+    (do
+      (bind root (selector-root source global?))
+      (bind joined (unprocessed:join ","))
+      (for-of item (root:querySelectorAll joined) (results:push item))))
+  (Array:from (new Set results)))
+
+(func append-input-values
+  :args (:any element :any included :any form-data :any is-get)
+  :returns :void
+  :body
+  (bind tag element:tagName)
+  (bind inputs (if (or (= tag "BUTTON") (tag:includes "-"))
+    #a(element)
+    (if (or (= tag "INPUT") (= tag "SELECT") (= tag "TEXTAREA") (= tag "FIELDSET")
+        (and (not is-get) (!= element document:body)))
+      (query-elt-and-descendants element "[name]:not(button)")
+      #a())))
+  (for-of input inputs
+    (do
+      (bind name (or input:name (input:getAttribute "name")))
+      (if (or (not name) (input:matches ":disabled") (included:has input))
+        null
+        (do
+          (included:add input)
+          (bind type input:type)
+          (if (or (= type "checkbox") (= type "radio")
+              (and (!= input:tagName "INPUT") (Reflect:has input "checked")))
+            (if input:checked (form-data:append name input:value))
+            (if (= type "file")
+              (for-of file input:files (form-data:append name file))
+              (if (= type "select-multiple")
+                (for-of option input:selectedOptions (form-data:append name option:value))
+                (if (Array:isArray input:value)
+                  (for-of value input:value (form-data:append name value))
+                  (form-data:append name input:value))))))))))
+
+(func collect-form-data
+  :args (:any element :any form :any submitter :any validate :any is-get)
+  :returns :any
+  :body
+  (if (and validate form (not (form:reportValidity)))
+    null
+    (do
+      (bind actual-submitter (if submitter submitter (if (and form (= element:type "submit")) element null)))
+      (bind form-data (if form (new FormData form) (new FormData)))
+      (bind included (if form (new Set form:elements) (new Set)))
+      (if (not form)
+        (do
+          (if (and validate element:reportValidity (not (element:reportValidity))) (return null))
+          (append-input-values element included form-data is-get)))
+      (if (and actual-submitter actual-submitter:name)
+        (do
+          (form-data:append actual-submitter:name actual-submitter:value)
+          (included:add actual-submitter)))
+      (bind include-selector (inherited-attr element "hx-include" config:implicitInheritance))
+      (if include-selector
+        (for-of node (find-all-ext element include-selector)
+          (do
+            (if (and validate node:reportValidity (not (node:reportValidity))) (return null))
+            (append-input-values node included form-data false))))
+      form-data)))
 
 (func make-task
   :args (:any ctx :any fragment)
@@ -350,81 +606,114 @@
       (for-of element ctx:indicators (element:classList:remove config:requestClass))
       (enable-elements ctx:disabledElements)))))
 
-(async (func request
-  :args (:any element :any event :any info)
+(func create-request-context
+  :args (:any element :any event)
+  :returns :any
   :body
-  (bind target-selector (inherited-attr element "hx-target" true))
-  (bind target (target-for element target-selector))
-  (bind select (inherited-attr element "hx-select" true))
+  (bind info (action-info element))
+  (if (not info)
+    null
+    (do
+      (bind target-selector (inherited-attr element "hx-target" config:implicitInheritance))
+      (bind target (target-for element target-selector))
+      (bind select (inherited-attr element "hx-select" config:implicitInheritance))
       (bind disabled-selector (inherited-attr element "hx-disable" false))
       (bind disabled-elements (select-disabled-elements element disabled-selector))
-      (bind indicator-selector (inherited-attr element "hx-indicator" true))
+      (bind indicator-selector (inherited-attr element "hx-indicator" config:implicitInheritance))
       (bind indicators (select-indicator-elements element indicator-selector))
-  (if target
-    (do
-      (bind controller (new AbortController))
-      (bind form (if (element:matches "form") element (if element:form element:form (element:closest "form"))))
-      (bind submitter (if event:submitter event:submitter (if (and form (= element:type "submit")) element null)))
       (bind submitter-method (if event:submitter (event:submitter:getAttribute "formmethod") null))
       (bind element-method (element:getAttribute "method"))
-      (bind method-value (if info:explicitMethod info:method
-        (or submitter-method element-method "GET")))
-      (bind method (cell (method-value:toUpperCase)))
-      (bind form-data (collect-form-data element (express method) event))
+      (bind method-value (if info:explicitMethod info:explicitMethod (or submitter-method element-method "GET")))
+      (bind initial-method (method-value:toUpperCase))
+      (bind validate-attribute (inherited-attr element "hx-validate" false))
       (bind action-parts (info:action:split "#"))
       (bind action (get action-parts 0))
       (bind anchor (get action-parts 1))
+      (bind controller (new AbortController))
       (bind headers (obj))
       (set-header headers "HX-Request" "true")
       (set-header headers "HX-Source" (template (element:tagName:toLowerCase) (if element:id (template "#" (encodeURI element:id)) "")))
       (set-header headers "HX-Current-URL" location:href)
       (set-header headers "Accept" "text/html")
       (bind request-options (obj
-        :method (express method)
-        :headers headers
-        :credentials "same-origin"
-        :signal controller:signal
-        :mode "same-origin"
-        :timeout config:defaultTimeout
-        :body form-data
-        :form (if (and (not (element:matches "form")) (or (= (express method) "GET") (= (express method) "DELETE"))) null form)
-        :submitter submitter
-        :validate (and (element:matches "form") (not element:noValidate)
-          (if event:submitter (not event:submitter:formNoValidate) true))
+        :method initial-method :headers headers :credentials "same-origin"
+        :signal controller:signal :mode config:mode :timeout config:defaultTimeout
+        :body null
+        :validate (if (!= validate-attribute null)
+          (= validate-attribute "true")
+          (and (element:matches "form") (not element:noValidate)
+            (if event:submitter (not event:submitter:formNoValidate) true)))
         :abort (controller:abort:bind controller)))
-      (set-header headers "HX-Target" (template (target:tagName:toLowerCase) (if target:id (template "#" (encodeURI target:id)) "")))
+      (if target (set-header headers "HX-Target" (template (target:tagName:toLowerCase) (if target:id (template "#" (encodeURI target:id)) ""))))
       (bind ctx (obj
-        :sourceElement element
-        :sourceEvent event
-        :status "created"
-        :target target
-        :select select
-        :disabledElements disabled-elements
-        :indicators indicators
-        :swap (?? (inherited-attr element "hx-swap" true) config:defaultSwap)
-        :fetch null
-        :request (Object:assign request-options (obj :action action :anchor anchor))))
-      (set! ctx:request:body form-data)
-      (if (not (trigger-event element "htmx:config:request" (obj :ctx ctx)))
-        null
+        :sourceElement element :sourceEvent event :status "created" :target target :select select
+        :disabledElements disabled-elements :indicators indicators
+        :swap (?? (inherited-attr element "hx-swap" config:implicitInheritance) config:defaultSwap)
+        :fetch null :request (Object:assign request-options (obj :action action :anchor anchor :method initial-method))))
+      (bind hx-config (inherited-attr element "hx-config" config:implicitInheritance))
+      (if hx-config (hcon-merge hx-config ctx:request))
+      (set! ctx:request:mode config:mode)
+      ctx)))
+
+(async (func handle-trigger-event
+  :args (:any ctx)
+  :body
+  (bind element ctx:sourceElement)
+  (bind event ctx:sourceEvent)
+  (if (not element:isConnected) (return null))
+  (if (modifier-link-click? element event) (return null))
+  (if (should-cancel? element event) (event:preventDefault))
+  (bind query-method-pattern (new RegExp "GET|DELETE"))
+  (bind uses-query-params (query-method-pattern:test ctx:request:method))
+  (bind form (if uses-query-params
+    (if (element:matches "form") element null)
+    (if element:form element:form (element:closest "form"))))
+  (bind submitter (if event:submitter event:submitter (if (and form (= element:type "submit")) element null)))
+  (bind form-data (collect-form-data element form submitter ctx:request:validate uses-query-params))
+  (if (not form-data) (return null))
+  (bind vals-result (resolve-attribute-object element "hx-vals" ctx))
+  (bind vals-attribute (cell vals-result))
+  (if (and vals-result (= (typeof vals-result:then) "function"))
+    (reset! vals-attribute (await vals-result)))
+  (if (express vals-attribute)
+    (do
+      (set! ctx:vals (express vals-attribute))
+      (for-of pair (Object:entries (express vals-attribute)) (form-data:set (get pair 0) (get pair 1)))))
+  (if ctx:values
+    (for-of pair (Object:entries ctx:values)
+      (do (form-data:delete (get pair 0)) (form-data:append (get pair 0) (get pair 1)))))
+  (bind headers-result (resolve-attribute-object element "hx-headers" ctx))
+  (bind headers-attribute (cell headers-result))
+  (if (and headers-result (= (typeof headers-result:then) "function"))
+    (reset! headers-attribute (await headers-result)))
+  (if (express headers-attribute)
+    (for-of pair (Object:entries (express headers-attribute))
+      (set-symbol! ctx:request:headers (get pair 0) (String (get pair 1)))))
+  (set! ctx:request:form form)
+  (set! ctx:request:submitter ctx:sourceEvent:submitter)
+  (set! ctx:request:body form-data)
+  (if (not (trigger-event element "htmx:config:request" (obj :ctx ctx)))
+    null
+    (do
+      (if (= ctx:request:method "DIALOG") (return null))
+      (bind action-code (javascript-content ctx:request:action))
+      (if (!= action-code null)
         (do
-          (reset! method (ctx:request:method:toUpperCase))
-          (set! ctx:request:method (express method))
-          (set! ctx:request:mode "same-origin")
-          (if (or (= (express method) "GET") (= (express method) "DELETE"))
-            (do
-              (bind url (new URL ctx:request:action document:baseURI))
-              (query-values ctx:request:body url)
-              (bind serialized-action (cell url:href))
-              (if (= url:origin location:origin)
-                (reset! serialized-action (template url:pathname url:search)))
-              (set! ctx:request:action (express serialized-action))
-              (set! ctx:request:body null))
-            (if (and form (= (form:enctype:toLowerCase) "multipart/form-data"))
-              null
-              (set! ctx:request:body (new URLSearchParams ctx:request:body))))
-          (await (issue-request ctx))))))
-  null))
+          (bind action-scope (Object:fromEntries ctx:request:body))
+          (await (execute-guest element action-scope action-code false true))
+          (return null)))
+      (if uses-query-params
+        (do
+          (bind url (new URL ctx:request:action document:baseURI))
+          (query-values ctx:request:body url)
+          (bind serialized-action (cell url:href))
+          (if (= url:origin location:origin) (reset! serialized-action (template url:pathname url:search)))
+          (set! ctx:request:action (express serialized-action))
+          (set! ctx:request:body null))
+        (if (= (?? (inherited-attr element "hx-encoding" config:implicitInheritance) (if form form:enctype null)) "multipart/form-data")
+          null
+          (set! ctx:request:body (new URLSearchParams ctx:request:body))))
+      (await (issue-request ctx))))))
 
 (func process-element
   :args (:any element)
@@ -442,11 +731,10 @@
       (do
         (bind event-name (if (element:matches "form") "submit" (if (element:matches "input,select,textarea") "change" "click")))
         (bind listener (async (fn (:any event)
-          (if (modifier-link-click? element event)
-            null
-            (do
-              (if (should-cancel? element event) (event:preventDefault))
-              (await (request element event info)))))))
+          (try
+            (bind ctx (create-request-context element event))
+            (if ctx (await (handle-trigger-event ctx)) null)
+            (catch error (trigger-event element "htmx:error" (obj :error error)))))))
         (element:addEventListener event-name listener)
         (processed:set element (obj :event event-name :listener listener)))))))
 
@@ -455,9 +743,15 @@
   :returns :void
   :body
   (if root
-    (do
-      (process-element root)
-      (for-of element (Array:from (root:querySelectorAll "*")) (process-element element)))))
+    (if (= root:nodeType 1)
+      (do
+        (process-element root)
+        (for-of element (Array:from (root:querySelectorAll "*")) (process-element element)))
+      (if (= root:nodeType 9)
+        (process root:body)
+        (if root:children
+          (for-of child (Array:from root:children) (process child))
+          null)))))
 
 (func modifier-link-click?
   :args (:any element :any event)
@@ -502,7 +796,11 @@
         (document:addEventListener "DOMContentLoaded" (fn () (process document:body)) (obj :once true))
         (process document:body)))))
 
-(bind htmx (obj :version version :config config :process process))
+(bind hcon (obj :parse hcon-parse :split hcon-split :merge hcon-merge))
+(apply-startup-config)
+(bind htmx (obj :version version :config config :process process :__HCON hcon
+  :__createRequestContext create-request-context
+  :__handleTriggerEvent handle-trigger-event))
 (exports version config process htmx)
 (export default htmx)
 (initialize)

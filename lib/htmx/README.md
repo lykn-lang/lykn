@@ -9,23 +9,31 @@ Contributors can create a classic bundle from the staged browser entry with
 Deno's bundler. Lykn users build with `lykn build` and stage with `lykn dist`.
 
 The current source subset handles native submit, change, and click triggers
-for `hx-action`, `hx-method`, and the basic GET, DELETE, POST, PUT, and PATCH
-attributes. It collects basic native form values and submitters, keeps the
-mutable request context available to `htmx:config:request`, uses abortable
-same-origin Fetch, and supports direct or explicitly inherited target/select
-attributes. The response route provides selected `innerHTML` and `none` swaps,
-including the default 204/304 no-swap behavior and ordinary error-status body
-swaps. `process(root)` avoids duplicate listeners and activates inserted nodes.
+for `hx-action`, `hx-method`, and GET, DELETE, POST, PUT, PATCH, and QUERY
+attributes. It collects native successful controls, submitters, explicit
+`hx-include` values, and `hx-vals`; GET/DELETE use query parameters while other
+methods use a request body. `hx-headers`, request-relevant `hx-config`, mode,
+attribute prefix/meta-character, explicit inheritance, and append behavior are
+implemented in this request path. It uses abortable Fetch and keeps the live
+request context available to `htmx:config:request`. The response route provides
+selected `innerHTML` and `none` swaps, including the default 204/304 no-swap
+behavior and ordinary error-status body swaps. `process(root)` avoids duplicate
+listeners and activates inserted nodes.
 
 The context and nested request object are live mutable objects. The request
 body is a native `FormData` during `htmx:config:request`, before GET/DELETE
 query encoding or URL-encoded body encoding. Request events use v4 names and
 details; v2 `configRequest` and `beforeSwap` aliases are not provided.
+`ctx.request.submitter` retains the native source-event submitter value; when
+the event has no submitter, a named submit control can still be included as a
+successful form value without being written back into that request field.
 
 This is a development subset, not a complete htmx port. Extended triggers,
-`hx-include`, `hx-query`, `hx-vals`, multipart files, full configuration and
-extension APIs, advanced swaps, history, SSE, and published type declarations
-are outside this package increment. Use the normal Lykn CLI workflow; compiled
-JavaScript is generated output.
+full configuration and extension APIs, advanced swaps, history, SSE, broad
+imperative APIs, CSP/security policy, and published type declarations remain
+outside this package increment. Guest expressions are limited to the request
+attribute/action behavior covered by the frozen v4 source cases; they do not
+establish the complete guest host or security policy. Use the normal Lykn CLI
+workflow; compiled JavaScript is generated output.
 
 Upstream reference source and its notice are recorded in [`UPSTREAM.md`](UPSTREAM.md).

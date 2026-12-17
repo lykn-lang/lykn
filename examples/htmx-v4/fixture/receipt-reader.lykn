@@ -1,4 +1,4 @@
-(exports bounded-await bounded-body-text bounded-json-body)
+(exports bounded-await bounded-body-text bounded-body-bytes bounded-json-body)
 
 (async
   (func bounded-await
@@ -107,6 +107,96 @@
               (JSON:stringify cleanup-errors))))
         null)
       (express parsed)))))
+
+(async
+  (func bounded-body-bytes
+    :args (:any request :string route-name)
+    :returns :any
+    :body
+      (bind body-stream request:body)
+      (if (not body-stream)
+        (new Uint8Array 0)
+        (do
+          (bind reader (body-stream:getReader))
+          (bind chunks (array))
+          (bind byte-count (cell 0))
+          (bind reading-done (cell false))
+          (bind parsed (cell null))
+          (bind read-error (cell null))
+          (bind cleanup-errors (array))
+          (bind timer (cell null))
+          (bind cancel-settled (cell false))
+          (bind reader-released (cell false))
+          (bind read-body
+            (async
+              (func read-body
+                :returns :any
+                :body
+                  (while (not (express reading-done))
+                    (bind next (await (reader:read)))
+                    (if next:done
+                      (reset! reading-done true)
+                      (do
+                        (chunks:push next:value)
+                        (swap! byte-count
+                          (fn (:number count) (+ count next:value:length)))
+                        (if (> (express byte-count) 65536)
+                          (throw (new RangeError
+                            (template route-name ": receipt body exceeds 65536 bytes")))
+                          null))))
+                  (bind bytes (new Uint8Array (express byte-count)))
+                  (bind offset (cell 0))
+                  (for-of chunk chunks
+                    (bytes:set chunk (express offset))
+                    (swap! offset
+                      (fn (:number value) (+ value chunk:length))))
+                  bytes)))
+          (bind deadline
+            (new Promise
+              (fn (:any resolve :any reject)
+                (reset! timer
+                  (setTimeout
+                    (fn ()
+                      (reject (new DOMException
+                        (template route-name ": receipt body deadline exceeded")
+                        "TimeoutError")))
+                    5000)))))
+          (try
+            (reset! parsed (await (Promise:race #a((read-body) deadline))))
+            (catch error
+              (reset! read-error error)
+              (try
+                (await (bounded-await (reader:cancel error)
+                  (template route-name " reader-cancel-settlement") 1000))
+                (reset! cancel-settled true)
+                (catch cancel-error
+                  (cleanup-errors:push
+                    (obj :stage "reader-cancel" :name cancel-error:name
+                      :message cancel-error:message))))
+              null)
+            (finally
+              (clearTimeout (express timer))
+              (try
+                (reader:releaseLock)
+                (reset! reader-released true)
+                (catch release-error
+                  (cleanup-errors:push
+                    (obj :stage "reader-release-lock" :name release-error:name
+                      :message release-error:message))))))
+          (if (express read-error)
+            (do
+              (Reflect:set (express read-error) "readerCleanupErrors" cleanup-errors)
+              (Reflect:set (express read-error) "readerCancelSettled" (express cancel-settled))
+              (Reflect:set (express read-error) "readerReleased" (express reader-released))
+              (Reflect:set (express read-error) "requestBodyLocked" body-stream:locked)
+              (throw (express read-error)))
+            null)
+          (if (> cleanup-errors:length 0)
+            (throw (new Error
+              (template route-name ": receipt reader cleanup failed: "
+                (JSON:stringify cleanup-errors))))
+            null)
+          (express parsed)))))
 
 (async
   (func bounded-json-body

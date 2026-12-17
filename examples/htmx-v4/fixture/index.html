@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  __STARTUP_META__
   <title>Lykn htmx v4 native request probe</title>
   <style>
     body { font: 16px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 66rem; padding: 0 1rem; }
@@ -24,20 +25,116 @@
 
   <fieldset>
     <legend>Verbs and live request mutation</legend>
-    <form id="get-form" hx-get="/request/get?runId=__RUN_ID__&amp;tag=old" hx-target="#get-result" hx-disable="#get-button" hx-indicator="#request-indicator">
+    <form id="get-form" hx-get="/request/get?runId=__RUN_ID__&amp;tag=old#s2-anchor" hx-target="#get-result" hx-disable="#get-button" hx-indicator="#request-indicator">
       <input name="tag" value="a"><input name="tag" value="b">
       <button id="get-button" disabled>GET: query values a, b, then config adds c</button>
     </form>
-    <form id="post-form" action="/request/post?runId=__RUN_ID__" method="post" hx-action="/request/post?runId=__RUN_ID__" hx-method="POST" hx-target="#post-result" hx-disable="#post-button" hx-indicator="#request-indicator">
+    <form id="post-form" action="/request/post?runId=__RUN_ID__" method="post" enctype="multipart/form-data" hx-action="/request/post?runId=__RUN_ID__" hx-method="POST" hx-encoding="application/x-www-form-urlencoded" hx-target="#post-result" hx-disable="#post-button" hx-indicator="#request-indicator">
       <input name="field" value="before"><input name="repeat" value="one"><input name="repeat" value="two">
       <button id="post-button" disabled>POST: config changes field</button>
     </form>
-    <button id="put-button" hx-put="/request/put?runId=__RUN_ID__" hx-target="#verb-result" disabled>PUT</button>
-    <button id="patch-button" hx-patch="/request/patch?runId=__RUN_ID__" hx-target="#verb-result" disabled>PATCH</button>
+    <form id="multipart-form" hx-post="/request/multipart?runId=__RUN_ID__" hx-encoding="multipart/form-data" hx-target="#multipart-result" hx-disable="#multipart-send-button" hx-indicator="#request-indicator">
+      <input id="multipart-upload" type="file" name="upload" multiple>
+      <button id="prepare-files-button" type="button" disabled>Prepare in-memory File values</button>
+      <button id="multipart-send-button" type="submit" disabled>Send native multipart body</button>
+    </form>
+    <div id="multipart-result" class="region">multipart result unchanged</div>
+    <form id="multipart-fallback-form" enctype="multipart/form-data" hx-post="/request/multipart-fallback?runId=__RUN_ID__" hx-target="#multipart-fallback-result" hx-disable="#multipart-fallback-send-button" hx-indicator="#request-indicator">
+      <input id="multipart-fallback-upload" type="file" name="upload" multiple>
+      <button id="multipart-fallback-send-button" type="submit" disabled>Use native form enctype multipart fallback</button>
+    </form>
+    <div id="multipart-fallback-result" class="region">multipart fallback result unchanged</div>
+    <form id="put-form">
+      <input name="put" value="inside">
+      <button id="put-button" type="button" hx-put="/request/put?runId=__RUN_ID__" hx-target="#verb-result" disabled>PUT: collect enclosing form values</button>
+    </form>
+    <form id="patch-form">
+      <input name="patch" value="inside">
+      <button id="patch-button" type="submit" name="submitter" value="source" hx-patch="/request/patch?runId=__RUN_ID__" hx-target="#verb-result" disabled>PATCH: named source submit, one htmx request</button>
+    </form>
     <button id="delete-button" hx-delete="/request/delete?runId=__RUN_ID__&amp;tag=delete-query" hx-target="#verb-result" disabled>DELETE: query, no body</button>
     <div id="get-result" class="region">GET result unchanged</div>
     <div id="post-result" class="region">POST result unchanged</div>
     <div id="verb-result" class="region">verb result unchanged</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Request configuration and form collection</legend>
+    <button id="truthy-action-button" hx-post="/request/truthy-action?runId=__RUN_ID__" hx-action="/request/truthy-action?runId=__RUN_ID__" hx-method="DELETE" disabled>Truthful hx-action with hx-method</button>
+    <button id="empty-action-button" hx-get="/request/empty-action?runId=__RUN_ID__" hx-action="" hx-method="POST" disabled>Empty hx-action falls through verb scan</button>
+    <form id="query-body-form" hx-query="/request/query-body?runId=__RUN_ID__" hx-target="#advanced-result">
+      <input name="enclosing" value="query-value">
+      <button id="query-body-button" disabled>Literal QUERY keeps a body and collects its source form</button>
+    </form>
+    <form id="early-config-form" hx-post="/request/early-config?runId=__RUN_ID__" hx-config='{"method":"GET"}' hx-target="#advanced-result">
+      <input name="early" value="configured">
+      <button id="early-config-button" disabled>Early config selects GET query channel</button>
+    </form>
+    <button id="late-config-button" hx-get="/request/late-config?runId=__RUN_ID__&amp;tag=early" disabled>Late config event changes GET to POST with captured query channel</button>
+    <button id="dialog-button" hx-get="/request/dialog?runId=__RUN_ID__" hx-config='{"method":"DIALOG"}' disabled>DIALOG emits config and stops</button>
+    <form id="invalid-form" hx-post="/request/invalid?runId=__RUN_ID__">
+      <input name="required" required>
+      <button id="invalid-button" disabled>Invalid native form must not ingress</button>
+    </form>
+    <form id="validate-form" novalidate hx-post="/request/validate?runId=__RUN_ID__" hx-validate="true">
+      <input name="required" required>
+      <button id="validate-button" disabled>Explicit hx-validate stops invalid form</button>
+    </form>
+    <form id="novalidate-form" hx-post="/request/novalidate?runId=__RUN_ID__">
+      <input name="required" required>
+      <button id="novalidate-button" name="submitter" value="bypass" formnovalidate disabled>Submitter bypass with native formNoValidate</button>
+    </form>
+    <form id="controls-form" hx-post="/request/controls?runId=__RUN_ID__" hx-include="#included-control" hx-target="#advanced-result">
+      <input name="successful" value="yes">
+      <input name="repeated" value="one"><input name="repeated" value="two">
+      <input name="disabled-control" value="no" disabled>
+      <button id="controls-button" name="submitter" value="chosen" disabled>Successful controls and submitter</button>
+    </form>
+    <input id="included-control" name="included" value="once">
+    <div id="advanced-result" class="region">advanced request result unchanged</div>
+
+    <form id="enclosing-form" action="/unused" method="post">
+      <input name="enclosing-only" value="must-not-collect">
+      <button id="nonform-get-button" type="button" name="btn" value="included" hx-get="/request/nonform-get?runId=__RUN_ID__" hx-target="#advanced-result" disabled>Non-form GET omits enclosing form but includes its source button</button>
+      <button id="nonform-delete-button" type="button" name="btn" value="included" hx-delete="/request/nonform-delete?runId=__RUN_ID__" hx-target="#advanced-result" disabled>Non-form DELETE omits enclosing form but includes its source button</button>
+    </form>
+    <fieldset id="get-include-fieldset">
+      <input name="first" value="first">
+      <button id="get-include-button" hx-get="/request/get-include?runId=__RUN_ID__" hx-include="#get-include-late, #get-include-second, closest fieldset" hx-target="#advanced-result" disabled>GET gathers extended fieldset controls before joined native selectors</button>
+    </fieldset>
+    <input id="get-include-second" name="second" value="second">
+    <input id="get-include-late" name="late" value="last">
+
+    <form id="native-fallback-form" hx-action="/request/native-fallback?runId=__RUN_ID__" hx-target="#advanced-result">
+      <input name="fallback" value="inside">
+      <button id="native-fallback-button" name="submitter" value="method" formmethod="DELETE" disabled>Truthful action with submitter formmethod</button>
+    </form>
+
+    <form id="values-form" hx-ignore hx-post="/request/values?runId=__RUN_ID__" hx-vals="js:{...foo()}" hx-headers="javascript:i1:'test'" hx-target="#advanced-result">
+      <input name="field" value="original">
+      <input name="first" value="one">
+      <button id="values-button" type="button" disabled>Unprocessed source form</button>
+    </form>
+    <button id="values-launch-button" type="button" disabled>Run actual create/seed/handle pipeline from a native click</button>
+
+    <button id="mode-button" hx-get="/request/mode?runId=__RUN_ID__" hx-config='{"mode":"no-cors"}' hx-target="#advanced-result" disabled>Global mode reset then trusted same-origin cors</button>
+    <button id="malformed-button" hx-post="/request/malformed?runId=__RUN_ID__" hx-vals='{"bad":' hx-target="#advanced-result" disabled>Malformed HCON must error before ingress</button>
+    <button id="guest-js-action-button" hx-get="js:window.testExecuted = true" disabled>Run the upstream js action and stop before ingress</button>
+    <button id="guest-javascript-action-button" hx-get="javascript:window.testExecuted = true" disabled>Run the upstream javascript action and stop before ingress</button>
+    <div id="prefix-meta-region">
+      <div id="prefix-meta-result" class="region" x-hx-target@inherited="this">
+        <button id="prefix-meta-button" x-hx-get="/request/prefix-meta?runId=__RUN_ID__" disabled>Startup prefix and inherited this target</button>
+      </div>
+      <span id="prefix-meta-sibling">outside prefix sibling retained after the actual this target swap</span>
+    </div>
+    <div hx-include="#append-parent" hx-headers="X-Append:parent X-Parent:present">
+      <div id="append-parent"><input name="parent" value="first"></div>
+      <div id="append-child"><input name="child" value="second"></div>
+      <button id="no-inheritance-button" hx-get="/request/no-inheritance?runId=__RUN_ID__" hx-include:append="#append-child" hx-headers:append="X-Append:child" hx-target="#advanced-result" disabled>Startup implicitInheritance false</button>
+      <button id="append-order-button" hx-get="/request/append-order?runId=__RUN_ID__" hx-include:append="#append-child" hx-headers:append="X-Append:child" hx-target="#advanced-result" disabled>Startup implicitInheritance true plus append order</button>
+    </div>
+    <div id="shadow-host"></div>
+    <div id="shadow-result" class="region">shadow include result unchanged</div>
   </fieldset>
 
   <fieldset>
