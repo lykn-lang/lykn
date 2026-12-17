@@ -1,5 +1,10 @@
 # Arc09 v4 core composition ledger
 
+**Current assignment, 2026-12-17:** [static44-case S2 audit/proposal](slice02-request-configuration-and-forms/cc-prompt-iteration07.md)
+is Operator-authorized, with distinct independent review and one actual diff
+for approval before source changes/rerun. No additional correction has landed;
+source c1fd1b50 and all8 S2/all10 composition open rows remain unchanged.
+
 **Current gate, 2026-12-17:** [S2 post-cap pass stopped on the late-query ACK](slice02-request-configuration-and-forms/artifacts/refinement06-blocked-handoff.md).
 Source c1fd1b50 delivered the four HTML targets; fresh independent guard passed.
 Upstream ESM made eleven matched request/ACKs before row13 exposed mutually
