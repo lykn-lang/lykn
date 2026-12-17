@@ -2466,3 +2466,15 @@ gap, **Guess:** Low, **Status:** routed to the actual open [P08 RD-01 receiver](
 Re-enter when editing these comments or enforcing Rustdoc warnings; exact raw
 log and scoped correction proof are linked there. No unrelated cleanup or
 source/Book acceptance waiver follows.
+
+## Arc03 retained helper reference witness — 2026-12-17
+
+D-2609-UNUS wider ownership receives exact [P07 UNUS-CALL-02](../project07-core-library-research/arc03-findings-and-integration/ledger.md#dated-receiving-queue--2026-12-17):
+the unchanged tracked literal-payload helper reports require-public-target18:7
+unused despite actual top-level conditional/for-of calls. Immutable8510 pre-S04
+and currentaf/f2a6 logs agree; actual copy/negative controls execute those calls.
+This is a direct retained witness, not a new warning survey or an asserted
+typed/async subclass diagnosis. A3-04 remains open; its concrete reentry requires
+this exact input/lexical negatives and a bounded source/Book assignment before
+any wider repair claim. P12 keeps calls/assertions and its current proof; no
+suppression, Book-runtime change or broader compiler work is authorized here.

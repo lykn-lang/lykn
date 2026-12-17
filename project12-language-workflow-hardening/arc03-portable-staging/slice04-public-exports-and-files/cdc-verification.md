@@ -69,14 +69,15 @@ independent harness (outside generated package bytes) runs root0/42/helper0/7
 through actual normalized Deno exports. Raw source config/program before/after
 hashlogs cmp0. No generated/consumer-map rescue, no npm pack/glob proof.
 The helper's inherited require-public-target unused warning remains visible,
-with real calls intact; identical readiness01 witness predates this fix and is
-within the existing P07 UNUS-CALL-01 wider receiver, no warning audit/repair.
+with real calls intact; identical readiness01 witness predates this fix. Exact
+P07 UNUS-CALL-02 receives the module-level conditional/for-of witness under
+wider A3-04, without equating it to typed/async UNUS-CALL-01 or adding an audit.
 
 ## Independent original native graph
 
 Git archive from immutable Mycelium planning10ea1cafb17dd5a05ac30aaee3552d9f021d77b4
 extracts only original full-stack and Turso smoke project.json/packages into
-owned target/original-inputs01. Workflow/storage/smoke hashes match the recorded
+/private/tmp/lykn-p12-a03-s04-cdc01/target/original-inputs01. Workflow/storage/smoke hashes match the recorded
 original1b3af830…/1d4bca33…/e0c5c9a1…. No live-source or generated-output input
 substitution. Added owned poison project.dev.json files explicitly test raw-root
 staging; no source/overlay bytes change, before/after hashlogs cmp0.

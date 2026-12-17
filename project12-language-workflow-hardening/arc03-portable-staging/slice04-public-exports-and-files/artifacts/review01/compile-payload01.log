@@ -1,0 +1,2 @@
+18:7: warning: unused binding 'require-public-target'
+  suggestion: prefix with underscore: _require-public-target
