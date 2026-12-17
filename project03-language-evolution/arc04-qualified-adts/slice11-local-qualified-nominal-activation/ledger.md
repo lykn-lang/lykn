@@ -4,8 +4,10 @@ All delivery rows are open. The [release preflight](artifacts/release-preflight.
 records baseline observations, not implementation acceptance.
 
 The [checkpoint receipt](artifacts/d01-d02-verification.md) records the
-local owner lookup and the Chapter 38 structural examples. It adds
-evidence toward LQ-01 and LQ-05. The full criteria below remain open.
+local owner lookup and the Chapter 38 structural examples. The
+[independent join](artifacts/d01-d02-final-review.md) accepts them at
+compiler `c8a04caa` and corrected Book `b69fa883`. This adds evidence
+toward LQ-01 and LQ-05. The full criteria below remain open.
 
 | ID | Criterion | Reproduction required | Origin | Status |
 | --- | --- | --- | --- | --- |

@@ -52,8 +52,11 @@ task. The other lessons that teach nominal behavior remain coupled
 to the accepted compiler candidate.
 
 The [D01 and D02 checkpoint receipt](artifacts/d01-d02-verification.md)
-records the local compiler and Book revisions and the full compiler
-gate. [Delivery 03](cc-prompt-iteration03.md) uses the proven owner
+records the initial local revisions and the full compiler gate. The
+[independent review](artifacts/d01-d02-final-review.md) accepts compiler
+`c8a04caa` and corrected Book `b69fa883` after reproducing both
+checkpoints and verifying the Chapter 38 reference in HTML and EPUB.
+[Delivery 03](cc-prompt-iteration03.md) uses the proven owner
 lookup to validate fixed-argument direct qualified applications on
 the task branch. First establish strict Source provenance around the
 existing raw and lax paths. Namespace emission, matching and guards
