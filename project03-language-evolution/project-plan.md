@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.94"
+version: "1.95"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -330,7 +330,7 @@ historical S03 assignment22 remains unexecuted.
 | [Arc06 ADT modules and library integration](arc06-adt-modules-and-library-integration/arc-plan.md) | Imported ABI, selective emission, actual build/JSON composition and API/docs/book/human handoff | Planning stub receives former Arc04 S04–S07 responsibilities, preserving the existing experiment checkpoint |
 | [Arc07 scoped let and binding guidance](arc07-scoped-let/arc-plan.md) | Sequential body-scoped let with existing destructuring and ordinary shadowing, plus source and book guidance | Closed at independently verified local source and Book pins. Release target unassigned. |
 | [Arc08 grouped mutation](arc08-grouped-mutation/arc-plan.md) | Ordered `multi-set!` and `multi-swap!` across both compilers, formatter goldens, runnable examples, source guidance and the Book | Closed at exact local source and Book candidates. |
-| [Arc09 binding discoverability](arc09-binding-discoverability/arc-plan.md) | Examples, agent guidance and Book instruction for single `bind`, grouped `bind` and scoped `let` | Active in Autonomous Mode on accepted Arc08 and Arc07 inputs. |
+| [Arc09 binding discoverability](arc09-binding-discoverability/arc-plan.md) | Examples, agent guidance and Book instruction for single `bind`, grouped `bind` and scoped `let` | Closed at independently verified source and Book candidates. |
 
 Numbers identify records, not execution order. Arc04 metadata work can consume
 already accepted lexical/unit inputs; nominal activation and Arc06 consumers
@@ -1341,6 +1341,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-17 v1.95 — Close Arc08 grouped mutation and Arc09 binding
+  discoverability on independently verified local source and Book branches.
+  The source and Book gates pass and both project criteria are done.
 
 - 2026-12-17 v1.94 — Plan Arc08 for grouped mutation and Arc09 for binding
   discoverability in the existing Sol/high and Luna/high Autonomous Mode

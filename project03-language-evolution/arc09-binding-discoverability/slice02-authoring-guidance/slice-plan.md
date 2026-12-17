@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc09-binding-discoverability
-status: active
+status: closed
 version: "1.0"
 ---
 

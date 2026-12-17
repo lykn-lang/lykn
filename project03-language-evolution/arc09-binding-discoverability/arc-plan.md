@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
-status: active
-version: "0.3"
+status: closed
+version: "0.4"
 planned-release: unassigned
 depends-on: [arc07-scoped-let]
 related: [arc05-binding-semantics-and-hygienic-emission, arc08-grouped-mutation, project08-maintenance, project10-surface-examples]
@@ -108,3 +108,6 @@ and independent slice and arc closure with CDC retrospectives.
 - 2026-12-17 — [Close S01](slice01-surface-examples/closing-report.md) after
   independent example checks. [Open S02](slice02-authoring-guidance/slice-plan.md)
   with the accepted grouped declarations and their scope and effect controls.
+- 2026-12-17 v0.4 — [Close Arc09](closing-report.md) after independent
+  examples, authoring guidance, and Book verification. Source `421bf523`
+  and Book `de85d469` pass the composed gates.
