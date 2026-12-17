@@ -84,6 +84,23 @@ pub fn deconstruct_pattern(
                 fields,
             })
         }
+        Pattern::QualifiedConstructor {
+            qualifier,
+            case_name,
+            bindings,
+            ..
+        } => {
+            let type_name = qualifier.as_atom().unwrap_or_default().to_string();
+            let fields = bindings
+                .iter()
+                .map(|binding| deconstruct_pattern(binding, registry))
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(DeconPattern::Constructor {
+                type_name,
+                ctor_name: case_name.clone(),
+                fields,
+            })
+        }
         Pattern::Obj { pairs, .. } => {
             let keys = pairs
                 .iter()

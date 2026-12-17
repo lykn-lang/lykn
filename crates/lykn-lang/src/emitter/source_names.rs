@@ -323,6 +323,18 @@ fn pattern(p: &Pattern, names: &mut EmitterGensym) {
                 pattern(b, names);
             }
         }
+        Pattern::QualifiedConstructor {
+            qualifier,
+            case_name,
+            bindings,
+            ..
+        } => {
+            expr(qualifier, names);
+            text(case_name, names);
+            for binding in bindings {
+                pattern(binding, names);
+            }
+        }
         Pattern::Obj { pairs, .. } => {
             for (key, value) in pairs {
                 text(key, names);

@@ -192,6 +192,16 @@ pub enum Pattern {
         bindings: Vec<Pattern>,
         span: Span,
     },
+    /// A local ADT case selected through its actual lexical owner binding.
+    /// `occurrence` is assigned after macro expansion and survives the
+    /// classifier's later reclassification of nested source forms.
+    QualifiedConstructor {
+        qualifier: SExpr,
+        case_name: String,
+        occurrence: Option<u64>,
+        bindings: Vec<Pattern>,
+        span: Span,
+    },
     Obj {
         pairs: Vec<(String, Pattern)>,
         span: Span,

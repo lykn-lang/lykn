@@ -1240,7 +1240,7 @@ fn collect_pattern_names(pattern: &Pattern, names: &mut HashSet<String>) {
         Pattern::Binding { name, .. } => {
             names.insert(name.to_owned());
         }
-        Pattern::Constructor { bindings, .. } => {
+        Pattern::Constructor { bindings, .. } | Pattern::QualifiedConstructor { bindings, .. } => {
             for binding in bindings {
                 collect_pattern_names(binding, names);
             }

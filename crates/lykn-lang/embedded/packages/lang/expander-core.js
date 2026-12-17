@@ -1422,6 +1422,7 @@ function emitSurfaceMatchStatement(args, env) {
     env,
     extendEnv,
     typeContext: env.typeContext,
+    qualifiedPatternsEnabled: env.qualifiedCallValidation,
     semanticScope: env.ownerScope,
     expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
     expandBody: (forms, scope) => expandChildrenSeq(forms, scope, "Statement"),
@@ -1435,6 +1436,7 @@ function emitSurfaceMatchDirect(args, env) {
     env,
     extendEnv,
     typeContext: env.typeContext,
+    qualifiedPatternsEnabled: env.qualifiedCallValidation,
     semanticScope: env.ownerScope,
     expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
     expandHeader: (form, scope) => expandDirectValuePlan(form, scope),
@@ -1493,6 +1495,7 @@ function emitSurfaceMatchResult(args, env, use) {
     env,
     extendEnv,
     typeContext: env.typeContext,
+    qualifiedPatternsEnabled: env.qualifiedCallValidation,
     semanticScope: env.ownerScope,
     expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
     expandHeader: (form, scope) => expandDirectValuePlan(form, scope),
@@ -2529,6 +2532,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         const initializer = expandDirectValuePlan(astNode.bindingPair.values[1], env);
         const plan = compileLetPattern(pattern, temporary, {
           typeContext: env.typeContext, semanticScope: env.ownerScope, patternOccurrence: pattern,
+          qualifiedPatternsEnabled: env.qualifiedCallValidation,
         });
         if (!plan) throw new Error("if-let: unrecognized pattern");
         let branchEnv = env;
@@ -2626,6 +2630,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       const kernel = emitSurfaceForm(astNode, {
         sym, array, gensym: env.generatedNames.next, generatedNames: env.generatedNames,
         isKeyword, typeContext: env.typeContext, ownerScope: env.ownerScope,
+        qualifiedPatternsEnabled: env.qualifiedCallValidation,
         sourceOccurrence: form,
       });
       const kernelUse = use === "Protected"
@@ -3040,9 +3045,11 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
   // scope for the following top-level forms (mirror of Rust's outermost
   // `resolve_seq`), so a later `(array 987)` after `(bind array 0)` resolves to
   // the binding.
+  const typeContext = createSurfaceTypeContext();
+  if (qualifiedCallValidation) typeContext.enableQualifiedPatterns();
   let env = createExpansionEnvironment(
     EMPTY_ENV,
-    createSurfaceTypeContext(),
+    typeContext,
     generatedNames,
     qualifiedCallValidation,
   );
@@ -3058,6 +3065,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
   env.typeContext.seal();
   if (qualifiedCallValidation) {
     env.typeContext.validateQualifiedCalls();
+    env.typeContext.validateQualifiedPatterns();
     const activeForms = env.typeContext.activateQualifiedDeclarations(result);
     result.splice(0, result.length, ...activeForms);
     const activeOwnerNames = new Set(env.typeContext.activeOwnerNames());
@@ -3075,6 +3083,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
         }
       }
     }
+    env.typeContext.finalizeQualifiedPatternTokens();
   }
   if (compilerPrivateAtomCount !== compilerPrivateAtomsAtStart) {
     finalizeCompilerPrivateAtoms(result);

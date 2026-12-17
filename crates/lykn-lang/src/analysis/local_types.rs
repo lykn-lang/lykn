@@ -39,7 +39,7 @@ impl Eq for OwnerRef {}
 pub(super) struct CaseRef {
     pub(super) owner: OwnerRef,
     key: CaseKey,
-    constructor_index: usize,
+    pub(super) constructor_index: usize,
 }
 
 impl PartialEq for CaseRef {
@@ -211,6 +211,43 @@ impl LocalTypes {
     pub(super) fn case_field_count(&self, case: &CaseRef, forms: &[SurfaceForm]) -> Option<usize> {
         self.constructor_at(forms, case)
             .map(|constructor| constructor.fields.len())
+    }
+
+    pub(super) fn case_field_names(
+        &self,
+        case: &CaseRef,
+        forms: &[SurfaceForm],
+    ) -> Option<Vec<String>> {
+        self.constructor_at(forms, case).map(|constructor| {
+            constructor
+                .fields
+                .iter()
+                .map(|field| field.name.clone())
+                .collect()
+        })
+    }
+
+    pub(super) fn case_name<'a>(
+        &'a self,
+        case: &CaseRef,
+        forms: &'a [SurfaceForm],
+    ) -> Option<&'a str> {
+        self.constructor_at(forms, case)
+            .map(|constructor| constructor.name.as_str())
+    }
+
+    pub(super) fn owner_source_ordinal(&self, owner: &OwnerRef) -> Option<usize> {
+        if !Arc::ptr_eq(&self.unit, &owner.unit) {
+            return None;
+        }
+        let declaration = self.declarations.get(&owner.declaration)?;
+        (declaration.owner == *owner).then_some(declaration.source_ordinal)
+    }
+
+    pub(super) fn owner_is_inline_export(&self, owner: &OwnerRef, forms: &[SurfaceForm]) -> bool {
+        self.owner_source_ordinal(owner)
+            .and_then(|ordinal| self.declaration_at_forms(forms, ordinal))
+            .is_some_and(|declaration| declaration.inline_export)
     }
 
     /// Mark one exact private declaration as using qualified construction.

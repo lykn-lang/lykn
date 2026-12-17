@@ -54,6 +54,24 @@ pub struct AtomData {
     /// Distinguishes semantic undefined values synthesized by the emitter from
     /// an explicit Source identifier with the same spelling.
     compiler_undefined: bool,
+    /// Per-unit identity assigned to an authenticated qualified-pattern head
+    /// after macro expansion. Clones preserve the occurrence through nested
+    /// classification and emission.
+    qualified_pattern: Option<QualifiedPatternId>,
+}
+
+/// Identity for one qualified pattern occurrence in one expanded source unit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) struct QualifiedPatternId(u64);
+
+impl QualifiedPatternId {
+    pub(crate) fn new(value: u64) -> Self {
+        Self(value)
+    }
+
+    pub(crate) fn value(self) -> u64 {
+        self.0
+    }
 }
 
 /// A compiler-owned host value used by generated guards and errors.
@@ -248,6 +266,7 @@ impl SExpr {
             host_reference: None,
             kernel_escape: false,
             compiler_undefined: false,
+            qualified_pattern: None,
         })
     }
 
@@ -261,6 +280,7 @@ impl SExpr {
             host_reference: None,
             kernel_escape: false,
             compiler_undefined: true,
+            qualified_pattern: None,
         })
     }
 
@@ -275,6 +295,7 @@ impl SExpr {
             host_reference: None,
             kernel_escape: false,
             compiler_undefined: false,
+            qualified_pattern: None,
         })
     }
 
@@ -289,6 +310,7 @@ impl SExpr {
             host_reference: Some(reference),
             kernel_escape: false,
             compiler_undefined: false,
+            qualified_pattern: None,
         })
     }
 
@@ -305,6 +327,19 @@ impl SExpr {
 
     pub(crate) fn is_kernel_escape(&self) -> bool {
         matches!(self, SExpr::Atom(atom) if atom.kernel_escape)
+    }
+
+    pub(crate) fn mark_qualified_pattern(&mut self, id: QualifiedPatternId) {
+        if let SExpr::Atom(atom) = self {
+            atom.qualified_pattern = Some(id);
+        }
+    }
+
+    pub(crate) fn qualified_pattern_id(&self) -> Option<QualifiedPatternId> {
+        match self {
+            SExpr::Atom(atom) => atom.qualified_pattern,
+            _ => None,
+        }
     }
 
     pub(crate) fn host_reference(&self) -> Option<HostReference> {
