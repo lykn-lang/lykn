@@ -60,8 +60,8 @@
 
   <fieldset>
     <legend>Request configuration and form collection</legend>
-    <button id="truthy-action-button" hx-post="/request/truthy-action?runId=__RUN_ID__" hx-action="/request/truthy-action?runId=__RUN_ID__" hx-method="DELETE" disabled>Truthful hx-action with hx-method</button>
-    <button id="empty-action-button" hx-get="/request/empty-action?runId=__RUN_ID__" hx-action="" hx-method="POST" disabled>Empty hx-action falls through verb scan</button>
+    <button id="truthy-action-button" hx-post="/request/truthy-action?runId=__RUN_ID__" hx-action="/request/truthy-action?runId=__RUN_ID__" hx-method="DELETE" hx-target="#advanced-result" disabled>Truthful hx-action with hx-method</button>
+    <button id="empty-action-button" hx-get="/request/empty-action?runId=__RUN_ID__" hx-action="" hx-method="POST" hx-target="#advanced-result" disabled>Empty hx-action falls through verb scan</button>
     <form id="query-body-form" hx-query="/request/query-body?runId=__RUN_ID__" hx-target="#advanced-result">
       <input name="enclosing" value="query-value">
       <button id="query-body-button" disabled>Literal QUERY keeps a body and collects its source form</button>
@@ -70,7 +70,7 @@
       <input name="early" value="configured">
       <button id="early-config-button" disabled>Early config selects GET query channel</button>
     </form>
-    <button id="late-config-button" hx-get="/request/late-config?runId=__RUN_ID__&amp;tag=early" disabled>Late config event changes GET to POST with captured query channel</button>
+    <button id="late-config-button" hx-get="/request/late-config?runId=__RUN_ID__&amp;tag=early" hx-target="#advanced-result" disabled>Late config event changes GET to POST with captured query channel</button>
     <button id="dialog-button" hx-get="/request/dialog?runId=__RUN_ID__" hx-config='{"method":"DIALOG"}' disabled>DIALOG emits config and stops</button>
     <form id="invalid-form" hx-post="/request/invalid?runId=__RUN_ID__">
       <input name="required" required>
@@ -80,7 +80,7 @@
       <input name="required" required>
       <button id="validate-button" disabled>Explicit hx-validate stops invalid form</button>
     </form>
-    <form id="novalidate-form" hx-post="/request/novalidate?runId=__RUN_ID__">
+    <form id="novalidate-form" hx-post="/request/novalidate?runId=__RUN_ID__" hx-target="#advanced-result">
       <input name="required" required>
       <button id="novalidate-button" name="submitter" value="bypass" formnovalidate disabled>Submitter bypass with native formNoValidate</button>
     </form>
