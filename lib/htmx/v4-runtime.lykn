@@ -422,8 +422,8 @@
               (set! ctx:request:body null))
             (if (and form (= (form:enctype:toLowerCase) "multipart/form-data"))
               null
-              (set! ctx:request:body (new URLSearchParams ctx:request:body)))
-          (await (issue-request ctx)))))))
+              (set! ctx:request:body (new URLSearchParams ctx:request:body))))
+          (await (issue-request ctx))))))
   null))
 
 (func process-element
