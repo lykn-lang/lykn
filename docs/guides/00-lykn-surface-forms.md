@@ -209,6 +209,37 @@ points.
 (reset! counter 0)
 ```
 
+**multi-set!** — apply related ordinary field writes in order:
+
+```lykn
+(bind link (obj :label "" :description ""))
+(multi-set!
+  ((link:label "Canopy")
+   (link:description (template "Open " link:label))))
+```
+
+Each clause is a statement, and later clauses see earlier writes. Group
+ordinary writable fields when their sequence is meaningful; if a write throws,
+later clauses do not run and earlier completed writes remain.
+
+**multi-swap!** — apply ordered cell updates. A cell may appear more than once;
+each later clause sees its earlier updates. Each clause takes a cell,
+an updater, and optional arguments passed after the cell's current value:
+
+```lykn
+(bind completed (cell 0))
+(bind reported (cell 0))
+(multi-swap!
+  ((completed (fn (:number current :number amount) (+ current amount)) 2)
+   (reported (fn (:number previous) (+ previous (express completed))))))
+```
+
+The second updater reads the completed first update. These groups are
+statement forms, including when used as a function's only body form, and do
+not produce an expression value. If an updater throws, later clauses stop and
+earlier cell updates remain. Use ordinary `set!` or `swap!` for a single
+operation.
+
 **Putting it together:**
 
 ```lykn
