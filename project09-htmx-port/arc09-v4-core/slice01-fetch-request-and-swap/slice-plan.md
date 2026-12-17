@@ -184,3 +184,18 @@ Directive02 helper actually dispatched as
 context. It owns only scratch example source/output, no canonical/source branch
 mutation; branch CC owns integration and exact final candidate. This context is
 an implementer and cannot independently accept any of this slice's code.
+
+## Concurrent planning publication observation
+
+2026-12-17. Root verified Arc01 publication only at072ee39c. A separate
+concurrent planning synchronization subsequently replayed these Arc09 records:
+98efd797→58417fbb (kickoff), 623d1cff→5a810a1a (roles),
+670cc2b9→b888930e (directive02), e1d0c79d→c3323783 (actual helper role).
+CDC's read-only Git comparison found the complete Project09 tree identical
+between original e1d0c79d and replay c3323783. Current Project09 differs from
+that tree only by the four scoped refinement01 paths at431a0efd; the subsequent
+foreign tip9cb0414a has no Project09 difference from431a0efd. Local tracking was
+then clean/synchronized. This is an external synchronization observation, not
+an Arc09 push by this CDC task or an independent live-remote claim at9cb0414a.
+Original issued prompt/role identities remain historical provenance. No source
+integration/publication is implied; no new push/rebase/sync was performed here.
