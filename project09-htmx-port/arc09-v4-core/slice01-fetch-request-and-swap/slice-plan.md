@@ -121,3 +121,21 @@ actual example startup remain execution prerequisites, not asserted successes.
 - 2026-12-17 initial `cc-prompt.md`: issued for RF01–07; implementation active
   after complete intake/readback; distinct independent CRC and root IAB gates
   required before closure. Actual dispatch IDs follow in the preflight addendum.
+
+## Actual role dispatch and directive acknowledgement
+
+2026-12-17, initial open-set/prompt commit
+`98efd797d457737ce36a84c8e76683083d3fa75c`:
+
+| Role | Actual context | Explicit requested model/settings | Ownership |
+| --- | --- | --- | --- |
+| CDC | `/root/htmx_v4_cdc` | Operator-selected GPT-6.1 Sol/high; backend identity not independently attested | Canonical Project09 planning/index and design |
+| CC | `/root/htmx_v4_cdc/v4_a09_s01_cc` | Explicit spawn `gpt-6-luna`, high, fresh context | Allowed source/target writes, self-checks and proposed close |
+| CRC | `/root/htmx_v4_cdc/v4_a09_s01_crc` | Explicit spawn `gpt-6-luna`, high, distinct fresh context | Independent review/scratch reproduction, no implementation |
+| Browser operator | `/root` | Existing Operator-delegated root context | Exclusive IAB/native observation, no source fixes |
+
+[CDC directive01](../cdc-directive01.md) is issued to CRC for the initial
+review assignment. Acknowledgement and intake are pending at dispatch, not
+implied by role creation. CC and CRC received exact prompt/directive paths and
+source ownership, with the required complete intake/readback before dependent
+work. The initial implementation is underway; no runtime acceptance claimed.
