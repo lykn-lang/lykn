@@ -1,5 +1,14 @@
 # Slice02 request configuration and forms ledger
 
+**Current gate, 2026-12-17:** the [single post-cap pass stopped at row13](artifacts/refinement06-blocked-handoff.md).
+Source c1fd1b50 contains only the four authorized targets. Eleven upstream ESM
+requests matched; late-config's intended POST/query/target/phase/DOM passed but
+its ACK409 rejected an internally contradictory tag assertion. Independent
+review confirms the fixture cause and consistent same-tag siblings. All eight
+RFs remain open, including candidate/full-mode/profile proof. Actual5+1 is
+consumed; no further edit, retry or S03 without Operator disposition. The server
+is stopped, port free and source clean. Earlier evidence remains unchanged.
+
 **Current assignment, 2026-12-17:** Operator explicitly approved one post-cap
 fixture-only pass. [Iteration06](cc-prompt-iteration06.md) owns four target
 attributes in one HTML file at source408960e4, fresh independent served/native

@@ -1,5 +1,12 @@
 # Arc09 v4 core composition ledger
 
+**Current gate, 2026-12-17:** [S2 post-cap pass stopped on the late-query ACK](slice02-request-configuration-and-forms/artifacts/refinement06-blocked-handoff.md).
+Source c1fd1b50 delivered the four HTML targets; fresh independent guard passed.
+Upstream ESM made eleven matched request/ACKs before row13 exposed mutually
+contradictory server query assertions. All8 S2 and all10 composition rows stay
+open. Actual5+1 is consumed; further correction/native retry/S03 needs Operator
+disposition. Server stopped/source clean, no integration or publication.
+
 **Current authority, 2026-12-17:** [Operator-approved post-cap S2 iteration06](slice02-request-configuration-and-forms/cc-prompt-iteration06.md)
 adds exactly four HTML targets, retains unchanged-input evidence and freshly
 verifies the full existing upstream-first IAB matrix. Actual5+1, no reset;

@@ -3,12 +3,30 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.13"
+version: "1.14"
 ---
 
 # Request configuration and forms
 
-## Current assignment — one Operator-approved post-cap HTML pass
+## Current gate — post-cap pass stopped at query oracle
+
+2026-12-17: [iteration06's open handoff](artifacts/refinement06-blocked-handoff.md)
+records source `c1fd1b50857146d716f44fd5749bab266d2e9077`: exactly the four
+approved HTML targets, independently cleared source/served guard and retained
+unchanged-input evidence. Actual upstream ESM rows1–12 yielded eleven matched
+requests/ACKs plus File setup. Row13's intended POST query/body/target/swap and
+phase/identity checks passed, but ACK409 rejected `query.tag`: the server's exact
+URL assertion requires `tag=early` while a separate predicate requires no tag.
+[Independent no-fix review](artifacts/refinement06-late-query-finding-crc.md)
+confirms this fixture contradiction; no product defect is established.
+
+The one post-cap exception is consumed (actual5+1); no further repair or retry
+is authorized. All eight RFs remain open. Server is stopped, port free, source
+clean; other modes/all profiles and S03 remain unrun. The handoff offers a
+concrete query-field correction and optional finite source-only fixture-contract
+audit for an Operator decision; neither is executing.
+
+## Issued assignment — one Operator-approved post-cap HTML pass
 
 2026-12-17: the Operator explicitly approved one fixture-only post-cap pass to
 add the four missing `hx-target="#advanced-result"` attributes, execute the full
@@ -24,7 +42,7 @@ new HTML, whole served tree/actual routes/zero baseline and full native matrix
 require fresh independent proof. Root remains sole IAB operator. All eight RFs
 remain open; no merge/rebase/sync/push or other-arc authority is created.
 
-## Current gate — blocked after refinement05
+## Prior gate — blocked after refinement05
 
 2026-12-17: the [exact stopped-run handoff](artifacts/refinement05-blocked-handoff.md)
 governs current execution. Source is clean at `408960e46dad9e581111b71e3e63e7fc42b248ab`;
@@ -513,6 +531,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.14 — Preserve completed four-target source c1fd1b50 and actual
+  upstream ESM row13 query-oracle stop after eleven matched requests. Retain
+  independent cause/sibling review, raw evidence and current stopped state;
+  actual5+1 is consumed with all eight RFs open, no further repair or S03.
 
 - 2026-12-17 v1.13 — Record explicit Operator exception for exactly four HTML
   targets and full upstream-first native matrix; issue preserved iteration06
