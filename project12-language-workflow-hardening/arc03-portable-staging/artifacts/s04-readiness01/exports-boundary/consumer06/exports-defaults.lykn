@@ -1,0 +1,8 @@
+(import "@readiness/omitted-runtime" ((alias answer omitted-runtime)))
+(import "@readiness/null-runtime" ((alias answer null-runtime)))
+(import "@readiness/omitted-tooling" ((alias answer omitted-tooling)))
+(import "@readiness/null-tooling" ((alias answer null-tooling)))
+(import "@readiness/helper-only" ((alias answer helper-only)))
+(if (not (= (+ omitted-runtime null-runtime omitted-tooling null-tooling helper-only) 210))
+  (throw (new Error "incorrect generated defaults")))
+(console:log "generated defaults" omitted-runtime null-runtime omitted-tooling null-tooling helper-only)

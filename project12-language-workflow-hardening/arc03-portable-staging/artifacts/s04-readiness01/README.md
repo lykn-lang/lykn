@@ -42,3 +42,15 @@ claim follows. Final arc review uses another fresh selected CDC context; this
 lookup context is not its independent verifier. Raw lookup results are
 contributor-attested; coordinating CDC inspected the records/helper/source
 facts, not independently rerun candidate results that do not yet exist.
+
+The later [missing/null versus helper-only boundary lookup](exports-boundary/readiness-exports-boundary.md)
+is also retained with exact static provider/consumer inputs and raw logs. On
+immutable8510, omitted/null ordinary exports stage and resolve default mod42;
+an explicit helper-only map stages but npm invents that same default while
+rejecting its declared helper. Strict plugin-helper reuse would newly reject
+the successful omitted/null cases. This is compatibility/readiness input for
+S04 design, not adoption or repaired output. Final policy must be settled on
+accepted S02 inputs before S04 issuance: preserve supported legacy fallback
+only for a genuine admitted mod output, honor explicit no-dot maps, and surface
+unsupported absent/default cases honestly. No generated JS or caches copied
+into planning; originals remain intact. Final independent reviewer stays fresh.

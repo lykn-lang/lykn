@@ -1,0 +1,1 @@
+{"private":true,"type":"module","dependencies":{"@readiness/omitted-runtime":"0.0.1","@readiness/null-runtime":"0.0.1","@readiness/omitted-tooling":"0.0.1","@readiness/null-tooling":"0.0.1","@readiness/helper-only":"0.0.1"}}

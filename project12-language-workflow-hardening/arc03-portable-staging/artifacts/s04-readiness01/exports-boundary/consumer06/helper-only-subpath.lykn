@@ -1,0 +1,2 @@
+(import "@readiness/helper-only/helper" (helper))
+(console:log "helper-only subpath" helper)

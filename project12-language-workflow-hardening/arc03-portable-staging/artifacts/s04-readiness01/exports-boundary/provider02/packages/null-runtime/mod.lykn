@@ -1,0 +1,2 @@
+(exports answer)
+(bind answer 42)

@@ -115,7 +115,7 @@ Fresh materialization is distinct from warm npm/Deno package caches.
 
 Raw current source logs: `/private/tmp/lykn-p12-a03-source/target/p12-a03/s01/cdc02`.
 CDC ran canonical `make check`: exit0, all source groups green, **490 docs passed**,
-0 failed,15 existing ignored; `make test-publishing` exit0; actual own `lykn dist`
+0 failed,15 existing skipped fences; `make test-publishing` exit0; actual own `lykn dist`
 staged all5 packages; citations64 documents/601 frozen historical references.
 Root integration controls8/8 cover config policy, metadata selection, local
 namespace/output ownership, exact shared external override and symlink matrix.
