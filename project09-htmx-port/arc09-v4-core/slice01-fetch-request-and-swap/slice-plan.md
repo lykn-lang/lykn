@@ -163,3 +163,9 @@ required checks or refinement budget changes. Baseline Deno build cache was the
 default cache, not isolated; preserve that qualification. Every subsequent
 candidate/subprocess DENO_DIR must be absolute and owned. No inherited-cache
 cleanup or redundant baseline rerun is requested.
+
+Directive02 helper actually dispatched as
+`/root/htmx_v4_cdc/v4_a09_s01_example_cc`, explicit `gpt-6-luna`, high, fresh
+context. It owns only scratch example source/output, no canonical/source branch
+mutation; branch CC owns integration and exact final candidate. This context is
+an implementer and cannot independently accept any of this slice's code.
