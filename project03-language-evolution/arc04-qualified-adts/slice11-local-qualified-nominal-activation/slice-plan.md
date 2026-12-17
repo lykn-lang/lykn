@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.12"
+version: "1.13"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -123,6 +123,14 @@ Mode, beginning with fresh upstream compiler and Book pins.
 following accepted Delivery 06. It examines the exact private pair as
 well as both live tips. Sol 6.1 High reviews the separate Luna 6 High
 censuses. No Python. Promotion remains on hold.
+
+[Delivery 08](cc-prompt-iteration08.md) is the current authoring
+assignment for source examples and the paired Book. The
+[fresh Book census](artifacts/d07-book-migration-census.md)
+includes new upstream fences and reconciles prior private work.
+The real browser bundle preflight and post-hoc flat case export
+probe identify separate activation and final acceptance constraints.
+The temporary activation bridge stays in place for this corpus pass.
 
 ## Outcome
 
@@ -266,6 +274,9 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.13. Start owned example and reader-facing Book migration
+  after the refreshed census, before changing activation.
 
 - 2026-12-17 v1.12. Open the fresh upstream migration census and preserve
   the promotion hold.
