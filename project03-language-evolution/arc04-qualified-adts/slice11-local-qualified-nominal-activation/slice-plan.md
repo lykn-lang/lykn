@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -16,6 +16,16 @@ preflight is at `538b90af405aacf077c5442bc3ebb92ad1c7fb8c` and Book
 compiler or Book changes. Implementation and publication require their
 own authorization. No Python execution or authoring is permitted, and
 all authored research helpers use Lykn.
+
+2026-12-17. The operator authorized the census first, then compiler and
+paired Book work when the independently reviewed gate passes. Start with
+[the census assignment](cc-prompt.md) on source `124945c1` and Book
+`a83053c5`. The new source commits are guide-only. The Book commits
+change Chapters 28, 30 and 37. The scoped baseline remains historical.
+Product authoring belongs on `codex/s11-local-qualified-adt` and
+`codex/s11-local-qualified-book` in the corresponding S11 worktrees.
+The authorized endpoint is a locally accepted paired slice. Integration
+and publication retain separate authority.
 
 ## Outcome
 
@@ -160,5 +170,7 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.1. Open the migration census with the refreshed
+  compiler and Book pins and record the gated implementation authority.
 - 2026-12-17 v1.0. Scope the local nominal increment from the published
   release and define its paired Book and implementation entry gates.
