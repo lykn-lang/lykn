@@ -6,6 +6,13 @@ version: "1.0"
 
 # S04 — Public exports and admitted files
 
+Current2026-12-17: independently accepted final4bd75e45/Book51ae10d9 is
+FF-pushed release0.6/Bookmain with exact CI/Pages/latest SUCCESS, actual public
+bytes/EPUB digest and integrated current route verified. E01–E09done, E10 actual
+planning close receipt pending. [Verification](cdc-verification.md),
+[close](closing-report.md), [retrospective](cdc-retrospective.md). Initial
+assignment/pre-edit/held observations below retain their actual chronology.
+
 Fourth executed child, after S02 actual close receipt eff0c22e and final
 metadata publication/readback6c33d8e0. Whole Arc03 Autonomous authority,
 CDCgpt-6.1-sol/high, fresh CCgpt-6-luna/high/fork-none; stop before Arc04.

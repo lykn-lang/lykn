@@ -151,3 +151,28 @@ langmain7f7 unchanged, no rebase/composition drift. E09 actual product delivery
 and E10 planning close receipts remain open. [Selected raw evidence](artifacts/review01/)
 preserves original exact-af runtime inputs/results and current Book proof;
 full raw gate logs and generated populations remain in their ignored homes.
+
+## Actual authorized delivery — E09 accepted
+
+Fresh refs remain90c/adf ancestors, so no rebase. Actual clean integration homes
+FF-merge task branches, normal-push release0.6=4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7
+and Bookmain=51ae10d9b8454d318ef01663be4bca8c68844326; independent native remote
+readbacks equal, langmain7f7 unchanged. SourceCI50168897141 all6SUCCESS and
+Book50168910927 build/deploy/latestSUCCESS at those exact heads; tagged release
+step skipped. [Raw JSON](artifacts/delivery01/) retained without transformations.
+
+Three actual public HTML cmp0. Immutable EPUB asset898060547 created22:06:19Z/
+updated22:06:24Z within exact workflow latest step22:06:18–25,143733148bytes,
+actual/published SHA20cf941a4538bded919d61a3d40d0478df0bf5d44d0c91b2a550940863728986.
+One download only, CRC0; three changed chapter payloadcmp0/nav3/four actual
+relative target checks0. No duplicate large workflow artifacts or whole-archive
+equality claim. Initial sandbox GH API connectivity failure is setup scope;
+unchanged narrow query succeeds, no hosted retry/failure.
+
+Integrated target/p12-a03/s04/integrated01 actual fresh build compiles the
+integrated CLI/umbrella at4bd and builds five packages. Own bin/release SHA
+f2a6d735…66271, initially empty XDG current compiler76f9 match. New source-only
+producer, current dist, current integrated compiled Lykn oracle/consumers and
+ONLY generated literal files+metadata -> actual root42/helper7/private denial.
+Exact flags/cache/inputs remain in their unique integrated home and raw logs.
+E01–E09 done, E10 complete close/retro/bubble-up actual planning receipt pending.

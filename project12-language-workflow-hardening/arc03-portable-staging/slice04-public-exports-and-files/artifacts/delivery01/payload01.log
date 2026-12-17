@@ -1,0 +1,8 @@
+literal payload copied [
+  "LICENSE",
+  "README.md",
+  "entry.js",
+  "nested/helper.js",
+  "private.js",
+  "unrelated.js"
+]

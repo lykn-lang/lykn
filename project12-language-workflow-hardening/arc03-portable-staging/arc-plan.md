@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01/S02 closed10/10 each; S04 E01–E06 done, paired prose correction/current formats active.
-Version1.18. Read [project plan](../project-plan.md),
+Status: active; S03/S01/S02 closed10/10 each; S04 product delivered9/10, planning receipt pending.
+Version1.19. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -61,6 +61,14 @@ three prose files only; reviewed pre-edit checkpointd6ef0821 releases that
 correction/new Book formats, retaining executable proof ataf. E07–E10 and fresh
 assembled arc remain open. Isolated planning safely retains remote P03 closing
 history with equal-patch rebase/publication5dbddb35; canonical remains untouched.
+
+S04's paired prose correction is now independently accepted at4bd75e45/51ae10d9:
+current19fences/tools15/normalformats/CRC/hrefs plus retained unchanged af full/
+native proof. FF-normal-pushed release0.6/Bookmain, exact source50168897141 all6
+and Book50168910927 Pages/latest SUCCESS; three actual public HTML/EPUB payloads,
+asset898060547 digest and integrated own-bin public42/7/private proof pass.
+E01–E09done, actual planning receipt E10 pending. [S04 current close](slice04-public-exports-and-files/closing-report.md).
+Fresh different selected CDC assembled arc assessment remains mandatory/open.
 
 Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially

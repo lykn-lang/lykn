@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.25"
+version: "1.26"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -79,6 +79,12 @@ native35 proof, E01–E06 done. Paired prose followup01 is released byd6ef0821
 after actual clean source-cited readback, only three prose files/new formats;
 no executable/native/full proof is relabeled a rerun at later documentation
 pins. E07–E10, exact product delivery and fresh assembled arc remain open.
+
+That S04 hold is historical. Final4bd75e45/Book51ae10d9 paired prose/current
+normalformats independently pass and reach FF normal release0.6/Bookmain targets;
+exact source50168897141 all6 and Book50168910927 Pages/latest SUCCESS. Actual
+public HTML/EPUB digest/payloads and integrated own-bin route pass. E01–E09done,
+actual complete planning close receipt E10 pending; fresh assembled arc open.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
 here; current proof uses fresh verified materialization. S02/S04 and independent
 assembled arc remain open; no future scope or runtime success is inferred.

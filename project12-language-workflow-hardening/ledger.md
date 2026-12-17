@@ -23,6 +23,11 @@ S04 full actual intake/reviewed pre-edit release027bb799 is published/read back,
 E01done/nineopen; CC implementation active in isolated task homes. Active
 planning records use /private/tmp/lykn-p12-a03-planning-sync01, preserving
 foreign canonicalP09 work. S04/arc composition remain open.
+
+Current S04 final4bd/51ae product delivery accepted with exact source50168897141
+all6/Book50168910927 Pages/latest success, public bytes/digest/integrated proof;
+E01–E09done, actual complete planning close E10 pending. Fresh assembled Arc03
+acceptance, not child pointers, still owns P12-03 closure.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.

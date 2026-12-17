@@ -5,6 +5,8 @@ nine rows initially open. Current af executable/source/public/native independent
 proof completes E02–E06; E07 literal-filename prose correction and E08–E10 remain
 initially open. Final4bd75e45/51ae10d9 prose-only followup independently accepted,
 E01–E08done; actual product/planning endpoints E09/E10 remain open.
+Current exact CI/public/integrated proof completes E09; only E10 actual planning
+receipt remains open. No assembled-arc acceptance is inferred.
 Independent doer/reviewer separation,
 paired Book/public endpoints and final fresh arc assembly remain mandatory.
 
@@ -18,5 +20,5 @@ paired Book/public endpoints and final fresh arc assembly remain mandatory.
 | E06 | Current source and protected runtime routes pass compliantly | Full make check/publishing/citations/own5packages, focused invalids, native35/denial/read-only/no-create | correctness-grade | Source | done | [Independent af full490/native35/current bytes](cdc-verification.md) | Safe PATH/two npm bodies unrun/fresh current XDG |
 | E07 | Three paired Book lessons/programs/commands match actual behavior | Nonzero changed fences plus real public consumers, complete prose/context review | correctness-grade | Paired Book | done | [Final paired technical acceptance](cdc-verification.md#final-paired-technical-acceptance--4bd75e45--book51ae10d9) | Filename boundary paired, no npm/registry/browser readiness inference |
 | E08 | Normal formats and functional navigation are independently proved | Tools/unique immediate absence checks/HTML+EPUB/CRC/hrefs/nav | correctness-grade | Book | done | [Independent current19/tools15/normalformats/CRC/navigation](cdc-verification.md) | All earlier outputs retained; original self-check render unaccepted |
-| E09 | Accepted exact pair reaches authorized product endpoints | Fresh refs/safe necessary rebase/FF normal push/exact CI/public Pages+EPUB/integrated own-bin consumer | correctness-grade | Standing authority | open | — | release0.6/Bookmain, no force/tag/registry release |
+| E09 | Accepted exact pair reaches authorized product endpoints | Fresh refs/safe necessary rebase/FF normal push/exact CI/public Pages+EPUB/integrated own-bin consumer | correctness-grade | Standing authority | done | [Actual E09 delivery](cdc-verification.md#actual-authorized-delivery--e09-accepted), source50168897141/Book50168910927 SUCCESS, asset898060547 | release0.6/Bookmain4bd/51ae, no force/tag/registry release |
 | E10 | Independent close/retro/bubble-up and actual planning receipt published | Row walk/residuals/normal push/remote equality | correctness-grade | Autonomous | open | — | Then fresh independent arc closure, stop before Arc04 |
