@@ -405,3 +405,43 @@ and `.../book-generator/producer`; each sibling consumer receives its entire
 dist. From producer `lykn dist`; from respective consumer `lykn run --no-prompt
 --cached-only app/main.js` or `lykn run --no-prompt --cached-only npm-check/mod.js`,
 same environment. Output42 and exit0 respectively as already recorded.
+
+## Follow-up02 intake, before any product edit
+
+Read the preserved `cc-prompt-iteration02.md` in full, initial prompt §§2, 3,
+5, 6 and source `AGENTS.md`. Observed clean source
+`4e484cd37d525eb50c2c266f651fad6f906e9cec` on `codex/p12-a03-source` and clean
+Book `adf82b6a9302060fb37c091bf0217aec997b557a` on `codex/p12-a03-book`.
+No product edits or builds were performed during this intake.
+
+At source `crates/lykn-cli/src/dist.rs:2533–2541`, public `build_dist`
+returns `Result<Vec<BuiltPackage>, DistError>` and its current rustdoc
+describes the staging action and result but lacks `# Errors`. Rust guide
+`03-error-handling.md:529–562` EH-14 and `02-api-design.md:607–653` API-20
+require that section for public fallible functions. The issued contract
+already promised it. The narrow repair is the preceding docblock only.
+
+The current body (`dist.rs:2541–2640`) reads project config and resolves
+workspace members before planning plugin or ordinary runtime imports,
+validating member overrides and plugin metadata. `workspace_packages:583`
+reports empty workspaces, unsafe or duplicate identities and unreadable
+member configs. `staged_runtime_imports:953`, `staged_member_target:1138`
+and `plan_member_overrides:1229` reject unsupported, conflicting, unowned or
+unsafe mappings. `DistError:20–84` also represents config, I/O, serialization,
+language, plugin, workspace identity, source module, npm dependency and
+root/member import failures. `stage_runtime:1602` compiles and copies live
+sources, writes config and npm metadata (`write_package_json:2400` calls
+`extract_npm_deps`), and can fail after output has begun. Macro and tooling
+routes follow at `:1671` and `:1703`. Planning and initial plugin validation
+precede dist clearing at `:2569`; subsequent sequential staging and final
+workspace-config writes can leave partial output. The ignored remove result
+and later fallible operations do not establish rollback or global write safety.
+
+Retain independently reproduced executable evidence at source `4e484cd3`,
+bin `7fd099bf…df5ed`, and Book `adf82b6a`. A comment-only diff can preserve
+that evidence with its original pins. Follow-up02 calls for fresh focused
+fmt, rustdoc generation and committed citation checks, actual generated-doc
+inspection, manual doc-only diff, one exact-path source commit with trailers,
+and clean paired yield. No full rerun or Book commit is called for. Use the
+literal restricted PATH and fresh `cc02/xdg-cache` if needed. No missing
+input remains. CDC retains product ownership pending its committed release.

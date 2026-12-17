@@ -145,3 +145,24 @@ commissions only that docblock, intake/checkpoint before edit, focused Rustdoc/
 format/citation checks and explicit retained4e/adf proof. No repeated unchanged
 full/runtime/Book gates, no no-op Book commit or product integration yet. M06
 held; all remaining delivery/closure criteria remain open pending actual proof.
+
+### CDC follow-up02 reviewed pre-edit checkpoint — 2026-12-17
+
+CDC read the complete actual02 intake appended to cc-evidence, independently
+checked missing public build_dist # Errors, all DistError categories and the
+actual preclear planning versus later sequential staging/Npm/error ordering,
+and reloaded exact Rust EH-14/API-20 sections. Both product trees remain clean
+at4e484cd3/adf82b6a before this decision. Required source-cited reading precedes
+any02 edit; no missing input or consequential semantic decision remains.
+Reading receipts stay CC attestation; actual behavior/readback independently
+assessed. Original full executable/Book proofs and failed attempts keep pins.
+
+**After this checkpoint is committed, release02 doc-only repair now.** CC
+exclusively owns the permitted build_dist Rustdoc/index/focused Cargo execution
+until clean yield; CDC runs no competing task builds. No executable token or
+Book change, new API audit, full-source/native/Book rerun or no-op Book commit.
+Actual fmt/Rustdoc/citations and manual current doc output are required;
+unexpected unrelated failures return with exact scope. Native restricted PATH,
+no Python/Node/npm/Elixir/--jq/helper alternatives and preservation remain.
+CDC retains planning/ref/remote authority and independently checks the final
+comment-only diff before retaining4e/adf evidence and releasing delivery.
