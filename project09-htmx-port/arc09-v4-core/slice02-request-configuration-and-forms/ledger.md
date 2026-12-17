@@ -113,6 +113,16 @@ or runtime-pass claim is accepted. Header/event cross-owner and three reference
 prefix corrections are explicit. This is report-only work inside04; all8 RFs
 remain open and no Slice02 browser action has occurred.
 
+The [prefreeze calibration](artifacts/refinement04-prefreeze-calibration.md)
+retains attempt17 inputs/kernel/generated fixture/logs before completing04's
+served guard. CDC found a missing HCON module route and the invalid premise
+that released upstream exposes source-test helper names. Root confirmed actual
+upstream extension-init HCON access and public Ajax values entry, paired with
+the existing candidate source seams and identical native request oracles.
+No upstream bytes, public candidate API scope, action/page count or iteration
+budget is reset; no runtime failure or acceptance is invented. New exact
+composition and independent review remain pending.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
