@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.11"
+version: "1.12"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -10,7 +10,51 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 
 # Language workflow hardening
 
-## Active Arc02 authority — 2026-12-17
+## Active Arc03 authority — 2026-12-17
+
+Duncan explicitly authorized detailing Arc03, issuing its complete first CC
+prompt and executing the whole arc in Autonomous Mode with the same models,
+paired Book updates and per-slice sync/push/CI/publication checks. This extends
+the endpoint through all four portable-staging slices, corrections, independent
+composition, closure and retrospectives; stop before Arc04. It does not adopt
+an unexamined package/application contract or expand app/Chapter39 ownership.
+
+Selected CDC remains OpenAI gpt-6.1-sol high; each CC is gpt-6-luna high,
+fork-none, and final arc verification uses a fresh gpt-6.1-sol high context.
+Root is read-only UI/transport. CDC owns design/planning/ref synchronization and
+independently reviews CC source/Book work. Five refinements maximum per slice;
+no substitution or repeated model gate. All issued prompts/numbered follow-ups,
+failures and actual proof retain their identities. Required full reading and
+source-cited clean intake precede a committed CDC checkpoint and dependent edits.
+
+Standing cadence now applies to Arc03: refresh lang main/release0.6/planning
+and Bookmain, preserve recovery/foreign work for necessary explicit rebase and
+actual revalidation, FF-only integrate/normal-push release/0.6.x and Bookmain,
+verify exact hosted CI/public Pages/rolling EPUB and integrated own-bin/route,
+then normal planning push/readback before formal next-slice advance. No force,
+merge commit, language registry release/tag, unrelated push or later-release
+propagation. Shared rewrites require actual writer handoff; ordinary own-path
+commits preserve foreign dirty/staged/untracked work. Planning never merges
+into source. Existing publication effects are approved, not a new permission gate.
+
+Fresh fetched inputs remain source124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb /
+Booka83053c500fed491f9fe17c513179dd235c55ac9; source main7f7da5ab is unchanged.
+New dedicated non-default Arc03 homes/branches will be
+/private/tmp/lykn-p12-a03-source (codex/p12-a03-source) and
+/private/tmp/lykn-p12-a03-book (codex/p12-a03-book), after ownership checks.
+Tool metadata again has no create_worktree/update_running_summary; native
+Git is the supported fallback. No source/Book implementation has begun.
+
+Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
+npm/Node executable or Elixir. Every concrete render command uses a new literal
+destination/log and independent immediate absence check. Preserve previous
+formats/attempt evidence; no Arc01 historical-loss exception extends. Paired
+Book examples, real relocated consumers, normal HTML/EPUB and actual useful
+href/destination/context/navigation checks remain mandatory. Edition/designated
+human gates stay separate. P07/P08 residual owners remain open. Current work is
+source-grounded arc/S01–S02 ownership design; no CC prompt is issued yet.
+
+## Historical Arc02 authority and completed execution — 2026-12-17
 
 Duncan instructed: "Great, let's detail Arc02 and open its first slice with a
 complete CC prompt, then run the whole arc in Autonomous Mode with the same
@@ -404,6 +448,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.12: explicit whole-Arc03 authorization carries selected models,
+  paired Book and standing per-slice remote/publication cadence through four
+  staging slices and independent closure. Shared root/member+app/library design
+  is resolved before dispatch; stop before Arc04. Arc02 remains closed history.
 
 - 2026-12-17 v1.11: fresh independent final acceptance and actual normal
   publication4f4d56e2 confirmed; Arc02 closes6/6,20child rows, P12-02 done.
