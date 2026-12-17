@@ -1,0 +1,17 @@
+# Arc09 v4 core composition ledger
+
+All rows start open. Slice closure alone does not establish composition. Frozen
+requirements/case and reference populations are linked from [the arc plan](arc-plan.md).
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| VC-01 | Frozen core requirements, source seams and every applicable case/reference have a v4 disposition and owner | Forward/reverse walk of the exact Arc01 core inventory, including skips, replacements and missing native oracles | correctness-grade | V4 matrix; HT02 | open | | No mock runner result or v2 acceptance counts as v4 proof |
+| VC-02 | All request/form/config/inheritance and host references preserve v4 behavior | Native server/DOM discriminators, parser/config real unit tests, mutable ctx and actual response consumption | correctness-grade | V4-HCON/ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/CONFIG | open | | Initial usable subset does not discharge full row |
+| VC-03 | Trigger, sync, cancellation, timeout and resource lifecycle compose | Real held HTTP requests and acknowledged timer/observer/abort/queue observations | correctness-grade | V4-TRIGGERS/EVENTS/SECURITY | open | | No synthetic host/Fetch replacement acceptance |
+| VC-04 | Full swaps/morph/OOB/partials/settle preserve DOM and lifecycle | Native identity/order/focus/scroll and inserted-control cases through staged candidate | correctness-grade | V4-DOM-SWAP | open | | Core hooks used by live included; live implementation Arc10 |
+| VC-05 | History/navigation uses v4 refetch and exact headers with correct supersession | Actual IAB link/Back/Forward and server receipts | correctness-grade | V4-HISTORY/HTTP-HEADERS-STATUS | open | | No programmatic history substitute for native navigation |
+| VC-06 | Complete core public API/events/config/security and extension host match frozen contract | Public native API routes plus representative unmodified extension controls and explicit source/type/docs dispositions | correctness-grade | V4-API/EXT-HOST/EVENTS/CONFIG/SECURITY/OTHER-EXT | open | | SSE entrance separately evidenced; Arc04 translates SSE |
+| VC-07 | Staged core is usable with its claimed ESM/classic paths and selective effects | Fresh mapped consumer/cold import, actual generated exports, core-only graph and paired IAB example | correctness-grade | HT04; V4-PACKAGE-FORMS | open | | No SSE/live payload in core; final public package matrix Arc05 |
+| VC-08 | The accepted slices compose on one exact source/package candidate | Fresh assembled build/dist and real core example, full make check, CRC operational and CDC design walks | correctness-grade | Arc composition | open | | Narrow retained proof requires exact applicability judgment |
+| VC-09 | Delivery/reproduction and all remaining cross-arc obligations have explicit owners | Review docs/notice/update instructions, actual tools/browser limits, child bubble-ups and project HT ledger | serious | HT01/04/06/07/08 | open | | No release/publication/integration/human acceptance inferred |
+| VC-10 | Closure includes independent findings disposition and CDC retrospective | Per-row close plus CRC/CDC records on the same candidate and slice/arc retrospectives | serious | Autonomous Mode | open | | Stop after this arc; later arcs require authority |
