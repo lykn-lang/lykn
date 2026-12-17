@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Request configuration and forms
@@ -93,6 +93,29 @@ source-based intake covers literal server oracles/global ingress, byte-preservin
 multipart reads, true DOM/Fetch and existing phase/cleanup checks. All8 RFs,
 scope, pins, root-exclusive IAB and the shared five-refinement cap are unchanged.
 No additional generic framework, validator campaign or browser is authorized.
+
+After the core's focused build/parser/cold-import checkpoint and the helper's
+reader checkpoint, CDC split the remaining initial fixture work between these
+same two implementation contexts. The main CC is now the sole author of
+`fixture/index.html` and `fixture/observer.lykn` in a separate owned scratch;
+the auxiliary CC retains `fixture/main.lykn`, `fixture/protocol-check.lykn`,
+`fixture/receipt-reader.lykn` and the example README in its existing proposal.
+Neither context edits the other's scratch paths. There is still one actual
+source-home writer/integrator, the main CC; final source composition waits for
+both exact patches and the fixed complete case/profile/wire contract. This
+uses existing approved ownership and scope, not another agent or a review role.
+CRC remains independent and returns after a slot is released.
+
+The actual frontend handoff is preserved at auxiliary scratch
+`logs/frontend-handoff-1/`: index SHA-256
+`b56d2fce2a1e3377957762078f80f885b7f7260b85b52d9b60e515ec612bf976`,
+observer SHA-256
+`8d405565f42c3469c78c7320d1ef670fa8e7c4a3082b521e5aecb299f4ad3497`.
+The helper acknowledged it would no longer edit those two files; CDC released
+the exact hash/path handoff to the main CC. The earlier six-file auxiliary
+ownership statement above records the original preparation phase. Preserve
+S1 and multipart oracles while completing every original S2 family; the first
+preliminary route list is not a complete new scope or evidence denominator.
 
 ### Initial implementation decisions and failed fixture self-check
 
