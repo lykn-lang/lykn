@@ -27,3 +27,7 @@ Book-only authoring starts from accepted compiler `14eb713b` in its
 separately owned task worktree. S02 retains source test ownership during
 independent formatter review. S03 source examples and guidance start at the
 accepted formatter tip. Final composition reruns both repositories.
+
+[Correction 01](cc-prompt-iteration01.md) routes the actual Book's public
+compiler failure to the grouped-statement implementation. The Book and
+Arc08 acceptance remain open pending the corrected compiler and replay.
