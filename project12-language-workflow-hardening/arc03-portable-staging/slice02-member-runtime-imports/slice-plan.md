@@ -90,3 +90,14 @@ Final exact pair FF normal-push release0.6/Bookmain, sourceCI/Pages/latestEPUB,
 public and integrated own-bin route, then actual planning publication/readback
 before S04 dispatch. Ledger has ten criteria; no child pointers substitute for
 final independent arc composition/wholeBook/changedUnion/formats/receipt review.
+
+### Phase1 renderer-command correction
+
+CC full Makefile intake caught erroneous initial literal `make build
+BUILD_DIR=...`: unused variable, default cleanup and Calibre/PDF side effects.
+No execution or output loss occurred. Preserved [numbered01](cc-prompt-iteration01.md)
+supersedes only that literal with actual `make build-mdbook PUBLISH_CONTENT=...`,
+normal HTML/EPUB config and unchanged immediate four absence checks. Issued
+initial c0b66ab3 stays unchanged; S01 actual formats used the correct target.
+Intake remains held for complete manifest/readback and committed CDC checkpoint.
+Pre-edit setup correction, no semantic implementation refinement yet.
