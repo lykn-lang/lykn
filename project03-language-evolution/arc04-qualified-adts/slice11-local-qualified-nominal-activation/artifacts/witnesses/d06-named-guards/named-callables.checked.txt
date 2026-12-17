@@ -1,0 +1,8 @@
+multi-own own
+multi-other TypeError
+rest-own 2
+rest-other TypeError
+yield-own own
+yield-other TypeError
+anon-own own
+anon-other TypeError

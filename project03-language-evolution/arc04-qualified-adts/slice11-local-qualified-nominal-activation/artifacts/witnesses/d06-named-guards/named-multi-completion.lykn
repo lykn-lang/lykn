@@ -1,0 +1,21 @@
+(type Label (Text :string value))
+(type Other (Text :string value))
+(bind own (Label:Text "own"))
+(bind foreign (Other:Text "foreign"))
+(func check-return
+  (:args (:any item) :returns :Label
+    :body (try (return item) (finally (console:log "finally"))))
+  (:args (:string left :string right) :body (+ left right)))
+(try
+  (check-return foreign)
+  (console:log "multi-return" "accepted")
+  (catch error (console:log "multi-return" error:name)))
+
+(func choose
+  (:args ((array (object (alias :Label picked (object :string value)))))
+   :body value)
+  (:args () :body "empty"))
+(console:log "iterator-own" (choose (array (obj :picked own))))
+(try
+  (console:log "iterator-other" (choose (array (obj :picked foreign))))
+  (catch error (console:log "iterator-other" error:name)))

@@ -1,0 +1,8 @@
+(type Label (Text :string value))
+(bind nominal (Label:Text "genuine"))
+(bind plain (obj :tag "Text" :value "plain"))
+(kernel:if true
+  (do
+    (bind :Label from-kernel plain)
+    (console:log "kernel" from-kernel:value)))
+(console:log "source" nominal:value)

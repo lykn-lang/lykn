@@ -1,0 +1,40 @@
+(type Label Missing (Text :string label-text))
+(type Other (Text :string label-text))
+(type Envelope (Wrapped :Label payload))
+(bind label Label)
+(bind key (Symbol:for "lykn.adt.owner.v1"))
+(bind clean (Label:Text "clean"))
+(bind foreign (Other:Text "foreign"))
+(bind plain (obj :tag "Text" :label-text "plain"))
+(bind altered (Label:Text "before"))
+(set! altered:label-text 7)
+(bind impostor (obj :tag "Unknown" :label-text "impostor"))
+(Object:define-property impostor key (obj :value (get clean key)))
+
+(func formal :args (:label item) :returns :string :body "accepted")
+(func local :args (:any item) :returns :string
+  :body
+  (bind :Label selected item)
+  "accepted")
+(func result :args (:any item) :returns :Label :body item)
+(func field :args (:any item) :returns :any :body (Envelope:Wrapped item))
+
+(func run-probe :args (:string label-name :any operation :any input) :returns :any
+  :body
+  (try
+    (operation input)
+    (console:log label-name "ok")
+    (catch error (console:log label-name error:name))))
+
+(run-probe "formal-clean" formal clean)
+(run-probe "formal-zero" formal Label:Missing)
+(run-probe "formal-foreign" formal foreign)
+(run-probe "formal-plain" formal plain)
+(run-probe "formal-invalid-case" formal impostor)
+(run-probe "formal-bad-field" formal altered)
+(run-probe "formal-null" formal null)
+(run-probe "local-foreign" local foreign)
+(run-probe "return-foreign" result foreign)
+(run-probe "field-foreign" field foreign)
+(run-probe "field-bad-field" field altered)
+(run-probe "field-clean" field clean)

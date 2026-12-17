@@ -1,0 +1,3 @@
+bind initializer,field,body
+return initializer,field
+caught true initializer,throwing

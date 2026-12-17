@@ -1,0 +1,6 @@
+group origin
+legacy-case keep undefined
+scope accepted other accepted legacy
+shadow origin accepted
+let other
+builtin numeric

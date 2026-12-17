@@ -1,0 +1,35 @@
+(type Label (Text :string value))
+(type Other (Text :string value))
+(type Legacy (Entry :string value))
+(type number (Quantity :number value))
+(bind actual (Label:Text "origin"))
+(bind other (Other:Text "other"))
+(bind number-value (number:Quantity 4))
+(bind named Label)
+
+(func accept :args (:named item) :returns :string :body "accepted")
+(func numeric :args (:number item) :returns :string :body "numeric")
+(func legacy :args (:Legacy item) :returns :string :body "legacy")
+(func with-inner :args (:any item) :returns :string
+  :body
+  (bind named Other)
+  (bind :named selected item
+        suffix " accepted")
+  (template selected:value suffix))
+(func with-let :args (:any item) :returns :string
+  :body
+  (bind answer (let (:Label selected item) selected:value))
+  answer)
+
+(bind :Label first actual
+      word first:value)
+(bind legacy-entry (Entry "keep"))
+(console:log "group" word)
+(console:log "legacy-case" legacy-entry:value (typeof Legacy))
+(console:log "scope" (accept actual) (with-inner other) (legacy (obj :tag "Entry")))
+(try (console:log "shadow" (with-inner actual))
+  (catch error (console:log "shadow" error:name)))
+(try (console:log "let" (with-let other))
+  (catch error (console:log "let" error:name)))
+(try (console:log "builtin" (numeric number-value))
+  (catch error (console:log "builtin" error:name)))

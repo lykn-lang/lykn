@@ -1,0 +1,20 @@
+(type First (Item :number value))
+(type Second (Item :number value))
+
+(macro checkers (annotation)
+  `(array
+     (let (target First) (fn (,annotation item) item:value))
+     (let (target Second) (fn (,annotation item) item:value))))
+
+(bind first (First:Item 1))
+(bind second (Second:Item 2))
+(bind checks (checkers :target))
+(bind first-check (get checks 0))
+(bind second-check (get checks 1))
+(console:log "own" (first-check first) (second-check second))
+(try
+  (console:log "first-cross" (first-check second))
+  (catch error (console:log "first-cross" error:name)))
+(try
+  (console:log "second-cross" (second-check first))
+  (catch error (console:log "second-cross" error:name)))

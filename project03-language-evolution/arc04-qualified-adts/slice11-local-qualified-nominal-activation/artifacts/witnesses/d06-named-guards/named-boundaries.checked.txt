@@ -1,0 +1,12 @@
+formal-clean ok
+formal-zero ok
+formal-foreign TypeError
+formal-plain TypeError
+formal-invalid-case TypeError
+formal-bad-field TypeError
+formal-null TypeError
+local-foreign TypeError
+return-foreign TypeError
+field-foreign TypeError
+field-bad-field TypeError
+field-clean ok

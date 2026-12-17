@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.10"
+version: "1.11"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -110,6 +110,12 @@ The [rebase receipt](artifacts/d05-rebase-verification.md) records compiler
 `275dfcb6` and Book `d58e744c`. [Delivery 06](cc-prompt-iteration06.md)
 opens named runtime assertions and the paired Book lesson on those parents.
 Promotion remains held for the existing migration and S12 composition.
+
+D06 is independently accepted for active local named guards at compiler
+`ce458252` and Book `ff5d438`. The [verification receipt](artifacts/d06-named-guard-verification.md)
+records checked and stripped semantics, retained matching, the full composed
+compiler gate and the named annotation lesson in §10.2. Corpus migration
+and exported-owner composition remain open.
 
 ## Outcome
 
@@ -254,6 +260,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.11. Accept the active local named annotation checkpoint
+  and its paired Book lesson on the private rebased branches.
 - 2026-12-17 v1.10. Verify the private rebased compiler and Book pair and
   open named annotation guards.
 - 2026-12-17 v1.9. Record independent acceptance of qualified matching

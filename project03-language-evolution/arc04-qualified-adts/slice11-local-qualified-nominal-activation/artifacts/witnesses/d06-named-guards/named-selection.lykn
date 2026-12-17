@@ -1,0 +1,31 @@
+(type Label (Text :string value))
+(type Other (Text :string value))
+(bind events (array))
+(bind chosen (Label:Text "outer"))
+(bind legit (Label:Text "selected"))
+(bind foreign (Other:Text "selected"))
+(bind input (obj))
+(bind current (cell legit))
+(Object:define-property input "chosen"
+  (obj :get (fn () (events:push "selector") (express current))))
+
+(func choose :args ((object (alias :Label chosen (object :string value)))
+                    (default :any later (do (events:push "default") (swap! current (fn (:any old) foreign)))))
+  :body (events:push "body") value)
+
+(console:log "valid" (choose input) (events:join ","))
+(set! events:length 0)
+(try
+  (console:log "foreign" (choose input))
+  (catch error (console:log "foreign" error:name (events:join ","))))
+
+(bind cases (array))
+(func escape :args (:any item) :returns :Label
+  :body
+  (try
+    (return (do (cases:push "selected") item))
+    (finally (cases:push "finally"))))
+(try
+  (escape foreign)
+  (console:log "exit" "accepted" (cases:join ","))
+  (catch error (console:log "exit" error:name (cases:join ","))))

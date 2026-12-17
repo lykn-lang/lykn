@@ -1,0 +1,12 @@
+formal-clean ok
+formal-zero ok
+formal-foreign ok
+formal-plain ok
+formal-invalid-case ok
+formal-bad-field ok
+formal-null ok
+local-foreign ok
+return-foreign ok
+field-foreign ok
+field-bad-field ok
+field-clean ok

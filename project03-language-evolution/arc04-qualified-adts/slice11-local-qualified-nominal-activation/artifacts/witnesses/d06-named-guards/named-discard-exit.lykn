@@ -1,0 +1,14 @@
+(type Label (Text :string value))
+(type Other (Text :string value))
+(bind own (Label:Text "own"))
+(bind foreign (Other:Text "foreign"))
+(func check-discard :args (:Label _) :returns :Label
+  :body (try own (finally (console:log "cleanup"))))
+(try
+  (bind answer (check-discard own))
+  (console:log "own" answer:value)
+  (catch error (console:log "own" error:name)))
+(try
+  (bind answer (check-discard foreign))
+  (console:log "foreign" answer:value)
+  (catch error (console:log "foreign" error:name)))

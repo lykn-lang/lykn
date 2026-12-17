@@ -1,0 +1,22 @@
+(type Reading Missing (Count :number value))
+(type Inventory (Count :number value))
+(bind reading Reading)
+
+(func describe :args (:reading item) :returns :string
+  :body
+  (match item
+    ((Reading:Count value) (template "reading " value))
+    (Reading:Missing "missing")
+    (_ "outside Reading")))
+
+(bind sample (Reading:Count 12))
+(console:log (describe sample))
+
+(try
+  (console:log (describe (Inventory:Count 12)))
+  (catch error (console:log "foreign count" error:name)))
+
+(set! sample:value "twelve")
+(try
+  (console:log (describe sample))
+  (catch error (console:log "changed count" error:name)))

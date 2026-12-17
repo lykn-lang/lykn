@@ -1,0 +1,6 @@
+group origin
+legacy-case keep undefined
+scope accepted other accepted legacy
+shadow TypeError
+let TypeError
+builtin TypeError

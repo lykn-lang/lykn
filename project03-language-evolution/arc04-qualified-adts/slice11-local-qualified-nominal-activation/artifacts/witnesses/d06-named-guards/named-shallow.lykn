@@ -1,0 +1,14 @@
+(type Label (Text :string value))
+(type Other (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(bind child (Label:Text "child"))
+(bind parent (Envelope:Wrapped child))
+(bind foreign (Other:Text "other"))
+
+(func read-envelope :args (:Envelope value) :returns :any :body value:payload)
+(set! child:value 4)
+(console:log "shallow" (get (read-envelope parent) "value"))
+(set! parent:payload foreign)
+(try
+  (console:log "field" (get (read-envelope parent) "value"))
+  (catch error (console:log "field" error:name)))

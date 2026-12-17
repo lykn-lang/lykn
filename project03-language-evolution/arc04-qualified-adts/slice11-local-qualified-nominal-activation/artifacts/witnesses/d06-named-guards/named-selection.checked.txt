@@ -1,0 +1,3 @@
+valid selected selector,default,body
+foreign TypeError selector,default
+exit TypeError selected,finally

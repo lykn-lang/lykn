@@ -1,0 +1,3 @@
+valid selected selector,default,body
+foreign selected
+exit accepted selected,finally

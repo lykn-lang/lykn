@@ -1,0 +1,35 @@
+(type Label (Text :number value))
+(type Other (Text :number value))
+(bind token-key (Symbol:for "lykn.adt.owner.v1"))
+(bind label-sample (Label:Text 10))
+(bind other-sample (Other:Text 10))
+(bind events (array))
+(bind sentinel (new Error "tag getter"))
+
+(func view :args (:any brand :boolean throw-tag) :returns :object
+  :body
+  (bind source (obj))
+  (Object:define-property source token-key
+    (obj :get (fn () (events:push "brand") brand)))
+  (Object:define-property source "tag"
+    (obj :get (fn ()
+      (events:push "tag")
+      (if throw-tag (throw sentinel))
+      "Text")))
+  (Object:define-property source "value"
+    (obj :get (fn () (events:push "field") 10)))
+  source)
+
+(func accept :args (:Label item) :returns :any :body (events:push "body"))
+(func observe :args (:string name :any input) :returns :any
+  :body
+  (set! events:length 0)
+  (try
+    (accept input)
+    (console:log name "ok" (events:join ","))
+    (catch error
+      (console:log name error:name (=== error sentinel) (events:join ",")))))
+
+(observe "valid" (view (get label-sample token-key) false))
+(observe "wrong" (view (get other-sample token-key) true))
+(observe "throw" (view (get label-sample token-key) true))

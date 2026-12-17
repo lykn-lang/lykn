@@ -1,0 +1,32 @@
+(type Label (Text :string value))
+(type Other (Text :string value))
+(bind label (Label:Text "own"))
+(bind other (Other:Text "foreign"))
+
+(func multi
+  (:args (:Label item) :body item:value)
+  (:args (:string left :string right) :body (+ left right)))
+(func rest-checked :args ((rest :Label items)) :returns :number :body items:length)
+(genfunc emits :args (:any item) :yields :Label :body (yield item))
+(bind anon (genfn (:Label item) :yields :Label (yield item)))
+
+(func run :args (:string name :any thunk) :returns :any
+  :body
+  (try
+    (bind answer (thunk))
+    (console:log name answer)
+    (catch error (console:log name error:name))))
+
+(func first-yield :args (:any iterator) :returns :any
+  :body
+  (bind answer (iterator:next))
+  answer:value:value)
+
+(run "multi-own" (fn () (multi label)))
+(run "multi-other" (fn () (multi other)))
+(run "rest-own" (fn () (rest-checked label label)))
+(run "rest-other" (fn () (rest-checked label other)))
+(run "yield-own" (fn () (first-yield (emits label))))
+(run "yield-other" (fn () (first-yield (emits other))))
+(run "anon-own" (fn () (first-yield (anon label))))
+(run "anon-other" (fn () (first-yield (anon other))))

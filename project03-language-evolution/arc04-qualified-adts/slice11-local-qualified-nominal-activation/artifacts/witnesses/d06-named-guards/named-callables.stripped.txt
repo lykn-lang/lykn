@@ -1,0 +1,8 @@
+multi-own own
+multi-other foreign
+rest-own 2
+rest-other 2
+yield-own own
+yield-other foreign
+anon-own own
+anon-other foreign
