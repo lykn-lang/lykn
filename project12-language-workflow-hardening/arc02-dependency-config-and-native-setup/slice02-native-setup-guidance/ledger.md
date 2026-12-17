@@ -1,6 +1,6 @@
 # Arc02 S02 acceptance ledger
 
-PREPARED/NOT ISSUED; all10 rows open. S01 delivery/planning receipt precedes
+Phase1 issued; all10 rows open. S01 delivery/planning receipt9cb0414a preceded
 dispatch. No acceptance is inherited from readiness or a count of prose fences.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

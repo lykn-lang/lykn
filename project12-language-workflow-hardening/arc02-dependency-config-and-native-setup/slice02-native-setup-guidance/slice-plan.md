@@ -1,23 +1,31 @@
 # Arc02 S02 — Native setup guidance
 
-Status: PREPARED, NOT ISSUED; version0.1;2026-12-17. S01's exact hosted source
-retry and canonical planning receipt remain dispatch prerequisites. No CC is
-released by this draft. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
+Status: open, phase1 intake assigned; version1.0;2026-12-17. S01's exact hosted
+source/Book and actual planning receipt9cb0414a closed10/10 before dispatch.
+No dependent edits are released before CDC checkpoint. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
 fork-none. Full Arc02-only Autonomous authority persists; stop before Arc03.
 
 ## Useful increment and resolved design
 
 D-2612-NAPI/DX07 is an onboarding/design gap, not a demonstrated native-runtime
-bug. Source `c0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae`, Book
-`e7d0d4e96920dd716c784f7ba34e91473154d06b` are the proposed accepted S01
-inputs. Revalidate them at issuance after S01 delivery. Reuse named dedicated
+bug. Source `538b90af405aacf077c5442bc3ebb92ad1c7fb8c`, Book
+`37cf4340380adfa5a78416467f90a446bdf2b6c8` are verified clean composed
+inputs. Reuse named dedicated
 Arc02 source/Book task homes and branches; preserve all S01 evidence unchanged.
 CDC's inspected run/config/loader and actual readiness observations are in the
 parent arc-plan S02 preparation section. They are not S02 acceptance.
 
-Final S01 yield observed newer descendant source538b90af and Book37cf4340;
-before issuance safely synchronize/revalidate that live composition and replace
-the proposed pins in this not-yet-issued draft. No source/Book edit has begun.
+CDC safely FF'd both task branches to these live descendants, preserving S01
+reviewed/recovery pins and all prior evidence. New source
+target/p12-a02/s02/cdc-baseline01/fresh.log records actual own-bin/five-package
+rebuild; add-composition.log passed7/7 genuine add controls. New Book
+s02/cdc-baseline01/fences01.log passed5/5 inherited S01 fences,0skip, with actual
+config-parent generated tests copied intact to absent fences01. Actual current
+compiler ran the preserved complete native smoke verifier frozen/read-only
+successfully and denied FFI with the actual selected-file cause (separate
+native-verify.log/native-denied.log). These are scoped readiness observations,
+not S02/arc acceptance, a new-head full check or cold/cross-platform proof.
+No source/Book edit has begun; original S01 full proof stays at its actual pins.
 
 **Guidance-only delivery is sufficient.** Author source guides14/15 and Book
 chapter28 why-Deno, chapter30 CLI and chapter37 production. No Rust/runtime,
@@ -124,6 +132,10 @@ requires fresh independent composition, coupled add→native controls and whole
 Book/changed union proof. No source-only acceptance or Arc03 dispatch.
 
 ## Version history
+
+- 2026-12-17 v1.0: issue phase1 at actual clean538b/37cf after completed S01
+  planning receipt, scoped fresh composed add/Book/native readiness, and explicit
+  actual docs staging snapshot design. CDC pre-edit checkpoint still mandatory.
 
 - 2026-12-17 v0.1: prepared guidance-only source-grounded design and native/
   fence/runtime distinction while S01 delivery is pending; not issued.

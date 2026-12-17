@@ -1,13 +1,9 @@
 # CC assignment — Project12 Arc02 S02 native setup guidance
 
-**PREPARED, NOT ISSUED.** S01 delivery and planning receipt must close before
-dispatch. Proposed pins below must be revalidated at issuance. No permission
-to edit or execute is granted by the existence of this draft.
-
-Newer descendant source538b90af and Book37cf4340 were observed at final S01
-yield. CDC must safely synchronize/revalidate and re-pin this unissued draft
-against the live composition before dispatch; the proposed S01 pins below are
-not a claim that no later source/Book work exists.
+**Issued2026-12-17, phase1 intake only.** S01 closes10/10 with actual normal
+planning receipt9cb0414a. Fresh descendant composition source538b90af /
+Book37cf4340 was safely fast-forwarded and actually checked before issuance.
+No dependent implementation is released until CDC's committed intake checkpoint.
 
 Selected fresh implementation CC OpenAI gpt-6-luna high, fork-none; CDC OpenAI
 gpt-6.1-sol high. Full two-slice Arc02 Autonomous authority, paired Book and
@@ -22,10 +18,10 @@ source guides14/15 and all3 mapped Book lessons. The smallest verified solution
 is guidance, not a new runtime command or manufactured compiler edit. Retain
 the native trust boundary and distinguish resolution, missing binary and grants.
 
-SOURCE /private/tmp/lykn-p12-a02-source, branch codex/p12-a02-source, proposed
-clean input c0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae. BOOK
-/private/tmp/lykn-p12-a02-book, branch codex/p12-a02-book, proposed clean input
-e7d0d4e96920dd716c784f7ba34e91473154d06b. PLAN canonical
+SOURCE /private/tmp/lykn-p12-a02-source, branch codex/p12-a02-source, verified
+clean input 538b90af405aacf077c5442bc3ebb92ad1c7fb8c. BOOK
+/private/tmp/lykn-p12-a02-book, branch codex/p12-a02-book, verified clean input
+37cf4340380adfa5a78416467f90a446bdf2b6c8. PLAN canonical
 /Users/oubiwann/lab/lykn/lang/.worktrees/planning at actual issued commit.
 Revalidate branch/HEAD/status; foreign staged/dirty/untracked histories protected.
 Never stash/move/reset/commit other's paths. Preserve all s01 outputs untouched.

@@ -1,7 +1,7 @@
 # Arc02 — Dependency configuration and native setup
 
 Status: active, S01 closed10/10 after actual planning readback21b525d4;
-S02 complete draft prepared/not issued; version1.3. Governing [project plan](../project-plan.md),
+S02 phase1 issued at clean538b/37cf; version1.4. Governing [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Inspect source in `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` currentc1b83f6447b218b747432f16ab1e0fb44c5e91d0; the
@@ -170,6 +170,10 @@ independent arc reviewer actual coupled proof. Do not extend this completed
 bounded setup inspection into a generic loader/platform audit.
 
 ## Version history
+
+- 2026-12-17 v1.4: issue complete S02 phase1 after scoped actual fresh source/
+  inherited Book/native readiness on clean live538b/37cf. No native runtime bug
+  or new CLI policy established; guidance-only scope/read-first gate unchanged.
 
 - 2026-12-17 v1.3: actual writer handoff and preserved reconciliation normal-
   pushed/read back21b525d4; S01 closes10/10. S02 clean task inputs advance to
