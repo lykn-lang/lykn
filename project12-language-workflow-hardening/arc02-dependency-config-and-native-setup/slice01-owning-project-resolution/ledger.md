@@ -1,9 +1,9 @@
 # Arc02 S01 acceptance ledger
 
-Current9 done/1 open/10. CDC independently reproduced the paired technical and
-remote endpoint at sourcec0b5acde/Booke7d0d4e9. A10 awaits actual shared-writer
-handoff, canonical reconciliation/push/readback; slice is not formally closed
-and S02 is not dispatched. Baseline observations alone are not fix acceptance.
+Current10 done/0 open/10. CDC independently reproduced the paired technical and
+remote endpoint at sourcec0b5acde/Booke7d0d4e9; actual writer handoff, canonical
+reconciliation/push/readback21b525d4 completes A10. Slice closed; S02 retains
+its own fresh composition/read-first gates. Baselines alone are not acceptance.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -16,4 +16,4 @@ and S02 is not dispatched. Baseline observations alone are not fix acceptance.
 | A07 | Book examples, real commands and normal formats are independently proved | Changed-path native docs selectors/tag/nonzero count, real add/library/failure commands, HTML/EPUB/tools/context/nav | correctness-grade | Book contract | done | [Final serialized5/5 fences0skip, actual consumer42/failures,15/15tools and normal HTML/EPUB/nav](cdc-verification.md#book-and-real-project-reproduction) | Structure0fences honest; actual docs staging copied; no browser/human visual claim |
 | A08 | Intake, local paired delivery, evidence and receiving duties are complete | Pre-edit manifest/readback/CDC checkpoint, clean exact commits, ten-row author walk, CDC review/retro, artifact inventory and concrete P08 residual trace | serious | Autonomous/work verification | done | [Complete author return](closing-report.md), [intake/checkpoint](artifacts/cc-evidence.md), [CDC review](cdc-verification.md), [retrospective](cdc-retrospective.md), committed receiving rows | Original render-path noncompliance and CDC overlap/output assumptions retained; corrected current proof, no loss waiver;0 semantic refinements/5 |
 | A09 | Accepted pair reaches remote release0.6 and published Book | Live target refresh, preserved necessary rebase/reverification, FF-only pushes/readbacks, exact-SHA CI/Pages/latest EPUB | correctness-grade | Arc02 Operator authority | done | [Actual paired delivery](cdc-verification.md#actual-paired-remote-delivery--2026-12-17), sourceCI50004838050attempt2SUCCESS and Book50004851966SUCCESS/latestasset894684852 | Original failed kernel test not repaired; no source-main promotion, force/merge/tag |
-| A10 | Complete S01 planning close reaches remote planning | Safe shared synchronization preserving foreign work/history, explicit-path commit, normal push/exact readback | correctness-grade | Per-slice delivery cadence | open | — | S02 waits for this endpoint |
+| A10 | Complete S01 planning close reaches remote planning | Safe shared synchronization preserving foreign work/history, explicit-path commit, normal push/exact readback | correctness-grade | Per-slice delivery cadence | done | [Actual completed planning handoff](cdc-verification.md#completed-planning-handoff-and-s01-close--2026-12-17), normal push/readback21b525d4, foreign blob unchanged | No reset/stash/force/merge; writer pause released promptly |

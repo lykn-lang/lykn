@@ -1,8 +1,8 @@
 # Arc02 S01 — Owning project resolution
 
-Status: open at9done/1open, technical/paired remote delivery independently
-accepted; only planning receipt pending actual shared-writer handoff;
-version1.2;2026-12-17. Original intake and implementation instructions below
+Status: closed10done/0open after actual planning push/readback21b525d4;
+technical and paired remote delivery independently accepted;
+version1.3;2026-12-17. Original intake and implementation instructions below
 remain historical provenance, not a new assignment.
 CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high/fork-none. Full Arc02-only
 Autonomous authority and paired delivery cadence are in the project/arc plans.

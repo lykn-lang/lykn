@@ -5,10 +5,9 @@
 CDC OpenAI gpt-6.1-sol high independently accepts the bounded implementation
 and paired teaching at source `c0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae`,
 Book `e7d0d4e96920dd716c784f7ba34e91473154d06b`. No blocking source or prose
-finding. A01–A09 are independently accepted, including completed author return,
-CDC retrospective and actual paired delivery below. Only A10 planning
-publication remains open. Formal slice close/S02 dispatch wait for that receipt.
-No S02 dispatch or final slice close is implied.
+finding. All10 rows are independently accepted after actual planning receipt
+21b525d4 below. Original held checkpoints and limitations remain historical;
+this slice is closed. S02 requires its own fresh pinned input/checkpoint.
 
 Source home `/private/tmp/lykn-p12-a02-source`, branch `codex/p12-a02-source`;
 Book home `/private/tmp/lykn-p12-a02-book`, branch `codex/p12-a02-book`.
@@ -208,3 +207,33 @@ fresh selected CC phase1/readback/checkpoint. No S02 dispatch while A10 is open.
 No commands remain running at this yield. The complete S02 draft is source-
 grounded and reviewed, but its proposed S01 pins are intentionally not claimed
 current after the foreign advance. All Arc02 authority/gates remain unchanged.
+
+## Completed planning handoff and S01 close — 2026-12-17
+
+Operator explicitly confirmed all other planning writers paused and instructed
+reconciliation/push followed by whole Arc02 continuation. Fresh fetch found
+remote890fc13b654cb8693fc9933fd4a3be76506d220e, including P03's formal published
+Slice10 closure. Isolated rebase compared all7 overlaps completely: the same
+accepted local closure now has published source538b90af/Book37cf4340 and new
+promotion receipts; scope/deferred TB-02/consumer duties agree. Retained the
+published progression, its complete historical local composition record and the
+original local v1.55 closure-history entry. Nine other prepared patches are
+range-diff exact equals; the overlapping close reduces to that retained3-line
+history. Recovery e871973d and original e1/b142 refs preserve all original
+patches. No foreign acceptance or current endpoint was inferred by timestamp.
+
+Canonical adopted verified21b525d410df87e2ba73095f13c5192e94c4bcad using explicit
+`git rebase --onto 21b525d4 e1d0c79d planning`, then normal push succeeded
+890fc13b→21b525d4; actual git ls-remote returned exact21b525d4. Tracked tree
+was clean/upstream0/0. Foreign initial-readiness-crc.md remained in place,
+Git blob hash84520849c5fecc34936813aa10e426fe19aecf05 before/after; newly appearing
+foreign untracked iteration01 prompt was left untouched. Root promptly told
+Operator other writers could resume, before unrelated S02 work.
+
+A10 is done and S01 formally closes10/10 at that actual planning publication.
+Source/Book S01 checkpoints remain exactc0b5/e7d with their successful hosted
+receipts; subsequent foreign descendants do not rewrite those observations.
+Task branches subsequently fast-forwarded cleanly to source538b90af /
+Book37cf4340 for S02 author-readiness, preserving original outputs/recovery refs.
+S02 has separate fresh own artifacts, actual composition and read-first intake
+obligations; Arc02 itself remains active and Arc03 unopened.

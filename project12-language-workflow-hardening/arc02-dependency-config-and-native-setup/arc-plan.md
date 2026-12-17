@@ -1,7 +1,7 @@
 # Arc02 — Dependency configuration and native setup
 
-Status: active, S01 technical/source-Book delivery accepted, planning close held;
-S02 complete draft prepared/not issued; version1.2. Governing [project plan](../project-plan.md),
+Status: active, S01 closed10/10 after actual planning readback21b525d4;
+S02 complete draft prepared/not issued; version1.3. Governing [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Inspect source in `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` currentc1b83f6447b218b747432f16ab1e0fb44c5e91d0; the
@@ -24,8 +24,8 @@ FF-only integrates and normally pushes release0.6/Bookmain, checks exact-SHA
 CI and public Pages/latest EPUB, then planning synchronization/push/readback.
 No force/merge/tag/language registry release, unrelated push or automatic later-
 release propagation. Stop before Arc03. Root is read-only transport. Current
-shared planning divergence is prepared in an isolated reconciliation; canonical
-adoption awaits the actual other-writer handoff. Protect foreign untracked,
+shared planning divergence was safely reconciled/pushed after actual other-
+writer handoff; the pause was released promptly. Protect foreign untracked,
 staged and committed work; clean status alone is not writer permission.
 
 Full required intake and source-cited readback precede dependent edits, followed
@@ -170,6 +170,11 @@ independent arc reviewer actual coupled proof. Do not extend this completed
 bounded setup inspection into a generic loader/platform audit.
 
 ## Version history
+
+- 2026-12-17 v1.3: actual writer handoff and preserved reconciliation normal-
+  pushed/read back21b525d4; S01 closes10/10. S02 clean task inputs advance to
+  source538b90af/Book37cf4340 with fresh actual composition required, no old
+  full-suite evidence relabelled as new-head proof.
 
 - 2026-12-17 v1.2: S01 source/Book technical and actual remote delivery accepted
   atc0b5acde/e7d0d4e9; formal planning close awaits writer handoff. S02 guidance-

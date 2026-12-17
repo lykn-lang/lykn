@@ -2,13 +2,13 @@
 
 2026-12-17: S01 independently accepted technical/source-Book remote endpoint
 c0b5acde/e7d0d4e9, exact CI attempt2 and public Book build/deploy/latest success.
-Slice9/10 duties complete; canonical planning handoff/push remains open, so D01
-is not formally advanced. S02 complete prepared draft is not issued. All arc rows
-remain open pending their actual child/composition/planning endpoints.
+Actual writer handoff/reconciliation/push/readback21b525d4 closes S01 10/10.
+D01 is done; S02 complete prepared draft is not issued. Remaining arc rows
+stay open pending their actual child/composition/planning endpoints.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| D01 | S01 uses the owning project config with correct bases and Book teaching | Independent real CLI conflicting-parent/clean/nested controls, lock/config diff and paired Book review | correctness-grade | ADCF/DX01 | open | — | No universal symlink requirement |
+| D01 | S01 uses the owning project config with correct bases and Book teaching | Independent real CLI conflicting-parent/clean/nested controls, lock/config diff and paired Book review | correctness-grade | ADCF/DX01 | done | [S01 independent10-row close](slice01-owning-project-resolution/cdc-verification.md), sourcec0b5/Booke7d, actual CI/publication/planning21b525d4 | No universal symlink requirement; residuals P08 AD-SP01/CLI-04 retained |
 | D02 | S02 delivers a useful scoped native setup lesson and adopted minimal diagnostics | Actual denied/passing workflow, resolved config/library/platform/env evidence, paired Book and guide review | correctness-grade | NAPI/DX07 | open | — | No automatic grants, lifecycle policy or assumed runtime defect |
 | D03 | Add/config/native guidance composes on one accepted candidate | Add then native workflow using actual resulting configuration, exact source/Book pins and explicit permission controls | correctness-grade | Arc capability | open | — | Platform/cache/network limits visible |
 | D04 | Book coverage and existing lifecycle responsibilities are reconciled | Execute changed examples/commands, inspect formats/rendered context and retain P08 cache/lock receiving record | correctness-grade | Project Book and ownership contract | open | — | This arc does not close maintenance #5/#6/#7 wholesale |
