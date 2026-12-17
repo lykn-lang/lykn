@@ -12,6 +12,38 @@ use crate::ast::sexpr::SExpr;
 use std::borrow::Cow;
 use std::collections::HashSet;
 
+/// Splits a Source member-call head only when it has the same direct member
+/// geometry used by native emission. The returned slices preserve source
+/// spelling; callers decide whether the receiver is semantically owned.
+pub(crate) fn direct_member_call_parts(head: &SExpr) -> Option<(&str, &str)> {
+    let name = head.as_atom()?;
+    if name.starts_with("js:") || name.starts_with("kernel:") {
+        return None;
+    }
+    let (base, property) = name.split_once(':')?;
+    if base.is_empty()
+        || property.is_empty()
+        || property.contains(':')
+        || base.contains(':')
+        || matches!(to_js_identifier(base).as_str(), "this" | "super")
+        || property.starts_with('-')
+        || property.as_bytes()[0].is_ascii_digit()
+        || !is_ordinary_member_identifier(&to_js_identifier(base))
+        || !is_ordinary_member_identifier(&to_js_identifier(property))
+    {
+        return None;
+    }
+    Some((base, property))
+}
+
+fn is_ordinary_member_identifier(value: &str) -> bool {
+    let mut chars = value.chars();
+    chars
+        .next()
+        .is_some_and(|first| first.is_ascii_alphabetic() || matches!(first, '_' | '$'))
+        && chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '$'))
+}
+
 /// Fresh local names for one generated expression, reserved against source
 /// identifiers that the expression will evaluate.
 #[derive(Debug, Default)]

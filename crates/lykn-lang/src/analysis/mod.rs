@@ -177,11 +177,33 @@ impl std::error::Error for AnalysisFailure {}
 /// let _ = emitter::emit(&forms, &registry, false);
 /// ```
 pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
+    analyze_inner(forms, false)
+}
+
+/// Analyze forms classified from a strict `.lykn` Source unit.
+///
+/// In addition to the checks performed by [`analyze`], this entry point
+/// validates direct, statically owned qualified ADT applications. Callers
+/// must pass the same expanded and strictly classified forms that they intend
+/// to emit; generic or lax analysis should continue to use [`analyze`].
+///
+/// # Errors
+///
+/// Returns all analysis diagnostics, including unknown qualified cases,
+/// zero-field case calls, and fixed-arity mismatches.
+pub fn analyze_strict_source(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
+    analyze_inner(forms, true)
+}
+
+fn analyze_inner(
+    forms: Vec<SurfaceForm>,
+    strict_source: bool,
+) -> Result<AnalyzedUnit, AnalysisFailure> {
     let mut collected = collect_analysis_inputs(&forms);
     let mut match_observations = match_subject::observe_forms(&forms, &collected)
         .into_iter()
         .peekable();
-    let mut lexical_owners = LexicalOwners::new(collected.forward_owners);
+    let mut lexical_owners = LexicalOwners::new(collected.forward_owners, strict_source);
 
     // Phase 2: Checks + scope tracking
     for (source_ordinal, form) in forms.iter().enumerate() {
@@ -215,6 +237,12 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
             ));
         }
         form.track_scope(&mut collected.scope);
+    }
+
+    if strict_source {
+        collected
+            .diagnostics
+            .extend(lexical_owners.validate_qualified_calls(&collected.local_types, &forms));
     }
 
     for name in exported_runtime_names(&forms) {
@@ -1712,5 +1740,145 @@ mod tests {
                 .iter()
                 .all(|diagnostic| diagnostic.severity != Severity::Error)
         );
+    }
+
+    fn analyze_strict_source_text(source: &str) -> Result<AnalyzedUnit, AnalysisFailure> {
+        let parsed = crate::reader::read(source).expect("source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("strict source classifies");
+        analyze_strict_source(forms)
+    }
+
+    fn only_error(failure: &AnalysisFailure) -> &crate::diagnostics::Diagnostic {
+        let errors: Vec<_> = failure
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.severity == Severity::Error)
+            .collect();
+        assert_eq!(errors.len(), 1, "unexpected diagnostics: {failure}");
+        errors[0]
+    }
+
+    #[test]
+    fn strict_source_qualified_calls_use_local_owner_alias_and_exact_case_spelling() {
+        let prefix = "(type Label Absent (Text-case :string value))\n(bind number Label)\n";
+        let invalid_calls = [
+            (
+                "(number:Missing \"x\")",
+                "unknown case 'Missing' for type 'Label'",
+            ),
+            (
+                "(number:Absent)",
+                "zero-field case 'Label:Absent' is a value and cannot be called",
+            ),
+            (
+                "(number:Text-case)",
+                "case 'Label:Text-case' expects 1 argument(s), got 0",
+            ),
+            (
+                "(number:Text-case \"x\" \"extra\")",
+                "case 'Label:Text-case' expects 1 argument(s), got 2",
+            ),
+        ];
+
+        for (call, expected_message) in invalid_calls {
+            let source = format!("{prefix}{call}");
+            let parsed = crate::reader::read(&source).expect("source reads");
+            let expected_span = parsed.last().expect("call is final form").span();
+            let failure = analyze_strict_source_text(&source).expect_err("invalid call rejects");
+            let error = only_error(&failure);
+            assert_eq!(error.message, expected_message, "source: {source}");
+            assert_eq!(error.span, expected_span, "source: {source}");
+        }
+
+        let source = format!("{prefix}(number:Text-case \"valid\")");
+        analyze_strict_source_text(&source).expect("builtin-named alias and exact case pass");
+    }
+
+    #[test]
+    fn strict_source_nested_calls_are_checked_but_explicit_kernel_descendants_are_not() {
+        let nested =
+            "(type Label (Text-case :string value))\n(bind answer (Label:Missing \"source\"))";
+        let parsed = crate::reader::read(nested).expect("source reads");
+        let expected_span = parsed[1]
+            .as_list()
+            .and_then(|values| values.get(2))
+            .expect("bind initializer exists")
+            .span();
+        let failure = analyze_strict_source_text(nested).expect_err("nested source call rejects");
+        let error = only_error(&failure);
+        assert_eq!(error.message, "unknown case 'Missing' for type 'Label'");
+        assert_eq!(error.span, expected_span);
+
+        let escaped = "(type Label (Text-case :string value))\n\
+            (kernel:const escaped-top (Label:Missing \"raw\"))\n\
+            (func nested-escape :args () :returns :any :body\n\
+              (kernel:const escaped-nested (Label:Missing \"raw\"))\n\
+              escaped-nested)";
+        analyze_strict_source_text(escaped).expect("escaped descendants retain raw behavior");
+    }
+
+    #[test]
+    fn bare_source_operator_keeps_source_children_while_kernel_operator_escapes_them() {
+        let prefix = "(type Label (Text :number value))\n";
+        let source = format!("{prefix}(+ (Label:Missing 1) 0)");
+        let failure = analyze_strict_source_text(&source)
+            .expect_err("bare operator retains nested Source application");
+        assert_eq!(
+            only_error(&failure).message,
+            "unknown case 'Missing' for type 'Label'"
+        );
+
+        let escaped = format!("{prefix}(kernel:+ (Label:Missing 1) 0)");
+        analyze_strict_source_text(&escaped)
+            .expect("explicit kernel operator keeps its descendants raw");
+    }
+
+    #[test]
+    fn qualified_call_capture_uses_emitter_member_geometry() {
+        let source = "(type Label (Text :number value))\n\
+            (bind owner Label)\n\
+            (bind deep (owner:Missing:call 1))\n\
+            (bind indexed (owner:Missing[0] 1))";
+        analyze_strict_source_text(source)
+            .expect("deeper and indexed member calls remain ordinary");
+    }
+
+    #[test]
+    fn qualified_spread_calls_reject_unknown_and_zero_cases_but_keep_fielded_lane() {
+        let prefix = "(type Label Absent (Text :string value))\n(bind owner Label)\n";
+        for (call, expected) in [
+            (
+                "(owner:Missing (kernel:spread items))",
+                "unknown case 'Missing' for type 'Label'",
+            ),
+            (
+                "(owner:Absent (kernel:spread items))",
+                "zero-field case 'Label:Absent' is a value and cannot be called",
+            ),
+        ] {
+            let failure = analyze_strict_source_text(&format!("{prefix}{call}"))
+                .expect_err("unknown or zero-field spread call rejects");
+            assert_eq!(only_error(&failure).message, expected);
+        }
+
+        analyze_strict_source_text(&format!("{prefix}(owner:Text (kernel:spread items))"))
+            .expect("known fielded spread stays on its existing lane");
+    }
+
+    #[test]
+    fn generic_analysis_keeps_lax_qualified_calls_unvalidated() {
+        let source = "(type Label (Text :string value))\n(bind answer (Label:Missing \"legacy\"))";
+        let parsed = crate::reader::read(source).expect("source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify(&resolved).expect("lax source classifies");
+        analyze(forms).expect("legacy analysis behavior is preserved");
     }
 }

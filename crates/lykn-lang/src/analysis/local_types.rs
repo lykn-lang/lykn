@@ -175,7 +175,6 @@ impl LocalTypes {
     /// the owner is not part of this unit or that its case set omits the
     /// spelling; callers that already hold a resolved owner can distinguish
     /// those situations before calling this method.
-    #[cfg(test)]
     pub(super) fn case_for_owner(
         &self,
         owner: &OwnerRef,
@@ -204,6 +203,12 @@ impl LocalTypes {
     ) -> Option<&'a str> {
         self.constructor_at(forms, case)?;
         self.owner_name(&case.owner, forms)
+    }
+
+    /// Returns the payload field count for a case handle from this local unit.
+    pub(super) fn case_field_count(&self, case: &CaseRef, forms: &[SurfaceForm]) -> Option<usize> {
+        self.constructor_at(forms, case)
+            .map(|constructor| constructor.fields.len())
     }
 
     pub(super) fn owner_name<'a>(
