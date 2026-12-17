@@ -150,3 +150,22 @@ handoff. All subsequent S04/arc records are written only in this isolated home.
 CC then exclusively owns allowed source/Book product/index/build work and its
 isolated cc-evidence; CDC owns other planning/refs and will wait for stable paired
 yield before any independent execution on those trees. E01 done, nine rows open.
+
+## Followup01 reviewed pre-edit checkpoint — 2026-12-17
+
+Independent af2021e9 source/full1776+490/publishing/current public42/7/private
+and originalnative35/denial/read-only/no-create proof is complete at that exact
+executable revision, [recorded here](cdc-verification.md). Source/Book tracked
+and index-clean af2021e9/8d151fde rechecked after all these controls. No parent
+product execution remains active. E01–E06 done; paired literal-filename prose
+boundary/E07 and E08–E10 open, so current pair is not accepted or published.
+
+CDC fully read actual followup01 intake: precise clean_relative_path/literal
+guard, rejected * ? [ ] { } !, source public error timing and proposed concise
+wording, three allowed prose paths and actual old-proof applicability. Those
+reads preceded any correction edit. **After this checkpoint/intake commit,
+phase2 releases only the three prose files, source commit/citations and current
+Book fences/new normalformats.** CC owns their source/Book/index/build execution
+until stable return; parent will make no concurrent product call. No production/
+test/body change or full/native rerun requested. All old outputs/prompts remain;
+new normal render requires actual other-actor four-check/release handshake.

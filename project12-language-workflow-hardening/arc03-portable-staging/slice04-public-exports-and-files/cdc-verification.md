@@ -1,0 +1,119 @@
+# S04 independent verification
+
+## Current disposition — af2021e9 / Book8d151fde
+
+Coordinating CDC independently reviewed the complete374-line dist delta,
+508-line new real-stager tests, two exact literal-list snapshot changes,
+targeted no-mod fixture overrides, macro expectation and both source guides;
+read all three Book diffs/affected contexts and actual public Rustdoc. Clean
+sourceaf2021e9249a65106f591bb210a63ab6413752c0 and
+Book8d151fde263639b78dd59b66c4c2a6690d32e541 were independently confirmed.
+Current source/runtime capability passes. Paired prose remains held: the new
+clean/literal filename restriction is not documented in guides/Book. Preserved
+[followup01](cc-prompt-iteration01.md) requests only three prose files; no
+executable/test change or repeated unchanged full/native gate is justified.
+E01–E06 done; E07/E08/E09/E10 open. No paired acceptance/publication yet.
+
+## Current independent source and package proof
+
+All logs below mean SOURCE/target/p12-a03/s04/cdc01. No competing author
+build/edits ran after stable yield. Initially empty owned XDG, copied ONLY
+cc01 Deno npm/remote cache subtrees; warm registry data is distinct from
+materialized compiler. Literal initial-prompt PATH, native which npm node1/
+empty(path01.log). make fresh-artifacts0/fivepackages and separate own-dist01
+0/fivepackages. Actual source-head01 recordsaf; bin01 records both own bin and
+release binary SHA f2a6d73597f86be20e4586a58cb4c6b8d278b906b66d9ddbe194bde3e0266271.
+Current embedded/extracted compiler.js, deno.json and lock cmp0; compiler SHA
+76f96315e92fd9c48dafee5935a66bbb5ac97928b6acd91c29c7a2fecd954f4b.
+No old version-label/cache inference (EC-01 stays open).
+
+Actual make check(check01.log)0: full build/lint/Rust and suite1776passed/
+98steps, source docs490passed/0failed. Publishing01 gate0. Explicit npm-dry01
+and npm-real01 each Cargo0/SKIP npm not found: **two npm bodies unrun**.
+Committed citations01 passes64documents/601historical. Existing loopback tests
+use established narrow tool escalation; Deno product capabilities unchanged.
+Actual generated Rustdoc Errors paragraph/newvariant anchor resolves and
+describes both preclear declaration and later payload failure. Three prior
+RD-01 warnings remain; no warning-free/global pre-arc attribution claim.
+
+New private PublicExports reuses one existing parser and owned-output inventory;
+explicit string/object maps preserve Deno form/normalize JS and npm main only
+for '.'. Null/omitted compatibility and macro stub are separate. Plugin
+validation/byte preservation remains protected. Literal list includes live
+eligible outputs/assets and descriptor, rejects unrepresentable names, checks
+public membership; later failures can leave partial output. Existing Npm parser/
+root/member planners and source-module lowering remain single authorities.
+
+## Independent public boundary and unchanged source inputs
+
+Owned home /private/tmp/lykn-p12-a03-s04-cdc01. Source-only producer has entry
+importing private35 and nested helper7, source suffix declarations, unrelated
+source and ignored text. Actual lykn build0 produces old.js; deleting only its
+owned source before lykn dist0 leaves the stale build file physically present
+but excluded from new payload. Actual generated Deno/npm maps agree on entry/
+helper; main is entry.js, no fictionalmod. Exact literalfiles inspected:
+LICENSE,README.md,entry.js,nested/helper.js,private.js,unrelated.js.
+
+The committed readiness Lykn literal-payload helper, independently reread and
+compiled by current host, copies ONLY actual files+unchanged package.json into
+manual consumer node_modules/@p12/public. Exact source/destination read/write
+scopes, cached-only/no-prompt/deny-net/deny-run; no imports/workspace/lock:false.
+Actual root0/42, helper0/7, private1/ERR_PACKAGE_PATH_NOT_EXPORTED although
+private.js is physically admitted. All seven metadata/payload cmp0. No deno.json,
+old.js or lock is smuggled into consumer; default lock handling remains.
+
+Separate static control keeps the physical generated nested helper but omits
+it from its public-file list: SAME Lykn oracle1/public target absent, no rejected
+destination created. Whole unchanged dist copy to sibling workspace plus
+independent harness (outside generated package bytes) runs root0/42/helper0/7
+through actual normalized Deno exports. Raw source config/program before/after
+hashlogs cmp0. No generated/consumer-map rescue, no npm pack/glob proof.
+The helper's inherited require-public-target unused warning remains visible,
+with real calls intact; identical readiness01 witness predates this fix and is
+within the existing P07 UNUS-CALL-01 wider receiver, no warning audit/repair.
+
+## Independent original native graph
+
+Git archive from immutable Mycelium planning10ea1cafb17dd5a05ac30aaee3552d9f021d77b4
+extracts only original full-stack and Turso smoke project.json/packages into
+owned target/original-inputs01. Workflow/storage/smoke hashes match the recorded
+original1b3af830…/1d4bca33…/e0c5c9a1…. No live-source or generated-output input
+substitution. Added owned poison project.dev.json files explicitly test raw-root
+staging; no source/overlay bytes change, before/after hashlogs cmp0.
+
+Both current CLI dist0, whole relocated consumers cached install0. Actual
+library Mach-OARM64/SHA262ffe6e4fd0dcb5aef9d5098bd93f09ab4e2ddab34ee9551bfd7b2e0488b916;
+actual loader source reads precisely NAPI_RS_NATIVE_LIBRARY_PATH,
+NAPI_RS_ENFORCE_VERSION_CHECK and NAPI_RS_FORCE_WASI. Denial1 contains exact
+FFI NotCapable plus retained optional-loader/read fallback noise; no broader
+grant follows. Only exact platform-file FFI added -> originalworkflow0/35passed.
+Smoke0/exactSofie42 and fresh-process verify0; additional frozen verify02
+explicitly hashes lock before/after cmp0. Absent verify1/entity-not-found,
+native !-e/!-L before/after0; no absent DB/WAL/SHM afterward. Generated root/
+member/npm/workflow bytes cmp0 after runtime; poison overlays absent from dist.
+
+Actual invocations retain the initial-prompt native flags: cached-only/frozen/
+no-prompt/deny-run/deny-write; workflow only127.0.0.1 network, node_modules+
+client.js read, exactly three loader env names; smoke deny-net/readnode_modules.
+ExactFFI file above, no -A/implicit grant/installation/lifecycle policy. Scope
+warm macOSARM64/Deno2.9.6/Turso0.8.4/native OS IO trust. Browser/cold acquisition/
+crossplatform/global runtime claims remain unrun/unwaived.
+
+## Retained process boundaries and next action
+
+All original/01 prompts, actual clean readbacks/checkpoints and failures remain.
+Author focused01 broader read proof is rejected; an earlier in-place Deno run
+does not establish relocation. focused02 malformed
+negative/diagnostic failed, corrected focused03–05/fullcheck04 are separately
+scoped. Only two expected snapshot arrays were manually changed. Author
+render01 had self-checks, not independent actor checks: unaccepted and intact.
+Correct render02 followed four actual independent CDC observations; no output
+loss or waiver. Parent has not yet rerun old Book formats because required
+prose-only correction will produce a new Book pin/normal format population.
+
+Followup01 actual clean readback and exact guard/proposed wording are reviewed;
+after committed checkpoint author gets only prose/index/Book-fence/render work.
+Current af executable/full/public/native proof is retained at its actual pin,
+with exact later diff applicability. Then parent independently inspects final
+prose/fences/normalformats and exact endpoints; fresh different selected CDC
+still must prove assembled arc and final actual receipts/retro. Stop before Arc04.

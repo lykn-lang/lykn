@@ -211,3 +211,47 @@ section-name prose. EPUB nav.xhtml names all three pages. unzip -t passed
 without errors. EPUB SHA256
 b10da53aa3e6fa6da0cb88373133065556a678afdd11db10b5fac8423931d052.
 The result is author verification; independent acceptance remains with CDC.
+
+## Followup01 phase 1 readback
+
+Read the full committed cc-prompt-iteration01.md (9e80d8d0), original
+assignment and actual cc-evidence above. Rechecked branch, worktree list,
+HEAD and clean status for SOURCE codex/p12-a03-source
+af2021e9249a65106f591bb210a63ab6413752c0 and BOOK codex/p12-a03-book
+8d151fde263639b78dd59b66c4c2a6690d32e541. Prior full manifest and skill/AGENTS
+receipts remain the earlier intake; refreshed the affected contexts below.
+No product edits, build, test, render or index mutation in this followup.
+
+Source dist.rs:202–219 clean_relative_path rejects empty, backslash, control,
+absolute and drive-style paths and empty/dot/parent components, accepting a
+leading ./ for callers. At 2602–2637 admitted_files checks the staged regular
+file with symlink_metadata, requires UTF-8, requires clean_relative_path(name)
+to equal the relative path, and rejects * ? [ ] { } ! with contextual
+PublicExports. The BTreeSet supplies sorted literal entries. The test at
+public_exports_and_files.rs:445–454 stages a live a*.js and expects the unsafe
+literal payload path error. The public error at dist.rs:57–63 covers safely
+unrepresentable exports or staged payloads; build_dist #Errors at 2824ff
+distinguishes initial preflight from later payload/IO failure and permits
+partial output. This guard applies to literal payload entries, with no global
+symlink ban, atomicity guarantee or inference about npm packing.
+
+Reread source guide10:553–569 and guide15:1005–1165 (ID-04d/04e), and
+Book CLI distribution section 108–157. All describe the sorted literal
+payload and distinguish it from exports, but omit the supported filename
+boundary. Proposed one short sentence in each existing files paragraph
+explaining clean UTF-8 relative paths and rejection of * ? [ ] { } !.
+Keep the existing scope and partial-output language, navigation and all
+other lesson text. Only those three prose files may change.
+
+After CDC's committed reviewed release, use the initial literal strict PATH
+and cc02 evidence home, verify which npm node and current bin/embedded bytes,
+commit source prose and run make check-cited-paths against the commit.
+Run current-bin three-path --fence lisp selection, immediately copy actual
+target/lykn/test/doctest to cc02/book-doctest01. Retain prior native, full
+and publishing proof only at its actual executable revision after confirming
+the prose-only diff; retain the two unrun npm bodies and 15 Book tool tests
+at their actual revision. Request CDC/root four separate native absence
+checks and exact release before the prescribed book01/render01 normal
+renderer. Inspect actual HTML/EPUB contexts, links/nav and CRC. Commit only
+the three permitted prose paths with both trailers and yield clean pins.
+No build, test or render has occurred in this followup intake.
