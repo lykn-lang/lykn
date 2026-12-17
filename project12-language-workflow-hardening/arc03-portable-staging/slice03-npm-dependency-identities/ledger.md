@@ -1,6 +1,6 @@
 # Slice03 acceptance ledger
 
-Nine rows independently done; N10 awaits actual planning publication/readback.
+All ten rows independently done; actual planning receipt13ee05da9f8691451cc0323e5cc874903db21b9c.
 Ten original rows retained. Historical failures remain; current compliant proof
 does not erase the original local tool-policy breach.
 
@@ -15,4 +15,4 @@ does not erase the original local tool-policy breach.
 | N07 | Book fences, commands, tooling, formats/navigation verified | Nonzero changed lisp counts, explicit compile/runtime separation, actual shell/config controls, test-build, normal HTML/EPUB and resolved hrefs | correctness-grade | Book AGENTS | done | Reproduced:8/8 fences,15/15 tools, normal render02, actual nav/hrefs/public payload | First DNS failure retained; unique new paths |
 | N08 | Read-first checkpoint, evidence, clean handoff and independent close are complete | Actual full read receipts/source-cited readback before edits, committed CDC release, numbered failures/refinements, review and retrospective | correctness-grade | Autonomous process | done | [Verification](cdc-verification.md), [retrospective](cdc-retrospective.md), preserved prompts/intakes | No historical compliance/loss waiver; actual breach retained |
 | N09 | Exact integrated source and public Book endpoints succeed | Fresh refs/rebase proof as needed, FF-only pushes/readbacks, exact source CI/Pages/latest EPUB plus integrated own-bin/consumer | correctness-grade | Standing delivery authority | done | Reproduced: source8510 CI50106972289; Bookf745 CI50106987555; asset896827516 digest181e…14f6; actual pages/integrated route | Source release0.6, Bookmain; no rebase needed |
-| N10 | Planning acceptance/receipt published with foreign work retained | Actual own-path normal push/readback, close/bubble-up records cite existing receipts | correctness-grade | Per-slice cadence | open | — | Before S01 formal dispatch |
+| N10 | Planning acceptance/receipt published with foreign work retained | Actual own-path normal push/readback, close/bubble-up records cite existing receipts | correctness-grade | Per-slice cadence | done | Reproduced: normal push/readback13ee05da9f8691451cc0323e5cc874903db21b9c; [verification](cdc-verification.md) | Existing receipt; final close metadata normal-pushed/read back in handoff |

@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.13"
+version: "1.14"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -47,7 +47,7 @@ Git is the supported fallback. The opening observation of no implementation
 was historical: S03 now delivers source8510de1e and Bookf7454257, FF-pushed to
 release0.6/Bookmain with exact source CI50106972289 and Book50106987555 success,
 actual public Pages/latest EPUB and integrated own-bin/consumer checked. Its
-last planning receipt remains pending at this checkpoint; S01 is not issued.
+actual planning receipt13ee05da closes S03 ten rows; S01 is not yet issued.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -56,7 +56,7 @@ formats/attempt evidence; no Arc01 historical-loss exception extends. Paired
 Book examples, real relocated consumers, normal HTML/EPUB and actual useful
 href/destination/context/navigation checks remain mandatory. Edition/designated
 human gates stay separate. P07/P08 residual owners remain open. Current work is
-S03 final planning close followed by S01 opening. Actual
+S01 source-grounded opening after S03's published close. Actual
 source dependency orders existing slices S03→S01→S02→S04; root propagation
 must consume the correct shared normalizer. All names/IDs remain; shared
 S01/S02 contract is adopted in Arc03v1.4; accepted S03 API and concrete controls
@@ -460,6 +460,9 @@ library metadata alone.
 
 ## Version history
 
+- 2026-12-17 v1.14: actual planning13ee05da receipt closes first-executed S03
+  ten rows; remaining three Arc03 slices/composition stay open and S01 opening
+  follows final close publication. No broader project acceptance inferred.
 - 2026-12-17 v1.13: S03 delivers the shared normalizer first with exact paired
   CI/publication/integrated proof; distinguish opening inputs/intake from current
   state, record gate-policy correction and keep final planning receipt/remaining

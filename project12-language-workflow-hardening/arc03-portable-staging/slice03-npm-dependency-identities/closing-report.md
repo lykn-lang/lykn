@@ -1,8 +1,8 @@
-# Slice03 — CC proposed close
+# Slice03 — Accepted paired npm metadata delivery
 
 Current CDC delivery disposition2026-12-17: source8510de1e / Bookf7454257
-accepted and published, N01–N09 independently done; N10 final planning receipt
-pending. Earlier CC proposed-close sections below remain historical attestation.
+accepted and published, N01–N10 independently done; actual planning receipt
+13ee05da9f8691451cc0323e5cc874903db21b9c. Earlier CC proposed-close sections remain historical attestation.
 Current [CDC verification](cdc-verification.md) and
 [retrospective](cdc-retrospective.md) account for the actual results and breach.
 
@@ -17,9 +17,9 @@ ZIP integrity and actual published chapter bytes checked. Integrated fresh nativ
 e4fa…46faec/five package manifests, new complete metadata consumer0 and Book8/8
 pass. Raw receipts live in source integration target/p12-a03/s03/integrated01.
 
-N01–N09 are independently met with exact limits in verification. N10 alone
-awaits publication of this close checkpoint and actual readback; no future hash
-or planning acceptance is assumed. Two conditional local npm checks remain
+N01–N10 are independently met with exact limits in verification. N10's actual
+normal push/readback is13ee05da; the final closing-metadata publication is
+reported separately without a self/future hash. Two conditional local npm checks remain
 unrun per suite. Original noncompliant launches and rejected claims/formats are
 preserved; no retrospective compliance, pack/cold-install/platform/edition-wide
 claim. PIMP/S02 retains the exact generator failure and must repair it later.

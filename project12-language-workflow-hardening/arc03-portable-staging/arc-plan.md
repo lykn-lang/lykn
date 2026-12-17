@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03 product delivered, final planning receipt pending; then S01→S02→S04.
-Version1.5. Read [project plan](../project-plan.md),
+Status: active; S03 closed10/10; next S01→S02→S04.
+Version1.6. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -9,8 +9,9 @@ main `a83053c500fed491f9fe17c513179dd235c55ac9`. Earlierc12 is historical.
 Current accepted/pushed S03 source8510de1eae6b72c888e7b26dcd583d61675cd5b6 /
 Bookf745425741aa2d160ca338d4f7a09e910e89f9cd; exact sourceCI50106972289 and
 Book50106987555 succeed, actual public Pages/latest EPUB and integrated own-bin
-consumer verified. Nine child rows done; planning receipt gates formal close /
-S01 dispatch. Remaining three slices and assembled arc criteria remain open.
+consumer verified. Actual planning receipt13ee05da closes ten child rows.
+Final closing metadata is published/read back before S01 dispatch. Remaining
+three slices and assembled arc criteria remain open.
 
 ## Active execution and dependency order
 
@@ -268,6 +269,9 @@ as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
 
+- 2026-12-17 v1.6: actual planning13ee05da normal push/readback closes S03
+  ten-row child; root/member/exports work and independent arc composition remain
+  open. Advance S01 after final closing metadata publication.
 - 2026-12-17 v1.5: S03 shared normalizer and paired lessons reach exact accepted
   source/public Book endpoints; retain opening pins/history, complete independent
   review/retro and keep final planning receipt plus remaining arc work explicit.

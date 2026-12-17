@@ -2,7 +2,7 @@
 
 CDC OpenAI gpt-6.1-sol high; independent of CC source/Book authorship.
 Current verdict2026-12-17: **source/Book delivery accepted at8510de1e / f7454257**;
-N01–N09 independently satisfied, N10 planning publication pending. Review01's
+N01–N10 independently satisfied; actual planning receipt13ee05da verified. Review01's
 held and Review02's technical-only results below remain historical. Ten rows retained.
 
 ## Review01: exact0dc1cd23 / Book4b63c1ab
@@ -208,3 +208,15 @@ paths or silent scope drops. [Retrospective](cdc-retrospective.md) now addresses
 the gate breach, read-first chronology, actual consumer/Book findings and retained
 failures. N08 and N09 satisfied; N10 remains pending real normal planning push /
 readback. No next-slice dispatch before that receipt.
+
+## Actual planning receipt and close
+
+Delivery/acceptance/retrospective checkpoint13ee05da9f8691451cc0323e5cc874903db21b9c
+was normally pushed to GitHub planning, then actual ls-remote readback returned
+that exact SHA. Fresh planning remote was an ancestor (0 behind); no shared
+rebase, writer pause, reset or stash was needed. Explicit own-path commits
+preserve other conversations' committed history, index and active P03 files.
+N10 is reproduced and all ten rows close. The subsequent closing-metadata
+commit cites this existing receipt; its own normal push/readback is reported
+in the handoff, not fabricated inside its own content. S01 may dispatch only
+after that final publication completes. Source/Book pins and bounds unchanged.
