@@ -81,7 +81,11 @@ and arc/project bubble-up remain mandatory. No force/merge/tag/registry release.
 
 ## Current assignment
 
-Read-first phase1 only. CC records complete receipts and actual source-cited
+Current preserved [follow-up01](cc-prompt-iteration01.md) authorizes a genuine
+protected rewrite fixture in one additional test path and two early Book
+context corrections; no root-confinement or product-contract relaxation.
+Numbered follow-up01 occurs during initial implementation before stable yield.
+Original read-first phase1 assignment follows historically. CC records complete receipts and actual source-cited
 contract in artifacts/cc-evidence.md, verifies clean immutable inputs, then
 yields. CDC will append and commit the actual phase2 decision after reviewing
 that evidence. This issuance is not a phase2 release or acceptance.
