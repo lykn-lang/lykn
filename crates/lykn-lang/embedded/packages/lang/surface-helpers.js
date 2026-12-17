@@ -818,7 +818,7 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames, asyncTarg
   const sourceRest = kernelHead(params.at(-1)) === "rest" ? params.at(-1) : null;
   const positionalParams = sourceRest ? params.slice(0, -1) : params;
   const twoSelectionGenfunc = sourceGenfuncMarks.has(callable.values[0]) && !asyncTarget;
-  const iteratorPlan = callableIteratorProjection(params) ??
+  const iteratorPlan = callableIteratorProjection(params, { typedDiscard: true }) ??
     (twoSelectionGenfunc ? callableIteratorProjection(params, { requiredSelections: 2 }) : null);
   if (!iteratorPlan && (!params.some(objectFormalHasProjection) ||
     positionalParams.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param))) ||
