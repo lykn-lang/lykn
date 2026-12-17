@@ -105,7 +105,7 @@ wrong type.
 
 **Strength**: SHOULD
 
-**Summary**: `type` defines tagged constructors with typed fields.
+**Summary**: `type` defines local owner namespaces with typed cases.
 This is lykn's native algebraic data type — no JSDoc `@typedef`, no
 `kind` discriminant, no `switch` boilerplate.
 
@@ -116,15 +116,15 @@ This is lykn's native algebraic data type — no JSDoc `@typedef`, no
   (Rect :number width :number height)
   (Triangle :number base :number height))
 
-;; Constructors validate fields automatically
-(Circle 5)     ;; ok → { tag: "Circle", radius: 5 }
-(Circle "no")  ;; TypeError: Circle: field 'radius' expected number
+;; Qualified constructors validate fields automatically
+(Shape:Circle 5)
+(Shape:Circle "no")  ;; A field type mismatch raises TypeError.
 ```
 
 **Rationale**: `type` replaces the JS pattern of discriminated unions
 with `kind` properties and JSDoc `@typedef`. The constructor validates
-fields, the `tag` property enables `match` dispatch, and the compiler
-generates all the boilerplate.
+fields. Qualified patterns check the local owner and declared case; the
+visible `tag` field alone does not establish family membership.
 
 **See also**: `01-core-idioms.md` ID-30, `02-api-design.md` ID-11
 
@@ -147,9 +147,9 @@ type, so its source match needs an unguarded fallback.
 
 (func area :args (:any shape) :returns :number :body
   (match shape
-    ((Circle r) (* Math:PI (* r r)))
-    ((Rect w h) (* w h))
-    ((Triangle b h) (/ (* b h) 2))
+    ((Shape:Circle r) (* Math:PI (* r r)))
+    ((Shape:Rect w h) (* w h))
+    ((Shape:Triangle b h) (/ (* b h) 2))
     (_ (do (throw (new Error "area: value is outside Shape"))))))
 ```
 
@@ -163,12 +163,13 @@ type, so its source match needs an unguarded fallback.
 
 (func area :args (:any shape) :returns :number :body
   (match shape
-    ((Circle r) (* Math:PI (* r r)))
-    ((Rect w h) (* w h))
-    ((Triangle b h) (/ (* b h) 2))
+    ((Shape:Circle r) (* Math:PI (* r r)))
+    ((Shape:Rect w h) (* w h))
+    ((Shape:Triangle b h) (/ (* b h) 2))
     (_ (do (throw (new Error "area: value is outside Shape"))))))
 
-(consl:log-lines-with area #a((Circle 5) (Rect 3 4) (Triangle 6 10)))
+(consl:log-lines-with area
+  #a((Shape:Circle 5) (Shape:Rect 3 4) (Shape:Triangle 6 10)))
 ```
 
 This produces the native console entries `78.53981633974483`, `12`, and `30`.
@@ -499,13 +500,13 @@ variants.
 
 (func log :args (:string message :any level) :returns :void :body
   (match level
-    (Debug (consl:debug message))
-    (Info (consl:info message))
-    (Warn (consl:warn message))
-    (ErrorLevel (consl:error message))
+    (LogLevel:Debug (consl:debug message))
+    (LogLevel:Info (consl:info message))
+    (LogLevel:Warn (consl:warn message))
+    (LogLevel:ErrorLevel (consl:error message))
     (_ (do (throw (new Error "log: value is outside LogLevel"))))))
 
-(log "Server started" Info)
+(log "Server started" LogLevel:Info)
 ```
 
 **Rationale**: `type` variants are tagged values with exhaustive
@@ -564,12 +565,13 @@ modeling.
 
 (func find-config :args (:string key) :returns :any :body
   (bind val (config:get key))
-  (if (js:eq val null) (None) (Some val)))
+  (if (js:eq val null) Option:None (Option:Some val)))
 
 ;; Caller uses match — can't forget to check
 (match (find-config "theme")
-  ((Some v) (apply-theme v))
-  (None (use-default-theme)))
+  ((Option:Some v) (apply-theme v))
+  (Option:None (use-default-theme))
+  (_ (use-default-theme)))
 ```
 
 **See also**: `02-api-design.md` ID-24
@@ -634,9 +636,9 @@ variants and values outside them are handled.
 
 (func area :args (:any shape) :returns :number :body
   (match shape
-    ((Circle r) (* Math:PI (* r r)))
-    ((Rect w h) (* w h))
-    ((Triangle b h) (/ (* b h) 2))
+    ((Shape:Circle r) (* Math:PI (* r r)))
+    ((Shape:Rect w h) (* w h))
+    ((Shape:Triangle b h) (/ (* b h) 2))
     (_ (do (throw (new Error "area: value is outside Shape"))))))
 ```
 
@@ -704,7 +706,7 @@ enforce element type and are faster.
 
 ;; Good — array of typed records
 (type UserScore (US :string name :number score))
-(bind results #a((US "Alice" 95) (US "Bob" 87)))
+(bind results #a((UserScore:US "Alice" 95) (UserScore:US "Bob" 87)))
 ```
 
 ---
@@ -779,8 +781,8 @@ the core logic.
 |----|---------|----------|-------------|
 | 01 | Type annotations on all params | MUST | `:number`, `:string`, etc. — compiler-enforced |
 | 02 | `:returns` for return types | SHOULD | Catches wrong-type returns |
-| 03 | `type` for algebraic data types | SHOULD | Tagged constructors with field validation |
-| 04 | `match` for exhaustive dispatch | SHOULD | Compiler throws on unhandled variants |
+| 03 | `type` for algebraic data types | SHOULD | Owner-qualified cases with field validation |
+| 04 | `match` for exhaustive dispatch | SHOULD | Bounded proof for proved local values; `:any` needs fallback |
 | 05 | `:pre`/`:post` contracts | SHOULD | Domain constraints with blame attribution |
 | 06 | `js:typeof` quirks | MUST | `null` → `"object"`, arrays → `"object"` |
 | 07 | `Array:isArray` | MUST | Only reliable array check |
@@ -797,7 +799,7 @@ the core logic.
 | 18 | `@enum` replaced by `type` variants | ELIMINATED | Zero-field variants + `match` |
 | 19 | `@template` replaced by `:any` | ELIMINATED | Parametric types planned |
 | 20 | Deno LSP on compiled JS | SHOULD | Types in lykn, LSP on output |
-| 21 | `undefined` vs `null` — use `Option` | SHOULD | `Some`/`None` is safer |
+| 21 | `undefined` vs `null` — use `Option` | SHOULD | `Option:Some`/`Option:None` is safer |
 | 22 | `??` and `some->` | MUST | Preserve `0`, `""`, `false` |
 | 23 | `(= x undefined)` not `js:typeof` | SHOULD | Direct check in modern code |
 | 24 | `type`+`match` replaces discriminated unions | ELIMINATED | Native ADTs |

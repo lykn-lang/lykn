@@ -28,34 +28,34 @@
   :returns :Temperature
   :body
   (match temperature
-    ((Celsius c) (Fahrenheit (+ 32 (/ (* c 9) 5))))
-    ((Fahrenheit f) (Celsius (/ (* (- f 32) 5) 9)))))
+    ((Temperature:Celsius c) (Temperature:Fahrenheit (+ 32 (/ (* c 9) 5))))
+    ((Temperature:Fahrenheit f) (Temperature:Celsius (/ (* (- f 32) 5) 9)))))
 
 (func temperature-degrees
   :args (:Temperature temperature)
   :returns :number
   :body
   (match temperature
-    ((Celsius value) value)
-    ((Fahrenheit value) value)))
+    ((Temperature:Celsius value) value)
+    ((Temperature:Fahrenheit value) value)))
 
 (func perimeter
   :args (:Shape shape)
   :returns :number
   :body
   (match shape
-    ((Square side) (* 4 side))
+    ((Shape:Square side) (* 4 side))
     ;; Corrected from the source's square-of-pi-times-radius expression.
-    ((Circle radius) (* 2 Math:PI radius))
-    ((Triangle a b c) (+ a b c))))
+    ((Shape:Circle radius) (* 2 Math:PI radius))
+    ((Shape:Triangle a b c) (+ a b c))))
 
-(let (fahrenheit (convert-temperature (Celsius 0))
-      celsius (convert-temperature (Fahrenheit 32)))
+(let (fahrenheit (convert-temperature (Temperature:Celsius 0))
+      celsius (convert-temperature (Temperature:Fahrenheit 32)))
   (consl:log
     (JSON:stringify
       (obj
         :fahrenheit (temperature-degrees fahrenheit)
         :celsius (temperature-degrees celsius)
-        :square (perimeter (Square 3))
-        :circle (perimeter (Circle 1))
-        :triangle (perimeter (Triangle 3 4 5))))))
+        :square (perimeter (Shape:Square 3))
+        :circle (perimeter (Shape:Circle 1))
+        :triangle (perimeter (Shape:Triangle 3 4 5))))))

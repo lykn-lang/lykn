@@ -415,10 +415,10 @@ kernel forms at compile time.
 
 | lykn | JS |
 |---|---|
-| `(type Option (Some :any value) None)` | Constructor functions with `{ tag: "Some", value }` |
-| `(match opt ((Some v) v) (None fallback))` | Exhaustive if-chain on `.tag` |
-| `(if-let ((Some user) (find id)) (greet user) "none")` | Tag check + binding + branch |
-| `(when-let ((Some user) (find id)) (greet user))` | Same without else branch |
+| `(type Option (Some :any value) None)` | Declares the local `Option` family and its cases |
+| `(match opt ((Option:Some v) v) (Option:None fallback))` | Match the declared owner and case |
+| `(if-let ((Option:Some user) (find id)) (greet user) "none")` | Owner-and-case check + binding + branch |
+| `(when-let ((Option:Some user) (find id)) (greet user))` | Same without else branch |
 
 #### Objects
 

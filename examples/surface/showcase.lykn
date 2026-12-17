@@ -15,14 +15,14 @@
   :args (:any shape)
   :returns :string
   :body (match shape
-    ((Circle r) (+ "circle with radius " r))
-    ((Rect w h) (+ w "×" h " rectangle"))
-    ((Point) "a point")
+    ((Shape:Circle r) (+ "circle with radius " r))
+    ((Shape:Rect w h) (+ w "×" h " rectangle"))
+    (Shape:Point "a point")
     (_ (do (throw (new Error "describe: received a value outside Shape"))))))
 
-(consl:log (describe (Circle 5)))
-(consl:log (describe (Rect 3 4)))
-(consl:log (describe (Point)))
+(consl:log (describe (Shape:Circle 5)))
+(consl:log (describe (Shape:Rect 3 4)))
+(consl:log (describe Shape:Point))
 
 ;; --- Controlled Mutation with Cells ---
 

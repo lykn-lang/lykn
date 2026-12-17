@@ -83,18 +83,20 @@
   (Found :string name :number age)
   (NotFound))
 
+(type Option (Some :any value) None)
+
 (func lookup
   :args (:number id)
   :returns :any
   :body (if (= id 1)
-    (Found "Duncan" 42)
-    NotFound))
+    (UserResult:Found "Duncan" 42)
+    UserResult:NotFound))
 
-(if-let ((Found name age) (lookup 1))
+(if-let ((UserResult:Found name age) (lookup 1))
   (consl:log "found:" name "age:" age)
   (consl:log "not found"))
 
-(if-let ((Found name age) (lookup 99))
+(if-let ((UserResult:Found name age) (lookup 99))
   (consl:log "found:" name "age:" age)
   (consl:log "not found"))
 
@@ -115,11 +117,11 @@
 
 ;; --- when-let for side effects ---
 
-(when-let ((Some v) (Some 42))
+(when-let ((Option:Some v) (Option:Some 42))
   (consl:log-lines
     #a(
       (template "value present: " v)
       (template "doubled: " (* v 2)))))
 
-(when-let ((Some v) None)
+(when-let ((Option:Some v) Option:None)
   (consl:log "this will not print:" v))

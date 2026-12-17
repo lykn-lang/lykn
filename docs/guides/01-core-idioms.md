@@ -482,9 +482,10 @@ and changeable in one place.
 
 **Strength**: MUST
 
-**Summary**: Use lisp-case for all identifiers. The compiler auto-converts
-to camelCase in the JS output. Use PascalCase only for `type`
-constructors and `class` names.
+**Summary**: Use lisp-case for bindings and functions. The compiler
+auto-converts to camelCase in the JS output. Use PascalCase for type and case
+names and for `class` names; refer to a case through its owner, such as
+`Option:Some`.
 
 ```lykn
 ;; Good
@@ -505,7 +506,7 @@ constructors and `class` names.
 | Element | Convention | Example |
 |---------|-----------|---------|
 | Bindings, functions | lisp-case | `get-user-name`, `item-count` |
-| Type constructors | PascalCase | `HttpClient`, `Some`, `None` |
+| Type and case names | PascalCase | `HttpClient`, `Some` (as `Option:Some`) |
 | Module-level constants | UPPER-lisp-case | `MAX-RETRIES`, `API-BASE-URL` |
 | Module filenames | kebab-case | `date-utils.lykn` (surface), `helpers.lyk` (kernel) |
 | Predicates | `?` suffix | `even?`, `valid?`, `has-items?` |
@@ -513,8 +514,8 @@ constructors and `class` names.
 
 **Rationale**: lykn automatically converts `lisp-case` to `camelCase`
 in compiled output. Writing `camelCase` in lykn source produces
-double-cased output. PascalCase is reserved for constructors created
-by `type` — using it for functions sends a false signal.
+double-cased output. PascalCase is reserved for type/case declarations
+and classes; using it for functions sends a false signal.
 
 ---
 
@@ -1068,8 +1069,8 @@ exhaustive pattern matching.
 ;; Exhaustive pattern matching
 (func handle-result :args (:any r) :returns :string :body
   (match r
-    ((Ok v) (template "Success: " v))
-    ((Err msg) (template "Error: " msg))
+    ((Result:Ok v) (template "Success: " v))
+    ((Result:Err msg) (template "Error: " msg))
     (_ (do (throw (new Error "handle-result: value is outside Result"))))))
 ```
 
@@ -1080,9 +1081,9 @@ exhaustive pattern matching.
 | Wildcard | `_` | Anything |
 | Literal | `42`, `"ok"` | Exact value |
 | Binding | `x` | Anything, binds to `x` |
-| ADT | `(Ok v)` | Tagged value, binds fields |
+| ADT | `(Result:Ok v)` | The named owner/case, binds fields |
 | Structural | `(obj :ok true :data d)` | Object shape, binds fields |
-| Guard | `((Ok v) :when (> v 0) ...)` | ADT + condition |
+| Guard | `((Result:Ok v) :when (> v 0) ...)` | ADT + condition |
 
 ```lykn
 (import "@lykn/consl" consl)
@@ -1092,11 +1093,12 @@ exhaustive pattern matching.
 
 (func handle-result :args (:any r) :returns :string :body
   (match r
-    ((Ok v) (template "Success: " v))
-    ((Err msg) (template "Error: " msg))
+    ((Result:Ok v) (template "Success: " v))
+    ((Result:Err msg) (template "Error: " msg))
     (_ (do (throw (new Error "handle-result: value is outside Result"))))))
 
-(consl:log-lines #a((handle-result (Ok 42)) (handle-result (Err "not found"))))
+(consl:log-lines #a((handle-result (Result:Ok 42))
+                    (handle-result (Result:Err "not found"))))
 ```
 
 The helper emits `Success: 42` and `Error: not found` as separate native

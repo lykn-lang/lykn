@@ -138,8 +138,8 @@ different kinds of results.
   :args (:string query)
   :returns :any
   :body (if (not query)
-    (Empty)
-    (Found (db:query query))))
+    SearchResult:Empty
+    (SearchResult:Found (db:query query))))
 ```
 
 **Rationale**: Mixed return types force callers to check the type
@@ -333,16 +333,17 @@ but `(exports ...)` is the preferred style for new code.
 
 **Strength**: SHOULD
 
-**Summary**: For data with known shapes, use `type` constructors
-instead of plain `obj` or classes. Type constructors provide tagged
-values, field validation, and work with `match`.
+**Summary**: For data with known variants, use a local `type` family
+instead of a plain `obj` or class. Its qualified cases validate fields and
+match by owner and case. A copy or serialized record must be validated and
+reconstructed before it can match as a local ADT.
 
 ```lykn
 ;; Good — type constructor for structured data
 (type Point (Pt :number x :number y))
 
-(bind origin (Pt 0 0))
-(bind p (Pt 3 4))
+(bind origin (Point:Pt 0 0))
+(bind p (Point:Pt 3 4))
 
 ;; Good — type with variants (replaces factory + class hierarchy)
 (type Shape
@@ -351,8 +352,8 @@ values, field validation, and work with `match`.
 
 (func area :args (:any shape) :returns :number :body
   (match shape
-    ((Circle r) (* Math:PI (* r r)))
-    ((Rect w h) (* w h))
+    ((Shape:Circle r) (* Math:PI (* r r)))
+    ((Shape:Rect w h) (* w h))
     (_ (do (throw (new Error "area: value is outside Shape"))))))
 ```
 
@@ -471,8 +472,8 @@ or manual checks in the constructor.
 ;; Good — type constructor validates automatically
 (type Range (Rng :number start :number end))
 
-(Rng 0 10)        ;; ok
-(Rng "a" 10)      ;; TypeError: Rng: field 'start' expected number
+(Range:Rng 0 10)       ;; ok
+(Range:Rng "a" 10)    ;; A field type mismatch raises TypeError.
 ```
 
 For additional constraints beyond type checking, use `func` with
@@ -484,12 +485,11 @@ For additional constraints beyond type checking, use `func` with
   :args (:number start :number end)
   :returns :any
   :pre (<= start end)
-  :body (Rng start end))
+  :body (Range:Rng start end))
 ```
 
-**Rationale**: `type` constructors give you ID-15 from the JS guide
-for free — every typed field is validated, and invalid construction
-throws immediately. No half-initialized objects can exist. For domain
+**Rationale**: qualified `type` constructors validate typed fields;
+invalid construction throws immediately. For domain
 constraints (start <= end), wrap the constructor in a `func` with
 `:pre`.
 
@@ -754,13 +754,14 @@ empty," distinct from `undefined`'s "nothing here." Or better yet, use
 
 (func find-override :args (:string key) :returns :any :body
   (if (not (in key overrides))
-    (None)
-    (Some (get overrides key))))
+    Option:None
+    (Option:Some (get overrides key))))
 
 ;; Caller uses match — can't forget to handle None
 (match (find-override "theme")
-  ((Some v) (apply-theme v))
-  (None (apply-default-theme)))
+  ((Option:Some v) (apply-theme v))
+  (Option:None (apply-default-theme))
+  (_ (apply-default-theme)))
 ```
 
 **Rationale**: `type` with `Some`/`None` makes absence explicit and
@@ -870,14 +871,14 @@ them, instead of class inheritance hierarchies.
 
 (func area :args (:any shape) :returns :number :body
   (match shape
-    ((Circle r) (* Math:PI (* r r)))
-    ((Rect w h) (* w h))
+    ((Shape:Circle r) (* Math:PI (* r r)))
+    ((Shape:Rect w h) (* w h))
     (_ (do (throw (new Error "area: value is outside Shape"))))))
 
 (func perimeter :args (:any shape) :returns :number :body
   (match shape
-    ((Circle r) (* 2 Math:PI r))
-    ((Rect w h) (* 2 (+ w h)))
+    ((Shape:Circle r) (* 2 Math:PI r))
+    ((Shape:Rect w h) (* 2 (+ w h)))
     (_ (do (throw (new Error "perimeter: value is outside Shape"))))))
 
 ;; Adding a new operation doesn't touch the type definition
@@ -934,7 +935,7 @@ couple data and behavior, making extension in either direction harder.
 | 21 | Generators simplify iterators | SHOULD | Eliminates manual state tracking |
 | 22 | Many-times iterables over one-time | SHOULD | Fresh iterator per call |
 | 23 | `undefined` for "no meaningful value" | SHOULD | Matches language default |
-| 24 | `type` for modeled absence | CONSIDER | `Some`/`None` safer than null |
+| 24 | `type` for modeled absence | CONSIDER | `Option:Some`/`Option:None` safer than null |
 | 25 | Async = Promise, no callbacks | MUST | Single interface |
 | 26 | Symbols for metadata properties | CONSIDER | Non-enumerable, clash-free |
 | 27 | `func` contracts for API validation | SHOULD | `:pre`/`:post` replace manual checks |

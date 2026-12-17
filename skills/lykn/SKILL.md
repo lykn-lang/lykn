@@ -331,12 +331,12 @@ setup, sends, and awaits separate when effects interleave, as in
 
 ## Types & Pattern Matching
 
-- **`type` for algebraic data types**: tagged objects with named fields, constructor validation. **SHOULD**
-- **`match` for exhaustive pattern matching**: compiler verifies all constructors covered. **MUST** include all variants or a wildcard `_`.
+- **`type` for algebraic data types**: local owner namespaces with named cases and typed fields. **SHOULD**
+- **`match` for exhaustive pattern matching**: for a proved local family, include its variants or an unguarded wildcard `_`; a direct `:any` input needs an open-value fallback. **MUST**
 - **`match` is an expression**: returns a value. **SHOULD** use as expression rather than statement when possible.
 - **`cond` for ordered predicate/result decisions** (D-2608-COND): use `:else` in value position. **SHOULD** for three or more non-structural branches.
 - **`if-let` / `when-let`**: conditional binding — test a pattern and bind in one step. **SHOULD**
-- **Constructor patterns**: `(Some v)` matches `{ tag: "Some", value: v }`. **MUST** use constructor syntax in patterns, not raw object checks.
+- **Constructor patterns**: `(Option:Some v)` selects the `Some` case from the local `Option` family. **MUST** name the owner in ADT patterns; use `obj` for structural object checks.
 
 ```lykn
 (import "@lykn/consl" consl)
@@ -346,17 +346,17 @@ setup, sends, and awaits separate when effects interleave, as in
   None)
 
 ;; Construct values
-(bind found (Some 42))
-(bind missing None)
+(bind found (Option:Some 42))
+(bind missing Option:None)
 
 ;; Exhaustive pattern matching
 (bind result
   (match found
-    ((Some v) (+ v 1))
-    (None 0)))
+    ((Option:Some v) (+ v 1))
+    (Option:None 0)))
 
 ;; Conditional binding
-(if-let ((Some user) (find-user id))
+(if-let ((Option:Some user) (find-user id))
   (greet user)
   "not found")
 
@@ -367,7 +367,7 @@ setup, sends, and awaits separate when effects interleave, as in
     (:else "User")))
 
 ;; when-let (no else branch)
-(when-let ((Some user) (find-user id))
+(when-let ((Option:Some user) (find-user id))
   (consl:log user:name))
 ```
 
@@ -669,7 +669,7 @@ the compiled JS output.)
 | Element | Convention | Example |
 |---------|-----------|---------|
 | Bindings, functions | lisp-case | `get-user-name`, `max-retries` |
-| Type constructors | PascalCase | `Some`, `None`, `HttpError` |
+| Type and case names | PascalCase | `Option`, `Some` (as `Option:Some`), `HttpError` |
 | Type names | PascalCase | `Option`, `Result` |
 | Keywords | lisp-case with `:` prefix | `:first-name` → `"firstName"` |
 | Mutation ops | `!` suffix | `swap!`, `reset!` |
@@ -891,7 +891,7 @@ When mixing, surface forms can contain kernel forms freely. The compiler handles
 	   - `(bind cache (new Map))` for the cache
 	   - `(exports fetch-cached)` plus `(async (func fetch-cached ...))` with `:string url` param, typed
    - Contract: `:pre ((not (js:eq url null)) "url is required")`
-   - `(if-let ((Some cached) (find-in-cache url)) cached (do-fetch url))` pattern
+   - `(if-let ((Option:Some cached) (find-in-cache url)) cached (do-fetch url))` pattern
    - `(await ...)` for async, `AbortSignal` via options parameter
    - `(try ... (catch err (throw (new Error msg (obj :cause err)))))` for error chaining
 
@@ -899,9 +899,9 @@ When mixing, surface forms can contain kernel forms freely. The compiler handles
 
 1. **Load**: `docs/guides/05-type-discipline.md`, `docs/guides/06-functions-closures.md`
 2. **Apply**:
-   - `(type Result (Ok :any value) (Err :string message))` — algebraic data type
-   - `(func map-result :args ((Result r) :function f) :body (match r ((Ok v) (Ok (f v))) ((Err e) (Err e))))` — exhaustive match
-   - `(func unwrap :args ((Result r)) :body (match r ((Ok v) v) ((Err e) (throw (new Error e)))))` — unwrap or throw
+   - `(type Result (Ok :any value) (Err :string message))` — local algebraic data type
+   - `(func map-result :args ((Result r) :function f) :body (match r ((Result:Ok v) (Result:Ok (f v))) ((Result:Err e) (Result:Err e))))` — owner-qualified match and construction
+   - `(func unwrap :args ((Result r)) :body (match r ((Result:Ok v) v) ((Result:Err e) (throw (new Error e)))))` — unwrap or throw
 
 ### Task: "Convert a JS options-object API to lykn"
 

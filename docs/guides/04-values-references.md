@@ -621,7 +621,8 @@ Use testing libraries for tests; implement manually for production.
 (import "https://deno.land/std/assert/mod.ts" (assert-equals))
 (assert-equals (obj :a 1 :b #a(2 3)) (obj :a 1 :b #a(2 3)))
 
-;; In production — match on type constructors for domain-specific equality
+;; In production — compare domain fields for value equality.
+;; This checks coordinates; it does not establish Point-family membership.
 (type Point (Pt :number x :number y))
 
 (func point-equal? :args (:any a :any b) :returns :boolean :body

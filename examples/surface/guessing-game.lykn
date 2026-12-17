@@ -22,17 +22,17 @@
   :returns :GuessStatus
   :body
   (if (= answer guess)
-    Correct
-    (if (> guess answer) TooHigh TooLow)))
+    GuessStatus:Correct
+    (if (> guess answer) GuessStatus:TooHigh GuessStatus:TooLow)))
 
 (func status-label
   :args (:GuessStatus status)
   :returns :string
   :body
   (match status
-    (TooHigh "too high")
-    (TooLow "too low")
-    (Correct "correct")))
+    (GuessStatus:TooHigh "too high")
+    (GuessStatus:TooLow "too low")
+    (GuessStatus:Correct "correct")))
 
 (func play-guesses
   :args (:number answer :array guesses)
@@ -45,7 +45,7 @@
       (fn (:array recorded)
         (conj recorded (status-label status))))
     ;; Break immediately after recording the terminal status.
-    (if (= status Correct) (break)))
+    (if (= status GuessStatus:Correct) (break)))
   (express transcript))
 
 (consl:log (JSON:stringify (play-guesses 7 #a(10 1 5 7 2))))
