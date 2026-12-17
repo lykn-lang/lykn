@@ -1,0 +1,4 @@
+error: Uncaught (in promise) Error: Expected member helper 42
+  throw new Error("Expected member helper 42");
+        ^
+    at file:///private/tmp/lykn-p12-a03-s01-cdc01-shadow-relocated01/owner-demo/mod.js:3:9

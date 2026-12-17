@@ -1,0 +1,2 @@
+(bind VALUE 42)
+(exports VALUE)

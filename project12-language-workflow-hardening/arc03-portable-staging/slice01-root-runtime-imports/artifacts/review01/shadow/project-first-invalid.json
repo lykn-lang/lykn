@@ -1,0 +1,1 @@
+{"workspace":["./packages/demo","./lib/root"],"imports":{"helper":"./target/lykn/build/root/root-helper.js"}}

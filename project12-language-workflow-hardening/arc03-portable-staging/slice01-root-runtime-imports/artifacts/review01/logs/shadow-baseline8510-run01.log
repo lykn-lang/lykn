@@ -1,0 +1,3 @@
+error: Import "helper" not a dependency and not in import map from "file:///private/tmp/lykn-p12-a03-s01-cdc01-shadow-baseline8510-relocated01/owner-demo/mod.js"
+  hint: If you want to use the npm package, try running `deno add npm:helper`
+    at file:///private/tmp/lykn-p12-a03-s01-cdc01-shadow-baseline8510-relocated01/owner-demo/mod.js:1:21

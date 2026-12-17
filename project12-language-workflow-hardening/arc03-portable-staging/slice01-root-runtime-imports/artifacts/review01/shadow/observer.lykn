@@ -1,0 +1,2 @@
+(import "helper" (VALUE))
+(console:log "OBSERVED root/member value" VALUE)

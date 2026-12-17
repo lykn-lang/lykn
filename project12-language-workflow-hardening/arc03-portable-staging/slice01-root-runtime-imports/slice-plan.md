@@ -81,7 +81,13 @@ and arc/project bubble-up remain mandatory. No force/merge/tag/registry release.
 
 ## Current assignment
 
-Current preserved [follow-up02](cc-prompt-iteration02.md) holds clean initial
+Current preserved [follow-up03](cc-prompt-iteration03.md) holds sourcee6abb92a /
+Bookb3b3b450 after independent review01 reproduced wrong root7 fallback over
+member42 and accepted mapped build symlink/outside write. Exact shared external
+overrides must be faithful; unresolved local/prefix shadowing rejects pending
+S02, mapped existing build symlinks reject before write. Fresh full semantic
+source/native/paired Book gates follow actual clean readback/checkpoint.
+Prior preserved [follow-up02](cc-prompt-iteration02.md) holds clean initial
 pair35be80df/Bookb3b3b450 for the omitted contradictory source guides10/15.
 CC first read/acknowledged and yielded; actual dated CDC pre-edit release below
 precedes guide edits. Unchanged executable/Book evidence keeps its original pins;

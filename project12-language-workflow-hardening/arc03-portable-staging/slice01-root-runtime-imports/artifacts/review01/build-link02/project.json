@@ -1,0 +1,1 @@
+{"workspace":["./packages/demo"],"imports":{"entry":"./target/lykn/build/demo/helper.js"}}

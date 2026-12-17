@@ -1,0 +1,3 @@
+(import "entry" (value))
+(if (not (= value 42)) (throw (new Error "Expected owned root output 42")))
+(console:log "PASS owned root output" value)

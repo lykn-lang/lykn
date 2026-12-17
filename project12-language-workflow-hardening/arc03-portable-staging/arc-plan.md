@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
 Status: active; S03 closed10/10; S01 phase2 active (R01 accepted); then S02→S04.
-Version1.8. Read [project plan](../project-plan.md),
+Version1.9. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -157,6 +157,19 @@ No new app command, package selector or registry release is adopted.
    workspace-to-registry identity policy is implied. Macro/plugin metadata
    inheritance is not silently changed by this ordinary-workspace repair.
 
+S01's intermediate increment must not introduce root fallback over an explicit
+member declaration. Independent review01 on e6/b3 actually reproduced admitted
+root7/member42 staging0 then wrong7, beyond baseline8510's unresolved alias.
+S01 correction03 faithfully carries exact shared external→external member
+overrides into their own generated configs, preserving positive npm metadata /
+runtime checks. Other unresolved local/prefix-overlap shadowing rejects early
+with config/alias context until S02's complete member-base support. Member-only
+maps remain S02. This is not a weaker final ownership contract: S02 must run
+the retained admitted graph successfully42 without generated/consumer-map edits.
+Mapped existing build target/ancestor symlinks also reject before any outside
+write; absent fresh outputs still use source ownership inventory. No global
+build/compile write-safety claim follows from that mapped-root guard.
+
 Source basis at124945c1: workspace_packages537–582 owns member/short identities;
 source_module_inventory/resolve_source_module_specifier1295–1444 and live output
 copying protect ownership and source suffixes; rewrite_imports1135–1155 and
@@ -298,6 +311,11 @@ the Book lesson. Then rerun the original app relocation with Arc01/02 inputs
 as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
+
+- 2026-12-17 v1.9: independent S01 review01 holds e6/b3 for actual wrong7
+  root fallback and mapped build symlink/outside write; preserved03 retains
+  R04 positive external overrides, early unsupported local shadowing and
+  mapped confinement, with S02 actual42 re-entry and fresh semantic paired gates.
 
 - 2026-12-17 v1.8: actual S01 full source-cited intake, corrected receipt scopes
   and clean8510/f745 check precede committed5713d5b7 phase2 release. R01 done;

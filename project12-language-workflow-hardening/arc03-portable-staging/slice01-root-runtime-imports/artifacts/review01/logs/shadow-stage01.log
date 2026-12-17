@@ -1,0 +1,1 @@
+error: invalid root import in ./project.json for "helper" targeting "./target/lykn/build/root/root-helper.js": target is outside registered source and build namespaces

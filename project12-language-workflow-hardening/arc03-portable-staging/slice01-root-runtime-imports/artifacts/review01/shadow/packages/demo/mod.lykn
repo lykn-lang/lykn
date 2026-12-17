@@ -1,0 +1,3 @@
+(import "helper" (VALUE))
+(if (!= VALUE 42) (throw (new Error "Expected member helper 42")))
+(console.log "PASS member ownership 42")

@@ -1,0 +1,2 @@
+(bind VALUE 7)
+(exports VALUE)
