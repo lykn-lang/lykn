@@ -1,0 +1,10 @@
+  test/mod_test.lykn -> target/lykn/test/test/mod_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+running 4 tests from ./target/lykn/test/test/mod_test.js
+p12-provider: greeting ... ok (355µs)
+p12-provider: default-name greeting ... ok (31µs)
+p12-provider: Unicode greeting ... ok (24µs)
+p12-provider: empty-name greeting ... ok (13µs)
+
+ok | 4 passed | 0 failed (3ms)
+

@@ -30,6 +30,35 @@ other-actor native absence checks before release. No future waiver.
 
 ## Capability
 
+### Source-grounded detailed checkpoints
+
+S01 is ready for its complete [assignment](slice01-provider-testing-contract/cc-prompt.md):
+retain actual testing0.5.2/four-test programs; update generated README/source
+provider guidance and the two named Book lessons, with full source and real
+provider/lock/dispatch/Book/delivery gates. Actual fresh author create/build/test
+and warm frozen replay4/4/lock cmp0, immutable consumed macro-source identity,
+and existing complete integration1/1 support this decision, not version labels.
+
+S02 retains intended keyword camel conversion and correct Chapter38 Headers
+pairs. Current Chapter37 cors object is misleading but unused by its literal
+helper; teach all three literal CORS names plus content-type through complete
+Headers/Response assertions and a genuine keyword negative, not a claimed
+already-broken live server. Source guideline counterpart will be inspected at
+its opening; no compiler remapping or unrelated route implementation.
+
+S03 must use supported ordinary workspace or explicit SOURCE FILE compilation.
+Inspected main.rs1086–1115 shows ordinary build versus staging;1353–1414 shows
+build --browser builds Lykn's own compiler bundle, NOT an application bundler.
+Current Chapter38 teaches three app/api/render modules and index.html pointing
+at dist/app.js; directory-to-single-file compile is invalid. Before S03 issuance,
+pin a complete clean named tutorial input, execute the exact selected per-file/
+workspace recipe, preserve relative module/HTML/API-base layout and prove strip
+behavior/relocated serving at that boundary. Do not infer full browser DOM or
+native app deployment from compiler-bundle or library staging output. Routine
+source-grounded fixture/command detailing remains ahead of that independent
+slice, not an unresolved dependency of S01. Any actual broader app/tooling need
+returns as a consequential decision before affected work.
+
 The remaining adopter recipes work as taught: a generated provider is tested
 through its actual dependency/toolchain, literal HTTP header names survive,
 and the Book's deployment command uses supported inputs and a verified artifact.
