@@ -45,8 +45,16 @@ S02 retains intended keyword camel conversion and correct Chapter38 Headers
 pairs. Current Chapter37 cors object is misleading but unused by its literal
 helper; teach all three literal CORS names plus content-type through complete
 Headers/Response assertions and a genuine keyword negative, not a claimed
-already-broken live server. Source guideline counterpart will be inspected at
-its opening; no compiler remapping or unrelated route implementation.
+already-broken live server. Source codegen/emit.rs195–199 deliberately applies
+to_js_identifier to keywords. Source guide01 ID-27 teaches camel keys correctly;
+add the protocol-name boundary using Headers string pairs rather than weaken
+that rule or invent quoted-key obj support. The two named Book paths change;
+Chapter38's already-correct API stays a consistency control unless an actual
+contradiction is found. Runtime evidence must inspect exact expected names and
+values, status and JSON body on the shown helper, plus demonstrate that a
+keyword-produced camel name does not supply the hyphenated protocol header.
+Native Headers normalizes case; casing alone is not the negative oracle. No
+compiler remapping, unrelated route implementation or browser CORS-policy claim.
 
 S03 must use supported ordinary workspace or explicit SOURCE FILE compilation.
 Inspected main.rs1086–1115 shows ordinary build versus staging;1353–1414 shows
