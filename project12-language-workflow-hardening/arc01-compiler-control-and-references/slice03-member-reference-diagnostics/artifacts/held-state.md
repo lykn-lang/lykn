@@ -1,5 +1,23 @@
 # S03 held state and safe resume — 2026-12-16
 
+## Operator disposition and resumed delivery
+
+Duncan explicitly answered: "Yes, accept the documented preservation exception
+and finish Slice03 delivery and Arc01 closure, including the pushes and CI/Book
+publication checks." This accepts only the documented historical loss below.
+Original late intake remains noncompliant and original rendered bytes are not
+called preserved. Fresh independent CDC assessed the explicit disposition and
+resolved this narrow S03-08 hold; current technical proof remains valid. The
+remaining delivery/closure gates are mandatory. The held inventory below is
+preserved as the actual earlier required-input state, superseded by this answer.
+
+The same instruction requested full pull/rebase of all active branches because
+another machine pushed updates. CDC fetched all lang GitHub and Book origin
+branch refs and inventories checked-out named branches by exact matching branch
+name, not main's macpro upstream. Local-only and detached historical homes stay
+preserved. The separately requested synchronization outcomes are recorded in
+the final verification/closing record; unrelated branch pushes are not implied.
+
 This is a required Operator-input boundary. It is neither slice/arc acceptance
 nor permission inferred from elapsed time. No S03 integration, publication or
 close has occurred. S01/S02 remain closed with their actual remote receipts.
