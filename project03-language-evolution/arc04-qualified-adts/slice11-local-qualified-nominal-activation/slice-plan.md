@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.15"
+version: "1.16"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -140,7 +140,14 @@ Delivery 08 remains the active reader-facing authoring assignment.
 [Delivery 10](cc-prompt-iteration10.md) covers manageable private
 fixture migrations identified by D07 and exercised by the D09 probe,
 without changing the same-unit activation rule or legacy exports.
-The compiler fixture handoff follows the D08 source authoring lock.
+D08 source authoring is committed at `46c47dd6`, with the inline
+Result snippet correction at `48a05c9b`. The
+[source receipt](artifacts/d08-source-migration-verification.md) records
+the migrated examples and the separate pre-existing threading failure.
+The [D09 probe and disposition](artifacts/d09-activation-disposition.md)
+record the remaining activation boundaries and browser budget.
+Delivery 10 is the current private source fixture assignment while
+Delivery 08 finishes the paired Book.
 
 ## Outcome
 
@@ -284,6 +291,9 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.16. Record the committed source examples, the reviewed
+  inline Result correction and measured default-activation boundaries.
 
 - 2026-12-17 v1.15. Assign the verified private fixture migration
   boundaries while keeping default activation and export work open.
