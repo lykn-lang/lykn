@@ -1,0 +1,5 @@
+error: Uncaught (in promise) Error: public target absent from literal files: ./nested/helper.js
+    throw new Error(`public target absent from literal files: ${target}`);
+          ^
+    at requirePublicTarget (file:///private/tmp/lykn-p12-a03-s04-cdc01/target/literal-payload.js:29:11)
+    at file:///private/tmp/lykn-p12-a03-s04-cdc01/target/literal-payload.js:43:5

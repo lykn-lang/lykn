@@ -117,3 +117,37 @@ Current af executable/full/public/native proof is retained at its actual pin,
 with exact later diff applicability. Then parent independently inspects final
 prose/fences/normalformats and exact endpoints; fresh different selected CDC
 still must prove assembled arc and final actual receipts/retro. Stop before Arc04.
+
+## Final paired technical acceptance — 4bd75e45 / Book51ae10d9
+
+Actual followup01 yield is clean source4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7 /
+Book51ae10d9b8454d318ef01663be4bca8c68844326. Independent full diffs confirm
+only five source-guide lines/two BookCLI lines, no executable/test change.
+The earlier prose hold is corrected: supported clean UTF-8 relative entries
+and rejected * ? [ ] { } ! agree with the actual guard. Original af/f2a6 full,
+public and native results above are retained with this exact applicability,
+not described as fresh full/native runs at the documentation HEAD.
+
+Actual current parent Book three-path selection19/19,0failed, immediately
+snapshotted source cdc01/book-doctest01. Current committed source citations64/
+601 pass. Book test-build fmt/clippy/tests0/15passed. Root independently checked
+exact BOOK/target/p12-a03/s04/cdc01/book01 and render01.log !-e/!-L in four
+separate native calls, all0/empty; CDC immediately ran the stated normal
+build-mdbook/PUBLISH_CONTENT command with established narrow image network
+escalation. Render0 yields HTML+EPUB, known Mermaid version warning only.
+CRC0; EPUB SHA9ce9a58f6a32c18dd00f7561c0fdd89087b2ec55c3a9865fded67a55c1b22cf0.
+
+Read complete changed ModuleDesign/CLI/local-payload paragraphs, all six
+complete provider/consumer programs and real commands in both formats. No
+truncated/hidden program or package-main/exports/packing inference. Eight
+literal cross-format destination checks0 support actual chapter.html references;
+six HTML previous/next file checks0, EPUBnav names all three pages. Chapter30
+structure destination is inspected only as a linked unchanged target. No global
+link audit/graphical browser/ereader/human edition verdict is claimed.
+
+E01–E08 independently done at the final pair, no remaining technical/prose
+finding. Fresh fetched source release90c and Bookmainadf remain ancestors;
+langmain7f7 unchanged, no rebase/composition drift. E09 actual product delivery
+and E10 planning close receipts remain open. [Selected raw evidence](artifacts/review01/)
+preserves original exact-af runtime inputs/results and current Book proof;
+full raw gate logs and generated populations remain in their ignored homes.

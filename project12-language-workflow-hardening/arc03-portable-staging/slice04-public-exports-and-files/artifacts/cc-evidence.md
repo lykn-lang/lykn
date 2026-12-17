@@ -255,3 +255,64 @@ checks and exact release before the prescribed book01/render01 normal
 renderer. Inspect actual HTML/EPUB contexts, links/nav and CRC. Commit only
 the three permitted prose paths with both trailers and yield clean pins.
 No build, test or render has occurred in this followup intake.
+
+## Followup01 phase 2 actual author return
+
+CDC committed reviewed pre-edit release d6ef0821. I changed only the two
+source guide paragraphs and the Book CLI paragraph. SOURCE commit
+4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7 follows af2021e9. BOOK commit
+51ae10d9b8454d318ef01663be4bca8c68844326 follows 8d151fde. Both trees and
+indexes are clean. Both commits have the required contiguous Codex and Billo
+AI trailers. Exact source diff from af2021e9 is five inserted lines in
+docs/guides/10-project-structure.md and 15-lykn-cli.md. Exact Book diff is
+two inserted lines in src/part6/chapter30/4-lykn-cli.md. No executable,
+test, snapshot, configuration, or other Book content changed.
+
+The new sentences describe clean UTF-8 relative literal payload entries and
+the rejected characters * ? [ ] { } !, matching admitted_files and
+clean_relative_path. No global symlink rule, atomic staging or npm pack claim
+was added. The source/Book diff checks passed. SOURCE and BOOK strict PATH
+native which npm node each exited 1 with empty output. Existing cc01 XDG
+and Deno cache were reused with their original provenance. The current
+bin/lykn equals target/release/lykn and retains SHA256
+f2a6d73597f86be20e4586a58cb4c6b8d278b906b66d9ddbe194bde3e0266271.
+Extracted compiler.js, deno.json and deno.lock compared equal with current
+embedded source. The earlier full, publishing, actual consumer and native
+proofs remain attached to af2021e9 and that executable, with the two
+conditional npm bodies unrun. CDC separately reported its independent
+exact-af controls. No new full/native run is claimed at the prose HEAD.
+
+After source commit, make check-cited-paths exited 0, 64 documents and 601
+historical citations, in SOURCE/target/p12-a03/s04/cc02/citations01.log.
+From SOURCE cwd the current bin ran the following, exiting 0 with 19 passed
+and zero failed, in cc02/book-fences01.log.
+
+```
+lykn test --docs /private/tmp/lykn-p12-a03-book/src/part3/chapter16/6-module-design.md --docs /private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md --docs /private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md --fence lisp
+```
+
+The actual target/lykn/test/doctest was immediately copied to
+SOURCE/target/p12-a03/s04/cc02/book-doctest01. The runtime programs remain
+unchanged and their actual execution is at the earlier paired candidate.
+The 15 Book tool tests remain the earlier actual result for unchanged tool
+sources.
+
+CDC independently ran four native checks immediately before release
+of the renderer command. Its !-e and !-L checks of exact
+BOOK/target/p12-a03/s04/cc02/book01 and sibling render01.log each exited 0
+with empty output. After CDC's release I ran from BOOK cwd with the exact
+strict Book PATH and narrow existing network escalation
+
+```
+make build-mdbook PUBLISH_CONTENT=target/p12-a03/s04/cc02/book01 > target/p12-a03/s04/cc02/render01.log 2>&1
+```
+
+Exit 0. Current normal HTML and EPUB are in
+BOOK/target/p12-a03/s04/cc02/book01. The existing mermaid version warning
+reports 0.5.0 versus mdbook 0.5.4. Inspected all three HTML chapter contexts,
+the EPUB chapter 30 filename text and chapter 31 complete example, the
+cross-chapter .html links and EPUB nav entries. The new literal restriction
+appears in both formats. unzip -t passed with no errors. EPUB SHA256
+ecb1063b5eb295c05ca66fbb6bdd7e61ae7b8d6029d743f732ce8378f891c725.
+All earlier attempts and outputs remain retained. Independent acceptance
+and delivery remain with CDC.

@@ -1,0 +1,51 @@
+error: Uncaught (in promise) Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+    throw new Error(
+          ^
+    at file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:501:11
+Caused by: [
+  Error: Cannot find module './turso.darwin-universal.node'
+  Require stack:
+  - /private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js
+      at Module._resolveFilename (node:module:4:14)
+      at Module._load (node:module:1:23210)
+      at Module.require (node:module:4:1989)
+      at require (node:module:5:3530)
+      at requireNative (file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:164:14)
+      at file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:478:17 {
+    code: "MODULE_NOT_FOUND",
+    requireStack: [
+      "/private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js"
+    ]
+  },
+  NotCapable: Requires read access to "/private/tmp/lykn-p12-a03-s04-cdc01/node_modules", run again with the --allow-read flag
+      at stat (node:module:1:17897)
+      at Module._findPath (node:module:1:21883)
+      at Module._resolveFilename (node:module:1:27140)
+      at Module._load (node:module:1:23210)
+      at Module.require (node:module:4:1989)
+      at require (node:module:5:3530)
+      at requireNative (file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:169:23)
+      at file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:478:17,
+  Error: Cannot find module './turso.darwin-arm64.node'
+  Require stack:
+  - /private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js
+      at Module._resolveFilename (node:module:4:14)
+      at Module._load (node:module:1:23210)
+      at Module.require (node:module:4:1989)
+      at require (node:module:5:3530)
+      at requireNative (file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:196:16)
+      at file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:478:17 {
+    code: "MODULE_NOT_FOUND",
+    requireStack: [
+      "/private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js"
+    ]
+  },
+  NotCapable: Requires ffi access to "/private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node", run again with the --allow-ffi flag
+      at Object.Module._extensions..node (node:module:5:3135)
+      at Module.load (node:module:4:1568)
+      at Module._load (node:module:1:24918)
+      at Module.require (node:module:4:1989)
+      at require (node:module:5:3530)
+      at requireNative (file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:201:25)
+      at file:///private/tmp/lykn-p12-a03-s04-cdc01/native-consumer/node_modules/.deno/@tursodatabase+database@0.8.4/node_modules/@tursodatabase/database/index.js:478:17
+]

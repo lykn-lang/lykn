@@ -1,0 +1,4 @@
+Runtime: { deno: "2.9.6", v8: "15.0.245.2-rusty", typescript: "6.0.3" }
+Database: target/smoke01.db
+PASS reopen existing database read-only: [ { id: 1, name: "Sofie", answer: 42 } ]
+PASS verify

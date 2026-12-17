@@ -1,0 +1,2 @@
+error: [ERR_PACKAGE_PATH_NOT_EXPORTED] Package subpath './private.js' is not defined by "exports" in '/private/tmp/lykn-p12-a03-s04-cdc01/consumer/node_modules/@p12/public/package.json' imported from 'file:///private/tmp/lykn-p12-a03-s04-cdc01/consumer/target/private.js'
+    at file:///private/tmp/lykn-p12-a03-s04-cdc01/consumer/target/private.js:1:22
