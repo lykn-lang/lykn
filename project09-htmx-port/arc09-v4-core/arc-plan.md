@@ -1,0 +1,109 @@
+---
+project: project09-htmx-port
+arc: arc09-v4-core
+status: active
+version: "1.0"
+depends-on: [arc01-compatibility-baseline]
+blocks: [arc04-v4-sse, arc05-package-and-composition]
+---
+
+# Complete htmx 4.0.2 core in surface Lykn
+
+Deliver the frozen 4.0.2 core as an optional `lib/htmx` package through useful,
+staged, documented increments. The first increment replaces the historical
+XHR request route with native Fetch and the mutable v4 context. Later slices
+complete every core family, and their actual assembled package/browser behavior
+must compose before this arc closes. SSE and live translation retain Arc04/10
+ownership; their core interfaces belong here.
+
+## Authority and execution preflight
+
+On 2026-12-17 the Operator requested Arc01 publication first, then Arc09 in the
+same Autonomous Mode: requested GPT-6.1 Sol/high CDC and explicitly selected
+GPT-6 Luna/high implementation and distinct independent review. Root verified
+Arc01 published at `072ee39cfea35b1d7ee1ce3e63784ff4039fed33` (close `828a749e`;
+original reviewed identities `3137ca63`/`9e0cc6d9` retained), then released
+canonical writes and kickoff. Scope is Arc09, including slices, up to five
+refinements per slice, independent composition and CDC retrospectives. Stop at
+Arc09 close; no other arc, merge/integration, push, publication or remote CI.
+The requested CDC profile is recorded as an Operator choice, not independent
+backend identity proof. Three-contributor conventions apply.
+
+Planning/index owner is CDC `/root/htmx_v4_cdc`, branch `planning`, worktree
+`.worktrees/planning`. Source has a new app-managed home:
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/work/codex-home/worktrees/project09-arc09-core/0.6.x`,
+branch `codex/project09-arc09-core`, initially clean at
+`c1b83f6447b218b747432f16ab1e0fb44c5e91d0` from `release/0.6.x`.
+Keep this one dedicated source branch across slices; one active source mutation
+owner at a time. Later release drift requires applicability review, not an
+implicit rebase. Compiler is built from this exact source into its owned ignored
+`target/`; record actual version/hash and build outcome before use. Arc01's
+c12e0da compiler proof remains historical, not proof of the new compiler.
+Deno 2.9.6 is available at the previously recorded explicit binary; recheck its
+identity. Locked dependency retrieval is allowed; npm installs/Python are not.
+
+Root `/root` exclusively operates the in-app browser. No external browser or
+credentials. Authors/reviewers prepare real loopback routes and native-ready
+packets; root observes actual DOM/network/console and records receipts. Source
+reviewer reproduces non-browser checks independently in owned scratch, never
+writes its own implementation fixes. Contributor IDs are recorded in the active
+slice when dispatched. CI inspection at the source pin shows push triggers on
+main/release and PR triggers; this task performs neither push nor PR.
+
+## Inputs and boundaries
+
+- [Arc01 close](../arc01-compatibility-baseline/closing-report.md#v4-iteration07-bounded-close)
+  and [durable independent verdict](../arc01-compatibility-baseline/artifacts/v4-iteration07-durable-close-crc.md).
+- [Frozen contract matrix](../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/v4-contract-matrix.md),
+  full runner/case/reference inventories alongside it, exact upstream
+  `b3ad39a947fe6ee48dd5e9958959e24964dac430`; native controls use its verified
+  dist, never a replacement implementation. Existing owned upstream checkout
+  is an input convenience, not public reproduction authority by path alone.
+- [Retained v2 work](../arc03-full-core-parity/arc-plan.md) is historical. The
+  current release `lib/htmx/runtime.lykn` is a 729-line v2 XHR subset. No v2
+  acceptance becomes v4 parity. Deliberate replacements and still-open families
+  are identified in each slice, with documentation matching actual capability.
+- Source guides live on `release/0.6.x` at the frozen source pin, not planning.
+  AGENTS, source-only philosophy and surface Lykn govern authored runtime,
+  fixtures, helpers, evidence/JSON and orchestration. No mocks/fake CLI/service,
+  handwritten JS helper/runtime or generated-file edits; no Python execution.
+
+## Capability slices
+
+Plan later open sets near delivery. These are capability owners, not permission
+to close a family from a sampled case. Each slice includes affected public
+paths, docs, staged-package checks and adequate real tests.
+
+| Slice | Useful delivered increment | Actual prerequisite / contract families |
+| --- | --- | --- |
+| [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
+| 02 Request configuration and forms | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | 01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
+| 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
+| 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY |
+| 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
+| 06 Swaps and settle | Full ordinary styles/options, fragment/title/script processing, cleanup/insert activation, delay/transition/focus/scroll/preservation | 01/03/05; V4-DOM-SWAP/EVENTS/SECURITY |
+| 07 Morph, OOB and partials | Morph families and retained identity, OOB/partial order and extension hooks | 06; V4-DOM-SWAP/EXT-HOST/LIVE-INVENTORY (core hooks only) |
+| 08 History and navigation | Boost, push/replace/redirect/location, native Back/Forward refetch/restore and supersession | 04/06/07; V4-HISTORY/HTTP-HEADERS-STATUS/SECURITY |
+| 09 Complete public host | Remaining imperative API/config/default/security/logging behavior, concrete optional consl/ADT caller decisions, full declaration/reference and source-seam dispositions | Earlier implemented core families; V4-API/CONFIG/SECURITY/EXT-HOST/SOURCE-SEAMS, Arc07/08 only if actual caller requires |
+| 10 Assembled core parity | Full forward/reverse frozen core case/reference accounting, native discriminators for replaced mocks/private seams, assembled staged core example and independently reviewed composition | All core families; retain every skip/missing/platform disposition and explicit Arc04/05/10 owner |
+
+## Acceptance and integration endpoint
+
+The [arc ledger](ledger.md) owns full-core composition. Slice01 is a usable
+candidate subset; only independently accepted rows may be advertised. Do not
+move incomplete core requirements to Arc05 just because package composition is
+later. Arc05 still owns public complete core/SSE declarations/distributions,
+notices/format matrix/docs/book/example/reproduction and human gates. This arc
+adds/maintains applicable package/docs checks at each increment.
+
+Source candidates remain on the dedicated branch with exact local commits and
+reviewed receipts. Integration into release remains an explicit Operator action.
+A candidate being usable from its staged package does not imply it was merged,
+released or published. Preserve Project09 HT rows until their own composition
+and Operator obligations are met. No unapproved inquiry or extra archival exercise.
+
+## Version history
+
+- 2026-12-17 v1.0 — Activate Operator-selected Arc09 after verified Arc01
+  publication; inspect current source, allocate all frozen core families and
+  prepare a useful Fetch/context/response first slice with independent review.

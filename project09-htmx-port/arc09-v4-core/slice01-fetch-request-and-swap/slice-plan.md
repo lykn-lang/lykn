@@ -1,0 +1,123 @@
+---
+project: project09-htmx-port
+arc: arc09-v4-core
+slice: slice01-fetch-request-and-swap
+status: active
+version: "1.0"
+---
+
+# Usable v4 Fetch request and selected swap
+
+A standalone source-Lykn example must send a real request through the candidate's
+public HTML attributes, mutate its live v4 context, receive and select real HTML,
+and render the result using the actual staged ESM and classic package paths.
+Cancellation, 418 default error swaps and 204 no-swap are part of this delivery.
+This is an explicitly bounded first increment of complete core parity.
+
+## Preflight and ownership
+
+[Arc authority/input pins](../arc-plan.md#authority-and-execution-preflight)
+apply. Source branch `codex/project09-arc09-core`, app-managed source worktree
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/work/codex-home/worktrees/project09-arc09-core/0.6.x`,
+base `c1b83f6447b218b747432f16ab1e0fb44c5e91d0`, clean before dispatch.
+One CC owns all allowed source writes and generation. CDC alone owns canonical
+planning/index. CRC is a distinct GPT-6 Luna/high context, no fixes, independent
+scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
+dispatch. Source compiler is built from the exact base, fingerprinted and used
+with explicit cwd; no reuse of a different revision's binary as new proof.
+
+The initial assignment is [cc-prompt.md](cc-prompt.md), required-full with this
+plan and [ledger](ledger.md). Five follow-up refinements maximum; new contexts
+never reset the budget. No executed refinements yet. Supporting evidence in
+`artifacts/` serves actual validation/reproduction/review: command summaries,
+failures, exact candidate/tool IDs, primary/raw native receipts and review. Use
+existing logs and pinned references; no routine archive/inventory campaign.
+
+## Binding scope and before/after
+
+Current `lib/htmx/runtime.lykn` implements the historical v2 XHR subset, implicit
+ancestor inheritance, `configRequest`/`beforeSwap` events and no v4 ctx. Replace
+that route with source-Lykn native Fetch. Keep `lib/htmx/{mod,browser}.lykn`
+public default/named exports and cold browser-free ESM boundary. Runtime version
+is the target `4.0.2`, package stays development-only and README advertises only
+accepted capability. Existing v2 evidence and fixtures retain their provenance.
+
+Deliver basic HTML hx-get/post/put/patch/delete plus hx-action/hx-method, default
+native submit/change/click, default prefix `data-hx-`, direct attributes and
+explicit `:inherited` target/select precedence. Include elementary native forms,
+repeated values and submitter through real FormData; GET/DELETE use query,
+others URLSearchParams. Preserve false/empty values according to upstream.
+`hx-include`, `hx-query`, `hx-vals`, attribute HCON/config/header expression
+surfaces, `:append` and extended selectors belong to Slice02, with all their
+full rows still open. Ordinary selector/`this` target resolution in this slice
+must agree with frozen upstream; do not invent another inheritance policy.
+
+Use one mutable plain ctx and nested request object. Native FormData remains the
+same live object through config event; encode only afterward. Native Response
+stays unread before `htmx:before:response`; consume once before after:request.
+Before-request cancellation reaches finally; config-request cancellation stops
+before issue and does not manufacture a finally. Preserve request/ctx reference
+continuity at every emitted request/swap stage. Plain request.headers are the
+upstream shape; do not substitute a Headers class requirement.
+
+Basic selected innerHTML and `none` are the delivered swap styles. Main task
+shape follows upstream `{type,fragment,target,swapSpec,sourceElement,transition}`;
+before:swap gets `{ctx,tasks}`, request/swap finally order follows source. Other
+styles/morph/OOB/partials are explicitly unsupported here and owned by 06/07,
+not silently treated as innerHTML. Retain source/listener cleanup and process
+idempotence for the supported path, including inserted native controls.
+
+No SSE/live implementation or product entrypoint, public dependency, compiler
+change, API redesign, historical source integration, external browser or push.
+Full configuration/security/trigger/queue/history/extended forms/APIs remain
+owned by later Arc09 slices, not waived or transferred to Arc05.
+
+## Recipe and applied guides
+
+Recommended split: attributes/config, request/form pipeline, basic swap/process
+helpers, runtime facade; private filenames are local discretion under
+`lib/htmx/*.lykn`. Avoid a monolithic copied v2 route. Keep callable cycles safe
+through function declarations or injected process callback, not uninitialized
+const captures. Use native receiver calls/bound callbacks; source guides' broad
+"no this" prose does not remove DOM/Fetch native receiver obligations.
+
+Upstream `src/htmx.js` at b3ad39a: 245–321 attribute inheritance, 333–454 context,
+476–639 body/config/Fetch/finalization, 643–650 headers, 679–687 timeout,
+935–1027 process/cleanup, 1270–1357 tasks/swap, 1375–1510 insertion/settle,
+1581–1603 detached event target, 1758–1865 indicators/controls/forms and
+2272–2290 status. These are source witnesses, not executed unit tests.
+
+| Guide / applied rule | Decision and actual discriminator |
+| --- | --- |
+| Source philosophy Principles1–3; AGENTS | Surface source only, generated target output, Lykn public example workflow; inspect actual staged exports/served bytes |
+| values/references ID07/20/24 | Controlled Object.assign/set! mutation of live ctx, cell reads via express, strict `=` reference checks; snapshots cannot pass identity witness |
+| async ID11/12/23/24; functions ID01 | Explicit async functions and resolved-value annotations; signal belongs to actual Fetch, cleanup in finally; inspect emitted async/await/result guards |
+| core idioms ID31; anti-pattern47 | Bind expression/cell receivers before native method calls; generated handler registration must invoke real element methods |
+| testing proportionate proof | Existing native tools, real loopback and public browser path; no new generic validator/runner, mock Fetch or substitute DOM |
+
+## Verification and author readiness
+
+Exact setup/action/oracles and recipe are in the prompt. Four isolated browser
+modes (upstream/candidate × ESM/classic) use the same source-Lykn observer and
+real HTTP app, with actual staged candidate files and unchanged pinned upstream
+dist. Distinct run IDs, ready marker after handlers/runtime, disabled controls
+until ready, one action per control, bounded waits/receipts and terminal cleanup.
+A failure stops that specimen and preserves actual logs before repair. Required
+native rows are not satisfied by manually comparing final text alone.
+
+Run focused source checks/tests and cold staged consumer; real build/dist and
+classic bundle; then full repository `make check` on the exact candidate (no
+second make test-docs). New tests are surface Lykn. No auto-accepted snapshots,
+waived failures or expanded permissions hidden in wrappers. Compiler/dependency
+problems are findings with their exact failing command; do not patch compiler.
+
+CDC readiness: source/current status/CI and upstream request/event/inheritance/
+status/form/swap paths inspected; source guidance applied as above; contract,
+module spine and falsifying observations supplied in prompt. Compiler build and
+actual example startup remain execution prerequisites, not asserted successes.
+
+## Assignment history
+
+- 2026-12-17 initial `cc-prompt.md`: issued for RF01–07; implementation active
+  after complete intake/readback; distinct independent CRC and root IAB gates
+  required before closure. Actual dispatch IDs follow in the preflight addendum.
