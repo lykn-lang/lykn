@@ -71,11 +71,14 @@ Working directory was the helper's owned scratch
 and Deno2.9.6 were selected with PATH
 `/private/tmp/lykn-p09-s01-tools.ehSZ5Z:/Users/oubiwann/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin`
 and `DENO_DIR=/private/tmp/lykn-p09-s02-fixture.jIcyBD/deno-cache`.
+The contributor confirmed the executable was the absolute source-built binary
+below, not a PATH-resolved `lykn`; its verified version was0.6.0 and SHA
+`ea355b0557b1b6135b64d91caa5314688d0dc8e0d9d5cbe525d500ab279914d5`.
 The contributor confirmed these actual commands:
 
 ```text
-lykn run --allow-net=127.0.0.1:8139 --allow-read=/private/tmp/lykn-p09-s02-fixture.jIcyBD fixture/protocol-check.lykn
-lykn run --allow-net=127.0.0.1:8139 --allow-read=/private/tmp/lykn-p09-s02-fixture.jIcyBD fixture/main.lykn 8139 '' '' ''
+"/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/work/codex-home/worktrees/project09-arc09-core/0.6.x/target/release/lykn" run --allow-net=127.0.0.1:8139 --allow-read=/private/tmp/lykn-p09-s02-fixture.jIcyBD fixture/protocol-check.lykn
+"/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/work/codex-home/worktrees/project09-arc09-core/0.6.x/target/release/lykn" run --allow-net=127.0.0.1:8139 --allow-read=/private/tmp/lykn-p09-s02-fixture.jIcyBD fixture/main.lykn 8139 '' '' ''
 ```
 
 The second command is the real server on the CDC's narrow native-only loopback

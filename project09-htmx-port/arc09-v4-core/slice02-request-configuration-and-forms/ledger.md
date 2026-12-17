@@ -28,6 +28,14 @@ copy, hashes and20-file source/output manifest, without independently rerunning
 the protocol. This remains fixture HTTP evidence, not htmx/browser acceptance
 or held-body cleanup proof; all rows stay open.
 
+The later [stalled-body checkpoint](artifacts/fixture-checkpoint02.md) records
+actual HTTP408/awaited cancel/unlocked body, the first client's post-assertion
+hang and real exit130, and one affected-only repaired replay exiting0 in5.065s.
+Two frozen20-file inventories and raw logs survive. This is fixture reader
+evidence, not browser/runtime parity or independent acceptance. Root confirmed
+these partial initial self-check corrections do not charge two full-slice
+refinements; actual later review-return corrections retain the shared cap.
+
 All rows start `open`. Slice01 at source `4bcdf3c1daac66335659d953bbf94ebe75fd31c8` is an accepted bounded prerequisite; no family-wide behavior transfers from S1. Origin populations are the frozen Arc01 V4 matrix rows V4-HCON, V4-ATTR-VERBS, V4-FORM-VALUES, V4-ATTR-INHERIT, V4-CONFIG and V4-SECURITY. Every applicable case/reference and every one of the 23 HtmxConfig members must resolve to a single owner and evidence status. Slice-specific case IDs are stable; CC/CRC attach exact source paths, test names, native run IDs, hashes and any unrun/owner disposition before closure.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
