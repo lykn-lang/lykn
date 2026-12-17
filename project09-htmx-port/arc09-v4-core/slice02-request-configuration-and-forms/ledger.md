@@ -81,6 +81,22 @@ and current frontend. It records the parser-version correction and withdrawn
 stale-hash claim without inventing missing intermediate inputs. These are
 provenance and bounded focused-check records, not full acceptance.
 
+The exact [composed freeze](artifacts/static-review01.tar.gz), archive SHA
+6b88d18a915a07f5e128ad208ba7093c25342ff33b76968d419e3beda2f5d16c,
+and [independent no-fix review](artifacts/static-review01-crc.md), SHA
+8bcff35ccb4c0048bb199555c9728178c1457cb9673871ef10bbb094b350ee07,
+are preserved. CRC blocks readiness on raw submitter shape and two guest-action
+oracle defects; it also identifies nine ordinary IDs in six missing witness
+groups and incomplete mixed312 case-level owners/evidence. All eight RFs stay
+open. [Refinement04](cc-prompt-iteration04.md) is the fourth actual pass of five,
+consolidating those corrections without resetting or inventing native results.
+
+[Proposed dispositions01](artifacts/disposition-proposal01-cc.md) remain the
+reviewed incomplete proposal. [S04 handoff01](artifacts/s04-timeout-shape-handoff01.md)
+explicitly owns the unrun timer/event-shape deltas. Root approved existing-control
+upgrades plus one narrowly necessary native-enctype File control; no extra family,
+swap style or MIME parser. Full source commit/gates/staging/IAB remain pending.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/

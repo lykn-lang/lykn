@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.7"
+version: "1.8"
 ---
 
 # Request configuration and forms
@@ -164,16 +164,46 @@ passes remain separately recorded against the unchanged shared cap.
 
 ## Authority and checkpoint
 
-### Current corrective assignment — refinement03
+### Current corrective assignment — refinement04
 
 2026-12-17: current correction is
+[cc-prompt-iteration04.md](cc-prompt-iteration04.md), predecessor refinement03.
+The first immutable composed [review input](artifacts/static-review01.tar.gz)
+has archive SHA6b88d18a/inventorydc6ec372. Distinct Luna/high CRC's
+[no-fix report](artifacts/static-review01-crc.md), SHA8bcff35c, blocks source
+commit/full-gate/served readiness: raw vs derived submitter is a S2-owned field
+mismatch; guest action keys collide and late click cleanup erases success in
+ESM. Nine ordinary source IDs grouped into six witness gaps and remaining mixed
+case ownership rows also need completion. This is one consolidated actual
+review-return pass4/5; no native/browser or RF acceptance occurred.
+
+Use existing request controls for anchor/PUT/PATCH/context/credentials and
+encoding precedence; preserve old wire/identity/cleanup oracles. One narrowly
+required additional File form/control for native-enctype fallback preserves
+the distinct explicit-multipart and reverse-precedence observations. Root
+approved this proportional existing-scope design, with real native form-submit
+identity plus absent-on-click/derived named value both observable. No new
+family, swap style, MIME parser or campaign. Preserve all rejected input/report
+bytes; freeze a new corrected candidate for one consolidated independent return.
+
+The [proposed owner report](artifacts/disposition-proposal01-cc.md) is retained
+at its actual incomplete status, not silently corrected in place. The
+[S04 timeout-shape addendum](artifacts/s04-timeout-shape-handoff01.md) owns
+preseeded request.timeout/missing requestTimeout-handle differences without a
+new S2 timeout gate. Full source/package/native gates remain pending.
+
+### Prior correction — refinement03
+
+2026-12-17: the third correction was
 [cc-prompt-iteration03.md](cc-prompt-iteration03.md), predecessor refinement02.
 Root confirmed scope/grouping/global/flags/root repairs in source432e7095/
 emissione0c435f7/kernelda665617, then found that the target-owner helper still
 duplicates traversal and does not apply the actual collector fragment filter.
 This is request-target/inheritance scope; require one shared resolver with exact
 collector order and ordinary value returns. This is consolidated actual
-review-return pass3 of5. The same prefix-meta action retains an outside sibling's
+review-return pass3 of5. Status: returned in the composed static freeze; root
+confirmed the shared collector at focused source/emission strength, while the
+full composed review requires refinement04. The same prefix-meta action retains an outside sibling's
 live identity/text and actual target evidence; no extra action or swap style.
 CDC copied/hash-checked exact current inputs before issue, including composed
 frontend4ad7c1d6/e3916810. Source remains uncommitted atop d3d4be70; full gates
@@ -399,6 +429,10 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.8 — Retain exact composed input/CRC/proposed ownership/S04
+  records and issue the single fourth correction for confirmed source/fixture
+  blockers, proportional ordinary-case witnesses and line-level dispositions.
 
 - 2026-12-17 v1.7 — Issue shared-resolver collector correction as pass3/5 after
   actual returned source review; retain exact inputs, same native actions and
