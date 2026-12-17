@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.8"
+version: "1.9"
 ---
 
 # Request configuration and forms
@@ -191,6 +191,20 @@ at its actual incomplete status, not silently corrected in place. The
 [S04 timeout-shape addendum](artifacts/s04-timeout-shape-handoff01.md) owns
 preseeded request.timeout/missing requestTimeout-handle differences without a
 new S2 timeout gate. Full source/package/native gates remain pending.
+
+The [case-owner checkpoint](artifacts/disposition-checkpoint02.md) retains the
+exact356 roster and reviewed selector split:5 planned native overlaps,28 unrun
+shared variants (including request-relevant include-this234),2 S09 API cases.
+No blanket extension-owner transfer or native pass is inferred. The
+[prefreeze calibration](artifacts/refinement04-prefreeze-calibration.md)
+corrects the issued prompt's invalid “public __HCON” premise: released upstream
+keeps it private. Use real upstream extension-init API access to the actual
+HCON object and actual public Ajax for the same values-control native click;
+candidate retains its approved actual source seams. Setup paths differ; the
+same request/value/phase/DOM oracles remain required. Complete the explicit HCON
+asset route and served-graph guard before the new immutable return. This is
+clarification/completion of unreturned04, not a reset, extra family, exposed
+fake private API, source-asset substitution, or accepted runtime result.
 
 ### Prior correction — refinement03
 
@@ -429,6 +443,12 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.9 — Preserve exact proposed356-case accounting and independent
+  selector-owner clarification, including unrun ordinary variants. Record actual
+  released/private seam calibration and missing HCON asset route before any
+  native release; clarify RF05's real-object access without changing its parser
+  oracles, candidate public API scope, four modes or pass4/5 status.
 
 - 2026-12-17 v1.8 — Retain exact composed input/CRC/proposed ownership/S04
   records and issue the single fourth correction for confirmed source/fixture
