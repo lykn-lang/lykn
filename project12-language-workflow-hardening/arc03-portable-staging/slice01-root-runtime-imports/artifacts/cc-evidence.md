@@ -63,3 +63,201 @@ Rust routed guide reads under the host rust-guidelines/guides directory
 - 02-api-design.md API-02 (33–57), API-20 (607–655), API-23 (710–747), API-39 (1221–1260). Prefer borrowed inputs and owned results, concrete meaningful errors and validation at the boundary.
 - 11-anti-patterns.md AP-09 (247–281), AP-25 (782–813), AP-33 (1036–1076), AP-59 (1744–1774), AP-62 (1835–1857). Avoid panics and discarded errors for invalid targets; preserve actionable reasons. Favor clear string handling. Deterministic map/set ordering follows the accepted config.rs normalizer.
 - Full rust-guidelines and javascript-deno-guidelines SKILL.md were recovered in separate untruncated reads. The previously truncated collaboration-framework SKILL.md middle was recovered with lines 190–465, including its posture, practice and anti-degradation sections. The planning assessment-and-design.md was reread in full, project-plan.md tail 538–545 was recovered, and source Makefile gate and CLI guide tail 1211–1450 were read separately. These reads occurred during phase 1, before any dependent edits or execution.
+
+## Follow-up 01 acknowledgement — before dependent edits
+
+Read committed cc-prompt-iteration01.md in full. In publishing_build_each_kind.rs:47–75 and 133–161, the single-package helper registers only fixture-runtime-imports while the test declares lang/ targeting ./packages/lang/. Its original rewrite assertions exercise text without a registered owner. The new root confinement rejects that fixture. Follow-up authorizes registering a real lang member with a Lykn reader and checking both root mappings and staged output. Chapter30 project-structure's limitation paragraph precedes its direction sentence, and Chapter31's new examples should follow Book AGENTS' top-level exports convention. I will make only those bounded corrections and rerun affected checks. Original check04 failure and prior artifacts remain preserved.
+
+## Stable author handoff — phase 2 attestation
+
+Source 35be80df83c03df9ce239c1b6f06660048aff6fa, Book
+b3b3b4505fc4720467be60aa0378e69362468d20. Both tracked trees clean on their
+assigned branches. Explicit path commits carry both required attribution
+trailers. Source and Book full diffs from the issued pins are
+/private/tmp/lykn-p12-a03-source/target/p12-a03/s01/cc01/source.diff and
+book.diff in the same directory. No push, fetch, rebase or integration by CC.
+
+All source commands used the exact native PATH recorded in the intake, with
+XDG_CACHE_HOME=SOURCE/target/p12-a03/s01/cc01/xdg-cache,
+DENO_DIR=SOURCE/target/p12-a03/s01/cc01/deno-cache and
+DENO_NO_UPDATE_CHECK=1. These are owned copies of warm caches. Book commands
+prepend /private/tmp/lykn-p12-a01-tools/bin. Native boundary01.log records the
+post-gate repeat of /usr/bin/which npm node (1, empty), versions and matching
+bin/lykn and target/release/lykn SHA256
+34144bdae6b28bd9979fabf0f273799d6761a4a5f8a4533553fbf3a0c9a97799.
+The pre-gate which check also exited 1 empty. No npm/Node/Python/Elixir executed.
+
+## Source command and log index
+
+Paths below are in SOURCE/target/p12-a03/s01/cc01 unless absolute. Each
+command used the native environment above. Full individual Rust counts and
+warnings remain in the full logs.
+
+- cargo check -p lykn-cli passed. Initial focused root_runtime_imports had
+  4/5 pass and one fixture duplicate import binding failure. Corrected the
+  Lykn fixture to distinct exported names and the exact build-output to owned
+  source lookup. Focused repeat passed 5/5. The source readback caught a
+  legitimate build/mod.js whose source is mod.lykn, addressed before gates.
+- cargo test -p lykn-cli --lib -- dist::tests::snapshot_workspace_project_json
+  --nocapture initially failed with the expected generated root change. The
+  .snap.new was inspected, and only the expected imports were manually added
+  to workspace_project_json.snap. Focused repeat passed 1/1. No autoaccept.
+- make-check01.log records make check exit 2 on Clippy collapsible_if.
+  Corrected the conditional. make-check02.log records exit 2 when the
+  compiler's embedded cache tried to lock the nonwritable default HOME cache.
+  Source embedded.rs uses XDG_CACHE_HOME. With owned caches the unchanged
+  bin/lykn check test/surface/func_test.lykn passed.
+- make-check03.log records exit 2 in the existing scoped plugin loopback
+  test, 266 passed/1 failed, Deno.listen returned OS error 1. Narrow sandbox
+  escalation permitted the unchanged check. make-check04.log then reached
+  publishing_build_each_kind.rs and rejected its unregistered lang target.
+  Follow-up01 authorized a genuine registered lang member in that test.
+- focused02.log records cargo test -p lykn-cli --test
+  publishing_build_each_kind --test root_runtime_imports -- --nocapture,
+  exit 0, 6/6 and 5/5. It includes native Deno runs for all seven
+  absent/null/auto/manual/none/true/false policy forms. The previous fixture
+  assertions remain and new checks inspect both root aliases and owned output.
+- make-check05.log records exit 2 at generated_name_hygiene's stale compiler
+  preflight. Test source was newer than Cargo's cached release binary.
+  Touched the already-modified dist.rs to force a real release recompile.
+  make-check06.log records make check exit 0, full test suite 1765 passed
+  (98 steps), docs 487 passed and 15 skipped blocks. Rust individual counts,
+  lint, clippy and formatting are in the log. This final check ran outside
+  the sandbox for the existing scoped loopback test.
+- test-publishing01.log records make test-publishing exit 0. The separate
+  npm-dry-run-unrun01.log and npm-real-unrun01.log each report Cargo 1/1
+  green with SKIP: npm not found on PATH. Both conditional bodies remain
+  unrun. No npm pack or publication proof is claimed.
+- fresh-artifacts01.log records make fresh-artifacts exit 0, fresh own
+  release bin and lang/browser/testing/htmx/consl outputs. own-dist01.log
+  records bin/lykn dist exit 0 for all five. Inspected generated root and
+  manifests. Root aliases map to the staged owners; ordinary packages include
+  astring ^1.9.0, macro testing retains its own metadata without root
+  inheritance. No generated files were hand-edited.
+- check-cited-paths01.log records make check-cited-paths exit 0 after
+  committing the source candidate, 64 documents and 601 historical
+  citations accepted by the existing census. native-boundary01.log records
+  final executable identity. Source test/formatting and Book diff checks
+  passed.
+
+## Native and local consumer commands
+
+The original root-only app was copied from the preserved readiness input to
+/private/tmp/lykn-p12-a03-s01-cc01-native-producer. SOURCE/bin/lykn dist
+exited 0 (native-stage01.log); its entire dist was copied to
+/private/tmp/lykn-p12-a03-s01-cc01-native-consumer. No generated payload or
+config was edited. DENO_DIR used an owned copy of Mycelium's retained warm
+Turso cache. An initial deno install --cached-only with no explicit config
+exited 0 but prepared nothing (native-prepare01.log). The correct
+deno install --config project.json --cached-only exited 0, initialized
+three cached packages and downloaded none (native-prepare02.log), creating
+the normal Deno lock and node_modules. No lifecycle scripts were allowed.
+
+From that consumer, SOURCE/bin/lykn run --no-prompt --cached-only --frozen
+--deny-run --deny-write --allow-net=127.0.0.1
+--allow-read=./node_modules,./full-stack-spike/client.js
+--allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI
+full-stack-spike/workflow-checks.js exited 1 without FFI grant. The
+native-deny-ffi01.log shows the loader's NotCapable FFI cause. With
+--allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node
+added, the unchanged actual workflow exited 0, 35/35 runtime checks
+(native-workflow01.log). Browser execution remains explicitly not run.
+The host was macOS ARM64, Deno 2.9.6, warm cache. Native code has OS
+privileges beyond Deno file scopes. The workflow ran after all compiler and
+stager code changes and before the touch-only release rebuild. The earlier
+binary hash was not captured. The later rebuild followed test-only changes
+and a source timestamp change, with unchanged compiler/stager source bytes.
+
+Separate /private/tmp/lykn-p12-a03-s01-cc01-smoke-producer and
+smoke-consumer staged the retained Turso smoke source, prepared the cache
+and ran turso-smoke/mod.js with the same native file grant, --deny-net,
+--deny-run, --deny-write, --allow-read=./node_modules and the three named
+environment permissions. smoke-stage01.log and smoke-prepare01.log exit 0.
+smoke-run01.log creates and reopens the expected row, exit 0.
+smoke-verify01.log is a fresh readonly process, exit 0.
+smoke-absent01.log is readonly fileMustExist on target/absent01.db, exit 1;
+test ! -e target/absent01.db exited 0. The program does not seed in verify
+mode. Sidecars remain in the owned consumer.
+
+## Book gates and rendered review
+
+Book target/p12-a03/s01/cc01/test-build01.log records make test-build exit 0,
+15 tests passed. The first four-path --fence lisp docs run passed 12 blocks
+(book-docs01.log), all compile-only. After the follow-up Book corrections,
+book-docs02.log passed 12/12 compile-only. The generated config-parent
+target/lykn/test/doctest was copied before subsequent overwrite to
+SOURCE/target/p12-a03/s01/cc01/book-docs02. The new Chapter31's three
+fences compile; the actual documented program was run separately.
+The command was SOURCE/bin/lykn test --docs src/part6/chapter30/4-lykn-cli.md
+--docs src/part6/chapter30/5-project-structure.md
+--docs src/part6/chapter31/5-deployment.md
+--docs src/part8/chapter38/6-deploy.md --fence lisp from Book.
+
+The Book example was reproduced in
+/private/tmp/lykn-p12-a03-s01-cc01-book-example02/portable-demo. The
+producer files follow the revised Book programs. lykn dist exit 0, copy
+the entire producer/target/lykn/dist to fresh consumer, then
+lykn run --no-prompt --cached-only app/main.js exit 0, PASS portable
+workspace 42. book-example-stage02.log and book-example-run02.log retain
+the results. Earlier example01 also passed before the export-style correction.
+The prior source and Book outputs remain preserved.
+
+CDC independently checked !-e and !-L for each exact book01 directory and
+render01.log. make build-mdbook PUBLISH_CONTENT=target/p12-a03/s01/cc01/book01
+failed exit 2 when the EPUB backend could not resolve the existing
+Creative Commons image URL. Book book01/render01.log remain preserved.
+CDC separately checked !-e and !-L for book02 and render02.log, all exit 0.
+The same normal command with PUBLISH_CONTENT=target/p12-a03/s01/cc01/book02
+succeeded under narrow network escalation. render02.log reports the
+mdbook-mermaid 0.5.0 versus mdbook 0.5.4 warning. HTML is book02/html and
+EPUB book02/epub/Lykn.epub, SHA256
+520049ebfd16faba136fc350942a0572a25108a4a180107ffa07d3520b695e41.
+Actual HTML prose and hrefs were inspected in all four chapters. The four
+chapter files plus nav.xhtml and toc.ncx were extracted to
+SOURCE/target/p12-a03/s01/cc01/book-epub-unpacked02. Actual EPUB hrefs
+and section names resolve to the real chapter.html files. nav.xhtml lists
+all four chapter destinations. No PDF, Calibre, browser DOM or human
+edition acceptance is claimed.
+
+## Row attestation
+
+- R01 CDC accepted the pre-edit checkpoint and committed release5713d5b7.
+- R02 CC attests raw root allowlist, overlay poison, native policy controls
+  and unchanged source in root_runtime_imports; focused02 and actual own
+  and original app generated root configs support the claim.
+- R03 CC attests owned source/build mappings, suffixes, legacy compatibility,
+  missing/escape/symlink/collision controls and nested member selection.
+  focused02 and the actual relocated 42 program support the claim.
+- R04 CC attests exact-key selection, conflict and coalescing, member legacy
+  conversion and separate macro/plugin protections. focused02 and full
+  check06/publishing01 cover these paths. npm execution remains unrun.
+- R05 CC attests native-stage/prepare/workflow and smoke controls as above.
+  The workflow executable-hash limitation is disclosed. Scoped native proof
+  is distinct from the Book compile-only fences.
+- R06 CC attests make check06, publishing01, fresh-artifacts01, own-dist01
+  and committed citation01. Both conditional npm bodies unrun. Preserved
+  failures and environment recoveries above.
+- R07 CC attests four changed lessons, docs02 12 compile-only and separate
+  actual example02 runtime 42. Member alias and browser limitations retained.
+- R08 CC attests normal render02 and inspected actual HTML and EPUB
+  destinations, with render01 failure and renderer warning preserved.
+  CDC owns independent acceptance and human edition acceptance is separate.
+- R09 remains CDC-owned for exact delivery, public and integrated readback.
+- R10 remains CDC-owned for independent acceptance, closure, retrospective,
+  bubble-up and planning publication/readback.
+
+CC transfers source/Book mutation, index and build execution ownership to
+CDC at these exact clean commits. CC will not continue editing or executing
+on those homes while reviewed. No self-acceptance.
+
+## Follow-up02 phase1 acknowledgement — 2026-12-17
+
+Read complete cc-prompt-iteration02.md, current slice-plan and ledger, source guide10 ID13–16 and guide15 ID04d including its publishing and native addon context. Both product trees remain clean at source35be80df83c03df9ce239c1b6f06660048aff6fa and Bookb3b3b4505fc4720467be60aa0378e69362468d20. Restricted PATH /usr/bin/which npm node returned exit1/no output. The new cc02 destination is absent, including symlinks.
+
+Source dist.rs staged_runtime_imports (900 onward) admits external schemes unchanged, validates registered local source/build targets against live owned outputs, normalizes suffixes and adds matching legacy rewritten prefix aliases. It rejects unsupported, missing, ambiguous, escaping and symlink targets. Macro targets remain distinct. build_dist (2304 onward) selects the plugin Some(staged_imports) preserve-bytes path for a workspace containing a plugin; ordinary workspaces use raw root imports and explicit nodeModulesDir at the generated root. write_package_json (2164 onward) receives ordinary runtime/tooling root npm defaults, then exact member aliases override before config.rs extract_npm_deps (527 onward) normalizes identity, subpaths, versions, legacy member prefixes and conflicts. Macro passes None; plugin workspace behavior remains distinct. ProjectConfig (422 onward) stores optional nodeModulesDir as JSON, so absent/null does not infer auto and legacy booleans retain native semantics.
+
+Guide10 ID13 currently instructs member declaration without the ordinary root default. Guide15 ID04d explicitly denies root npm inheritance. Book chapter30 CLI and project structure and chapter31 deployment already describe ordinary whole-workspace mappings, exact-key metadata precedence, native policy and the separate member-alias limitation. Correct only the two guide files after release. State the boundary and limits, retain member legacy conversion and separate macro/plugin behavior, and retain scoped native permissions and preparation caveats.
+
+After committed release, use SOURCE/bin/lykn test --docs docs/guides/10-project-structure.md --docs docs/guides/15-lykn-cli.md with supported fence selection, save actual doctest outputs to new cc02, then commit the two explicit guide paths and run committed-HEAD make check-cited-paths. Preserve prior source/Book gates at their original pins and all prior failures. No full source rerun or render is commissioned for prose-only changes. Prior native workflow did not capture the previous binary hash; final candidate binary identity remains recorded. Both conditional npm bodies remain separately unrun. No npm pack claim.
+
+Yielding before product edits or affected gate execution. CDC owns product execution until a committed release.

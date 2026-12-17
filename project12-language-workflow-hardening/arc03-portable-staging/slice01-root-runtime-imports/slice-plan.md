@@ -83,8 +83,8 @@ and arc/project bubble-up remain mandatory. No force/merge/tag/registry release.
 
 Current preserved [follow-up02](cc-prompt-iteration02.md) holds clean initial
 pair35be80df/Bookb3b3b450 for the omitted contradictory source guides10/15.
-CC first reads/acknowledges and yields; CDC commits its actual pre-edit release
-before guide edits. Unchanged executable/Book evidence keeps its original pins;
+CC first read/acknowledged and yielded; actual dated CDC pre-edit release below
+precedes guide edits. Unchanged executable/Book evidence keeps its original pins;
 no technical acceptance, rerun or no-op Book commit is inferred.
 Prior preserved [follow-up01](cc-prompt-iteration01.md) authorizes a genuine
 protected rewrite fixture in one additional test path and two early Book
@@ -118,3 +118,22 @@ unique immediate-checked render paths and full paired gates remain binding.
 No initial compliance or output-retention exception is assumed. Ordinary
 implementation choices are authorized; consequential scope/contract issues
 return to CDC before affected edits.
+
+### CDC follow-up02 pre-edit release — 2026-12-17 18:12 UTC
+
+CDC read the actual appended source-cited follow-up02 acknowledgement and
+checked it against current35be's ordinary/plugin branch, root npm/member-key
+merge, raw root writer and optional JSON policy, plus actual contradictory
+guide paragraphs and current Book context. Both product trees independently
+remain clean at35be80df/b3b3b450 before this decision. Required correction
+reading and complete follow-up preceded edits; no missing input or semantic
+gate remains. Preserve the original source/Book candidate and author evidence
+as historical attestation, including uncaptured prior native executable hash.
+
+**After this decision is committed, CC may edit only the two named source
+guides under follow-up02 and run affected docs/citation checks at fresh cc02.**
+CC owns that bounded mutation/index/execution until stable yield; CDC does not
+run competing task builds. No new executable or Book change, render/full source
+repeat or implicit acceptance is authorized by this correction. R02–10 remain
+open pending full independent current-pair review/delivery. Actual prior gates
+retain their original pins; no no-op Book commit or waiver of current proof.
