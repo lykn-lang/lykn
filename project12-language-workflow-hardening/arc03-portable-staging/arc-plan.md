@@ -1,12 +1,12 @@
 # Arc03 — Portable staging metadata
 
-Status: final receipt review pending; all40 child rows and arcS01–S07 done, S08 open.
-Version1.21. Read [project plan](../project-plan.md),
+Status: closed; all40 child rows and all8 arc rows independently accepted/delivered.
+Version1.22. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Current endpoint4bd75e45/51ae10d9 has fresh independent combined/native35,
 union21/whole472/184files/19unchanged exclusions and normal formats/context/
-navigation PASS. [Final close preparation](closing-report.md) and retrospective
-await actual independent receipt assessment; no Arc04 issue. The following
+navigation PASS. [Final close](closing-report.md), retrospective and actual
+published planning e11198fd/child receipts independently ACCEPTED; no Arc04 issue. The following
 execution snapshots are historical and superseded by this current summary.
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book

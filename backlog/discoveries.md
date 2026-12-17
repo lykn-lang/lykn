@@ -2334,8 +2334,8 @@ history, not a claim of current failure.
 | D-2612-NEXP | Current owned source exports normalize into Deno/npm metadata; actual literal-only admitted consumer prints42/7, denies shipped private.js and rejects omitted public target through the same oracle |
 
 [Fresh assembled proof and limits](../project12-language-workflow-hardening/arc03-portable-staging/artifacts/independent-composition.md)
-are distinct from child pointers; final arc close/retrospective/planning-receipt
-assessment remains its own gate. This is warm macOS ARM64/Deno2.9.6 evidence,
+are distinct from child pointers; final fresh actual arc close/retrospective/
+planning-receipt assessment ACCEPTS published e11198fd. This is warm macOS ARM64/Deno2.9.6 evidence,
 not npm pack/publish, registry readiness, crossplatform/native deployment or
 general transaction/write-safety proof. Two local conditional npm bodies are
 unrun; earlier prohibited launches remain rejected history. Plugin/macro

@@ -371,3 +371,82 @@ BOTH conditional npm pack bodies remain UNRUN. Scope warm macOSARM64/
 Deno2.9.6/Turso0.8.4 local Deno npm-compatible resolution. No npm pack,
 registry publication, cold cache, cross-platform, headless browser or human
 edition claim. Historical rejected proof and P07/P08 residual scopes remain.
+
+## Final actual closure and receipt assessment — ACCEPT
+
+2026-12-17. Independent fresh-context verdict: **ACCEPT Arc03's assembled
+capability, paired Book, complete retrospective/residual accounting and actual
+published close checkpoint e11198fdebb81603132715ab6ead372ef3c4a562**.
+This completes the independent substance of S08/P12-03; parent may reconcile
+those two statuses and normally publish the acceptance metadata. The resulting
+actual delta/readback will receive one compact receipt check. This verdict
+accepts existing evidence/publication, never a future commit or this file's
+unknown selfhash. No product rerun, repair, Git/ref/index/fetch mutation or
+execution-ownership reacquisition occurred during this final review.
+
+Read complete current closing-report, coordinating verification and
+retrospective; full448-line arc plan,610-line project plan, arc/project ledgers
+and all four current child verifications/40 ledger rows. Truncated combined
+reads were recovered in bounded contiguous reads. Read actual e111 discovery
+four-ID disposition and S04 sidecar calibration, and complete66380988 metadata
+delta: old S01 rejection is explicitly historical/superseded by current42;
+S03 no longer calls the other completed children open. That local metadata
+correction is coherent but not misrepresented as already remotely published.
+
+Actual child endpoint reconciliation:
+
+| Child | Source / Book | SourceCI / Book run | Existing planning close |
+| --- | --- | --- | --- |
+| S03 | 8510de1e / f7454257 | 50106972289 / 50106987555 | 13ee05da9f8691451cc0323e5cc874903db21b9c |
+| S01 | d91e3ba6 / a3da36ad | 50136655046 / 50136688283 | 55bf465fa1731de4177de77e9cc9096c5908ab8e |
+| S02 | 90c0a9a6 / adf82b6a | 50151891807 / 50151915950 | eff0c22e975baead34440b0bd1dfab08432e1e51 |
+| S04 | 4bd75e45 / 51ae10d9 | 50168897141 / 50168910927 | 6ad54af776e6cb044601169ddd68cd0822212b8b |
+
+Raw direct exact-head source/Book workflow JSON for all four inspected, not
+summary badges. Each source has all6 successful jobs; each paired Book has
+build/deploy/latest success and expected tagged-release skip. All four actual
+planning close objects exist and separate native ancestor checks to published
+e111 each returned0. Native read-only ls-remote independently returns source
+release4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7, Bookmain
+51ae10d9b8454d318ef01663be4bca8c68844326, unchanged langmain7f7da5ab and
+planninge11198fdebb81603132715ab6ead372ef3c4a562. Initial sandbox DNS failure
+is retained; unchanged narrow read-only network retry succeeded. No fetch.
+Current product tracked/index status remains empty at those exact task pins.
+
+Independent current public API reads confirm final source50168897141 and
+Book50168910927 completed/success at the exact heads. Current latest release
+still identifies asset898060547,143733148 bytes, SHA
+20cf941a4538bded919d61a3d40d0478df0bf5d44d0c91b2a550940863728986,
+created22:06:19Z/updated22:06:24Z inside the recorded latest step. This rolling
+release is mutable; identity/digest refer to that concrete asset, not a promise
+that latest will remain unchanged.
+
+Existing downloaded actual bytes under
+`/private/tmp/lykn-p12-a03-book/target/p12-a03/s04/cdc01/public01` were inspected
+without redownload: native size/hash match API; three public HTML files each
+cmp0 against my fresh normal HTML, and three actual published EPUB chapter
+payloads each cmp0 against my fresh extracted edition. Actual nav lists all3;
+retained CRC reports no errors. My five-context actual target/anchor/navigation
+proof above therefore applies to those identical published changed payloads.
+No whole-archive equality with a local render is asserted.
+
+Actual integrated4bd raw fresh build/five-package/bin f2a6/compiler76f9 and
+literal payload/public42/helper7/private denial receipts read directly from
+S04 delivery01 and the named integration home. These complement my actual
+fresh composition; neither an installed version string nor old output alone
+is acceptance. Retained parent full af1776/98+490 applicability remains exact.
+
+All40 child rows and assembled S01–S07 have evidence at their own scopes;
+this actual closure/retro/publication assessment supplies S08. The dated
+DIST/PIMP/NDEP/NEXP disposition matches implemented bounded contracts and real
+consumers. Complete retrospective candidly records prohibited historical
+launches/diagnostic construction, rejected grants/self-check rendering,
+wrong-root/outside-write findings, preservation/correction chronology, cache
+residuals and sidecar inference rejection. It gives concrete future controls
+without claiming model effectiveness or retroactive compliance. No finding
+or stronger npm/native/browser contract silently drops.
+
+Project12 remains active. P12-04 and P12-05–09 retain their own acceptance;
+P07/P08 open receivers and Mycelium app/browser/Chapter39 ownership remain.
+No framework change, new audit, registry release, human edition acceptance,
+historical-loss waiver or Arc04 assignment follows. **Stop before Arc04.**

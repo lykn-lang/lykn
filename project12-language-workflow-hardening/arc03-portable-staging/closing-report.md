@@ -1,9 +1,11 @@
-# Arc03 closure assessment — final receipt review pending
+# Arc03 closed — independently accepted and delivered
 
 All40 child acceptance rows are closed with actual source/paired Book/planning
 delivery. Fresh independent assembled proof now passes at the exact final pair;
-S01–S07 are reproduced. S08/P12-03 await the fresh reviewer's final actual
-close/retrospective/planning-receipt assessment. No Arc04 assignment is issued.
+all8 arc rows are reproduced. Fresh final review accepts the assembled result,
+retrospective and actual published close packet e11198fd, including corrected
+metadata66380988. P12-03 is done; Project12 remains active for later criteria.
+No Arc04 assignment is issued.
 
 | Child, execution order | Source / Book accepted endpoint | Exact successful sourceCI / Book workflow | Actual planning close receipt |
 | --- | --- | --- | --- |
@@ -48,7 +50,7 @@ No new exclusions, output-loss exception or old-count substitution is used.
 | S05 | Fresh combined copied graph plus original controls/native35 reproduced |
 | S06 | Fresh union21/whole472/current formats/context/navigation and receiving-owner walk reproduced; parent full1776/98+490docs remains ataf, final4bd five guide lines only |
 | S07 | All four exact-SHA hosted/public/integrated receipts inspected; final source50168897141 all6 and Book50168910927 success, actual public digest/payload proof |
-| S08 | Open only for final independent close/retro/actual planning-publication assessment; no future selfhash acceptance |
+| S08 | Fresh final independent ACCEPT on actual close/retro/publication e11198fd and retained public/CI/integrated receipts; all four child close commits are its ancestors; done-state publication returned as actual remote readback, without predicting this commit's hash |
 
 Artifact inventory: all four child open/iteration/evidence/verification/close/
 retrospective sets; the fresh issued packet and single actual independent report;

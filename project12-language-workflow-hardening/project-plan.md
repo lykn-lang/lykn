@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.28"
+version: "1.29"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -12,12 +12,13 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 
 ## Active Arc03 authority — 2026-12-17
 
-Current cutoff: all40 child rows and arcS01–S07 are independently reproduced
+Current cutoff: all40 child rows and all8 arc rows are independently reproduced
 and delivered. Fresh final different-context composition at source4bd75e45/
 Book51ae10d9 passes combined graph/public boundary/native35, union21/whole472,
 184 generated files/19 unchanged exclusions and normal formats/context/nav.
-S08/P12-03 remain open for final actual close/retrospective/planning publication
-review. [Current close](arc03-portable-staging/closing-report.md) owns the
+Fresh final independent actual close/retrospective/publication review ACCEPTS
+published close e11198fd and corrected metadata66380988; S08/P12-03 are done.
+[Current close](arc03-portable-staging/closing-report.md) owns the
 endpoint; the execution snapshots below preserve history. No Arc04 is issued.
 
 Duncan explicitly authorized detailing Arc03, issuing its complete first CC
