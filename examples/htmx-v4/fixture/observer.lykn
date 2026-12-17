@@ -97,24 +97,26 @@
                       (if (= source-id "insert-button") (document:getElementById "insert-target")
                         (if (= source-id "inserted-button") (document:getElementById "insert-result") null))))))))))))
 
+(bind expected-routes (new Map #a(
+  #a("get-form" "/request/get")
+  #a("post-form" "/request/post")
+  #a("put-button" "/request/put")
+  #a("patch-button" "/request/patch")
+  #a("delete-button" "/request/delete")
+  #a("bare-parent-button" "/request/bare-parent")
+  #a("explicit-inherited-button" "/request/inherited")
+  #a("direct-override-button" "/request/direct")
+  #a("alias-button" "/request/alias")
+  #a("status-418-button" "/request/status-418")
+  #a("status-204-button" "/request/status-204")
+  #a("once-button" "/request/once")
+  #a("insert-button" "/request/insert")
+  #a("inserted-button" "/request/inserted"))))
+
 (func expected-path
   :args (:string source-id)
   :returns :string
-  :body
-    (if (= source-id "get-form") "/request/get"
-      (if (= source-id "post-form") "/request/post"
-        (if (= source-id "put-button") "/request/put"
-          (if (= source-id "patch-button") "/request/patch"
-            (if (= source-id "delete-button") "/request/delete"
-              (if (= source-id "bare-parent-button") "/request/bare-parent"
-                (if (= source-id "explicit-inherited-button") "/request/inherited"
-                  (if (= source-id "direct-override-button") "/request/direct"
-                    (if (= source-id "alias-button") "/request/alias"
-                      (if (= source-id "status-418-button") "/request/status-418"
-                        (if (= source-id "status-204-button") "/request/status-204"
-                          (if (= source-id "once-button") "/request/once"
-                            (if (= source-id "insert-button") "/request/insert"
-                              (if (= source-id "inserted-button") "/request/inserted" ""))))))))))))))
+  :body (?? (expected-routes:get source-id) ""))
 
 (func phase-count
   :args (:string stable-key :string phase)
@@ -330,7 +332,7 @@
                (if (= witness-source-id "bare-parent-button")
                  (and snapshot:bareParentUnchanged
                       (snapshot:bareChosenText:includes expected-route)
-                      snapshot:bareDecoyText)
+                      (= snapshot:bareDecoyText "real decoy response"))
                  (if (= witness-source-id "direct-override-button")
                    (and snapshot:directParentUnchanged
                         (result-text:includes expected-route))
@@ -339,7 +341,7 @@
                      (if (= witness-source-id "status-418-button")
                        (and (= snapshot:responseStatus 418)
                             (result-text:includes "actual-status-418-body"))
-                       (result-text:includes expected-route))))))))))))
+                       (result-text:includes expected-route)))))))))))
 
 (func ref-snapshot
   :args (:string name :any event)
@@ -677,6 +679,30 @@
         (if (!= runtime-version "4.0.2")
           (throw (new Error (template "expected runtime 4.0.2; received " runtime-version)))
           null)
+        (for-of helper #a(
+          #a("append-trace" append-trace)
+          #a("fail-terminal" fail-terminal)
+          #a("control-for" control-for)
+          #a("indicator-for" indicator-for)
+          #a("request-key" request-key)
+          #a("result-for" result-for)
+          #a("expected-path" expected-path)
+          #a("phase-count" phase-count)
+          #a("phase-snapshot" phase-snapshot)
+          #a("phase-true-count" phase-true-count)
+          #a("prevented-count" prevented-count)
+          #a("phase-contract" phase-contract)
+          #a("witness-passes" witness-passes)
+          #a("ref-snapshot" ref-snapshot)
+          #a("post-ack" post-ack)
+          #a("read-receipts" read-receipts)
+          #a("verify-detached-source" verify-detached-source)
+          #a("capture-event" capture-event)
+          #a("listen-runtime" listen-runtime)
+          #a("activate-observer" activate-observer))
+          (if (!= (js:typeof (get helper 1)) "function")
+            (throw (new Error (template "observer helper binding unavailable: " (get helper 0))))
+            null)))
         (listen-runtime "htmx:config:request")
         (listen-runtime "htmx:before:request")
         (listen-runtime "htmx:before:response")
@@ -727,6 +753,6 @@
             "; visibility=" document:visibilityState))
         (catch error
           (fail-terminal (template "runtime activation failed: " error:name ":" error:message))
-          (set! runtime-status:textContent "runtime activation failed; controls remain disabled")))))
+          (set! runtime-status:textContent "runtime activation failed; controls remain disabled"))))
 
 (exports activate-observer)
