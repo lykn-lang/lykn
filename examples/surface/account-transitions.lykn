@@ -34,8 +34,8 @@
 (import "@lykn/consl" consl)
 
 ;; These rates are module-level because each account closure uses both.
-(bind interest-basis-points 600)
-(bind basis-point-denominator 10000)
+(bind interest-basis-points 600
+      basis-point-denominator 10000)
 
 (func make-account
   :args (:string name :number balance)
