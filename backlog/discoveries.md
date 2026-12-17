@@ -2340,3 +2340,20 @@ repairs. No generic walker, ADT/reader, dependency/stager, application/Chapter39
 or later-release applicability claim is made. Historical late reading and the
 explicitly accepted loss of rejected initial rendered formats remain disclosed;
 their disposition does not waive current technical, Book or delivery gates.
+
+## Arc02 incidental add-editor receiving note — 2026-12-17
+
+### `D-2612-ACSP` — compact project imports are corrupted by the text splicer
+
+- **What:** valid one-line project.json is accepted, then adding an import
+  repeats the non-whitespace prefix before imports inside the object, producing
+  invalid JSON. This precedes and is independent of the ambient Deno config bug.
+- **Where:** sourcec1b83f64 crates/lykn-cli/src/add.rs splice_imports/render_imports;
+  [exact executed input/output and source cause](../project12-language-workflow-hardening/arc02-dependency-config-and-native-setup/slice01-owning-project-resolution/artifacts/baseline-and-residual.md#p08-ad-sp01--d-2612-acsp-receiving-witness).
+- **How found:** `probe`, incidentally during Arc02 author baseline controls.
+- **Guess:** Medium project-manifest integrity impact. **Kind:** `bug`.
+- **Status:** `routed` to the committed [P08 AD-SP01 receiving row](../project08-maintenance/slice01-dependency-add-reconciliation/ledger.md#dated-receiving-queue--2026-12-17)
+  under existing AD-02/03, with exact witness and bounded source/Book assignment
+  re-entry trigger. No new broad audit, rollback policy or immediate repair
+  assignment is inferred. P12 S01 retains the residual explicitly while fixing
+  owning configuration and preserving its unrelated-file/settings controls.
