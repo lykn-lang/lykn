@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -9,6 +9,55 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 ---
 
 # Language workflow hardening
+
+## Active Arc02 authority — 2026-12-17
+
+Duncan instructed: "Great, let's detail Arc02 and open its first slice with a
+complete CC prompt, then run the whole arc in Autonomous Mode with the same
+models, paired Book updates, and per-slice sync, push, CI and publication checks."
+This supersedes the earlier Arc01-only stop for Arc02 only. Selected CDC remains
+OpenAI gpt-6.1-sol high; selected CC remains gpt-6-luna high, fresh fork-none.
+Root supplies UI/transport, CDC designs/reviews/synchronizes, CC authors paired
+source/Book, and a fresh same-approved CDC context independently gates final
+arc composition/closure. Five real refinements maximum per slice. Both planned
+Arc02 slices, corrections, independent gates and retrospectives are authorized;
+stop before Arc03. No repeated model/publication approval is required.
+
+Standing close cadence extends explicitly to every Arc02 slice: refresh lang
+main/release/0.6.x/planning and Book main, preserve recovery refs/foreign work
+before any necessary safe explicit rebase, revalidate changed baselines, then
+FF-only integrate/push source release/0.6.x and Book main. Check actual exact-SHA
+source CI and approved public Book Pages/rolling latest EPUB, then safely
+synchronize/push/read back complete planning close records. No force, merge
+commit, language registry release/version tag, blind0.7/0.8 propagation or
+unrelated branch pushes. Planning never merges into source. Writer handoff is
+required for actual shared rewrites, not inferred from clean status. Root makes
+no concurrent Git mutations/fetches; CDC owns synchronization.
+
+Verified inputs are sourcec1b83f6447b218b747432f16ab1e0fb44c5e91d0 and
+Book8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199. New dedicated clean homes:
+/private/tmp/lykn-p12-a02-source, codex/p12-a02-source, and
+/private/tmp/lykn-p12-a02-book, codex/p12-a02-book. Native Git created these
+after tool/ownership checks; create_worktree/update_running_summary are unavailable.
+Fresh baseline own-bin/packages are rebuilt; installed binaries are not evidence.
+Post-fetch planning072ee39c was already0/0 with GH, so no shared rewrite was
+needed. Foreign untracked P03/P09 work stays outside explicit own-path commits.
+
+Every slice requires full manifest recovery and source-cited contract readback
+on clean pinned inputs, CDC-reviewed committed pre-edit checkpoint, then internal
+implementation release. Every concrete command uses a unique attempt output/
+render destination; preserve all earlier attempts. The Arc01 historical render-
+loss exception applies only to that disclosed past loss, never to future work.
+No Python execution, npm/Node executable or Elixir; authored helper/validator/
+JSON/orchestration/command-construction logic is Lykn. Contributor Cargo/Deno/
+Make remain permitted. No generated-output repair, auto snapshots, injected
+grants/lifecycle execution or safety bypass. Source and Book gates stay paired.
+
+## Historical Arc01 execution and decisions
+
+The following Arc01 cutoffs/authority are preserved history, superseded for
+current Arc02 execution by the explicit amendment above. Arc01 remains closed;
+its original noncompliant intake and accepted historical loss are not erased.
 
 Current Arc01 delivery cutoff, superseding historical held snapshots below:
 all three slices close10/10 at integrated sourcec1b83f64 / Book8fa1a55d with
@@ -338,6 +387,12 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.6: Explicit Operator authorization opens the whole two-slice
+  Arc02 in Autonomous Mode with the same selected models and standing paired
+  remote/CI/Book-publication cadence. New isolated source/Book homes pin current
+  live inputs; required read-first checkpoint and unique output commands carry
+  Arc01 process improvements forward. Stop before Arc03; no future loss waiver.
 
 - 2026-12-16 v1.5: Fresh independent CDC confirms actual remote acceptance
   publication a506080d and unchanged exact source/Book refs; Arc01 closes7/7,
