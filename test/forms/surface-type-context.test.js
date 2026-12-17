@@ -43,6 +43,27 @@ async function assertOutput(generated, expected, prefix) {
   assertEquals(result.stdout, expected);
 }
 
+async function runModuleConsumer(generated, consumerSource, prefix) {
+  const directory = await Deno.makeTempDir({ prefix });
+  try {
+    await Deno.writeTextFile(`${directory}/producer.mjs`, generated);
+    await Deno.writeTextFile(`${directory}/consumer.mjs`, consumerSource);
+    const result = await new Deno.Command(Deno.execPath(), {
+      args: ["run", "--no-config", "--cached-only", "--no-prompt", `${directory}/consumer.mjs`],
+      cwd: directory,
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    return {
+      code: result.code,
+      stdout: new TextDecoder().decode(result.stdout),
+      stderr: new TextDecoder().decode(result.stderr),
+    };
+  } finally {
+    await Deno.remove(directory, { recursive: true });
+  }
+}
+
 Deno.test("cold prelude metadata selects named fields without runtime bindings", async () => {
   const generated = lykn(`
     (console:log
@@ -288,6 +309,178 @@ Deno.test("root inline type exports resolve owner requests on both sides and ret
   assertEquals(ownerRequests.length, 2);
   assertEquals(ownerRequests[0].resolution !== null, true);
   assertEquals(ownerRequests[1].resolution, ownerRequests[0].resolution);
+
+  const activeSource = `
+    (type B1Outcome (B1Accepted :number count) (B1Rejected))
+    (exports B1Accepted B1Rejected)
+    (bind selected (B1Outcome:B1Accepted 7))
+  `;
+  const expected = "legacy case export 'B1Accepted' cannot be emitted for active ADT 'B1Outcome'";
+  assertThrows(() => lykn(activeSource), Error, expected);
+  assertThrows(() => compileLykn(activeSource), Error, expected);
+
+  const macroSource = `
+    (macro b1-export-outcome-cases () \`(exports B1Accepted B1Rejected))
+    (type B1Outcome (B1Accepted :number count) (B1Rejected))
+    (b1-export-outcome-cases)
+    (bind selected (B1Outcome:B1Accepted 7))
+  `;
+  const macroName = "b1-export-outcome-cases";
+  const hadPrevious = macroEnv.has(macroName);
+  const previous = macroEnv.get(macroName);
+  try {
+    assertThrows(() => lykn(macroSource), Error, expected);
+    macroEnv.delete(macroName);
+    assertThrows(() => compileLykn(macroSource), Error, expected);
+  } finally {
+    if (hadPrevious) macroEnv.set(macroName, previous);
+    else macroEnv.delete(macroName);
+  }
+
+  const legacy = lykn(`
+    (type B1Legacy (B1LegacyCase :number count))
+    (exports B1LegacyCase)
+  `);
+  assertEquals(legacy.includes("function B1LegacyCase(count)"), true);
+  assertEquals(legacy.includes("export {B1LegacyCase};"), true);
+
+  const inline = lykn(`
+    (export (type B1Inline (B1InlineCase :number count)))
+    (exports B1InlineCase)
+    (bind selected (B1Inline:B1InlineCase 7))
+  `);
+  assertEquals(inline.includes("function B1InlineCase(count)"), true);
+  assertEquals(inline.includes("export {B1InlineCase};"), true);
+
+  const sameOwnerCase = lykn(`
+    (type Box (Box :number value))
+    (bind useBox (Box:Box 1))
+    (exports Box)
+  `);
+  const sameOwnerConsumer = await runModuleConsumer(
+    sameOwnerCase,
+    'import { Box } from "./producer.mjs"; console.log(Box.Box(8).value);\n',
+    "lykn-b1-same-owner-case-consumer-",
+  );
+  assertEquals(sameOwnerConsumer.code, 0, sameOwnerConsumer.stderr);
+  assertEquals(sameOwnerConsumer.stdout, "8\n");
+  assertEquals(sameOwnerConsumer.stderr, "");
+
+  const namespaceAsCase = lykn(`
+    (type First Second)
+    (type Second Third)
+    (bind a First:Second)
+    (bind b Second:Third)
+    (exports Second)
+  `);
+  const namespaceConsumer = await runModuleConsumer(
+    namespaceAsCase,
+    'import { Second } from "./producer.mjs"; console.log(Second.Third.tag);\n',
+    "lykn-b1-namespace-as-case-consumer-",
+  );
+  assertEquals(namespaceConsumer.code, 0, namespaceConsumer.stderr);
+  assertEquals(namespaceConsumer.stdout, "Third\n");
+  assertEquals(namespaceConsumer.stderr, "");
+
+  const dormantSurvivor = lykn(`
+    (type First Common)
+    (type Second Common)
+    (bind a First:Common)
+    (exports Common)
+  `);
+  const survivorConsumer = await runModuleConsumer(
+    dormantSurvivor,
+    'import { Common } from "./producer.mjs"; console.log(Common.tag);\n',
+    "lykn-b1-dormant-case-survivor-",
+  );
+  assertEquals(survivorConsumer.code, 0, survivorConsumer.stderr);
+  assertEquals(survivorConsumer.stdout, "Common\n");
+  assertEquals(survivorConsumer.stderr, "");
+
+  const ordinarySource = `
+    (type B1Label (B1Text :string value))
+    (func B1Text :args (:string value) :returns :string :body value)
+    (exports B1Text)
+    (console:log (B1Label:B1Text "qualified"))
+  `;
+  const ordinary = lykn(ordinarySource);
+  assertEquals(ordinary.includes("export {B1Text};"), true);
+  assertEquals(ordinary.includes("function B1Text(value)"), true);
+  await assertOutput(ordinary, '{ tag: "B1Text", value: "qualified" }\n', "lykn-b1-ordinary-case-export-");
+
+  const ordinaryDirectory = await Deno.makeTempDir({ prefix: "lykn-b1-ordinary-case-consumer-" });
+  try {
+    await Deno.writeTextFile(`${ordinaryDirectory}/producer.mjs`, ordinary);
+    await Deno.writeTextFile(`${ordinaryDirectory}/consumer.mjs`,
+      'import { B1Text } from "./producer.mjs"; console.log(B1Text("consumer"));\n');
+    const result = await new Deno.Command(Deno.execPath(), {
+      args: ["run", "--no-config", "--cached-only", "--no-prompt", `${ordinaryDirectory}/consumer.mjs`],
+      cwd: ordinaryDirectory,
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    assertEquals(result.code, 0, new TextDecoder().decode(result.stderr));
+    assertEquals(new TextDecoder().decode(result.stdout),
+      '{ tag: "B1Text", value: "qualified" }\nconsumer\n');
+    assertEquals(new TextDecoder().decode(result.stderr), "");
+  } finally {
+    await Deno.remove(ordinaryDirectory, { recursive: true });
+  }
+
+  const importedSource = `
+    (import "./ordinary.mjs" (B1Text))
+    (type B1Label (B1Text :string value))
+    (exports B1Text)
+    (bind selected (B1Label:B1Text "qualified"))
+  `;
+  const imported = lykn(importedSource);
+  assertEquals(imported.includes("./ordinary.mjs"), true);
+  assertEquals(imported.includes("export {B1Text};"), true);
+  const importedDirectory = await Deno.makeTempDir({ prefix: "lykn-b1-import-case-consumer-" });
+  try {
+    await Deno.writeTextFile(`${importedDirectory}/ordinary.mjs`,
+      'export function B1Text(value) { return `ordinary:${value}`; }\n');
+    await Deno.writeTextFile(`${importedDirectory}/producer.mjs`, imported);
+    await Deno.writeTextFile(`${importedDirectory}/consumer.mjs`,
+      'import { B1Text } from "./producer.mjs"; console.log(B1Text("consumer"));\n');
+    const result = await new Deno.Command(Deno.execPath(), {
+      args: ["run", "--no-config", "--cached-only", "--no-prompt", `${importedDirectory}/consumer.mjs`],
+      cwd: importedDirectory,
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    assertEquals(result.code, 0, new TextDecoder().decode(result.stderr));
+    assertEquals(new TextDecoder().decode(result.stdout), "ordinary:consumer\n");
+    assertEquals(new TextDecoder().decode(result.stderr), "");
+  } finally {
+    await Deno.remove(importedDirectory, { recursive: true });
+  }
+
+  assertThrows(() => lykn(`
+    (type B1Outcome (B1Accepted :number count))
+    (func B1Nested () (bind B1Accepted 1))
+    (func B1-Accepted () 2)
+    (exports B1Accepted)
+    (bind selected (B1Outcome:B1Accepted 7))
+  `), Error, expected);
+
+  const aliasExport = lykn(`
+    (type B1Outcome (B1Accepted :number count))
+    (bind B1OutcomeAlias B1Outcome)
+    (exports B1OutcomeAlias)
+    (bind selected (B1OutcomeAlias:B1Accepted 7))
+  `);
+  assertEquals(aliasExport.includes("export {B1OutcomeAlias};"), true);
+  assertEquals(aliasExport.includes("const B1OutcomeAlias = B1Outcome;"), true);
+
+  const aliasWithoutTrigger = lykn(`
+    (type B1Outcome (B1Accepted :number count))
+    (bind B1OutcomeAlias B1Outcome)
+    (exports B1OutcomeAlias)
+  `);
+  assertEquals(aliasWithoutTrigger.includes("function B1Accepted(count)"), true);
+  assertEquals(aliasWithoutTrigger.includes("const B1OutcomeAlias = B1Outcome;"), true);
+  assertEquals(aliasWithoutTrigger.includes("const B1Outcome ="), false);
 });
 
 Deno.test("macro-produced whole inline exports preserve their actual type owner", async () => {

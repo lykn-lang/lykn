@@ -3062,7 +3062,12 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
     for (const sibling of siblings) {
       if (sibling !== null && sibling !== undefined) result.push(sibling);
-      env.typeContext.observeModuleOutput(sibling);
+      env.typeContext.observeModuleOutput(
+        sibling,
+        qualifiedCallValidation
+          ? enclosingDeclarationSites(sibling, env.bindings)
+          : null,
+      );
       env = extendAfterExpanded(env, sibling);
     }
   }
