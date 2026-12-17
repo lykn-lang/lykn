@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -62,9 +62,10 @@ reconciliation and normal push/readback21b525d4 complete planning delivery; othe
 writers may resume. S02 guidance-only delivery is locally accepted N01–N08 at
 source124945c1/Booka83053c5 after preserved pre-edit checkpoints, actual13/13
 native controls and corrected cross-format links. Both candidates are FF-pushed/
-read back; exact source50023595305/Book50023601032 hosted outcomes,
-integrated-home proof and planning receipt remain pending. Fresh selected
-independent CDC now owns final assembled-arc execution; no
+read back; source50023595305/Book50023601032 hosted endpoints SUCCESS,
+integrated own-bin/packages13/13 and planning close970695fb readback complete.
+Fresh selected independent CDC reproduced native13/13,union6/6,whole457/457
+and normalformats. Final assembled close/retro/receipt review remains pending; no
 final acceptance is inferred. Arc02/project remain active;
 no Arc03 assignment or historical-loss waiver is inferred.
 
@@ -402,6 +403,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.10: both Arc02 slices close10/10 through actual hosted,
+  public Book and planning endpoints. Fresh independent assembled technical
+  proof passes; final close/retrospective/receipt review remains, so P12-02
+  stays open. No Arc03 dispatch or wider project acceptance is inferred.
 
 - 2026-12-17 v1.9: S02 phase1 issued707a on clean538b/37cf after actual scoped
   readiness. Fresh selected independent CDC prepares final arc review; all

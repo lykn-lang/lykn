@@ -5,7 +5,10 @@ assembly and actual acceptance publication a506080d independently confirmed.
 All other project rows stay
 open for their own scale/scope. Arc02 S01 source/Book technical and remote
 delivery accepted atc0b5acde/e7d0d4e9; actual shared-writer handoff and normal
-planning push/readback21b525d4 close S01 10/10. S02 prepared/not issued; P12-02 stays open.
+planning push/readback21b525d4 close S01 10/10. S02 closes10/10 at124945c1/
+a83053c5 with actual hosted/public success and planning970695fb receipt.
+Fresh independent native13/13,union6/6,whole457/457/19unchanged exclusions
+and normalformats pass; P12-02 stays open for final assembled closure/receipt review.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.

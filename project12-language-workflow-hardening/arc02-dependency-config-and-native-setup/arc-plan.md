@@ -1,8 +1,9 @@
 # Arc02 — Dependency configuration and native setup
 
-Status: active, S01 closed10/10 after actual planning readback21b525d4;
-S02 local technical acceptance at124945c1/a83053c5, exact remote pushes done,
-hosted/planning delivery pending; version1.5. Governing [project plan](../project-plan.md),
+Status: both slices closed10/10, D01–D05 done after fresh independent actual
+composition and exact hosted/public/planning receipts. D06 final assembled
+close/retrospective/receipt assessment and publication pending; version1.6.
+Governing [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Inspect source in `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` now124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb; Book main
@@ -172,6 +173,11 @@ independent arc reviewer actual coupled proof. Do not extend this completed
 bounded setup inspection into a generic loader/platform audit.
 
 ## Version history
+
+- 2026-12-17 v1.6: both slice10-row closes and exact hosted/public/planning
+  endpoints done. Fresh independent actual native13/13,union6/6,whole457/457
+  and normalformats pass; assembled close/retro prepared for final independent
+  receipt assessment. D06/P12-02 stay open until that gate and publication.
 
 - 2026-12-17 v1.5: S02 local N01–N08 accepted after real parent-config and
   cross-format navigation corrections; exact source124945c1/Booka83053c5
