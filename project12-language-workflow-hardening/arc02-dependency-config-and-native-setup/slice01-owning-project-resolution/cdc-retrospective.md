@@ -81,3 +81,9 @@ invented. Once handed off, publish reconciliation promptly and release other
 writers, then finish the slice receipt before S02 dispatch. Arc02's fresh
 independent composition must assess the coupled result and these evidence limits;
 no Arc03 work or framework-skill mutation is authorized here.
+
+Follow-through2026-12-17: actual Operator writer handoff arrived; canonical
+retention reconciliation/push/readback21b525d4 and final S01 receipt9cb0414a
+completed, other writers promptly released. S02 phase1 issued707a on fresh
+clean538b/37cf with scoped new readiness; its process watch items above remain
+to be evaluated from the actual attempt, not assumed effective at issuance.

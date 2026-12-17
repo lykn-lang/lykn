@@ -3,7 +3,7 @@
 2026-12-17: S01 independently accepted technical/source-Book remote endpoint
 c0b5acde/e7d0d4e9, exact CI attempt2 and public Book build/deploy/latest success.
 Actual writer handoff/reconciliation/push/readback21b525d4 closes S01 10/10.
-D01 is done; S02 complete prepared draft is not issued. Remaining arc rows
+D01 is done; S02 phase1 issued707a7c31 at clean538b/37cf. Remaining arc rows
 stay open pending their actual child/composition/planning endpoints.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

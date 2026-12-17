@@ -1,6 +1,7 @@
 # Arc02 S02 — Native setup guidance
 
-Status: open, phase1 intake assigned; version1.0;2026-12-17. S01's exact hosted
+Status: open, phase1 fully read and independently reviewed; committed pre-edit
+checkpoint precedes internal phase2 release; version1.1;2026-12-17. S01's exact hosted
 source/Book and actual planning receipt9cb0414a closed10/10 before dispatch.
 No dependent edits are released before CDC checkpoint. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
 fork-none. Full Arc02-only Autonomous authority persists; stop before Arc03.
@@ -132,6 +133,10 @@ requires fresh independent composition, coupled add→native controls and whole
 Book/changed union proof. No source-only acceptance or Arc03 dispatch.
 
 ## Version history
+
+- 2026-12-17 v1.1: complete CC manifest/source-cited readback independently
+  reviewed at actual clean538b/37cf; committed CDC pre-edit checkpoint precedes
+  implementation release. Exact fresh render path check repeats at execution.
 
 - 2026-12-17 v1.0: issue phase1 at actual clean538b/37cf after completed S01
   planning receipt, scoped fresh composed add/Book/native readiness, and explicit

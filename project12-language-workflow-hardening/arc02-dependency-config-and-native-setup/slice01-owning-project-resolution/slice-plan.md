@@ -10,7 +10,7 @@ No consequential unresolved design decision blocks this slice. Stop before Arc03
 
 ## Pinned inputs and useful increment
 
-Current accepted sourcec0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae /
+Initial technical-delivery cutoff (historical) accepted sourcec0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae /
 Booke7d0d4e96920dd716c784f7ba34e91473154d06b, both normally pushed/read back.
 Original authoraf805726 retained; clean rebase onto liveP03release2f15 proved
 patch-equivalent then fully revalidated. Actual sourceCI50004838050attempt2

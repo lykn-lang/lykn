@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.8"
+version: "1.9"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -59,8 +59,11 @@ e7d0d4e96920dd716c784f7ba34e91473154d06b; source CI50004838050 attempt2
 SUCCESS (original unchanged-kernel-test failure retained/P08 CLI-04), Book
 50004851966 build/deploy/latest SUCCESS. Actual shared-writer handoff, preserved
 reconciliation and normal push/readback21b525d4 complete planning delivery; other
-writers may resume. S02 full guidance-only draft is ready but not issued, pending
-fresh source538b90af/Book37cf4340 composition and exact pin readback. Arc02/project remain active;
+writers may resume. S02 full guidance-only packet is issued707a7c31 for phase1
+intake on clean source538b90af/Book37cf4340 after scoped fresh actual composition.
+CDC's committed pre-edit checkpoint is still required before implementation.
+Fresh selected independent CDC prepares the final arc review read-only; no
+final acceptance is inferred. Arc02/project remain active;
 no Arc03 assignment or historical-loss waiver is inferred.
 
 ## Historical Arc01 execution and decisions
@@ -397,6 +400,10 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.9: S02 phase1 issued707a on clean538b/37cf after actual scoped
+  readiness. Fresh selected independent CDC prepares final arc review; all
+  implementation, composed Book/runtime and remote closure gates remain open.
 
 - 2026-12-17 v1.8: actual planning handoff/reconciliation/push/readback closes
   S01 10/10; writer window promptly released. Fresh source/Book composition
