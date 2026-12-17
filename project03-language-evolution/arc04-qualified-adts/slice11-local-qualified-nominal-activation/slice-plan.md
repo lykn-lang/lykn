@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.7"
+version: "1.8"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -88,6 +88,13 @@ the actual compiler and runtime routes. The Book lesson verifies
 construction before qualified dispatch or named membership. The
 construction bridge and S12 export composition are still required
 context for interpreting this result.
+
+[Delivery 05](cc-prompt-iteration05.md) opens qualified case matching
+and the paired Book §§10.3–10.4 lesson. The Operator selected the same
+Sol 6.1 High and Luna 6 High roles and authorized verification in both
+compilers, including the checked and stripped paths, before starting
+named guards. The existing construction, local-only ABI and separate
+integration boundaries still apply.
 
 ## Outcome
 
@@ -232,6 +239,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.8. Open qualified case matching and its paired Book
+  lesson after the independently verified constructor checkpoint.
 - 2026-12-17 v1.7. Record independent acceptance of the local runtime
   namespace and owner-token checkpoint, paired with Book §10.2.
 - 2026-12-17 v1.6. Open private constructor emission and the paired
