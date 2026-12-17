@@ -45,6 +45,10 @@ export function createSurfaceTypeContext() {
   const publishedModuleOwners = new WeakSet();
   const flatCases = new Map();
   const declarationsByName = new Map();
+  const emissions = [];
+  const exportedOwners = new WeakSet();
+  const moduleOwners = new WeakSet();
+  const activeNamespaceNames = new Map();
   const requests = [];
   let sealed = false;
   const rootScope = Object.freeze(Object.create(null));
@@ -58,6 +62,7 @@ export function createSurfaceTypeContext() {
     requireOpen();
     if (!isLexicalOwnerName(rawName) ||
         (metadata.kind !== "bind-rhs" && metadata.kind !== "qualified-call" &&
+          metadata.kind !== "qualified-value" &&
           BUILTIN_TYPES.has(rawName)) ||
         !scopeFacts.has(scope)) return null;
     const handle = Object.freeze(Object.create(null));
@@ -175,6 +180,16 @@ export function createSurfaceTypeContext() {
       });
     },
 
+    /** Capture a strict Source read of a qualified case value. */
+    captureQualifiedValueRequest(rawOwnerName, rawCaseName, scope, metadata = {}) {
+      if (!isLexicalOwnerName(rawCaseName)) return null;
+      return makeRequest(rawOwnerName, scope, {
+        ...metadata,
+        kind: "qualified-value",
+        caseName: rawCaseName,
+      });
+    },
+
     /** Capture an immutable scalar source Bind alias from its incoming scope. */
     prepareSourceBinding(nameNode, valueNode, scope, metadata = {}) {
       requireOpen();
@@ -232,6 +247,8 @@ export function createSurfaceTypeContext() {
         const outputs = Array.isArray(result) ? result : [result];
         const output = outputs.find((candidate) => candidate && typeof candidate === "object");
         if (output) outputOwnerBindings.set(output, owner);
+        const emission = emissions.find((candidate) => candidate.owner === owner);
+        if (emission) emission.output = [...outputs];
       }
     },
 
@@ -245,6 +262,7 @@ export function createSurfaceTypeContext() {
           declaration.values[0].value !== "type") return;
       const owner = declarationOwners.get(declaration);
       if (!owner) return;
+      exportedOwners.add(owner);
       const outputs = Array.isArray(result) ? result : [result];
       const output = outputs.find((candidate) => candidate && typeof candidate === "object");
       if (output) outputOwnerBindings.set(output, owner);
@@ -273,6 +291,7 @@ export function createSurfaceTypeContext() {
       publishedModuleOwners.add(owner);
       const ownerFact = ownerFacts.get(owner);
       if (!ownerFact) return;
+      moduleOwners.add(owner);
       const declarations = declarationsByName.get(ownerFact.rawName) ?? [];
       declarations.push(owner);
       declarationsByName.set(ownerFact.rawName, declarations);
@@ -340,7 +359,8 @@ export function createSurfaceTypeContext() {
       for (const request of requests) {
         const fact = requestFacts.get(request);
         if (!fact) continue;
-        if (fact.metadata.kind === "qualified-call") {
+        if (fact.metadata.kind === "qualified-call" ||
+            fact.metadata.kind === "qualified-value") {
           fact.ownerResolution = resolveRequest(request) ?? null;
           const caseHandle = ownerFacts.get(fact.ownerResolution)?.casesByRawName.get(
             fact.metadata.caseName,
@@ -362,7 +382,8 @@ export function createSurfaceTypeContext() {
       if (!sealed) throw new TypeError("surface type context is not sealed");
       for (const request of requests) {
         const fact = requestFacts.get(request);
-        if (fact?.metadata.kind !== "qualified-call" || !fact.ownerResolution) continue;
+        if (!fact || !["qualified-call", "qualified-value"].includes(fact.metadata.kind) ||
+            !fact.ownerResolution) continue;
         const ownerFact = ownerFacts.get(fact.ownerResolution);
         const rawCaseName = fact.metadata.caseName;
         const qualifiedName = `${ownerFact.rawName}:${rawCaseName}`;
@@ -370,9 +391,9 @@ export function createSurfaceTypeContext() {
         let message = null;
         if (!caseFact) {
           message = `unknown case '${rawCaseName}' for type '${ownerFact.rawName}'`;
-        } else if (caseFact.fields.length === 0) {
+        } else if (fact.metadata.kind === "qualified-call" && caseFact.fields.length === 0) {
           message = `zero-field case '${qualifiedName}' is a value and cannot be called`;
-        } else if (!fact.metadata.hasSpread &&
+        } else if (fact.metadata.kind === "qualified-call" && !fact.metadata.hasSpread &&
             fact.metadata.argumentCount !== caseFact.fields.length) {
           message = `case '${qualifiedName}' expects ${caseFact.fields.length} argument(s), got ${fact.metadata.argumentCount}`;
         }
@@ -421,6 +442,55 @@ export function createSurfaceTypeContext() {
         flatCases.set(rawName, handle);
       }
       return owner;
+    },
+
+    /** Keep the exact Pass-2 outputs and the dormant local namespace form. */
+    recordEmission(owner, output, activeOutput) {
+      requireOpen();
+      if (!ownerFacts.has(owner) || !Array.isArray(output) || !activeOutput) return;
+      emissions.push({ owner, output: [...output], activeOutput });
+    },
+
+    /** Select only private top-level declarations reached by qualified Source uses. */
+    activateQualifiedDeclarations(forms) {
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      const active = new Set();
+      for (const handle of requests) {
+        const fact = requestFacts.get(handle);
+        if (!fact || !["qualified-call", "qualified-value"].includes(fact.metadata.kind)) continue;
+        if (fact.ownerResolution && fact.caseResolution) active.add(fact.ownerResolution);
+      }
+      const replacements = new Map();
+      const skipped = new Set();
+      for (const emission of emissions) {
+        const { owner, output, activeOutput } = emission;
+        if (!active.has(owner) || !moduleOwners.has(owner) || exportedOwners.has(owner)) continue;
+        const ownerFact = ownerFacts.get(owner);
+        const indices = output.map((node) => forms.indexOf(node));
+        if (indices.some((index) => index < 0)) {
+          throw new Error(`internal compiler error: selected private ADT owner '${ownerFact?.rawName ?? "<unknown>"}' lost its emitted declaration`);
+        }
+        const start = indices[0];
+        if (indices.some((index, offset) => index !== start + offset)) {
+          throw new Error(`internal compiler error: selected private ADT owner '${ownerFact?.rawName ?? "<unknown>"}' has noncontiguous emitted forms`);
+        }
+        replacements.set(start, activeOutput());
+        if (ownerFact) activeNamespaceNames.set(toJsIdentifier(ownerFact.rawName), owner);
+        for (const index of indices) if (index !== start) skipped.add(index);
+      }
+      if (replacements.size === 0) return forms;
+      const result = [];
+      for (let index = 0; index < forms.length; index += 1) {
+        if (replacements.has(index)) result.push(replacements.get(index));
+        else if (!skipped.has(index)) result.push(forms[index]);
+      }
+      return result;
+    },
+
+    /** Exact normalized runtime owner names introduced by the temporary bridge. */
+    activeOwnerNames() {
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      return Object.freeze([...activeNamespaceNames.keys()]);
     },
 
     /** Look up the current flat-admission case handle by exact spelling. */

@@ -71,6 +71,7 @@ pub(super) struct LocalTypes {
     unit: Arc<()>,
     declarations: HashMap<DeclarationId, LocalDeclaration>,
     by_ordinal: HashMap<usize, DeclarationId>,
+    active_declarations: HashSet<DeclarationId>,
 }
 
 impl Default for LocalTypes {
@@ -79,6 +80,7 @@ impl Default for LocalTypes {
             unit: Arc::new(()),
             declarations: HashMap::new(),
             by_ordinal: HashMap::new(),
+            active_declarations: HashSet::new(),
         }
     }
 }
@@ -209,6 +211,35 @@ impl LocalTypes {
     pub(super) fn case_field_count(&self, case: &CaseRef, forms: &[SurfaceForm]) -> Option<usize> {
         self.constructor_at(forms, case)
             .map(|constructor| constructor.fields.len())
+    }
+
+    /// Mark one exact private declaration as using qualified construction.
+    /// The handle must originate from this unit's lexical owner walk.
+    pub(super) fn activate_private_owner(
+        &mut self,
+        owner: &OwnerRef,
+        forms: &[SurfaceForm],
+    ) -> bool {
+        if !Arc::ptr_eq(&self.unit, &owner.unit) {
+            return false;
+        }
+        let Some(declaration) = self.declarations.get(&owner.declaration) else {
+            return false;
+        };
+        if declaration.owner != *owner
+            || self
+                .declaration_at_forms(forms, declaration.source_ordinal)
+                .is_none_or(|view| view.inline_export)
+        {
+            return false;
+        }
+        self.active_declarations.insert(owner.declaration.clone())
+    }
+
+    pub(super) fn is_active_at(&self, source_ordinal: usize) -> bool {
+        self.by_ordinal
+            .get(&source_ordinal)
+            .is_some_and(|id| self.active_declarations.contains(id))
     }
 
     pub(super) fn owner_name<'a>(

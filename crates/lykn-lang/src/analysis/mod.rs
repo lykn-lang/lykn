@@ -83,6 +83,10 @@ impl AnalyzedUnit {
             .declaration_at_forms(&self.forms, source_ordinal)
     }
 
+    pub(crate) fn active_local_type_at(&self, source_ordinal: usize) -> bool {
+        self.local_types.is_active_at(source_ordinal)
+    }
+
     pub(crate) fn captured_field_type_name(
         &self,
         source_ordinal: usize,
@@ -199,15 +203,13 @@ fn analyze_inner(
     forms: Vec<SurfaceForm>,
     strict_source: bool,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    let mut collected = collect_analysis_inputs(&forms);
+    let mut collected = collect_analysis_inputs(&forms, strict_source);
     let mut match_observations = match_subject::observe_forms(&forms, &collected)
         .into_iter()
         .peekable();
-    let mut lexical_owners = LexicalOwners::new(collected.forward_owners, strict_source);
 
     // Phase 2: Checks + scope tracking
     for (source_ordinal, form) in forms.iter().enumerate() {
-        lexical_owners.observe_form(&forms, source_ordinal, form, &collected.local_types);
         let mut proved_direct_root = false;
         while match_observations
             .peek()
@@ -239,12 +241,6 @@ fn analyze_inner(
         form.track_scope(&mut collected.scope);
     }
 
-    if strict_source {
-        collected
-            .diagnostics
-            .extend(lexical_owners.validate_qualified_calls(&collected.local_types, &forms));
-    }
-
     for name in exported_runtime_names(&forms) {
         collected.scope.mark_exported(&name);
     }
@@ -267,7 +263,7 @@ fn analyze_inner(
         forms,
         type_registry: collected.registry,
         local_types: collected.local_types,
-        lexical_owners: lexical_owners.finish(),
+        lexical_owners: collected.lexical_owners.finish(),
         diagnostics: collected.diagnostics,
     })
 }
@@ -277,18 +273,18 @@ struct CollectedAnalysisInputs {
     scope: ScopeTracker,
     diagnostics: Vec<Diagnostic>,
     local_types: LocalTypes,
-    forward_owners: std::collections::HashMap<String, local_types::OwnerRef>,
+    lexical_owners: LexicalOwners,
 }
 
-fn collect_analysis_inputs(forms: &[SurfaceForm]) -> CollectedAnalysisInputs {
-    let mut registry = TypeRegistry::default();
+fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> CollectedAnalysisInputs {
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
     let mut local_types = LocalTypes::default();
     let mut forward_owners = std::collections::HashMap::new();
 
-    // Phase 1: Collection
-    prelude::register_prelude_types(&mut registry);
+    // Collect exact local identities before building the compatibility
+    // registry. Strict Source owner selection consumes those identities in
+    // the existing lexical walk; it does not parse member spellings again.
     for (source_ordinal, form) in forms.iter().enumerate() {
         if let Some(declaration) = local_types::direct_type(form) {
             match local_types.register(declaration, source_ordinal) {
@@ -296,22 +292,82 @@ fn collect_analysis_inputs(forms: &[SurfaceForm]) -> CollectedAnalysisInputs {
                     if let Some(owner) = local_types.owner_at(source_ordinal) {
                         forward_owners.insert(declaration.name.to_string(), owner);
                     }
-                    let type_def = local_types
-                        .type_def_at(forms, source_ordinal)
-                        .expect("a just-registered type resolves in its owning forms");
-                    let cases = local_types.cases_at(source_ordinal);
-                    if let Err(diagnostic) =
-                        registry.register_type_with_local_cases(type_def, cases)
-                    {
-                        diagnostics.push(diagnostic);
-                    }
                 }
                 Err(mut type_diagnostics) => diagnostics.append(&mut type_diagnostics),
+            }
+        }
+    }
+
+    let mut lexical_owners = LexicalOwners::new(forward_owners.clone(), strict_source);
+    for (source_ordinal, form) in forms.iter().enumerate() {
+        lexical_owners.observe_form(forms, source_ordinal, form, &local_types);
+    }
+    if strict_source {
+        diagnostics.extend(lexical_owners.validate_qualified_calls(&local_types, forms));
+        lexical_owners.activate_qualified_private_owners(&mut local_types, forms);
+    }
+
+    // Preserve full owner metadata for activated declarations while omitting
+    // their legacy flat constructor projection. All other lanes continue to
+    // use the existing registry and scope rules.
+    let mut registry = TypeRegistry::default();
+    prelude::register_prelude_types(&mut registry);
+    for (source_ordinal, form) in forms.iter().enumerate() {
+        let Some(declaration) = local_types::direct_type(form) else {
+            continue;
+        };
+        let Some(type_def) = local_types.type_def_at(forms, source_ordinal) else {
+            continue;
+        };
+        if local_types.is_active_at(source_ordinal) {
+            if let Some(diagnostic) = crate::binding::validate_reserved_binding(
+                declaration.name,
+                BindingKind::Bind,
+                declaration.name_span,
+            ) {
+                diagnostics.push(diagnostic);
+            }
+            for constructor in declaration.constructors {
+                let mut field_keys = std::collections::HashSet::new();
+                for field in &constructor.fields {
+                    let field_key = crate::codegen::names::to_js_identifier(&field.name);
+                    let message = if field_key == "tag" {
+                        Some(format!(
+                            "type '{}' case '{}' reserves field name 'tag'",
+                            declaration.name, constructor.name
+                        ))
+                    } else if !field_keys.insert(field_key) {
+                        Some(format!(
+                            "type '{}' case '{}' has duplicate or normalized-colliding field '{}'",
+                            declaration.name, constructor.name, field.name
+                        ))
+                    } else {
+                        None
+                    };
+                    if let Some(message) = message {
+                        diagnostics.push(Diagnostic {
+                            severity: Severity::Error,
+                            message,
+                            span: field.name_span,
+                            suggestion: None,
+                        });
+                    }
+                }
+            }
+            registry.register_type_without_case_bindings(type_def);
+        } else {
+            let cases = local_types.cases_at(source_ordinal);
+            if let Err(diagnostic) = registry.register_type_with_local_cases(type_def, cases) {
+                diagnostics.push(diagnostic);
             }
             for constructor in declaration.constructors {
                 scope.introduce(&constructor.name, constructor.name_span, false, true);
             }
-            if !declaration.inline_export {
+        }
+        if !declaration.inline_export {
+            if local_types.is_active_at(source_ordinal) {
+                scope.introduce_runtime_namespace(declaration.name, declaration.name_span);
+            } else {
                 scope.introduce(declaration.name, declaration.name_span, false, false);
             }
         }
@@ -322,7 +378,7 @@ fn collect_analysis_inputs(forms: &[SurfaceForm]) -> CollectedAnalysisInputs {
         scope,
         diagnostics,
         local_types,
-        forward_owners,
+        lexical_owners,
     }
 }
 
@@ -1800,6 +1856,141 @@ mod tests {
 
         let source = format!("{prefix}(number:Text-case \"valid\")");
         analyze_strict_source_text(&source).expect("builtin-named alias and exact case pass");
+    }
+
+    #[test]
+    fn strict_source_activates_only_exact_private_owners_with_qualified_case_uses() {
+        let unit = analyze_strict_source_text(
+            "(type Label (Text :string value))\n\
+             (type Author (Text :string value))\n\
+             (bind label Label)\n\
+             (bind detached label:Text)\n\
+             (bind author-value (Author:Text \"author\"))",
+        )
+        .expect("same short case under different qualified owners is valid");
+
+        assert!(unit.active_local_type_at(0));
+        assert!(unit.active_local_type_at(1));
+        assert!(unit.type_registry().lookup_type("Label").is_some());
+        assert!(unit.type_registry().lookup_type("Author").is_some());
+        assert_eq!(unit.type_registry().all_constructors_of("Label").len(), 1);
+        assert!(unit.type_registry().lookup_constructor("Text").is_none());
+
+        let legacy = analyze_strict_source_text("(type Legacy (Text :string value))")
+            .expect("bare-only local owner remains legacy");
+        assert!(!legacy.active_local_type_at(0));
+        assert!(legacy.type_registry().lookup_constructor("Text").is_some());
+
+        let inline = analyze_strict_source_text(
+            "(export (type Public (Text :string value)))\n(bind item (Public:Text \"public\"))",
+        )
+        .expect("inline-export owner retains its compatibility projection");
+        assert!(!inline.active_local_type_at(0));
+        assert!(inline.type_registry().lookup_constructor("Text").is_some());
+    }
+
+    #[test]
+    fn strict_source_qualified_case_values_validate_exact_owner_membership() {
+        let source = "(type Presence Available)\n(bind unknown Presence:Missing)";
+        let parsed = crate::reader::read(source).expect("source reads");
+        let expected_span = parsed[1]
+            .as_list()
+            .and_then(|values| values.get(2))
+            .expect("binding initializer exists")
+            .span();
+        let failure = analyze_strict_source_text(source).expect_err("unknown value case rejects");
+        let error = only_error(&failure);
+        assert_eq!(error.message, "unknown case 'Missing' for type 'Presence'");
+        assert_eq!(error.span, expected_span);
+
+        let unit = analyze_strict_source_text(
+            "(type Presence Available)\n(bind absent Presence:Available)",
+        )
+        .expect("a known qualified value activates its private owner");
+        assert!(unit.active_local_type_at(0));
+        assert!(
+            unit.type_registry()
+                .lookup_constructor("Available")
+                .is_none()
+        );
+
+        let nested = analyze_strict_source_text(
+            "(type Box (Wrap :any value))\n\
+             (type Presence Available)\n\
+             (bind box (Box:Wrap Presence:Available))",
+        )
+        .expect("case value in an actual call argument is captured");
+        assert!(nested.active_local_type_at(0));
+        assert!(nested.active_local_type_at(1));
+
+        let nested_unknown = analyze_strict_source_text(
+            "(type Box (Wrap :any value))\n\
+             (type Presence Available)\n\
+             (bind box (Box:Wrap Presence:Missing))",
+        )
+        .expect_err("unknown case value inside a call argument rejects");
+        assert_eq!(
+            only_error(&nested_unknown).message,
+            "unknown case 'Missing' for type 'Presence'"
+        );
+    }
+
+    #[test]
+    fn strict_source_active_namespace_rejects_owner_and_payload_key_collisions() {
+        let owner_collision = analyze_strict_source_text(
+            "(type Label (Text :string value))\n\
+             (bind value (Label:Text \"x\"))\n\
+             (bind Label (obj :Text 0))",
+        )
+        .expect_err("an activated namespace cannot share its runtime name");
+        assert_eq!(
+            only_error(&owner_collision).message,
+            "qualified ADT owner 'Label' conflicts with an existing runtime binding"
+        );
+
+        let reserved =
+            analyze_strict_source_text("(type Label (Text :string tag))\n(Label:Text \"value\")")
+                .expect_err("tag is reserved for the runtime discriminant");
+        assert_eq!(
+            only_error(&reserved).message,
+            "type 'Label' case 'Text' reserves field name 'tag'"
+        );
+
+        let field_collision = analyze_strict_source_text(
+            "(type Label (Text :string first-name :string firstName))\n\
+             (Label:Text \"a\" \"b\")",
+        )
+        .expect_err("normalized payload keys must be unique");
+        assert_eq!(
+            only_error(&field_collision).message,
+            "type 'Label' case 'Text' has duplicate or normalized-colliding field 'firstName'"
+        );
+    }
+
+    #[test]
+    fn strict_source_active_owner_uses_binding_reserved_name_rules() {
+        for (owner, expected) in [
+            (
+                "package",
+                "'package' is a JavaScript reserved word and cannot be used as a lykn binding name",
+            ),
+            (
+                "eval",
+                "'eval' is forbidden as a strict-mode binding identifier",
+            ),
+            (
+                "arguments",
+                "'arguments' is forbidden as a strict-mode binding identifier",
+            ),
+        ] {
+            let source = format!("(type {owner} (Case :string value))\n({owner}:Case \"value\")");
+            let failure = analyze_strict_source_text(&source)
+                .expect_err("reserved active namespace name rejects");
+            assert_eq!(only_error(&failure).message, expected, "owner: {owner}");
+        }
+
+        analyze_strict_source_text("(type package (Case :string value))")
+            .expect("an inactive legacy type name preserves existing admission");
     }
 
     #[test]

@@ -157,6 +157,69 @@ Deno.test("browser compile-to-ESM keeps each compilation type context private", 
   await assertOutput(after, "decoy\n", "lykn-b1-browser-after-");
 });
 
+Deno.test("qualified construction selects private owner namespaces in public and browser output", async () => {
+  const source = `
+    (type FirstPresence (Missing) (Text :string value))
+    (type SecondPresence (Text :string value))
+    (type DataRecord (Record :number __proto__))
+    (bind missing FirstPresence:Missing)
+    (bind first (FirstPresence:Text "first"))
+    (bind second (SecondPresence:Text "second"))
+    (bind data (DataRecord:Record 7))
+    (console:log
+      (Object:isFrozen FirstPresence)
+      (Object:isFrozen missing)
+      (=== FirstPresence:Missing missing)
+      (=== (get missing (Symbol:for "lykn.adt.owner.v1"))
+           (get first (Symbol:for "lykn.adt.owner.v1")))
+      first:tag first:value second:tag second:value
+      (Object:hasOwn data "__proto__") data:__proto__)
+  `;
+  const expected = "true true true true Text first Text second true 7\n";
+  await assertOutput(lykn(source), expected, "lykn-d04-public-");
+  await assertOutput(compileLykn(source), expected, "lykn-d04-browser-");
+
+  const macroSource = (macroName) => `
+    (macro ${macroName} (annotation)
+      \`(type Box (Text ,annotation value) Missing))
+    (${macroName} :string)
+    (bind owner Box)
+    (bind val (owner:Text "macro owner"))
+    (console:log val:tag val:value owner:Missing:tag)
+  `;
+  await assertOutput(lykn(macroSource("d04-public-define-box")), "Text macro owner Missing\n", "lykn-d04-macro-public-");
+  await assertOutput(compileLykn(macroSource("d04-browser-define-box")), "Text macro owner Missing\n", "lykn-d04-macro-browser-");
+});
+
+Deno.test("qualified value reads reject missing cases on an authentic private owner", () => {
+  const source = `(type Presence (Available)) (bind missing Presence:Missing)`;
+  assertThrows(() => lykn(source), Error, "unknown case 'Missing' for type 'Presence'");
+  assertThrows(() => compileLykn(source), Error, "unknown case 'Missing' for type 'Presence'");
+});
+
+Deno.test("activated namespaces reject runtime binding collisions and leave inactive output flat", () => {
+  const collision = `
+    (type Label (Text :string value))
+    (bind qualified (Label:Text "first"))
+    (bind Label (obj :Text 0))
+  `;
+  assertThrows(() => lykn(collision), Error, "qualified ADT owner 'Label' conflicts");
+  assertThrows(() => compileLykn(collision), Error, "qualified ADT owner 'Label' conflicts");
+
+  const reservedPayload = `(type Broken (Text :string tag)) (bind value (Broken:Text "x"))`;
+  assertThrows(() => lykn(reservedPayload), Error,
+    "type 'Broken' case 'Text' reserves field name 'tag'");
+  assertThrows(() => compileLykn(reservedPayload), Error,
+    "type 'Broken' case 'Text' reserves field name 'tag'");
+
+  const inactive = lykn(`(type LegacyOwner (LegacyCase :string value))`);
+  assertEquals(inactive.includes("function LegacyCase(value)"), true);
+  assertEquals(inactive.includes("const LegacyOwner ="), false);
+  const lax = lykn(`(type LaxOwner (LaxCase :string value))`, { strict: false });
+  assertEquals(lax.includes("function LaxCase(value)"), true);
+  assertEquals(lax.includes("const LaxOwner ="), false);
+});
+
 Deno.test("an admitted source declaration selects its named field in whole and browser output", async () => {
   const source = `
     (type B1Envelope (B1State :string value))

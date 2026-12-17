@@ -47,7 +47,8 @@ pub fn emit(
         source_names::reserve_form_names(form, &mut ctx.gensym);
     }
     let mut result = Vec::new();
-    for form in forms {
+    for (source_ordinal, form) in forms.iter().enumerate() {
+        ctx.active_local_type = unit.active_local_type_at(source_ordinal);
         result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);
     }
     finalize_completion_value_markers(&mut result, &mut ctx);

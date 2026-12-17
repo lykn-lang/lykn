@@ -537,7 +537,15 @@ fn emit_form_inner(
             body,
             ..
         } => vec![emit_when_let(pattern, expr, body, ctx, registry)],
-        SurfaceForm::Type { constructors, .. } => emit_type(constructors, ctx, registry),
+        SurfaceForm::Type {
+            name, constructors, ..
+        } => {
+            if ctx.active_local_type {
+                emit_active_local_type(name, constructors, ctx)
+            } else {
+                emit_type(constructors, ctx, registry)
+            }
+        }
         SurfaceForm::Fn { params, body, .. } => {
             vec![emit_fn_expr(params, body, ctx, registry)]
         }
@@ -4095,6 +4103,177 @@ fn emit_type(
     }
 
     forms
+}
+
+/// Emit one activated private local type as a frozen runtime namespace.
+/// Compiler-owned helpers stay in the initializer's function scope, so no
+/// case name becomes an implicit flat binding in Source.
+fn emit_active_local_type(
+    name: &str,
+    constructors: &[Constructor],
+    ctx: &mut EmitterContext,
+) -> Vec<SExpr> {
+    let owner_token = atom(&ctx.gensym.next("adt_owner_token"));
+    let brand_key = atom(&ctx.gensym.next("adt_brand_key"));
+    let mut initializer = vec![
+        list(vec![
+            atom("const"),
+            owner_token.clone(),
+            list(vec![SExpr::host_reference_atom(
+                HostReference::Symbol,
+                Span::default(),
+            )]),
+        ]),
+        list(vec![
+            atom("const"),
+            brand_key.clone(),
+            list(vec![
+                SExpr::host_reference_atom(HostReference::SymbolFor, Span::default()),
+                str_lit("lykn.adt.owner.v1"),
+            ]),
+        ]),
+    ];
+    let mut namespace_properties = Vec::with_capacity(constructors.len());
+
+    for constructor in constructors {
+        let case_binding = atom(&ctx.gensym.next("adt_case"));
+        let tag = str_lit(&to_js_identifier(&constructor.name));
+        let mut value_properties = vec![computed_property(
+            str_lit("tag"),
+            property_descriptor(tag, false, true, false),
+        )];
+        value_properties.push(computed_property(
+            brand_key.clone(),
+            property_descriptor(owner_token.clone(), false, false, false),
+        ));
+
+        let case_value = if constructor.fields.is_empty() {
+            list(vec![
+                SExpr::host_reference_atom(HostReference::ObjectFreeze, Span::default()),
+                list(vec![
+                    SExpr::host_reference_atom(
+                        HostReference::ObjectDefineProperties,
+                        Span::default(),
+                    ),
+                    ordinary_object(),
+                    null_prototype_object(value_properties),
+                ]),
+            ])
+        } else {
+            let parameters = constructor
+                .fields
+                .iter()
+                .map(|field| atom(&field.name))
+                .collect::<Vec<_>>();
+            for field in &constructor.fields {
+                value_properties.push(computed_property(
+                    str_lit(&to_js_identifier(&field.name)),
+                    property_descriptor(atom(&field.name), true, true, true),
+                ));
+            }
+            let instance = atom(&ctx.gensym.next("adt_instance"));
+            let descriptors = atom(&ctx.gensym.next("adt_descriptors"));
+            let mut body = Vec::new();
+            if !ctx.strip_assertions {
+                for field in &constructor.fields {
+                    if let Some(check) = emit_type_check(
+                        &field.name,
+                        &field.type_ann.name,
+                        &constructor.name,
+                        "field",
+                        field.name_span,
+                    ) {
+                        body.push(check);
+                    }
+                }
+            }
+            body.extend([
+                list(vec![atom("const"), instance.clone(), ordinary_object()]),
+                list(vec![
+                    atom("const"),
+                    descriptors.clone(),
+                    null_prototype_object(value_properties),
+                ]),
+                list(vec![
+                    SExpr::host_reference_atom(
+                        HostReference::ObjectDefineProperties,
+                        Span::default(),
+                    ),
+                    instance.clone(),
+                    descriptors,
+                ]),
+                list(vec![atom("return"), instance]),
+            ]);
+            list(
+                std::iter::once(atom("lambda"))
+                    .chain(std::iter::once(list(parameters)))
+                    .chain(body)
+                    .collect(),
+            )
+        };
+
+        initializer.push(list(vec![atom("const"), case_binding.clone(), case_value]));
+        namespace_properties.push(computed_property(
+            str_lit(&to_js_identifier(&constructor.name)),
+            property_descriptor(case_binding, false, true, false),
+        ));
+    }
+
+    let namespace = list(vec![
+        SExpr::host_reference_atom(HostReference::ObjectFreeze, Span::default()),
+        list(vec![
+            SExpr::host_reference_atom(HostReference::ObjectDefineProperties, Span::default()),
+            ordinary_object(),
+            null_prototype_object(namespace_properties),
+        ]),
+    ]);
+    initializer.push(list(vec![atom("return"), namespace]));
+
+    let initializer_function = list(
+        std::iter::once(atom("=>"))
+            .chain(std::iter::once(list(Vec::new())))
+            .chain(initializer)
+            .collect(),
+    );
+    vec![list(vec![
+        atom("const"),
+        atom(name),
+        list(vec![initializer_function]),
+    ])]
+}
+
+fn null_prototype_object(properties: Vec<SExpr>) -> SExpr {
+    list(
+        std::iter::once(atom("object"))
+            .chain(std::iter::once(list(vec![
+                str_lit("__proto__"),
+                atom("null"),
+            ])))
+            .chain(properties)
+            .collect(),
+    )
+}
+
+fn ordinary_object() -> SExpr {
+    list(vec![atom("object")])
+}
+
+fn computed_property(key: SExpr, value: SExpr) -> SExpr {
+    list(vec![list(vec![atom("computed"), key]), value])
+}
+
+fn property_descriptor(
+    value: SExpr,
+    writable: bool,
+    enumerable: bool,
+    configurable: bool,
+) -> SExpr {
+    null_prototype_object(vec![
+        computed_property(str_lit("value"), value),
+        computed_property(str_lit("writable"), bool_lit(writable)),
+        computed_property(str_lit("enumerable"), bool_lit(enumerable)),
+        computed_property(str_lit("configurable"), bool_lit(configurable)),
+    ])
 }
 
 // ---------------------------------------------------------------------------
