@@ -1,0 +1,150 @@
+(import "./receipt-reader.js" (bounded-json-body))
+
+(bind origin "http://127.0.0.1:8139")
+(bind page-url (template origin "/?mode=candidate-esm"))
+(bind total (cell 0))
+(bind failed (cell 0))
+
+(func require
+  :args (:boolean condition :string message)
+  :returns :void
+  :body
+    (if condition
+      (do
+        (swap! total (fn (:number value) (+ value 1)))
+        (console:log (template "PASS " message)))
+      (do
+        (swap! total (fn (:number value) (+ value 1)))
+        (swap! failed (fn (:number value) (+ value 1)))
+        (console:error (template "FAIL " message)))))
+
+(async
+  (func read-json
+    :args (:any response :string label)
+    :returns :any
+    :body
+      (await (bounded-json-body response label))))
+
+(async
+  (func fresh-run
+    :returns :any
+    :body
+      (bind page-response
+        (await (fetch page-url (obj :signal (AbortSignal:timeout 5000)))))
+      (bind html (await (page-response:text)))
+      (bind marker "data-run-id=\"")
+      (bind marker-at (html:indexOf marker))
+      (if (< marker-at 0) (throw (new Error "page omitted data-run-id")) null)
+      (bind value-start (+ marker-at marker:length))
+      (bind value-end (html:indexOf "\"" value-start))
+      (if (< value-end value-start) (throw (new Error "page run id is malformed")) null)
+      (bind run-id (html:slice value-start value-end))
+      (bind baseline-response
+        (await (fetch (template origin "/baseline?runId=" run-id)
+          (obj :signal (AbortSignal:timeout 5000)))))
+      (bind baseline (await (read-json baseline-response "protocol-baseline")))
+      (if (and (= baseline-response:status 200) (= baseline:ready true)
+               (= baseline:runId run-id))
+        null
+        (throw (new Error (template "baseline invalid: " (JSON:stringify baseline)))))
+      (obj :runId run-id :pageUrl page-url)))
+
+(async
+  (func submit-ack
+    :args (:any state :string case-id)
+    :returns :any
+    :body
+      (bind response
+        (await
+          (fetch (template origin "/ack")
+            (obj :method "POST"
+              :headers (new Headers #a(#a("Content-Type" "application/json")))
+              :signal (AbortSignal:timeout 5000)
+              :body (JSON:stringify (obj :runId state:runId :sourceId case-id :expectedHttp null))))))
+      (obj :status response:status :body (await (read-json response "protocol-ack")))))
+
+(func request-headers
+  :args (:any state :string source :string target :string request-type)
+  :returns :object
+  :body
+    (new Headers #a(
+      #a("Accept" "text/html")
+      #a("HX-Request" "true")
+      #a("HX-Source" source)
+      #a("HX-Current-URL" state:pageUrl)
+      #a("HX-Target" target)
+      #a("HX-Request-Type" request-type))))
+
+(async
+  (func send-request
+    :args (:any state :string method :string path :string source :string target :string request-type :any body :any extra-headers)
+    :returns :any
+    :body
+      (bind headers (request-headers state source target request-type))
+      (if extra-headers
+        (for-of pair extra-headers
+          (headers:set (get pair 0) (get pair 1)))
+        null)
+      (bind options (obj :method method :headers headers :signal (AbortSignal:timeout 5000)))
+      (if body (set! options:body body) null)
+      (bind response
+        (await (fetch (template origin (path:replaceAll "PLACEHOLDER" state:runId)) options)))
+      (obj :status response:status :body (await (response:text)))))
+
+(async
+  (func run-control
+    :args (:string label :string case-id :string method :string path :string source :string target :string request-type :any body :any extra-headers :boolean should-match :string expected-mismatch)
+    :returns :void
+    :body
+      (bind state (await (fresh-run)))
+      (if (!= method "NONE")
+        (await (send-request state method path source target request-type body extra-headers))
+        null)
+      (bind result (await (submit-ack state case-id)))
+      (console:log
+        (JSON:stringify
+          (obj :control label :runId state:runId :status result:status
+            :httpMatched result:body:httpMatched :globalDeltaCount result:body:globalDeltaCount
+            :mismatches result:body:mismatches :delta result:body:delta)))
+      (if should-match
+        (require (and (= result:status 200) (= result:body:httpMatched true)
+                      (= result:body:globalDeltaCount
+                        (if (= case-id "config-cancel-button") 0 1))) label)
+        (require (and (= result:status 409) (= result:body:httpMatched false)
+                      (result:body:mismatches:includes expected-mismatch)) label))))
+
+(async
+  (func run-protocol-checks
+    :returns :void
+    :body
+      (await (run-control "positive literal GET" "get-form" "GET"
+        "/request/get?runId=PLACEHOLDER&tag=a&tag=b&tag=c"
+        "form#get-form" "div#get-result" "partial" ""
+        #a(#a("X-Probe" "changed")) true ""))
+      (await (run-control "positive literal POST" "post-form" "POST"
+        "/request/post?runId=PLACEHOLDER" "form#post-form" "div#post-result" "partial"
+        "field=changed&repeat=one&repeat=two"
+        #a(#a("Content-Type" "application/x-www-form-urlencoded") #a("X-Probe" "changed")) true ""))
+      (await (run-control "positive cancellation with zero global entries" "config-cancel-button" "NONE"
+        "" "button#config-cancel-button" "button#config-cancel-button" "partial" null null true ""))
+      (await (run-control "reject wrong GET method" "get-form" "HEAD"
+        "/request/get?runId=PLACEHOLDER&tag=a&tag=b&tag=c" "form#get-form" "div#get-result" "partial" ""
+        #a(#a("X-Probe" "changed")) false "method"))
+      (await (run-control "reject legacy extra query tag" "get-form" "GET"
+        "/request/get?runId=PLACEHOLDER&tag=old&tag=a&tag=b&tag=c" "form#get-form" "div#get-result" "partial" ""
+        #a(#a("X-Probe" "changed")) false "query"))
+      (await (run-control "reject wrong POST field" "post-form" "POST"
+        "/request/post?runId=PLACEHOLDER" "form#post-form" "div#post-result" "partial"
+        "field=before&repeat=one&repeat=two"
+        #a(#a("Content-Type" "application/x-www-form-urlencoded") #a("X-Probe" "changed")) false "body"))
+      (await (run-control "reject wrong X-Probe" "get-form" "GET"
+        "/request/get?runId=PLACEHOLDER&tag=a&tag=b&tag=c" "form#get-form" "div#get-result" "partial" ""
+        #a(#a("X-Probe" "before")) false "header.X-Probe"))
+      (await (run-control "reject cancelled case with unknown global request" "config-cancel-button" "GET"
+        "/protocol/unknown" "button#config-cancel-button" "button#config-cancel-button" "partial" ""
+        null false "global-entry-count"))
+      (if (= (express failed) 0)
+        (console:log (template "PROTOCOL CHECK PASS: " (express total) " literal controls"))
+        (throw (new Error (template "protocol checks failed: " (express failed) "/" (express total)))))))
+
+(await (run-protocol-checks))

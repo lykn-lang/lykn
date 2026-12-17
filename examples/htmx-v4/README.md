@@ -31,6 +31,21 @@ page enables controls only after the selected runtime and observer handlers are
 installed. It never auto-runs an action. A native operator clicks the controls
 in the order below and stops that mode on the first failure.
 
+Before the browser packet, a contributor can exercise the server-owned literal
+HTTP oracle with real loopback requests. Start the example server as above, then
+run this in a second terminal from this directory:
+
+```sh
+lykn run --allow-net=127.0.0.1:8139 fixture/protocol-check.lykn
+```
+
+The checker uses native Fetch against the live Lykn server. It covers three
+positive controls and five one-purpose rejects, including zero global ingress
+for a cancellation and ingress on an unknown path. It checks literal methods,
+paths, query, body, media type, HX headers, status and server-owned ingress
+deltas. It does not simulate browser events, DOM updates, or product runtime
+behavior; those remain in the native browser packet.
+
 ## Native browser action packet
 
 1. Wait for the runtime status to name the selected mode and version and report
@@ -52,9 +67,11 @@ in the order below and stops that mode on the first failure.
    labeled programmatic detached-source check to check that its removed source
    no longer dispatches a request.
 7. Continue only when each action displays its actual `/ack` status and the
-   terminal state has no browser error, unhandled rejection, missing receipt,
-   timeout, or cleanup failure. The live `/receipts?runId=...` endpoint gives
-   the server-side record for that page run.
+   terminal state has no `window` error event, unhandled rejection, missing
+   receipt, timeout, or cleanup failure. A browser may also report a network
+   resource diagnostic for the intentional HTTP 418 response; the page still
+   requires the fulfilled 418 response and its recorded body swap. The live
+   `/receipts?runId=...` endpoint gives the server-side record for that page run.
 
 The final candidate integration serves `/candidate/mod.js` and its real
 `runtime.js`, `v4-runtime.js`, and `browser.js` dependencies from the staged
