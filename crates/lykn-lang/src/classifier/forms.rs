@@ -495,10 +495,10 @@ fn walk_no_else_if_expression(expr: &SExpr, position: ExprUse, out: &mut Vec<Dia
                     }) = values.get(1)
                     {
                         for clause in clauses {
-                            if let SExpr::List { values, .. } = clause {
-                                if let Some(value) = values.get(1) {
-                                    walk_no_else_if_expression(value, ExprUse::Value, out);
-                                }
+                            if let SExpr::List { values, .. } = clause
+                                && let Some(value) = values.get(1)
+                            {
+                                walk_no_else_if_expression(value, ExprUse::Value, out);
                             }
                         }
                     }
