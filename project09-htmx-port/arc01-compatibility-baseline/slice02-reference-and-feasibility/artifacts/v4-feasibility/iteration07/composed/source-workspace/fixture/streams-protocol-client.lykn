@@ -1,0 +1,184 @@
+(async
+  (func wait
+    :args (:number milliseconds)
+    :returns :void
+    :body
+      (await
+        (new Promise
+          (fn (:any resolve) (setTimeout resolve milliseconds))))))
+
+(func wire-read-value
+  :args (:any value)
+  :returns :object
+  :body (obj :kind "read" :value value))
+
+(func wire-read-error
+  :args (:any error)
+  :returns :object
+  :body (obj :kind "error" :name error:name :message error:message))
+
+(func wire-read-timeout
+  :args ()
+  :returns :object
+  :body (obj :kind "timeout"))
+
+(async
+  (func collect-wire
+    :args (:any connection :number limit-ms)
+    :returns :any
+    :body
+      (bind chunks (array))
+      (bind text (cell ""))
+      (bind buffer (new Uint8Array 4096))
+      (bind decoder (new TextDecoder))
+      (bind end (+ (Date:now) limit-ms))
+      (bind eof (cell false))
+      (bind timed-out (cell false))
+      (bind read-error-name (cell null))
+      (bind read-error-message (cell null))
+      (bind started-at (Date:now))
+      (bind timer (cell null))
+      (bind timeout-result
+        (new Promise
+          (fn (:any resolve)
+            (reset! timer
+              (setTimeout (fn () (resolve (wire-read-timeout))) limit-ms)))))
+      (try
+        (while (and (not (express eof)) (< (Date:now) end))
+          (bind read-result
+            (-> (connection:read buffer)
+              (:then (fn (:any count) (wire-read-value count)))
+              (:catch (fn (:any error) (wire-read-error error)))))
+          (bind outcome (await (Promise:race #a(read-result timeout-result))))
+          (cond
+            ((= outcome:kind "timeout")
+              (do (reset! timed-out true) (reset! eof true)))
+            ((= outcome:kind "error")
+              (do
+                (reset! read-error-name outcome:name)
+                (reset! read-error-message outcome:message)
+                (reset! eof true)))
+            ((= outcome:value null) (reset! eof true))
+            (:else
+              (do
+                (bind bytes (buffer:slice 0 outcome:value))
+                (chunks:push (Array:from bytes))
+                (reset! text (+ (express text) (decoder:decode bytes)))))))
+        (finally (clearTimeout (express timer))))
+      (bind response-text (express text))
+      (bind lines (response-text:split "\r\n"))
+      (obj :chunks chunks
+           :text (express text)
+           :statusLine (get lines 0)
+           :eof (express eof)
+           :timedOut (express timed-out)
+           :errorName (express read-error-name)
+           :errorMessage (express read-error-message)
+           :startedAt started-at
+           :finishedAt (Date:now))))
+
+(async
+  (func write-all
+    :args (:any connection :any bytes)
+    :returns :void
+    :body
+      (bind offset (cell 0))
+      (while (< (express offset) bytes:length)
+        (bind count (await (connection:write (bytes:slice (express offset)))))
+        (if (or (= count null) (= count 0))
+          (throw (new Error "protocol client socket closed during request write")))
+        (swap! offset (fn (:number position) (+ position count))))))
+
+(async
+  (func observe-cleanup
+    :args (:string route-name :string run-id)
+    :returns :any
+    :body
+      (bind end (+ (Date:now) 8000))
+      (bind result (cell null))
+      (while
+        (and (not (express result)) (< (Date:now) end))
+        (bind
+          response
+          (await
+            (fetch
+              (template "http://127.0.0.1:8115/streams/receipts?run=" run-id)
+              (obj :signal (AbortSignal:timeout 2000)))))
+        (if
+          (not response:ok)
+          (throw (new Error (template "receipt readback HTTP " response:status))))
+        (bind body (await (response:json)))
+        (for-of
+          entry
+          body:receipts
+          (if
+            (and
+              (= entry:kind "body-reader-cleanup")
+              (= entry:detail:route route-name)
+              (= entry:detail:runId run-id))
+            (reset! result entry:detail)))
+        (if (not (express result)) (await (wait 50))))
+      (if (not (express result))
+        (throw
+          (new Error (template "missing settled cleanup receipt for " route-name))))
+      (express result)))
+
+(async
+  (func run-stalled-post
+    :args (:string path :string route-name :string body-prefix :string run-id)
+    :returns :any
+    :body
+      (bind connection (await (Deno:connect (obj :hostname "127.0.0.1" :port 8115))))
+      (bind wire-task (cell null))
+      (try
+        (bind headers
+          (template
+            "POST " path "?run=" run-id " HTTP/1.1\r\n"
+            "Host: 127.0.0.1:8115\r\n"
+            "Content-Type: application/json\r\n"
+            "Content-Length: 400\r\n"
+            "Connection: close\r\n\r\n"))
+        (bind encoder (new TextEncoder))
+        (await (write-all connection (encoder:encode (+ headers body-prefix))))
+        (reset! wire-task (collect-wire connection 12000))
+        (bind cleanup (await (observe-cleanup route-name run-id)))
+        (bind wire (await (express wire-task)))
+        (if (or (!= cleanup:cancelOutcome "fulfilled")
+                (!= cleanup:releaseOutcome "released")
+                (!= cleanup:bodyLockedAfterCleanup false))
+          (throw (new Error (template "reader cleanup oracle failed: " route-name)))
+          null)
+        (obj :route route-name :cleanup cleanup :wire wire)
+        (finally
+          (if (express wire-task)
+            (try (await (Promise:race #a((express wire-task) (wait 1000))))
+              (catch ignored null)))
+          (connection:close)))))
+
+(async
+  (func main
+    :returns :void
+    :body
+      (bind run-id (crypto:randomUUID))
+      (bind
+        receipt-prefix
+        (template "{\"runId\":\"" run-id "\",\"kind\":\"stalled-receipt\"}"))
+      (bind
+        ack-prefix
+        (template
+          "{\"runId\":\""
+          run-id
+          "\",\"stage\":\"stalled-ack\",\"detail\":{}}"))
+      (bind receipt
+        (await
+          (run-stalled-post
+            "/streams/receipt"
+            "receipt-json-body"
+            receipt-prefix
+            run-id)))
+      (bind
+        ack
+        (await (run-stalled-post "/streams/ack" "ack-json-body" ack-prefix run-id)))
+      (console:log (JSON:stringify (obj :runId run-id :receipt receipt :ack ack)))))
+
+(await (main))

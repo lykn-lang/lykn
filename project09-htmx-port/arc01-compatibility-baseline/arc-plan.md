@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
-status: active
-version: "1.13"
+status: closed
+version: "1.14"
 ---
 
 # Compatibility baseline
@@ -13,7 +13,11 @@ governs scope. Application maintainers own downstream migrations.
 
 ## Current state and superseded preparation
 
-This arc remains open. Its former 2.0.11/SSE 2.2.4 baseline is superseded for
+Current v4 disposition is the bounded close linked below. Earlier preparation,
+open-at-cap and re-entry paragraphs retain their dated historical authority;
+they do not override the final iteration07 close or authorize another pass.
+
+This arc is closed at bounded v4 contract and feasibility strength. Its former 2.0.11/SSE 2.2.4 baseline is superseded for
 future execution by the Operator's 2026-12-15 decision. Preserve original
 prompts and v2 evidence. Arc02's bounded v2 completion is valid history, not
 proof of this arc's v4 rows. The prepared Slice01 `cc-prompt.md` is historical
@@ -57,7 +61,7 @@ browser feasibility requirements.
 | Slice | Outcome | Required input |
 | --- | --- | --- |
 | [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Closed static contract: five independently accepted HC rows plus one no-op; frozen release/matrix, v2 crosswalk and native/package handoff | Exact 4.0.2 tree/package and local compiler source pin; [CRC acceptance](slice01-upstream-contract/crc-verification.md) at3cc9f556 |
-| [02 Reference and feasibility proof](slice02-reference-and-feasibility/slice-plan.md) | Actual upstream v4 reference plus bounded surface-Lykn Fetch/context/stream/registration/package specimens | Accepted relevant Slice01 rows; explicit runtime probe scope and allowed harness recipe. Linked closure is v2 history. |
+| [02 Reference and feasibility proof](slice02-reference-and-feasibility/slice-plan.md) | Closed bounded v4 reference/native/package entrance proof after one explicit07 pass | Accepted S01 pins and actual compiler/HTTP/IAB/package evidence; [v4 close](slice02-reference-and-feasibility/closing-report.md#v4-iteration07-accepted-close) |
 
 The [assessment](slice01-upstream-contract/artifacts/htmx-4.0.2-plan-assessment.md)
 narrows the key unknowns to complete input identity, public-oracle coverage,
@@ -183,3 +187,22 @@ final native/package evidence. It does not close any HB row.
 - 2026-12-16 v1.13 — Slice02 received explicit Operator authority for its four
   recorded fixture conditions in one post-cap iteration07. Preserve the old cap,
   unchanged acceptance and open HB rows until affected independent review passes.
+
+## V4 iteration07 close
+
+The explicitly authorized one-pass repair met the four handoff conditions.
+All4 S02 HF rows and all3 HB rows are independently accepted; the final union
+has32inputs/28Lykn,33build and63dist files. The
+[v4 close](closing-report.md#v4-iteration07-bounded-close),
+[fresh Arc CRC](artifacts/v4-iteration07-arc-crc.md),
+[CDC gate](cdc-verification.md#v4-iteration07-design-and-composition-acceptance)
+and [retrospective](cdc-retrospective.md#v4-iteration07-closure-synthesis)
+cover that same candidate. Final committed-tree review is a distinct retained
+signoff before handback. Older open/cap states above remain dated provenance.
+The bounded capability is delivered; full core Arc09, SSE Arc04, delivery Arc05,
+live Arc10, docs/book and human/project gates retain their owners. Stop here;
+no next arc, tracked product source integration, push or publication by this task.
+
+- 2026-12-16 v1.14 — Slice02's four-condition post-cap07 pass closes the
+  bounded v4 entrance proof; fresh CRC and CDC independently verify Arc01
+  composition. Preserve the single exception and all prior cap/failure history.

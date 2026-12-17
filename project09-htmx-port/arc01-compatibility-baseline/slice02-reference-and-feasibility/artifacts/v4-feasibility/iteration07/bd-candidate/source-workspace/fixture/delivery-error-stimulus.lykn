@@ -1,0 +1,8 @@
+(exports schedule-unexpected-error)
+
+(func schedule-unexpected-error
+  :returns :any
+  :body
+    (setTimeout
+      (fn () (throw (new Error "delivery-unexpected-error-marker")))
+      0))

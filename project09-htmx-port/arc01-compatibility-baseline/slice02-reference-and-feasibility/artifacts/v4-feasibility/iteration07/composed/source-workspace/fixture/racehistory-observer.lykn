@@ -1,0 +1,305 @@
+(bind status-node (document:getElementById "racehistory-status"))
+(bind log-node (document:getElementById "racehistory-log"))
+(bind run-id document:body:dataset:runId)
+(bind retained (obj))
+(bind events (array))
+(bind seq (cell 0))
+(bind resolve-a-final (cell null))
+(bind resolve-b-final (cell null))
+(bind release-started (cell false))
+(bind
+  a-final-promise
+  (new Promise (fn (:any resolve) (reset! resolve-a-final resolve))))
+(bind
+  b-final-promise
+  (new Promise (fn (:any resolve) (reset! resolve-b-final resolve))))
+(bind listen-body (js:bind document:body:addEventListener document:body))
+(bind listen-document (js:bind document:addEventListener document))
+
+(func emit
+  :args (:string name :any fields)
+  :returns :void
+  :body
+    (swap! seq (fn (:number n) (+ n 1)))
+    (bind row (assoc fields :name name :sequence (express seq) :time (Date:now)))
+    (events:push row)
+    (set! log-node:textContent (+ log-node:textContent (JSON:stringify row) "\n")))
+
+(func ctx-from
+  :args (:any event)
+  :returns :any
+  :body (?? event:detail:ctx null))
+
+(func actual-request-id
+  :args (:any ctx)
+  :returns :any
+  :body
+    (if (and ctx ctx:request ctx:request:action)
+      (do
+        (bind action-url (new URL ctx:request:action document:baseURI))
+      (action-url:searchParams:get "requestId")
+      )
+      null))
+
+(func remember-request
+  :args (:string phase :any event)
+  :returns :void
+  :body
+    (bind ctx (ctx-from event))
+    (if (and ctx ctx:sourceElement ctx:request)
+      (do
+        (bind key ctx:sourceElement:id)
+            (bind request-id (actual-request-id ctx))
+        (if (or (= key "race-a") (= key "race-b"))
+          (do
+            (if (not (get retained key))
+              (Reflect:set retained key (obj :ctx ctx :request ctx:request)))
+            (bind saved (get retained key))
+            (bind actual-object
+              (and (= (typeof saved:ctx) "object") (not (= saved:ctx null))
+                (= (typeof ctx) "object") (not (= ctx null))
+                (= (typeof saved:request) "object") (not (= saved:request null))
+                (= (typeof ctx:request) "object") (not (= ctx:request null))))
+            (emit "race:request-stage"
+              (obj :phase phase :sourceId key :requestId request-id
+                :retainedCtxSame (and actual-object (= saved:ctx ctx))
+                :retainedRequestSame (and actual-object (= saved:request ctx:request))
+                :signalAborted (if ctx:request:signal ctx:request:signal:aborted null)
+                :status (if ctx:response ctx:response:status null)))
+            (if (= phase "finally-request")
+              (if (= key "race-a") ((express resolve-a-final) ctx)
+                (if (= key "race-b") ((express resolve-b-final) ctx) null))))))))
+
+(func event-listener
+  :args (:string name :any event)
+  :returns :void
+  :body
+    (bind ctx (ctx-from event))
+    (if ctx
+      (remember-request name event)
+      (emit name (obj :eventType event:type :targetId (?? event:target:id null)))))
+
+(async
+  (func release-held-a
+    :args (:any event)
+    :returns :void
+    :body
+      (try
+    (bind target (document:getElementById "race-result"))
+    (if (and
+          (not (express release-started))
+          target
+          (= target:textContent "B-response"))
+      (do
+        (reset! release-started true)
+        (emit "race:b-dom-complete-release-a"
+          (obj :runId run-id :targetText target:textContent))
+        (bind b-final (await (bounded-await b-final-promise "B-finally")))
+        (bind response
+          (await (bounded-await
+            (fetch (template "/racehistory/release-a?flowId=" run-id)
+              (obj :method "POST"))
+            "release-a")))
+        (bind ack (JSON:parse (await (bounded-await (response:text) "release-a-ack"))))
+        (if (not (and response:ok (get ack "ack")))
+          (throw (new Error "release-a-not-acknowledged")))
+        (bind late-response
+          (await
+            (bounded-await
+              (fetch (template "/racehistory/late-attempt?flowId=" run-id))
+              "A-late-attempt-readback")))
+        (bind late-body
+          (await (bounded-await (late-response:text) "A-late-attempt-body")))
+        (bind late-readback (JSON:parse late-body))
+        (bind late-event (get late-readback "lateAttempt"))
+        (if
+          (not
+            (and
+              late-response:ok
+              (get late-readback "ack")
+              (= late-event:flowId run-id)
+              (= late-event:gateState "released-by-browser-after-B-dom")
+              (= late-event:responseStatus 200)))
+          (throw (new Error "A-late-response-attempt-not-observed-before-final-DOM")))
+        (bind a-final (await (bounded-await a-final-promise "A-finally")))
+        (bind aborted a-final:request:signal:aborted)
+        (bind final-target (document:getElementById "race-result"))
+        (emit "race:final-discriminator"
+          (obj :runId run-id :aRequestId (actual-request-id a-final)
+            :aSignalAborted aborted :bRequestId (actual-request-id b-final)
+            :bSignalAborted b-final:request:signal:aborted
+            :targetText final-target:textContent))
+        (if
+          (and aborted (= final-target:textContent "B-response"))
+          (await
+            (post-receipt
+              (obj
+                :kind "race"
+                :runId run-id
+                :lateAttempt late-event
+                :events events)))
+          (set!
+            status-node:textContent
+            "racehistory-inconclusive:signal-or-dom-discriminator-failed"))))
+      (catch error
+        (set!
+          status-node:textContent
+          (template "racehistory-inconclusive:" error:message))))))
+
+(async
+  (func bounded-await
+  :args (:any pending :string stage)
+  :returns :any
+  :body
+    (bind timer (cell null))
+    (bind timeout
+      (new Promise
+        (fn (:any resolve :any reject)
+          (reset! timer (setTimeout
+            (fn () (reject (new Error (template "timeout:" stage)))) 8000)))))
+    (try (await (Promise:race #a(pending timeout)))
+      (finally (clearTimeout (express timer))))))
+
+(async
+  (func post-receipt
+    :args (:any values)
+  :returns :any
+    :body
+      (bind controller (new AbortController))
+      (bind timer (cell null))
+      (bind acknowledgement (cell null))
+      (try
+        (bind response
+          (await (Promise:race
+            #a(
+              (fetch (template "/racehistory/receipt?flowId=" run-id)
+                (obj :method "POST"
+                  :headers (new Headers #a(#a("Content-Type" "application/json")))
+                  :signal controller:signal :body (JSON:stringify values)))
+              (new Promise
+                (fn (:any resolve :any reject)
+                  (reset! timer (setTimeout
+                    (fn () (reject (new Error "timeout:receipt"))) 8000))))))))
+        (bind body (await (bounded-await (response:text) "receipt-body")))
+        (if (not response:ok) (throw (new Error "receipt-http-error")))
+        (bind ack (JSON:parse body))
+        (if (not (get ack "ack")) (throw (new Error "receipt-not-acknowledged")))
+        (reset! acknowledgement ack)
+        (set! status-node:textContent "racehistory-receipt-acknowledged")
+        (catch error
+          (controller:abort)
+          (set!
+            status-node:textContent
+            (template "racehistory-inconclusive:" error:message))
+          (throw error))
+        (finally (clearTimeout (express timer))))
+      (express acknowledgement)))
+
+(func set-history-state
+  :args (:any event)
+  :returns :void
+  :body
+    (bind pane (document:getElementById "history-pane"))
+    (bind sibling (document:getElementById "history-sibling"))
+    (bind panes (document:querySelectorAll "#history-pane"))
+    (bind pane-count panes:length)
+    (emit "history:state"
+      (obj :runId run-id :url location:href
+        :paneText (if pane pane:textContent null)
+        :paneCount pane-count
+        :siblingSame (= sibling (get retained "history-sibling"))
+        :siblingText (if sibling sibling:textContent null))))
+
+(async
+  (func observe-after-swap
+    :args (:any event)
+    :returns :void
+    :body
+      (bind ctx (?? event:detail:ctx null))
+      (bind target (if ctx ctx:target null))
+      (if (and target (= target:id "history-pane"))
+        (do
+          (set-history-state event)
+          (try
+            (bind pane (document:getElementById "history-pane"))
+            (bind sibling (document:getElementById "history-sibling"))
+            (bind panes (document:querySelectorAll "#history-pane"))
+            (bind pane-count panes:length)
+            (bind sibling-same (= sibling (get retained "history-sibling")))
+            (bind actual-url location:href)
+            (bind actual-url-object (new URL actual-url))
+            (if
+              (not
+                (and
+                  (= pane-count 1)
+                  sibling-same
+                  pane
+                  (= (actual-url-object:searchParams:get "flowId") run-id)))
+              (throw (new Error "history-post-swap-dom-discriminator-failed")))
+            (bind receipt-ack
+              (await
+                (post-receipt
+                  (obj :kind "history" :runId run-id :url actual-url
+                    :paneText pane:textContent :paneCount pane-count
+                    :siblingSame sibling-same :events events))))
+            (bind readback-response
+              (await
+                (bounded-await
+                  (fetch (template "/racehistory/receipts?flowId=" run-id))
+                  "history-server-readback")))
+            (bind readback-body
+              (await
+                (bounded-await
+                  (readback-response:text)
+                  "history-server-readback-body")))
+            (bind server-readback (JSON:parse readback-body))
+            (bind server-receipts (get server-readback "receipts"))
+            (bind last-receipt (server-receipts:at (- server-receipts:length 1)))
+            (bind last-value (get last-receipt "value"))
+            (if
+              (not
+                (and
+                  readback-response:ok
+                  (get receipt-ack "ack")
+                  (= (get last-receipt "kind") "browser")
+                  (= (get last-value "kind") "history")
+                  (= (get last-value "runId") run-id)
+                  (= (get last-value "url") actual-url)
+                  (= (get last-value "paneCount") 1)
+                  (get last-value "siblingSame")))
+              (throw (new Error "history-post-swap-server-readback-failed")))
+            (emit "history:post-swap-server-readback"
+              (obj
+                :url actual-url
+                :paneCount pane-count
+                :siblingSame sibling-same
+                :serverSequence (get server-readback "sequence")))
+            (catch error
+              (set! status-node:textContent
+                (template "racehistory-inconclusive:" error:message))))))))
+
+(bind sibling (document:getElementById "history-sibling"))
+(Reflect:set retained "history-sibling" sibling)
+(listen-body "htmx:config:request" (fn (:any event) (remember-request "config" event)))
+(listen-body
+  "htmx:before:request"
+  (fn (:any event) (remember-request "before-request" event)))
+(listen-body
+  "htmx:before:response"
+  (fn (:any event) (remember-request "before-response" event)))
+(listen-body
+  "htmx:after:request"
+  (fn (:any event) (remember-request "after-request" event)))
+(listen-body
+  "htmx:finally:request"
+  (fn (:any event) (remember-request "finally-request" event)))
+(listen-document "htmx:after:swap" (fn (:any event) (release-held-a event)))
+(listen-document "htmx:after:swap" (fn (:any event) (observe-after-swap event)))
+(listen-document
+  "htmx:after:history:update"
+  (fn (:any event) (set-history-state event)))
+(listen-document
+  "htmx:before:history:restore"
+  (fn (:any event) (event-listener "history:before-restore" event)))
+(if (document:getElementById "history-pane") (set-history-state null) null)
+(set! status-node:textContent "racehistory-observer-ready")

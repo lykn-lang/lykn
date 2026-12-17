@@ -1,0 +1,8 @@
+{
+  "version": "5",
+  "remote": {
+    "http://127.0.0.1:8115/browser/browser-observer.js": "5b5220f524b62419ad996ff127561ed2d9e0106ca1711644e63d630b6691c587",
+    "http://127.0.0.1:8115/browser/esm-entry.js": "175e5dd8af67aaeb86893c18ecf04133671f894368d6b7a41801bdfa3703a09a",
+    "http://127.0.0.1:8115/upstream/htmx.esm.js": "de983374dc39cdaa5e4d09638b3cb9953ee8e82406a824565b738aa4c3b32a83"
+  }
+}

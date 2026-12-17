@@ -1,0 +1,17 @@
+(import "./streams-observer.js" (initialize wait-initial-process activate-persistent))
+(bind htmx window:htmx)
+
+(async
+  (func start
+    :returns :void
+    :body
+      (await (wait-initial-process))
+      (await (initialize htmx "classic"))
+      (await (activate-persistent htmx))))
+
+(bind startup (start))
+(startup:catch
+  (fn (:any error)
+    (bind ready (document:getElementById "ready"))
+    (set! ready:textContent
+      (template "startup failed: " error:name " " error:message))))

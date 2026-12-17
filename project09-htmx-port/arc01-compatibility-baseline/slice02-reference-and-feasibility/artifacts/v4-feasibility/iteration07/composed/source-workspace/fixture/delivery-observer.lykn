@@ -1,0 +1,388 @@
+(exports
+  trace
+  error-events
+  registration-events
+  record!
+  load-script
+  install-registration-observer
+  receipt!
+  bounded
+  bounded-request
+  dispose!
+  cleanup-delivery!
+  wait-window-error
+  terminal-error-predicate
+  terminal-gate
+)
+
+(import "./delivery-error-stimulus.js" (schedule-unexpected-error))
+
+(bind trace (array))
+(bind error-events (array))
+(bind registration-events (array))
+(bind trace-sequence (cell 0))
+(bind registration-sequence (cell 0))
+(bind error-listener-active (cell true))
+(bind error-waiter (cell null))
+
+(func record!
+  :args (:string name :any value)
+  :returns :any
+  :body
+    (swap! trace-sequence (fn (:number n) (+ n 1)))
+    (bind row (obj :sequence (express trace-sequence) :name name :value value))
+    (trace:push row)
+    row)
+
+(async
+  (func bounded
+    :args (:any promise :string stage)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (bind timeout
+        (new Promise
+          (fn (:any resolve :any reject)
+            (reset! timer
+              (setTimeout
+                (fn () (reject (new Error (template "timeout:" stage))))
+                5000)))))
+      (try
+        (await (Promise:race #a(promise timeout)))
+        (finally (clearTimeout (express timer))))))
+
+(async
+  (func bounded-request
+    :args (:any source :any pending :string stage)
+    :returns :any
+    :body
+      (try
+        (await (bounded pending stage))
+        (catch error
+          (source:dispatchEvent (new Event "htmx:abort"))
+          (await (bounded pending (template stage "-abort-settlement")))
+          (throw error)))))
+
+(async
+  (func wait-window-error
+    :args
+      (
+        :number previous-count
+        :string stage
+        :string expected-message
+        :string expected-path)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (try
+        (await
+          (new
+            Promise
+            (fn
+              (:any resolve :any reject)
+              (bind expected-source (new URL expected-path location:href))
+              (reset!
+                error-waiter
+                (fn
+                  (:any row)
+                  (if
+                    (and
+                      (> error-events:length previous-count)
+                      (= (get row "errorMessage") expected-message)
+                      (= (get row "filename") expected-source:href))
+                    (resolve row)
+                    null)))
+              (reset!
+                timer
+                (setTimeout
+                  (fn () (reject (new Error (template "timeout:" stage))))
+                  5000)))))
+        (finally (clearTimeout (express timer)) (reset! error-waiter null)))))
+
+(func terminal-error-predicate
+  :args (:string policy)
+  :returns :object
+  :body
+    (bind error-count error-events:length)
+    (bind first-error (error-events:at 0))
+    (bind core-load-sequence (cell null))
+    (for-of row trace
+      (if
+        (and
+          (= (get row "name") "script-load")
+          (= (get (get row "value") "path") "/upstream/htmx.js"))
+        (reset! core-load-sequence (get row "sequence"))))
+    (bind expected-source (new URL "/upstream/hx-sse.js" location:href))
+    (bind expected-early
+      (and
+        (= error-count 1)
+        first-error
+        (= (get first-error "errorName") "ReferenceError")
+        (= (get first-error "errorMessage") "htmx is not defined")
+        (= (get first-error "filename") expected-source:href)
+        (express core-load-sequence)
+        (< (get first-error "sequence") (express core-load-sequence))))
+    (bind passes
+      (if (= policy "expected-early-sse")
+        expected-early
+        (= error-count 0)))
+    (obj
+      :policy policy
+      :passes passes
+      :errorCount error-count
+      :expectedErrorCount (if (= policy "expected-early-sse") 1 0)
+      :errors error-events
+      :reason (if passes null "native-window-error-policy-rejected")))
+
+(async
+  (func terminal-gate
+    :args (:string policy :boolean inject-unexpected-error)
+    :returns :object
+    :body
+      (bind stimulus-outcome (cell "not-requested"))
+      (bind stimulus-timer (cell null))
+      (if inject-unexpected-error
+        (try
+          (bind previous-count error-events:length)
+          (reset! stimulus-timer (schedule-unexpected-error))
+          (await
+            (wait-window-error
+              previous-count
+              "unexpected-error-event"
+              "delivery-unexpected-error-marker"
+              "/browser/delivery-error-stimulus.js"))
+          (reset! stimulus-outcome "native-error-event-captured")
+          (catch
+            error
+            (reset!
+              stimulus-outcome
+              (template "failed:" error:name ":" error:message)))
+          (finally (clearTimeout (express stimulus-timer)))
+        )
+        null)
+      (bind predicate (terminal-error-predicate policy))
+      (bind dispose-errors (cell #a()))
+      (try
+        (dispose!)
+        (catch error
+          (swap! dispose-errors
+            (fn
+              (:array rows)
+              (conj rows (obj :name error:name :message error:message)))))
+        )
+      (assoc
+        predicate
+        :stimulusOutcome
+        (express stimulus-outcome)
+        :passes
+        (and predicate:passes
+          (or (not inject-unexpected-error)
+            (= (express stimulus-outcome) "native-error-event-captured")))
+        :reason
+        (if predicate:passes
+          (if inject-unexpected-error
+            (if (= (express stimulus-outcome) "native-error-event-captured")
+              null
+              "unexpected-native-error-stimulus-not-observed")
+            null)
+          predicate:reason)
+        :observerDisposed
+        (not (express error-listener-active))
+        :observerDisposeErrors
+        (express dispose-errors))))
+
+(async
+  (func load-script
+    :args (:string path)
+    :returns :any
+    :body
+      (bind script (document:createElement "script"))
+      (bind timer (cell null))
+      (bind load-listener (cell null))
+      (bind error-listener (cell null))
+      (bind outcome (cell undefined))
+      (set! script:src path)
+      (try
+        (reset! outcome
+          (await
+            (new Promise
+              (fn (:any resolve :any reject)
+                (bind on-load (fn () (resolve "load")))
+                (bind on-error
+                  (fn () (reject (new Error (template "script-load-error:" path)))))
+                (reset! load-listener on-load)
+                (reset! error-listener on-error)
+                (bind add-listener (js:bind script:addEventListener script))
+                (add-listener "load" on-load)
+                (add-listener "error" on-error)
+                (document:head:appendChild script)
+                (reset! timer
+                  (setTimeout
+                    (fn () (reject (new Error (template "script-load-timeout:" path))))
+                    5000))))))
+        (finally
+          (clearTimeout (express timer))
+          (bind remove-listener (js:bind script:removeEventListener script))
+          (if
+            (express load-listener)
+            (remove-listener "load" (express load-listener))
+            null)
+          (if
+            (express error-listener)
+            (remove-listener "error" (express error-listener))
+            null)
+          (script:remove)))
+      (bind result (express outcome))
+      (record! "script-load" (obj :path path :result result))
+      result))
+
+(func install-registration-observer
+  :args (:any host :string label :any comparison-host)
+  :returns :any
+  :body
+    (bind original host:registerExtension)
+    (bind wrapper
+      (fn (:string name :any extension)
+        (swap! registration-sequence (fn (:number n) (+ n 1)))
+        (swap! trace-sequence (fn (:number n) (+ n 1)))
+        (bind result (Reflect:apply original host (array name extension)))
+        (bind entry
+              (obj :sequence (express registration-sequence)
+                   :hostLabel label
+                   :hostVersion host:version
+                   :hostEqualsCurrentWindow (= host window:htmx)
+                   :hostEqualsComparison
+                     (if comparison-host (= host comparison-host) null)
+                   :name name
+                   :returnType (typeof result)
+                   :returnIsUndefined (= result undefined)
+                   :returnIsFalse (= result false)
+                   :returnValue
+                     (if
+                       (= result false)
+                       "false"
+                       (if (= result undefined) "undefined" "other"))))
+        (registration-events:push entry)
+        (trace:push
+          (obj :sequence (express trace-sequence) :name "registration" :value entry))
+        result))
+    (set! host:registerExtension wrapper)
+    (obj :original original :wrapper wrapper :host host :label label))
+
+(async
+  (func receipt!
+    :args (:string case-name :any extra)
+    :returns :any
+    :body
+      (bind payload
+        (obj :runId document:body:dataset:runId
+             :case case-name
+             :mode document:body:dataset:mode
+             :visibilityState document:visibilityState
+             :userAgent navigator:userAgent
+             :trace trace
+             :errors error-events
+             :registrations registration-events
+             :extra extra))
+      (bind controller (new AbortController))
+      (try
+        (bind response
+          (await (bounded
+            (fetch "/delivery/receipt"
+              (obj :method "POST"
+                   :headers (new Headers #a(#a("Content-Type" "application/json")))
+                   :signal controller:signal
+                   :body (JSON:stringify payload)))
+            "receipt-post")))
+        (bind body (await (bounded (response:text) "receipt-body")))
+        (bind acknowledgement (JSON:parse body))
+        (if (and response:ok acknowledgement:ack)
+          (do
+            (record! "receipt-ack" (obj :status response:status :ack acknowledgement))
+            acknowledgement)
+          (throw (new Error "receipt acknowledgement failed")))
+        (catch error
+          (controller:abort)
+          (throw error))
+        (finally (controller:abort)))))
+
+(bind error-listener
+  (fn (:any event)
+    (swap! trace-sequence (fn (:number n) (+ n 1)))
+    (bind row
+          (obj :sequence (express trace-sequence)
+               :message event:message
+               :filename event:filename
+               :lineno event:lineno
+               :colno event:colno
+               :errorName (if event:error event:error:name null)
+               :errorMessage (if event:error event:error:message null)))
+    (error-events:push row)
+    (trace:push
+      (obj :sequence (express trace-sequence) :name "window-error" :value row))
+    (if (express error-waiter) ((express error-waiter) row) null)))
+(bind add-window-listener (js:bind window:addEventListener window))
+(add-window-listener "error" error-listener)
+(bind remove-window-listener (js:bind window:removeEventListener window))
+
+(func dispose!
+  :returns :void
+  :body
+    (if (express error-listener-active)
+      (do
+        (remove-window-listener "error" error-listener)
+        (reset! error-listener-active false))
+      null))
+
+(func cleanup-delivery!
+  :args (:any request-listener :any registration-observer :any dynamic-node)
+  :returns :object
+  :body
+    (bind cleanup-errors (array))
+    (bind request-listener-removed (cell false))
+    (bind registration-restored (cell false))
+    (bind dynamic-node-detached (cell (not dynamic-node)))
+    (if
+      request-listener
+      (try
+        (bind remove-request (js:bind document:body:removeEventListener document:body))
+        (remove-request "htmx:finally:request" request-listener)
+        (reset! request-listener-removed true)
+        (catch
+          error
+          (cleanup-errors:push
+            (obj :stage "request-listener" :name error:name :message error:message))))
+      (reset! request-listener-removed true))
+    (if
+      registration-observer
+      (try
+        (set!
+          registration-observer:host:registerExtension
+          registration-observer:original)
+        (reset!
+          registration-restored
+          (=
+            registration-observer:host:registerExtension
+            registration-observer:original))
+        (catch
+          error
+          (cleanup-errors:push
+            (obj :stage "registerExtension" :name error:name :message error:message))))
+      (reset! registration-restored true))
+    (if
+      dynamic-node
+      (try
+        (bind remove-node (js:bind dynamic-node:remove dynamic-node))
+        (remove-node)
+        (reset! dynamic-node-detached (not dynamic-node:isConnected))
+        (catch
+          error
+          (cleanup-errors:push
+            (obj :stage "dynamic-node" :name error:name :message error:message))))
+      null)
+    (obj
+      :requestListenerRemoved (express request-listener-removed)
+      :registerExtensionRestored (express registration-restored)
+      :dynamicNodeDetached (express dynamic-node-detached)
+      :errorListenerDisposed false
+      :errors cleanup-errors))
