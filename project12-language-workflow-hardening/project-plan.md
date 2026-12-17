@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.22"
+version: "1.23"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -65,7 +65,10 @@ source90c0a9a6/Bookadf82b6a, FF-pushed release0.6/Bookmain; exact source50151891
 all6 and Book50151915950 Pages/latest pass, public asset897723923/payloads and
 fresh integrated own-bin shadow42/generator0 verified. All10 child rows done:
 complete close/retro/bubble-up normally published and remotely read back at
-eff0c22e975baead34440b0bd1dfab08432e1e51. S04 and fresh arc assembly remain open.
+eff0c22e975baead34440b0bd1dfab08432e1e51. Final close metadata6c33d8e0 is also
+published/read back. S04 full assignment now issues intake-only at clean90c/adf
+with resolved exports/files/compatibility contract; all10 child rows and fresh
+arc assembly remain open. No dependent edits before reviewed committed checkpoint.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
 here; current proof uses fresh verified materialization. S02/S04 and independent
 assembled arc remain open; no future scope or runtime success is inferred.

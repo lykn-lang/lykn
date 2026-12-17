@@ -1,0 +1,15 @@
+{
+  "exports": {
+    ".": "./entry.js",
+    "./helper": "./nested/helper.js"
+  },
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-slow-types"
+      ]
+    }
+  },
+  "name": "@readiness/nonmod",
+  "version": "0.0.1"
+}

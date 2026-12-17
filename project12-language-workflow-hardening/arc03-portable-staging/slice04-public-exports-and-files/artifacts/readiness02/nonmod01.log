@@ -1,0 +1,2 @@
+error: [ERR_MODULE_NOT_FOUND] Cannot find module 'file:///private/tmp/lykn-p12-a03-s04-readiness02/target/consumer/node_modules/@readiness/nonmod/mod.js' imported from 'file:///private/tmp/lykn-p12-a03-s04-readiness02/target/consumer/nonmod.js'
+    at file:///private/tmp/lykn-p12-a03-s04-readiness02/target/consumer/nonmod.js:1:22
