@@ -59,6 +59,22 @@ no style/family expansion or RF acceptance. The working312-case/21-reference
 readback remains provisional until additional explicit source witnesses and
 complete master forward/reverse membership are reconciled.
 
+Pass02 returned432e7095/e0c435f7/da665617 with actual focused checks. Root
+confirmed the selector repairs but found the separate owner walk still differs
+from the real shared attribute collector. [Refinement03](cc-prompt-iteration03.md)
+is consolidated pass3/5: one resolver, exact child-before-parent fragment visits,
+parent-before-child value text and actual `this` filtering; keep ordinary
+empty/null/value consumers exact. Same prefix action also retains outside sibling
+identity/text and actual context target evidence. No extra style/action or RF
+acceptance. Exact inputs were copied before issue.
+
+The [independent census review](artifacts/denominator-review01-crc.md), SHA
+cd8b46fad14b4a632b33f2f127c0ffd265d22c91a2f67b928457098aeb1c7643,
+identifies31 omitted handle-trigger and13 omitted event declarations: at least356
+identified static IDs, with case-level S2/baseline/later-owner reconciliation
+still required. hx-method reference omission and cross-owner header/status/
+disable evidence must resolve; this is not356 executed or all-S2 tests.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/

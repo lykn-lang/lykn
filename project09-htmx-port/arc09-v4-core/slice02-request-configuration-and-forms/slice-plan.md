@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.6"
+version: "1.7"
 ---
 
 # Request configuration and forms
@@ -164,9 +164,31 @@ passes remain separately recorded against the unchanged shared cap.
 
 ## Authority and checkpoint
 
-### Current corrective assignment — refinement02
+### Current corrective assignment — refinement03
 
 2026-12-17: current correction is
+[cc-prompt-iteration03.md](cc-prompt-iteration03.md), predecessor refinement02.
+Root confirmed scope/grouping/global/flags/root repairs in source432e7095/
+emissione0c435f7/kernelda665617, then found that the target-owner helper still
+duplicates traversal and does not apply the actual collector fragment filter.
+This is request-target/inheritance scope; require one shared resolver with exact
+collector order and ordinary value returns. This is consolidated actual
+review-return pass3 of5. The same prefix-meta action retains an outside sibling's
+live identity/text and actual target evidence; no extra action or swap style.
+CDC copied/hash-checked exact current inputs before issue, including composed
+frontend4ad7c1d6/e3916810. Source remains uncommitted atop d3d4be70; full gates
+and independent product/native acceptance remain pending.
+
+The independent [denominator receipt](artifacts/denominator-review01-crc.md)
+also confirms312 is provisional:31 handle-trigger and13 event-file declarations
+were omitted from that initial population, identified union at least356. Every
+case/ref needs its actual owner/evidence disposition, not an enlarged executed
+count. hx-method is a definite missing direct reference; status/disable and
+request-header refs need explicit cross-owner reconciliation.
+
+### Prior correction — refinement02
+
+2026-12-17: the second correction was
 [cc-prompt-iteration02.md](cc-prompt-iteration02.md), following the preserved
 first correction below. Actual source09994780/emission63e7f6d0/kernelbc4c9fc0
 were copied/hash-checked before this issue. Root confirmed pass01's lexical/
@@ -174,7 +196,8 @@ result-flow and genuine ShadowRoot repairs, then found inherited `this` owner
 resolution and selector result-order/global differences. Consolidate exact scan
 flags, wrapper normalization and connected-root fallback into this same selector
 correction. This is actual review-return pass2 of5, not multiple partial returns
-or a reset. Reuse current prefix-meta and GET-include actions for discriminating
+or a reset. Status: returned; root confirmed the scoped selector repairs, while
+the collector finding requires refinement03. Reuse current prefix-meta and GET-include actions for discriminating
 oracles; preserve existing supported innerHTML and detached-source observation,
 not a S06 swap-style expansion. All eight RFs remain open; native S2 is pending.
 
@@ -376,6 +399,10 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.7 — Issue shared-resolver collector correction as pass3/5 after
+  actual returned source review; retain exact inputs, same native actions and
+  independent omitted-case/reference findings before final denominator claims.
 
 - 2026-12-17 v1.6 — Record returned pass01 at its actual scope and issue the
   consolidated request-selector correction as pass2/5, reusing existing native
