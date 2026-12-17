@@ -1,0 +1,13 @@
+(type Label (Text :string value))
+(func ordinary-member
+  :args (:object Label)
+  :returns :any
+  :body (Label:Missing 37))
+(bind receiver (obj :Missing (fn (:number n) (+ n 5))))
+(bind wrapper (obj :nested receiver))
+(bind detached receiver:Missing)
+(console:log
+  (ordinary-member receiver)
+  (wrapper:nested:Missing 37)
+  ((get receiver "Missing") 37)
+  (detached 37 99))

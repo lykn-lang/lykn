@@ -1,0 +1,8 @@
+(type Label (Text :string value))
+(kernel:const escaped-top (Label:Missing "raw"))
+(func nested-escape
+  :args ()
+  :returns :any
+  :body
+  (kernel:const escaped-nested (Label:Missing "raw"))
+  escaped-nested)

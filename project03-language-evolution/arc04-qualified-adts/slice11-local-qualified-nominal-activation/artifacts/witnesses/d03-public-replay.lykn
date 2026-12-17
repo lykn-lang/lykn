@@ -1,0 +1,29 @@
+(import "lang/mod.js" ((alias lykn compile-public)))
+(import "browser/compiler.js" ((alias compileLykn compile-browser)))
+
+(bind compiler-route (Deno:args:at 0))
+(bind valid-path (Deno:args:at 1))
+(bind invalid-path (Deno:args:at 2))
+(bind output-path (Deno:args:at 3))
+
+(func compile-on-route
+  :args (:string source :boolean strict)
+  :returns :string
+  :body
+  (if (=== compiler-route "browser")
+    (compile-browser source (obj :strict strict))
+    (compile-public source (obj :strict strict))))
+
+(bind valid-source (Deno:readTextFileSync valid-path))
+(bind invalid-source (Deno:readTextFileSync invalid-path))
+(bind first (compile-on-route valid-source true))
+(try
+  (do (compile-on-route invalid-source true)
+      (console:log "strict accepted"))
+  (catch error (console:log error:message)))
+(bind replay (compile-on-route valid-source true))
+(if (not (=== first replay))
+  (throw (new Error "same-process recovery changed emitted output")))
+(bind lax (compile-on-route invalid-source false))
+(console:log "lax accepted" (=== (typeof lax) "string"))
+(Deno:writeTextFileSync output-path replay)

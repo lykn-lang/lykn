@@ -1,0 +1,5 @@
+(type Label (Text :string value))
+(func spread-call
+  :args (:array items)
+  :returns :any
+  :body (Label:Text (kernel:spread items)))

@@ -1,0 +1,5 @@
+(type Pair (Both :number left :number right))
+(func short-call
+  :args (:number first)
+  :returns :any
+  :body (Pair:Both first))

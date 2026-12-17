@@ -2406,3 +2406,26 @@ is unchanged from the committed Mycelium10ea program. This is direct retained
 evidence, not a new warning audit, global cause claim or Arc02 compiler repair.
 The open receiving row has explicit bounded source/Book reentry and negatives;
 do not suppress/rename a used helper or close wider UNUS by native success.
+
+## Arc04 Slice 11 direct-call baseline discovery — 2026-12-17
+
+### `D-2612-MRPT` — repeated public compilation retains local macro names
+
+- **What:** The default public Source and browser compiler entrypoints accept
+  each of two source units independently. Compile both in a single process
+  and the second fails with `duplicate macro definition: 'd03-construct'`
+  because both declare that name. Retrying the first also fails in the same
+  process. A macro-free success/recovery control passes.
+- **Where:** Compiler task commit `c8a04caa`, based on `release/0.6.x`
+  `124945c1`. Both routes invoke `registerMacroForm` in
+  `packages/lang/expander-core.js:622`, which tests the shared `macroEnv`
+  before definition. [Real replay and limits](../project03-language-evolution/arc04-qualified-adts/slice11-local-qualified-nominal-activation/artifacts/d03-baseline-controls.md).
+- **How found:** `probe`, isolating qualified-case owner state across public
+  compilation requests.
+- **Guess:** Medium for long-lived public compiler users compiling independent
+  units with overlapping local macro names.
+- **Kind:** `bug` · **Status:** `open`.
+- **Owner:** Unassigned public expander/session lifecycle work. Establish the
+  compiler entrypoint lifecycle contract before repair. Slice 11 keeps using
+  a fresh process for the macro occurrence witness and macro-free inputs
+  for same-process owner-context recovery.
