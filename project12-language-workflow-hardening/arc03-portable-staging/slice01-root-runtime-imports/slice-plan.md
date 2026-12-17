@@ -81,7 +81,12 @@ and arc/project bubble-up remain mandatory. No force/merge/tag/registry release.
 
 ## Current assignment
 
-Current preserved [follow-up01](cc-prompt-iteration01.md) authorizes a genuine
+Current preserved [follow-up02](cc-prompt-iteration02.md) holds clean initial
+pair35be80df/Bookb3b3b450 for the omitted contradictory source guides10/15.
+CC first reads/acknowledges and yields; CDC commits its actual pre-edit release
+before guide edits. Unchanged executable/Book evidence keeps its original pins;
+no technical acceptance, rerun or no-op Book commit is inferred.
+Prior preserved [follow-up01](cc-prompt-iteration01.md) authorizes a genuine
 protected rewrite fixture in one additional test path and two early Book
 context corrections; no root-confinement or product-contract relaxation.
 Numbered follow-up01 occurs during initial implementation before stable yield.
