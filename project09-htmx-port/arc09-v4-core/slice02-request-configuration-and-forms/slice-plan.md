@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Request configuration and forms
@@ -163,6 +163,22 @@ candidate returned to independent review; failures and actual later refinement
 passes remain separately recorded against the unchanged shared cap.
 
 ## Authority and checkpoint
+
+### Current corrective assignment
+
+2026-12-17: current main-CC correction is
+[cc-prompt-iteration01.md](cc-prompt-iteration01.md), predecessor preserved
+[cc-prompt.md](cc-prompt.md). Root reviewed actual274d59c7 source/2f9c964b
+emission from the retained core checkpoint and found helpers enclosed inside
+`targetFor` plus genuine ShadowRoot rejection in production `process`. These
+two deterministic findings are one consolidated actual review-return
+refinement, the first of five. Status: issued, active upon exact committed
+handoff and CC's matching intake. Remaining original fixture preparation
+continues with recorded disjoint ownership. Root confirmed prior partial
+fixture self-check corrections do not charge two refinements. No acceptance
+or native readiness follows from the previous parser/import pass.
+
+### Historical opening state
 
 This opening set follows Slice01's accepted local close. The committed planning copy opens Slice02; the initial CC prompt remains a prepared prompt, not an execution dispatch. No source edit, native test, package generation or browser run is part of the opening checkpoint. Implementation starts only after CDC sends the exact dispatch receipt, source HEAD, worktree/branch and role assignment.
 
@@ -346,6 +362,14 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.5 — Issue the first actual review-return refinement for retained
+  module-boundary/result-flow and genuine ShadowRoot findings. Keep shared cap,
+  original fixture scope and independent acceptance explicit.
+- 2026-12-17 v1.4 — Split remaining fixture frontend/backend preparation between
+  the same two implementers with exact frozen handoff and one source integrator.
+- 2026-12-17 v1.3 — Record actual create/handle seam and initial fixture failure,
+  corrected origin attribution and missing source-input limitation.
 
 - 2026-12-17 v1.2 — Record accepted source intake and the bounded HCON unit
   checkpoint, preserving actual failure/evidence distinctions. Parallelize
