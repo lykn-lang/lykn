@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.15"
+version: "1.16"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -48,9 +48,10 @@ was historical: S03 now delivers source8510de1e and Bookf7454257, FF-pushed to
 release0.6/Bookmain with exact source CI50106972289 and Book50106987555 success,
 actual public Pages/latest EPUB and integrated own-bin/consumer checked. Its
 actual planning receipt13ee05da closes S03 ten rows; final closing metadata
-eadc8830 is published/read back. S01 complete assignment issued25934129 now
-pins accepted8510/f745 and selected fresh CC phase1 intake only; no dependent
-edits before its actual CDC-reviewed committed checkpoint.
+eadc8830 is published/read back. S01 complete assignment issued25934129 pins
+accepted8510/f745. Actual full source-cited intake and clean-pair verification
+precede CDC checkpoint5713d5b7; selected fresh CC is now released to paired phase2
+implementation. R01 accepted, nine source/Book/delivery criteria remain open.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -462,6 +463,10 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.16: S01 actual full intake/readback and independently checked
+  clean pair precede committed5713d5b7 pre-edit release; CC now owns serialized
+  paired implementation, R01 done and nine technical/delivery rows open.
 
 - 2026-12-17 v1.15: issue complete S01 root-runtime packet25934129 on actual
   accepted8510/f745 after S03 final close publication; current relocated Turso
