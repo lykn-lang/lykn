@@ -1,10 +1,11 @@
 # Slice01 acceptance ledger
 
-2026-12-17 issued phase1;0/10 accepted. CDC independently accepts; CC attests.
+2026-12-17 R01 accepted after actual intake review; nine rows open.
+CDC independently accepts; CC attests.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R01 | Full read-first intake and CDC pre-edit checkpoint | Clean8510/f745, full manifest recovery, source-cited readback and committed release before edits | correctness-grade | Autonomous contract | open | — | No retrospective compliance claim |
+| R01 | Full read-first intake and CDC pre-edit checkpoint | Clean8510/f745, full manifest recovery, source-cited readback and committed release before edits | correctness-grade | Autonomous contract | done | [Actual CC readback and clarification](artifacts/cc-evidence.md); [CDC17:49UTC decision](slice-plan.md) | Source-grounded contract independently reviewed; receipt scopes CC-attested; no retrospective compliance claim |
 | R02 | Raw root runtime defaults and explicit native policy survive | Actual generated root, absent/auto/manual/none/bool/null controls; no dev/overlay/tasks/permissions copied | correctness-grade | DIST/DX02 | open | — | Whole relocated workspace only |
 | R03 | Root local aliases target owned live relocated outputs | Exact/prefix source/build namespaces, suffix conversion, legacy emitted aliases, missing/escape/symlink/collision negatives | correctness-grade | Joint S01/S02 design | open | — | No stale or arbitrary root copying |
 | R04 | npm root defaults and member ownership normalize faithfully | Bare/prefix/scoped/subpath metadata, exact-key member selection, coalescing/conflicts; local edges not invented registry deps | correctness-grade | DIST+accepted NDEP | open | — | Existing member legacy and macro/plugin policies retained |

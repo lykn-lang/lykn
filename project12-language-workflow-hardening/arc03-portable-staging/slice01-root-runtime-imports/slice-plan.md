@@ -1,6 +1,7 @@
 # Slice01 — Portable root runtime imports
 
-Version1.0,2026-12-17. Status: issued, phase1 intake only;0/10 accepted.
+Version1.1,2026-12-17. Status: phase2 released after committed intake review;
+R01 accepted, remaining nine rows open.
 Second executed Arc03 child: S03→S01→S02→S04. Read [arc](../arc-plan.md),
 [ledger](ledger.md), [complete initial assignment](cc-prompt.md).
 
@@ -84,3 +85,27 @@ Read-first phase1 only. CC records complete receipts and actual source-cited
 contract in artifacts/cc-evidence.md, verifies clean immutable inputs, then
 yields. CDC will append and commit the actual phase2 decision after reviewing
 that evidence. This issuance is not a phase2 release or acceptance.
+
+### CDC reviewed pre-edit checkpoint — 2026-12-17 17:49 UTC
+
+CDCgpt-6.1-sol high read the complete actual [CC intake](artifacts/cc-evidence.md)
+and its appended factual clarifications, checked the behavioral claims against
+the inspected8510 raw/effective config, metadata callers, live source/output
+inventory, exact ordinary legacy rewrite versus plugin preservation switch,
+normalizer and native CLI selection. The initial wrong shorter readiness path
+is preserved with its explicit correction to current s01-relocated01; recovered
+guide/source read scopes are identified. Full reading receipts remain
+CC-attested; CDC independently assessed the source-cited contract rather than
+promoting a checklist to implementation acceptance. Both tracked task trees
+were independently rechecked clean at8510/f745 before this decision. No missing
+required input or semantic gate remains; original issuance25934129 stays intact.
+
+**After this decision is committed, release phase2 implementation now.** CC
+owns allowed paired source/Book edits/index/build execution until stable yield.
+CDC runs no concurrent mutable builds/installs on those homes. R01's read-first
+checkpoint is accepted; R02–10 remain open. Native restricted PATH, explicit two
+conditional npm bodies unrun, all authored logic Lykn/noPython/Node/npm/Elixir,
+unique immediate-checked render paths and full paired gates remain binding.
+No initial compliance or output-retention exception is assumed. Ordinary
+implementation choices are authorized; consequential scope/contract issues
+return to CDC before affected edits.
