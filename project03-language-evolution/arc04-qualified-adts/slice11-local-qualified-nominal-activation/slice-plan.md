@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.4"
+version: "1.5"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -61,6 +61,15 @@ lookup to validate fixed-argument direct qualified applications on
 the task branch. First establish strict Source provenance around the
 existing raw and lax paths. Namespace emission, matching and guards
 remain distinct work within the same acceptance unit.
+
+The [D03 receipt](artifacts/d03-call-verification.md) records compiler
+`d7d7c61a` and re-verifies paired Book `b69fa883`. The compiler
+checkpoint validates fixed direct calls before stripping and preserves
+ordinary, source-spread and explicit kernel controls. The
+[construction preflight](artifacts/nominal-construction-preflight.md)
+establishes the frontier for local namespace and owner-token emission.
+No final construction, match, guard or Book migration ledger row is
+closed by D03.
 
 ## Outcome
 
@@ -205,6 +214,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.5. Record the strict Source direct-call candidate and
+  the construction preflight. Keep the full paired slice open.
 - 2026-12-17 v1.4. Record the non-emitting compiler and Chapter 38
   candidates and issue the bounded direct-call validation checkpoint.
 - 2026-12-17 v1.3. Accept the refined census for non-emitting compiler

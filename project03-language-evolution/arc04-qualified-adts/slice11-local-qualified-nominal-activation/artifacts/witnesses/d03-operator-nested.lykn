@@ -1,0 +1,2 @@
+(type Label (Text :number value))
+(+ (Label:Missing 1) 0)

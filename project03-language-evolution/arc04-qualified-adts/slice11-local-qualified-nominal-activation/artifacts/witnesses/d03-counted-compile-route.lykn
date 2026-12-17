@@ -1,0 +1,8 @@
+(import "lang/mod.js" ((alias lykn compile-public)))
+(import "browser/compiler.js" ((alias compileLykn compile-browser)))
+(bind source (Deno:readTextFileSync (Deno:args:at 0)))
+(bind output (Deno:args:at 1))
+(bind route (Deno:args:at 2))
+(bind result (? (= route "browser") (compile-browser source) (compile-public source)))
+(console:log "macro expansions" globalThis:d03-review-expansions)
+(Deno:writeTextFileSync output result)

@@ -1,0 +1,2 @@
+(type Pair (Both :number left :number right))
+(Pair:Both (spread #a(1 2)))

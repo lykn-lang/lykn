@@ -1,0 +1,6 @@
+(type Pair (Both :number left :number right))
+(macro d03-review-counted-spread (items)
+  (do
+    (= globalThis:d03-review-expansions (+ (?? globalThis:d03-review-expansions 0) 1))
+    `(spread ,items)))
+(Pair:Both (d03-review-counted-spread #a(1 2)))
