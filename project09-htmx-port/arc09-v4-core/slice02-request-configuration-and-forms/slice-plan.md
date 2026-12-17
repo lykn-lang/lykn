@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Request configuration and forms
@@ -34,6 +34,7 @@ Keep the accepted c1b83f6-built compiler despite unrelated release-home advance.
 | CDC | `/root/htmx_v4_cdc` | Operator-requested Sol6.1/high; backend identity not independently attested | Canonical Project09 planning, design and coordination |
 | CC | `/root/htmx_v4_cdc/v4_a09_s02_cc` | Actual spawn `gpt-6-luna`, high, fork_turns none | Sole authorized S2 source writer after intake acknowledgement; owned ignored output/scratch |
 | CRC | `/root/htmx_v4_cdc/v4_a09_s02_crc` | Distinct actual spawn `gpt-6-luna`, high, fork_turns none | Independent review/reproduction, owned scratch; no implementation fixes or canonical writes |
+| Auxiliary fixture CC | `/root/htmx_v4_cdc/v4_a09_s02_fixture_cc` | Actual fresh spawn `gpt-6-luna`, high, fork_turns none | Proposal preparation in owned /private/tmp scratch only; no source-home/canonical writes or independent acceptance |
 | Browser operator | `/root` | Existing Operator-delegated root context | Exclusive IAB/native observations; exact guarded handoffs |
 
 Both fresh contributors were actually spawned into required read-only intake
@@ -44,6 +45,54 @@ All eight RFs remain open; this starts S2 initial execution, with no refinement
 yet and no reset of S1's preserved five-cycle history. Continue through the
 approved arc including independent close/retrospective; do not integrate, push,
 publish, start Arc04 or use another browser.
+
+### Intake and first bounded source checkpoint
+
+CDC accepted the CC's source-cited contract/owner/recipe readback and finite
+affected-case census before source edits. The v4 case-ID authority is
+v4-static-case-census.txt; unqualified case-index.tsv is retained v2. CRC's early
+mention of that older index was corrected before evidence use. Encoding and
+validation reference pages19/24 remain explicit intake inputs.
+
+Pure HCON is anchored at source commit
+`d3d4be70f3fdd580e265da0b0dfcd9c53f118c91`, exactly helper and test. Actual
+author-run [check](artifacts/hcon-checkpoint01-check.log),
+[lint](artifacts/hcon-checkpoint01-lint.log) and
+[test](artifacts/hcon-checkpoint01-test.log) exited0, twelve real test functions.
+[CRC checkpoint](artifacts/hcon-checkpoint01-crc.md) independently compares
+source/emission and the72 ordinary /5 source-only dispositions; it is not an
+independent test rerun or full RF acceptance. The exact case-ID map supersedes
+informal early subgroup counts;77 is a static source population, not77 executed
+tests. All eight RFs remain open for full integration/package/native review.
+
+Initial environmental/loading and authored-test syntax failures remain distinct
+from parser results: default writes/git and test macro work hit workspace EPERM;
+default dependency retrieval failed; a narrow elevated actual CLI route then
+compiled and ran5 initial tests. The expanded test's receiver-binding syntax
+failed compilation before correction; final12/12 followed. Old raw output is
+in tool records rather than invented reconstructed logs; final logs above are
+retained. No cache seed, tool bootstrap, global identity change or bypass flag
+was used. Initial source corrections also established real nullish constructor
+guards and own-data-property construction, corroborated in emitted output.
+
+### Parallel required fixture preparation
+
+To avoid serializing core integration behind the substantial required native
+fixture, CDC assigned the auxiliary implementation context above. It may prepare
+only the six named example files in an owned scratch folder derived from
+immutable S1 Git4bc inputs, with generated output under its own target. This is
+a proposed patch, not another source checkout/worktree; the main CC remains the
+only writer/generator/integrator in the real task worktree. The main CC leaves
+those example source files unchanged until handoff; no existing edit is reverted.
+The auxiliary CC cannot independently accept any code.
+
+CRC completed the bounded HCON review and is temporarily on standby to fit the
+available slots; the same independent context returns after fixture preparation
+for the exact frozen fixture/candidate. It authors no fixes. The helper's
+source-based intake covers literal server oracles/global ingress, byte-preserving
+multipart reads, true DOM/Fetch and existing phase/cleanup checks. All8 RFs,
+scope, pins, root-exclusive IAB and the shared five-refinement cap are unchanged.
+No additional generic framework, validator campaign or browser is authorized.
 
 ## Authority and checkpoint
 
@@ -229,6 +278,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.2 — Record accepted source intake and the bounded HCON unit
+  checkpoint, preserving actual failure/evidence distinctions. Parallelize
+  required fixture proposal work with a fresh explicitly approved implementation
+  context in scratch while retaining one real source writer and independent CRC.
 
 - 2026-12-17 v1.1 — Activate the prepared S2 assignment after verified scoped
   publication and renewed continuous whole-Arc09 authority. Record actual fresh

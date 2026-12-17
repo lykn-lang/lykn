@@ -1,0 +1,18 @@
+  test/htmx/v4-hcon_test.lykn -> target/lykn/test/test/htmx/v4-hcon_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+running 12 tests from ./target/lykn/test/test/htmx/v4-hcon_test.js
+HCON parse preserves flags, coercion, nested paths and quoted dotted keys ... ok (540µs)
+HCON parse preserves the upstream scalar, quoting and JSON cases ... ok (310µs)
+HCON parse supports multiple nested paths and explicit false values ... ok (100µs)
+HCON parse preserves hyperscript selector literals from the frozen corpus ... ok (144µs)
+HCON parse handles empty and other falsey inputs as empty objects ... ok (32µs)
+HCON leading brace JSON fallback parses and propagates malformed JSON ... ok (96µs)
+HCON split protects quoted and bracket commas while preserving empty parts ... ok (105µs)
+HCON split preserves the frozen upstream delimiter edge cases ... ok (62µs)
+HCON merge recursively combines objects and replaces arrays ... ok (39µs)
+HCON merge preserves identity, mutation, and scalar overwrite cases ... ok (43µs)
+HCON merge preserves nested recursion and type replacement cases ... ok (43µs)
+HCON merge replaces non-plain objects and parses HCON sources ... ok (122µs)
+
+ok | 12 passed | 0 failed (3ms)
+
