@@ -1,0 +1,31 @@
+{
+  "author": "Duncan McGreggor",
+  "dependencies": {},
+  "exports": {
+    ".": "./mod.js"
+  },
+  "files": [
+    "*.js",
+    "*.lykn",
+    "*.lyk",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "lisp",
+    "s-expression",
+    "lykn"
+  ],
+  "license": "Apache-2.0",
+  "main": "./mod.js",
+  "name": "@readiness/nonmod",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lykn-lang/lykn.git"
+  },
+  "type": "module",
+  "version": "0.0.1"
+}

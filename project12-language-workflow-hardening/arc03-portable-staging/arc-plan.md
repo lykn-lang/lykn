@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01/S02 closed10/10 each; S04 unissued.
-Version1.15. Read [project plan](../project-plan.md),
+Status: active; S03/S01/S02 closed10/10 each; S04 issued intake-only.
+Version1.16. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -34,6 +34,15 @@ M01–M10 done; complete close/retro/verification/bubble-up normally pushed and
 remotely read back at eff0c22e975baead34440b0bd1dfab08432e1e51. S04 may open;
 whole-arc composition remains open. Source/Book ownership has yielded to CDC.
 [Current S02 verification](slice02-member-runtime-imports/cdc-verification.md).
+
+[S04 complete assignment](slice04-public-exports-and-files/cc-prompt.md) now
+pins clean90c/adf after actual S02 receipt and fresh refs. Its [resolved plan](slice04-public-exports-and-files/slice-plan.md)
+adopts one admitted ordinary/plugin public-output map, exact literal eligible
+files, real-mod-only omission/null npm compatibility and helper-only intent;
+macro stub policy remains separate. Current90c nonmod/manual consumer red is
+retained. Initial phase is full source-cited intake only, all10 rows open;
+committed reviewed pre-edit checkpoint precedes edits. Exact local Deno
+admitted-payload proof is explicitly not npm pack/publish readiness.
 
 Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially
