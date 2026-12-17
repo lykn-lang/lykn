@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active detailing; no slice issued or assigned. Version1.1. [Project plan](../project-plan.md),
+Status: active; S01 issued at44716b85 and assigned intake-only. Version1.2. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
@@ -12,8 +12,9 @@ Whole-Arc04 Autonomous authority, selected CDC6.1SolHigh/CC6LunaHigh/fresh
 different final CDC6.1SolHigh, exact reusable task homes and per-slice FF-normal
 source/Book/planning push/CI/public Pages/latest/integrated endpoint are in the
 project's active authority. Current clean source4bd75e45/Book51ae10d9 and
-planningd1af01e9 equal fresh remote targets; no drift/rebase. CDC owns all three
-task homes until first CC intake/reviewed checkpoint release. Canonical foreign
+planningd1af01e9 equalled fresh remote targets at opening; no product drift/rebase.
+CDC owns product execution until S01's reviewed checkpoint release; its fresh
+selected CC currently reads pinned inputs only. Canonical foreign
 work stays untouched; no new tree solely for its name or inferred writer pause.
 
 All three original slices/five original criteria stay; R06/R07 make standing
@@ -121,6 +122,9 @@ only the stated per-slice source/Book/planning delivery and existing pipeline
 effects, with no language registry release.
 
 ## Version history
+
+- 2026-12-17 v1.2: S01 complete assignment44716b85 published/read back and
+  selected fresh CC assigned intake-only; pre-edit review still required.
 
 - 2026-12-17 v1.1: whole-arc authority/current clean pins, reusable exclusive
   task homes and standing paired remote/independent endpoints made explicit;
