@@ -72,6 +72,17 @@ rendering may add the verified Rust mdBook tool directory, after the same check.
 No fake binaries, test filters, detection edits, disabled gates or tool installs
 to manufacture a result. All actual command environments remain in receipts.
 
+Use supported attempt-owned XDG_CACHE_HOME and DENO_DIR as well. Actual unchanged
+embedded.rs17–65 selects XDG (otherwise HOME/.cache) and takes a writable
+materialization lock; S01 check02 proved sandbox denial of that default lock,
+and the same check succeeded with owned XDG. Copying a known warm Deno cache
+needs explicit provenance/limits, not a cold-install claim. Existing scoped
+127.0.0.1 tests may need narrow tool-sandbox escalation (S01 check03 reached
+266pass/1OS-EPERM); this is separate from product Deno capability grants.
+Future S02/S04/integrated/fresh-review command plans carry these owned cache
+settings and known native execution needs before full gates. Preserve actual
+failed attempts; no source/test repair, filter or broader runtime grant follows.
+
 Actual test-rust/test-publishing include publishing_dry_run.rs and
 publishing_real_packages.rs. Two test bodies conditionally call npm --version
 then npm pack when present; without it they return with a captured SKIP message
