@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01 closed10/10 each; S02 reviewed pre-edit release, then S04.
-Version1.13. Read [project plan](../project-plan.md),
+Status: active; S03/S01 closed10/10 each; S02 product delivered9/10, planning receipt pending; S04 unissued.
+Version1.14. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -25,7 +25,14 @@ Confirmed same-version extraction EC-01 is open with precise P08 receiving row;
 current proof uses empty materialization caches. [S02 full assignment](slice02-member-runtime-imports/cc-prompt.md)
 issued on fresh clean d91/a3da. Actual full source-cited intake and correction01
 precede the reviewed committed phase2 release; M01 done, nine rows open.
-CC exclusively owns allowed product/index/build work until stable paired yield.
+That intake/release observation is historical. S02 now independently accepts
+source90c0a9a6bc436c348019ff4b9d32701f6a1bbe8c / Bookadf82b6a9302060fb37c091bf0217aec997b557a.
+Both are FF-integrated/pushed with exact source50151891807 all6 success and
+Book50151915950 Pages/latest success. Actual public asset897723923 digest,
+four HTML/EPUB payloads and integrated fresh own-bin shadow42/generator0 pass.
+M01–M09 done; complete close/retro/verification awaits actual planning M10
+receipt before S04 dispatch. Source/Book ownership has yielded to CDC.
+[Current S02 verification](slice02-member-runtime-imports/cdc-verification.md).
 
 Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially

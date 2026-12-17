@@ -1,10 +1,17 @@
 ---
 slice: slice02-member-runtime-imports
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Slice02 — Member runtime imports
+
+Current2026-12-17: source90c0a9a6/Bookadf82b6a independently accepted and
+delivered to release0.6/Bookmain with exact CI/Pages/latest success, public
+asset897723923 and integrated current-bin routes verified. M01–M09 done;
+M10 actual planning publication/readback pending. [Verification](cdc-verification.md),
+[close](closing-report.md), [retrospective](cdc-retrospective.md). The initial
+intake and assignment below remain historical; S04 is unissued.
 
 Issued under the whole Arc03 Autonomous authority after S01 actual planning
 publication/readback55bf465f closes R01–R10. First phase is intake-only.

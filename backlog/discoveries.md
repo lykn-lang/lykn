@@ -2454,3 +2454,15 @@ do not suppress/rename a used helper or close wider UNUS by native success.
   payload or CLI cache-lifecycle changes; [exact hashes, commands and limits](../project12-language-workflow-hardening/arc03-portable-staging/slice01-root-runtime-imports/artifacts/embedded-cache-residual.md).
   P12 current proof uses empty attempt-owned materialization caches, distinct
   from warm Deno/npm package caches. No Arc03 compiler/cache repair is inferred.
+
+## S02 public error-doc validation receiving note — 2026-12-17
+
+`D-2612-RDLK` records three observed Rustdoc warnings, not runtime failure:
+config.rs226 literal HOST[:PORT] and two main.rs206 pkg[@version] spans are
+parsed as broken links. Cargo doc at90c exits0; new build_dist error links
+resolve. Those files are unchanged across the doc-only4e→90 correction; no
+pre-arc executable baseline or broad link audit was performed. **Kind:** doc
+gap, **Guess:** Low, **Status:** routed to the actual open [P08 RD-01 receiver](../project08-maintenance/ledger.md#dated-receiving-queue--2026-12-17).
+Re-enter when editing these comments or enforcing Rustdoc warnings; exact raw
+log and scoped correction proof are linked there. No unrelated cleanup or
+source/Book acceptance waiver follows.

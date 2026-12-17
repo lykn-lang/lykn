@@ -15,7 +15,10 @@ Arc03 is now active in execution order S03→S01→S02→S04. S03 source8510/Boo
 are accepted/pushed with exact hosted/public/integrated proof and actual planning
 receipt13ee05da; S03 closes10/10. S01 d91/a3da product endpoints independently
 accepted with current source/native/Book proof and exact CI/publication; actual
-planning55bf465f closes all10. S02 issued intake-only; S04/arc composition open.
+planning55bf465f closes all10. S02 source90c/Bookadf product endpoints accepted:
+exact source50151891807 all6 and Book50151915950 Pages/latest success, actual
+public bytes/digest/integrated current routes. M01–M09 done; actual planning
+receipt M10 pending before S04 dispatch. S04/arc composition remain open.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.

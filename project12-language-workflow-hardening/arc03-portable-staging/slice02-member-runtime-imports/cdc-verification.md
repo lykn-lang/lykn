@@ -125,3 +125,26 @@ No repeated full/native/fence/render gate or no-op Book commit. M01–M08 done;
 M09 awaits fresh refs/FF-only source+Book pushes, exact CI/public Pages/latest
 asset and integrated fresh own-bin/current route. M10 awaits actual planning
 publication/readback and independent close/retro/bubble-up. S04 is not issued.
+
+## Actual delivery — M09 accepted
+
+Fresh main/release0.6/planning/Bookmain refs unchanged; clean ancestors allowed
+FF-only source90c and Bookadf integration and normal pushes. No rebase/manual
+repair/new composition drift. Native remote readbacks equal those exact pins;
+main7f7 unchanged. [Raw sourceCI](artifacts/delivery01/source-run.json)50151891807
+all6 success and [Book workflow](artifacts/delivery01/book-run.json)50151915950
+build/deploy/latest success independently read in full. Four public HTML cmp0;
+immutable EPUB897723923,143731446bytes, digest69a63563…91dc93 matches actual
+download, CRC0, four chapter payload cmp0/nav4/five public destinations0.
+
+Integrated-home fresh90c build/five packages, bin70706b07…858eaa and initially
+empty-XDG current compiler76f9 are actual separate proof. Fresh shadow stage0 /
+original42-assertion run0 / observer42 and generator stage/run0 use whole copies
+and unchanged generated maps. No byte equality with author/CDC7fd is asserted
+across different build homes; actual source HEAD/build/current routes establish
+applicability. [Identity](artifacts/delivery01/identity01.log) and other exact
+raw integrated logs retained. No Node/npm executable on validation PATH.
+
+M01–M09 done, M10 pending actual normal planning push/readback of complete
+verification/[close](closing-report.md)/[retro](cdc-retrospective.md) and bubble-up.
+No code or repeated full/native/Book gate is outstanding. S04 remains unissued.
