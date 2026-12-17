@@ -208,6 +208,17 @@ third actual repair, not a new slice/budget. All RFs stay open. Root alone runs
 the next fresh IAB specimen after independent new-byte readiness, never retries
 the failed page. Actual role dispatch is recorded on handoff.
 
+2026-12-17 actual prompt05 dispatch after commit78a31da7: `spawn_agent` returned
+`/root/htmx_v4_cdc/v4_a09_s01_scope_cc` (worker) and
+`/root/htmx_v4_cdc/v4_a09_s01_scope_crc` (independent default-role reviewer), each
+explicit `model=gpt-6-luna`, `reasoning_effort=high`, `fork_turns=none`. These are
+the actual tool-returned context IDs, not invented provider/session identifiers.
+Both received committed prompt05 and current plan/ledger with complete intake
+before dependent work; acknowledgement/readback is pending at dispatch. Old CC
+and CRC contexts are completed, with no source write authority in this cycle.
+Only new CC may edit observer; new CRC owns a separate scratch root and no fixes.
+CDC planning/index and root-exclusive IAB ownership remain unchanged.
+
 Concurrent synchronization observation before this write: planning/tracking
 cf40fea23870e19f76485909c4f8b9a2617096a1 contains exactly the same Project09
 tree as e972b359 (native diff empty). This task performed no push/rebase/sync;
