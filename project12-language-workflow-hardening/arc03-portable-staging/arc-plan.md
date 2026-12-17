@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03 closed10/10; S01 follow-up03 correction active; then S02→S04.
-Version1.10. Read [project plan](../project-plan.md),
+Status: active; S03 closed10/10; S01 product delivered9/10, planning receipt pending; then S02→S04.
+Version1.11. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -11,11 +11,18 @@ Bookf745425741aa2d160ca338d4f7a09e910e89f9cd; exact sourceCI50106972289 and
 Book50106987555 succeed, actual public Pages/latest EPUB and integrated own-bin
 consumer verified. Actual planning receipt13ee05da closes ten child rows.
 Final closing metadataeadc8830 is published/read back before S01 dispatch. Remaining
-three slices and assembled arc criteria remain open. Current S01 e6/b3 is held
+three slices and assembled arc criteria remain open. Historical S01 e6/b3 was held
 for reproduced wrong root7 fallback and mapped build symlink/outside write;
 [preserved03](slice01-root-runtime-imports/cc-prompt-iteration03.md) issuedcc3e80b7
 required actual clean-pair readback; dated reviewed pre-edit release is recorded
-in the slice plan before03 repair. Independent acceptance/integration stay open.
+in the slice plan before03 repair. Corrected e54/ef60 mechanically rebased onto
+fresh d8a4/ea14 with all-equal range-diffs; current d91e3ba6/a3da36ad independently
+passes full490docs/native35/Book12/tools15/formats/hrefs and real guards/consumers.
+It is FF-pushed, exact source50136655046 all6 green and Book50136688283 public
+Pages/latest EPUB green, actual public bytes/digest and integrated own-bin42
+checked. R01–09 done; R10 actual planning receipt pending. [Current verification](slice01-root-runtime-imports/cdc-verification.md).
+Confirmed same-version extraction EC-01 is open with precise P08 receiving row;
+current proof uses empty materialization caches. S02 packet prepared, not issued.
 
 Current [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially
@@ -324,6 +331,12 @@ the Book lesson. Then rerun the original app relocation with Arc01/02 inputs
 as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
+
+- 2026-12-17 v1.11: independent corrected S01 d91/a3da current proof and actual
+  product/public delivery9/10, EC-01 real P08 receiver, prepared S02 contract;
+  actual planning receipt still required before dispatch. Preserve all old
+  failures/rebases and noncompliant metadata-query provenance; raw receipts
+  replace diagnostic transformations, no historical waiver or npm pack claim.
 
 - 2026-12-17 v1.10: retain S02's original Book16/30-structure paths and add
   coupled CLI/deployment member-limit/generator statements for actual repair;

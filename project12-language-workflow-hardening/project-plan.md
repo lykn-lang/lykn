@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.18"
+version: "1.19"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -51,12 +51,17 @@ actual planning receipt13ee05da closes S03 ten rows; final closing metadata
 eadc8830 is published/read back. S01 complete assignment issued25934129 pins
 accepted8510/f745. Actual full source-cited intake and clean-pair verification
 precede CDC checkpoint5713d5b7. Initial implementation35be and guide repaire6 /
-Bookb3b3 are now held by actual independent review01: admitted root7 incorrectly
+Bookb3b3 were held by actual independent review01: admitted root7 incorrectly
 wins over member42, and a mapped build symlink permits outside-member write.
 Preserved follow-up03/cc3e80b7 actual clean-pair source-cited readback is now
 reviewed; the dated slice checkpoint releases bounded03 repair only after its
-commit. R01 accepted, nine source/Book/delivery rows remain open. No source/Book
-integration or acceptance is inferred.
+commit. Corrected e54/ef60 clean-rebased onto fresh d8a4/ea14; current accepted
+d91e3ba6/a3da36ad passes full490docs, native35, Book12/tools15/formats and actual
+guards/relocated42. FF-normal-pushed release0.6/Bookmain, exact source50136655046
+all6 and Book50136688283 Pages/latest success, actual public bytes/digest and
+integrated own-bin42. R01–09 done; R10 actual planning receipt pending, then S02.
+EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
+here; current proof uses fresh verified materialization. S02 packet prepared.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -65,7 +70,7 @@ formats/attempt evidence; no Arc01 historical-loss exception extends. Paired
 Book examples, real relocated consumers, normal HTML/EPUB and actual useful
 href/destination/context/navigation checks remain mandatory. Edition/designated
 human gates stay separate. P07/P08 residual owners remain open. Current work is
-S01 source-grounded opening after S03's published close. Actual
+S01 delivered product/awaiting planning receipt after S03's published close. Actual
 source dependency orders existing slices S03→S01→S02→S04; root propagation
 must consume the correct shared normalizer. All names/IDs remain; shared
 S01/S02 contract is adopted in Arc03v1.4; accepted S03 API and concrete controls

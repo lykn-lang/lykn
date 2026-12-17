@@ -1,0 +1,92 @@
+---
+slice: slice02-member-runtime-imports
+status: prepared
+version: "1.0"
+---
+
+# Slice02 — Member runtime imports
+
+Prepared under the whole Arc03 Autonomous authority; **not issued/dispatchable
+until S01 R09/R10 actually close and its planning receipt is published**.
+This third executed child preserves original S02 identity and order
+S03→S01→S02→S04. Selected CDCgpt-6.1-sol/high, CCgpt-6-luna/high/fork-none.
+Stop before Arc04; same standing source release0.6/Bookmain/publication/planning
+cadence. Source/Book pins must be refreshed at actual issuance.
+
+Prepared inputs: source d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57, Book
+a3da36ad895aeb5d51cbb3e336c77e483fc47b3f, clean isolated Arc03 homes. The
+owning actual S01 planner only carries exact shared external overrides and
+rejects other overlaps; source stage/root7/member42 rejection is independently
+retained. Member-only generator alias remains absent from generated runtime
+config. These are concrete required repaired populations, not a new audit.
+
+## Binding result and implementation readiness
+
+Use the adopted arc root/member whole-workspace model. Carry ordinary runtime/
+tooling raw member maps at each member's own base, preserving external targets,
+mapping admitted local source/output paths to live staged JS, retaining exact
+member ownership and Deno prefix behavior. Root defaults stay once at root.
+Replace S01's conservative local/prefix overlap rejection with representable
+member mappings; both retained root7/member42 and generator alias witnesses
+must run successfully after whole unchanged dist relocation. Copying all root
+maps to members, invented registry dependencies and consumer-map rescue are
+not solutions. Existing S03 normalization/root npm merge stays authoritative.
+
+Reuse source/output/nested-owner inventory and the new S01 confinement logic;
+do not introduce another source parser/npm parser. Check before dist clearing/
+compilation when invalid ownership is statically known. Existing partial-output
+failure semantics remain, with no general rollback promise. Typed errors name
+member config/alias/target and relevant root conflict context.
+
+Legacy rewriting is specifically root-driven: dist.rs1438–1458 rewrites literal
+import prefixes for raw root keys ending/ with target ./packages/ or
+./target/lykn/build/. A member key covered by such a prefix must also control
+the actually emitted @lykn/ spelling, including exact keys below that prefix;
+not just identical prefix declarations. Diagnose explicit/generated collisions.
+Do not globally rewrite/remove that legacy mechanism or flip plugin preserve-
+bytes mode. Plugin/JSR and macro callers retain their distinct policies.
+
+Member local paths stay under the actual owner, exclude nested registered
+members, reject escapes/absolute/file/symlink/stale/ambiguous output. Accept
+source .lykn/.lyk and owned .js output references backed by such live source,
+even when fresh generated .js is absent. Prefixes must contain owned outputs.
+Cross-member edges use root declarations. This does not extend filesystem
+containment promises to unrelated build or handwritten-JS paths.
+
+Minimum controls: local exact/prefix/source-suffix/generated-output references;
+root7/member42 actual result and root-only7 control; root-prefix/member exact
+and nested-prefix compatibility; member-only npm alias runtime; external exact
+override; relative42; nested/collision/symlink/stale/escape negatives, root guard
+and plugin/macro/live-output protection. Strengthen npm metadata's existing
+member ./packages/lang/ fixture with a real owned nested source; keep that
+mapping and expected legacy @lykn/lang dependency, not a weakened input.
+
+## Paired delivery and evidence
+
+Allowed primary source dist.rs, new tests/member_runtime_imports.rs, narrow
+existing config/stager tests required by actual contracts, guides10/15. No new
+dependency, flags/commands, public exports/files repair or global rewrite.
+Mandatory Book four paths: src/part3/chapter16/6-module-design.md;
+src/part6/chapter30/4-lykn-cli.md and5-project-structure.md;
+src/part6/chapter31/5-deployment.md. Deliver a complete local ownership example
+and update all prior member/generator/unsupported-shadow limitations accurately.
+Chapter38's runtime-vs-browser distinction remains unchanged unless actual need.
+
+Full source make check, publishing, own-bin/fivepackages/citations, actual native
+relocated consumers; changed Book fences nonzero using source cwd/actual bin,
+tools15 and normal HTML/EPUB/actual hrefs. Use new s02/cc01 and s02/cdc01 paths;
+all exact render output/log paths independently !-e/!-L immediately beforehand.
+Restricted native PATH, empty materialization XDG, warm Deno cache provenance,
+two npm bodies explicitly unrun; all helpers/JSON/orchestration Lykn only.
+No Python/Node/npm executable/Elixir or implicit grants; automatic hosted CI
+effects separately authorized. EC-01 remains open in P08; fresh extracted bytes
+must match embedded bytes for every new role/current-lineage proof.
+
+Phase1 full required reading/source-cited readback while both product trees
+clean; CDC must commit actual reviewed pre-edit release before any dependent
+author work. CC then solely owns task product/index/build until stable yield;
+CDC independently reviews/reproduces. Up to5 preserved numbered follow-ups.
+Final exact pair FF normal-push release0.6/Bookmain, sourceCI/Pages/latestEPUB,
+public and integrated own-bin route, then actual planning publication/readback
+before S04 dispatch. Ledger has ten criteria; no child pointers substitute for
+final independent arc composition/wholeBook/changedUnion/formats/receipt review.

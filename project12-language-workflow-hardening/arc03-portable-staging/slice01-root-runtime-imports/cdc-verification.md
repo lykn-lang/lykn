@@ -197,3 +197,20 @@ acceptance, browser screenshot or global navigation audit is claimed.
 **Verdict:** R01–R08 technically accepted, exact pair clean. R09/R10 wait for
 fresh remote/FF/push/CI/public/integrated and planning receipts. No new product
 change or repeated full source gate is needed absent subsequent drift/finding.
+
+## Review02 delivery endpoint — R09 accepted
+
+Fresh targets d8a4/ea14 remained clean ancestors. FF-only integrated and normally
+pushed exact d91e3ba6/a3da36ad; remote readback equal, langmain7f7 unchanged.
+Raw [source](artifacts/delivery01/source-run.json)/[Book](artifacts/delivery01/book-run.json)
+receipts show source50136655046 all6 success and Book50136688283 build/deploy/
+latest success. Public fourHTML cmp0; immutable EPUB897412792 digest matches,
+CRC0, four chapter payload cmp0 and actual destinations/nav pass.
+[Delivery details](artifacts/delivery01/README.md) retain exact integrated own-bin/
+packages/compiler identity and unedited relocated42, setup failures, cancelled
+redundant transfer and rejected diagnostic --jq provenance. Direct raw records
+support acceptance. No additional product change or full rerun occurred.
+
+R01–R09 done. [Close](closing-report.md) and [retro](cdc-retrospective.md) complete
+the independent row walk/residual analysis; R10 waits actual normal planning
+publication/readback. S02 is prepared only, not yet issued/dispatched.
