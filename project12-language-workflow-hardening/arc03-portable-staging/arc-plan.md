@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
 Status: active; S03 closed10/10; S01 follow-up03 correction active; then S02→S04.
-Version1.9. Read [project plan](../project-plan.md),
+Version1.10. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -267,7 +267,7 @@ silently dropping DX02 is not.
 | Planned slice | Source and useful result | Required consumer checks | Mandatory Lykn Book delivery |
 | --- | --- | --- | --- |
 | `slice01-root-runtime-imports` | D-2612-DIST / DX02: `dist.rs` stage_runtime/staged_jsr_imports/write_dist_project_json and dependency metadata consume the agreed ownership model | Original root-only Turso shape and a dependency-free/local control; whole dist copied outside ancestry resolves required imports; npm metadata includes adopted root runtime deps; app/library distinction explicit | `src/part6/chapter30/5-project-structure.md`, `src/part6/chapter30/4-lykn-cli.md`, `src/part6/chapter31/5-deployment.md`: root dependency declaration through staging and real relocation, with clear package/app limits |
-| `slice02-member-runtime-imports` | D-2612-PIMP / new: package imports reach ordinary staged Deno configs; bases/precedence correct for root/member, external and internal aliases | New local-helper fixture resolves and prints42 after relocation; relative-import control still42; root/member conflicts, relative targets and plugin-workspace protected controls; no native/network prerequisite for local case | `src/part3/chapter16/6-module-design.md`, `src/part6/chapter30/5-project-structure.md`: member alias ownership and a complete local dependency example that remains runnable after staging |
+| `slice02-member-runtime-imports` | D-2612-PIMP / new: package imports reach ordinary staged Deno configs; bases/precedence correct for root/member, external and internal aliases | New local-helper fixture resolves and prints42 after relocation; relative-import control still42; retained root7/member42 and generator controls; root/member conflicts, relative targets and plugin-workspace protected controls; no native/network prerequisite for local case | `src/part3/chapter16/6-module-design.md`, `src/part6/chapter30/5-project-structure.md`: complete local dependency and ownership; also `src/part6/chapter30/4-lykn-cli.md` and `src/part6/chapter31/5-deployment.md` to correct the coupled member-limit/generator/portable-staging prose when repaired |
 | `slice03-npm-dependency-identities` | D-2612-NDEP / new: `config.rs::extract_npm_deps` and `dist.rs::write_package_json` normalize bare/prefix/subpath aliases to one correct package identity/version, with explicit unsupported-specifier handling | New fixture emits astring1.9.0 exactly once, never1.9.0/; scoped/unscoped, bare/prefix and supported subpath mappings; deliberate conflicts handled honestly; compatible JSR imports do not become invented npm deps | `src/part6/chapter30/5-project-structure.md`, `src/part6/chapter30/4-lykn-cli.md`: explain one dependency with several import names, faithful staging and registry/alias differences without exposing hand-edited generated manifests |
 | `slice04-public-exports-and-files` | D-2612-NEXP / new: npm main/exports/files derive from admitted source exports and actual staged outputs, sharing existing output normalization where applicable | New entry.js/./helper fixture has no fictional mod.js export; every declared default/subpath exists; nested public target included in npm file admission; real consumer/export resolution and source .lykn-to-.js/plugin protections; string/object/default-only exports covered | `src/part3/chapter16/6-module-design.md`, `src/part6/chapter30/4-lykn-cli.md`, `src/part6/chapter31/5-deployment.md`: export a non-mod entry plus subpath and consume staged package through the supported local workflow |
 
@@ -278,6 +278,15 @@ S04 can use a package without dependencies and need not wait on native setup.
 All share dist/config files: serialize authorship. Arc02 supplies actual config
 selection to full app composition; Arc01 supplies needed app compiler behavior.
 No complete upstream-project closure is required for the minimal fixtures.
+
+S02's four-file Book map retains the original two mandatory lessons and adds
+necessary coupled text. Accepted S03's CLI generator lesson explicitly limits
+member alias runtime support; S01's portable deployment lesson links that same
+limitation and03 repairs add a bounded unsupported-shadow boundary. S02's
+implementation must update those claims together with module design/project
+structure, after inspecting actual accepted S01 prose. No Chapter38 addition
+is implied: its runtime-workspace versus browser distinction stays accurate.
+The project's advertised16/30/31/38 coverage and remaining ownership stay intact.
 
 ## Scope and compatibility protections
 
@@ -315,6 +324,11 @@ the Book lesson. Then rerun the original app relocation with Arc01/02 inputs
 as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
+
+- 2026-12-17 v1.10: retain S02's original Book16/30-structure paths and add
+  coupled CLI/deployment member-limit/generator statements for actual repair;
+  source-grounded staging story must agree across preceding delivered lessons.
+  Project chapter scope unchanged; refresh accepted S01 text before dispatch.
 
 - 2026-12-17 v1.9: independent S01 review01 holds e6/b3 for actual wrong7
   root fallback and mapped build symlink/outside write; preserved03 retains
