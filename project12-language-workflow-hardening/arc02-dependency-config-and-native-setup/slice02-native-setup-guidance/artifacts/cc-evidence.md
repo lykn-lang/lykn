@@ -374,3 +374,88 @@ Source 523c74e02bd8b51cbd23c776d37d605bb25f4a11 and Book
 are in closing-report.md. Source and Book commands, builds and index operations
 are stopped for CDC review. One numbered setup clarification, zero semantic
 candidate refinements. No remote, publication or planning acceptance claimed.
+
+## Follow-up 02 — focused pre-edit intake
+
+Read cc-prompt-iteration02.md in full, current slice-plan, ledger and
+cdc-verification, original cc-prompt and iteration01, and the complete
+cc-evidence above. Read source guide14 in full, including all headings,
+quick-reference and replacement tables. Read cc01 parent and raw/overlay
+project configs, local overlay and generated effective config. Read the
+original add, smoke, frozen, absent, missing-map, missing-env, three
+missing-native and both FFI-denial logs. Read main.rs:718–740, 828–846,
+1140–1198, add.rs:140–182, config.rs:630–737 and
+dependency_add.rs:1–128, 192–231. Read Deno 2.9.6 help info and version,
+and the official config discovery and Node compatibility documentation
+https://docs.deno.com/runtime/fundamentals/configuration/ and
+https://docs.deno.com/runtime/fundamentals/node/ . The original governing
+skills and instructions were loaded in phase1. No additional affected Book
+prose or code is required by this correction.
+
+Guide14 ID05 heading still implies deno.json alone, while its body names
+the Lykn owner and member. ID07 and ID28 bodies point to lykn add, while
+ID28 heading says edit directly and Quick Reference rows 05/06/07/28
+retain stale requirements. ID26 and the replacement table already
+qualify local native layout, but must remain consistent with the corrected
+quick reference. Keep authored ESM and no npm/Node executable rule.
+Correct only affected headings and table entries, preserving other examples.
+
+The original cc01/project.json is a Lykn configuration with manual mode.
+There is no cc01/deno.json or deno.lock. Deno help info identifies
+--config as explicit and deno.json as auto-detected. Deno's config docs
+describe searching the current directory and parents for deno.json/jsonc.
+Thus the original raw/overlay native runs stand at their actual setup,
+but the parent project.json does not establish a Deno ambient conflict.
+Do not reinterpret those results as the required ambient comparison.
+
+The S01 test fixed_turso_uses_owner_auto_under_parent_manual creates a
+real parent deno.json and lock sentinel, asserts owner auto, pins and
+unchanged parent. Its explicit add alone does not exercise ambient info.
+The new proof needs a fresh parent deno.json manual, fresh owner
+project.json auto and no nearer deno.json or node_modules. Inspect the
+scaffold's generated local overlay and preserve owned bytes before
+establishing raw absence. Run ambient deno info on the real pinned npm
+specifier with no --config from that owner and capture its actual cause
+and parent config/lock state. Do not count DNS, parse or sandbox failure.
+Then run the candidate add in the same owner. main.rs:1140–1198 selects
+nearest project.json and upserts before cache preparation. add.rs:154–171
+uses deno info --config that exact owner and its parent as cwd. Preserve
+the ambient parent's bytes/lock state and inspect actual owner pins, lock
+and native file. No symlink, forced Deno mode or implicit grant is needed.
+
+For runtime main.rs:828–846 passes explicit config and runtime arguments.
+config.rs:647–718 generates an effective config for a nonempty local
+imports overlay, rebasing relative imports and removing workspace. The
+corrected proof must execute the unchanged complete Book program from the
+same owner after add, capture actual selected-file FFI denial, scoped
+smoke, fresh frozen readonly verify and absent-DB no-create. A separate
+nonempty overlay must select the inspected target/lykn native file, with
+wrong raw-file denial and correct scoped/frozen success. Keep all cc01
+outputs unchanged. Existing missing-map/env/binary logs retain their
+original scope. No Rust, program, Book or policy change is justified.
+
+Source HEAD 523c74e02bd8b51cbd23c776d37d605bb25f4a11 on
+codex/p12-a02-source and Book HEAD 2c51ecf7893daf45ea7085174c35ac10f75d9e75
+on codex/p12-a02-book were checked with full porcelain branch status and
+cached diff. Both clean, both indexes empty. New cc02 source/Book homes
+were absent. No source/Book edits, builds, tests or Git/index mutations in
+this focused intake. Deno help and documentation were read only.
+Follow-up02 is the first substantive review correction after setup01.
+No missing intake input. Await the committed CDC checkpoint and release.
+
+### CDC follow-up02 pre-edit checkpoint — 2026-12-17
+
+CDC independently read the complete focused intake and compared both concrete
+findings, current source/test/Deno discovery and unchanged Book/program scope.
+The readback correctly rejects the old parent-project inference, requires a
+genuine manual parent deno.json and actual ambient preparation cause before
+candidate add, preserves parent bytes and proves runtime on that resulting
+auto owner. It also identifies every contradictory heading/reference row.
+No missing consequential input or contract change was found.
+
+CDC directly checked full porcelain and HEAD in both task homes after CC's
+stable stop: source523c74e02bd8b51cbd23c776d37d605bb25f4a11 and
+Book2c51ecf7893daf45ea7085174c35ac10f75d9e75, both clean/indexes empty.
+This focused checkpoint is committed before internal follow-up02 edit/control
+release. Original initial candidate/report and cc01 facts remain preserved.
+No acceptance or retroactive conflict proof is supplied by the readback.
