@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.16"
+version: "1.17"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -50,8 +50,12 @@ actual public Pages/latest EPUB and integrated own-bin/consumer checked. Its
 actual planning receipt13ee05da closes S03 ten rows; final closing metadata
 eadc8830 is published/read back. S01 complete assignment issued25934129 pins
 accepted8510/f745. Actual full source-cited intake and clean-pair verification
-precede CDC checkpoint5713d5b7; selected fresh CC is now released to paired phase2
-implementation. R01 accepted, nine source/Book/delivery criteria remain open.
+precede CDC checkpoint5713d5b7. Initial implementation35be and guide repaire6 /
+Bookb3b3 are now held by actual independent review01: admitted root7 incorrectly
+wins over member42, and a mapped build symlink permits outside-member write.
+Preserved follow-up03/cc3e80b7 is in clean-pair readback phase before a new
+committed CDC pre-edit release. R01 accepted, nine source/Book/delivery rows
+remain open. No source/Book integration or acceptance is inferred.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -463,6 +467,12 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.17: independent S01 review01 holds e6/b3 for reproduced wrong
+  root fallback/mapped outside write; preserved03 supplies bounded faithful
+  external overrides/early unsupported local shadowing and mapped confinement,
+  fresh semantic paired gates, and S02 required actual42 re-entry. No scope or
+  historical process waiver; current clean-pair readback precedes repair release.
 
 - 2026-12-17 v1.16: S01 actual full intake/readback and independently checked
   clean pair precede committed5713d5b7 pre-edit release; CC now owns serialized

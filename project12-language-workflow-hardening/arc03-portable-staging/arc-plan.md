@@ -1,6 +1,6 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03 closed10/10; S01 phase2 active (R01 accepted); then S02→S04.
+Status: active; S03 closed10/10; S01 held review01/follow-up03 intake; then S02→S04.
 Version1.9. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
@@ -11,7 +11,11 @@ Bookf745425741aa2d160ca338d4f7a09e910e89f9cd; exact sourceCI50106972289 and
 Book50106987555 succeed, actual public Pages/latest EPUB and integrated own-bin
 consumer verified. Actual planning receipt13ee05da closes ten child rows.
 Final closing metadataeadc8830 is published/read back before S01 dispatch. Remaining
-three slices and assembled arc criteria remain open.
+three slices and assembled arc criteria remain open. Current S01 e6/b3 is held
+for reproduced wrong root7 fallback and mapped build symlink/outside write;
+[preserved03](slice01-root-runtime-imports/cc-prompt-iteration03.md) issuedcc3e80b7
+requires actual clean-pair readback and another committed pre-edit checkpoint.
+No current repair or integration is released merely by this status.
 
 Current [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pins accepted8510/f745 after fresh target fetch. Initially
