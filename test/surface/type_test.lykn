@@ -53,41 +53,47 @@
 
 (test
   "type runtime: zero-field constructors are accessible"
-  (is-equal Red:tag "Red")
-  (is-equal Green:tag "Green")
-  (is-equal Blue:tag "Blue"))
+  (bind red Color:Red)
+  (bind green Color:Green)
+  (bind blue Color:Blue)
+  (is-equal red:tag "Red")
+  (is-equal green:tag "Green")
+  (is-equal blue:tag "Blue"))
 
 (type Option (Some :any value) None)
 
 (test
   "type runtime: constructor with field"
-  (bind s (Some 42))
+  (bind s (Option:Some 42))
   (is-equal s:tag "Some")
   (is-equal s:value 42))
 
-(test "type runtime: zero-field constructor value" (is-equal None:tag "None"))
+(test
+  "type runtime: zero-field constructor value"
+  (bind none Option:None)
+  (is-equal none:tag "None"))
 
 (test
   "type runtime: match on ADT"
-  (bind result (match (Some 10) ((Some v) (+ v 1)) (None 0)))
+  (bind result (match (Option:Some 10) ((Option:Some v) (+ v 1)) (Option:None 0)))
   (is-equal result 11))
 
 (test
   "type runtime: match on zero-field"
-  (bind result (match None ((Some v) v) (None "empty")))
+  (bind result (match Option:None ((Option:Some v) v) (Option:None "empty")))
   (is-equal result "empty"))
 
 (type Shape (Circle :number radius) (Rect :number width :number height))
 
 (test
   "type runtime: typed fields"
-  (bind c (Circle 5))
+  (bind c (Shape:Circle 5))
   (is-equal c:tag "Circle")
   (is-equal c:radius 5))
 
 (test
   "type runtime: multi-field constructor"
-  (bind r (Rect 3 4))
+  (bind r (Shape:Rect 3 4))
   (is-equal r:width 3)
   (is-equal r:height 4))
 
@@ -100,7 +106,7 @@
     :returns
     :number
     :body
-    (match shape ((Circle r) (* 3 r r)) ((Rect w h) (* w h))
+    (match shape ((Shape:Circle r) (* 3 r r)) ((Shape:Rect w h) (* w h))
       (_ (do (throw (new Error "area: received a value outside Shape"))))))
-  (is-equal (area (Circle 10)) 300)
-  (is-equal (area (Rect 3 4)) 12))
+  (is-equal (area (Shape:Circle 10)) 300)
+  (is-equal (area (Shape:Rect 3 4)) 12))
