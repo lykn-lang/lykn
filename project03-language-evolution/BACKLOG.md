@@ -16,6 +16,22 @@
 
 ## How this list stays honest
 
+### Native await of a conditional — 2026-12-17
+
+Arc04 S14's independent generator witness exposed incorrect grouping
+for `(await (? flag left right))`. A reduced reproduction on published
+`90c0a9a6` yielded unresolved promises through native JavaScript
+emission, while public, browser and the native kernel JSON writer
+awaited the selected promise. The checked and stripped pairs agree
+within their respective writers. All six routes exited successfully.
+See the [S14 reproduction and receipts](arc04-qualified-adts/slice14-generator-iterator-typed-discard/artifacts/generator-iterator-typed-discard-delivery.md#native-await-grouping-finding).
+
+The closed [async-expression slice](slice15-async-expression-values/slice-plan.md)
+identified an adjacent native await writer limitation. A future writer
+repair should start from this minimized reproduction and verify operand
+and enclosing expression precedence together. Release placement and
+implementation remain open.
+
 ### Structural usefulness warning scoped — 2026-12-14
 
 [Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)

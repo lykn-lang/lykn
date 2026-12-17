@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.19"
+version: "2.20"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -29,8 +29,10 @@ dependency on a held shape.
 
 2026-12-17. Duncan authorized [S14](slice14-generator-iterator-typed-discard/slice-plan.md)
 for one fixed typed positional discard in the existing one-selection
-generator iterator path. It carries that specific TB-02 residual, with
-the original S10 close and S11 activation handoff preserved.
+generator iterator path. Independent validation accepted
+[`2872d6a5`](slice14-generator-iterator-typed-discard/artifacts/generator-iterator-typed-discard-delivery.md)
+and closed that specific TB-02 residual on its task branch. The
+original S10 close and S11 activation handoff remain authoritative.
 
 2026-12-15. [S10 contextual void admission](slice10-typed-boundary-prerequisites/artifacts/release-void-promotion.md)
 is published at release `c12e0da7` and Book `28d1e050`. TB-03 is done.

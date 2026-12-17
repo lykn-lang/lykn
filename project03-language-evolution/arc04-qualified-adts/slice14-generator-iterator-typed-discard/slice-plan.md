@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice14-generator-iterator-typed-discard
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 depends-on: [slice10-typed-boundary-prerequisites]
 ---
 
@@ -38,3 +38,10 @@ retains its original dispositions. This slice owns this one residual
 TB-02 shape. It leaves the other deferred shapes with Arc04.
 The [compiler assignment](cc-prompt.md) defines the source and
 runtime cases. The [ledger](ledger.md) tracks independent acceptance.
+
+On 2026-12-17, Sol 6.1 High independently accepted exact source
+`2872d6a518b68d7f093417050f5f626d7f58e320` and closed GD-01 through
+GD-03. The [delivery record](artifacts/generator-iterator-typed-discard-delivery.md)
+contains the validation details, replay and the separate native await
+finding. The [retrospective](cdc-retrospective.md) records the
+authoring corrections and independent review.
