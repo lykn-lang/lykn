@@ -1,0 +1,9 @@
+{
+  "imports": {
+    "helper": "./root-helper/root-helper.js"
+  },
+  "workspace": [
+    "./owner-demo",
+    "./root-helper"
+  ]
+}

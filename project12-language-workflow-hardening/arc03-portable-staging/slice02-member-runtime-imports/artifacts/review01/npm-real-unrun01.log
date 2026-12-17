@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/publishing_real_packages.rs (target/debug/deps/publishing_real_packages-0aa9e42847405308)
+
+running 1 test
+SKIP: npm not found on PATH
+test real_packages_dry_run_npm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+

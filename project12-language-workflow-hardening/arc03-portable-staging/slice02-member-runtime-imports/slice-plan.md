@@ -166,3 +166,13 @@ unexpected unrelated failures return with exact scope. Native restricted PATH,
 no Python/Node/npm/Elixir/--jq/helper alternatives and preservation remain.
 CDC retains planning/ref/remote authority and independently checks the final
 comment-only diff before retaining4e/adf evidence and releasing delivery.
+
+### Final technical acceptance
+
+Clean90c0a9a6 adds only16 Rustdoc lines to4e; Bookadf82b6a unchanged. CDC
+independently checked source diff/generated Errors text/all11 variant anchors,
+fresh fmt and committed citations. Full/runtime/source/Book proof remains
+explicitly4e/bin7fd/adf, reconciled to doc-only90c without rerun/no-op Book.
+[Verification](cdc-verification.md) accepts M01–M08; three unrelated Rustdoc
+warnings remain visibly received by P08 RD-01. M09/M10 await actual delivery/
+planning endpoints. No semantic defect, new waiver or broader cleanup.

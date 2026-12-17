@@ -1,0 +1,15 @@
+{
+  "exports": "./mod.js",
+  "imports": {
+    "helper": "./member-helper.js"
+  },
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-slow-types"
+      ]
+    }
+  },
+  "name": "@p12/owner-demo",
+  "version": "0.0.0"
+}

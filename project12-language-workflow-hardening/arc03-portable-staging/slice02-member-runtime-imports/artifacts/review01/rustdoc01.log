@@ -1,0 +1,33 @@
+    Checking lykn-lang v0.6.0 (/private/tmp/lykn-p12-a03-source/crates/lykn-lang)
+    Checking lykn-cli v0.6.0 (/private/tmp/lykn-p12-a03-source/crates/lykn-cli)
+ Documenting lykn-cli v0.6.0 (/private/tmp/lykn-p12-a03-source/crates/lykn-cli)
+warning: unresolved link to `:PORT`
+   --> crates/lykn-cli/src/config.rs:226:35
+    |
+226 | /// Match the host's lexical HOST[:PORT] spelling without applying v2 metadata
+    |                                   ^^^^^ invalid path separator
+    |
+    = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+    = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: `lykn-cli` (lib doc) generated 1 warning
+warning: unknown disambiguator ``
+   --> crates/lykn-cli/src/main.rs:206:54
+    |
+206 |         /// The dependency specifier: jsr:@scope/pkg[@version] or npm:pkg[@version]
+    |                                                      ^
+    |
+    = note: see https://doc.rust-lang.org/1.97.0/rustdoc/write-documentation/linking-to-items-by-name.html#namespaces-and-disambiguators for more info about disambiguators
+    = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: unknown disambiguator ``
+   --> crates/lykn-cli/src/main.rs:206:75
+    |
+206 |         /// The dependency specifier: jsr:@scope/pkg[@version] or npm:pkg[@version]
+    |                                                                           ^
+    |
+    = note: see https://doc.rust-lang.org/1.97.0/rustdoc/write-documentation/linking-to-items-by-name.html#namespaces-and-disambiguators for more info about disambiguators
+
+warning: `lykn-cli` (bin "lykn" doc) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.21s
+   Generated /private/tmp/lykn-p12-a03-source/target/doc/lykn_cli/index.html and 1 other file

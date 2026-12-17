@@ -445,3 +445,39 @@ inspection, manual doc-only diff, one exact-path source commit with trailers,
 and clean paired yield. No full rerun or Book commit is called for. Use the
 literal restricted PATH and fresh `cc02/xdg-cache` if needed. No missing
 input remains. CDC retains product ownership pending its committed release.
+
+## Follow-up02 implementation and stable yield
+
+After the CDC committed checkpoint `f0e29cf6`, I changed only the Rustdoc
+immediately above `build_dist`. Source `90c0a9a6bc436c348019ff4b9d32701f6a1bbe8c`
+is clean on `codex/p12-a03-source`. Book remains clean at
+`adf82b6a9302060fb37c091bf0217aec997b557a` on `codex/p12-a03-book`.
+`source-commit01.diff` shows 16 added doc-comment lines and no executable
+changes. The commit carries both required contiguous trailers.
+
+The new `# Errors` links to configuration, empty workspace, identity,
+root/member/source import and plugin errors, then describes initial import
+planning and plugin validation before dist clearing. It separately names
+language, npm dependency, serialization and I/O failures during later
+sequential staging, which can leave partial output. These statements follow
+the actual `build_dist:2557` and stage/write calls reviewed in intake.
+No rollback or global write-safety guarantee is added.
+
+Under the issued literal restricted PATH, native `which npm node` returned
+1 with no output. `SOURCE/target/p12-a03/s02/cc02/` contains `fmt01.log`
+(`cargo fmt --all -- --check`, exit 0), `rustdoc01.log` (`cargo doc -p
+lykn-cli --no-deps`, exit 0), `citations01.log` (`make check-cited-paths`
+at committed HEAD, exit 0, 64 documents/601 historical citations), and the
+exact commit diff. The fresh `cc02/xdg-cache` was initially empty. Actual
+`target/doc/lykn_cli/dist/fn.build_dist.html` has the Errors heading, working
+links to all listed variants and the preclear/partial-output explanation.
+Rustdoc reported three unrelated pre-existing broken-link warnings in
+`config.rs:226` and `main.rs:206` (two); no new dist.rs warning. Those files
+were unchanged and remain outside the assigned docblock repair.
+
+The unchanged bin still hashes to `7fd099bf65b1c21b082a95e39f7048cd8a5dd9b97312ce74ed48fd19e33df5ed`.
+Full executable/native evidence remains at source `4e484cd3` and that bin,
+with Book `adf82b6a`; no full, publishing, native, Book fence or render rerun
+was made for this comment-only change. No Book commit was made. I yield
+exclusive source/Book mutation, index and build execution ownership to CDC
+now for independent doc-only assessment and delivery.
