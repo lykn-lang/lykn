@@ -1,15 +1,15 @@
 ---
 slice: slice02-member-runtime-imports
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 ---
 
 # Slice02 — Member runtime imports
 
 Current2026-12-17: source90c0a9a6/Bookadf82b6a independently accepted and
 delivered to release0.6/Bookmain with exact CI/Pages/latest success, public
-asset897723923 and integrated current-bin routes verified. M01–M09 done;
-M10 actual planning publication/readback pending. [Verification](cdc-verification.md),
+asset897723923 and integrated current-bin routes verified. M01–M10 done;
+actual normal planning publication/readback eff0c22e975baead34440b0bd1dfab08432e1e51. [Verification](cdc-verification.md),
 [close](closing-report.md), [retrospective](cdc-retrospective.md). The initial
 intake and assignment below remain historical; S04 is unissued.
 

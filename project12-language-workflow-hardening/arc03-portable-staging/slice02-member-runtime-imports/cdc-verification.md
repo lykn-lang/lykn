@@ -148,3 +148,11 @@ raw integrated logs retained. No Node/npm executable on validation PATH.
 M01–M09 done, M10 pending actual normal planning push/readback of complete
 verification/[close](closing-report.md)/[retro](cdc-retrospective.md) and bubble-up.
 No code or repeated full/native/Book gate is outstanding. S04 remains unissued.
+
+### Actual planning receipt — M10 accepted
+
+The preceding pending observation is historical. Normal push71c25e53→
+eff0c22e975baead34440b0bd1dfab08432e1e51 and independent native ls-remote
+equality publish the complete verification, close, retrospective and project/
+arc bubble-up. No rebase or foreign-file/index mutation was needed. M01–M10
+done; S04 and fresh assembled arc assessment remain open.

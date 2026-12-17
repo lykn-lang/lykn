@@ -17,8 +17,9 @@ receipt13ee05da; S03 closes10/10. S01 d91/a3da product endpoints independently
 accepted with current source/native/Book proof and exact CI/publication; actual
 planning55bf465f closes all10. S02 source90c/Bookadf product endpoints accepted:
 exact source50151891807 all6 and Book50151915950 Pages/latest success, actual
-public bytes/digest/integrated current routes. M01–M09 done; actual planning
-receipt M10 pending before S04 dispatch. S04/arc composition remain open.
+public bytes/digest/integrated current routes. All10 child rows done with actual
+normal planning publication/readback eff0c22e975baead34440b0bd1dfab08432e1e51.
+S04/arc composition remain open.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.

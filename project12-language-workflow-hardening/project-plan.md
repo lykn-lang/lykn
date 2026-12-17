@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.21"
+version: "1.22"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -63,8 +63,9 @@ integrated own-bin42. Actual planning55bf465f closes S01 all10. Historical S02
 intake/reviewed checkpoint preceded its edits. S02 now independently accepts
 source90c0a9a6/Bookadf82b6a, FF-pushed release0.6/Bookmain; exact source50151891807
 all6 and Book50151915950 Pages/latest pass, public asset897723923/payloads and
-fresh integrated own-bin shadow42/generator0 verified. M01–M09 done, actual
-planning M10 receipt pending before S04 dispatch; close/retro are prepared.
+fresh integrated own-bin shadow42/generator0 verified. All10 child rows done:
+complete close/retro/bubble-up normally published and remotely read back at
+eff0c22e975baead34440b0bd1dfab08432e1e51. S04 and fresh arc assembly remain open.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
 here; current proof uses fresh verified materialization. S02/S04 and independent
 assembled arc remain open; no future scope or runtime success is inferred.

@@ -1,10 +1,11 @@
-# S02 close — product delivered9/10, planning receipt pending
+# S02 close — accepted and published10/10
 
 Source90c0a9a6bc436c348019ff4b9d32701f6a1bbe8c and
 Bookadf82b6a9302060fb37c091bf0217aec997b557a are independently accepted,
 FF-integrated, normally pushed and remotely read back equal at release0.6 /
-Bookmain. Langmain7f7 unchanged. M01–M09 done; M10 awaits actual planning
-publication/readback. No S04 dispatch or whole-arc close is inferred yet.
+Bookmain. Langmain7f7 unchanged. Complete close/retro/verification/bubble-up
+normally pushed and remotely read back at eff0c22e975baead34440b0bd1dfab08432e1e51;
+M01–M10 done. S04 and whole-arc composition remain open.
 
 Ordinary runtime/tooling members now retain their own raw imports at their
 generated bases, translate confined live source/output targets and preserve

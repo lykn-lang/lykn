@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01 closed10/10 each; S02 product delivered9/10, planning receipt pending; S04 unissued.
-Version1.14. Read [project plan](../project-plan.md),
+Status: active; S03/S01/S02 closed10/10 each; S04 unissued.
+Version1.15. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -30,8 +30,9 @@ source90c0a9a6bc436c348019ff4b9d32701f6a1bbe8c / Bookadf82b6a9302060fb37c091bf02
 Both are FF-integrated/pushed with exact source50151891807 all6 success and
 Book50151915950 Pages/latest success. Actual public asset897723923 digest,
 four HTML/EPUB payloads and integrated fresh own-bin shadow42/generator0 pass.
-M01–M09 done; complete close/retro/verification awaits actual planning M10
-receipt before S04 dispatch. Source/Book ownership has yielded to CDC.
+M01–M10 done; complete close/retro/verification/bubble-up normally pushed and
+remotely read back at eff0c22e975baead34440b0bd1dfab08432e1e51. S04 may open;
+whole-arc composition remains open. Source/Book ownership has yielded to CDC.
 [Current S02 verification](slice02-member-runtime-imports/cdc-verification.md).
 
 Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)

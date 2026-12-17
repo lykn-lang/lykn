@@ -1,6 +1,6 @@
 # Slice02 acceptance ledger
 
-2026-12-17 M01–M09 independently accepted/delivered90c0a9a6/Bookadf82b6a. M10 actual planning receipt open.
+2026-12-17 closed10/10 at90c0a9a6/Bookadf82b6a. Complete independent close/retro/bubble-up normally published and remotely read back at eff0c22e975baead34440b0bd1dfab08432e1e51.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -13,4 +13,4 @@
 | M07 | All four paired Book lessons teach actual supported behavior | Complete programs/commands, nonzero changed fences, prose context matches source/runtime | correctness-grade | Paired Book mandate | done | [Independent14fences and actual examples](cdc-verification.md) | Coupled limitations updated; no publishing readiness claim |
 | M08 | Normal Book formats/navigation independently pass | Tools, new immediately checked literal render paths, actual HTML/EPUB/CRC/hrefs | correctness-grade | Book contract | done | [Independent15tools/normalformats/CRC/ten destinations](cdc-verification.md) | No historical waiver/output overwrite |
 | M09 | Accepted pair reaches authorized product endpoints | Fresh refs/rebase if needed, FF normal push, exact CI/publication/public artifacts/integrated own-bin route | correctness-grade | Standing authority | done | [Actual delivery](cdc-verification.md#actual-delivery--m09-accepted), exact source50151891807/Book50151915950 SUCCESS | release0.6/Bookmain90c/adf; public asset897723923; no force/tag/registry release |
-| M10 | Independent close/retro/bubble-up and planning receipt published | Row walk, verified close, residuals, normal planning sync/push/readback | correctness-grade | Autonomous | open | — | Before S04 dispatch; stop before Arc04 |
+| M10 | Independent close/retro/bubble-up and planning receipt published | Row walk, verified close, residuals, normal planning sync/push/readback | correctness-grade | Autonomous | done | Actual normal push71c25e53→eff0c22e975baead34440b0bd1dfab08432e1e51 and independent ls-remote equality | No rebase/foreign mutation; S04 may open, stop before Arc04 |
