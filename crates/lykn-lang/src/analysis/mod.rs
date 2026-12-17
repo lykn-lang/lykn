@@ -583,6 +583,21 @@ impl Analyze for SurfaceForm {
                     track_references_in_expr(arg, scope);
                 }
             }
+            SurfaceForm::MultiSwap { clauses, .. } => {
+                for (target, func, extra_args) in clauses {
+                    track_references_in_expr(target, scope);
+                    track_references_in_expr(func, scope);
+                    for arg in extra_args {
+                        track_references_in_expr(arg, scope);
+                    }
+                }
+            }
+            SurfaceForm::MultiSet { clauses, .. } => {
+                for (target, value) in clauses {
+                    track_references_in_expr(target, scope);
+                    track_references_in_expr(value, scope);
+                }
+            }
             SurfaceForm::Reset { target, value, .. } | SurfaceForm::Set { target, value, .. } => {
                 track_references_in_expr(target, scope);
                 track_references_in_expr(value, scope);

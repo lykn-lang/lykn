@@ -735,6 +735,42 @@ impl LexicalOwners {
                     );
                 }
             }
+            SurfaceForm::MultiSet { clauses, .. } => {
+                for (index, (target, value)) in clauses.iter().enumerate() {
+                    self.observe_expr(
+                        target,
+                        scope,
+                        &locator
+                            .nested(FunctionPathStep::Child(1))
+                            .nested(FunctionPathStep::Child(index + 1))
+                            .nested(FunctionPathStep::Child(1)),
+                    );
+                    self.observe_expr(
+                        value,
+                        scope,
+                        &locator
+                            .nested(FunctionPathStep::Child(1))
+                            .nested(FunctionPathStep::Child(index + 1))
+                            .nested(FunctionPathStep::Child(2)),
+                    );
+                }
+            }
+            SurfaceForm::MultiSwap { clauses, .. } => {
+                for (index, (target, func, extra_args)) in clauses.iter().enumerate() {
+                    let clause = locator
+                        .nested(FunctionPathStep::Child(1))
+                        .nested(FunctionPathStep::Child(index + 1));
+                    self.observe_expr(target, scope, &clause.nested(FunctionPathStep::Child(1)));
+                    self.observe_expr(func, scope, &clause.nested(FunctionPathStep::Child(2)));
+                    for (arg, value) in extra_args.iter().enumerate() {
+                        self.observe_expr(
+                            value,
+                            scope,
+                            &clause.nested(FunctionPathStep::Child(arg + 3)),
+                        );
+                    }
+                }
+            }
             SurfaceForm::Eq { args, .. } => {
                 for (index, value) in args.iter().enumerate() {
                     self.observe_expr(
@@ -1346,6 +1382,8 @@ impl LexicalOwners {
             | SurfaceForm::Reset { .. }
             | SurfaceForm::Set { .. }
             | SurfaceForm::Swap { .. }
+            | SurfaceForm::MultiSet { .. }
+            | SurfaceForm::MultiSwap { .. }
             | SurfaceForm::Eq { .. }
             | SurfaceForm::NotEq { .. }
             | SurfaceForm::Dissoc { .. }

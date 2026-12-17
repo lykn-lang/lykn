@@ -40,3 +40,31 @@ fn native_grouped_forms_are_rejected_in_consumed_positions() {
             .any(|error| error.message.contains("statement form"))
     );
 }
+
+#[test]
+fn grouped_operands_mark_only_referenced_bindings_as_used() {
+    let source = r#"
+        (bind box (obj :x 0))
+        (bind c (cell 1))
+        (func note :args (:string label :number value) :body value)
+        (func take-cell :body c)
+        (func increase :args (:number old :number n) :body (+ old n))
+        (multi-set! ((box:x (note "grouped" 2))))
+        (multi-swap! (((take-cell) increase (note "argument" 3))))
+    "#;
+    let syntax = reader::read(source).expect("source parses");
+    let forms = classifier::classify(&syntax).expect("source classifies");
+    let unit = analysis::analyze(forms).expect("source analyzes");
+    let unused = unit
+        .diagnostics()
+        .iter()
+        .filter(|diagnostic| diagnostic.message.starts_with("unused binding"))
+        .map(|diagnostic| diagnostic.message.as_str())
+        .collect::<Vec<_>>();
+    for name in ["note", "take-cell", "increase"] {
+        assert!(
+            !unused.iter().any(|message| message.contains(name)),
+            "grouped use of {name} should be tracked; got {unused:?}"
+        );
+    }
+}
