@@ -1,7 +1,7 @@
 //! Scope tracker with binding introduction, usage tracking, and detection
 //! of unused bindings and shadowing.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::codegen::names::to_js_identifier;
 use crate::diagnostics::{Diagnostic, Severity};
@@ -28,6 +28,7 @@ struct ScopeLevel {
 pub struct ScopeTracker {
     stack: Vec<ScopeLevel>,
     diagnostics: Vec<Diagnostic>,
+    runtime_namespaces: HashSet<String>,
 }
 
 impl Default for ScopeTracker {
@@ -45,6 +46,7 @@ impl ScopeTracker {
                 js_names: HashMap::new(),
             }],
             diagnostics: Vec::new(),
+            runtime_namespaces: HashSet::new(),
         }
     }
 
@@ -79,6 +81,19 @@ impl ScopeTracker {
     /// Introduce a new binding in the current scope. Emits a shadowing
     /// warning if the name already exists in an outer scope.
     pub fn introduce(&mut self, name: &str, span: Span, exported: bool, is_constructor: bool) {
+        let js_name = to_js_identifier(name);
+        let namespace_collision =
+            self.stack.len() == 1 && self.runtime_namespaces.contains(&js_name);
+        if namespace_collision {
+            self.diagnostics.push(Diagnostic {
+                severity: Severity::Error,
+                message: format!(
+                    "qualified ADT owner '{js_name}' conflicts with an existing runtime binding"
+                ),
+                span,
+                suggestion: None,
+            });
+        }
         if self.lookup(name).is_some() {
             self.diagnostics.push(Diagnostic {
                 severity: Severity::Warning,
@@ -90,8 +105,8 @@ impl ScopeTracker {
         if let Some(level) = self.stack.last_mut() {
             // DD-49 Rule 6: collision detection — two different lykn names
             // mapping to the same JS identifier within the same scope.
-            let js_name = to_js_identifier(name);
-            if let Some(existing) = level.js_names.get(&js_name)
+            if !namespace_collision
+                && let Some(existing) = level.js_names.get(&js_name)
                 && existing != name
             {
                 self.diagnostics.push(Diagnostic {
@@ -118,6 +133,29 @@ impl ScopeTracker {
                 },
             );
         }
+    }
+
+    /// Mark a compiler-created top-level namespace binding for collision
+    /// checks against ordinary module declarations collected later.
+    pub(crate) fn introduce_runtime_namespace(&mut self, name: &str, span: Span) {
+        let js_name = to_js_identifier(name);
+        if self
+            .stack
+            .last()
+            .is_some_and(|level| level.js_names.contains_key(&js_name))
+        {
+            self.diagnostics.push(Diagnostic {
+                severity: Severity::Error,
+                message: format!(
+                    "qualified ADT owner '{js_name}' conflicts with an existing runtime binding"
+                ),
+                span,
+                suggestion: None,
+            });
+        }
+        self.introduce(name, span, false, false);
+        self.runtime_namespaces.insert(js_name);
+        self.reference(name, span);
     }
 
     /// Record a reference to a binding. Walks the scope stack from innermost

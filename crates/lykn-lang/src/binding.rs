@@ -88,51 +88,50 @@ pub fn is_reserved_word(name: &str) -> bool {
 pub fn validate_reserved_names(forms: &[SExpr]) -> Vec<Diagnostic> {
     walk_bindings(forms)
         .into_iter()
-        .filter_map(|b| {
-            let emitted = crate::codegen::names::to_js_identifier(&b.name);
-            let strict_binding = b.kind != BindingKind::Label
-                && matches!(emitted.as_str(), "eval" | "arguments");
-            if (strict_binding && b.kind != BindingKind::Label) || is_reserved_word(&emitted) {
-                let changed = emitted != b.name;
-                let message = if strict_binding {
-                    if changed {
-                        format!(
-                            "'{}' emits '{}' which is forbidden as a strict-mode binding identifier",
-                            b.name, emitted
-                        )
-                    } else {
-                        format!("'{}' is forbidden as a strict-mode binding identifier", b.name)
-                    }
-                } else if changed {
-                    format!(
-                        "'{}' emits the JavaScript reserved word '{}' and cannot be used as a lykn {}",
-                        b.name,
-                        emitted,
-                        b.kind.describe()
-                    )
-                } else {
-                    format!(
-                        "'{}' is a JavaScript reserved word and cannot be used as a lykn {}",
-                        b.name,
-                        b.kind.describe()
-                    )
-                };
-                Some((b, message))
-            } else {
-                None
-            }
-        })
-        .map(|(b, message)| Diagnostic {
-            severity: Severity::Error,
-            message,
-            span: b.span,
-            suggestion: Some(format!(
-                "rename the {} (e.g. `{}_`)",
-                b.kind.describe(),
-                b.name
-            )),
-        })
+        .filter_map(|binding| validate_reserved_binding(&binding.name, binding.kind, binding.span))
         .collect()
+}
+
+/// Validate one compiler-generated binding with the same rules as a Source
+/// binding discovered by [`validate_reserved_names`].
+pub(crate) fn validate_reserved_binding(
+    name: &str,
+    kind: BindingKind,
+    span: Span,
+) -> Option<Diagnostic> {
+    let emitted = crate::codegen::names::to_js_identifier(name);
+    let strict_binding =
+        kind != BindingKind::Label && matches!(emitted.as_str(), "eval" | "arguments");
+    if !strict_binding && !is_reserved_word(&emitted) {
+        return None;
+    }
+
+    let changed = emitted != name;
+    let message = if strict_binding {
+        if changed {
+            format!(
+                "'{name}' emits '{emitted}' which is forbidden as a strict-mode binding identifier"
+            )
+        } else {
+            format!("'{name}' is forbidden as a strict-mode binding identifier")
+        }
+    } else if changed {
+        format!(
+            "'{name}' emits the JavaScript reserved word '{emitted}' and cannot be used as a lykn {}",
+            kind.describe()
+        )
+    } else {
+        format!(
+            "'{name}' is a JavaScript reserved word and cannot be used as a lykn {}",
+            kind.describe()
+        )
+    };
+    Some(Diagnostic {
+        severity: Severity::Error,
+        message,
+        span,
+        suggestion: Some(format!("rename the {} (e.g. `{name}_`)", kind.describe())),
+    })
 }
 
 /// Which kind of binding position introduced a name.

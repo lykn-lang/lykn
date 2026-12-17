@@ -1051,6 +1051,7 @@ export function emitSurfaceForm(node, h) {
         typeContext,
         declarationOccurrence: h.sourceOccurrence ?? node,
         ownerScope,
+        generatedNames: h.generatedNames,
       });
     default:
       throw new Error(`Unknown surface AST node type: ${node.type}`);
@@ -1860,6 +1861,7 @@ export function emitTypeMacro(args, {
   typeContext,
   declarationOccurrence = null,
   ownerScope,
+  generatedNames,
 } = {}) {
   if (args.length < 2) {
     throw new Error("type requires a name and at least one constructor");
@@ -1939,9 +1941,98 @@ export function emitTypeMacro(args, {
     }
   }
 
-  typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts);
+  const owner = typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts);
+  const activeOutput = () => emitNominalNamespace(typeName, constructors, generatedNames);
+  typeContext.recordEmission?.(owner, forms, activeOutput);
   if (forms.length === 1) return forms[0];
   return forms;
+}
+
+function emitNominalNamespace(typeName, constructors, generatedNames) {
+  const freshName = (hint) => generatedNames?.next?.(hint) ?? gensym(hint);
+  const ownerToken = freshName("adtOwner");
+  const brandKey = freshName("adtBrandKey");
+  const descriptorTable = (name) => array(sym("const"), name,
+    array(sym("object"), array({ type: "string", value: "__proto__" }, sym("null"))));
+  const descriptor = (value, { writable, enumerable, configurable }) => array(sym("object"),
+    array({ type: "string", value: "__proto__" }, sym("null")),
+    array(sym("value"), value),
+    array(sym("writable"), sym(String(writable))),
+    array(sym("enumerable"), sym(String(enumerable))),
+    array(sym("configurable"), sym(String(configurable))));
+  const define = (table, key, value, flags) => array(sym("="), array(sym("get"), table, key),
+    descriptor(value, flags));
+  const applyDescriptors = (target, table) => array(hostReference("ObjectDefineProperties"), target, table);
+  const makeInstance = (caseName, fields, freeze) => {
+    const instance = freshName("adtValue");
+    const table = freshName("adtDescriptors");
+    const body = [
+      array(sym("const"), instance, array(sym("object"))),
+      descriptorTable(table),
+      define(table, { type: "string", value: "tag" },
+        { type: "string", value: toJsIdentifier(caseName) },
+        { writable: false, enumerable: true, configurable: false }),
+      define(table, brandKey, ownerToken,
+        { writable: false, enumerable: false, configurable: false }),
+    ];
+    for (const field of fields) {
+      const name = toJsIdentifier(field.name.value);
+      if (name === "tag") throw new Error(`type '${typeName.value}' case '${caseName}' reserves field name 'tag'`);
+      body.push(define(table, { type: "string", value: name }, field.name,
+        { writable: true, enumerable: true, configurable: true }));
+    }
+    body.push(applyDescriptors(instance, table));
+    body.push(array(sym("return"), freeze ? array(hostReference("ObjectFreeze"), instance) : instance));
+    return array(array(sym("=>"), array(), array(sym("block"), ...body)));
+  };
+
+  const names = new Set();
+  const namespaceTable = freshName("adtNamespaceDescriptors");
+  const namespaceEntries = [descriptorTable(namespaceTable)];
+  for (const ctor of constructors) {
+    const caseName = ctor.type === "atom" ? ctor.value : ctor.values[0].value;
+    const normalized = toJsIdentifier(caseName);
+    if (names.has(normalized)) {
+      throw new Error(`type '${typeName.value}' has duplicate or normalized-colliding case '${caseName}'`);
+    }
+    names.add(normalized);
+    const fields = ctor.type === "atom" ? [] : parseTypedParams({ type: "list", values: ctor.values.slice(1) });
+    const fieldNames = new Set();
+    for (const field of fields) {
+      const fieldName = toJsIdentifier(field.name.value);
+      if (fieldName === "tag") throw new Error(`type '${typeName.value}' case '${caseName}' reserves field name 'tag'`);
+      if (fieldNames.has(fieldName)) throw new Error(`type '${typeName.value}' case '${caseName}' has duplicate or normalized-colliding field '${field.name.value}'`);
+      fieldNames.add(fieldName);
+    }
+    let value;
+    if (fields.length === 0) {
+      value = freshName("adtSingleton");
+      const init = array(sym("const"), value, makeInstance(caseName, [], true));
+      namespaceEntries.push(init);
+    } else {
+      const caseValue = freshName("adtConstructor");
+      const params = fields.map((field) => field.name);
+      const checks = fields.map((field) => buildTypeCheck(field.name, field.typeKw, caseName, "field")).filter(Boolean);
+      const instance = makeInstance(caseName, fields, false);
+      const fnBody = [...checks, array(sym("return"), instance)];
+      namespaceEntries.push(array(sym("const"), caseValue,
+        array(sym("lambda"), array(...params), ...fnBody)));
+      value = caseValue;
+    }
+    namespaceEntries.push(define(namespaceTable, { type: "string", value: normalized }, value,
+      { writable: false, enumerable: true, configurable: false }));
+  }
+  const namespace = freshName("adtNamespace");
+  const body = [
+    array(sym("const"), ownerToken, array(hostReference("Symbol"))),
+    array(sym("const"), brandKey,
+      array(hostReference("SymbolFor"), { type: "string", value: "lykn.adt.owner.v1" })),
+    ...namespaceEntries,
+    array(sym("const"), namespace, applyDescriptors(array(sym("object")), namespaceTable)),
+    array(sym("return"), array(hostReference("ObjectFreeze"), namespace)),
+  ];
+  const initializer = array(array(sym("=>"), array(), array(sym("block"), ...body)));
+  return markKernel(array(sym("const"), typeName, initializer));
 }
 
 /**
