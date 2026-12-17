@@ -1275,4 +1275,37 @@ mod tests {
         compile_source(source, Some(Path::new("qualified-call.lyk")), false, true)
             .expect("legacy .lyk route preserves its exempt behavior");
     }
+
+    #[test]
+    fn strict_active_case_export_fails_in_check_and_both_compile_modes() {
+        let source = "(type Outcome (Accepted :number value) Rejected)\n\
+                      (bind useOutcome (Outcome:Accepted 7))\n\
+                      (exports Accepted)";
+        let path = Path::new("active-case-export.lykn");
+        let expected = "legacy case export 'Accepted' cannot be emitted for active ADT 'Outcome'";
+
+        for strip_assertions in [false, true] {
+            let error = compile_source(source, Some(path), strip_assertions, true)
+                .expect_err("strict compile rejects the removed case export before emission");
+            assert!(
+                error.to_string().contains(expected),
+                "unexpected error: {error}"
+            );
+        }
+        let error = check_strict(source, path).expect_err("strict check shares export provenance");
+        assert!(
+            error.to_string().contains(expected),
+            "unexpected error: {error}"
+        );
+
+        compile_source_lax(source, Some(path), false, true)
+            .expect("explicit lax compilation retains legacy case exports");
+        compile_source(
+            source,
+            Some(Path::new("active-case-export.lyk")),
+            false,
+            true,
+        )
+        .expect("whole-unit legacy kernel route retains its current behavior");
+    }
 }

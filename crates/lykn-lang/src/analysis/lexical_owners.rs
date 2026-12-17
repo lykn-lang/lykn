@@ -93,6 +93,7 @@ pub(super) struct LexicalOwners {
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     forward_owners: HashMap<String, OwnerRef>,
     visible: HashMap<String, Option<OwnerRef>>,
+    root_bindings: HashMap<String, RootBindingFact>,
     capture_qualified_calls: bool,
     qualified_calls: Vec<QualifiedCall>,
     qualified_values: Vec<QualifiedValue>,
@@ -132,6 +133,13 @@ struct QualifiedPatternUse {
     parent: Option<(u64, usize)>,
 }
 
+#[derive(Debug, Clone)]
+struct RootBindingFact {
+    span: Span,
+    source_ordinal: usize,
+    alias_owner: Option<OwnerRef>,
+}
+
 #[derive(Debug, Default)]
 pub(super) struct OwnerFacts {
     fields: HashMap<FieldLocator, OwnerRef>,
@@ -153,6 +161,7 @@ impl LexicalOwners {
             function_headers: HashMap::new(),
             forward_owners,
             visible: HashMap::new(),
+            root_bindings: HashMap::new(),
             capture_qualified_calls,
             qualified_calls: Vec::new(),
             qualified_values: Vec::new(),
@@ -171,6 +180,13 @@ impl LexicalOwners {
 
     pub(super) fn qualified_pattern_producer(&self, id: u64) -> Option<&CaseRef> {
         self.resolved_pattern_producers.get(&id)
+    }
+
+    /// Returns the exact module-scope source binding occurrence and, for a
+    /// direct namespace alias, its independently resolved ADT owner.
+    pub(super) fn root_binding(&self, name: &str) -> Option<(usize, Span, Option<&OwnerRef>)> {
+        let fact = self.root_bindings.get(name)?;
+        Some((fact.source_ordinal, fact.span, fact.alias_owner.as_ref()))
     }
 
     pub(super) fn validate_qualified_calls(
@@ -565,7 +581,14 @@ impl LexicalOwners {
                     );
                     self.visible = visible;
                 }
-                collect_visible_bindings(form, true, &self.forward_owners, &mut self.visible);
+                collect_visible_bindings(
+                    form,
+                    source_ordinal,
+                    true,
+                    &self.forward_owners,
+                    &mut self.visible,
+                    &mut self.root_bindings,
+                );
             }
         }
     }
@@ -675,6 +698,12 @@ impl LexicalOwners {
         );
         self.visible = visible;
         let owner = alias_owner(pattern, value, &self.visible, &self.forward_owners);
+        record_root_pattern(
+            pattern,
+            owner.clone(),
+            source_ordinal,
+            &mut self.root_bindings,
+        );
         introduce_pattern(pattern, owner, &mut self.visible);
     }
 
@@ -2500,40 +2529,67 @@ fn lookup_owner(
 
 fn collect_visible_bindings(
     form: &SurfaceForm,
+    source_ordinal: usize,
     aliases_allowed: bool,
     forward_owners: &HashMap<String, OwnerRef>,
     visible: &mut HashMap<String, Option<OwnerRef>>,
+    root_bindings: &mut HashMap<String, RootBindingFact>,
 ) {
     match form {
         SurfaceForm::Bind { name, value, .. } => {
             let owner = aliases_allowed
                 .then(|| alias_owner(name, value, visible, forward_owners))
                 .flatten();
+            record_root_pattern(name, owner.clone(), source_ordinal, root_bindings);
             introduce_pattern(name, owner, visible);
         }
         SurfaceForm::BindGroup { bindings, .. } => {
             for binding in bindings {
-                introduce_pattern(
-                    &binding.name,
-                    aliases_allowed
-                        .then(|| {
-                            alias_owner(&binding.name, &binding.value, visible, forward_owners)
-                        })
-                        .flatten(),
-                    visible,
-                );
+                let owner = aliases_allowed
+                    .then(|| alias_owner(&binding.name, &binding.value, visible, forward_owners))
+                    .flatten();
+                record_root_pattern(&binding.name, owner.clone(), source_ordinal, root_bindings);
+                introduce_pattern(&binding.name, owner, visible);
             }
         }
-        SurfaceForm::Func { name, .. } | SurfaceForm::Genfunc { name, .. } => {
+        SurfaceForm::Func {
+            name, name_span, ..
+        }
+        | SurfaceForm::Genfunc {
+            name, name_span, ..
+        } => {
+            root_bindings.insert(
+                name.clone(),
+                RootBindingFact {
+                    span: *name_span,
+                    source_ordinal,
+                    alias_owner: None,
+                },
+            );
             visible.insert(name.clone(), None);
         }
         SurfaceForm::Class { name, .. } => {
-            if let Some(name) = name.as_atom() {
-                visible.insert(name.to_string(), None);
+            if let Some(source_name) = name.as_atom() {
+                root_bindings.insert(
+                    source_name.to_owned(),
+                    RootBindingFact {
+                        span: name.span(),
+                        source_ordinal,
+                        alias_owner: None,
+                    },
+                );
+                visible.insert(source_name.to_string(), None);
             }
         }
         SurfaceForm::Async { inner, .. } => {
-            collect_visible_bindings(inner, false, forward_owners, visible);
+            collect_visible_bindings(
+                inner,
+                source_ordinal,
+                false,
+                forward_owners,
+                visible,
+                root_bindings,
+            );
         }
         SurfaceForm::Export { inner, .. } => {
             let inline_bind = matches!(
@@ -2542,9 +2598,11 @@ fn collect_visible_bindings(
             );
             collect_visible_bindings(
                 inner,
+                source_ordinal,
                 aliases_allowed && inline_bind,
                 forward_owners,
                 visible,
+                root_bindings,
             );
         }
         SurfaceForm::KernelPassthrough { raw, .. } => {
@@ -2561,10 +2619,37 @@ fn collect_visible_bindings(
                 })
             };
             for site in sites {
+                root_bindings.insert(
+                    site.name.clone(),
+                    RootBindingFact {
+                        span: site.span,
+                        source_ordinal,
+                        alias_owner: None,
+                    },
+                );
                 visible.insert(site.name, None);
             }
         }
         _ => {}
+    }
+}
+
+fn record_root_pattern(
+    pattern: &SExpr,
+    alias_owner: Option<OwnerRef>,
+    source_ordinal: usize,
+    root_bindings: &mut HashMap<String, RootBindingFact>,
+) {
+    let alias_owner = pattern.as_atom().and(alias_owner);
+    for site in binding_names_in_pattern(pattern, BindingKind::Bind) {
+        root_bindings.insert(
+            site.name,
+            RootBindingFact {
+                span: site.span,
+                source_ordinal,
+                alias_owner: alias_owner.clone(),
+            },
+        );
     }
 }
 

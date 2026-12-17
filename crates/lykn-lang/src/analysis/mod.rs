@@ -350,6 +350,11 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
         diagnostics.extend(lexical_owners.validate_qualified_calls(&local_types, forms));
         diagnostics.extend(lexical_owners.validate_qualified_patterns(&local_types, forms));
         lexical_owners.activate_qualified_private_owners(&mut local_types, forms);
+        diagnostics.extend(private_case_export_diagnostics(
+            forms,
+            &local_types,
+            &lexical_owners,
+        ));
     }
 
     // Preserve full owner metadata for activated declarations while omitting
@@ -425,6 +430,71 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
         local_types,
         lexical_owners,
     }
+}
+
+/// Reject a named legacy case export only when strict qualified use removes
+/// its last source binding. Export resolution uses exact source spellings;
+/// JavaScript-name normalization remains a separate emission concern.
+fn private_case_export_diagnostics(
+    forms: &[SurfaceForm],
+    local_types: &LocalTypes,
+    lexical_owners: &LexicalOwners,
+) -> Vec<Diagnostic> {
+    let mut case_exports = std::collections::HashMap::<String, (Option<String>, bool)>::new();
+    let mut active_namespaces = std::collections::HashSet::new();
+    for source_ordinal in 0..forms.len() {
+        let Some(declaration) = local_types.declaration_at_forms(forms, source_ordinal) else {
+            continue;
+        };
+        let Some(cases) = local_types.cases_at(source_ordinal) else {
+            continue;
+        };
+        let active = local_types.is_active_at(source_ordinal);
+        if active {
+            active_namespaces.insert(declaration.name.to_owned());
+        }
+        for case in cases {
+            let Some(case_name) = local_types.case_name(case, forms) else {
+                continue;
+            };
+            let fact = case_exports.entry(case_name.to_owned()).or_default();
+            if active {
+                fact.0.get_or_insert_with(|| declaration.name.to_owned());
+            } else {
+                fact.1 = true;
+            }
+        }
+    }
+
+    let mut diagnostics = Vec::new();
+
+    for form in forms {
+        let SurfaceForm::Exports { names, .. } = form else {
+            continue;
+        };
+        for exported in names {
+            let Some(export_name) = exported.as_atom() else {
+                continue;
+            };
+            if lexical_owners.root_binding(export_name).is_some() {
+                continue;
+            }
+            if active_namespaces.contains(export_name) {
+                continue;
+            }
+
+            if let Some((Some(owner), false)) = case_exports.get(export_name) {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!("legacy case export '{export_name}' cannot be emitted for active ADT '{owner}'"),
+                    span: exported.span(),
+                    suggestion: None,
+                });
+            }
+        }
+    }
+
+    diagnostics
 }
 
 // ---------------------------------------------------------------------------
@@ -1963,6 +2033,110 @@ mod tests {
             .collect();
         assert_eq!(errors.len(), 1, "unexpected diagnostics: {failure}");
         errors[0]
+    }
+
+    #[test]
+    fn strict_source_rejects_only_dangling_active_case_exports() {
+        let source = "(type Outcome (Accepted :number value) Rejected)\n\
+                     (bind own (Outcome:Accepted 7))\n\
+                     (exports Accepted)";
+        let parsed = crate::reader::read(source).expect("source reads");
+        let export_span = parsed[2]
+            .as_list()
+            .and_then(|values| values.get(1))
+            .expect("export name exists")
+            .span();
+        let failure = analyze_strict_source_text(source)
+            .expect_err("active owner cannot leave a dangling legacy case export");
+        let diagnostic = only_error(&failure);
+        assert_eq!(
+            diagnostic.message,
+            "legacy case export 'Accepted' cannot be emitted for active ADT 'Outcome'"
+        );
+        assert_eq!(diagnostic.span, export_span);
+
+        for source in [
+            "(type Label (Text :string value))\n\
+             (func Text :args () :body \"ordinary\")\n\
+             (bind value (Label:Text \"qualified\"))\n\
+             (exports Text)",
+            "(type Label (Text :string value))\n\
+             (import \"./values.js\" Text)\n\
+             (bind value (Label:Text \"qualified\"))\n\
+             (exports Text)",
+            "(type Label (some_case))\n\
+             (func someCase :args () :body 1)\n\
+             (bind value Label:some_case)\n\
+             (exports someCase)",
+            "(type Label (Text :string value))\n\
+             (kernel:const Text 17)\n\
+             (bind value (Label:Text \"qualified\"))\n\
+             (exports Text)",
+        ] {
+            analyze_strict_source_text(source).unwrap_or_else(|failure| {
+                panic!("source should preserve its actual binding:\n{source}\n{failure}")
+            });
+        }
+
+        for source in [
+            "(type First Second)\n\
+             (type Second Third)\n\
+             (bind a First:Second)\n\
+             (bind b Second:Third)\n\
+             (exports Second)",
+            "(type Box (Box :number value))\n\
+             (bind useBox (Box:Box 1))\n\
+             (exports Box)",
+            "(type First Common)\n\
+             (type Second Common)\n\
+             (bind a First:Common)\n\
+             (exports Common)",
+        ] {
+            analyze_strict_source_text(source).unwrap_or_else(|failure| {
+                panic!("source should retain an actually emitted export:\n{source}\n{failure}")
+            });
+        }
+
+        let nested = "(type Label (Text :string value))\n\
+                      (func nested :args () :body (bind Text 1))\n\
+                      (bind value (Label:Text \"qualified\"))\n\
+                      (exports Text)";
+        let failure = analyze_strict_source_text(nested)
+            .expect_err("nested binding cannot supply a module export");
+        assert_eq!(
+            only_error(&failure).message,
+            "legacy case export 'Text' cannot be emitted for active ADT 'Label'"
+        );
+
+        let alias = "(type Label (Text :string value))\n\
+                     (bind Text Label)\n\
+                     (bind value (Label:Text \"qualified\"))\n\
+                     (exports Text)";
+        let parsed = crate::reader::read(alias).expect("alias source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("alias source classifies");
+        let collected = collect_analysis_inputs(&forms, true);
+        let (alias_ordinal, alias_span, owner) = collected
+            .lexical_owners
+            .root_binding("Text")
+            .expect("direct alias binding provenance is retained");
+        let owner = owner.expect("alias owner is separate from ordinary binding facts");
+        assert_eq!(alias_ordinal, 1);
+        assert_eq!(collected.local_types.owner_source_ordinal(owner), Some(0));
+        let expected_alias_span = parsed[1]
+            .as_list()
+            .and_then(|values| values.get(1))
+            .expect("alias binding name exists")
+            .span();
+        assert_eq!(alias_span, expected_alias_span);
+        assert!(collected.local_types.is_active_at(0));
     }
 
     #[test]
