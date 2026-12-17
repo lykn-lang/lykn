@@ -8,6 +8,10 @@ and the route and preservation checks in the delivery contract.
 The [D28 delivery](artifacts/two-selections-one-iterator-delivery.md)
 verifies the bounded two-selection lane and paired Book lesson locally.
 TB-02, TB-04 and TB-05 retain their open status.
+The [D28 paired rebase verification](artifacts/two-selections-one-iterator-rebase.md)
+accepts compiler `96ab9222` and Book `422d91ea` on their rebased
+task branches, including actual D27/D29 preservation and Book
+execution, tooling and render checks.
 
 The [parallel D19 mechanism proof](artifacts/generator-live-binding-proof.md)
 independently accepted the fixed named synchronous witness on release

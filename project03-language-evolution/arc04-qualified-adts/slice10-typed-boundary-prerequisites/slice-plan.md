@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.54"
+version: "1.55"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -20,6 +20,11 @@ the chosen implementation. Luna 6 High authors and Sol 6.1 High reviews.
 The [D28 delivery receipt](artifacts/two-selections-one-iterator-delivery.md)
 records the verified compiler `7c939a36`, Book `7f130e1`, and the remaining
 Slice 10 boundaries. Promotion is pending separate authority.
+The [independently verified rebase](artifacts/two-selections-one-iterator-rebase.md)
+accepts compiler `96ab9222` on published `2f15f7cb` and Book
+`422d91ea` on `8fa1a55d`. The paired replay preserves D27/D29
+and the original D28 behavior. Both rebased commits have dedicated
+local task branches.
 
 2026-12-14. Opened from independently validated and published
 `release/0.6.x` at `7a5db68775731931c081119860bc5557715a4cdc`
@@ -461,6 +466,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-17 v1.55. Independently accept the rebased D28 compiler
+  and Book pair after green hosted D27/D29 release validation.
 
 - 2026-12-16 v1.53. Accept selected-clause typed positional discard
   projection after independent replay on the latest release base.
