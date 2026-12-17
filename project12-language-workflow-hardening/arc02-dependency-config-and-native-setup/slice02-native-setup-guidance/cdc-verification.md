@@ -172,3 +172,30 @@ home, preserving all bytes, and removed only empty own parent directories.
 No old render or foreign file was moved. Fresh review owns separate arc outputs;
 CDC performs no concurrent task builds/runtime/render. Integrated-release
 own-bin/packages and actual route proof still await serialized execution yield.
+
+## N09 complete: exact hosted and integrated endpoint
+
+Source CI50023595305 at exact124945c1 completed SUCCESS, all six jobs,
+including publishing pipeline, full Rust+JS+Lykn, Layer2 Rust, docs, lint and
+bundle size. No failed-job retry was needed for this S02 endpoint. Book
+publication50023601032 remains SUCCESS at exacta83053c5, with actual public
+Pages/asset proof above. Raw final JSON/HTTP receipt files are retained in
+source target/p12-a02/s02/delivery01/ alongside downloaded publication bytes.
+
+After the fresh reviewer explicitly yielded SOURCE execution, CDC freshly
+built the integrated release home own binary and all five packages, not the
+task binary or an installed version label. Fresh01.log is under integrated
+target/p12-a02/s02/integrated01/. Both bin/lykn and target/release/lykn SHA256
+4033aad6ff81fb2a2f5e0cf7c8fc7302c928db2ec56186bb401ffa7c9e7f61a4.
+Copied the tracked Lykn-only driver to that fresh evidence home, changing only
+host/output bindings, checked it, then ran actual integrated CLI controls.
+All13 expected outcomes pass, including genuine ambient red/owner add green,
+raw/effective native denial/success, fresh frozen readonly and absent DB
+no-create. Real program/assertions and inherited warnings remain intact.
+No broader runtime grants were added; helper invocation grants only its own
+output tree, actual Book source and exact child CLI/Deno executables. Native
+subprocess grants remain the measured scopes. Necessary tool sandbox/cache
+escalation is distinct from product capabilities. Both integrated source and
+Bookmain tracked/index states remain clean. N09 is done; N10 still awaits
+normal planning push/readback. Fresh independent arc formats/assessment and
+formal arc closure remain separate.
