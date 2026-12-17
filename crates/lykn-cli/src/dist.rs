@@ -68,6 +68,15 @@ pub enum DistError {
         #[source]
         source: Box<config::NpmDependencyError>,
     },
+
+    /// A root import cannot be represented by the staged workspace.
+    #[error("invalid root import in {} for {alias:?} targeting {target:?}: {message}", path.display())]
+    RootImport {
+        path: PathBuf,
+        alias: String,
+        target: String,
+        message: String,
+    },
 }
 
 // ---------------------------------------------------------------------------
@@ -872,6 +881,185 @@ pub fn validate_plugin_build_outputs(
     Ok(program)
 }
 
+fn root_import_error(
+    project_root: &Path,
+    alias: &str,
+    target: &str,
+    message: impl Into<String>,
+) -> DistError {
+    DistError::RootImport {
+        path: project_root.join("project.json"),
+        alias: alias.to_owned(),
+        target: target.to_owned(),
+        message: message.into(),
+    }
+}
+
+// Root aliases describe the whole relocated workspace. Resolve them against
+// source ownership, never against possibly stale build directory contents.
+fn staged_runtime_imports(
+    project_root: &Path,
+    imports: &IndexMap<String, String>,
+    packages: &[WorkspacePackage],
+) -> Result<IndexMap<String, String>, DistError> {
+    let mut staged = IndexMap::new();
+    let mut compatibility = Vec::new();
+    for (alias, target) in imports {
+        if ["npm:", "jsr:", "https://", "http://"]
+            .iter()
+            .any(|scheme| target.starts_with(scheme))
+        {
+            staged.insert(alias.clone(), target.clone());
+            continue;
+        }
+        let invalid = |message: &str| root_import_error(project_root, alias, target, message);
+        if !target.starts_with("./") || target.contains(['?', '#', '%']) {
+            return Err(invalid("unsupported local target"));
+        }
+        let prefix = alias.ends_with('/');
+        if prefix != target.ends_with('/') {
+            return Err(invalid("alias and target must agree on directory prefix"));
+        }
+        let path = clean_relative_path(target.trim_end_matches('/'))
+            .ok_or_else(|| invalid("unsafe local target"))?;
+        let mut owners = Vec::new();
+        for package in packages {
+            let Some(member) = clean_relative_path(&package.member) else {
+                continue;
+            };
+            if !(member.starts_with("packages") || member.starts_with("lib")) {
+                continue;
+            }
+            let build = PathBuf::from("target/lykn/build").join(&package.short_name);
+            for (base, built) in [(&member, false), (&build, true)] {
+                if let Ok(relative) = path.strip_prefix(base) {
+                    owners.push((
+                        base.components().count(),
+                        package,
+                        relative.to_path_buf(),
+                        built,
+                    ));
+                }
+            }
+        }
+        owners.sort_by_key(|owner| std::cmp::Reverse(owner.0));
+        let Some((depth, package, relative, built)) = owners.first() else {
+            return Err(invalid(
+                "target is outside registered source and build namespaces",
+            ));
+        };
+        if owners.get(1).is_some_and(|next| next.0 == *depth) {
+            return Err(invalid("ambiguous workspace owner"));
+        }
+        if package.config.lykn.kind == PackageKind::MacroModule {
+            continue;
+        }
+        let nested = nested_workspace_members(package, packages)?;
+        let entries = package_js_output_sources(&package.source, &nested)?;
+        let canonical_root = project_root
+            .canonicalize()
+            .map_err(|source| DistError::Io {
+                path: project_root.to_path_buf(),
+                source,
+            })?;
+        let member = clean_relative_path(&package.member)
+            .ok_or_else(|| invalid("unsafe workspace member"))?;
+        let source_root = canonical_root.join(member);
+        let source_relative_target = if *built && !prefix {
+            let mut candidates = entries.iter().filter(|(source, output)| {
+                output == relative
+                    || source
+                        .strip_prefix(&package.source)
+                        .is_ok_and(|p| p == relative)
+            });
+            let Some((source, _)) = candidates.next() else {
+                return Err(invalid("target has no live owned JavaScript output"));
+            };
+            if candidates.next().is_some() {
+                return Err(invalid("target has multiple live owned JavaScript outputs"));
+            }
+            source
+                .strip_prefix(&package.source)
+                .map_err(|_| invalid("invalid source inventory"))?
+        } else {
+            relative.as_path()
+        };
+        let source_target = source_root.join(source_relative_target);
+        let canonical_target = source_target
+            .canonicalize()
+            .map_err(|_| invalid("source target does not exist"))?;
+        if canonical_target != source_target || !canonical_target.starts_with(&source_root) {
+            return Err(invalid("target resolves through a symlink"));
+        }
+        if nested
+            .iter()
+            .any(|member| canonical_target.starts_with(&member.root))
+        {
+            return Err(invalid("target belongs to a nested workspace member"));
+        }
+        let mut matches = Vec::new();
+        for (source, output) in entries {
+            let source_relative = source
+                .strip_prefix(&package.source)
+                .map_err(|_| invalid("invalid source inventory"))?;
+            let matches_target = if prefix {
+                source_relative.starts_with(relative) && source_relative != relative
+            } else {
+                source_relative == relative || (*built && output == *relative)
+            };
+            if matches_target {
+                let expected = source_root.join(source_relative);
+                if source.canonicalize().ok().as_ref() != Some(&expected) {
+                    return Err(invalid("owned output resolves through a symlink"));
+                }
+                matches.push(output);
+            }
+        }
+        if matches.is_empty() || (!prefix && matches.len() != 1) {
+            return Err(invalid("target has no unique live owned JavaScript output"));
+        }
+        let output = if prefix {
+            if !canonical_target.is_dir() {
+                return Err(invalid("prefix target is not a directory"));
+            }
+            relative.to_path_buf()
+        } else {
+            matches.remove(0)
+        };
+        let suffix = output.to_string_lossy().replace('\\', "/");
+        let destination = if prefix {
+            if suffix.is_empty() {
+                format!("./{}/", package.short_name)
+            } else {
+                format!("./{}/{suffix}/", package.short_name)
+            }
+        } else {
+            format!("./{}/{suffix}", package.short_name)
+        };
+        staged.insert(alias.clone(), destination.clone());
+        if prefix
+            && (target.starts_with("./packages/") || target.starts_with("./target/lykn/build/"))
+        {
+            compatibility.push((format!("@lykn/{alias}"), destination, alias, target));
+        }
+    }
+    for (alias, destination, original, target) in compatibility {
+        if staged
+            .get(&alias)
+            .is_some_and(|existing| existing != &destination)
+        {
+            return Err(root_import_error(
+                project_root,
+                original,
+                target,
+                format!("incompatible generated alias {alias:?}"),
+            ));
+        }
+        staged.insert(alias, destination);
+    }
+    Ok(staged)
+}
+
 fn staged_jsr_imports(
     imports: &IndexMap<String, String>,
     packages: &[WorkspacePackage],
@@ -1178,6 +1366,7 @@ fn stage_runtime(
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
     staged_imports: Option<&IndexMap<String, String>>,
+    runtime_imports: Option<&IndexMap<String, String>>,
     nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
     let sname = config::short_name(&pkg_config.name);
@@ -1227,7 +1416,7 @@ fn stage_runtime(
         normalized_exports.as_ref(),
         staged_imports,
     )?;
-    write_package_json(&dist_dir, pkg_config)?;
+    write_package_json(&dist_dir, pkg_config, runtime_imports)?;
     if let (Some(plugin), Some((exports, _))) =
         (pkg_config.lykn.plugin.as_ref(), plugin_payload.as_ref())
     {
@@ -1266,7 +1455,7 @@ fn stage_macro_module(
 
     copy_root_files(project_root, &dist_dir);
     write_deno_json(&dist_dir, pkg_config, Some(&pkg_config.lykn), None, None)?;
-    write_package_json(&dist_dir, pkg_config)?;
+    write_package_json(&dist_dir, pkg_config, None)?;
     write_build_stamp(&dist_dir)?;
 
     Ok(())
@@ -1279,6 +1468,7 @@ fn stage_tooling(
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
     staged_imports: Option<&IndexMap<String, String>>,
+    runtime_imports: Option<&IndexMap<String, String>>,
     nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
     stage_runtime(
@@ -1287,6 +1477,7 @@ fn stage_tooling(
         pkg_config,
         project_imports,
         staged_imports,
+        runtime_imports,
         nested_members,
     )
 }
@@ -1973,14 +2164,25 @@ fn write_deno_json(
 fn write_package_json(
     dist_dir: &Path,
     pkg_config: &config::PackageConfig,
+    root_imports: Option<&IndexMap<String, String>>,
 ) -> Result<(), DistError> {
-    let deps =
-        config::extract_npm_deps(&pkg_config.imports, &pkg_config.version).map_err(|source| {
-            DistError::NpmDependencies {
-                package: pkg_config.name.clone(),
-                source: Box::new(source),
+    let mut imports = IndexMap::new();
+    if let Some(root) = root_imports {
+        for (alias, target) in root {
+            if target.starts_with("npm:") {
+                imports.insert(alias.clone(), target.clone());
             }
-        })?;
+        }
+    }
+    for (alias, target) in &pkg_config.imports {
+        imports.insert(alias.clone(), target.clone());
+    }
+    let deps = config::extract_npm_deps(&imports, &pkg_config.version).map_err(|source| {
+        DistError::NpmDependencies {
+            package: pkg_config.name.clone(),
+            source: Box::new(source),
+        }
+    })?;
 
     let mut deps_map = serde_json::Map::new();
     for (name, version) in &deps {
@@ -2018,15 +2220,28 @@ fn write_package_json(
 }
 
 /// Generate the top-level `target/lykn/dist/project.json` workspace config.
-fn write_dist_project_json(project_root: &Path, short_names: &[String]) -> Result<(), DistError> {
+fn write_dist_project_json(
+    project_root: &Path,
+    short_names: &[String],
+    runtime_imports: Option<&IndexMap<String, String>>,
+    node_modules_dir: Option<&serde_json::Value>,
+) -> Result<(), DistError> {
     let members: Vec<serde_json::Value> = short_names
         .iter()
         .map(|n| serde_json::Value::String(format!("./{n}")))
         .collect();
 
-    let config = serde_json::json!({
+    let mut config = serde_json::json!({
         "workspace": members,
     });
+    if let Some(imports) = runtime_imports
+        && !imports.is_empty()
+    {
+        config["imports"] = serde_json::to_value(imports)?;
+    }
+    if let Some(policy) = node_modules_dir {
+        config["nodeModulesDir"] = policy.clone();
+    }
 
     let json = serde_json::to_string_pretty(&config)?;
     write_text(
@@ -2098,6 +2313,15 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     } else {
         None
     };
+    let runtime_imports = if staged_imports.is_none() {
+        Some(staged_runtime_imports(
+            project_root,
+            &project_config.imports,
+            &packages,
+        )?)
+    } else {
+        None
+    };
     for package in &packages {
         validate_plugin(&package.source, &package.config)?;
     }
@@ -2125,6 +2349,7 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
                     pkg_config,
                     &project_config.imports,
                     staged_imports.as_ref(),
+                    runtime_imports.as_ref().map(|_| &project_config.imports),
                     &nested_members,
                 )?;
             }
@@ -2138,6 +2363,7 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
                     pkg_config,
                     &project_config.imports,
                     staged_imports.as_ref(),
+                    runtime_imports.as_ref().map(|_| &project_config.imports),
                     &nested_members,
                 )?;
             }
@@ -2152,7 +2378,16 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
         });
     }
 
-    write_dist_project_json(project_root, &short_names)?;
+    write_dist_project_json(
+        project_root,
+        &short_names,
+        runtime_imports.as_ref(),
+        if staged_imports.is_none() {
+            project_config.node_modules_dir.as_ref()
+        } else {
+            None
+        },
+    )?;
 
     Ok(built)
 }

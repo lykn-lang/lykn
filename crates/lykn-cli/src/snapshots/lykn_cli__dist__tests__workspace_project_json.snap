@@ -3,6 +3,11 @@ source: crates/lykn-cli/src/dist.rs
 expression: value
 ---
 {
+  "imports": {
+    "@lykn/lang/": "./lang/",
+    "astring": "npm:astring@^1.9.0",
+    "lang/": "./lang/"
+  },
   "workspace": [
     "./lang",
     "./browser"

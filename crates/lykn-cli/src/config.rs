@@ -423,6 +423,14 @@ pub struct ProjectConfig {
     /// Project-level import map entries.
     #[serde(default)]
     pub imports: IndexMap<String, String>,
+
+    /// Explicit Deno node_modules policy, preserved for native validation.
+    #[serde(
+        default,
+        rename = "nodeModulesDir",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub node_modules_dir: Option<serde_json::Value>,
 }
 
 // ---------------------------------------------------------------------------
@@ -849,6 +857,7 @@ mod tests {
                 "./packages/browser".to_string(),
             ],
             imports: IndexMap::new(),
+            node_modules_dir: None,
         };
         let members = workspace_members(&config);
         assert_eq!(members, vec!["packages/lang", "packages/browser"]);
@@ -859,6 +868,7 @@ mod tests {
         let config = ProjectConfig {
             workspace: vec!["packages/lang".to_string()],
             imports: IndexMap::new(),
+            node_modules_dir: None,
         };
         let members = workspace_members(&config);
         assert_eq!(members, vec!["packages/lang"]);
@@ -869,6 +879,7 @@ mod tests {
         let config = ProjectConfig {
             workspace: vec![],
             imports: IndexMap::new(),
+            node_modules_dir: None,
         };
         assert!(workspace_members(&config).is_empty());
     }

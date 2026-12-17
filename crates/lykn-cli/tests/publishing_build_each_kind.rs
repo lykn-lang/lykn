@@ -136,10 +136,42 @@ fn build_runtime_with_imports_rewrites_correctly() {
     let imports = r#"{ "lang/": "./packages/lang/" }"#;
     let tmp = setup_single_package_project(&fixture, "fixture-runtime-imports", Some(imports));
     let root = tmp.path();
+    let project_path = root.join("project.json");
+    let mut project: serde_json::Value =
+        serde_json::from_slice(&fs::read(&project_path).unwrap()).unwrap();
+    project["workspace"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!("./packages/lang"));
+    fs::write(&project_path, serde_json::to_vec_pretty(&project).unwrap()).unwrap();
+    let lang = root.join("packages/lang");
+    fs::create_dir_all(&lang).unwrap();
+    fs::write(
+        lang.join("deno.json"),
+        r#"{"name":"@lykn/lang","version":"1.0.0","exports":"./reader.js"}"#,
+    )
+    .unwrap();
+    fs::write(
+        lang.join("reader.lykn"),
+        "(func read :args () :returns :number :body 42)\n(exports read)\n",
+    )
+    .unwrap();
 
     let built = build_dist(root).expect("build_dist should succeed");
-    assert_eq!(built.len(), 1);
+    assert_eq!(built.len(), 2);
     assert_eq!(built[0].kind, PackageKind::Runtime);
+    assert_eq!(built[0].short_name, "fixture-runtime-imports");
+    assert_eq!(built[1].short_name, "lang");
+    let staged_root: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("target/lykn/dist/project.json")).unwrap())
+            .unwrap();
+    assert_eq!(staged_root["imports"]["lang/"], "./lang/");
+    assert_eq!(staged_root["imports"]["@lykn/lang/"], "./lang/");
+    assert!(
+        fs::read_to_string(root.join("target/lykn/dist/lang/reader.js"))
+            .unwrap()
+            .contains("read")
+    );
 
     // Verify import rewriting: `from 'lang/reader.js'` -> `from '@lykn/lang/reader.js'`
     let mod_js =
