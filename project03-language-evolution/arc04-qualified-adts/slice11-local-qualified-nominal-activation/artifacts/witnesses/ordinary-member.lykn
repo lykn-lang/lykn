@@ -1,0 +1,2 @@
+(bind carrier (obj :Packed (fn (:number size) size)))
+(console:log (carrier:Packed 7))

@@ -1,0 +1,164 @@
+---
+project: project03-language-evolution
+arc: arc04-qualified-adts
+slice: slice11-local-qualified-nominal-activation
+status: planned
+version: "1.0"
+depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
+---
+
+# Local qualified ADT construction, matching, and guards
+
+2026-12-17. Scope and preflight only. The operator selected Autonomous
+Mode with Sol 6.1 High as CDC and Luna 6 High as CC. The current release
+preflight is at `538b90af405aacf077c5442bc3ebb92ad1c7fb8c` and Book
+`37cf4340380adfa5a78416467f90a446bdf2b6c8`. This proposal introduces no
+compiler or Book changes. Implementation and publication require their
+own authorization. No Python execution or authoring is permitted, and
+all authored research helpers use Lykn.
+
+## Outcome
+
+In one Lykn source unit, a reader can declare a local type, construct a
+value with `Owner:Case`, match that exact family through nested patterns,
+and use the type in checked annotations. Native and public Source must
+agree on lexical identity, evaluation order, ordinary member use and
+the runtimes they support. Construction, matching and guards form one
+acceptance unit. The [accepted S01 design](../slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md)
+is the authority for representation and diagnostics.
+
+The [preflight receipt](artifacts/release-preflight.md) shows what still
+emits flat constructors, falls through a qualified pattern, or accepts a
+plain object as a named type on today's compiler. Reuse the
+[S08 native owner/case unit](../slice08-native-resolved-owner-case-unit/closing-report.md),
+[S09 public prepared unit](../slice09-public-resolved-owner-case-unit/closing-report.md),
+[published S10 typed boundaries](../slice10-typed-boundary-prerequisites/closing-report.md)
+and relevant [Arc05 binding rules](../../arc05-binding-semantics-and-hygienic-emission/ledger.md).
+
+## Contract to deliver
+
+1. **Local owner and case resolution.** Use exact per-unit OwnerRef and
+   CaseRef facts at applicable declaration, qualifier, annotation and
+   pattern occurrences. Immutable direct aliases preserve the owner,
+   including lowercase aliases. Scope, normalized names, repeated calls,
+   recovery after failure, and nested shadowing retain their existing
+   rules. Ordinary methods, computed members, reassigned or dynamic
+   qualifiers keep ordinary behavior. Nested type declarations and
+   duplicate or normalized-colliding names receive the contract's
+   diagnostics. Top-level inline-exported declarations participate in
+   same-unit ownership. Resolve unknown cases and exact direct arity
+   before stripping. Cases create no implicit flat bindings and
+   detached fielded functions retain ordinary JavaScript call arity.
+2. **Construction.** Use the accepted fresh owner token and closed case
+   set, frozen shallow namespace and zero-field singleton, readonly
+   discriminant and brand, and mutable safe own payload properties.
+   Reject `tag` as a payload name, retain ordinary `__proto__` data key
+   behavior, and exercise descriptor pollution and host root shadowing.
+   Construction must read the actual qualifier before arguments;
+   preserve a real TDZ and the argument effects it suppresses. Zero
+   cases are values, and a direct call of a zero case is an error.
+3. **Matching and guards.** A qualified match tests owner and declared
+   case before extracting fields, uses the declared nested field owner,
+   and binds selected values before the `:when` expression. Read a
+   nested field once per reached occurrence per clause, evaluate
+   qualifier reads only when the accepted sequence calls for them, and
+   propagate the original getter or proxy error. A false guard retries
+   the next clause. Keep exact case arity, the shared mixed-root-owner
+   diagnostic, and existing reachability, closed-family exhaustiveness
+   and direct `:any` fallback behavior at their verified scope.
+   Checked local named annotations apply S01 membership and existing
+   declared field guards at actual boundary sites. Stripping removes
+   runtime assertions but retains owner/case dispatch and static
+   diagnostics. Plain tags, foreign owners with the same case, null,
+   primitives and legitimate fully typed instances must discriminate.
+   Check the related `if-let` and `when-let` consumers explicitly.
+4. **Migration.** Qualify legacy constructor and case-pattern uses with
+   known local owners. Keep deliberate structural matches structural,
+   including plain host objects with explicit fallbacks. Inventory
+   source, examples, macro expansions, test fixtures, guides and Book
+   before changing emission. Classify each actual use and migrate affected
+   cases, including zero constructors and detached case references.
+   A reserved-tag witness is already reproduced. Correct affected examples
+   that assume a built-in Option/Result runtime by declaring a local family
+   or using a real, available provider. Keep the optional library work
+   with Project11.
+
+## Implementation entry gate
+
+- Pin the then-current public release, Book and relevant planning tips.
+  Verify that the S08/S09 occurrence consumers can supply typed evidence
+  for every chosen position, including the actual qualifier operation and
+  rebuilt forms after macro expansion. Derive preparation, validation and
+  emission from the same unit. Match coverage can keep its existing
+  algorithm while using OwnerRef and CaseRef. Test overlap on ordinary
+  matching and structural patterns. Use the actual native preparation and
+  the canonical public expanded/prepared route, including its finalizer and
+  mirror.
+- Freeze a native/public before-and-after matrix that distinguishes valid
+  nominal construction, mixed owners, wrong field arity, identical tag
+  across distinct owners, late qualifier references, read/guard/body
+  ordering, and stripped match behavior. Start with direct locals and
+  arguments, plain nested object field boundaries, and normal match arms.
+  Prove the exact S10 selected-value and scope semantics for each further
+  annotation site it needs. If a site requires a held iterator, default,
+  rest, alias or body-binding shape, route the exact witness to its owner
+  before relying on it. No blanket TB-02 close is available.
+- Enumerate same-file uses of inline-exported owners and actual public
+  exported ADT consumers. Prove what local activation changes at the
+  current export, DTS and package boundaries. S12 owns precise declarations
+  and public consumer acceptance. If the local migration would change an
+  existing public entry point before S12 can supply its matching ABI,
+  record the exact affected consumer and the integration dependency before
+  activation. Preserve the S01 no-flat-binding and export contracts.
+- Confirm the applicable finite protected-intrinsic references and
+  receiver/order requirements in both emitters. The S01 user-visible
+  contracts stand independently of the eventual selection of an emission
+  layout for package/bundle research. Prove any necessary representation
+  choice for this local delivery without deciding the S13 optimization.
+- Reconcile owner/member/field/export name collisions with Arc05's
+  accepted exact Source spelling policy for ordinary lexical bindings.
+  Distinguish rejected public data key collisions from hygienic lowering
+  of distinct lexical spellings. The recommended annotation behavior
+  preserves builtin keyword precedence, so a value alias named `number`
+  can qualify a case while `:number` remains numeric. Use a differently
+  named alias for the ADT annotation. Prove this distinction in parameter,
+  field, return and bind annotations with both compilers. A change to
+  lexical precedence needs an explicit design decision. Also disposition
+  the unregistered PascalCase pattern compatibility branch and relevant
+  raw/lax routes before enabling the surface change.
+
+## Paired Book and acceptance
+
+Use one complete recurring local family with a zero-field absence case and
+a fielded value. Start in §10.2 with construction and the old bare spelling
+migration. Follow it across §§10.3–10.4 with a qualifier, nested case,
+false guard, then an unguarded arm or fallback. Pair §10.5 structural
+matching with the same-looking plain object and use §10.7 to explain the
+closed-family proof and explicit open-boundary fallback. The
+[Book delivery map](artifacts/book-delivery.md) names the target pages and
+claims to audit. Update §§10.6 and 10.8 and other affected lessons as the
+example migration requires.
+
+Accept the final paired commits only after exact native check, checked
+and stripped emission, public Source and browser compiler routes agree
+where promised. Exercise the real kernel writer and copied-CLI embedded
+route for representative owned forms. Run `make check`, the citation
+gate within it, the real DD-37 browser bundle check and final Book tests.
+Run Book fences, executable diagnostics, checked/stripped runtime examples,
+configured HTML and EPUB renders, and independently read the rendered
+lessons in context. Preserve the edition's human-review gate. The
+[ledger](ledger.md) gives exit conditions and scope for each claim.
+
+S12 retains LC-05/07 declarations, the public JS/TS ABI and precise local
+consumer contract. S13 retains LC-06/07 trusted initialization and purity.
+Arc06 retains imports, module graph and loader-instance identity,
+reexports, packaging, library integration and downstream user review.
+Project11 owns any wider public exhaustiveness policy and the optional
+Option/Result API and package. Preserve the original LC and QA ledger
+criteria. No new syntax, deep freeze, anti-forgery promise, runtime
+dependency, inferred generic support or bundle-layout winner follows.
+
+## Version history
+
+- 2026-12-17 v1.0. Scope the local nominal increment from the published
+  release and define its paired Book and implementation entry gates.

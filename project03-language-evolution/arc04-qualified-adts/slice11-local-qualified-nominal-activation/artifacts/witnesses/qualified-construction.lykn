@@ -1,0 +1,3 @@
+(type Parcel (Packed :number size) Empty)
+(bind parcel (Parcel:Packed 7))
+(console:log parcel:tag parcel:size (=== Parcel:Empty Parcel:Empty))

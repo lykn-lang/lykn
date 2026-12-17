@@ -1,0 +1,9 @@
+(type Parcel (Packed :number size) Empty)
+(func size-of
+  :args (:Parcel parcel)
+  :returns :any
+  :body parcel:size)
+(console:log "declared" (size-of (Packed 7)))
+(try
+  (console:log "plain" (size-of (obj :tag "Packed" :size 8)))
+  (catch err (console:log "plain" err:name)))

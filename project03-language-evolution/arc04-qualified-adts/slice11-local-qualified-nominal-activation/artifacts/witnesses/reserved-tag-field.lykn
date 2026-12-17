@@ -1,0 +1,4 @@
+(type Shape (Filled :string tag) Empty)
+(match (Filled "Foreign")
+  ((Filled value) (console:log value))
+  (Empty (console:log "empty")))

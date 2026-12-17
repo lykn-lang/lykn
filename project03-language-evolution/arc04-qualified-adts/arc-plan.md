@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.17"
+version: "2.18"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -158,16 +158,18 @@ inputs, not newly fabricated historical slices.
 
 S04–S07 keep their downstream identities and transfer as shown below.
 The local core has completed its native S08 and public S09 preparation.
-S10 has closed its bounded handoff. Size S11–S13 against actual source
-before opening each. Prove the exact selected-value and effect paths
-each slice uses, including any dependency on a deferred TB-02 geometry.
+S10 has closed its bounded handoff. [S11 is scoped and preflighted](slice11-local-qualified-nominal-activation/slice-plan.md)
+at the published compiler and Book pins. Its implementation entry gate
+requires the real migration census, exact nominal and selected-value
+witnesses, and the paired Book before activation. Size S12 and S13
+against actual source before opening each.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
 | [S08 native resolved owner/case unit](slice08-native-resolved-owner-case-unit/slice-plan.md) | Typed owner/case/query facts and scoped native consumers, including semantic check/compile/DTS pairing and nested reconstruction boundaries | LC-02/05; accepted B2-LX/B2-UNIT and settled identity contracts |
 | [S09 public resolved owner/case unit](slice09-public-resolved-owner-case-unit/slice-plan.md) | Per-occurrence private requests and closed per-call owner/case facts through actual expansion and fragment/finalizer boundaries | LC-02/05, accepted B1/B2-LX, one existing macro expansion pass and per-call ownership |
 | [S10 typed-boundary prerequisites](slice10-typed-boundary-prerequisites/slice-plan.md) | Builtin guard parity and nested annotation value, projection and effect handling required by the nominal feature | LC-04/05; known symbol, bigint, promise and nested-selector gaps require explicit dispositions. Existing simple-multi default/rest scope carries forward. |
-| S11 coherent local nominal activation | Qualified construction, nominal namespace/values, recursive qualified matching and required ADT guards agree across both compilers; necessary corpus migration lands with it | LC-02/03/04; S08/S09 facts, S10 prerequisites and relevant Arc05 native/public hygiene |
+| [S11 coherent local nominal activation](slice11-local-qualified-nominal-activation/slice-plan.md) | Qualified construction, nominal namespace/values, recursive qualified matching and required ADT guards agree across both compilers. Necessary corpus migration and paired Book land with it. | LC-02/03/04, S08/S09 facts, S10 prerequisites and relevant Arc05 native/public hygiene |
 | S12 declarations and local public consumers | Exact JS/TS type/value ABI, CLI/browser-compile/embedded/JSON behavior and real declaration consumers describe the same local feature | LC-05/07; S11 and actual supported consumer policies |
 | S13 trusted initialization purity | Private typed provenance through owned initialization/serialization/codegen, including necessary feature-local support; application effects remain visible | LC-06/07; reviewed producer/writer contract and S11/S12 consumers |
 
@@ -392,6 +394,8 @@ survive this detour, including every YAML and human-review obligation.
 
 ## Version history
 
+- 2026-12-17 v2.18. Scope S11's coherent local feature and pair it
+  with a release preflight, explicit migration gates and Book delivery.
 - 2026-12-17 v2.17. Record the published D28 compiler and Book pair
   for S10's verified handoff to S11.
 - 2026-12-17 v2.16. Record S10's independently verified bounded handoff,

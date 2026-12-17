@@ -1,0 +1,10 @@
+(import "lang/mod.js" ((alias lykn compile-public)))
+(import "browser/compiler.js" ((alias compileLykn compile-browser)))
+
+(bind input (Deno:readTextFileSync (Deno:args:at 0)))
+(bind output (Deno:args:at 1))
+(bind route (Deno:args:at 2))
+(Deno:writeTextFileSync output
+  (? (= route "browser")
+    (compile-browser input)
+    (compile-public input)))

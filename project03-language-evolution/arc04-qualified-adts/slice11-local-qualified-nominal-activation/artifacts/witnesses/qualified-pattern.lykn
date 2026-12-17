@@ -1,0 +1,8 @@
+(type Label (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(bind envelope (Wrapped (Text "hello")))
+(console:log
+  (match envelope
+    ((Envelope:Wrapped (Label:Text text)) :when false text)
+    ((Envelope:Wrapped (Label:Text text)) text)
+    (_ "fallback")))
