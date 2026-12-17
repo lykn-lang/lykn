@@ -2,12 +2,19 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
-status: active
+status: closed
 version: "1.55"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
 # Typed guard and boundary prerequisites
+
+2026-12-17. The [bounded handoff to S11](closing-report.md) is closed on
+independently verified local compiler and Book candidates. D27 and D29
+are on the pinned release. D28 is composed on that pin and paired with
+five verified Book sections. The broader TB-02 shapes are deferred under
+Arc04. The close records the exact limits and the separate S11–S13 and
+Arc06 responsibilities.
 
 [Delivery 28](cc-prompt-iteration28.md) is open for the approved two
 selections from one iterator in named synchronous generators, from
@@ -405,6 +412,8 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
 | `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, independently accepted at `4b951146` |
 | `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta accepted at `7f1def67` with final compiler re-pin |
+| [D30](cc-prompt-iteration30.md) | D28 and rebased D27 | Composed and verified the compiler and Book on the first release pin |
+| [D31](cc-prompt-iteration31.md) | D30 | Replayed D28 on the release containing D29 and independently reverified the handoff |
 
 ## Outcome
 
@@ -470,6 +479,11 @@ Arc06.
 - 2026-12-17 v1.55. Independently accept the rebased D28 compiler
   and Book pair after green hosted D27/D29 release validation.
 
+- 2026-12-17 v1.55. Close the bounded D27–D29 composition and S11 handoff,
+  defer the remaining TB-02 geometries with explicit re-entry criteria,
+  and record the compiler and Book publication status.
+- 2026-12-17 v1.54. Record the D27/D29 release validation and the paired
+  D28 rebase assignment in published planning at `ad252ae1`.
 - 2026-12-16 v1.53. Accept selected-clause typed positional discard
   projection after independent replay on the latest release base.
 
