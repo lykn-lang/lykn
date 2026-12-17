@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.0"
+version: "1.1"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,13 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**2026-12-17 kickoff checkpoint:** [Slice01 closes locally](slice01-fetch-request-and-swap/closing-report.md)
+at source `4bcdf3c1daac66335659d953bbf94ebe75fd31c8`, with seven independently
+accepted bounded rows and four native mode observations. It establishes a usable
+increment, not complete core parity. The current turn ends with a committed
+Slice02 opening and no Slice02 implementation. Arc09 remains active; no Arc04,
+source integration or publication follows from this close.
 
 ## Authority and execution preflight
 
@@ -81,7 +88,7 @@ paths, docs, staged-package checks and adequate real tests.
 | 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
 | 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
-| 06 Swaps and settle | Full ordinary styles/options, fragment/title/script processing, cleanup/insert activation, delay/transition/focus/scroll/preservation | 01/03/05; V4-DOM-SWAP/EVENTS/SECURITY |
+| 06 Swaps and settle | Full ordinary styles/options and task-list mutation, fragment/title/script processing, cleanup/insert activation, conditional CSS settle work/timing, delay/transition/focus/scroll/preservation | 01/03/05; V4-DOM-SWAP/EVENTS/SECURITY. Slice01 exercises a single task and does not establish timing parity; this owner retains the full obligations |
 | 07 Morph, OOB and partials | Morph families and retained identity, OOB/partial order and extension hooks | 06; V4-DOM-SWAP/EXT-HOST/LIVE-INVENTORY (core hooks only) |
 | 08 History and navigation | Boost, push/replace/redirect/location, native Back/Forward refetch/restore and supersession | 04/06/07; V4-HISTORY/HTTP-HEADERS-STATUS/SECURITY |
 | 09 Complete public host | Remaining imperative API/config/default/security/logging behavior, concrete optional consl/ADT caller decisions, full declaration/reference and source-seam dispositions | Earlier implemented core families; V4-API/CONFIG/SECURITY/EXT-HOST/SOURCE-SEAMS, Arc07/08 only if actual caller requires |
@@ -103,6 +110,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.1 — Bubble up independently accepted bounded Slice01 at4bc;
+  explicitly retain its product first-task and settle-timing limits with the
+  existing Slice06 owner. No structural or scope reduction. Keep this kickoff
+  turn at the Slice02 opening checkpoint; Arc09 composition rows remain open.
 
 - 2026-12-17 v1.0 — Activate Operator-selected Arc09 after verified Arc01
   publication; inspect current source, allocate all frozen core families and

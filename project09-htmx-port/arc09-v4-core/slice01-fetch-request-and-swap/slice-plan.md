@@ -2,11 +2,21 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
-status: active
-version: "1.7"
+status: closed
+version: "1.8"
 ---
 
 # Usable v4 Fetch request and selected swap
+
+**Closed locally, 2026-12-17:** source
+`4bcdf3c1daac66335659d953bbf94ebe75fd31c8`, all seven RF rows independently pass
+for this bounded increment. [CC close](closing-report.md),
+[CRC verification](crc-verification.md), [CDC retrospective](cdc-retrospective.md)
+and [native matrix](artifacts/refinement07-native-service.md) define the result
+and limits. Four real upstream/candidate × classic/ESM mode observations pass;
+upstream classic is retained by exact used-byte applicability. The source stays
+on its task branch, with no integration or push. Arc09 remains active; this
+kickoff turn ends after the committed Slice02 opening, with no Slice02 execution.
 
 A standalone source-Lykn example must send a real request through the candidate's
 public HTML attributes, mutate its live v4 context, receive and select real HTML,
@@ -26,7 +36,7 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The current assignment is [cc-prompt-iteration07.md](cc-prompt-iteration07.md),
+The closed assignment is [cc-prompt-iteration07.md](cc-prompt-iteration07.md),
 required-full with this plan and [ledger](ledger.md). The initial
 [cc-prompt.md](cc-prompt.md) is preserved. Five executed repair passes maximum;
 new contexts never reset the budget. Refinement01 returned for further readiness

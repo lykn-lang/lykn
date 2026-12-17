@@ -3,6 +3,14 @@
 All rows start open. Slice closure alone does not establish composition. Frozen
 requirements/case and reference populations are linked from [the arc plan](arc-plan.md).
 
+2026-12-17: [Slice01 independent close](slice01-fetch-request-and-swap/crc-verification.md)
+accepts its seven bounded rows at source4bcdf3c1, with actual staged ESM/classic
+native observations and retained vendor controls. All ten VC rows below remain
+open: full families and assembled core composition are not inherited from that
+subset. Product first-task handling and unestablished settle timing retain the
+Slice06 owner. This kickoff turn stops after the Slice02 opening, without its
+implementation, source integration or publication.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | VC-01 | Frozen core requirements, source seams and every applicable case/reference have a v4 disposition and owner | Forward/reverse walk of the exact Arc01 core inventory, including skips, replacements and missing native oracles | correctness-grade | V4 matrix; HT02 | open | | No mock runner result or v2 acceptance counts as v4 proof |
