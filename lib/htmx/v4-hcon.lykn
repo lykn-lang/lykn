@@ -1,0 +1,77 @@
+;; Pure HCON primitives ported from the pinned htmx 4.0.2 source.
+
+(func hcon-merge
+  :args (:any source :any target)
+  :returns :any
+  :body
+  (bind input (if (= (typeof source) "string") (hcon-parse source) source))
+  (for-of entry (Object:entries input)
+    (do
+      (bind key (get entry 0))
+      (bind value (get entry 1))
+      (if (or (= key "__proto__") (= key "constructor") (= key "prototype"))
+        null
+        (do
+          (bind source-object (and (not (js:eq value null)) (= value:constructor Object)))
+          (bind target-value (get target key))
+          (bind target-object (and (not (js:eq target-value null)) (= target-value:constructor Object)))
+          (if (and source-object target-object)
+            (hcon-merge value target-value)
+            (set-symbol! target key value))))))
+  target)
+
+(func hcon-parse
+  :args (:any text)
+  :returns :any
+  :body
+  (if (not text)
+    (obj)
+    (if (text:startsWith "{")
+      (JSON:parse text)
+      (do
+        (bind pattern (new RegExp "(?:\"([^\"]+)\"|'([^']+)'|([^\\s,:]+))(?:\\s*:\\s*(?:\"([^\"]*)\"|'([^']*)'|<((?:[^/]|/(?!>))+)/>|([^\\s,]+)))?(?=\\s|,|$)" "g"))
+        (bind result (obj))
+        (for-of match (text:matchAll pattern)
+          (do
+            (bind double-key (get match 1))
+            (bind single-key (get match 2))
+            (bind bare-key (get match 3))
+            (bind key (?? double-key (?? single-key bare-key)))
+            (bind quoted-double (get match 4))
+            (bind quoted-single (get match 5))
+            (bind hyperscript (get match 6))
+            (bind bare-value (get match 7))
+            (bind raw-value (?? quoted-double (?? quoted-single (?? hyperscript (?? bare-value "true")))))
+            (bind trimmed (raw-value:trim))
+            (bind value (cell trimmed))
+            (try
+              (reset! value (JSON:parse trimmed))
+              (catch error (reset! value trimmed)))
+            (bind parsed-value (express value))
+            (if (and bare-key (bare-key:includes "."))
+              (do
+                (bind segments (Array:from (bare-key:split ".")))
+                (bind pair (cell parsed-value))
+                (bind index (cell (- segments:length 1)))
+                (while (>= (express index) 0)
+                  (do
+                    (bind nested (obj))
+                    (Object:defineProperty nested (get segments (express index))
+                      (obj :value (express pair) :enumerable true :configurable true :writable true))
+                    (reset! pair nested)
+                    (swap! index (fn (:number current) (- current 1)))))
+                (hcon-merge (express pair) result))
+              (do
+                (bind pair (obj))
+                (Object:defineProperty pair key
+                  (obj :value parsed-value :enumerable true :configurable true :writable true))
+                (hcon-merge pair result)))))
+        result))))
+
+(func hcon-split
+  :args (:string text)
+  :returns :any
+  :body
+  (text:split (new RegExp ",(?![^\\[]*\\])(?![^\\(]*\\))(?![^<]*\\/>)(?=(?:[^\"']|\"[^\"]*\"|'[^']*')*$)")))
+
+(exports hcon-parse hcon-split hcon-merge)

@@ -1,0 +1,129 @@
+(import-macros "testing" (test is-equal ok is-thrown))
+(import "htmx/v4-hcon.js" (hcon-parse hcon-split hcon-merge))
+
+(test "HCON parse preserves flags, coercion, nested paths and quoted dotted keys"
+  (bind parsed (hcon-parse "flag amount:5 branch.leaf:true \"literal.dot\":false"))
+  (ok (= parsed:flag true))
+  (ok (= parsed:amount 5))
+  (ok (= parsed:branch:leaf true))
+  (ok (= (get parsed "literal.dot") false)))
+
+;; These assertions map to ordinary non-hostile cases in the frozen
+;; upstream unit population at test/tests/unit/HCON.js:5-197.
+(test "HCON parse preserves the upstream scalar, quoting and JSON cases"
+  (ok (= (hcon-parse "delay:100ms"):delay "100ms"))
+  (ok (= (JSON:stringify (hcon-parse "delay:100ms throttle:200ms")) "{\"delay\":\"100ms\",\"throttle\":\"200ms\"}"))
+  (ok (= (JSON:stringify (hcon-parse "delay:100ms, throttle:200ms")) "{\"delay\":\"100ms\",\"throttle\":\"200ms\"}"))
+  (ok (= (JSON:stringify (hcon-parse "target:\"#foo .bar\"")) "{\"target\":\"#foo .bar\"}"))
+  (ok (= (JSON:stringify (hcon-parse "target:'#foo .bar'")) "{\"target\":\"#foo .bar\"}"))
+  (ok (= (JSON:stringify (hcon-parse "{\"delay\":\"100ms\",\"throttle\":\"200ms\"}")) "{\"delay\":\"100ms\",\"throttle\":\"200ms\"}"))
+  (ok (= (JSON:stringify (hcon-parse "{\"sse\":{\"mode\":\"once\",\"maxRetries\":5}}")) "{\"sse\":{\"mode\":\"once\",\"maxRetries\":5}}"))
+  (ok (= (JSON:stringify (hcon-parse "{\"once\":true,\"changed\":false}")) "{\"once\":true,\"changed\":false}"))
+  (ok (= (JSON:stringify (hcon-parse "  delay:100ms  ")) "{\"delay\":\"100ms\"}"))
+  (ok (= (JSON:stringify (hcon-parse "foo:bar")) "{\"foo\":\"bar\"}"))
+  (ok (= (get (hcon-parse "'a.b':1") "a.b") 1))
+  (ok (= (JSON:stringify (hcon-parse "x:\"hello, world\"")) "{\"x\":\"hello, world\"}"))
+  (ok (= (JSON:stringify (hcon-parse "x:\"[1, 2, 3]\"")) "{\"x\":[1,2,3]}")))
+
+(test "HCON parse supports multiple nested paths and explicit false values"
+  (ok (= (JSON:stringify (hcon-parse "sse.mode:once sse.maxRetries:5")) "{\"sse\":{\"maxRetries\":5,\"mode\":\"once\"}}"))
+  (ok (= (hcon-parse "once:false"):once false)))
+
+(test "HCON parse preserves hyperscript selector literals from the frozen corpus"
+  (ok (= (hcon-parse "from:<.foo/>"):from ".foo"))
+  (ok (= (hcon-parse "from:<div p/>"):from "div p"))
+  (ok (= (hcon-parse "from:<ul > li/>"):from "ul > li"))
+  (ok (= (hcon-parse "from:<h1 + p/>"):from "h1 + p"))
+  (ok (= (hcon-parse "from:<h1 ~ p/>"):from "h1 ~ p"))
+  (ok (= (hcon-parse "from:<.a.b.c/>"):from ".a.b.c"))
+  (ok (= (hcon-parse "from:<#id.class/>"):from "#id.class"))
+  (ok (= (hcon-parse "from:<[data-x=\"y\"]/>"):from "[data-x=\"y\"]"))
+  (ok (= (hcon-parse "from:<[data-list=\"a, b\"]/>"):from "[data-list=\"a, b\"]"))
+  (ok (= (hcon-parse "from:<:not(.a, .b)/>"):from ":not(.a, .b)"))
+  (ok (= (hcon-parse "from:<div:has(> .child)/>"):from "div:has(> .child)"))
+  (ok (= (hcon-parse "from:<li:nth-child(2n+1)/>"):from "li:nth-child(2n+1)"))
+  (ok (= (hcon-parse "from:<.a, .b, .c/>"):from ".a, .b, .c"))
+  (ok (= (hcon-parse "from:<.list > li:not(.disabled, .hidden) + .item/>"):from ".list > li:not(.disabled, .hidden) + .item"))
+  (bind parsed (hcon-parse "from:<ul > li/> throttle:50ms"))
+  (ok (= parsed:from "ul > li"))
+  (ok (= parsed:throttle "50ms")))
+
+(test "HCON parse handles empty and other falsey inputs as empty objects"
+  (ok (= (JSON:stringify (hcon-parse "")) "{}"))
+  (ok (= (JSON:stringify (hcon-parse null)) "{}"))
+  (ok (= (JSON:stringify (hcon-parse false)) "{}"))
+  (ok (= (JSON:stringify (hcon-parse 0)) "{}")))
+
+(test "HCON leading brace JSON fallback parses and propagates malformed JSON"
+  (bind parsed (hcon-parse "{\"n\":1}"))
+  (ok (= parsed:n 1))
+  (is-thrown (hcon-parse "{n:1")))
+
+(test "HCON split protects quoted and bracket commas while preserving empty parts"
+  (bind pieces (hcon-split "a:1, from:\".a, .b\", click[x,y]"))
+  (ok (= pieces:length 3))
+  (ok (= (get pieces 0) "a:1"))
+  (ok (= (get pieces 1) " from:\".a, .b\""))
+  (ok (= (get pieces 2) " click[x,y]"))
+  (ok (= (JSON:stringify (hcon-split ",,")) "[\"\",\"\",\"\"]")))
+
+(test "HCON split preserves the frozen upstream delimiter edge cases"
+  (ok (= (JSON:stringify (hcon-split "")) "[\"\"]"))
+  (ok (= (JSON:stringify (hcon-split "foo")) "[\"foo\"]"))
+  (ok (= (JSON:stringify (hcon-split "foo,bar")) "[\"foo\",\"bar\"]"))
+  (ok (= (JSON:stringify (hcon-split "a,b,c")) "[\"a\",\"b\",\"c\"]"))
+  (ok (= (JSON:stringify (hcon-split "foo , bar")) "[\"foo \",\" bar\"]"))
+  (ok (= (JSON:stringify (hcon-split "foo,")) "[\"foo\",\"\"]"))
+  (ok (= (JSON:stringify (hcon-split ",foo")) "[\"\",\"foo\"]"))
+  (ok (= (JSON:stringify (hcon-split "click[fn(a,b)],keyup")) "[\"click[fn(a,b)]\",\"keyup\"]"))
+  (ok (= (JSON:stringify (hcon-split "[data-x=\"a,b\"],.c")) "[\"[data-x=\\\"a,b\\\"]\",\".c\"]"))
+  (ok (= (JSON:stringify (hcon-split ".x:not(.a, .b),.c")) "[\".x:not(.a, .b)\",\".c\"]"))
+  (ok (= (JSON:stringify (hcon-split ":has(.a, .b),.c")) "[\":has(.a, .b)\",\".c\"]"))
+  (ok (= (JSON:stringify (hcon-split "<doX(a, b)/>,change")) "[\"<doX(a, b)/>\",\"change\"]"))
+  (ok (= (JSON:stringify (hcon-split "<ul > li:not(.a, .b)/>,next")) "[\"<ul > li:not(.a, .b)/>\",\"next\"]"))
+  (ok (= (JSON:stringify (hcon-split "from:'.a, .b',intersect")) "[\"from:'.a, .b'\",\"intersect\"]"))
+  (ok (= (JSON:stringify (hcon-split "[fn(a, b)],x")) "[\"[fn(a, b)]\",\"x\"]"))
+  (ok (= (JSON:stringify (hcon-split "[a,b],(c,d),<e,f/>,\"g,h\",i")) "[\"[a,b]\",\"(c,d)\",\"<e,f/>\",\"\\\"g,h\\\"\",\"i\"]"))
+  (ok (= (JSON:stringify (hcon-split "click from:\".a, .b\", change from:<ul > li/>")) "[\"click from:\\\".a, .b\\\"\",\" change from:<ul > li/>\"]"))
+  (ok (= (JSON:stringify (hcon-split "closest .parent, find :not(.a, .b), .other")) "[\"closest .parent\",\" find :not(.a, .b)\",\" .other\"]"))
+  (ok (= (hcon-split "foo[bar,baz"):length 2)))
+
+(test "HCON merge recursively combines objects and replaces arrays"
+  (bind target (obj :a (obj :left 1) :items #a(0 2)))
+  (bind result (hcon-merge (obj :a (obj :right 2) :items #a(1)) target))
+  (ok (= result target))
+  (ok (= result:a:left 1))
+  (ok (= result:a:right 2))
+  (ok (= (JSON:stringify result:items) "[1]")))
+
+;; The following assertions cover the ordinary HCON.merge unit cases. The
+;; three pollution-key cases at upstream lines 424-436 remain source-only.
+(test "HCON merge preserves identity, mutation, and scalar overwrite cases"
+  (bind unchanged (obj :a 1))
+  (ok (= (hcon-merge (obj) unchanged) unchanged))
+  (bind copied (hcon-merge (obj :a 1) (obj)))
+  (ok (= copied:a 1))
+  (bind target (obj))
+  (bind merged (hcon-merge (obj :a 1) target))
+  (ok (= merged target))
+  (ok (= target:a 1))
+  (ok (= (JSON:stringify (hcon-merge (obj :b 2) (obj :a 1))) "{\"a\":1,\"b\":2}"))
+  (ok (= (hcon-merge (obj :a 2) (obj :a 1)):a 2)))
+
+(test "HCON merge preserves nested recursion and type replacement cases"
+  (ok (= (JSON:stringify (hcon-merge (obj :sse (obj :mode "once")) (obj :sse (obj :maxRetries 5)))) "{\"sse\":{\"maxRetries\":5,\"mode\":\"once\"}}"))
+  (ok (= (JSON:stringify (hcon-merge (obj :sse (obj :connection (obj :retries 3))) (obj :sse (obj :connection (obj :timeout 5000))))) "{\"sse\":{\"connection\":{\"timeout\":5000,\"retries\":3}}}"))
+  (ok (= (JSON:stringify (hcon-merge (obj :a (obj :b (obj :c (obj :d 1)))) (obj :a (obj :b (obj :c (obj :e 2)))))) "{\"a\":{\"b\":{\"c\":{\"e\":2,\"d\":1}}}}"))
+  (ok (= (hcon-merge (obj :a "x") (obj :a (obj :b 1))):a "x"))
+  (ok (= (JSON:stringify (hcon-merge (obj :a (obj :b 1)) (obj :a "x"))) "{\"a\":{\"b\":1}}")))
+
+(test "HCON merge replaces non-plain objects and parses HCON sources"
+  (bind source-controller (new AbortController))
+  (bind target-controller (new AbortController))
+  (bind source-signal source-controller:signal)
+  (bind target-signal target-controller:signal)
+  (bind merged (hcon-merge (obj :signal source-signal) (obj :signal target-signal)))
+  (ok (= merged:signal source-signal))
+  (ok (= (JSON:stringify (hcon-merge "a:1 b:2" (obj))) "{\"a\":1,\"b\":2}"))
+  (ok (= (JSON:stringify (hcon-merge "{\"a\":1,\"b\":2}" (obj))) "{\"a\":1,\"b\":2}"))
+  (ok (= (JSON:stringify (hcon-merge "sse.mode:once" (obj :sse (obj :existing true)))) "{\"sse\":{\"existing\":true,\"mode\":\"once\"}}")))
