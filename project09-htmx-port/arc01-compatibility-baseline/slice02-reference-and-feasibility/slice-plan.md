@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.14"
+version: "1.15"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -130,18 +130,20 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current review: final refinement06 is frozen and its cap is exhausted. HF02
-and independently reproduced HF03 are done; HF01/HF04 remain open because B
-assets cannot serve, persistent C failed and C reader/D error-oracle criteria
-remain unmet. The [open Arc01 handoff](../artifacts/v4-open-arc-handoff.md) records
-the four bounded re-entry conditions and exact independent dispositions. No
-post-cap repair is authorized; no close is inferred from package success.
+Current review: iteration07 is the explicitly authorized one-pass post-cap
+remediation, recorded at the end of this plan and issued in its numbered prompt.
+The original five refinements remain exhausted history. HF02 and independently
+reproduced HF03 are done; HF01/HF04 stay open pending the four repaired conditions
+and affected independent native/reproduction review. The original open handoff
+remains the criterion and provenance; the Operator has now authorized its narrow
+remediation choice. No close is inferred from package success.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
 Arc09. Local planning commits only; Slice01 publication was separately
 completed at c00cb84a99b5d433c4bb2d08bf6265320c67737e. No new source
-integration, push or publication. Existing five-refinement cap remains.
+integration, push or publication. The five-refinement cap remains recorded;
+only the single explicitly approved iteration07 is added, with no reset.
 
 | Role | Actual context | Approved model/settings and ownership |
 | --- | --- | --- |
@@ -429,3 +431,7 @@ GPT-6 Luna/high with fork-none; CDC stays in its originally requested Sol6.1/hig
 role. Two writers use disjoint roots/files to preserve review independence and
 parallelize the four authorized fixes. A distinct explicitly selected Luna/high
 CRC will review after an implementation slot frees; reviewer never authors fixes.
+
+- 2026-12-16 v1.15 — Record the Operator's explicit four-condition post-cap
+  authority, numbered iteration07 and actual disjoint Luna/high implementation
+  roles. Preserve prior refinement history, evidence and all unchanged criteria.
