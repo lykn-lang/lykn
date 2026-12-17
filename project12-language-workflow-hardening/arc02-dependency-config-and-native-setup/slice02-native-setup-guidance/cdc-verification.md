@@ -91,3 +91,21 @@ Preserved Book cdc01/book01/epub/Lykn.epub is the original failing artifact.
 Iteration03 is limited to cross-format-safe concrete section references in
 those two Book lessons, not publisher-tool repair, native code or source edits.
 Local acceptance stays open until corrected normal formats/navigation pass.
+
+## Follow-up04 pre-edit checkpoint — 2026-12-17
+
+CDC read the complete focused04 readback and independently confirmed exact
+source124945c1/Book2c51ecf7 HEADs and empty full porcelain states before any
+dependent Book edit. Actual owning renderer source and the retained two-origin
+probe support bare rendered .html chapter links plus explicit native section
+names. Preserved03 was intake-only, never released/implemented;04 corrects
+CDC's premature plain-only direction without changing the original useful-link
+contract. Four numbered follow-ups of five, including the setup clarification
+and unimplemented03; no chronology is erased or retroactively upgraded.
+
+This committed checkpoint releases only the two Book reference edits and new
+cc04 changed-fence/normal-format proof in04. Source/native program/commands
+stay unchanged, with original13/13 native and16/16 source fence proof retained
+at their actual pins. Renderer execution still waits for CDC's immediate
+independent absence check of its exact new directory and log. Acceptance,
+remote delivery and independent assembled arc closure remain open.
