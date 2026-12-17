@@ -118,3 +118,35 @@ Pages/latest immutable EPUB/integrated proof and actual planning receipt close
 all10 rows before formal arc closure. Fresh different selected CDC context
 then proves assembled four-fix graph, wholeBook/changed union/formats, native
 composition and actual final receipts/closure/retrospective. No Arc04 dispatch.
+
+## CDC-reviewed pre-edit checkpoint — 2026-12-17
+
+CDC independently read the complete actual [CC intake](artifacts/cc-evidence.md),
+including recovered routed Rust sections and pre-edit symlink-boundary
+clarification. Actual source citations distinguish config null default, existing
+288ff export admission and protected callers, live member inventory, writer
+divergence and preclear/partial-output ordering. Current replay and literal
+payload versus full-copy versus main-oracle distinctions are correctly read
+back. Native strict PATH/two unrun npm bodies/empty XDG, three paired chapters,
+exact normal renderer/new paths and public delivery endpoints remain mandatory.
+CDC independently rechecked both HEADs90c/adf and tracked/index-clean status
+after reading; no dependent product/helper/test edit/build/render occurred.
+
+The initial broad phrase 'reject symlink traversal' is explicitly narrowed
+before edits: ordinary public targets need current unique owned output and
+canonical containment/nested exclusion, invalid escape/dangling/stale/ambiguity
+rejects; protected plugin in-package symlink behavior is retained. Existing
+root/member import-specific guards do not become a new global unrelated-JS
+filesystem policy. No assignment semantic expansion or product refinement.
+
+Administrative planning home is now /private/tmp/lykn-p12-a03-planning-sync01,
+branchcodex/p12-a03-planning-sync01. Original issued0ea4438d packet is preserved
+under recovery ref and patch-equivalent to public66df626f after isolated clean
+rebase onto45858929. Normal push/readback458→66df succeeded. Canonical planning
+has active foreignP09 work and is untouched; no shared adoption without actual
+handoff. All subsequent S04/arc records are written only in this isolated home.
+
+**Phase2 is released only after this checkpoint and actual intake are committed.**
+CC then exclusively owns allowed source/Book product/index/build work and its
+isolated cc-evidence; CDC owns other planning/refs and will wait for stable paired
+yield before any independent execution on those trees. E01 done, nine rows open.

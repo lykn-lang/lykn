@@ -1,11 +1,12 @@
 # S04 acceptance ledger
 
-Issued intake-only; all10 rows open. Independent doer/reviewer separation,
+Full actual intake reviewed and pre-edit release committed before edits; E01 done,
+nine rows open. Independent doer/reviewer separation,
 paired Book/public endpoints and final fresh arc assembly remain mandatory.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | Full source-cited read-first intake precedes committed reviewed edit release | Actual clean90c/adf pins, full manifest recovery and contract readback | correctness-grade | Autonomous | open | — | No dependent edit/build/render before checkpoint |
+| E01 | Full source-cited read-first intake precedes committed reviewed edit release | Actual clean90c/adf pins, full manifest recovery and contract readback | correctness-grade | Autonomous | done | [Actual intake](artifacts/cc-evidence.md), [CDC checkpoint](slice-plan.md#cdc-reviewed-pre-edit-checkpoint--2026-12-17) | Full readback and pre-edit clarification, no earlier edit/build/render |
 | E02 | Explicit public paths and default/main match admitted emitted outputs | String/object/nonmod/nested/.lykn/.lyk actual generated maps and target membership | correctness-grade | NEXP | open | — | One shared normalizer; no fictional mod |
 | E03 | Omission/null/helper-only and protected kinds preserve chosen semantics | Realmod fallback, no-mod empty npm exports, no helper-only default, macro/plugin/assets controls | correctness-grade | Compatibility | open | — | Deno null remains; no macro API redesign |
 | E04 | Literal files reflect actual eligible owned payload | Deterministic full inventory, export/main containment, nested/private/assets presence and stale/unrelated exclusions | correctness-grade | NEXP | open | — | No old-glob-bug or npm pack claim |

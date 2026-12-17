@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01/S02 closed10/10 each; S04 issued intake-only.
-Version1.16. Read [project plan](../project-plan.md),
+Status: active; S03/S01/S02 closed10/10 each; S04 reviewed pre-edit release.
+Version1.17. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -43,6 +43,14 @@ macro stub policy remains separate. Current90c nonmod/manual consumer red is
 retained. Initial phase is full source-cited intake only, all10 rows open;
 committed reviewed pre-edit checkpoint precedes edits. Exact local Deno
 admitted-payload proof is explicitly not npm pack/publish readiness.
+
+That initial intake-only observation is historical: complete actual source-cited
+readback, recovered Rust scopes and protected symlink clarification are reviewed
+at clean90c/adf. [Committed pre-edit checkpoint](slice04-public-exports-and-files/slice-plan.md#cdc-reviewed-pre-edit-checkpoint--2026-12-17)
+releases phase2 only after its commit. E01 done/nine open; CC exclusively owns
+allowed product/index/build until stable yield. Active planning records now use
+/private/tmp/lykn-p12-a03-planning-sync01 to preserve concurrent canonicalP09
+work; public packet66df is equal to original0ea, shared adoption remains separate.
 
 Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially
