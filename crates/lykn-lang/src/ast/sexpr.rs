@@ -48,6 +48,9 @@ pub struct AtomData {
     /// Compiler-owned reference to one finite host value. Ordinary source
     /// constructors never set this metadata.
     host_reference: Option<HostReference>,
+    /// Preserves that this atom was produced by lowering a `kernel:` escape.
+    /// It affects compiler analysis roles only and is ignored by transport.
+    kernel_escape: bool,
     /// Distinguishes semantic undefined values synthesized by the emitter from
     /// an explicit Source identifier with the same spelling.
     compiler_undefined: bool,
@@ -243,6 +246,7 @@ impl SExpr {
             completion_value: None,
             host_invocation: false,
             host_reference: None,
+            kernel_escape: false,
             compiler_undefined: false,
         })
     }
@@ -255,6 +259,7 @@ impl SExpr {
             completion_value: None,
             host_invocation: false,
             host_reference: None,
+            kernel_escape: false,
             compiler_undefined: true,
         })
     }
@@ -268,6 +273,7 @@ impl SExpr {
             completion_value: Some(id),
             host_invocation: false,
             host_reference: None,
+            kernel_escape: false,
             compiler_undefined: false,
         })
     }
@@ -281,12 +287,24 @@ impl SExpr {
             completion_value: None,
             host_invocation: false,
             host_reference: Some(reference),
+            kernel_escape: false,
             compiler_undefined: false,
         })
     }
 
     pub(crate) fn is_compiler_undefined(&self) -> bool {
         matches!(self, SExpr::Atom(atom) if atom.compiler_undefined)
+    }
+
+    pub(crate) fn mark_kernel_escape(mut self) -> Self {
+        if let SExpr::Atom(atom) = &mut self {
+            atom.kernel_escape = true;
+        }
+        self
+    }
+
+    pub(crate) fn is_kernel_escape(&self) -> bool {
+        matches!(self, SExpr::Atom(atom) if atom.kernel_escape)
     }
 
     pub(crate) fn host_reference(&self) -> Option<HostReference> {
