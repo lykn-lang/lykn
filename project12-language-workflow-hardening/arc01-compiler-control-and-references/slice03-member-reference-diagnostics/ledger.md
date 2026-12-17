@@ -1,9 +1,8 @@
 # S03 acceptance ledger
 
-Rows01–09 are done at sourcec1b83f64 / Book8fa1a55d, including independent
-composition, the explicitly accepted historical preservation exception and
-actual successful source CI/Book publication. Row10 remains pending controlled
-planning synchronization/push/readback; formal slice close waits for it.
+Closed10/10 at sourcec1b83f64 / Book8fa1a55d, including independent composition,
+the explicitly accepted historical preservation exception, actual successful
+source CI/Book publication and final S03 planning packet71a11adf pushed/read back.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -16,4 +15,4 @@ planning synchronization/push/readback; formal slice close waits for it.
 | S03-07 | Book examples/normal formats pass at paired revisions | Repeated changed-path selectors/fence tags/nonzero counts; native positive/genuine warning/default-strip/check commands; HTML/EPUB/tools/render/navigation | correctness-grade | Book gates | done | reproduced;14/14 final S03 fences; native classifier positive/negative; new HTML/EPUB; retained applicable prior native/tools proof | Arc37/37 changed and452/452 whole with19 existing exclusions; rendered-file review |
 | S03-08 | Local delivery/evidence/scope remain complete | Exact clean paired commits, full intake/readback,8-row implementation walk, CDC review/retro and receiving owners | serious | Autonomous/work verification | done | Reproduced technical/current intake/scope; Operator explicitly accepts only documented historical initial-render loss; fresh independent assessment | Accepted loss is not repaired preservation; original late intake remains noncompliant;3/5 refinements |
 | S03-09 | Accepted pair reaches remote release and published Book | Live main/release/0.6.x/planning/Book-main checks, preserved necessary rebase/reverification, FF targets, normal push/readback and actual CI/publication | correctness-grade | Operator per-slice amendment | done | Reproduced remote c1b/8fa; source CI49954399612 SUCCESS, Book publication49954415822 SUCCESS; integrated fresh artifacts/8 route tests | Lang main unchanged; Book Pages/latest EPUB completed |
-| S03-10 | S03 planning close reaches remote planning | Preserve foreign histories/dirty state, normal FF synchronization and push/readback with exact source/Book pins | correctness-grade | Operator per-slice amendment | open | — | No force/merge/planning-to-source integration |
+| S03-10 | S03 planning close reaches remote planning | Preserve foreign histories/dirty state, normal FF synchronization and push/readback with exact source/Book pins | correctness-grade | Operator per-slice amendment | done | Reproduced history-preserving sync011951cf; complete S03 author/reviewer closing packet71a11adfc9c8c5fa3c8d0aa910f43fe5937ec369 normally pushed/read back | All23 local patches/4 remote commits retained; writer window released promptly; no force/merge |

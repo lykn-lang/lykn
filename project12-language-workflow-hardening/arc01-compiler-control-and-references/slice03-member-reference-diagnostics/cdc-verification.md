@@ -1,14 +1,16 @@
-# S03 CDC verification — technical proof complete, acceptance held
+# S03 CDC verification — closed10/10
 
 2026-12-16; coordinating CDC OpenAI gpt-6.1-sol high, CC gpt-6-luna high.
 Current clean pair: source codex/p12-a01-s03-readfirst-source
 `c1b83f6447b218b747432f16ab1e0fb44c5e91d0`, Book
 codex/p12-a01-s03-readfirst-book
 `8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199`.
-S03-01–07 are independently reproduced below. S03-08 remains open for the
-irrecoverable historical-render preservation exception; fresh independent
-technical/composition review now passes with no remaining technical finding;
-09/10 remain pending. This is not slice acceptance or integration authority.
+S03 closes10/10 after independently reproduced technical/Book gates, explicit
+Operator acceptance of only the historical rejected-render loss, actual exact-SHA
+source CI/Book publication success and planning close packet71a11adf pushed/read
+back. Earlier held snapshots below retain their actual chronology; final dated
+addenda supersede their pending states. Arc closure still requires fresh review
+of the assembled arc report; no Arc02 or package-release authority is inferred.
 
 ## Actual chronology and distinct attempts
 
@@ -355,3 +357,29 @@ local-only codex/p12-a01-final-planning-sync03. No historical lineage was
 rebased merely because a release advanced; no unrelated branch was pushed.
 This separately requested synchronization is complete. Only final S03/arc
 close-record publication and independent assembled-closure review remain.
+
+### Final S03 acceptance and bubble-up
+
+Complete S03 author/reviewer delivery packet
+71a11adfc9c8c5fa3c8d0aa910f43fe5937ec369 was normally pushed and read back
+exactly. It includes the CC-authored final ten-row walk/artifact inventory/
+bubble-up, current independent proof, actual remote/CI/publication receipts,
+retrospective and full active-branch synchronization disposition. Row10 is now
+done; all ten opening rows are accounted for. The earlier011951cf is the sync
+receipt, not mislabelled as this later complete close packet.
+
+Assigned S03 capability is delivered at integrated sourcec1b/Book8fa. No member/
+property/key/shadow/namespace or runtime/Book criterion was dropped. The original
+conditional classifier-page obligation is fulfilled. No public warning analyzer,
+general structural walker or wider JSCF/UNUS closure is inferred. Artifact
+inventory matches the actual four supporting files in artifacts/, with all
+issued prompts retained in the slice root. Historical failed attempts and the
+accepted loss remain explicit. The receiving P07 UNUS-IF-01 witness and trigger
+retain the unrepaired top-level-if plain read; both CDC contexts reproduced the
+actual before/after boundary. Three real refinements3/5 were used.
+
+Arc-plan update is required for current closed status, conditional Book delivery,
+explicit accepted historical exception, actual remote endpoint and independent
+composition receipt; it changes no remaining roadmap capability. CDC carries
+that update and the substantive retrospective into the formal arc close. S03
+is independently accepted10/10; final assembled Arc01 review remains distinct.

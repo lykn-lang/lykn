@@ -2306,3 +2306,37 @@ three expose successful staging without equivalent consumer metadata/behavior;
 the existing Z5KN/3VXM structural observations remain relevant. The historical
 2026-07-25 whole-register census is not recomputed or relabelled current by
 this super-tight audit. No broader-register audit or defect-free claim follows.
+
+## Project12 Arc01 bounded repair follow-through — 2026-12-16
+
+Source release/0.6.x c1b83f6447b218b747432f16ab1e0fb44c5e91d0 and paired
+Book main8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199 are normally pushed/read
+back with successful exact-SHA source CI and Pages/latest EPUB. All three
+slice ledgers close10/10; fresh independent technical arc composition passes.
+Final assembled arc verification remains separate. These are reproduced bounded
+repair dispositions, not a new register-wide triage or census.
+
+- D-2612-TGRD/DX03 is repaired for the original non-tail try guard and mapped
+  statement/result/catch/finally roles, with both outcomes/effects once and
+  genuine consumed no-else rejection retained. [S02 verification](../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice02-try-guard-roles/cdc-verification.md)
+  records the exact native/public/cold and Book proof.
+- D-2609-JSCF/DX04 typed abrupt-tail and throwing value-match fallback subset is
+  repaired, preserving actual Error identity, effects, normal contracts and
+  maintained routes. [S01 verification](../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice01-abrupt-tail-completion/cdc-verification.md)
+  retains the original/rebased paired receipts. Wider constructor/control
+  populations remain open under existing Project07 Arc03 ownership.
+- D-2609-UNUS/DX05 supported member/get/standalone receiver subset is repaired,
+  with property/key/shadow/namespace negatives and accurate paired teaching.
+  [S03 verification](../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice03-member-reference-diagnostics/cdc-verification.md)
+  distinguishes native diagnostic proof from public runtime parity. Wider
+  transformed/research reference populations remain open. Both CDC contexts
+  independently reproduce UNUS-IF-01 before/after: the member initializer warning
+  disappears at c1b, but display-name2:1 inside top-level structural if remains.
+  [Concrete receiving row](../project07-core-library-research/arc03-findings-and-integration/ledger.md#dated-receiving-queue--2026-12-16)
+  stays open with its unchanged bounded source/Book assignment trigger.
+
+No historical discovery row/ID is deleted or globally closed by these subset
+repairs. No generic walker, ADT/reader, dependency/stager, application/Chapter39
+or later-release applicability claim is made. Historical late reading and the
+explicitly accepted loss of rejected initial rendered formats remain disclosed;
+their disposition does not waive current technical, Book or delivery gates.

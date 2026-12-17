@@ -1,8 +1,8 @@
 # S03 — Member reference diagnostics
 
-Status: closing records ready; rows01–09 done at sourcec1b83f64 / Book8fa1a55d;
-historical preservation exception explicitly accepted; final planning-close
-publication remains row10's endpoint; version1.8;
+Status: closed10/10 at sourcec1b83f64 / Book8fa1a55d; historical preservation
+exception explicitly accepted; final planning packet71a11adf pushed/read back;
+version1.9;
 2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
@@ -13,8 +13,8 @@ explicitly accepted only initial rejected-render loss, independently assessed
 by the fresh CDC. Both exact source CI49954399612 and Book Pages/latest EPUB
 49954415822 succeed after FF-only pushes/readbacks at c1b/8fa. All-active-branch
 sync and shared planning reconciliation/push/readback011951cf are complete with
-full patch/content preservation. Final own closing packet publication and fresh
-independent assembled arc review remain; original late intake never becomes
+full patch/content preservation. Complete own closing packet71a11adf is pushed
+and read back; fresh independent assembled arc review remains. Original late intake never becomes
 compliant and no missing original rendered bytes are claimed preserved.
 
 ## Contract, inspected cause and readiness

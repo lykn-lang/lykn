@@ -10,6 +10,15 @@ adds no generic walker authority and changes none of the eight arc criteria.
 | --- | --- | --- | --- | --- |
 | UNUS-IF-01 | Plain binding read only inside top-level if is still reported unused; [exact four-line witness](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice03-member-reference-diagnostics/artifacts/top-level-if-reference.lykn) | CDC independently reproduced on native97e959a4: compile0, unused person1:1 and display-name2:1, execution0. P12's receiver repair removes person only (CC attested; final independent after proof owed). [P12 boundary review](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice03-member-reference-diagnostics/slice-plan.md#residual-boundary-review--2026-12-16) | Before claiming wider UNUS repaired, reproduce exact source on pinned current native compiler, design grammar-owned top-level structural reference traversal with binding/property/nearest-scope negatives, and obtain a bounded source/Book assignment plus independent full verification. Do not suppress/rename the used binding. | open; A3-04 retains ownership |
 
+2026-12-16 P12 follow-through: coordinating CDC and fresh independent arc CDC
+both compiled/executed the exact witness at sourcec1b83f64: compile0, only
+display-name2:1 warning, execution0. The member initializer is repaired; the
+plain read solely in top-level if remains unrepaired. P12 S03's integrated
+source/Book and executable evidence are independently accepted; UNUS-IF-01
+stays open under A3-04 with the unchanged explicit re-entry trigger above.
+The earlier pending-after-proof phrase records the original receiving cutoff.
+See [P12 independent arc proof](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/cdc-verification.md).
+
 2026-09-14 CDC: [Slice08 partial review](slice08-document-route-design/cdc-verification.md)
 verifies DR-02/03/05. DR-01/04 and A3-08 remain open for licence and final
 bootstrap-scope/authority review. All arc rows are unchanged; no route proof,

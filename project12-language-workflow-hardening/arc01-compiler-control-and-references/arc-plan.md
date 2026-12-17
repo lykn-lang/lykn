@@ -1,15 +1,24 @@
 # Arc01 — Compiler control flow and references
 
-Status: active, acceptance held; version 1.8. S01/S02 closed10/10 with verified
-remote delivery. S03 rows01–07 and independent arc technical composition pass at
-sourcec1b83f64 / Book8fa1a55d. S03-08 remains held for explicit Operator
-disposition of irrecoverable initial rejected-attempt HTML/EPUB loss; delivery
-rows09/10 and formal arc acceptance are pending.
+Status: ready for final independent closure assessment; version 1.9. All three
+slices are closed10/10 with verified remote delivery, sourcec1b83f64 /
+Book8fa1a55d and S03 planning packet71a11adf. The Operator explicitly accepted
+only the documented historical initial rejected-render loss. Current technical
+composition passes; assembled arc acceptance is the remaining independent gate.
 Initial process noncompliance is preserved, never waived. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`.
+
+This current endpoint supersedes historical pending/held snapshots below.
+Source CI49954399612 and Book Pages/latest EPUB49954415822 succeed; all-active-
+branch synchronization is complete, with every checked-out exact-name GH
+counterpart0/0. Planning011951cf preserved23 local patches and four remote
+commits; complete S03 packet71a11adf was normally pushed/read back. Original
+late intake remains noncompliant and original rendered bytes remain missing.
+See [closing report](closing-report.md), [independent verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md). No Arc02 work is authorized.
 
 ## Execution authority and current preflight
 
@@ -141,6 +150,15 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.9: S03 closes10/10 at c1b/8fa with successful exact-SHA source
+  CI, public Book Pages/latest EPUB and complete planning packet71a11adf.
+  Operator explicitly accepted the documented historical initial-render loss;
+  fresh independent CDC assessed it without retroactive intake compliance.
+  All-active-branch synchronization preserves local-only/detached/foreign work;
+  planning reconciliation retains23 local patches plus remote P13/P14. All
+  three slices and actual technical composition are ready for final independent
+  assembled arc review. Roadmap capability/remaining owners are unchanged.
 
 - 2026-12-16 v1.8: Completed S03 corrected source and three Book refinements,
   including the original conditional classifier-page obligation. Rows01–07

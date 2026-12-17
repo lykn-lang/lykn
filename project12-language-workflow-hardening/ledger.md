@@ -1,12 +1,14 @@
 # Project12 acceptance ledger
 
-All rows are open. Planning and audit completion do not discharge software,
+All project rows remain open until their own acceptance. Arc01's three slices
+and technical composition are delivered; its final independent assembly review
+is pending. Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P12-01 | Arc01 delivers dependable control flow and reference diagnostics | Independent child reviews and composed typed throw/try/member controls on maintained affected routes | correctness-grade | DX03–05 | open | — | Existing broader JSCF/UNUS findings retain residual owners |
+| P12-01 | Arc01 delivers dependable control flow and reference diagnostics | Independent child reviews and composed typed throw/try/member controls on maintained affected routes | correctness-grade | DX03–05 | open | All three slices closed10/10; c1b/8fa current runtime/native/Book composition and actual delivery reproduced; final independent arc assembly pending | Existing broader JSCF/UNUS findings retain residual owners |
 | P12-02 | Arc02 delivers explicit project configuration and scoped native setup | Conflicting/clean config controls, failed and passing native grants with resolved config/library paths | correctness-grade | DX01/07 | open | — | Native runtime success and setup guidance are distinct claims |
 | P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | open | — | No publish required; application staging contract must be settled |
 | P12-04 | Arc04 delivers verified provider/header/deployment recipes | Fresh generated provider four named tests, literal Headers assertions, actual tutorial deployment command | correctness-grade | DX06/08/10 | open | — | Network setup failure does not prove dependency incompatibility |

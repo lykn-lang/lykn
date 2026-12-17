@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -9,6 +9,17 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 ---
 
 # Language workflow hardening
+
+Current Arc01 delivery cutoff, superseding historical held snapshots below:
+all three slices close10/10 at integrated sourcec1b83f64 / Book8fa1a55d with
+successful exact-SHA CI and Pages/latest EPUB. Complete S03 planning packet
+71a11adf is normally pushed/read back after safe planning reconciliation and
+separately requested all-active-branch synchronization. Fresh independent
+assembled arc closure remains required; this does not close Project12.
+Only the documented historical initial rejected-render loss was explicitly
+accepted. Original late intake remains noncompliant; wider JSCF/UNUS and
+UNUS-IF-01 remain P07-owned. No new arc/dependency/staging/application ownership
+or Arc02 authorization follows. The twelve-obligation/four-arc roadmap is unchanged.
 
 ## Slice-close integration amendment — 2026-12-16
 
@@ -325,6 +336,14 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-16 v1.3: Arc01's three paired compiler/Book slices close10/10 with
+  exact remote CI/publication and planning receipts. S03 exposed a concrete
+  wider structural-reference residual retained by P07, two teaching corrections,
+  and a historical render-preservation loss accepted explicitly by Duncan;
+  original intake failure remains history. All-active-branch sync was separately
+  authorized/completed with preserved local/foreign histories. Final independent
+  arc assembly gate remains; no remaining roadmap scope or authorization expands.
 
 - 2026-12-16 v1.2: Recorded per-slice remote checks/rebase/fast-forward/push
   authority, Duncan's explicit release/0.6.x correction and Book-main Pages/
