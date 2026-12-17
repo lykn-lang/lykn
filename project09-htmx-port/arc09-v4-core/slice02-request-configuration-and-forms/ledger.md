@@ -123,6 +123,24 @@ No upstream bytes, public candidate API scope, action/page count or iteration
 budget is reset; no runtime failure or acceptance is invented. New exact
 composition and independent review remain pending.
 
+Main CC's [corrected fourth return](artifacts/refinement04-cc-return.md) is now
+frozen in [static-review04](artifacts/refinement04-static-review04.tar.gz),
+319196 bytes/SHA2a7f92d0ae1ddc10ae2ad25893513221c588f88ecf82199bf2e9b9b02b376558.
+Inventory SHA8a19879e88dca9539c32288492bf6b4f16a0a7758da080f60d1673c04f8e6cfd
+lists159 files; native CDC hash verification exited0. Tree has160 files including
+the inventory itself. REVIEW SHAab6ebe666ceacfea95db6c40b0157bb51d83037bda6440dbe7d7a10dcc3176a0
+and eight source hashes bind the exact return at source HEADd3d4be70. Distinct
+explicit Luna/high CRC was reactivated on those immutable bytes. Main CC holds
+all source/full-gate/server/browser work; every RF remains open.
+
+The eventual executable packet must clarify two retained return-wording
+ambiguities: finish each mode's default then its3 single-control profiles before
+stopping that mode's process; the successful detached-source check actually
+posts one ACK and requires its real server acknowledgement, not just the earlier
+painted marker. CDC's manual expected default counts39 ACK/30 application entries
+and completions/31 finally events (plus3 profile ACK/applications per mode) are
+proposed code-derived expectations for CRC to verify, not runtime observations.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
