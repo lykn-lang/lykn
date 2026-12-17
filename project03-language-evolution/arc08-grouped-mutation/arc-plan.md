@@ -104,3 +104,6 @@ retrospectives. Release targeting and promotion are separate decisions.
 - 2026-12-17 — Open [S03](slice03-examples-book/slice-plan.md) Book-only
   authoring from the accepted compiler while S02's formatter review runs
   independently. The source edits and composition use the accepted S02 tip.
+- 2026-12-17 — [Close S02](slice02-formatter/closing-report.md) at
+  `5bff3d75`. S03 now owns the source guidance and examples in addition
+  to the Book.
