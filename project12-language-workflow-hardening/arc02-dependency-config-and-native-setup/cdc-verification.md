@@ -8,7 +8,10 @@ selected gpt-6.1-sol high context independently reviewed and executed the final
 assembly. Its [unaltered technical record](artifacts/independent-composition.md)
 is copied from its retained review output, with executable driver also tracked.
 Final assessment of this assembled closure/retrospective and actual hosted/
-public/planning receipts is pending; D06/P12-02 are not yet closed.
+public/planning receipts has now independently ACCEPTED candidate46a34beb;
+the [reviewer's final assessment](artifacts/final-acceptance.md) supplies the
+actual capability/delivery/chronology verdict. D06/P12-02 remain open only
+until normal publication/readback of these accepted records actually occurs.
 
 ## Direct assembled evidence
 
