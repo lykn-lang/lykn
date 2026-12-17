@@ -325,3 +325,33 @@ target/p12-a01/arc-close/source-ci.log. Book build and deploy both pass at
 Node24 annotations. These are hosted action implementation warnings, not local
 Node execution or permission to alter workflows. Rows08/09 are done; row10 and
 formal close await safe canonical planning synchronization/readback.
+
+### Planning reconciliation and all-active-branch completion
+
+Duncan explicitly confirmed all other planning writers paused and directed the
+reconciliation/push and final closure. CDC revalidated canonical0e2fe53c clean,
+prepared011951cf clean and live GHf537 unchanged. All23 local patches are
+equivalent in the prepared branch (git cherry all minus; range-diff equals for
+every local patch); all four remote P13/P14 commits become ancestry. Recovery
+ref codex/p12-a01-final-recovery-planning03 retains original0e2fe53c and earlier
+recovery refs retain interim inputs. Tree diff adds only the ten named remote
+P13/P14/README files,1368 insertions; all local/foreign contents are preserved.
+
+Explicit canonical rebase onto prepared011951cf skipped23 already-equivalent
+patches and ended exactly011951cf45626e97fb2a3901445646f7704a6ab8, clean.
+Normal push and exact remote readback succeeded at that SHA. No reset, stash,
+force, merge commit or unknown-owner artifact move was used. Root was notified
+immediately that the writer window was released; final reviews did not hold
+other writers paused. Subsequent own commits continue explicit-path isolation.
+
+A second complete fetch-all changed no branch tips. Actual post-sync inventory
+passes at source target/p12-a01/arc-close/active-branches-after.log and
+active-branches.json; the original JSON/log are separately preserved as
+active-branches-before.json/log. Every checked-out exact-name GH counterpart
+now compares0/0, including planning,0.7,0.8,ADT and both integration targets.
+The local-only names/untouched dirty logs and six detached snapshots remain
+as listed above, except CDC's old isolated sync home now checks out the new
+local-only codex/p12-a01-final-planning-sync03. No historical lineage was
+rebased merely because a release advanced; no unrelated branch was pushed.
+This separately requested synchronization is complete. Only final S03/arc
+close-record publication and independent assembled-closure review remain.

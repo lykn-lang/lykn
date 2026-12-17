@@ -191,3 +191,65 @@ Book's target/p12-a01/s03/reexecution03. Mermaid's version warning remains.
 No browser visual review, waiver, source modification or integration occurred.
 I yield the clean Book tree, index and build outputs now and will make no
 further writes or builds during independent review.
+
+## Final author closing record — 2026-12-16
+
+The delivered pair is source `c1b83f6447b218b747432f16ab1e0fb44c5e91d0`
+on `release/0.6.x` and Book `8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199`
+on Book main. CDC fast-forwarded, normally pushed and read back both exact
+pins. The source's [six-job CI](https://github.com/lykn-lang/lykn/actions/runs/49954399612)
+and Book's [build and publication](https://github.com/cnbbooks/lykn/actions/runs/49954415822)
+completed successfully, including Pages and the rolling latest EPUB. Integrated
+source artifacts were freshly rebuilt and 8/8 actual route tests passed.
+Lang main was unchanged. The synchronized planning receipt is
+`011951cf45626e97fb2a3901445646f7704a6ab8`, normally pushed and read back.
+The controlled reconciliation retained 23 local patches and four remote
+P13/P14 commits. The final close-record planning commit and its readback remain
+pending until this report and independent review are committed.
+
+### Final ten-row author walk
+
+| Row | Disposition and evidence |
+| --- | --- |
+| S03-01 | Done. Exact retained source compiles without the false person warning and prints Ada. Native diagnostic controls pass at c1b. |
+| S03-02 | Done. Nested, method, computed, standalone and optional receiver cases pass across native checked/stripped and public/browser/JSON/cold routes. |
+| S03-03 | Done. Property and key negatives, nearest typed/Let shadow spans and counts, syntax versus real namespace reads, and js:bind fallback pass. Native JS/kernel-JSON stdout/file warnings remain accurate. |
+| S03-04 | Done. Full source and focused composition controls preserve S01 abrupt identity, S02 guard effects, anonymous/tailtry and consumed-negative behavior. Independent arc proof includes 10 runtime tests across six routes and 28 native observations. |
+| S03-05 | Done. Fresh source gate passed 1,344 library, 1,763 corpus with 94 steps, 486 docs, M6 cold materialization, publishing and committed citation checks. CDC independently rebuilt the exact c1b source and verified actual integrated artifacts. |
+| S03-06 | Done. Three mapped lessons and the explicitly conditional classifier lesson teach accurate receiver/key, warning and native-analysis behavior. Both wording refinements remain recorded. |
+| S03-07 | Done. Final four-path fence selection passed 14/14 with zero skipped, checked/stripped classifier positive and true compile-fail control passed. Three-page native examples and checks remain applicable. Normal HTML/EPUB, 15 Book tool tests and rendered/navigation review passed. Independent whole-Book proof passed 452/452 with 19 existing exclusions. |
+| S03-08 | Done under the Operator's explicit narrow disposition of the historical render loss. The original late intake remains noncompliant. Iteration01's valid pre-edit checkpoint is beb919e0; three refinements of five were used. Initial rejected Bookc5 HTML/EPUB were overwritten and no original rendered copy is known. Current independent technical and composition proof remains valid. No other gate was waived. |
+| S03-09 | Done. Exact source and Book pins were fast-forwarded, normally pushed and read back, with successful source CI and Book Pages/latest EPUB runs linked above. No language package release, tag or merge commit. |
+| S03-10 | Done for the synchronized planning receipt `011951cf45626e97fb2a3901445646f7704a6ab8`. Final close-record publication and readback remain with CDC after independent assessment. |
+
+### Final artifact inventory
+
+The slice's supporting artifacts are `artifacts/cc-evidence.md` for the
+actual intake and execution chronology, `artifacts/closing-report.md` for the
+initial misplaced report, `artifacts/top-level-if-reference.lykn` for the
+reduced residual witness, and `artifacts/held-state.md` for the historical
+exception, Operator disposition and resumed delivery sequence. The canonical
+report and numbered prompts remain in the slice root. Source/Book commits,
+initial logs and native controls survive. Initial rendered HTML/EPUB at Book
+`target/p12-a01/s03/book/{html,epub}` were overwritten in iteration01.
+Those paths contain regenerated output. Historical original rendered bytes and
+passages cannot be established from them. Subsequent isolated output and
+independent render evidence remain available under their recorded paths.
+Mermaid's mdBook 0.5.0/0.5.4 warning and hosted action deprecation annotations
+remain recorded. Rendered-file inspection did not include a browser screenshot.
+
+### Final bubble-up to the arc
+
+S03 delivered bounded native receiver-reference diagnostics and the paired
+four-page teaching update. The retained structural-if witness still warns only
+about `display-name`; Project07 Arc03 UNUS-IF-01/A3-04 owns the broader
+structural traversal gap and its recorded re-entry trigger. The specified
+receiver, lexical, namespace, runtime and Book gates remain intact. The
+initial chronology and later retention failure exposed two process hazards,
+and the chain and classifier corrections exposed prose that fence execution
+alone could not assess. Future packets should record pre-edit intake, isolate
+all output destinations and review complete affected lessons. No new grammar,
+public analyzer, dependency, generic kernel walker or unrelated chapter was
+added. The Operator accepted only the disclosed loss of the initial rendered
+outputs. Independent final arc acceptance and the final planning receipt
+remain with CDC. No Arc02 work is authorized by this return.
