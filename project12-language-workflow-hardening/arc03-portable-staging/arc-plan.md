@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
 Status: active; existing S03 npm identities is first, then S01→S02→S04.
-Version1.1. Read [project plan](../project-plan.md),
+Version1.2. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Pinned source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -39,10 +39,85 @@ S01/S02 share ordinary root defaults at the staged workspace root, explicit
 member ownership/precedence at its own base, raw inputs excluding local overlays
 and macro-only mappings, and confined representable local targets. Do not copy
 every root map into each package. Existing plugin/JSR root-owned admission and
-public-export translation remain protected separately. CDC must finish the
-local-target/legacy-JS-rewrite interaction and real precedence controls together
-before either S01/S02 dispatch; this is not delegated to the first S03 CC.
+public-export translation remain protected separately. The joint contract below
+resolves local-target/legacy-JS-rewrite ownership before either S01/S02 dispatch;
+accepted S03's actual API/pins and discriminating fixture readiness must still
+be checked when those packets are issued. This is not delegated to first S03 CC.
 No universal import-graph algorithm or complete app deployment product is adopted.
+
+### Adopted joint S01/S02 contract — CDC2026-12-17
+
+The ordinary runtime/tooling delivery is a **whole relocated Deno workspace**.
+The generated workspace root supplies raw declared runtime defaults once;
+members retain their own declarations at their own bases. A package copied
+alone does not inherit an absent workspace root. JSR plugin publishing remains
+the existing distinct root-owned/public-export translation route, and S04's
+local npm-compatible exports/payload proof does not establish npm pack readiness.
+No new app command, package selector or registry release is adopted.
+
+1. Admit raw root npm/jsr/HTTP(S) mappings as declared runtime defaults,
+   preserving literal values; admit representable workspace-local targets with
+   relocated bases. This is not inferred reachability or pruning of every unused
+   registry alias. Exclude local mappings into known macro-module members from
+   runtime defaults; macro packages keep their existing separate staging role.
+   Never copy effective overlays, tasks, plugin installation records, locks,
+   permissions or arbitrary root fields. Carry only explicitly declared
+   nodeModulesDir runtime policy at the generated workspace root; do not infer
+   auto mode or inject permissions. Native installation remains the consumer's
+   explicit prerequisite/permission decision.
+2. Root local destinations must identify registered runtime/tooling source or
+   build output namespaces (the actual project uses both packages/ and lib/
+   members, and target/lykn/build/<short>/). Exact targets must correspond to
+   owned live JS output; source .lykn/.lyk targets normalize to their .js
+   outputs using the existing ownership inventory. Prefixes retain the mirrored
+   namespace of owned outputs. Member-local targets resolve from that member,
+   stay within its owned namespace and normalize the same source suffixes.
+   Cross-member references use an explicit workspace-root mapping; a member
+   escape is not silently rebased to another owner. Missing/unrepresentable
+   local destinations, absolute/file/symlink escapes and unsupported target
+   syntax fail with owning config/alias/target context. No arbitrary root-file
+   copying, stale-output admission or general filesystem/module graph resolver.
+3. Keep ordinary legacy npm text rewriting intact. Root local prefix mappings
+   therefore need corresponding generated compatibility aliases for the actual
+   @lykn/<alias>/ spellings emitted by rewrite_imports. When a member overrides
+   an affected namespace, its own generated compatibility aliases resolve to
+   that same member-owned destination. Diagnose incompatible generated-key
+   collisions instead of selecting a silent winner. Do not remove the legacy
+   rewrite globally or hand-edit emitted JS to make a fixture pass. Existing
+   plugin workspaces continue preserving emitted bytes and their own mapping
+   policy. Relative source-module/collision/nested-member protections remain.
+4. Explicit member ownership wins over the same root alias at runtime; mappings
+   remain in their owning config rather than copying every root map to every
+   member. Preserve Deno's actual exact/prefix resolution semantics for other
+   keys. For ordinary runtime/tooling npm dependency metadata, merge root
+   external npm defaults and member entries by exact alias ownership, then use
+   accepted S03's single fallible identity normalizer. Identical package/version
+   literals coalesce; different surviving versions for one package conflict
+   per that contract. Root local
+   workspace aliases are local graph edges, not invented registry packages.
+   Existing member legacy conversion remains as accepted; no new arbitrary
+   workspace-to-registry identity policy is implied. Macro/plugin metadata
+   inheritance is not silently changed by this ordinary-workspace repair.
+
+Source basis at124945c1: workspace_packages537–582 owns member/short identities;
+source_module_inventory/resolve_source_module_specifier1295–1444 and live output
+copying protect ownership and source suffixes; rewrite_imports1135–1155 and
+copy_js_files1658–1700 retain ordinary rewrite versus plugin preserve mode;
+write_dist_project_json2007–2028 currently loses root settings/imports;
+build_dist2076–2143 selects the distinct plugin mapping route. None of this
+claims a generic handwritten-JS dependency scanner.
+
+Actual immutable-baseline ownership readiness is retained under source
+target/p12-a03/shared-readiness01: generated-only JS from three complete Lykn
+files, raw project workspace mapping helper to root7, member mapping helper to
+member42. Actual lykn run --no-prompt --cached-only exits0/PASS member42.
+Separate copied fixture removes only the member mapping; unchanged42 assertion
+exits1 through root7. No overlay is present. This is Deno ownership readiness,
+not a staged-fix result. S01 must prove root-only metadata/local legacy mapping,
+nodeModulesDir, original Turso and dependency-free relocation; S02 must prove
+same-key overrides, local exact/prefix bases, namespace/escape negatives and
+relative/plugin controls on fresh actual staged outputs. Each receives complete
+paired Book and delivery gates. New CCs reread accepted S03 input/API before edits.
 
 S04 proves generated exports plus the admitted shipped payload through a real
 local Deno npm-compatible consumer, including nested targets/private negatives.
@@ -83,7 +158,8 @@ faithfully; Deno metadata retains correct member/root import ownership and path
 bases. Deliver stager/config code, end-to-end fixture tests, guides and Book
 teaching in each increment.
 
-Before S01/S02 dispatch choose the package/application contract and root/member
+Historical v1.0 design recommendation (now resolved by the adopted joint
+contract above): before S01/S02 dispatch choose the package/application contract and root/member
 precedence together. Recommended direction: root imports supply workspace
 defaults, member-local declarations apply at their owning base, runtime-required
 mappings survive without leaking unrelated dev/macro inputs, and unresolved
@@ -148,6 +224,11 @@ as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
 
+- 2026-12-17 v1.2: CDC resolves the joint S01/S02 contract before dispatch:
+  ordinary whole-workspace ownership, bounded local target admission, legacy
+  compatibility aliases, explicit native policy and npm metadata versus local
+  edges. Immutable baseline real member42/root7 controls support precedence;
+  candidate staging/accepted S03 API readiness remains required, not inferred.
 - 2026-12-17 v1.1: activate four-slice authority/cadence; source prerequisite
   puts existing S03 first with all names/rows retained. Fresh metadata/consumer
   red and bare-only green ground that first packet. Shared S01/S02 checkpoint,
