@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.29"
+version: "1.30"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -10,7 +10,51 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 
 # Language workflow hardening
 
-## Active Arc03 authority — 2026-12-17
+## Active Arc04 authority — 2026-12-17
+
+Duncan explicitly instructed: “Great, let's detail Arc04 and open its first
+slice with a complete CC prompt, then run the whole arc in Autonomous Mode
+with the same models, paired Book updates, and per-slice sync, push, CI and
+publication checks.” This authorizes all three Arc04 slices, bounded corrections,
+independent assembly/closure/retrospective and actual receipts; whole-project
+Operator acceptance/edition/human DoD, app/Chapter39 and later work stay separate.
+
+Selected CDC remains OpenAI gpt-6.1-sol/high; each fresh fork-none CC is
+gpt-6-luna/high; final arc CDC is a DIFFERENT fresh fork-none gpt-6.1-sol/high.
+Root is read-only transport. CDC designs/plans/synchronizes and independently
+reviews CC. One CC owns source/Book/index/build only after full read-first
+manifest/source-cited readback and reviewed committed pre-edit release; max5
+real refinements. All issued initial/numbered prompts and failures remain.
+
+Fresh fetch/ownership preflight found clean reusable dedicated homes:
+/private/tmp/lykn-p12-a03-source,codex/p12-a03-source at4bd75e45;
+/private/tmp/lykn-p12-a03-book,codex/p12-a03-book at51ae10d9;
+/private/tmp/lykn-p12-a03-planning-sync01,codex/p12-a03-planning-sync01 at
+d1af01e9af4f6a35f5e8c6a61ebb15e65566eadd. All equal live remote targets;
+langmain remains7f7da5ab. Old names do not change scope. Canonical foreign work
+stays untouched; no writer pause is inferred. create_worktree/update_running_summary
+metadata again absent; no new tree is needed.
+
+Standing cadence extends to EVERY Arc04 slice: refresh main/release0.6/planning/
+Bookmain, preserve recovery/foreign history before needed explicit safe rebase,
+revalidate drift, FF-only integrate/normal-push release/0.6.x and Bookmain,
+check exact-SHA all source CI and approved public Pages/latest EPUB bytes/digest/
+navigation plus integrated own-bin/five-packages/actual route, then normal
+planning push/readback before formal advance. Use safe isolated reconciliation
+instead of rewriting active canonical foreign work. No force/merge, language
+registry release/tag, unrelated push or later-release propagation.
+
+Authored helper/JSON/orchestration/command logic is Lykn only; no Python,
+npm/Node executables, Elixir, handwritten JS or gh--jq. Local verification uses
+literal restricted PATH/native npm-node absence, two conditional npm bodies
+explicitly unrun, fresh EMPTY XDG/current compiler bytes and separately labelled
+warm registry caches. Actual effective overlay is project.local.json; dev is
+only a sidecar. Every normal renderer has fresh literal output/log paths and
+FOUR immediate separate other-actor native !-e/!-L checks before release.
+Retain all outputs/failed proof; no historical exception extends. Paired source
+guidance/Book/runtime/fence/formats/context/navigation gates stay mandatory.
+
+## Historical Arc03 authority and completed execution — 2026-12-17
 
 Current cutoff: all40 child rows and all8 arc rows are independently reproduced
 and delivered. Fresh final different-context composition at source4bd75e45/
@@ -514,6 +558,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.30: explicit whole-Arc04 Autonomous authority retains selected
+  models/paired delivery cadence and verified reusable homes/safe isolated
+  planning. Arc03 finald1af publication is independently confirmed; project-wide
+  Operator acceptance and later DoD stay separate, with all history retained.
 
 - 2026-12-17 v1.18: actual clean e6/b3 correction03 readback plus full current
   Chapter38 completion precede dated CDC pre-edit release. Bounded repair and

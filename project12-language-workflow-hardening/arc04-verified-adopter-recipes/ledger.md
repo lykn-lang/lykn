@@ -1,5 +1,9 @@
 # Arc04 acceptance ledger
 
+Active detailing under explicit whole-Arc04 authority; all7 rows open. Original
+five criteria retained; R06/R07 state standing delivery/independent publication.
+No first slice or product change is yet issued.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R01 | Generated provider's actual testing contract is verified and taught | Fresh create/build/test/dist/dispatch, all four named tests and real pins/locks, independent source/Book review | correctness-grade | PTST/DX08 | open | — | Do not infer incompatibility from fetch failure or unequal version numbers |
@@ -7,3 +11,5 @@
 | R03 | Deployment teaching uses supported commands and usable artifacts | Execute exact clean-start commands, inspect output, actual relocated/browser boundary promised by recipe, Book rendered review | correctness-grade | BDIR/DX10 | open | — | Depends only on actual accepted Arc01–03 inputs needed |
 | R04 | Recipes compose on paired language and Book revisions | One coherent provider/header/deployment walkthrough, selected examples and real command counts, normal HTML/EPUB/navigation | correctness-grade | Arc capability | open | — | Independent arc-scale proof required |
 | R05 | Existing owners receive bounded outcomes without inherited closure | P02 Arc16/P08 plugins/Mycelium recipe-revision handoff and remaining gate review | correctness-grade | Ownership contract | open | — | Project-level full-stack composition remains separate |
+| R06 | Every slice reaches its authorized paired usable delivery endpoint | Fresh refs/recovery/revalidation, FF-only normal release0.6/Bookmain push, exact CI/Pages/latest/public bytes and integrated own-bin/five-packages/actual route, complete planning receipt before advance | correctness-grade | Standing Arc04 authority2026-12-17 | open | — | No force/merge/tag/registry release/unrelated propagation |
+| R07 | Actual assembled close/retrospective and final planning publication are independently accepted | Fresh different selected CDC reproduces composed recipes/changed-union/whole Book/formats and assesses actual close/retro/delivery/planning receipts; normal final push/readback | correctness-grade | Autonomous/paired Book contract | open | — | No child-pointer-only composition or implicit whole-project acceptance |

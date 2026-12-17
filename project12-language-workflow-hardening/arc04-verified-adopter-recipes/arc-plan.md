@@ -1,10 +1,32 @@
 # Arc04 — Verified adopter recipes
 
-Status: planned; no slice open or assigned. [Project plan](../project-plan.md),
+Status: active detailing; no slice issued or assigned. Version1.1. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
-Source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
+Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
-`28d1e050a36a82c6ee5f4fc3f08737a522fae30d`. Re-pin both before dispatch.
+`28d1e050a36a82c6ee5f4fc3f08737a522fae30d`.
+
+## Current authority and preflight
+
+Whole-Arc04 Autonomous authority, selected CDC6.1SolHigh/CC6LunaHigh/fresh
+different final CDC6.1SolHigh, exact reusable task homes and per-slice FF-normal
+source/Book/planning push/CI/public Pages/latest/integrated endpoint are in the
+project's active authority. Current clean source4bd75e45/Book51ae10d9 and
+planningd1af01e9 equal fresh remote targets; no drift/rebase. CDC owns all three
+task homes until first CC intake/reviewed checkpoint release. Canonical foreign
+work stays untouched; no new tree solely for its name or inferred writer pause.
+
+All three original slices/five original criteria stay; R06/R07 make standing
+delivery and independent actual-final-publication obligations explicit. Author
+readiness precedes first complete open set. An unchanged correct testing pin
+still ships accurate source/template guidance and paired Book; no manufactured
+CLI edit or automatic version bump. Whole-project/edition/human gates remain.
+
+Local commands use strict literal PATH/no npm-node/gh--jq, fresh empty XDG/current
+bytes and honest warm registry provenance. Helpers/JSON/command logic are Lykn;
+no Python/Elixir/handwritten JS. Conditional npm bodies explicitly unrun. Every
+normal Book output/log has fresh literal paths and FOUR immediate separate
+other-actor native absence checks before release. No future waiver.
 
 ## Capability
 
@@ -64,10 +86,16 @@ Chapter39, browser DOM acceptance or Project06 renderer work.
 Project02 Arc16 is the coordination recipient for all Book changes. Append the
 new result separately from its historical edition acceptance. CLI plugins
 Project08 retains generator conversion/design and held human UAT; this arc owns
-only this provider-testing compatibility check/repair. No integration or release
-authority follows from finishing the recipes.
+only this provider-testing compatibility check/repair. The historical roadmap
+gave no integration authority; the explicit current Operator amendment supplies
+only the stated per-slice source/Book/planning delivery and existing pipeline
+effects, with no language registry release.
 
 ## Version history
+
+- 2026-12-17 v1.1: whole-arc authority/current clean pins, reusable exclusive
+  task homes and standing paired remote/independent endpoints made explicit;
+  all original slices/criteria and separate project DoD gates retained.
 
 - 2026-12-16 v1.0: Mapped provider compatibility, literal header teaching and
   executable deployment repair with complete paired Book obligations.
