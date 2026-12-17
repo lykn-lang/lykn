@@ -5,6 +5,7 @@
 import { generate } from 'astring';
 import { parseIcu, collectSlotNames, IcuParseError } from './icu-parser.js';
 import { moduleBindsRoot, validateProtectedHost } from './protected-host.js';
+import { isGroupedMutationStatement } from './grouped-mutation-statement.js';
 import { requestedHostCall, finalizeHostInvocations } from './host-invocation.js';
 import { clearHostReference, formHead, hostReferenceOf } from './compiler-private-atoms.js';
 import { emittedIdentifierKeys, physicalIdentifierKeys, toJsIdentifier, toJsIdentifierParts } from './identifier.js';
@@ -663,7 +664,10 @@ const macros = {
       : [];
     const bodyExprs = args.slice(1);
     if (bodyExprs.length === 1) {
-      const compiled = compileExpr(bodyExprs[0], 'expression');
+      const bodyPosition = isGroupedMutationStatement(bodyExprs[0])
+        ? 'statement'
+        : 'expression';
+      const compiled = compileExpr(bodyExprs[0], bodyPosition);
       const isBlock = compiled.type === 'BlockStatement';
       return {
         type: 'ArrowFunctionExpression',
@@ -1891,6 +1895,9 @@ function compileExprWithRole(node, position, role) {
 
 function compileExprCoreWithRole(node, position, role) {
   if (!node) return { type: 'Literal', value: null };
+  if (isGroupedMutationStatement(node) && position === 'expression') {
+    throw new Error('grouped mutation is a statement form and has no value');
+  }
   if (node.type === 'atom' && hostReferenceOf(node) !== undefined) {
     throw new Error('unfinished compiler-owned host reference in fragment compilation');
   }
