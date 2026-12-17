@@ -1,0 +1,199 @@
+---
+project: project09-htmx-port
+arc: arc09-v4-core
+slice: slice02-request-configuration-and-forms
+status: planned
+version: "1.0"
+---
+
+# Request configuration and forms
+
+## Authority and checkpoint
+
+This opening set follows Slice01's accepted local close. The committed planning copy opens Slice02; the initial CC prompt remains a prepared prompt, not an execution dispatch. No source edit, native test, package generation or browser run is part of the opening checkpoint. Implementation starts only after CDC sends the exact dispatch receipt, source HEAD, worktree/branch and role assignment.
+
+Prerequisite: [S1 close](../slice01-fetch-request-and-swap/closing-report.md),
+[independent verification](../slice01-fetch-request-and-swap/crc-verification.md)
+and [durable acceptance](../slice01-fetch-request-and-swap/artifacts/refinement07-durable-close-crc.md).
+Current prepared assignment: [cc-prompt.md](cc-prompt.md); acceptance rows:
+[ledger.md](ledger.md). The parent [arc plan](../arc-plan.md) owns full scope.
+
+Arc09 remains active. Slice01 source base is `4bcdf3c1daac66335659d953bbf94ebe75fd31c8` on `codex/project09-arc09-core`, clean at close; implementation remains on that source task branch/worktree. The compiler pin and native tools are inherited from the Arc plan and S1 record and must be reverified by the executing CC rather than assumed from a path. CDC owns canonical planning; one CC owns authorized source writes; a distinct Luna/high CRC performs independent review without fixes; root alone operates IAB.
+
+Pinned starting tools for the opening are source-built compiler v0.6.0 at `target/release/lykn`, SHA-256 `ea355b0557b1b6135b64d91caa5314688d0dc8e0d9d5cbe525d500ab279914d5`, Deno2.9.6 at `/private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno`, and upstream source `b3ad39a947fe6ee48dd5e9958959e24964dac430`. These are recorded S1 values, not a substitute for CC's fresh byte/version check before use.
+
+## Source ownership and implementation spine
+
+The existing app-managed source home is
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/work/codex-home/worktrees/project09-arc09-core/0.6.x`,
+branch `codex/project09-arc09-core`, starting at4bcdf3c1. Use it; planning and
+the desktop's attached checkout are not substitute source trees.
+
+The executing CC owns only:
+
+- `lib/htmx/v4-runtime.lykn`, integrating request/context/config behavior.
+- Optional private `lib/htmx/v4-hcon.lykn`, `v4-attributes.lykn`, and
+  `v4-forms.lykn`: respectively pure HCON; attribute/inheritance/selector helpers;
+  and real native form collection/encoding. Keep live ctx/request references in
+  the orchestrator and avoid circular constant initialization.
+- `lib/htmx/README.md` and `test/htmx/*.lykn` for this delivered subset and real
+  unit coverage, including pure HCON tests.
+- `examples/htmx-v4/README.md` and its `fixture/{index.html,main.lykn,observer.lykn,protocol-check.lykn,receipt-reader.lykn}`
+  for actual stimuli, literal receipts, byte-preserving bounded reads and checks.
+
+`lib/htmx/browser.lykn`, `mod.lykn`, or `deno.json` may change only after CDC
+reviews a demonstrated S2 public seam; no new root export, public subpath or
+dependency is presumed. The three-line `runtime.lykn` is the current v4
+forwarding facade, not a v2 implementation or v2-compatibility guarantee; keep
+it read-only here. No compiler/crate, dependency, tracked lockfile, unrelated
+fixture, integration or publication change is authorized. Return a concrete
+need for another path or public seam before changing it; routine separation into
+the three explicitly owned private helpers needs no additional permission.
+
+`browser.lykn`/`mod.lykn` use that forwarding facade; `v4-runtime.lykn` remains
+the request orchestrator. `main.lykn` owns the real server, `protocol-check.lykn`
+the literal HTTP oracle, and `observer.lykn` the browser witness. No second
+parser/host or handwritten JS harness. Every added private staged dependency
+needs an explicit safe candidate route/static-GET entry and real GET200/type/hash
+preflight, followed by zero ingress. Preserve unknown-route counting and the
+literal ACK oracle. Derive the complete served/module/parser denominator from
+actual outputs; S1's13-file count is historical, not a target for S2.
+
+## Assignment and authoring readiness
+
+This turn opens the slice only. No S2 CC execution is dispatched and no S2
+source edits, test execution, server startup or browser run has occurred.
+Approved settings remain requested
+Sol6.1/high CDC and distinct explicit GPT-6 Luna/high implementation and review;
+actual S2 context IDs and sole source ownership will be recorded on dispatch.
+Root remains the exclusive IAB operator. No model selection is inferred from an
+unverified backend identity or a default setting.
+
+CRC prepared the opening; CDC read the exact pinned HCON, method/context,
+inheritance, config, form and expression seams and corrected the concrete
+oracles before this first canonical issue. The initial unissued scratch proposal
+was edited before it was snapshotted: separately frozen original files are not
+available. Its returned hashes were plan b7d16f5c98c539f8d29c58042bde5ad046f5e60d9f8b53de4343e53274c30b06,
+ledger35fc25766670581381c419637fdabb4e50d3c4e9c2c14f59ba3606d4ad40cb2e,
+prompt9c3d743d4d1384690f1b32c9d22addd7e22f42a88209a7fec928c87ce47dcbc8.
+That was not an issued implementation prompt or accepted evidence. The complete
+v0.2 snapshot is retained in reviewer scratch; this v1.0 canonical plan and
+prepared prompt start the preserved S2 assignment history. No new material
+Operator architecture/scope decision is required for this opening.
+
+## Goal
+
+Deliver and independently verify the next bounded source-Lykn increment for v4 request configuration and form values. Complete request-level method/action selection, successful form controls and validation, explicit include/query/vals behavior, encoding, HCON/config/header precedence and relevant explicit inheritance on the actual staged ESM and Deno-built classic package routes. Preserve Slice01's real Fetch/context/cancellation and selected-swap behavior.
+
+The goal is to implement the exact assigned contract populations, not to close whole V4 families from a sample. Every applicable frozen case, reference item, source seam and declared behavior must receive an evidence-backed disposition and owner; skipped or unrun cases remain explicit.
+
+## Scope
+
+Slice02 owns these request and form behaviors, subject to source/contract reconciliation before implementation:
+
+- `hx-action`, `hx-method`, and all six request verbs, including `hx-query` as the literal HTTP `QUERY` method with a request body (not a query-string filter), plus native submitter/element method precedence and the v4 rule for which controls contribute values.
+- The request-channel consequences of `hx-config` vs late `htmx:config:request` method changes, `DIALOG`'s no-fetch/no-finally stop, and the request-local `js:`/`javascript:` async guest-expression semantics used by `hx-vals`, `hx-headers`, and action. This expression behavior is S2-owned per S1's assigned scope; use exact frozen upstream corpus literals and implement through source Lykn/native substrate, not new JavaScript adapters or a second evaluator. S03 retains extension/response host hooks and S09 retains broader public API/CSP/security policy, without moving request-local expression obligations out of S2.
+- Native successful controls, submitter values, repeated names, empty/false values, validation and submit cancellation behavior in the supported form pipeline.
+- `hx-include`, `hx-query`, `hx-vals`, and request encoding for GET/DELETE query strings and non-GET/DELETE bodies, including actual multipart file bodies and shadow-root collection where the frozen contract requires it.
+- Request-local async expression behavior for `js:`/`javascript:` in `hx-vals`, `hx-headers`, and action, using exact case literals from the frozen upstream corpus and preserving the synchronous plain-HCON path plus conditional Promise await.
+- HCON's complete pure `parse`, `split`, and `merge` semantics are Slice02-owned; the implementation is embedded in pinned `src/htmx.js` (lines1–86), not a separate upstream parser module. Preserve exact `startsWith('{')` JSON fallback and parse-error behavior, regex token matching, quoted-value trim/JSON coercion, bare dotted-path vs quoted literal dotted key, top-level comma split, deep object merge, array replacement and skipped pollution keys. Runtime use by trigger and swap remains S05/S06 integration; S2 completes the parser primitive and request/config uses. The frozen matrix keeps hostile prototype-key behavior source-only; do not claim a runtime exploit test.
+- Request-relevant `hx-config` / `HtmxConfig`, `hx-headers`, explicit `:inherited` and `:append`, disabled-by-default inheritance, aliases/prefix and precedence where they affect method/action, request values, config and headers.
+- Actual native HTTP receipts, DOM outcomes, public staged ESM/classic behavior, source-Lykn documentation and package output for the delivered subset.
+
+For form collection, exercise the pinned distinction that GET/DELETE use only a source form as implicit form, while the other methods (including QUERY) collect an enclosing form; additional values enter only through explicit include behavior. S2 owns real multipart form collection/encoding. The Lykn fixture may create genuine browser `File` objects from a binary sentinel containing bytes `00 C3 A9 FF`, add repeated same-name files through real `DataTransfer`, and assign native `input.files`; root clicks the actual control, real Fetch/FormData sends it, and the server reads the received form with byte-preserving `File.arrayBuffer()` or an exact byte-preserving request reader. Verify filename/type/size/bytes and multipart boundary, with bounded reader cleanup. Do not use the S1 text-decoding body reader to claim arbitrary-file bytes. This proves the actual multipart request path, not operating-system picker behavior.
+
+Slice01 remains a prerequisite, not an invitation to rewrite or broaden it. Preserve its bounded Fetch context, response consumption, cancellation, basic selected swap and cleanup contracts.
+
+## Explicit boundaries and owner mapping
+
+This slice does not close all V4-CONFIG, V4-ATTR-INHERIT or V4-SECURITY consumer populations. It owns the complete pure HCON parser/merge/split primitive and must census all 23 `HtmxConfig` fields with exactly one owning slice and a current evidence disposition or an explicit later owner. For this opening, assign request/attribute semantics of `prefix`, `implicitInheritance`, `mode`, and `metaCharacter` to S2; `extensions` host/response behavior and `noSwap`/status handling to S3; `defaultTimeout` to S4; swap/indicator/transition/script processing and settle settings to S6 (security declarations can cross-reference S9); morph fields to S7; history to S8; remaining logging/default/API reconciliation to S9; `live` core hook to S9 with product implementation Arc10. Reconcile the exact field-by-field assignment below to the Arc plan and frozen case matrix before source edits; no unowned field or contract row may be silently deferred.
+
+| Frozen `HtmxConfig` member | Owning slice for implementation/behavior | Cross-owner boundary |
+| --- | --- | --- |
+| `logAll` | S9 | Remaining public logging/default/API behavior. |
+| `prefix` | S2 | Request/attribute behavior; apply before constructor selector snapshot. |
+| `transitions` | S6 | Swap/transition behavior. |
+| `history` | S8 | History/navigation behavior. |
+| `mode` | S2 | Request mode, per-element `hx-config` reset, and later trusted config-event mutation; S9 owns full security/default census. |
+| `defaultSwap` | S6 | Swap default/style behavior. |
+| `defaultFocusScroll` | S6 | Swap/focus/scroll behavior. |
+| `defaultSettleDelay` | S6 | Settle behavior; S1 timing is not parity evidence. |
+| `indicatorClass` | S6 | Request/swap indicator behavior. |
+| `requestClass` | S6 | Request indicator lifecycle. |
+| `includeIndicatorCSS` | S6 | Indicator asset/default behavior. |
+| `defaultTimeout` | S4 | Request lifecycle/abort timing. |
+| `inlineScriptNonce` | S6 | Swap/script handling; S9 cross-references security policy. |
+| `extensions` | S3 | Host/response registration and consumption; S9 owns remaining autoload/default reconciliation. |
+| `morphIgnore` | S7 | Morph behavior only. |
+| `morphScanLimit` | S7 | Morph behavior only. |
+| `morphSkip` | S7 | Morph behavior only. |
+| `morphSkipChildren` | S7 | Morph behavior only. |
+| `noSwap` | S3 | Response/status decision; S6 owns resulting swap mechanics. |
+| `implicitInheritance` | S2 | Request/config inheritance; S5/S6 integrate their own attribute families. |
+| `metaCharacter` | S2 | Startup parsing/selector behavior, before constructor snapshots. |
+| `allowEmptySwapAfterOOB` | S6 | Swap/OOB response handling. |
+| `live` | S9 for config/core-hook contract; Arc10 for live implementation | Arc10 retains live runtime behavior. |
+
+There are 23 exact members in the frozen matrix; the CC must place one named owner/evidence disposition against every member before implementation. Trigger behavior rows still belong to S5 but no extra typed member is invented for them. No placeholder such as “trigger-related config” substitutes for a concrete field owner.
+
+Meta/HCON merging must carry native values and unknown request/config keys
+without cloning live contexts or inventing a restrictive record schema. Carrying
+a later owner's field does not establish its behavior. Preserve the actual
+source/type/default discrepancies in the crosswalk rather than guessing from a
+declaration or treating all23 fields as implemented from their presence.
+
+- Trigger grammar/event activation/filter/delay/throttle/polling stays Slice05.
+- Full swap task lists, swap styles, settle timing, focus/scroll/transition, OOB/morph/partials stay Slices06/07. S1's one-task and settle-timing limits remain with Slice06.
+- Synchronization, queueing, timeout, abort and replacement strategies stay Slice04.
+- History/navigation remains Slice08.
+- Extension/response host stays Slice03. Broader imperative API/default/security/logging plus final declaration/reference/source-seam dispositions stay Slice09; request-local expression behavior is explicitly S2, while CSP/manual exploit and general guest-host policy remain in their named later owners.
+- SSE translation remains Arc04; live behavior remains Arc10. No entrypoint or cross-arc handoff is created here.
+- Public complete package/declaration/format matrix, notices, docs/book and human release obligations remain Arc05. This slice may update the development subset's source docs and must verify exact staged consumer paths, but does not publish or claim complete API parity.
+- Manual CSP pages remain excluded as recorded in the frozen matrix. Harmless native controls are required; no exploit proof or mock host is accepted.
+
+## Contract inventory and inputs
+
+Use the finite [contract matrix](../../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/v4-contract-matrix.md),
+[static case census](../../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/v4-static-case-census.txt),
+[per-file counts](../../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/v4-case-file-counts.txt),
+[runner paths](../../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/v4-runner-paths.txt),
+[reference paths](../../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/v4-reference-paths.txt),
+and [hidden source seams](../../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/v4-hidden-source-seams.txt).
+Query all exact paths listed below and reverse-map all rows in V4-HCON,
+V4-ATTR-VERBS, V4-FORM-VALUES, V4-ATTR-INHERIT, and request-relevant V4-CONFIG/
+V4-SECURITY. Cross-reference each matching static case with runner membership,
+its actual source body and the relevant declarations/public reference item.
+Record dynamic/parameterized or out-of-glob/manual items separately. Static
+matching-line counts are not executed-test counts, and old v2 acceptance does
+not establish v4 behavior. Full-family consumers in other owners stay visible.
+
+The authoritative finite case/reference populations are the committed Arc01 matrix and its linked upstream source at the Arc09 plan's exact pin. Required reverse and forward accounting includes at least `attributes/hx-action.js`, `hx-delete.js`, `hx-get.js`, `hx-patch.js`, `hx-post.js`, `hx-put.js`, `hx-query.js` (literal HTTP QUERY and body), `hx-config.js`, `hx-status.js`, `hx-headers.js`, `hx-disable.js`, `hx-include.js`, `hx-vals.js`; `unit/HCON.js`, `htmx.config.implicitInheritance.js`, `htmx.config.metaCharacter.js`, `htmx.config.prefix.js`, `__attributeValue.js`, `__getAttributeObject.js`, `__queryEltAndDescendants.js`, `__resolveTarget.js`, `__collectFormData.js`, `__determineMethodAndAction.js`, and relevant `end2end/core.js`/native-server specimens. The prompt requires the actual complete denominator from the matrix, including out-of-glob/manual/declaration/reference populations and exact per-case owner/evidence status; this illustrative list is not a reduced denominator.
+
+Pinned-source ordering is a required discriminator, not an assumption. `__determineMethodAndAction` starts from `hx-method`, reads `hx-action`, and only if the action is falsey scans verbs in fixed get/post/put/patch/delete/query order and assigns the selected verb as method; therefore a verb can override `hx-method`. A truthy `hx-action` preserves `hx-method`, then native submitter/element method fallback applies only if no method was chosen. Empty `hx-action` falls through to verb scan. `hx-config` can override that result during context creation (333–352, 386–428). Cover truthy action plus method, empty action plus hx-post plus conflicting hx-method, and formmethod/form method fallback with native requests.
+
+In `__handleTriggerEvent` (471–545), `usesQueryParams` is captured from `ctx.request.method` before `htmx:config:request` (487–519), after `hx-config` merged into initial request (421–427). An `hx-config` method override can alter the initial method/channel; a later config-event listener mutation does not recompute it. S2 must use paired native receipts: config attribute selecting GET/DELETE query serialization and late listener changing initial GET to POST that still sends POST with encoded query and no body. S1 recalculates after event and is a delta, not a v4 oracle. `hx-query` is the sixth method in `#verbs` (143–145), selected by method resolution (333–352); server receives literal QUERY and URL-encoded body. Since channel classification tests GET/DELETE only, QUERY takes body path and collects its enclosing form; GET/DELETE only implicitly collect when source is itself a form, otherwise require `hx-include` (471–490). `DIALOG` returns after config-event without Fetch/finally (519–520). The `javascript:`/`js:` action branch builds data from collected body and returns without Fetch through source guest execution (518–523, 911–923, 1997 onward); its request-local guest-expression behavior is S2-owned, with general CSP/security policy still assigned to S09.
+
+Source restores request `mode` to global config after `hx-config` merge (426–427), but trusted config-event listeners may later mutate mode; current S1 hard-forces same-origin after that event, which is not the v4 oracle. Test per-element `hx-config` mode being reset to the global setting, and a separate event mutation to an allowed same-origin `cors` mode with the actual request's `Sec-Fetch-Mode` receipt. Do not claim mode is wholly immutable or test cross-origin access. Validation uses form `noValidate`, submitter `formNoValidate`, and `reportValidity` (403, 1808); submitter data and include deduplication use native `Set` (1808–1875). Hx vals, `ctx.values`, dynamic headers and config-event order is 489–519. `:append`, parent traversal, aliases, prefix and meta-character adaptation are in `__attributeValue`/`__attr` (245–321). Startup meta config must precede constructor selector/config snapshots (153, 184–223). Use native discriminators when observable and source/real unit evidence otherwise.
+
+Required version-pinned inputs are current Project09 and Arc09 plan/ledger, Slice01 close/ledger/prompt lineage and CRC, the Arc01 V4 contract matrix and inventories, frozen upstream `src/htmx.js` and declarations/docs, source `AGENTS.md`, `skills/lykn/SKILL.md`, `docs/philosophy.md`, applicable Lykn guides, source branch status/HEAD, and the exact compiler/native recipes. Prompt file must contain an explicit source-cited behavior and scope readback before authoring begins.
+
+## Evidence and verification
+
+Use only actual Lykn source/compiler/CLI, pinned upstream distribution and real local HTTP/IAB. Request behavior must be distinguished by server-owned method, URL/query/body, content type and headers; browser evidence must include actual DOM/validation/identity consequences where specified. Use real parser/unit corpus or real public behavior for HCON and config. Do not fabricate phase counts or infer behavior from source presence, a successful build, or the doer's report alone.
+
+CC runs focused checks, then the canonical complete source `make check` once on the exact candidate tree; stage/build/dist the real package and validate cold ESM and Deno classic as applicable. Keep all outputs under ignored target paths. Root owns the exact served-copy guard and IAB sequence; each mode requires fresh preflight/zero receipts and no browser action before CRC readiness. CRC independently reviews source, emitted kernel/JS/package, exact frozen bytes, all applicable source/case rows, real receipts and failures. No broad permissions, mocked/fake services, fake CLI, second htmx, or authored JavaScript/Python/Ruby/Fennel helper logic.
+
+## Exit criteria
+
+- Required intake and source-cited contract/owner readback accepted; no unresolved material scope or architecture question hidden in implementation.
+- Exact census maps every applicable case/reference/config field to implement, test/evidence, explicit skip, or named owner, preserving denominators.
+- Delivered behaviors pass source compiler/checks and actual staged package paths, with native HTTP/DOM evidence and independent CRC review.
+- All source, generated-package, native and unrun evidence is version-qualified; failures stay preserved and no stale result is promoted without exact byte applicability.
+- Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
+
+## Version history
+
+- 2026-12-17 v1.0 — First canonical S2 opening after accepted S1. Source-based
+  precedence, QUERY/body, late mutation, HCON, validation, native multipart and
+  exact graph oracles are prepared; eight rows remain open. No implementation
+  dispatch, native execution, source integration or publication in this turn.

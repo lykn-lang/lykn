@@ -11,6 +11,10 @@ subset. Product first-task handling and unestablished settle timing retain the
 Slice06 owner. This kickoff turn stops after the Slice02 opening, without its
 implementation, source integration or publication.
 
+[Slice02 opening](slice02-request-configuration-and-forms/slice-plan.md) is
+prepared with eight open rows and a non-dispatched initial prompt. Its
+request/HCON/forms implementation and every VC row remain pending.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | VC-01 | Frozen core requirements, source seams and every applicable case/reference have a v4 disposition and owner | Forward/reverse walk of the exact Arc01 core inventory, including skips, replacements and missing native oracles | correctness-grade | V4 matrix; HT02 | open | | No mock runner result or v2 acceptance counts as v4 proof |

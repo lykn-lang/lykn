@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.1"
+version: "1.2"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -21,7 +21,11 @@ at source `4bcdf3c1daac66335659d953bbf94ebe75fd31c8`, with seven independently
 accepted bounded rows and four native mode observations. It establishes a usable
 increment, not complete core parity. The current turn ends with a committed
 Slice02 opening and no Slice02 implementation. Arc09 remains active; no Arc04,
-source integration or publication follows from this close.
+source integration or publication follows from this close. The
+[Slice02 opening](slice02-request-configuration-and-forms/slice-plan.md) now has
+eight open rows and a prepared source-based prompt; implementation has not been
+dispatched. No new material scope or architecture decision is needed to leave
+that opening ready for the next execution leg.
 
 ## Authority and execution preflight
 
@@ -84,7 +88,7 @@ paths, docs, staged-package checks and adequate real tests.
 | Slice | Useful delivered increment | Actual prerequisite / contract families |
 | --- | --- | --- |
 | [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
-| 02 Request configuration and forms | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | 01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
+| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY. Opening prepared only, no implementation dispatch |
 | 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
 | 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
@@ -110,6 +114,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.2 — Commit the source-based Slice02 opening with eight open
+  rows, complete23-config-member ownership and concrete request/HCON/form
+  discriminators. Stop the kickoff turn here: no S2 source execution, new arc,
+  integration, publication or changed full-core scope.
 
 - 2026-12-17 v1.1 — Bubble up independently accepted bounded Slice01 at4bc;
   explicitly retain its product first-task and settle-timing limits with the
