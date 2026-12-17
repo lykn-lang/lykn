@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.50"
+version: "1.51"
 planned-release: null
 depends-on: []
 blocks: []
@@ -52,15 +52,18 @@ contract.
 
 The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
-**Arc01 Slice01 is statically closed; Slice02 remains open at the exhausted
-five-refinement cap.** HF02 native interop and exact composed HF03 package proof
-are independently accepted. Fresh arc review accepts HB01 at static composition
-strength; HF01/HF04/HB02/HB03 remain open. The actual failed/unrun native gates,
-D terminal-error predicate and narrow post-cap choice are explicit in the
-[reviewed open handoff](arc01-compatibility-baseline/artifacts/v4-open-arc-handoff.md).
-No product source repair, source integration or Arc09 execution is authorized.
-Final evidence/handoff records remain local after the separately observed
-external planning synchronization; this CDC task does not push or rewrite history.
+**Arc01 Slice01 is statically closed; Slice02 remains open during the one
+explicitly approved post-cap fixture pass.** HF02 native interop, exact composed
+HF03 package proof and static HB01 are independently accepted at their stated
+strengths. HF01/HF04/HB02/HB03 stay open. The original cap and four conditions are
+preserved in the reviewed open handoff; the Operator's subsequent remediation
+choice is recorded in [iteration07](arc01-compatibility-baseline/slice02-reference-and-feasibility/cc-prompt-iteration07.md).
+Only affected real gates rerun; no product source repair, source integration or
+Arc09 execution is authorized.
+Earlier handoff/package commits were published by a separate concurrent sync
+observed at 504a9f93; the final CRC addendum qualifies that timing. Current
+iteration07 records are local unless separately synchronized; this CDC task
+does not push or rewrite history.
 
 ## Compatibility baseline and boundaries
 
@@ -294,3 +297,7 @@ record completed static contract/HF03 technical gates separately from the open
 native/oracle criteria. Completion of these children does not close project
 HT rows. The Operator may explicitly authorize narrow fixture remediation and
 dependent gates, or pause the arc; no extra pass follows from this record.
+
+- 2026-12-16 v1.51 — Arc01/Slice02 received explicit four-condition fixture
+  remediation authority after the preserved refinement cap. One pass and only
+  affected checks are authorized; Project09 and all outstanding gates stay open.

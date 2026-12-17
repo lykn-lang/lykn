@@ -435,3 +435,7 @@ CRC will review after an implementation slot frees; reviewer never authors fixes
 - 2026-12-16 v1.15 — Record the Operator's explicit four-condition post-cap
   authority, numbered iteration07 and actual disjoint Luna/high implementation
   roles. Preserve prior refinement history, evidence and all unchanged criteria.
+
+| Issue date | Current assignment | Predecessor/reason | Disposition |
+| --- | --- | --- | --- |
+| 2026-12-16 | `cc-prompt-iteration07.md` | `cc-prompt-iteration06.md`; explicit Operator decision after reviewed four-condition cap handoff | Active one post-cap implementation pass; C and B/D disjoint writers, independent review pending |
