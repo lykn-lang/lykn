@@ -1,5 +1,14 @@
 # Arc09 v4 core composition ledger
 
+**Current gate, 2026-12-17:** [S2 is open after its final permitted refinement](slice02-request-configuration-and-forms/artifacts/refinement05-blocked-handoff.md).
+Source408960e4 and affected package/served gates are retained, but actual upstream
+ESM row9 failed the fixture target ACK after seven matched request cases.
+Independent review confirms a fixture contradiction and three static siblings,
+not a candidate runtime defect. All8 S2 rows and all10 composition rows remain
+open. No sixth source pass/native retry/S03 activation without explicit Operator
+disposition; no integration or publication. The server is stopped and source
+clean. Historical records below retain their original scope and statuses.
+
 All rows start open. Slice closure alone does not establish composition. Frozen
 requirements/case and reference populations are linked from [the arc plan](arc-plan.md).
 

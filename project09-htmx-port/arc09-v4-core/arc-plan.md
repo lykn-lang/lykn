@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.4"
+version: "1.5"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,15 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current gate, 2026-12-17:** [Slice02 remains open at the five-refinement cap](slice02-request-configuration-and-forms/artifacts/refinement05-blocked-handoff.md).
+Source `408960e4` has passed its identical-tree full check and affected package/
+served gates. Actual upstream ESM startup and seven requests passed, then a
+fixture target/oracle contradiction stopped row9 with ACK409. Independent
+review confirmed the observed cause and three static siblings. All eight S2
+RFs and all arc composition rows remain open; the stopped server/source state
+is preserved. Obtain the explicit bounded Operator re-entry decision before
+any further source repair or native retry. S03 is still read-only preparation.
 
 **2026-12-17 kickoff checkpoint:** [Slice01 closes locally](slice01-fetch-request-and-swap/closing-report.md)
 at source `4bcdf3c1daac66335659d953bbf94ebe75fd31c8`, with seven independently
@@ -108,7 +117,7 @@ paths, docs, staged-package checks and adequate real tests.
 | Slice | Useful delivered increment | Actual prerequisite / contract families |
 | --- | --- | --- |
 | [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
-| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Active source15d0c811 after independent frozen-source readiness and one full `make check` pass; staged/served/native and all8 rows pending. Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
+| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Source408960e4; full check and affected staged/served gates pass, real upstream ESM row9 fixture mismatch blocks at cap5/5. All8 rows remain open; candidate native/profile proof pending. Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
 | 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
 | 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
@@ -134,6 +143,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.5 — S2 fifth-pass source408960e4 and affected gates progressed,
+  but actual upstream calibration stopped on a fixture target/oracle mismatch.
+  Record the independently reviewed open handoff and cap decision, preserving
+  all acceptance and later owners; no S03 activation or composition close.
 
 - 2026-12-17 v1.4 — Record current S2 eight-path source increment15d0c811 and
   full-check pass after independent source readiness. Retain actual raw log/exit

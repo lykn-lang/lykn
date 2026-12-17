@@ -3,10 +3,30 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.11"
+version: "1.12"
 ---
 
 # Request configuration and forms
+
+## Current gate — blocked after refinement05
+
+2026-12-17: the [exact stopped-run handoff](artifacts/refinement05-blocked-handoff.md)
+governs current execution. Source is clean at `408960e46dad9e581111b71e3e63e7fc42b248ab`;
+its one full gate ran successfully on the identical `498eefc` tree. Affected
+staging/frozen-lock consumer/classic/served checks passed. Upstream ESM startup
+and seven actual requests passed before row9 failed its ACK: the real target
+was the source button, because the frozen fixture omitted the target that its
+server and observer expected. [Independent no-fix review](artifacts/refinement05-independent-finding.md)
+confirms that cause and three static-only siblings. No candidate S2 browser
+result or RF acceptance follows. All eight rows stay open.
+
+The current assignment remains [issued05](cc-prompt-iteration05.md) plus its
+preserved [amendment01](cc-prompt-iteration05-amendment01.md). Five actual passes
+are consumed; there is no sixth prompt or budget reset. Server is stopped,
+source unchanged after the failure, and S03 remains unactivated. Continue only
+after the explicit Operator disposition described in the handoff. Whole-arc
+authority, original acceptance, all historical records and root-exclusive IAB
+remain intact; no integration or publication occurred.
 
 ## Current execution resumption and actual roles
 
@@ -477,6 +497,12 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.12 — Preserve final two-path source408960e4, identical-tree
+  full gate and affected package proof; record real upstream ESM row9 ACK409
+  caused by fixture target/oracle mismatch after seven passing requests.
+  Independent review confirms three static siblings. Stop at actual cap5/5
+  with all eight RFs open and a concrete Operator re-entry decision; no S03.
 
 - 2026-12-17 v1.11 — Record root's amendment of active unreturned05 and naming
   exception. Correct configured lifecycle names within existing S2 scope;
