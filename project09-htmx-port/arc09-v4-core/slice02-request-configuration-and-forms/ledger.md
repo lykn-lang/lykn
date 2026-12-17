@@ -141,6 +141,18 @@ painted marker. CDC's manual expected default counts39 ACK/30 application entrie
 and completions/31 finally events (plus3 profile ACK/applications per mode) are
 proposed code-derived expectations for CRC to verify, not runtime observations.
 
+Distinct CRC's [fourth-return review](artifacts/refinement04-independent-review.md),
+SHA8216c2929d0e081c593d03a8a39a68bb9ebc15b9ba36e7a7847bdd6fcd8910c3,
+finds the frozen source ready for its commit/full gates and staged guard after
+the [operator clarification](artifacts/refinement04-operator-clarification.md).
+Prefix-meta actually posts2 ACKs, not1: normal action then automatic detached
+comparison. Planned per-mode totals are therefore43 ACK/33 application entries
+and completions. Neither callback awaits the first ACK before beginning detached
+verification; native receipts must prove successful handling order and both
+HTTP200/matched records. This real runtime risk stays explicit. No source was
+repaired under the documentary disposition; pass4/5 remains returned. Full
+source/package/served/native gates and every RF remain open.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
