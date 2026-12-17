@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.19"
+version: "1.20"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -161,7 +161,9 @@ records the genuine consumer baseline, native/Public behavior and
 passing composed compiler gate. The [public transition proposal](artifacts/legacy-to-v1-transition-proposal.md)
 awaits operator approval. [Delivery 12](cc-prompt-iteration12.md)
 measures two independent browser compiler treatments against one
-immutable D11 composition.
+immutable D11 composition. The [experiment receipt](artifacts/d12-browser-size-experiments.md)
+records independently reproduced gzip increases and a B2 compiler
+binding regression. The budget remains open.
 
 ## Outcome
 
@@ -305,6 +307,10 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.20. Record the two separate measured treatments,
+  the B2 shadowing witness, and the unchanged release budget. The
+  proposed explicit v1 export and declaration staging await approval.
 
 - 2026-12-17 v1.19. Verify the private D11 export guard and real
   consumers, propose the explicit S12 v1 producer, and issue two
