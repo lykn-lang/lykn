@@ -1,0 +1,6 @@
+PASS full HTML/EPUB prose+program content, TOC/nav/NCX/OPF, four prev/next part3/chapter16/6-module-design.html { htmlLocalLinks: 9, epubLocalLinks: 2 }
+PASS full HTML/EPUB prose+program content, TOC/nav/NCX/OPF, four prev/next part6/chapter30/4-lykn-cli.html { htmlLocalLinks: 20, epubLocalLinks: 2 }
+PASS full HTML/EPUB prose+program content, TOC/nav/NCX/OPF, four prev/next part6/chapter30/5-project-structure.html { htmlLocalLinks: 7, epubLocalLinks: 2 }
+PASS full HTML/EPUB prose+program content, TOC/nav/NCX/OPF, four prev/next part6/chapter31/5-deployment.html { htmlLocalLinks: 9, epubLocalLinks: 2 }
+PASS full HTML/EPUB prose+program content, TOC/nav/NCX/OPF, four prev/next part8/chapter38/6-deploy.html { htmlLocalLinks: 3, epubLocalLinks: 1 }
+PASS five-page rendered contexts and actual href targets

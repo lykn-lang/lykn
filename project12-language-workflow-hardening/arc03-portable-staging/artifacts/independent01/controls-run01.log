@@ -1,0 +1,6 @@
+shadow-dist01 0
+shadow-member01 0
+error: Uncaught (in promise) ReferenceError: set is not defined
+set(memberConfig.imports, {});
+^
+    at file:///private/tmp/lykn-p12-a03-source/target/p12-a03/arc/cdc-independent01/controls.js:64:1

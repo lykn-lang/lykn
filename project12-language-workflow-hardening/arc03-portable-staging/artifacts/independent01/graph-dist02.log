@@ -1,0 +1,3 @@
+@arc/app staged in target/lykn/dist/app/
+@arc/root staged in target/lykn/dist/root/
+@arc/public staged in target/lykn/dist/public/

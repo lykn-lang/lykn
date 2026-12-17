@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.27"
+version: "1.28"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -11,6 +11,14 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 # Language workflow hardening
 
 ## Active Arc03 authority — 2026-12-17
+
+Current cutoff: all40 child rows and arcS01–S07 are independently reproduced
+and delivered. Fresh final different-context composition at source4bd75e45/
+Book51ae10d9 passes combined graph/public boundary/native35, union21/whole472,
+184 generated files/19 unchanged exclusions and normal formats/context/nav.
+S08/P12-03 remain open for final actual close/retrospective/planning publication
+review. [Current close](arc03-portable-staging/closing-report.md) owns the
+endpoint; the execution snapshots below preserve history. No Arc04 is issued.
 
 Duncan explicitly authorized detailing Arc03, issuing its complete first CC
 prompt and executing the whole arc in Autonomous Mode with the same models,
@@ -90,8 +98,9 @@ now closes S04 ten rows; all40 Arc03 child rows done. Fresh independent assemble
 capability/wholeBook/formats/actual receipt/retro assessment remains open before
 P12-03 can close. No Arc04 assignment is issued.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
-here; current proof uses fresh verified materialization. S02/S04 and independent
-assembled arc remain open; no future scope or runtime success is inferred.
+here; current proof uses fresh verified materialization. The S02/S04 open-state
+observations above are historical checkpoints; all40 child rows are now done.
+Fresh independent assembled review alone remains the Arc03 acceptance gate.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -100,7 +109,8 @@ formats/attempt evidence; no Arc01 historical-loss exception extends. Paired
 Book examples, real relocated consumers, normal HTML/EPUB and actual useful
 href/destination/context/navigation checks remain mandatory. Edition/designated
 human gates stay separate. P07/P08 residual owners remain open. Current work is
-S02 intake after S03/S01 published closes. Actual
+fresh independently executed Arc03 composition on4bd/51ae after all four
+published child closes, released at3602f2c2 after complete reviewed intake. Actual
 source dependency orders existing slices S03→S01→S02→S04; root propagation
 must consume the correct shared normalizer. All names/IDs remain; shared
 S01/S02 contract is adopted in Arc03v1.4; accepted S03 API and concrete controls

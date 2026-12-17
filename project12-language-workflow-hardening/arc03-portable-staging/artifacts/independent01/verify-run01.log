@@ -1,0 +1,9 @@
+PASS immutable source/config, overlay, generated relocated bytes native
+PASS immutable source/config, overlay, generated relocated bytes smoke
+PASS Book populations {
+  markdown: 375,
+  skip: 16,
+  fragment: 3,
+  unionFiles: 5,
+  wholeFiles: 184
+}

@@ -1,0 +1,10 @@
+payload-compile01 0
+public-root-compile01 0
+public-helper-compile01 0
+public-private-compile01 0
+payload-run01 0
+public-root01 0
+public-helper01 0
+public-private01 1
+public-missing-target01 1
+PASS public root42/helper7/private denial, four byte comparisons, missing-target oracle

@@ -1,0 +1,14 @@
+27:1: warning: unused binding 'ncx'
+  suggestion: prefix with underscore: _ncx
+28:1: warning: unused binding 'opf'
+  suggestion: prefix with underscore: _opf
+4:1: warning: unused binding 'chapters'
+  suggestion: prefix with underscore: _chapters
+25:1: warning: unused binding 'toc'
+  suggestion: prefix with underscore: _toc
+12:7: warning: unused binding 'local-links'
+  suggestion: prefix with underscore: _local-links
+5:7: warning: unused binding 'canonical'
+  suggestion: prefix with underscore: _canonical
+26:1: warning: unused binding 'nav'
+  suggestion: prefix with underscore: _nav

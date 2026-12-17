@@ -1,0 +1,30 @@
+Generated 5 test file(s) with 21 block(s) (0 skipped)
+running 3 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p12-a03-book__src__part3__chapter16__6-module-design_md.test.js
+/private/tmp/lykn-p12-a03-book/src/part3/chapter16/6-module-design.md block 1 ... ok (27ms)
+/private/tmp/lykn-p12-a03-book/src/part3/chapter16/6-module-design.md block 2 ... ok (734µs)
+/private/tmp/lykn-p12-a03-book/src/part3/chapter16/6-module-design.md block 3 ... ok (888µs)
+running 7 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p12-a03-book__src__part6__chapter30__4-lykn-cli_md.test.js
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md block 1 ... ok (6ms)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md block 2 ... ok (1ms)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md block 3 ... ok (4ms)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md block 4 ... ok (447µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md block 5 ... ok (940µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md block 6 ... ok (13ms)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md block 7 ... ok (757µs)
+running 1 test from ./target/lykn/test/doctest/__private__tmp__lykn-p12-a03-book__src__part6__chapter30__5-project-structure_md.test.js
+/private/tmp/lykn-p12-a03-book/src/part6/chapter30/5-project-structure.md block 1 ... ok (7ms)
+running 9 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p12-a03-book__src__part6__chapter31__5-deployment_md.test.js
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 1 ... ok (6ms)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 2 ... ok (925µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 3 ... ok (2ms)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 4 ... ok (651µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 5 ... ok (322µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 6 ... ok (282µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 7 ... ok (775µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 8 ... ok (763µs)
+/private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md block 9 ... ok (344µs)
+running 1 test from ./target/lykn/test/doctest/__private__tmp__lykn-p12-a03-book__src__part8__chapter38__6-deploy_md.test.js
+/private/tmp/lykn-p12-a03-book/src/part8/chapter38/6-deploy.md block 1 ... ok (5ms)
+
+ok | 21 passed | 0 failed (241ms)
+

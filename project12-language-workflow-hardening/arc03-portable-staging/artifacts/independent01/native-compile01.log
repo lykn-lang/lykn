@@ -1,0 +1,6 @@
+20:1: warning: unused binding 'lock-before'
+  suggestion: prefix with underscore: _lock-before
+17:1: warning: unused binding 'denied'
+  suggestion: prefix with underscore: _denied
+24:1: warning: unused binding 'lock-after'
+  suggestion: prefix with underscore: _lock-after

@@ -1,0 +1,4 @@
+42:1: warning: unused binding 'root-log'
+  suggestion: prefix with underscore: _root-log
+52:1: warning: unused binding 'archive'
+  suggestion: prefix with underscore: _archive

@@ -1,0 +1,5 @@
+@lykn/lang staged in target/lykn/dist/lang/
+@lykn/browser staged in target/lykn/dist/browser/
+@lykn/testing staged in target/lykn/dist/testing/
+@lykn/htmx staged in target/lykn/dist/htmx/
+@lykn/consl staged in target/lykn/dist/consl/

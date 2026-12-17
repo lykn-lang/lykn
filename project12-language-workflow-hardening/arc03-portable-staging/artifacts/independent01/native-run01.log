@@ -1,0 +1,6 @@
+native-denied01 1
+native-scoped01 0
+smoke-create01 0
+smoke-verify01 0
+smoke-absent01 1
+PASS native denied/scoped and smoke create/new-process readonly/absent; lock byte-identical

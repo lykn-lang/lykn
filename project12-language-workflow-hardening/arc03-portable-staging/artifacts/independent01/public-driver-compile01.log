@@ -1,0 +1,6 @@
+42:1: warning: unused binding 'negative-log'
+  suggestion: prefix with underscore: _negative-log
+28:1: warning: unused binding 'private-log'
+  suggestion: prefix with underscore: _private-log
+34:1: warning: unused binding 'copied-metadata'
+  suggestion: prefix with underscore: _copied-metadata

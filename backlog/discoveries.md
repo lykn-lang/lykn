@@ -2314,6 +2314,35 @@ edition acceptance. No source correction has been made by this routing.
   admission is a required follow-up boundary check, not another observed bug.
   Planner-attested; later branches/runtime package-consumer proof remain open.
 
+### 2026-12-17 bounded Arc03 repair disposition
+
+This dated disposition supersedes the historical open/unassigned/routed state
+of D-2612-DIST, D-2612-PIMP, D-2612-NDEP and D-2612-NEXP above within the
+adopted [Project12 Arc03 contract](../project12-language-workflow-hardening/arc03-portable-staging/arc-plan.md).
+All four child slices independently close10/10 with paired Book and actual
+normal source/Book/planning publication. Source final
+`4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7`, Book
+`51ae10d9b8454d318ef01663be4bca8c68844326`; source50168897141 all6 jobs and
+Book50168910927 Pages/latest are successful. Earlier intake text/pins remain
+history, not a claim of current failure.
+
+| ID | Bounded repaired result / independent receiving proof |
+| --- | --- |
+| D-2612-DIST | Raw owning root externals/registered live local edges and explicit nodeModulesDir survive whole-workspace relocation; original native workflow35 and exact denied/scoped FFI controls pass |
+| D-2612-PIMP | Member-relative exact/prefix maps and precedence survive; retained root7/member42 and generator controls execute from unchanged relocated output |
+| D-2612-NDEP | One typed fallible normalizer preserves exact identity/version, coalesces equal bare/prefix/subpath requests and rejects conflicts; real generated app dependency is astring1.9.0 |
+| D-2612-NEXP | Current owned source exports normalize into Deno/npm metadata; actual literal-only admitted consumer prints42/7, denies shipped private.js and rejects omitted public target through the same oracle |
+
+[Fresh assembled proof and limits](../project12-language-workflow-hardening/arc03-portable-staging/artifacts/independent-composition.md)
+are distinct from child pointers; final arc close/retrospective/planning-receipt
+assessment remains its own gate. This is warm macOS ARM64/Deno2.9.6 evidence,
+not npm pack/publish, registry readiness, crossplatform/native deployment or
+general transaction/write-safety proof. Two local conditional npm bodies are
+unrun; earlier prohibited launches remain rejected history. Plugin/macro
+boundaries remain protected. P07 UNUS/JSCF, P08 AD-SP01/CLI-04/EC-01/RD-01 and
+Arc04 PTST/HDRS/BDIR retain their actual open owners/re-entry; no wider repair
+or Arc04 assignment follows.
+
 ### Scoped audit trend delta
 
 Within the explicitly bounded intake/audit population: original seven new IDs

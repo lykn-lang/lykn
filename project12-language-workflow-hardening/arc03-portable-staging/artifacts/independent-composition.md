@@ -1,6 +1,6 @@
 # Arc03 fresh independent composition review
 
-## Phase1 intake — execution not yet released
+## Phase1 intake — retained initial state
 
 2026-12-17. Fresh reviewer context `a03_independent_cdc`, Operator-selected
 OpenAI `gpt-6.1-sol/high`, separate from coordinating CDC, all CC authors and
@@ -218,3 +218,156 @@ integrated own-bin route, all40 child/eight arc rows, full retrospective/project
 bubble-up and actual planning receipt. Raw receipts/direct fields, no future
 selfhash acceptance. Then independent ACCEPT/HOLD; parent may publish done-state
 metadata and request one compact delta receipt review. Stop before Arc04.
+
+## Phase2 actual local composition — PASS; execution yielded
+
+Parent reviewed the complete intake and committed execution release3602f2c2.
+These are my fresh observed local results. Final SOURCE/BOOK tracked/index
+status was empty at the exact4bd/51ae pins above. No implementation, Book
+prose, Git/index/ref/fetch change made. Exclusive SOURCE/BOOK execution is now
+yielded back to the coordinating CDC. Local composition passes; **final
+receipt/closure assessment remains pending** the parent's actual delivery
+followup. Arc rows/P12-03 are not closed here.
+
+Literal evidence homes:
+
+- E: `/private/tmp/lykn-p12-a03-source/target/p12-a03/arc/cdc-independent01`
+- B: `/private/tmp/lykn-p12-a03-book/target/p12-a03/arc/cdc-independent01`
+- R: `/private/tmp/lykn-p12-a03-arc-cdc-independent01`
+
+### Current build and assembled graph
+
+Native !-e/!-L preceded new E/R creation. Restricted literal PATH `which npm
+node` returned1/empty, also with Book tools prepended. Own XDG started empty.
+Only old S04 deno-cache/npm and deno-cache/remote registry subtrees copied
+to new DENO_DIR, never old materialized XDG. `make fresh-artifacts`0 and own
+`bin/lykn dist`0 produced all five lang/browser/testing/htmx/consl packages
+(`E/fresh01.log`, own-dist01.log). Actual bin/release SHA both
+`f2a6d73597f86be20e4586a58cb4c6b8d278b906b66d9ddbe194bde3e0266271`.
+Actual `check test/surface/func_test.lykn`0 materialized compiler; compiler,
+config and lock each cmp0 against current embedded files. Compiler SHA
+`76f96315e92fd9c48dafee5935a66bbb5ac97928b6acd91c29c7a2fecd954f4b`
+(`materialize01.log`, identity02.log). EC-01 remains open.
+
+setup.lykn creates source-only R/graph-producer and a separate manual public
+consumer. A second source-only graph-producer02 was snapshotted before
+current staging and whole-copied to graph-consumer02; source diff excluding
+target0. Copied app actually executes root astring/member generator functions,
+member helper/exact/prefix/legacy aliases, cross-member root22 and public42/
+helper7: `PASS assembled 42 42 42 22 42 7 42 42`, exit0 (graph-run02.log).
+audit.lykn/audit-run02.log0 checks actual root/member maps, normalized suffixes,
+root defaults once, app dependency exactly astring1.9.0, provider genuine local
+overrides of BOTH astring keys/dependencies:{}, shared two-key Deno/npm exports,
+main entry and sorted literal three-file list. No emitted/consumer map repair.
+
+### Separate admitted boundary and original controls
+
+public-driver.lykn/public-commands01.ndjson record actual args/cwd/exits.
+Byte-identical retained literal-payload.lykn copies ONLY final files entries
+plus unchanged package.json into separate manual node_modules/@arc/public;
+no provider deno.json/workspace/import rescue. Root42/helper7 each0; physically
+shipped private.js rejects1 with ERR_PACKAGE_PATH_NOT_EXPORTED. Four byte
+comparisons pass. Separate deliberately missing-public-target manifest rejects1
+through SAME oracle before destination creation; rejected-copy01 !-e/!-L0.
+Complete orchestration: public-driver-run01.log. Helper warning18:7 remains
+UNUS-CALL-02; no suppression/repair.
+
+controls.lykn/controls-commands01.ndjson/controls-run02.log preserve fresh
+original S01/S03 staging and whole relocation. Original member42 assertion0;
+removing only member mapping yields observer7/0 and unchanged original42
+assertion1. Original S03 generator source0. No old generated outputs imported.
+
+### Original native workflow and frozen readonly boundary
+
+Source-only inputs came from immutable10ea1caf archive retained at
+`/private/tmp/lykn-p12-a03-s04-cdc01/target/original-inputs01/project07-full-stack/artifacts/spikes`.
+Actual workflow/storage/smoke hashes match all three intake hashes. Both whole
+distributions relocated outside ancestry. Cached-only pinned Deno preparation:
+3 reused/0 downloaded packages, each exit0. verify-run01.log compares original
+project/config/package bytes, deliberate project.dev.json sidecar bytes and
+EVERY staged generated file against relocated bytes after runtime, all0.
+That historical filename is NOT the effective overlay and supplies no
+effective-overlay exclusion proof. Its stronger initial inference is rejected.
+The final bounded overlay-control.lykn creates fresh native/smoke source-only
+producers03 with genuine invalid project.local.json. Current dist0 each;
+original source/config and overlay bytes unchanged. Every executable/config/
+payload byte equals the actual executed consumer01, excluding ONLY timestamp
+.build-stamp (dist.rs2536–2545). No extra native rerun inferred. Actual proof:
+overlay-control-run03.log and overlay-commands03.ndjson. Initial comparison
+attempt02 correctly failed on differing timestamps; that producer/log retained.
+
+native.lykn/native-commands01.ndjson record exact recipes. No-FFI original
+workflow1 has selected-file FFI NotCapable (alongside generic fallback and
+denied parent-probe noise). Same recipe plus ONLY actual Darwin ARM64 library
+file grant0: original full workflow **35/35**, including native storage,
+real loopback HTTP, escaping, concurrent writes, SSE and reopen. Browser
+execution explicitly not run. Actual library Mach-O ARM64; SHA
+`262ffe6e4fd0dcb5aef9d5098bd93f09ab4e2ddab34ee9551bfd7b2e0488b916`.
+Actual loader Darwin branch/three env names read; native printenv1/empty
+proves bypass variables unset. Only their read permissions granted.
+
+Original smoke create0, separate frozen readonly/fileMustExist verify0 return
+saved Sofie/42. Absent verify1 reports entity-not-found. Twelve separate native
+before/after !-e/!-L DB/WAL/SHM checks0; smoke lock bytes unchanged. Native
+OS I/O remains outside Deno FS scopes; deny-write does not sandbox the library.
+
+### Actual whole Book populations and normal output
+
+SOURCE cwd/current SOURCE/bin selected ALL five absolute changed paths:
+**5 generated files,21 blocks,0 skipped;21 passed,0 failed**. Immediate snapshot
+B/union-fences01 preceded whole-Book work. Whole current src: **184 generated
+files,472 blocks,19 skipped;472 passed,0 failed**. Immediate separate snapshot
+B/whole-book01. Raw E/book-union01.log and book-whole01.log retain gate output.
+verify.lykn counts375 Markdown inputs,16 skip+3 fragment annotations and5/184
+snapshot files. Read-only a830 gitgrep shows identical19 annotation paths/lines;
+no new exclusions/custom selection. No failure required baseline repair work.
+All five touched files contribute fences; shell snippets remain rendered
+context, not additional doctest executions.
+
+Book make test-build0: fmt/clippy plus15 Rust tool tests pass;0 doc tests.
+Actual mdbook0.5.4/epub0.5.4. Parent FOUR separately executed native checks0:
+book01 !-e b79204/!-L be8a02; render01.log !-e a22e62/!-L581afb. Parent released
+immediate exact renderer; issued literal command above ran immediately0,
+creating new normal HTML+EPUB at B/book01. No clean/default/PDF or old output.
+Mermaid built0.5.0/called0.5.4 warning retained; no render failure.
+
+Actual EPUB CRC0 across446 entries (B/epub-crc01.log), local edition SHA
+`cc1a0698513739d0cbf5f44e3ce5d3937a7067fb066d665440092c1fdedf9470`.
+Actual changed chapter paragraphs, full native smoke and complete portable/
+public producer-consumer programs read. render-audit.lykn/render-audit-run01.log
+compares complete HTML main versus actual extracted EPUB body after ONLY
+tags/whitespace/smartquote normalization: all5 identical prose/program content.
+All5 in HTMLTOC and EPUB nav/NCX/OPF. Actual local href/anchor targets pass:
+HTML9/20/7/9/3, EPUB2/2/2/2/1 in union order. All20 mobile/wide previous-next
+destinations real. Bounded changed-context verification, not whole-Book link
+audit or browser/ereader visual acceptance. Chapter38 old directory-compile
+recipe stays Arc04-owned; new paragraph correctly bounds browser scope.
+
+### Retained attempt failures, reproduction and limits
+
+Proof/helper preparation failures, not candidate defects: first identity probe
+preceded materialization/missed extracted paths; first graph snapshot cp used
+wrong cwd while dist succeeded, so only second producer has claimed pre-stage
+snapshot; initial audit reserved public binding compile failed and dependent
+run had missing module; first controls helper `(set ...)` ReferenceError after
+two successful shadow calls, corrected to documented set!; initial verify
+compile attempts used unsupported expression receiver/untyped callback;
+render-audit and overlay-control initial compiles used expression receiver.
+The dev-sidecar/effective-overlay inference and build-stamp comparison failure
+are calibrated above. All raw attempt logs
+remain. controls-attempt01.lykn and shadow attempt logs retained before rerun.
+No candidate repair or failed-output erasure.
+
+Minimal actual authored recipes: E/setup.lykn, audit.lykn, public-driver.lykn,
+controls.lykn, native.lykn, verify.lykn, render-audit.lykn, overlay-control.lykn,
+plus unchanged literal-payload.lykn. Four command NDJSON files record exact
+public/controls/native/overlay execution. Selected raw logs plus failed attempts suffice;
+generated JS is compiler output, never handwritten. Parent may retain these
+originals under existing arc/artifacts; no second canonical report needed.
+
+Parent1776/98+490 stays pinnedaf2021e9/bin f2a6 with observed five-guide-line
+applicability to4bd; no invented full rerun. Native npm/node absence means
+BOTH conditional npm pack bodies remain UNRUN. Scope warm macOSARM64/
+Deno2.9.6/Turso0.8.4 local Deno npm-compatible resolution. No npm pack,
+registry publication, cold cache, cross-platform, headless browser or human
+edition claim. Historical rejected proof and P07/P08 residual scopes remain.

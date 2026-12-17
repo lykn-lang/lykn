@@ -1,0 +1,2 @@
+26:17: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:output-sync …)); or bind first: (bind v <expr>) (v:output-sync …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "output-sync" …)

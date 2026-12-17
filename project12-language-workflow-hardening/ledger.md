@@ -1,5 +1,10 @@
 # Project12 acceptance ledger
 
+Current Arc03 cutoff: all40 child rows and arcS01–S07 done. Fresh independent
+assembled graph/public/native35/Book21+472/normal-context proof passes at4bd/51ae.
+Only final actual close/retrospective/planning receipt review remains for
+S08/P12-03. Earlier intermediate 'current' observations below are historical.
+
 P12-01 is done after fresh independent acceptance of the complete Arc01
 assembly and actual acceptance publication a506080d independently confirmed.
 All other project rows stay
@@ -39,7 +44,7 @@ Book, integration or independent-review acceptance. Evidence begins as attested;
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P12-01 | Arc01 delivers dependable control flow and reference diagnostics | Independent child reviews and composed typed throw/try/member controls on maintained affected routes | correctness-grade | DX03–05 | done | All three slices closed10/10; c1b/8fa runtime/native/Book composition and actual delivery reproduced; fresh independent arc assembly accepted at2df19a2f and actual acceptance publication a506080d independently confirmed | Existing broader JSCF/UNUS findings retain concrete residual owners; Arc01 closed7/7 |
 | P12-02 | Arc02 delivers explicit project configuration and scoped native setup | Conflicting/clean config controls, failed and passing native grants with resolved config/library paths | correctness-grade | DX01/07 | done | Arc02 closed6/6,20child rows; fresh independent13native/6union/457whole and normalformats, exact124/a830 CI/publication, final acceptance46a34beb and actual publication4f4d56e2 independently confirmed | Native runtime/setup claims remain distinct and warm macOS ARM64 bounded; residual owners stay open |
-| P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | open | [Arc ledger](arc03-portable-staging/ledger.md); S03/S01/S02 closed10/10 with actual planning13ee/55bf/eff0 receipts | S04 E01done/implementation active, assembled arc open; no npm registry-readiness claim |
+| P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | open | [Arc ledger](arc03-portable-staging/ledger.md);40 child rows and arcS01–S07 reproduced; fresh graph/public/native35/union21/whole472/formats | Final actual close/retro/planning receipt assessment pending; no npm registry-readiness claim |
 | P12-04 | Arc04 delivers verified provider/header/deployment recipes | Fresh generated provider four named tests, literal Headers assertions, actual tutorial deployment command | correctness-grade | DX06/08/10 | open | — | Network setup failure does not prove dependency incompatibility |
 | P12-05 | Every delivery change has a paired accepted Lykn Book update | Walk all twelve planned slices and final changed files against Book revisions, fence/runtime/command and rendered evidence | correctness-grade | Duncan 2026-12-16 follow-up | open | — | No slice closes with Book delivery postponed |
 | P12-06 | Accepted arcs compose into the source-first adopter workflow | Original HTTP workflow with actual count, relocated staged execution, generated provider tests and complete command recipe on exact composed revisions | correctness-grade | Project DoD | open | — | Mycelium owns app/browser acceptance and Chapter39 |

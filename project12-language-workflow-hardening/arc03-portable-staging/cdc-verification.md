@@ -5,10 +5,35 @@
 All four child reviews/delivery/retrospectives and actual planning receipts are
 complete; [close table](closing-report.md) pins their endpoints. Parent source/
 Book assessment is not fresh assembled-arc independence. S05–S08 and P12-03
-remain open until the selected fresh context a03_independent_cdc reproduces its
-own current composition/Book and assesses actual final records/receipts.
+were initially open until the selected fresh context a03_independent_cdc
+reproduced its own current composition/Book and assessed final records/receipts.
 Initial fresh read-only intake precedes committed reviewed execution release.
 No source/Book repair is delegated to the independent reviewer.
+
+## Fresh assembled result and coordinating review
+
+Fresh different-context local PASS is now recorded in the single
+[independent report](artifacts/independent-composition.md). Coordinating CDC
+read its complete actual return in bounded recovered reads, the real source-only
+setup/audit/control/native/population/render/overlay Lykn recipes and raw key
+outputs. Actual source/Book implementation remains unchanged; execution yielded.
+Combined graph and separate literal-only public consumer/negative pass; original
+shadow/generator and native35/FFI/read-only/frozen/no-create pass. Five-file
+union21/21, whole472/472 over184 generated files,19 unchanged annotations versus
+originala830, tools15, both normal formats/446CRC and bounded full contexts/
+links/navigation pass. This reproduces S05/S06 beyond child pointers. All child
+delivery receipts and fresh unchanged refs reproduce S07; S08/P12-03 stay open
+only for the final actual close/retrospective/planning receipt assessment.
+
+The fresh real project.local.json poison stages0 for both original native/smoke
+inputs and all executable/config/payload bytes match already executed consumers,
+excluding only source-cited timestamp .build-stamp. Original project.dev.json
+was only a sidecar: its effective-overlay inference is rejected, not retroactively
+claimed. Current stronger control and timestamp mismatch attempt remain distinct.
+Actual recipes, command records and selected raw passes/failures are retained in
+[independent01](artifacts/independent01); ignored target homes retain snapshots,
+normal outputs and original copies. No new source/Book correction or full suite
+was needed. Local technical PASS does not itself close final receipt review.
 
 ## Reviewed execution release
 
@@ -31,6 +56,12 @@ immutable EPUB898060547 SHA20cf941a4538bded919d61a3d40d0478df0bf5d44d0c91b2a5509
 143733148bytes/CRC0/three changed chapter payloads/nav/hrefs. Integrated actual
 own-bin/fivepackages/current compiler76f9/public42/7/private route pass. These
 are actual current endpoint inputs for the fresh review, not a future receipt.
+
+Final-assembly fresh fetch again returned source release4bd75e45, Bookmain
+51ae10d9 and unchanged langmain7f7da5ab; planning3602f2c2 exactly matched the
+published reviewed-execution checkpoint. No source/Book drift or rebase was
+required. The initial sandbox DNS fetch failure and successful unchanged narrow
+network fetch/publication remain tool provenance; no acceptance gate was bypassed.
 
 Production/test bodies remain ataf2021e9/binf2a6; final source commit adds five
 guide lines, final Book commit adds two filename-limit lines. Parent full1776/

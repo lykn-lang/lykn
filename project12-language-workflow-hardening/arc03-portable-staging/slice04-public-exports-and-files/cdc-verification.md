@@ -79,8 +79,12 @@ Git archive from immutable Mycelium planning10ea1cafb17dd5a05ac30aaee3552d9f021d
 extracts only original full-stack and Turso smoke project.json/packages into
 /private/tmp/lykn-p12-a03-s04-cdc01/target/original-inputs01. Workflow/storage/smoke hashes match the recorded
 original1b3af830…/1d4bca33…/e0c5c9a1…. No live-source or generated-output input
-substitution. Added owned poison project.dev.json files explicitly test raw-root
-staging; no source/overlay bytes change, before/after hashlogs cmp0.
+substitution. Added owned poison project.dev.json files; no source/sidecar
+bytes change, before/after hashlogs cmp0. Calibration at final arc review:
+project.dev.json is not the actual project.local.json effective overlay.
+Its exclusion cannot establish effective-overlay exclusion; the initial
+stronger claim is rejected at that scope. Fresh arc review adds a genuine
+project.local.json control without relabeling this original attempt.
 
 Both current CLI dist0, whole relocated consumers cached install0. Actual
 library Mach-OARM64/SHA262ffe6e4fd0dcb5aef9d5098bd93f09ab4e2ddab34ee9551bfd7b2e0488b916;
@@ -91,7 +95,7 @@ grant follows. Only exact platform-file FFI added -> originalworkflow0/35passed.
 Smoke0/exactSofie42 and fresh-process verify0; additional frozen verify02
 explicitly hashes lock before/after cmp0. Absent verify1/entity-not-found,
 native !-e/!-L before/after0; no absent DB/WAL/SHM afterward. Generated root/
-member/npm/workflow bytes cmp0 after runtime; poison overlays absent from dist.
+member/npm/workflow bytes cmp0 after runtime; those poison sidecars absent from dist.
 
 Actual invocations retain the initial-prompt native flags: cached-only/frozen/
 no-prompt/deny-run/deny-write; workflow only127.0.0.1 network, node_modules+

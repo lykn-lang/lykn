@@ -1,0 +1,42 @@
+Runtime: { deno: "2.9.6", v8: "15.0.245.2-rusty", typescript: "6.0.3" } Database: target/workflow-903cde8b-a94a-4a47-ac19-bd21b1657a6a.db
+PASS two migrations applied once each
+PASS schema upgrade preserves existing data and adds its default
+Expected transaction error: step failed: UNIQUE constraint failed: notes.id
+PASS duplicate key aborts the transaction
+PASS rollback removes the preceding write
+PASS real HTTP server returns server-rendered HTML
+PASS rendered page includes saved data and a native HTML form
+PASS page declares a same-origin content security policy
+PASS valid JSON POST returns 201
+PASS POST returns the stored value
+PASS subsequent HTTP GET sees the inserted row
+PASS malformed JSON returns 400
+PASS blank title returns 422
+PASS bounded streaming body reader returns 413
+PASS unsupported content type returns 415
+PASS cross-origin mutation returns 403
+PASS unregistered route returns 404
+PASS concurrent HTTP write commits
+PASS concurrent HTTP write commits
+PASS concurrent HTTP write commits
+PASS concurrent HTTP write commits
+PASS concurrent HTTP write commits
+PASS five concurrent writes lose no rows; rejected inputs add none
+PASS markup-shaped input is stored as text
+PASS actual Mycelium renderer escapes saved text in HTML
+PASS native form submission redirects after saving without client JavaScript
+PASS Lykn-built browser module is served with JavaScript MIME type
+PASS browser module contains DOM code and excludes server/database imports
+PASS SSE content type is correct
+PASS SSE subscription receives a ready event
+PASS committed HTTP mutation arrives on a live SSE connection
+PASS disconnect removes the server subscription
+PASS application disposal ends a still-open SSE response
+PASS application disposal releases remaining subscriptions
+PASS ordinary Lykn cell mutation does not recompute a prior derived value
+PASS all ten committed rows survive HTTP server shutdown and database reopen
+RESULT {
+  passed: 35,
+  database: "target/workflow-903cde8b-a94a-4a47-ac19-bd21b1657a6a.db",
+  browserExecution: "not-run: no installed headless browser"
+}

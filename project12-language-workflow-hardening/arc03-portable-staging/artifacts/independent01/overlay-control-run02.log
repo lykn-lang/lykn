@@ -1,0 +1,7 @@
+error: Uncaught (in promise) Error: bytes differ /private/tmp/lykn-p12-a03-arc-cdc-independent01/native-overlay-producer02/target/lykn/dist/full-stack-spike/.build-stamp
+    throw new Error(`bytes differ ${source}`);
+          ^
+    at same (file:///private/tmp/lykn-p12-a03-source/target/p12-a03/arc/cdc-independent01/overlay-control.js:41:11)
+    at compareTree (file:///private/tmp/lykn-p12-a03-source/target/p12-a03/arc/cdc-independent01/overlay-control.js:55:7)
+    at compareTree (file:///private/tmp/lykn-p12-a03-source/target/p12-a03/arc/cdc-independent01/overlay-control.js:53:7)
+    at file:///private/tmp/lykn-p12-a03-source/target/p12-a03/arc/cdc-independent01/overlay-control.js:81:3

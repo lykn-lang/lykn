@@ -1,0 +1,4 @@
+12:1: warning: unused binding 'archive'
+  suggestion: prefix with underscore: _archive
+1:1: warning: unused binding 'root'
+  suggestion: prefix with underscore: _root

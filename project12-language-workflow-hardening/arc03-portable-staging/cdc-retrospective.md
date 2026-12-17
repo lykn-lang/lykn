@@ -1,9 +1,9 @@
-# Arc03 CDC retrospective — assembled verdict pending
+# Arc03 CDC retrospective — final receipt review pending
 
 2026-12-17. Selected CDCgpt-6.1-sol/high and CCgpt-6-luna/high; fresh independent
 arc CDC is a different6.1-sol/high context. This current assessment covers the
-completed children; actual assembled findings/receipt assessment must be added
-before formal arc closure. No controlled workflow/model comparison is claimed.
+completed children and fresh assembled result at4bd75e45/51ae10d9; final actual
+receipt assessment remains pending. No controlled workflow/model comparison is claimed.
 
 Source reconnaissance changed execution order to S03→S01→S02→S04 while retaining
 all original IDs. A correct shared fallible npm normalizer was a prerequisite
@@ -41,7 +41,32 @@ RD-01 without broad cleanup. Other P07/P08 owners remain open. Safe isolated
 planning rebases/normal pushes retain foreign histories and active canonical
 work instead of turning a shared writer freeze into a product dependency.
 
-Fresh assembled review must still assess capability/wholeBook/formats and real
-final publication/retro receipts at their own scale. Child completion alone
-does not prove the arc. No framework edit, Arc04 work or broader source audit is
-enacted by this retrospective.
+Fresh separate execution now reproduces one combined graph, admitted public
+consumer/negative, original native35/denial/readonly/no-create, union21/whole472
+and normal contexts/navigation. This added an actual scope interaction: root
+npm defaults also enter provider metadata, so the genuinely dependency-free
+public provider explicitly overrides both inherited keys using real local
+inputs. The app retains its real root npm/member42 behavior. This prevents an
+easy fixture from silently proving a different package contract. Reviewer setup
+errors (wrong snapshot cwd, missing initial materialization probe, helper set
+typo) remain identifiable failed attempts, not product defects or accepted proof.
+Final source checking also caught parent/reviewer poison project.dev.json was
+not the real project.local.json overlay. Original runtime proof stays valid,
+but the unsupported overlay-exclusion inference is explicitly rejected; the
+fresh genuine input/byte-comparison control supplies that missing distinction.
+
+Follow-through: Arc01/02 read-first checkpoints and exact absent render paths
+were carried forward; the final different-actor four-check release was actually
+used. Restricted PATH and visible conditional-body accounting were adopted
+after the breach and persisted through parent/integrated/fresh proof. Their
+current compliance does not establish earlier compliance or comparative model
+effectiveness. The next owning CDC should retain these literal command controls
+and source-grounded combined consumers; future observation is whether actual
+commands and failure oracles still satisfy the contract. This recommendation
+does not issue Arc04 or modify a framework skill.
+
+Status text accumulated stale intermediate 'current' snapshots; final close
+must distinguish the actual endpoint from retained history. Own-path isolated
+normal publication kept active foreign work safe without waiting for canonical
+adoption. Final actual publication/retro receipt review remains separate from
+local technical success. No broader source audit is enacted here.

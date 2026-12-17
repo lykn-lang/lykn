@@ -1,0 +1,12 @@
+Initialize @tursodatabase/database@0.8.4
+Initialize @tursodatabase/database-darwin-arm64@0.8.4
+Initialize @tursodatabase/database-common@0.8.4
+Installed 3 packages in 4ms
+Reused 3 packages from cache
++++
+Downloaded 0 packages from JSR
+Downloaded 0 packages from npm
+
+Dependencies:
++ npm:@tursodatabase/database 0.8.4
+

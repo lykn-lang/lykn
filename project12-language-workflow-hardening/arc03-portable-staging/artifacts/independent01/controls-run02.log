@@ -1,0 +1,12 @@
+shadow-dist01 0
+shadow-member01 0
+shadow-root-dist01 0
+shadow-root-observer01 0
+shadow-root-original01 1
+alias-dist01 0
+alias-run01 0
+native-dist01 0
+native-prepare01 0
+smoke-dist01 0
+smoke-prepare01 0
+PASS original controls; immutable native source copies staged/prepared

@@ -1,0 +1,10 @@
+3:1: warning: unused binding 'root'
+  suggestion: prefix with underscore: _root
+2:1: warning: unused binding 'evidence'
+  suggestion: prefix with underscore: _evidence
+1:1: warning: unused binding 'host'
+  suggestion: prefix with underscore: _host
+4:1: warning: unused binding 'archive'
+  suggestion: prefix with underscore: _archive
+20:1: warning: unused binding 'poison'
+  suggestion: prefix with underscore: _poison

@@ -1,9 +1,9 @@
-# Arc03 closure assessment — independent assembly pending
+# Arc03 closure assessment — final receipt review pending
 
 All40 child acceptance rows are closed with actual source/paired Book/planning
-delivery. Arc rowsS01–S04 are done; S05–S08 remain open for fresh independent
-four-fix composition, whole-Book/current formats and final receipt/retro review.
-This is a reviewable close preparation, not an arc acceptance or Arc04 opening.
+delivery. Fresh independent assembled proof now passes at the exact final pair;
+S01–S07 are reproduced. S08/P12-03 await the fresh reviewer's final actual
+close/retrospective/planning-receipt assessment. No Arc04 assignment is issued.
 
 | Child, execution order | Source / Book accepted endpoint | Exact successful sourceCI / Book workflow | Actual planning close receipt |
 | --- | --- | --- | --- |
@@ -19,15 +19,44 @@ release/tag. Source/Book task trees are clean at the same pins. Planning normal
 publication is from /private/tmp/lykn-p12-a03-planning-sync01, preserving active
 canonical P09 work and remote P03 histories; no canonical adoption is required.
 
-The intended assembled result is faithful whole-workspace root/member runtime
+The delivered assembled result is faithful whole-workspace root/member runtime
 resolution, correct unique npm dependency identities, and admitted normalized
 public outputs/literal eligible files. Local Deno npm-compatible export/private
 boundary proof is separate from whole-workspace runtime mappings and from npm
 pack/registry readiness. Macro/plugin policy and source-only authoring remain.
 
-The [fresh issued reviewer packet](artifacts/independent-composition-prompt.md)
-requires actual assembly beyond these child pointers. Its eventual actual report
-and [CDC verification](cdc-verification.md) will determine S05–S08. Existing
+The [fresh independent report](artifacts/independent-composition.md) records
+current own-bin/five-package/current embedded-byte proof and a copied combined
+graph: member42 wins over root7, local/prefix/legacy mappings and real root/member
+generator calls work. A separate only-admitted manual Deno consumer prints42/7,
+denies physically present private.js and rejects a deliberately missing public
+target through the same oracle. Provider-local overrides of both root npm keys
+are real source inputs, yielding dependencies:{}; no consumer rescue is used.
+Original retained shadow/generator controls and relocated native workflow35/35,
+FFI denial/scoped success, frozen readonly reopen/no-create negatives also pass.
+
+Actual paired Book union:21/21 across five paths; whole Book472/472 across184
+generated files,19 unchanged16skip/3fragment annotations versus originala830.
+Immediate separate generated snapshots are retained. Tools pass; normal HTML/
+EPUB and446-entry CRC pass. Complete five chapter contexts/programs and actual
+links/anchors/TOC/nav/NCX/OPF and20 previous-next destinations were inspected.
+No new exclusions, output-loss exception or old-count substitution is used.
+
+| Arc rows | Closing walk |
+| --- | --- |
+| S01–S04 | Four independently accepted/published children,10 rows each; endpoints above |
+| S05 | Fresh combined copied graph plus original controls/native35 reproduced |
+| S06 | Fresh union21/whole472/current formats/context/navigation and receiving-owner walk reproduced; parent full1776/98+490docs remains ataf, final4bd five guide lines only |
+| S07 | All four exact-SHA hosted/public/integrated receipts inspected; final source50168897141 all6 and Book50168910927 success, actual public digest/payload proof |
+| S08 | Open only for final independent close/retro/actual planning-publication assessment; no future selfhash acceptance |
+
+Artifact inventory: all four child open/iteration/evidence/verification/close/
+retrospective sets; the fresh issued packet and single actual independent report;
+selected original fresh Lykn recipes/raw results retained for reproduction;
+existing ignored target homes preserve full attempts/generated snapshots/formats.
+Planning changes are the Arc03/project close records and narrowly dated discovery/
+receiving trace updates, with no source/Book implementation change at arc close.
+The [CDC verification](cdc-verification.md) pins evidence applicability. Existing
 P07 UNUS/JSCF and P08 AD-SP01/CLI-04/EC-01/RD-01 receiving rows remain open;
 no broader audit/native installer/app/renderer/Chapter39 ownership is inferred.
 Warm macOSARM64/Deno2.9.6/Turso0.8.4 and two local npm bodies unrun, browser/

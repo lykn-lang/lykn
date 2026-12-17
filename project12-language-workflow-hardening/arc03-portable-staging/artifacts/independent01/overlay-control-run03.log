@@ -1,0 +1,4 @@
+timestamp-only build stamp excluded /private/tmp/lykn-p12-a03-arc-cdc-independent01/native-overlay-producer03/target/lykn/dist/full-stack-spike
+PASS real project.local.json poison unchanged; all executable/config/payload bytes equal actual executed relocation (timestamp excluded) native
+timestamp-only build stamp excluded /private/tmp/lykn-p12-a03-arc-cdc-independent01/smoke-overlay-producer03/target/lykn/dist/turso-smoke
+PASS real project.local.json poison unchanged; all executable/config/payload bytes equal actual executed relocation (timestamp excluded) smoke

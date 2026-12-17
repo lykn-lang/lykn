@@ -1,0 +1,55 @@
+;; Bounded readiness oracle, not an npm packlist implementation.
+;; Accepts only an exact files list, validates public targets, and copies it.
+(func clean-file
+  :args (:string relative)
+  :returns :string
+  :body
+  (bind components (relative:split "/"))
+  (if (or (= relative "")
+          (relative:starts-with "/")
+          (relative:includes "\\")
+          (components:includes "..")
+          (components:includes ".")
+          (components:includes "")
+          (-> (regex "[*?{}\\[\\]!]") (:test relative)))
+    (throw (new Error (template "literal files entry required: " relative))))
+  relative)
+
+(func require-public-target
+  :args (:string target :array admitted)
+  :returns :void
+  :body
+  (if (not (target:starts-with "./"))
+    (throw (new Error (template "relative public target required: " target))))
+  (bind relative (clean-file (target:slice 2)))
+  (if (not (admitted:includes relative))
+    (throw (new Error (template "public target absent from literal files: " target)))))
+
+(bind source (get Deno:args 0))
+(bind destination (get Deno:args 1))
+(bind metadata (JSON:parse (Deno:read-text-file-sync (template source "/package.json"))))
+(if (not (Array:isArray metadata:files))
+  (throw (new Error "files must be an explicit array")))
+(bind admitted (metadata:files:map clean-file))
+(if (= (js:typeof metadata:exports) "string")
+  (require-public-target metadata:exports admitted)
+  (for-of target (Object:values (?? metadata:exports (obj)))
+    (require-public-target target admitted)))
+;; An exports map takes precedence over main for actual resolution.
+;; This oracle checks a present main separately: it too must name admitted bytes.
+(if metadata:main (require-public-target metadata:main admitted))
+(if (admitted:includes "package.json")
+  (throw (new Error "package.json is copied automatically; omit it from files")))
+(for-of relative (conj admitted "package.json")
+  (bind source-file (template source "/" relative))
+  (bind info (Deno:lstat-sync source-file))
+  (if (not info:is-file)
+    (throw (new Error (template "regular literal file required: " relative)))))
+(Deno:mkdir-sync destination (obj :recursive true))
+(for-of relative (conj admitted "package.json")
+  (bind components (relative:split "/"))
+  (bind parent (-> components (:slice 0 -1) (:join "/")))
+  (if (not (= parent ""))
+    (Deno:mkdir-sync (template destination "/" parent) (obj :recursive true)))
+  (Deno:copy-file-sync (template source "/" relative) (template destination "/" relative)))
+(console:log "literal payload copied" admitted)
