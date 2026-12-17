@@ -144,3 +144,31 @@ of local planning (13ahead/0behind at observation); foreign live P03/P09
 changes remain outside own-path commits. N09/N10 remain open until actual
 normal push/readback, exact hosted CI/publication and planning delivery.
 Fresh independent assembled-arc execution/closure remains mandatory.
+
+## Actual remote/public delivery observation — 2026-12-17
+
+Normal source release/0.6.x push and Bookmain push both succeeded after clean
+target checks and FF-only local integration. Independent ls-remote readback
+matches exact124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb /
+a83053c500fed491f9fe17c513179dd235c55ac9. Source CI50023595305 is still
+in progress at this observation; N09 is not yet complete.
+
+Book workflow50023601032 at exacta83053c5 completed SUCCESS: build, normal
+formats/tool gates, rolling latest update and Pages deploy all succeeded.
+Actual public Pages requests for why-Deno, production and native CLI returned
+200 with both corrected chapter links and native target heading. Downloaded
+actual latest lykn-latest.epub asset895106844,143726557bytes, updated
+2026-12-17T09:44:57Z. Its SHA256
+29f012e0c84710e2013daa7928861ca2d94d78d4f86084c10940b7d51e57525b
+matches GitHub's digest. Actual downloaded EPUB origin hrefs and packaged CLI
+destination independently inspected and resolve. The historical release
+publishedAt/targetCommitish alone were not used as exact-source proof.
+
+Downloaded receipts are preserved under SOURCE ignored
+target/p12-a02/s02/delivery01/. The direct download commands initially ran
+from planning/target; after observing that planning does not ignore target,
+CDC moved only that known-owned new delivery01 directory to the source ignored
+home, preserving all bytes, and removed only empty own parent directories.
+No old render or foreign file was moved. Fresh review owns separate arc outputs;
+CDC performs no concurrent task builds/runtime/render. Integrated-release
+own-bin/packages and actual route proof still await serialized execution yield.
