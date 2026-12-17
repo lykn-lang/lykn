@@ -70,18 +70,22 @@ guessing, no `index.js` resolution.
 
 **Strength**: MUST-AVOID
 
-**Summary**: `deno.json` replaces `package.json`, `tsconfig.json`,
-`.eslintrc`, and `.prettierrc`. Lint and format config goes in `deno.json`.
+**Summary**: Use Lykn's `project.json` and member `deno.json` for project
+configuration. Authored code does not need `package.json`, `tsconfig.json`,
+`.eslintrc`, or `.prettierrc`. Dependencies may ship their own metadata.
 
 **See also**: `10-project-structure.md` ID-15
 
 ---
 
-## ID-06: No `node_modules` — Deno Uses a Global Cache
+## ID-06: Prefer the Cache — Allow Local Modules When Needed
 
-**Strength**: MUST-AVOID
+**Strength**: CONSIDER-AVOIDING
 
-**Summary**: `jsr:` and `npm:` specifiers resolve on demand.
+**Summary**: Registry imports normally use Deno's cache. Some native
+Node-API addons require a local `node_modules` layout. Set
+`"nodeModulesDir": "auto"` in the owning `project.json` when needed and
+inspect the selected binary. See the native example in `15-lykn-cli.md`.
 
 ---
 
@@ -94,15 +98,11 @@ guessing, no `index.js` resolution.
 `deno add`. The latter writes to a file Lykn's workspace resolver
 doesn't read.
 
-**Adding a dependency** — edit `project.json` directly:
+**Adding a dependency** — use the Lykn command from the project:
 
-```json
-{
-  "imports": {
-    "@std/path": "jsr:@std/path@^1.0.0",
-    "lodash": "npm:lodash@^4.17.21"
-  }
-}
+```sh
+lykn add jsr:@std/path
+lykn add npm:astring@1.9.0
 ```
 
 Online builds: Deno auto-caches on first import. No prefetch needed.
@@ -118,10 +118,8 @@ deno cache jsr:@std/path
 infrastructure, not project configuration. `deno add` is **not**
 acceptable (it writes to the wrong file).
 
-**Counter-cue (read this if you're tempted to bypass):** `deno add`
-is a real Deno command, but its target is `deno.json` per-package
-imports, which lykn's workspace resolver doesn't honour. Editing
-`project.json` directly is the correct workflow.
+The command writes the exact bare and slash import pair in the owning
+`project.json`. Inspect the changes and lock after preparation.
 
 ---
 
@@ -129,9 +127,8 @@ imports, which lykn's workspace resolver doesn't honour. Editing
 
 **Strength**: MUST-AVOID
 
-**Summary**: `deno add` writes to `deno.json` per-package imports,
-which lykn's workspace resolver does not read. Edit `project.json`
-`imports` directly. See ID-07 for the workflow.
+**Summary**: `deno add` can write member configuration. Use `lykn add` for
+the owning `project.json` import pair. See ID-07 for the workflow.
 
 ---
 
@@ -371,7 +368,7 @@ Deno/Web APIs for new code.
 | 23 | `npx` | SHOULD-AVOID | `deno run npm:tool` |
 | 24 | `npm:` (when JSR exists) | CONSIDER-AVOIDING | `jsr:` |
 | 25 | `node:` built-ins | CONSIDER-AVOIDING | Deno/Web APIs |
-| 26 | `nodeModulesDir` | CONSIDER-AVOIDING | Global cache |
+| 26 | `nodeModulesDir` | CONSIDER-AVOIDING | Global cache unless local native layout is needed |
 
 ### Node.js → Deno Replacement Table
 
@@ -380,11 +377,11 @@ Deno/Web APIs for new code.
 | **Modules** | `require("./mod")` | `(import "./mod.js" (...))` |
 | | `module.exports` | `(export ...)` |
 | | `index.js` | `mod.js` / `mod.lykn` |
-| **Config** | `package.json` | `deno.json` |
+| **Config** | `package.json` | `project.json` and member `deno.json` |
 | | `tsconfig.json` | `deno.json` `compilerOptions` |
 | | `.eslintrc` + `.prettierrc` | `deno.json` |
-| | `node_modules` | Global cache |
-| | `npm install` | edit `project.json` `imports` (offline: `deno cache <spec>`) |
+| | `node_modules` | Global cache or owning `nodeModulesDir: auto` for native addons |
+| | `npm install` | `lykn add` in the owning project |
 | | `npm run` | `deno task` |
 | **Globals** | `process.env.X` | `(Deno:env:get "X")` |
 | | `process.argv.slice(2)` | `Deno:args` |
