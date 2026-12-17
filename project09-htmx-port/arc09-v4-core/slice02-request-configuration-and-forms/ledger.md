@@ -1,5 +1,13 @@
 # Slice02 request configuration and forms ledger
 
+**Current assignment, 2026-12-17:** Operator explicitly approved one post-cap
+fixture-only pass. [Iteration06](cc-prompt-iteration06.md) owns four target
+attributes in one HTML file at source408960e4, fresh independent served/native
+proof and the full upstream-first matrix. Actual count is5+1; earlier cap/failure
+records below remain preserved. Existing distinct explicit Luna/high contexts
+resume, root alone operates IAB. No further repair without disposition if a new
+blocker appears. All eight rows remain open until exact independent acceptance.
+
 **Current gate, 2026-12-17:** all eight RF rows remain open after the fifth/final
 refinement. The [blocked handoff](artifacts/refinement05-blocked-handoff.md)
 and [independent exact finding](artifacts/refinement05-independent-finding.md)

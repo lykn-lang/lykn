@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.5"
+version: "1.6"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,14 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current authority, 2026-12-17:** Operator approved [one post-cap S2 fixture-only pass](slice02-request-configuration-and-forms/cc-prompt-iteration06.md),
+exactly four missing HTML targets, full existing upstream-first IAB matrix,
+then continued Arc09 if S2 independently passes. Existing explicit Sol/Luna
+roles, root-exclusive IAB and all acceptance boundaries remain. Actual S2
+count is5+1, with no reset or further correction authority; previous blocked
+records remain historical. Unchanged gates retain original input identities;
+affected HTML/served/native proof is fresh. No publication or integration.
 
 **Current gate, 2026-12-17:** [Slice02 remains open at the five-refinement cap](slice02-request-configuration-and-forms/artifacts/refinement05-blocked-handoff.md).
 Source `408960e4` has passed its identical-tree full check and affected package/
@@ -143,6 +151,10 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.6 — Operator explicitly authorizes one post-cap S2 HTML-only
+  pass and full native matrix, then continuous Arc09 on independent S2
+  acceptance. Preserve the cap history and narrow source boundary; no other arc.
 
 - 2026-12-17 v1.5 — S2 fifth-pass source408960e4 and affected gates progressed,
   but actual upstream calibration stopped on a fixture target/oracle mismatch.
