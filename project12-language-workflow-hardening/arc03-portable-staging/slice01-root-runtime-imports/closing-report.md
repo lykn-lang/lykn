@@ -1,4 +1,8 @@
-# Slice01 closing report — product delivered; planning receipt pending
+# Slice01 closing report — accepted and published10/10
+
+Actual normal planning push/readback55bf465fa1731de4177de77e9cc9096c5908ab8e
+completes R10. All ten rows done; analysis cutoff below remains historical.
+Final metadata is separately published before selected S02 CC dispatch.
 
 Independently accepted source d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57 and
 Book a3da36ad895aeb5d51cbb3e336c77e483fc47b3f are FF-integrated, normally

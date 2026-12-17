@@ -214,3 +214,12 @@ support acceptance. No additional product change or full rerun occurred.
 R01–R09 done. [Close](closing-report.md) and [retro](cdc-retrospective.md) complete
 the independent row walk/residual analysis; R10 waits actual normal planning
 publication/readback. S02 is prepared only, not yet issued/dispatched.
+
+### Actual planning receipt and final acceptance
+
+Normal planning push55bf465fa1731de4177de77e9cc9096c5908ab8e succeeded;
+native remote readback, HEAD and github/planning all equal. Foreign P03 untracked
+baseline/witness paths stayed untouched. This closes R10 and the complete S01
+10/10 endpoint. Fresh source/main/planning/Book refs still d91/7f7/55bf/a3da,
+paired task trees clean; no new drift/rebase or repeated product test needed.
+Final metadata and S02 issuance are published before its fresh CC intake starts.

@@ -1,8 +1,8 @@
-# Prepared CC assignment — Arc03 Slice02 member runtime imports
+# CC assignment — Arc03 Slice02 member runtime imports
 
-**PREPARED / NOT ISSUED.** S01 delivery/planning receipt and fresh input pin
-confirmation are mandatory before issuance. This header will be finalized once
-before issuance; afterwards preserve the complete initial prompt unchanged.
+Issued2026-12-17 after S01 actual planning receipt55bf465f closes10/10.
+Fresh source/main/planning/Book refs and clean paired inputs independently
+confirmed. Preserve this complete initial prompt unchanged after issuance.
 
 Selected CC OpenAI gpt-6-luna high, fresh fork-none; coordinating/independent
 review CDCgpt-6.1-sol high. Same authorized whole Arc03 Autonomous Mode,
@@ -12,9 +12,9 @@ No new Operator permission/model selection is required for normal internal work.
 ## 1. Exact homes, pins, first mandatory stop
 
 SOURCE=/private/tmp/lykn-p12-a03-source, codex/p12-a03-source,
-prepared pin d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57.
+immutable pin d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57.
 BOOK=/private/tmp/lykn-p12-a03-book, codex/p12-a03-book,
-prepared pin a3da36ad895aeb5d51cbb3e336c77e483fc47b3f.
+immutable pin a3da36ad895aeb5d51cbb3e336c77e483fc47b3f.
 PLAN=/Users/oubiwann/lab/lykn/lang/.worktrees/planning.
 SLICE=project12-language-workflow-hardening/arc03-portable-staging/
 slice02-member-runtime-imports. Deno2.9.6:

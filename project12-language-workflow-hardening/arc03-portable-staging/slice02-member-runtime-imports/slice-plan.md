@@ -1,19 +1,19 @@
 ---
 slice: slice02-member-runtime-imports
-status: prepared
+status: active
 version: "1.0"
 ---
 
 # Slice02 — Member runtime imports
 
-Prepared under the whole Arc03 Autonomous authority; **not issued/dispatchable
-until S01 R09/R10 actually close and its planning receipt is published**.
+Issued under the whole Arc03 Autonomous authority after S01 actual planning
+publication/readback55bf465f closes R01–R10. First phase is intake-only.
 This third executed child preserves original S02 identity and order
 S03→S01→S02→S04. Selected CDCgpt-6.1-sol/high, CCgpt-6-luna/high/fork-none.
 Stop before Arc04; same standing source release0.6/Bookmain/publication/planning
 cadence. Source/Book pins must be refreshed at actual issuance.
 
-Prepared inputs: source d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57, Book
+Fresh verified immutable inputs: source d91e3ba6443bb05c9a5d5d31a18b7a6510bc5b57, Book
 a3da36ad895aeb5d51cbb3e336c77e483fc47b3f, clean isolated Arc03 homes. The
 owning actual S01 planner only carries exact shared external overrides and
 rejects other overlaps; source stage/root7/member42 rejection is independently

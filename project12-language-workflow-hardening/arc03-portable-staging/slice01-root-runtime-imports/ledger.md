@@ -1,6 +1,6 @@
 # Slice01 acceptance ledger
 
-2026-12-17 R01–R09 independently accepted/delivered at d91e3ba6/a3da36ad; R10 planning receipt open.
+2026-12-17 ten rows done at d91e3ba6/a3da36ad, actual planning receipt55bf465f.
 CDC independently accepts; CC attests.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
@@ -14,4 +14,4 @@ CDC independently accepts; CC attests.
 | R07 | Four paired Book lessons are accurate/executable | Full prose context, complete programs/real shell controls, changed nonzero lisp fences, runtime vs compile populations | correctness-grade | Paired Book mandate | done | [Review02](cdc-verification.md#review02--current-technical-pair-accepted-delivery-pending) | 12/12 current fences and actual42; S02/member and Arc04/browser limits retained |
 | R08 | Normal HTML/EPUB/navigation are independently verified | Unique literal paths, immediate independent absence checks, normal tool gates/render and actual link destinations both formats | correctness-grade | Book contract | done | [Review02](cdc-verification.md#review02--current-technical-pair-accepted-delivery-pending) | Tools15, formats/CRC0, ten destination checks0; no historical waiver |
 | R09 | Exact accepted pair reaches authorized product endpoints | Fresh refs/recovery/revalidation, FF normal pushes, exact source CI/Pages/latest EPUB, public artifacts and integrated fresh own-bin route | correctness-grade | Standing delivery authority | done | [Actual receipt](artifacts/delivery01/README.md), source50136655046/Book50136688283 SUCCESS | release0.6d91e3ba6/Bookmaina3da36ad; langmain unchanged |
-| R10 | Independent close/retro and actual planning receipt published | Row walk, verification, closing report/retro, arc/project bubble-up, normal planning push/readback | correctness-grade | Autonomous closure | open | — | Close before S02 dispatch; stop before Arc04 |
+| R10 | Independent close/retro and actual planning receipt published | Row walk, verification, closing report/retro, arc/project bubble-up, normal planning push/readback | correctness-grade | Autonomous closure | done | Actual55bf465fa1731de4177de77e9cc9096c5908ab8e normal push/readback; [close](closing-report.md), [retro](cdc-retrospective.md), [verification](cdc-verification.md) | All10 done before S02 dispatch; stop before Arc04 |

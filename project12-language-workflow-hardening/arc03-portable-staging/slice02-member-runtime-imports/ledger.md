@@ -1,6 +1,6 @@
 # Slice02 acceptance ledger
 
-Prepared, not issued; all ten rows open. CDC independently accepts; CC attests.
+Issued, intake-only; all ten rows open. CDC independently accepts; CC attests.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

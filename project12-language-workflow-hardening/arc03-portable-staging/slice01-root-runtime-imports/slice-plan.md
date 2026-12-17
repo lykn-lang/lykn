@@ -187,3 +187,10 @@ Both product trees are clean and stable. CDC retains sole mutable build/index
 ownership for delivery; CC remains yielded. Fresh target refs remain ancestors;
 R09/R10 await authorized FF normal pushes, exact hosted/public/integrated proof
 and planning receipts. No S02 dispatch or full-slice close is claimed yet.
+
+### Final close and actual receipt
+
+All ten rows accepted after actual source/public Book endpoints, independent
+current gates and normal planning publication/readback55bf465f. Close/retro/
+verification retain old failed reviews and current cache/process limits. Source
+d91/Booka3da clean, fresh refs unchanged; S02 may now issue its full packet.

@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03 closed10/10; S01 product delivered9/10, planning receipt pending; then S02→S04.
-Version1.11. Read [project plan](../project-plan.md),
+Status: active; S03/S01 closed10/10 each; S02 issued intake-only, then S04.
+Version1.12. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -20,9 +20,11 @@ fresh d8a4/ea14 with all-equal range-diffs; current d91e3ba6/a3da36ad independen
 passes full490docs/native35/Book12/tools15/formats/hrefs and real guards/consumers.
 It is FF-pushed, exact source50136655046 all6 green and Book50136688283 public
 Pages/latest EPUB green, actual public bytes/digest and integrated own-bin42
-checked. R01–09 done; R10 actual planning receipt pending. [Current verification](slice01-root-runtime-imports/cdc-verification.md).
+checked. Actual planning55bf465f closes S01 R01–R10. [Current verification](slice01-root-runtime-imports/cdc-verification.md).
 Confirmed same-version extraction EC-01 is open with precise P08 receiving row;
-current proof uses empty materialization caches. S02 packet prepared, not issued.
+current proof uses empty materialization caches. [S02 full assignment](slice02-member-runtime-imports/cc-prompt.md)
+now issued on fresh clean d91/a3da, phase1 intake-only. All ten Mrows open;
+actual CDC-reviewed committed pre-edit release must precede dependent edits.
 
 Current [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially
@@ -331,6 +333,11 @@ the Book lesson. Then rerun the original app relocation with Arc01/02 inputs
 as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
+
+- 2026-12-17 v1.12: actual planning55bf465f closes S01 ten rows; fresh unchanged
+  d91/a3da clean inputs ground issued S02 complete prompt, intake-only. Retain
+  local42/generator and legacy-prefix controls, all four paired Book lessons,
+  strict no--jq/helper policy and current full delivery endpoints.
 
 - 2026-12-17 v1.11: independent corrected S01 d91/a3da current proof and actual
   product/public delivery9/10, EC-01 real P08 receiver, prepared S02 contract;

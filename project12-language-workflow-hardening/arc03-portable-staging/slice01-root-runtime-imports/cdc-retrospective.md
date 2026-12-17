@@ -1,5 +1,8 @@
 # CDC retrospective — Slice01
 
+Final disposition: actual published/read-back planning55bf465f closes10/10.
+Pending wording below records the analysis cutoff, not current held state.
+
 CDCgpt-6.1-sol/high reviewed the initial assignment, three preserved follow-ups,
 actual clean intake checkpoints, all candidate source/Book diffs, author evidence,
 failed and passing independent executions, rebase composition and hosted/public

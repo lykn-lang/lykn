@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.19"
+version: "1.20"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -59,9 +59,11 @@ commit. Corrected e54/ef60 clean-rebased onto fresh d8a4/ea14; current accepted
 d91e3ba6/a3da36ad passes full490docs, native35, Book12/tools15/formats and actual
 guards/relocated42. FF-normal-pushed release0.6/Bookmain, exact source50136655046
 all6 and Book50136688283 Pages/latest success, actual public bytes/digest and
-integrated own-bin42. R01–09 done; R10 actual planning receipt pending, then S02.
+integrated own-bin42. Actual planning55bf465f closes S01 all10; S02 now issued
+intake-only at fresh clean d91/a3da, no dependent edit before reviewed checkpoint.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
-here; current proof uses fresh verified materialization. S02 packet prepared.
+here; current proof uses fresh verified materialization. S02/S04 and independent
+assembled arc remain open; no future scope or runtime success is inferred.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -70,7 +72,7 @@ formats/attempt evidence; no Arc01 historical-loss exception extends. Paired
 Book examples, real relocated consumers, normal HTML/EPUB and actual useful
 href/destination/context/navigation checks remain mandatory. Edition/designated
 human gates stay separate. P07/P08 residual owners remain open. Current work is
-S01 delivered product/awaiting planning receipt after S03's published close. Actual
+S02 intake after S03/S01 published closes. Actual
 source dependency orders existing slices S03→S01→S02→S04; root propagation
 must consume the correct shared normalizer. All names/IDs remain; shared
 S01/S02 contract is adopted in Arc03v1.4; accepted S03 API and concrete controls

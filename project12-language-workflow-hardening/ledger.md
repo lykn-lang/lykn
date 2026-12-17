@@ -14,8 +14,8 @@ criteria remain open. That no-Arc03 observation was the Arc02 close cutoff.
 Arc03 is now active in execution order S03→S01→S02→S04. S03 source8510/Bookf745
 are accepted/pushed with exact hosted/public/integrated proof and actual planning
 receipt13ee05da; S03 closes10/10. S01 d91/a3da product endpoints independently
-accepted with current source/native/Book proof and exact CI/publication; R10
-actual planning receipt pending. S02/S04 and arc composition stay open.
+accepted with current source/native/Book proof and exact CI/publication; actual
+planning55bf465f closes all10. S02 issued intake-only; S04/arc composition open.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.

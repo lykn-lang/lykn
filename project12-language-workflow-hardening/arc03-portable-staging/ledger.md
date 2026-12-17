@@ -1,13 +1,13 @@
 # Arc03 acceptance ledger
 
-2026-12-17 active; S03 done, other seven rows open. Execution S03→S01→S02→S04 preserves
+2026-12-17 active; S03/S01 done, other six rows open. Execution S03→S01→S02→S04 preserves
 original identities; normalizer is a concrete prerequisite for correct root
 npm metadata. S07/S08 add the standing remote/independent closure endpoints,
 preserving all original six criteria.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S01 | Root runtime dependencies survive the adopted staging contract | Independent relocated original/local controls and generated Deno/npm metadata; paired Book review | correctness-grade | DIST/DX02 | open | — | App/library contract decided before dispatch |
+| S01 | Root runtime dependencies survive the adopted staging contract | Independent relocated original/local controls and generated Deno/npm metadata; paired Book review | correctness-grade | DIST/DX02 | done | [Current independent delivery/close](slice01-root-runtime-imports/cdc-verification.md), d91/a3da, exact hosted/public/integrated proof and actual planning55bf465f | Child10/10; exact external overrides, conservative local shadows until S02; whole workspace only |
 | S02 | Member-local mappings retain correct ownership and path bases | Local-helper prints42 relocated, relative control, precedence/conflict and plugin checks, Book lesson | correctness-grade | PIMP audit | open | [S03 Review01](slice03-npm-dependency-identities/cdc-verification.md) generator stage0/run1 at0dc1/4b63; [S01 Review01](slice01-root-runtime-imports/cdc-verification.md) admitted root7/member42 wrong7 at e6/b3 | Both retained witnesses must run after repair without generated/consumer-map edits; S01 temporary unsupported local shadowing must become actual stage0/relocated42 in S02; shared final contract unchanged |
 | S03 | npm dependency aliases produce correct unique identities/versions | Exact astring1.9.0, prefix/subpath/scoped and conflict controls; actual manifests; Book examples | correctness-grade | NDEP audit | done | [Independent delivery/close](slice03-npm-dependency-identities/cdc-verification.md), source8510/Bookf745, exact CI/publication/integrated proof and planning13ee05da | First executed child closed10/10; remaining three slices/composition open |
 | S04 | Public npm exports/main/files describe actual admitted outputs | Non-mod default/subpath consumer, all exported targets present and admitted, plugin/source-suffix protections; Book example | correctness-grade | NEXP audit | open | — | Real package boundary, not only a manifest snapshot |
