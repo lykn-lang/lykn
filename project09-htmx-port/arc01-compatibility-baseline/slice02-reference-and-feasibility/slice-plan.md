@@ -422,3 +422,10 @@ receiver and async lifecycle rules. Prompt fixes concrete B document fallback,
 C genuine fixed-length held upload and one initial native connection gate, and
 D real timer-thrown ErrorEvent controls. These are testable source-grounded
 recipes with actual wire/DOM negative oracles; no acceptance criterion is waived.
+
+Iteration07 dispatch: `/root/htmx_v4_cdc/v4_bd07_cc` owns the new B/D root;
+`/root/htmx_v4_cdc/v4_c07_cc` owns the new C root. Both were explicitly spawned
+GPT-6 Luna/high with fork-none; CDC stays in its originally requested Sol6.1/high
+role. Two writers use disjoint roots/files to preserve review independence and
+parallelize the four authorized fixes. A distinct explicitly selected Luna/high
+CRC will review after an implementation slot frees; reviewer never authors fixes.
