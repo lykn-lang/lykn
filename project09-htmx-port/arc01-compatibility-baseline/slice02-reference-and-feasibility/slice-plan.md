@@ -439,3 +439,15 @@ CRC will review after an implementation slot frees; reviewer never authors fixes
 | Issue date | Current assignment | Predecessor/reason | Disposition |
 | --- | --- | --- | --- |
 | 2026-12-16 | `cc-prompt-iteration07.md` | `cc-prompt-iteration06.md`; explicit Operator decision after reviewed four-condition cap handoff | Active one post-cap implementation pass; C and B/D disjoint writers, independent review pending |
+
+Iteration07 review dispatch: `/root/htmx_v4_cdc/v4_iteration07_crc` was explicitly
+spawned GPT-6 Luna/high, fork-none, independent of both CCs. Its owned scratch
+is `/private/tmp/lykn-p09-v4-s02-iteration07-crc.20261216`; it may inspect/reproduce
+and report, never author fixes. B/D CC returned frozen 120-entry manifest
+8cfb494a758011cc5d575e2b6798ce8ea550b8b6c72857b376409efa3eb067b2 and became
+quiescent. C remains prefreeze; no runtime or acceptance is implied by dispatch.
+CDC owns native server/protocol execution; root remains exclusive IAB owner.
+Runtime invocation must explicitly isolate cache/lock metadata even where the
+frozen author packet omits those flags. B uses a fresh process per mode because
+its held gates are process-owned; D's six fresh-tab cases share one append-only
+process. All original packets remain unchanged and review inputs identifiable.
