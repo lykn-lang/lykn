@@ -60,6 +60,20 @@ immutable name in the surrounding scope and surface `let` for a sequential
 immutable group local to one body. When a value must change, wrap it in
 `cell` and mutate via `swap!` or `reset!`.
 
+Use this three-way check when writing or refactoring bindings:
+
+1. If one name is used by later forms in the surrounding scope, use a single
+   `bind`.
+2. If several related names are used by later initializers or sibling forms
+   in that same scope, use one grouped `bind`.
+3. If the names only feed one body result, use `let` and bind or return that
+   result outside the local group.
+
+Each initializer runs once from left to right. A later pair can use earlier
+pairs, but a binding is not visible in its own initializer. Typed entries are
+supported in grouped `bind` and `let`; single `bind` also supports typed and
+destructured declarations.
+
 ```lykn
 (import "@lykn/consl" consl)
 ;; Good — immutable bindings
@@ -89,14 +103,34 @@ makes mutation explicit and auditable: every cell update uses `swap!` or
 `reset!`, and reading a cell requires `express`. The explicit `kernel:let`
 escape remains available for JavaScript declaration interop.
 
-Grouped `bind` is sequential: later initializers can reference earlier
-names in the same form. Use it when those names should remain in the
-surrounding scope, such as a deliberately shared module-level group used
-by later definitions. Add a brief comment explaining why a related group
-needs module scope; independent module declarations need no routine
-comment. Use surface `let` for a related group that belongs only to one
-expression body. Each initializer runs before its own binding is
-introduced, so a self-shadowing initializer still reads the outer value:
+The account example groups two rates because a later sibling function reads
+both in the surrounding scope. Keep the group at module scope and explain that
+reason; independent module declarations need no routine comment:
+
+```lykn
+(import "@lykn/consl" consl)
+(bind interest-basis-points 600
+      basis-point-denominator 10000)
+(func apply-interest
+  :args (:number balance)
+  :returns :number
+  :body
+  (Math:floor
+    (/ (* balance (+ basis-point-denominator interest-basis-points))
+      basis-point-denominator)))
+(bind balance (apply-interest 10000))
+(consl:log balance)  ;; => 10600
+```
+
+This is the pattern used by `examples/surface/account-transitions.lykn`.
+In `examples/surface/fish-messages.lykn`, the three awaited results are also
+grouped, but their initializers remain in order. Keep independent declarations
+separate when effects cross between them: `message-channel.lykn` installs a
+listener, sends, and awaits in an intentional sequence.
+
+Use surface `let` when a related group belongs only to one expression body.
+Each initializer runs before its own binding is introduced, so a
+self-shadowing initializer still reads the outer value:
 
 ```lykn
 (import "@lykn/consl" consl)
