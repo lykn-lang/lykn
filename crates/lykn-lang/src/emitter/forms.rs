@@ -6563,21 +6563,13 @@ fn stage_generator_live_callable(
     list(output)
 }
 
-/// Recognize the bounded callable iterator projection. The selected
-/// property must be static and its object pattern must contain flat leaves.
-fn callable_iterator_projection(params: &[ParamShape]) -> bool {
-    bounded_iterator_projection(params, 1, false)
-}
-
-/// Ordinary single-clause callables additionally admit one typed positional
-/// discard. Other projection routes retain the original geometry.
+/// Ordinary and selected-clause callables admit one typed positional discard.
 fn ordinary_iterator_projection(params: &[ParamShape]) -> bool {
     bounded_iterator_projection(params, 1, true)
 }
 
 /// Recognize the bounded iterator projection with independent shape permissions.
-/// Existing single-selection consumers remain separate from the two-selection
-/// synchronous generator lane and the ordinary typed-discard lane.
+/// The two-selection synchronous generator lane retains its narrower shape.
 fn bounded_iterator_projection(
     params: &[ParamShape],
     required_selections: usize,
@@ -6794,16 +6786,17 @@ fn stage_generator_callable(
     func_name: &str,
     allow_two_selections: bool,
 ) -> SExpr {
-    let iterator_projection = callable_iterator_projection(params)
+    let iterator_projection = bounded_iterator_projection(params, 1, true)
         || allow_two_selections && bounded_iterator_projection(params, 2, false);
     if ctx.strip_assertions || !(ordinary_projection_eligible(params) || iterator_projection) {
         return callable;
     }
     if params.iter().any(generator_parameter_has_default_or_rest)
-        || params
-            .iter()
-            .flat_map(ParamShape::typed_params)
-            .any(|param| param.name == "_")
+        || !iterator_projection
+            && params
+                .iter()
+                .flat_map(ParamShape::typed_params)
+                .any(|param| param.name == "_")
     {
         return stage_generator_live_callable(
             callable,
@@ -6836,10 +6829,14 @@ fn stage_generator_callable(
     }
     let mut source_names = HashSet::new();
     let mut source_keys = HashSet::new();
-    for site in source_params
+    for occurrence in source_params
         .iter()
-        .flat_map(|pattern| binding_names_in_pattern(pattern, BindingKind::Bind))
+        .flat_map(|pattern| binding_occurrences_in_pattern(pattern, BindingKind::Bind))
     {
+        if occurrence.atom.completion_value_id().is_some() {
+            continue;
+        }
+        let site = occurrence.project();
         if !source_names.insert(site.name.clone())
             || !source_keys.insert(emitted_identifier_key(&site.name))
         {
@@ -6878,9 +6875,21 @@ fn stage_generator_callable(
     let raw = raw_formals[0].clone();
     let mut frame_names = Vec::new();
     let mut seen = HashSet::new();
+    let mut checked_completion_ids = HashSet::new();
+    for check in &checks {
+        completion_ids_in(check, &mut checked_completion_ids);
+    }
+    let mut captured_completion_ids = HashSet::new();
     for initializer in &initializers {
         if let Some(pattern) = initializer.as_list().and_then(|values| values.get(1)) {
-            for site in binding_names_in_pattern(pattern, BindingKind::Bind) {
+            for occurrence in binding_occurrences_in_pattern(pattern, BindingKind::Bind) {
+                if let Some(id) = occurrence.atom.completion_value_id() {
+                    if checked_completion_ids.contains(&id) && captured_completion_ids.insert(id) {
+                        frame_names.push(occurrence.atom.clone());
+                    }
+                    continue;
+                }
+                let site = occurrence.project();
                 if (source_names.contains(&site.name)
                     || checks
                         .iter()

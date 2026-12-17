@@ -1929,6 +1929,7 @@ events ["setup","setup","setup","body"]"#;
     let writer_config = prepare_public_kernel_writer(&root, temp.path(), &driver_js);
 
     let cases = [
+        ("generator-typed-iterator-discard", "", "", true),
         ("selected-typed-iterator-discard", "", "", true),
         ("ordinary-typed-iterator-discard", "", "", true),
         ("multi-clause-iterator-projection", "", "", true),
@@ -2128,6 +2129,7 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
             "multi-clause-iterator-projection"
                 | "ordinary-typed-iterator-discard"
                 | "selected-typed-iterator-discard"
+                | "generator-typed-iterator-discard"
         ) {
             root.join(format!("test/fixtures/{name}.lykn"))
         } else {
@@ -2191,7 +2193,26 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                 String::from_utf8_lossy(&compiled.stderr)
             );
             let generated = std::fs::read_to_string(&native_js).expect("read native output");
-            if name == "selected-typed-iterator-discard" && strip {
+            if name == "generator-typed-iterator-discard" && strip {
+                assert!(
+                    generated.contains("function* before([completionValue")
+                        && !generated.contains("static set value("),
+                    "stripped generator must retain its array formal:\n{generated}"
+                );
+            } else if name == "generator-typed-iterator-discard" && !strip {
+                let held = generated
+                    .split("function* held(")
+                    .nth(1)
+                    .expect("held generator");
+                assert!(
+                    generated.contains("function* before(raw_arg")
+                        && generated.contains("async function* asyncBefore(raw_arg")
+                        && generated.contains("completionValue")
+                        && generated.contains("static set value(")
+                        && !held.contains("static set value("),
+                    "missing generator discard staging or held geometry changed:\n{generated}"
+                );
+            } else if name == "selected-typed-iterator-discard" && strip {
                 assert!(
                     generated.contains("const [completionValue")
                         && generated.contains("const [, {selected: {leaf}}")
@@ -2327,7 +2348,9 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "{name} runtime stderr: {}",
                     String::from_utf8_lossy(&run.stderr)
                 );
-                if name == "selected-typed-iterator-discard" {
+                if name == "generator-typed-iterator-discard" {
+                    assert_generator_typed_iterator_discard_output(&run.stdout, strip);
+                } else if name == "selected-typed-iterator-discard" {
                     assert_selected_typed_iterator_discard_output(&run.stdout, strip);
                 } else if name == "ordinary-typed-iterator-discard" {
                     assert_typed_iterator_discard_output(&run.stdout, strip);
@@ -2578,6 +2601,158 @@ fn assert_typed_iterator_discard_output(stdout: &[u8], strip: bool) {
         records,
         [first, second],
         "typed iterator discard strip={strip}"
+    );
+}
+
+fn assert_generator_typed_iterator_discard_output(stdout: &[u8], strip: bool) {
+    let actual: Value = serde_json::from_slice(stdout).expect("generator observations are JSON");
+    let before = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["value", 1],
+        ["next", 2],
+        ["next", 3],
+        ["value", 3],
+        "selected",
+        "leaf",
+        ["next", 4],
+        ["value", 4],
+        "close"
+    ]);
+    let after = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["next", 2],
+        ["value", 2],
+        "selected",
+        "leaf",
+        ["next", 3],
+        ["value", 3],
+        ["next", 4],
+        ["value", 4],
+        "close"
+    ]);
+    let exhausted = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["value", 1],
+        ["next", 2],
+        ["next", 3],
+        ["value", 3],
+        "selected",
+        "leaf",
+        ["next", 4]
+    ]);
+    let success = |label: &str, setup: &Value, tail: Value| {
+        let mut events = setup.as_array().unwrap().clone();
+        events.push(json!("body"));
+        json!([label, setup, {"value": [7, tail, "receiver", 1], "done": false}, events, 1, true])
+    };
+    let cancelled =
+        |label: &str| json!([label, before, {"value": "stop", "done": true}, before, 1, true]);
+    let resume_error = |label: &str, setup: &Value, message: &str| {
+        json!([
+            label,
+            setup,
+            "resume-error",
+            "TypeError",
+            message,
+            false,
+            false,
+            false,
+            setup
+        ])
+    };
+    let bad = |label: &str, setup: &Value, message: &str| {
+        if strip {
+            success(label, setup, json!(6))
+        } else {
+            resume_error(label, setup, message)
+        }
+    };
+    let setup_error =
+        |label: &str, message: &str, getter: bool, leaf: bool, close: bool, events: Value| {
+            json!([
+                label,
+                "setup-error",
+                "Error",
+                message,
+                getter,
+                leaf,
+                close,
+                events
+            ])
+        };
+    let before_bad = "before: arg '_' expected number, got string";
+    let after_bad = "anonymous: arg '_' expected number, got string";
+    let parent_bad = "anonymous: arg 'selected' expected object, got function";
+    let expected = json!([
+        success("before", &before, json!(6)),
+        bad("before-bad", &before, before_bad),
+        success("after", &after, json!(6)),
+        bad("after-bad", &after, after_bad),
+        bad("before-guard-order", &before, before_bad),
+        bad("after-guard-order", &after, parent_bad),
+        success("any", &after, json!(6)),
+        bad("parent", &after, parent_bad),
+        cancelled("cancel"),
+        cancelled("cancel-bad"),
+        setup_error(
+            "getter",
+            "discard getter",
+            true,
+            false,
+            false,
+            json!(["lookup", "iterator", ["next", 1], ["value", 1]])
+        ),
+        setup_error(
+            "leaf",
+            "leaf getter",
+            false,
+            true,
+            false,
+            json!([
+                "lookup",
+                "iterator",
+                ["next", 1],
+                ["next", 2],
+                ["value", 2],
+                "selected",
+                "leaf",
+                "close"
+            ])
+        ),
+        setup_error("close", "close", false, false, true, before.clone()),
+        setup_error(
+            "both",
+            "leaf getter",
+            false,
+            true,
+            false,
+            json!([
+                "lookup",
+                "iterator",
+                ["next", 1],
+                ["value", 1],
+                ["next", 2],
+                ["next", 3],
+                ["value", 3],
+                "selected",
+                "leaf",
+                "close"
+            ])
+        ),
+        success("exhausted", &exhausted, Value::Null),
+        success("async", &before, json!(6)),
+        bad("async-bad", &after, after_bad),
+        cancelled("async-cancel")
+    ]);
+    assert_eq!(
+        actual, expected,
+        "generator typed iterator discard strip={strip}"
     );
 }
 

@@ -1,0 +1,103 @@
+(bind events (array))
+(bind selected "outer sentinel")
+(bind getter-error (new Error "discard getter"))
+(bind leaf-error (new Error "leaf getter"))
+(bind close-error (new Error "close"))
+
+(func source :args (:string layout :string mode) :returns :any :body
+  (bind record (obj))
+  (bind candidate (? (or (= mode "parent") (= mode "guard-both")) (fn () null) (obj)))
+  (Object:define-property record "selected" (obj :get (fn ()
+    (events:push "selected") candidate)))
+  (Object:define-property candidate "leaf" (obj :get (fn ()
+    (events:push "leaf")
+    (if (or (= mode "leaf") (= mode "both")) (throw leaf-error))
+    7)))
+  (bind iterable (array))
+  (Object:define-property iterable Symbol:iterator (obj :get (fn ()
+    (events:push "lookup")
+    (fn ()
+      (events:push "iterator")
+      (bind position (cell 0))
+      (obj :next (fn ()
+        (swap! position (fn (:number n) (+ n 1)))
+        (bind step position:value)
+        (events:push (array "next" step))
+        (if (and (= mode "exhausted") (= step 4)) (return (obj :done true)))
+        (bind entry (obj :done false))
+        (Object:define-property entry "value" (obj :get (fn ()
+          (events:push (array "value" step))
+          (if (and (= layout "before") (= step 2))
+            (throw (new Error "elision read")))
+          (if (and (= layout "after") (= step 1))
+            (throw (new Error "elision read")))
+          (if (and (= mode "getter") (= step (? (= layout "before") 1 4)))
+            (throw getter-error))
+          (if (and (or (= mode "bad") (= mode "bad-cancel") (= mode "guard-both")) (= step (? (= layout "before") 1 4))) "bad"
+            (? (= step (? (= layout "before") 3 2)) record 6)))))
+        entry)
+        :return (fn ()
+          (events:push "close")
+          (if (or (= mode "close") (= mode "both")) (throw close-error))
+          (obj :done true)))))))
+  iterable)
+(genfunc before
+  :args ((array :number _ _ (object (alias :object selected (object :number leaf))) :any tail))
+  :body (events:push "body") (yield (array leaf tail this:marker arguments:length)))
+
+(bind after (genfn ((array _ (object (alias :object selected (object :number leaf))) :any tail :number _))
+  (events:push "body") (yield (array leaf tail this:marker arguments:length))))
+
+(genfunc any-after
+  :args ((array _ (object (alias :object selected (object :number leaf))) :any tail :any _))
+  :body (events:push "body") (yield (array leaf tail this:marker arguments:length)))
+
+(async (genfunc async-before
+  :args ((array :number _ _ (object (alias :object selected (object :number leaf))) :any tail))
+  :body (await (Promise:resolve null)) (events:push "body")
+  (yield (array leaf tail this:marker arguments:length))))
+
+(bind async-after (async (genfn ((array _ (object (alias :object selected (object :number leaf))) :any tail :number _))
+  (await (Promise:resolve null)) (events:push "body")
+  (yield (array leaf tail this:marker arguments:length)))))
+
+(async (func observe :args (:string label :function callable :string layout :string mode) :returns :array :body
+  (events:splice 0)
+  (try
+    (bind run (callable:call (obj :marker "receiver") (source layout mode)))
+    (bind setup (events:slice))
+    (try
+      (bind result (? (or (= mode "cancel") (= mode "bad-cancel")) (await (run:return "stop")) (await (run:next))))
+      (return (array label setup result (events:slice) callable:length
+        (= (Object:get-prototype-of run) callable:prototype)))
+      (catch failure
+        (return (array label setup "resume-error" failure:name failure:message
+          (= failure getter-error) (= failure leaf-error) (= failure close-error) (events:slice)))))
+    (catch failure
+      (return (array label "setup-error" failure:name failure:message
+        (= failure getter-error) (= failure leaf-error) (= failure close-error) (events:slice)))))))
+
+(console:log (JSON:stringify (array
+  (await (observe "before" before "before" "valid"))
+  (await (observe "before-bad" before "before" "bad"))
+  (await (observe "after" after "after" "valid"))
+  (await (observe "after-bad" after "after" "bad"))
+  (await (observe "before-guard-order" before "before" "guard-both"))
+  (await (observe "after-guard-order" after "after" "guard-both"))
+  (await (observe "any" any-after "after" "bad"))
+  (await (observe "parent" after "after" "parent"))
+  (await (observe "cancel" before "before" "cancel"))
+  (await (observe "cancel-bad" before "before" "bad-cancel"))
+  (await (observe "getter" before "before" "getter"))
+  (await (observe "leaf" after "after" "leaf"))
+  (await (observe "close" before "before" "close"))
+  (await (observe "both" before "before" "both"))
+  (await (observe "exhausted" before "before" "exhausted"))
+  (await (observe "async" async-before "before" "valid"))
+  (await (observe "async-bad" async-after "after" "bad"))
+  (await (observe "async-cancel" async-before "before" "cancel")))))
+
+(genfunc held
+  :args ((array :number _ (object (alias :object selected (object :number leaf)))
+    (object (alias :object second (object :number other)))))
+  :body (yield (array leaf other)))

@@ -98,12 +98,64 @@ Deno.test("generator body redeclarations and iterator projections preserve owner
           ["both", "Error", true, false, failed],
           ["exhausted", exhausted, { value: [7, null, "receiver", 1], done: false }, [...exhausted, "body"], 1, true],
         ]);
+        await assertGeneratorTypedDiscard(compiler);
       } finally {
         resetMacros();
       }
     });
   }
 });
+
+async function assertGeneratorTypedDiscard(compiler) {
+  const source = await Deno.readTextFile(
+    new URL("../fixtures/generator-typed-iterator-discard.lykn", import.meta.url),
+  );
+  const generated = compiler(source);
+  assertStringIncludes(generated, "static set value(");
+  const before = ["lookup", "iterator", ["next", 1], ["value", 1], ["next", 2],
+    ["next", 3], ["value", 3], "selected", "leaf", ["next", 4], ["value", 4], "close"];
+  const after = ["lookup", "iterator", ["next", 1], ["next", 2], ["value", 2],
+    "selected", "leaf", ["next", 3], ["value", 3], ["next", 4], ["value", 4], "close"];
+  const getter = ["lookup", "iterator", ["next", 1], ["value", 1]];
+  const leaf = ["lookup", "iterator", ["next", 1], ["next", 2], ["value", 2],
+    "selected", "leaf", "close"];
+  const both = ["lookup", "iterator", ["next", 1], ["value", 1], ["next", 2],
+    ["next", 3], ["value", 3], "selected", "leaf", "close"];
+  const exhausted = ["lookup", "iterator", ["next", 1], ["value", 1], ["next", 2],
+    ["next", 3], ["value", 3], "selected", "leaf", ["next", 4]];
+  const success = (label, setup, tail = 6) =>
+    [label, setup, { value: [7, tail, "receiver", 1], done: false }, [...setup, "body"], 1, true];
+  const cancelled = (label) =>
+    [label, before, { value: "stop", done: true }, before, 1, true];
+  const resumeError = (label, setup, message) =>
+    [label, setup, "resume-error", "TypeError", message, false, false, false, setup];
+  const setupError = (label, name, message, isGetter, isLeaf, isClose, events) =>
+    [label, "setup-error", name, message, isGetter, isLeaf, isClose, events];
+  assertEquals(JSON.parse(await execute(generated)), [
+    success("before", before),
+    resumeError("before-bad", before, "before: arg '_' expected number, got string"),
+    success("after", after),
+    resumeError("after-bad", after, "anonymous: arg '_' expected number, got string"),
+    resumeError("before-guard-order", before, "before: arg '_' expected number, got string"),
+    resumeError("after-guard-order", after, "anonymous: arg 'selected' expected object, got function"),
+    success("any", after),
+    resumeError("parent", after, "anonymous: arg 'selected' expected object, got function"),
+    cancelled("cancel"),
+    cancelled("cancel-bad"),
+    setupError("getter", "Error", "discard getter", true, false, false, getter),
+    setupError("leaf", "Error", "leaf getter", false, true, false, leaf),
+    setupError("close", "Error", "close", false, false, true, before),
+    setupError("both", "Error", "leaf getter", false, true, false, both),
+    success("exhausted", exhausted, null),
+    success("async", before),
+    resumeError("async-bad", after, "anonymous: arg '_' expected number, got string"),
+    cancelled("async-cancel"),
+  ]);
+  const held = compiler(`
+    (genfunc held :args ((array :number _ (object (alias :object first (object :number a)))
+      (object (alias :object second (object :number b))))) :body (yield (array a b)))`);
+  assertEquals(held.includes("static set value("), false);
+}
 
 Deno.test("two iterator projections are limited to named synchronous genfuncs", async (t) => {
   const frozenWitness = await fixture("two-selections-one-iterator.lykn");
