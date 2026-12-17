@@ -1,10 +1,10 @@
 # S01 provider testing acceptance ledger
 
-All10 rows open; CC evidence is proposed-done until independently reproduced.
+P01 done; remaining9 rows open. Technical CC evidence remains proposed-done until independently reproduced.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P01 | Complete actual read-first contract precedes dependent edits | Full manifest/recovered extents + source-cited readback at clean pair, CDC-reviewed committed release | serious | Intake contract | open | — | No retroactive intake claim |
+| P01 | Complete actual read-first contract precedes dependent edits | Full manifest/recovered extents + source-cited readback at clean pair, CDC-reviewed committed release | serious | Intake contract | done | artifacts/cc-evidence.md Phase1 and CDC pre-edit review | Actual full coverage/source-cited readback reviewed; clean pinned HEAD/status/index independently checked before release; no technical acceptance |
 | P02 | Actual generated four-test contract works with retained0.5.2 | Fresh own host/create/build/test; all four names4passed; actual source/cache/pin identities | correctness-grade | PTST/DX08 | open | — | No version-label inference |
 | P03 | Real lock/config ownership is accurately verified | Actual runtime graph/workspace declaration, embedded compiler byte/config/lock identity, warm frozen repeat4 and provider lock unchanged | correctness-grade | PTST contract | open | — | No whole-macro-graph or all-phase offline claim |
 | P04 | Stage/relocation/local dispatch preserve useful behavior and denial | Existing complete exact core_created_dist_relocates_and_runs_through_public_package_link; real grants/tail/context/denial/recovery | correctness-grade | Arc04R01 | open | — | No registry publication/placeholder existence claim |

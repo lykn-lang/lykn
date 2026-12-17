@@ -1,6 +1,6 @@
 # S01 — Verify and teach the generated provider testing contract
 
-Status: open, first assignment issued intake-only. Version1.0,2026-12-17.
+Status: open, read-first checkpoint reviewed; phase2 released on committed checkpoint communication. Version1.1,2026-12-17.
 Owns D-2612-PTST/DX08 and Arc04R01; [arc](../arc-plan.md), [ledger](ledger.md).
 
 ## Outcome, inputs and authority
@@ -122,6 +122,11 @@ claim unsnapshotted full-source intermediate harnesses were archived. No empty
 closing/verification/retro files at opening.
 
 ## Assignment history
+
+- 2026-12-17: actual full intake/source-cited readback and independent clean
+  pinned HEAD/status/index checks accepted before dependent work. Committed CDC
+  release is in artifacts/cc-evidence.md; P01done, nine technical/delivery rows
+  remain open. Initial assignment unchanged; refinements0/5.
 
 - 2026-12-17 initial cc-prompt.md: first complete assignment, intake-only until
   CDC's committed reviewed release. Current assignment. Refinements0/5.
