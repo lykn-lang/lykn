@@ -52,3 +52,10 @@ HF01/HF04 remain open. All four rows have explicit independent disposition.
 No v4 closing report is issued. The [open Arc01 handoff](../artifacts/v4-open-arc-handoff.md)
 retains four remaining fixture/oracle conditions and asks for a narrow Operator
 remediation choice or pause; no extra pass, source edit or publication is inferred.
+
+2026-12-16 explicit re-entry: the Operator authorized the four fixture fixes
+and only affected in-app/reproduction checks under the same Autonomous roles.
+[Iteration07](cc-prompt-iteration07.md) is one post-cap pass, not a new ledger or
+reset. HF01/HF04 and HB02/HB03 remain open during repair; prior HF02/HF03/HB01
+proof requires unchanged-byte/dependency applicability review. No08 or close is
+inferred before independent review. Original cap handoff remains historical.
