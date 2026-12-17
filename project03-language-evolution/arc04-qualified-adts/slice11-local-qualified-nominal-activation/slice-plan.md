@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.11"
+version: "1.12"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -116,6 +116,13 @@ D06 is independently accepted for active local named guards at compiler
 records checked and stripped semantics, retained matching, the full composed
 compiler gate and the named annotation lesson in §10.2. Corpus migration
 and exported-owner composition remain open.
+
+The Operator authorized the remaining migration in the same Autonomous
+Mode, beginning with fresh upstream compiler and Book pins.
+[Delivery 07](cc-prompt-iteration07.md) is the current census assignment,
+following accepted Delivery 06. It examines the exact private pair as
+well as both live tips. Sol 6.1 High reviews the separate Luna 6 High
+censuses. No Python. Promotion remains on hold.
 
 ## Outcome
 
@@ -259,6 +266,9 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.12. Open the fresh upstream migration census and preserve
+  the promotion hold.
 
 - 2026-12-17 v1.11. Accept the active local named annotation checkpoint
   and its paired Book lesson on the private rebased branches.
