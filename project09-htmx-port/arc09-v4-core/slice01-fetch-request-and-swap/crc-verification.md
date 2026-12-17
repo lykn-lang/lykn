@@ -40,3 +40,15 @@ All server sessions were stopped by their owners (actual exit130), `lsof` return
 | RF07 | **Pass** | CRC reviewed exact source/kernel/direct/staged/classic flow, independently parsed13 inputs, reconciled four primary/raw records, checked byte applicability and failed history, and made explicit row dispositions/limits. Full make evidence applies by identical tree, without duplicating the gate. |
 
 **Slice01 close recommendation:** RF01–RF07 pass for the described first bounded increment, subject to CDC's canonical update and Operator acceptance as required by the active plan. Preserve the exact scope: the product supports one task in this path, while complete task-list mutation and settle-timing behavior remain with Slice06; all other excluded core families retain their Arc09 owners. The successful native evidence does not establish complete v4 parity. No integration, push, publication, or release action follows.
+
+## Durable canonical close acceptance
+
+CDC transport note, 2026-12-17: the same independent CRC subsequently accepted
+the committed close tree at planning
+`f79450cbe82fa69cf11a7be94ef566f75d4928c1`, with no blocking finding. Its
+[unaltered durable receipt](artifacts/refinement07-durable-close-crc.md),
+SHA-256 `f06adcc2baff4e25e788f19b578ea4770810c2fe600c3fa96f5cdffe66d7785d`,
+records the exact scope, links, row decisions, retrospective, upward plans,
+linearity/trailers and foreign-change preservation it checked. No source or
+runtime gate was rerun. This note preserves that independent return; it does
+not claim a new implementation verdict or authorize another arc.
