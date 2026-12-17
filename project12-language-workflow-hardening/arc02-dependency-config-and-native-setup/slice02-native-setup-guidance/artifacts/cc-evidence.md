@@ -553,3 +553,15 @@ changed and no fences or executable source changed. The full check04 and
 normal Book formats remain evidence at their original actual candidates.
 No Book commit or new rendering was warranted. New-source exact hosted CI,
 delivery and independent composition remain outstanding with CDC.
+
+## Follow-up03 focused intake — stable checkpoint requested
+
+Read cc-prompt-iteration03.md in full and cdc-verification.md's remaining-navigation finding. Read both complete Book lessons, chapter30's complete Native npm addons with lykn add section, and the Book Makefile and book.toml. Inspected the actual cdc01/book01 HTML and EPUB source and destination entries. No product edits, builds, tests or Git mutations performed for this intake.
+
+Source HEAD 124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb and Book HEAD 2c51ecf7893daf45ea7085174c35ac10f75d9e75 are clean on codex/p12-a02-source and codex/p12-a02-book respectively. Both cached name lists were empty. Neither cc03 output directory existed.
+
+The Book HTML why-Deno and production links resolve to 4-lykn-cli.html#native-npm-addons-with-lykn-add, whose heading has the matching id. In the preserved EPUB, OEBPS/part6/chapter28/1-why-deno.html and OEBPS/part8/chapter37/8-production.html retain .md fragment hrefs. OEBPS/part6/chapter30/4-lykn-cli.html exists and its native heading has no id. Successful rendering and ZIP integrity cannot establish those links work.
+
+Replace the two links with plain references to Chapter 30's CLI lesson and its Native npm addons with lykn add section. Keep the trust and readonly context in the surrounding prose. The section explains the raw/effective configuration and exact native FFI scope, and its verifier uses readonly and fileMustExist. Do not change its program or commands. Makefile build-mdbook invokes mdbook build -d PUBLISH_CONTENT, while book.toml configures HTML and EPUB with the EPUB image preprocessor. Preserve the original formats and perform the requested normal new render after the parent's immediate absence check. Inspect both references and target section plus navigation in the new formats. Re-run the three affected Book lesson fences with actual source host, six baseline passes and zero skips. Copy actual successful staging to absent cc03/fences01. No source commit or repeated native/full-source gate is warranted for these two prose references. Parent retains exact new Book CI and delivery gates. No visual reader verdict is claimed.
+
+Third numbered follow-up, within the five-follow-up limit. Original rendered links remain preserved as the observed defect. Awaiting committed independent intake checkpoint and explicit internal implementation release.

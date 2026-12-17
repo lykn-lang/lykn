@@ -3,7 +3,7 @@
 Status: open, phase1 fully read and independently reviewed; committed pre-edit
 checkpoint47462804 preceded internal phase2 release; initial candidate held for
 bounded follow-up02 with focused intake independently checked before release;
-version1.5;2026-12-17. S01's exact hosted
+version1.6;2026-12-17. S01's exact hosted
 source/Book and actual planning receipt9cb0414a closed10/10 before dispatch.
 No dependent edits are released before CDC checkpoint. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
 fork-none. Full Arc02-only Autonomous authority persists; stop before Arc03.
@@ -149,6 +149,12 @@ requires fresh independent composition, coupled add→native controls and whole
 Book/changed union proof. No source-only acceptance or Arc03 dispatch.
 
 ## Version history
+
+- 2026-12-17 v1.6:03 plain-only proposal read but never released/implemented;
+  original functional-link contract retained. Bounded actual renderer probe
+  proves bare.md also fails EPUB and bare rendered.html chapters work both
+  formats.04 corrects CDC's direction to functional chapter links plus exact
+  native section prose, with final owning-format verification still mandatory.
 
 - 2026-12-17 v1.5: source/proof corrections independently reproduce13/13 native
   and16/16source+6/6Book fences. Actual EPUB format inspection finds both new
