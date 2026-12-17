@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.55"
+version: "1.56"
 planned-release: null
 depends-on: []
 blocks: []
@@ -18,7 +18,17 @@ Lykn owns source authoring, build and package delivery.
 
 ## Decision, authority and current state
 
-**2026-12-17 current authority:** after verified Arc01 publication at
+**2026-12-17 current execution resumption:** after root verified the scoped
+planning publication at `61672363534523a427c45895694a12e8a4b9befa`, the Operator
+authorized Slice02 kickoff and continuous execution through the rest of Arc09
+or a real blocker, with the same requested Sol6.1/high coordination and distinct
+explicit GPT-6 Luna/high implementation/review. The prior opening-only turn is
+complete; its record below remains historical. Arc09 owns all remaining core
+acceptance, independent composition and closing retrospectives. No further
+publication, source integration, other arc or remote CI follows from this
+authorization; root remains the sole IAB operator.
+
+**2026-12-17 prior kickoff authority:** after verified Arc01 publication at
 `072ee39cfea35b1d7ee1ce3e63784ff4039fed33`, the Operator activated
 [Arc09 v4 core](arc09-v4-core/arc-plan.md) in Autonomous Mode with requested
 Sol6.1/high CDC and explicitly selected, distinct Luna6/high implementation
@@ -201,7 +211,7 @@ consumer exercises ordinary traffic and lifecycle behavior on loopback.
 | 06 Downstream adoption (original roadmap) | Originally an asset-only replacement in an early downstream application | Arc05 and separate application authority | Superseded 2026-12-15. Application maintainers own adoption. |
 | [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Reuse verified compiler/package evidence on any v4 caller that actually needs an exported ADT | Chosen compiler and concrete call site | Existing evidence retained. Re-pin if a v4 caller depends on it. |
 | [08 Console standard library](arc08-consl/arc-plan.md) | Preserve the independent `@lykn/consl` package and evaluate a v4 logging caller against actual hooks | Exact v4 logging lifecycle and package composition | Existing package evidence retained. Logging adoption remains open. |
-| [09 v4 core](arc09-v4-core/arc-plan.md) | Move request and response handling to Fetch and the v4 context, then implement the complete core including morphing, history, full API and extension host | Relevant Arc01 rows and host/build proof | Active in Operator-selected Autonomous Mode; bounded Fetch request/swap slice independently accepted locally; request/config/forms Slice02 opening prepared, no implementation this turn. |
+| [09 v4 core](arc09-v4-core/arc-plan.md) | Move request and response handling to Fetch and the v4 context, then implement the complete core including morphing, history, full API and extension host | Relevant Arc01 rows and host/build proof | Active continuous Autonomous execution after accepted S1 publication; request/config/forms Slice02 dispatched to fresh explicit CC/CRC contexts, all eight rows open. |
 | 10 hx-live | Complete opt-in 4.0.2 live bindings/helpers, scope, scheduling, morph/cleanup and package composition | Accepted core/SSE milestone and live-used core hooks | Later package and acceptance. |
 
 Execution order is Arc01, the first usable Arc09 request/swap and extension
@@ -263,6 +273,11 @@ Human project acceptance, release-version selection, registry publication and
 remote Git actions remain separate decisions.
 
 ## Version history
+
+- 2026-12-17 v1.56 — Record verified S1-close/S2-opening publication and the
+  renewed explicit whole-Arc09 continuous execution authority, unchanged model
+  choices and fresh Slice02 roles. Preserve the prior kickoff checkpoint and
+  all full-core, review, retrospective and external-action boundaries.
 
 - 2026-12-17 v1.55 — Commit the next Arc09 request/config/forms opening after
   independently accepted S1, with eight open rows and a concrete prepared

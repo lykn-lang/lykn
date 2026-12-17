@@ -2,11 +2,48 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 ---
 
 # Request configuration and forms
+
+## Current execution resumption and actual roles
+
+2026-12-17: the Operator authorized publication of the accepted S1 close/S2
+opening and whole-Arc09 continuous Autonomous execution. Root verified live
+GitHub planning `61672363534523a427c45895694a12e8a4b9befa` before releasing this
+dispatch. Local planning7c183184 includes unrelated Project03 commits; a fresh
+native diff confirms its complete Project09 tree equals the published opening.
+Before dispatch commit, local HEAD advanced to40f5e3f4 through another unrelated
+commit; the committed Project09 diff from61672363 is still empty. Both fresh
+contributors independently observed this advance. Preserve that foreign history.
+The earlier opening-only statements below are
+historical; this resumption activates the unchanged initial [cc-prompt.md](cc-prompt.md)
+through the exact committed dispatch receipt. That issued prompt is preserved.
+
+Fresh native preflight: source task branch is clean at
+`4bcdf3c1daac66335659d953bbf94ebe75fd31c8`; actual CLI0.6.0 SHA-256
+ea355b0557b1b6135b64d91caa5314688d0dc8e0d9d5cbe525d500ab279914d5,
+Deno2.9.6 SHA-256b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71.
+No source generation, test or browser action was needed for this identity check.
+Keep the accepted c1b83f6-built compiler despite unrelated release-home advance.
+
+| Role | Actual context | Explicit selected profile | Ownership |
+| --- | --- | --- | --- |
+| CDC | `/root/htmx_v4_cdc` | Operator-requested Sol6.1/high; backend identity not independently attested | Canonical Project09 planning, design and coordination |
+| CC | `/root/htmx_v4_cdc/v4_a09_s02_cc` | Actual spawn `gpt-6-luna`, high, fork_turns none | Sole authorized S2 source writer after intake acknowledgement; owned ignored output/scratch |
+| CRC | `/root/htmx_v4_cdc/v4_a09_s02_crc` | Distinct actual spawn `gpt-6-luna`, high, fork_turns none | Independent review/reproduction, owned scratch; no implementation fixes or canonical writes |
+| Browser operator | `/root` | Existing Operator-delegated root context | Exclusive IAB/native observations; exact guarded handoffs |
+
+Both fresh contributors were actually spawned into required read-only intake
+before source work. CC must return the source-cited contract/owner/recipe plan
+and receive CDC acknowledgement before editing, as the initial prompt requires.
+No reading coverage or acceptance is inferred from creation/acknowledgement.
+All eight RFs remain open; this starts S2 initial execution, with no refinement
+yet and no reset of S1's preserved five-cycle history. Continue through the
+approved arc including independent close/retrospective; do not integrate, push,
+publish, start Arc04 or use another browser.
 
 ## Authority and checkpoint
 
@@ -192,6 +229,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.1 — Activate the prepared S2 assignment after verified scoped
+  publication and renewed continuous whole-Arc09 authority. Record actual fresh
+  explicit Luna/high roles, source/tool identity and intake-before-edit gate;
+  retain the initial prompt and historical opening checkpoint unchanged.
 
 - 2026-12-17 v1.0 — First canonical S2 opening after accepted S1. Source-based
   precedence, QUERY/body, late mutation, HCON, validation, native multipart and

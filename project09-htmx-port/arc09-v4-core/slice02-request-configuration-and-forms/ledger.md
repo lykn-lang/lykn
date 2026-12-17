@@ -1,5 +1,11 @@
 # Slice02 request configuration and forms ledger
 
+2026-12-17 activation: root verified publication of the accepted opening at
+61672363 and released renewed whole-Arc09 continuous execution. Fresh explicitly
+selected Luna/high CC and distinct CRC are in required intake, with sole CC
+source ownership after CDC acknowledgement. No RF is accepted from dispatch;
+all eight rows remain open and no S2 refinement has yet returned.
+
 All rows start `open`. Slice01 at source `4bcdf3c1daac66335659d953bbf94ebe75fd31c8` is an accepted bounded prerequisite; no family-wide behavior transfers from S1. Origin populations are the frozen Arc01 V4 matrix rows V4-HCON, V4-ATTR-VERBS, V4-FORM-VALUES, V4-ATTR-INHERIT, V4-CONFIG and V4-SECURITY. Every applicable case/reference and every one of the 23 HtmxConfig members must resolve to a single owner and evidence status. Slice-specific case IDs are stable; CC/CRC attach exact source paths, test names, native run IDs, hashes and any unrun/owner disposition before closure.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |

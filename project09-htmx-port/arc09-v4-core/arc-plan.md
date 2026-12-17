@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.2"
+version: "1.3"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -28,6 +28,26 @@ dispatched. No new material scope or architecture decision is needed to leave
 that opening ready for the next execution leg.
 
 ## Authority and execution preflight
+
+**2026-12-17 execution resumption:** the Operator authorized publication of the
+accepted Slice01 close and Slice02 opening, then continuous execution of the
+whole remaining Arc09 in the same Autonomous Mode. Root verified the scoped
+GitHub fast-forward to `61672363534523a427c45895694a12e8a4b9befa` and released
+execution. Continue through the remaining slices, independent composition
+review, local closure and CDC retrospectives, or report a real blocker. The
+prior kickoff-only checkpoint above and below is historical and no longer an
+execution hold. Do not stop merely because a slice is large; decompose authorized
+implementation/verification work while preserving its full acceptance and the
+five-actual-refinement limit. Structural or material scope changes still follow
+the existing CDC/Operator route.
+
+Profiles remain requested Sol6.1/high CDC and distinct explicitly selected
+GPT-6 Luna/high CC and CRC. Fresh actual Slice02 contexts and exact source
+ownership are recorded in its [plan](slice02-request-configuration-and-forms/slice-plan.md).
+Root alone operates IAB. No further push/publication, integration, other arc or
+remote CI is authorized. Source stays on the existing dedicated task branch,
+starting clean at4bcdf3c1 with its c1b83f6-built compiler; release-home movement
+does not automatically repin that compiler or rebase the candidate.
 
 On 2026-12-17 the Operator requested Arc01 publication first, then Arc09 in the
 same Autonomous Mode: requested GPT-6.1 Sol/high CDC and explicitly selected
@@ -114,6 +134,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.3 — Resume explicit whole-Arc09 continuous Autonomous execution
+  after root verified publication of the accepted S1 close/S2 opening. Record
+  fresh explicit Luna/high roles and the unchanged compiler/source baseline;
+  preserve the historical opening-only checkpoint and all acceptance limits.
 
 - 2026-12-17 v1.2 — Commit the source-based Slice02 opening with eight open
   rows, complete23-config-member ownership and concrete request/HCON/form
