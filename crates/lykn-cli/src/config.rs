@@ -518,6 +518,13 @@ fn valid_npm_name_part(part: &str) -> bool {
 ///
 /// Registry subpaths do not change the package identity or version. Legacy
 /// workspace prefixes become `@lykn/<alias>` with the package's caret version.
+///
+/// # Errors
+///
+/// Returns [`NpmDependencyError::Invalid`] when an npm target lacks a
+/// supported identity or explicit version. Returns
+/// [`NpmDependencyError::Conflict`] when aliases request different literal
+/// versions of the same package. Version ranges are preserved as text.
 pub fn extract_npm_deps(
     imports: &IndexMap<String, String>,
     version: &str,
