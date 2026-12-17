@@ -2357,3 +2357,22 @@ their disposition does not waive current technical, Book or delivery gates.
   re-entry trigger. No new broad audit, rollback policy or immediate repair
   assignment is inferred. P12 S01 retains the residual explicitly while fixing
   owning configuration and preserving its unrelated-file/settings controls.
+
+## Arc02 hosted gate receiving note — 2026-12-17
+
+### `D-2612-KRAC` — kernel-only test siblings share destructively cleaned output
+
+- **What:** existing parallel kernel-only integration controls use the same
+  cwd/default output; each actual Lykn invocation removes/recreates that tree.
+  Hosted publishing failed the classification assertion with an output-parent
+  creation ENOENT, while the sibling and all7 new add controls passed.
+- **Where:** sourcec0b5acde `crates/lykn-cli/tests/lyk_runner_kernel_only.rs`,
+  shared cwd and assertion43; native `command_host/native/test.rs` cleanup421–427
+  and parent creation461–467. Both files are unchanged from pre-Arc02c1b.
+- **How found:** `cdc-review`, actual CI50004838050/job154139645552.
+- **Guess:** Medium validation reliability impact. **Kind:** `bug`.
+- **Status:** `routed` to [P08 CLI-04 receiving/reentry](../project08-maintenance/arc03-cli-cleanup/arc-plan.md#dated-receiving-queue--2026-12-17)
+  and its explicit open ledger row. Three unchanged default-parallel local
+  reruns passed2/2; local failure was not reproduced. One unchanged failed-job
+  retry is separate evidence, not a repair. No assertion/grant/gate weakening
+  or runner redesign is authorized by this receiving note.

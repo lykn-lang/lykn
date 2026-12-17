@@ -3,7 +3,10 @@
 P12-01 is done after fresh independent acceptance of the complete Arc01
 assembly and actual acceptance publication a506080d independently confirmed.
 All other project rows stay
-open for their own scale/scope. Planning and audit completion do not discharge software,
+open for their own scale/scope. Arc02 S01 source/Book technical and remote
+delivery accepted atc0b5acde/e7d0d4e9; formal planning receipt awaits actual
+shared-writer handoff. S02 is prepared/not issued; P12-02 stays open.
+Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.
 

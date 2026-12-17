@@ -131,3 +131,104 @@ CC explicitly stopped without dependent source/Book edit/build/test/commit.
 This checkpoint is committed before internal phase2 release. CDC's baseline
 outputs remain separate; CC implementation may use only new cc01 destinations.
 Software/Book/delivery ledger rows remain open until actual independent proof.
+
+## Phase 2 implementation and author checks — 2026-12-17
+
+After CDC's committed pre-edit checkpoint and explicit internal release, I owned
+the two task trees and their indexes. Source `add.rs` now threads the same
+`project_json: &Path` through latest resolution, cache preparation and kind
+lookup. Its shared native `Command` builder passes `--config` after the
+subcommand and sets cwd to the config parent. The fallible parent boundary and
+existing subprocess errors remain explicit. The three `cmd_add` calls use the
+already found path. No dev overlay, permission, lock or nodeModulesDir policy
+was introduced. Ordering and best-effort kind fallback are unchanged.
+
+Added native argv/cwd and kind-failure unit controls plus seven real CLI tests
+in `crates/lykn-cli/tests/dependency_add.rs`. These exercise fixed Turso under
+conflicting parent settings, clean repeated astring and an actual consumer,
+nested Unicode/space paths, invalid ambient configuration during latest
+lookup, the reverse manual-mode refusal, malformed/no-project/real nonexistent
+package diagnostics, and raw overlay and default/custom/disabled lock state.
+Latest actually resolved `npm:astring@1.9.0` at this cutoff. Cache failure keeps
+the written pair. Guides 10/15 and both chapter30 lessons teach the owner,
+member metadata, exact pair, configured Deno state and partial failure. The
+new complete astring consumer printed `42`. Plugin teaching was retained.
+
+Source author output is under `/private/tmp/lykn-p12-a02-source/target/p12-a02/s01/cc01/`.
+Commands used the task binary, Deno2.9.6 and Cargo/system PATH, standard
+`DENO_DIR=/Users/oubiwann/Library/Caches/deno` and the retained warm
+`LYKN_TURSO_DENO_DIR=/Users/oubiwann/lab/lykn/mycelium/workbench/turso-smoke-cache`.
+The warm Turso cache and macOS ARM64 do not establish cold-cache portability.
+
+| Actual command | Result |
+| --- | --- |
+| `make fresh-artifacts` | Exit0, `fresh.log`, release binary and five workspace packages built |
+| `cargo test -p lykn-cli --test dependency_add -- --nocapture` | `focused.log` 5/7 with sandbox DNS denial. Authorized network rerun `focused-network.log` 6/7 exposed the actual missing-package diagnostic. Corrected the assertion to require that genuine diagnostic; `focused-network-02.log` exit0,7/7. Network failure was never counted as the negative oracle. |
+| `make check` | `check.log` failed on the existing stale-compiler guard after the test source changed. Refreshed the Rust source input mtime with `touch crates/lykn-cli/src/add.rs` and reran the real compiler build. `check-02.log` records `Compiling lykn-cli` and exit0. After a guide10 prose/comment correction, `check-03.log` exit0, all Rust suites including7 add tests, 1763 corpus tests/94 steps and486 docs. No guard was bypassed. |
+| `make test-publishing` | `publishing-tests.log` exit0, dist unit/snapshot and CLI integration tests passed without accepting snapshots. |
+| `lykn add jsr:@lykn/testing@0.5.2` in isolated project | `jsr-kind.log` exit0 with actual MacroModule note; `jsr-probe/` retains the config and lock. |
+| `make check-cited-paths` after source commit | `cited.log` exit0,64 documents and601 historical census citations. |
+
+Author source `af8057260c8dbb2b0f25f8afe4a9661509b7d791` on
+`codex/p12-a02-source` changed only `crates/lykn-cli/src/add.rs`,
+`crates/lykn-cli/src/main.rs`, `crates/lykn-cli/tests/dependency_add.rs`, and
+`docs/guides/{10-project-structure,15-lykn-cli}.md`. Both required contiguous
+coauthor trailers were included. Source was clean when yielded to CDC.
+
+### Book author proof and preservation chronology
+
+Book output is under `/private/tmp/lykn-p12-a02-book/target/p12-a02/s01/cc01/`.
+The first fence invocation used the wrong working directory and exited127 in
+`fences.log`. Corrected `fences-02.log` and `fences-03.log` exited0 with5/5
+selected Lisp blocks and0 skipped. The project-structure lesson has0 Lisp
+blocks. The docs route ignored the requested `--out-dir` for generated doctest
+files and used the config-parent `target/lykn/test/doctest/` location. The
+final CDC proof explicitly copied that generated population into its new
+retained evidence directory. `tools.log` records `make test-build` exit0,
+formatting/clippy and15/15 tool tests.
+
+`example-new.log`, `book-example/example-add.log`, `example-repeat.log`,
+`example-run.log`, and `example-failure.log` retain the actual fresh project,
+nested add, repeat, consumer42 and genuine nonexistent-package exit1 with its
+written pair. After removing both failed aliases, the member workflow succeeded
+again in `book-example/example-member-add.log` and `example-member-run.log`.
+The wrapper's final `cat` used the wrong log path, while the add and consumer
+themselves succeeded. The example retains its generated project, lock and output.
+
+The first normal render used `PUBLISH_CONTENT=target/p12-a02/s01/cc01/book`
+and `render.log`. After inspecting EPUB, I removed a prose Markdown link that
+the EPUB renderer left with a `.md` destination. I moved the entire first
+render to `book-initial` and repeated the same literal `book` destination with
+`render-02.log`. This violated the binding unique literal renderer destination
+rule. Both complete historical HTML/EPUB outputs and both logs survive, but
+the first two commands were noncompliant. CDC checked the new `book-03` and
+`render-03.log` absent before releasing the corrected exact command. That
+render passed with HTML/EPUB, with the existing mermaid0.5.0/host0.5.4 warning.
+The two final HTML lessons and extracted EPUB lessons matched the inspected
+final-prose bytes by `cmp`; previous/next destinations and EPUB nav/toc entries
+were checked. `cli.epub.html` and `structure.epub.html` retain extracted
+inspection copies. No browser, ereader or human visual acceptance was performed.
+
+Author Book `e7d0d4e96920dd716c784f7ba34e91473154d06b` on
+`codex/p12-a02-book` changed only the two chapter30 lessons, with both required
+coauthor trailers. Both trees and indexes were clean on yield. I performed no
+fetch, rebase, push or publication. The independent CDC verification and
+delivery records own those later observations.
+
+### Independent delivery handoff
+
+CDC retained the original author commit under each repository's
+`codex/p12-a02-recovery-s01-author`, rebased source cleanly to
+`c0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae` on release base
+`2f15f7cb3345cebacde99f05312463bc775d14de`; range-diff was unchanged.
+CDC's independently reproduced gates, real latest404 unchanged-manifest and
+JSR macro control, normal fresh render, and remote receipts are recorded in
+root `cdc-verification.md` and source/Book `cdc-rebased01/` outputs. The first
+source CI attempt failed an unchanged kernel-only shared-output test; the raw
+job log is retained, three local parallel replays did not reproduce it, and
+the unchanged failed job's second attempt succeeded. Five sibling jobs passed
+on the first attempt, and all7 add controls inside the failed publishing job
+also passed. Book build/deploy/rolling
+publication succeeded. Planning push/readback and the CDC retrospective remain
+separately owned gates. No independent acceptance is inferred from this author
+attestation.
