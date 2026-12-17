@@ -20,6 +20,8 @@ pub struct EmitterContext {
     pub expr_context: ExprContext,
     /// Whether to omit type-check assertions and contract checks.
     pub strip_assertions: bool,
+    /// The current top-level type declaration has qualified local activation.
+    pub(super) active_local_type: bool,
     /// Deterministic name generator for intermediate bindings.
     pub gensym: EmitterGensym,
     /// Whether we're currently inside a class body (enables `assign`).
@@ -41,6 +43,7 @@ impl EmitterContext {
             expr_context: ExprContext::Statement,
             gensym: EmitterGensym::new(),
             strip_assertions,
+            active_local_type: false,
             in_class_body: false,
             legacy_statement_match: false,
             direct_return_region: false,

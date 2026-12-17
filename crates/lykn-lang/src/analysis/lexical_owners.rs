@@ -94,7 +94,9 @@ pub(super) struct LexicalOwners {
     visible: HashMap<String, Option<OwnerRef>>,
     capture_qualified_calls: bool,
     qualified_calls: Vec<QualifiedCall>,
+    qualified_values: Vec<QualifiedValue>,
     observed_qualified_calls: HashSet<FunctionLocator>,
+    observed_qualified_values: HashSet<FunctionLocator>,
 }
 
 #[derive(Debug)]
@@ -103,6 +105,13 @@ struct QualifiedCall {
     case_spelling: String,
     argument_count: usize,
     has_spread: bool,
+    span: Span,
+}
+
+#[derive(Debug)]
+struct QualifiedValue {
+    owner: OwnerRef,
+    case_spelling: String,
     span: Span,
 }
 
@@ -126,7 +135,9 @@ impl LexicalOwners {
             visible: HashMap::new(),
             capture_qualified_calls,
             qualified_calls: Vec::new(),
+            qualified_values: Vec::new(),
             observed_qualified_calls: HashSet::new(),
+            observed_qualified_values: HashSet::new(),
         }
     }
 
@@ -172,7 +183,45 @@ impl LexicalOwners {
                 ));
             }
         }
+        for value in &self.qualified_values {
+            let Some(owner_name) = local_types.owner_name(&value.owner, forms) else {
+                continue;
+            };
+            if local_types
+                .case_for_owner(&value.owner, &value.case_spelling, forms)
+                .is_none()
+            {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "unknown case '{}' for type '{owner_name}'",
+                        value.case_spelling
+                    ),
+                    value.span,
+                ));
+            }
+        }
         diagnostics
+    }
+
+    pub(super) fn activate_qualified_private_owners(
+        &self,
+        local_types: &mut LocalTypes,
+        forms: &[SurfaceForm],
+    ) {
+        for (owner, spelling) in self
+            .qualified_calls
+            .iter()
+            .map(|usage| (&usage.owner, usage.case_spelling.as_str()))
+            .chain(
+                self.qualified_values
+                    .iter()
+                    .map(|usage| (&usage.owner, usage.case_spelling.as_str())),
+            )
+        {
+            if local_types.case_for_owner(owner, spelling, forms).is_some() {
+                local_types.activate_private_owner(owner, forms);
+            }
+        }
     }
 
     fn observe_qualified_call(
@@ -201,6 +250,41 @@ impl LexicalOwners {
             argument_count: args.len(),
             has_spread: args.iter().any(is_spread_argument),
             span,
+        });
+    }
+
+    fn observe_qualified_value(
+        &mut self,
+        expression: &SExpr,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        if !self.capture_qualified_calls {
+            return;
+        }
+        // A direct call is recorded at its parent occurrence. Its callee is
+        // visited as a value child for scope traversal, but must not produce a
+        // second unknown-case diagnostic.
+        if matches!(locator.path.last(), Some(FunctionPathStep::Child(0)))
+            && locator
+                .parent()
+                .is_some_and(|parent| self.observed_qualified_calls.contains(&parent))
+        {
+            return;
+        }
+        let Some((owner_name, case_spelling)) = direct_member_call_parts(expression) else {
+            return;
+        };
+        let Some(owner) = lookup_owner(owner_name, scope, &self.forward_owners) else {
+            return;
+        };
+        if !self.observed_qualified_values.insert(locator.clone()) {
+            return;
+        }
+        self.qualified_values.push(QualifiedValue {
+            owner,
+            case_spelling: case_spelling.to_owned(),
+            span: expression.span(),
         });
     }
 
@@ -588,6 +672,7 @@ impl LexicalOwners {
         scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
+        self.observe_qualified_value(expression, scope, locator);
         if let Some(classified) = classifier::classify_nested_statement(expression) {
             if let SurfaceForm::KernelPassthrough { raw, .. } = &classified {
                 if is_marked_kernel_escape(raw) {
@@ -1849,6 +1934,12 @@ impl FunctionLocator {
             source_ordinal: self.source_ordinal,
             path,
         }
+    }
+
+    fn parent(&self) -> Option<Self> {
+        let mut parent = self.clone();
+        parent.path.pop()?;
+        Some(parent)
     }
 }
 

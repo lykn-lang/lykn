@@ -2367,6 +2367,17 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   if (form === null || form === undefined) return form;
   if (deferredFunctionBody(form)) form = cloneDeferredOccurrenceSyntax(form);
   if (form.type === 'atom' || form.type === 'number' || form.type === 'string' || form.type === 'keyword') {
+    if (env.qualifiedCallValidation && form.type === "atom" && !isKernel(form)) {
+      const qualified = directMemberCallParts(form);
+      if (qualified) {
+        env.typeContext.captureQualifiedValueRequest(
+          qualified.base,
+          qualified.property,
+          env.ownerScope,
+          { occurrence: form },
+        );
+      }
+    }
     return form;
   }
 
@@ -3031,6 +3042,26 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
     }
   }
   env.typeContext.seal();
+  if (qualifiedCallValidation) {
+    env.typeContext.validateQualifiedCalls();
+    const activeForms = env.typeContext.activateQualifiedDeclarations(result);
+    result.splice(0, result.length, ...activeForms);
+    const activeOwnerNames = new Set(env.typeContext.activeOwnerNames());
+    if (activeOwnerNames.size > 0) {
+      const counts = new Map();
+      for (const form of result) {
+        for (const site of enclosingDeclarationSites(form, new Set())) {
+          const name = toJsIdentifier(site.name);
+          if (activeOwnerNames.has(name)) counts.set(name, (counts.get(name) ?? 0) + 1);
+        }
+      }
+      for (const name of activeOwnerNames) {
+        if ((counts.get(name) ?? 0) > 1) {
+          throw new Error(`qualified ADT owner '${name}' conflicts with an existing runtime binding`);
+        }
+      }
+    }
+  }
   if (compilerPrivateAtomCount !== compilerPrivateAtomsAtStart) {
     finalizeCompilerPrivateAtoms(result);
   }
@@ -3191,7 +3222,6 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   if (strict) {
     enforceStrictTopLevel(expanded);
   }
-  if (strict && !kernelDialect) prepared.typeContext.validateQualifiedCalls();
   // The lax whole-unit entry is the established physical kernel/coherence
   // route (not Source binding projection). Strict Source admission and the
   // fragment API use the exact resolver transport.

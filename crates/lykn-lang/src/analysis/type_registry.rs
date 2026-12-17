@@ -126,6 +126,32 @@ impl TypeRegistry {
         Ok(())
     }
 
+    /// Register complete owner metadata without introducing legacy flat case
+    /// bindings. Strict Source local owners use this projection once a
+    /// qualified constructor use activates their namespace.
+    pub(super) fn register_type_without_case_bindings(&mut self, typedef: TypeDef) {
+        let mut shadowed_blessed = Vec::new();
+        for constructor in &typedef.constructors {
+            if let Some(existing) = self.constructor_to_type.get(&constructor.name)
+                && self
+                    .types
+                    .get(&existing.type_name)
+                    .is_some_and(|type_def| type_def.is_blessed)
+                && !shadowed_blessed.contains(&existing.type_name)
+            {
+                shadowed_blessed.push(existing.type_name.clone());
+            }
+        }
+        for blessed_name in shadowed_blessed {
+            if let Some(old_type) = self.types.remove(&blessed_name) {
+                for old_constructor in &old_type.constructors {
+                    self.constructor_to_type.remove(&old_constructor.name);
+                }
+            }
+        }
+        self.types.insert(typedef.name.clone(), typedef);
+    }
+
     /// Look up a type definition by name.
     pub fn lookup_type(&self, name: &str) -> Option<&TypeDef> {
         self.types.get(name)
