@@ -169,14 +169,14 @@
   :returns :object
   :body
     (bind stable-key snapshot:requestKey)
-    (bind source-id snapshot:sourceId)
+    (bind contract-source-id snapshot:sourceId)
     (bind status snapshot:responseStatus)
     (bind expected
       (if snapshot:sourceDetached
         #a()
-        (if (= source-id "config-cancel-button")
+        (if (= contract-source-id "config-cancel-button")
           #a("htmx:config:request")
-          (if (= source-id "before-cancel-button")
+          (if (= contract-source-id "before-cancel-button")
             #a("htmx:config:request" "htmx:before:request" "htmx:finally:request")
             (if (= status 204)
               #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:before:swap" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")
