@@ -2538,6 +2538,22 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
 /// and dispatches to the appropriate staging builder based on `lykn.kind`.
 ///
 /// Returns a list of successfully staged packages.
+///
+/// # Errors
+///
+/// Returns [`DistError::Config`], [`DistError::EmptyWorkspace`] or
+/// [`DistError::WorkspaceIdentity`] for invalid configuration, missing
+/// members or conflicting workspace identities. Invalid root or member
+/// mappings and unsafe or ambiguous source outputs can return
+/// [`DistError::RootImport`], [`DistError::MemberImport`] or
+/// [`DistError::SourceModuleImport`]. Plugin validation can return
+/// [`DistError::Plugin`]. Import planning and initial plugin validation run
+/// before the dist directory is cleared.
+///
+/// Later compilation, npm dependency metadata, serialization or file
+/// operations can return [`DistError::Language`],
+/// [`DistError::NpmDependencies`], [`DistError::Serialize`] or
+/// [`DistError::Io`]. Sequential staging can leave partial output on failure.
 pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     let project_config = config::read_project_config(&project_root.join("project.json"))?;
     let packages = workspace_packages(project_root, &project_config)?;
