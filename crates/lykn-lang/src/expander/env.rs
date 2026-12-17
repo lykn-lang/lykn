@@ -351,7 +351,11 @@ pub fn protocol_json_to_sexpr(val: &Value) -> Result<SExpr, LyknError> {
         }
         Some("keyword") => {
             let value = val["value"].as_str().unwrap_or("").to_string();
-            Ok(SExpr::Keyword { value, span })
+            Ok(SExpr::Keyword {
+                value,
+                span,
+                annotation_occurrence: None,
+            })
         }
         Some("string") => {
             let value = val["value"].as_str().unwrap_or("").to_string();
@@ -433,6 +437,7 @@ mod tests {
         let expr = SExpr::Keyword {
             value: "name".to_string(),
             span: s(),
+            annotation_occurrence: None,
         };
         let json = sexpr_to_protocol_json(&expr);
         assert_eq!(json["type"], "keyword");
@@ -566,7 +571,8 @@ mod tests {
             expr,
             SExpr::Keyword {
                 value: "name".to_string(),
-                span: s()
+                span: s(),
+                annotation_occurrence: None,
             }
         );
     }
@@ -726,6 +732,7 @@ mod tests {
         assert_round_trip(SExpr::Keyword {
             value: "key".to_string(),
             span: s(),
+            annotation_occurrence: None,
         });
     }
 

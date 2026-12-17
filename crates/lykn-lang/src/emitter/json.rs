@@ -94,6 +94,7 @@ mod tests {
         let expr = SExpr::Keyword {
             value: "name".into(),
             span: s(),
+            annotation_occurrence: None,
         };
         assert_eq!(
             sexpr_to_json(&expr).unwrap(),

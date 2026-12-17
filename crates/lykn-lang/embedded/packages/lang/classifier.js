@@ -102,13 +102,13 @@ export function mayHaveTailTry(node) {
   return false;
 }
 
-function deferredExitSpec(funcName, body, returnsType, postClause, generatedNames) {
+function deferredExitSpec(funcName, body, returnsType, postClause, generatedNames, ownerContext = null) {
   return {
     body, funcName, returnsType,
     checks(result) {
       const out = [];
       if (returnsType && !["any", "void"].includes(returnsType.value)) {
-        const check = buildTypeCheck(result, returnsType, funcName, "return");
+        const check = buildTypeCheck(result, returnsType, funcName, "return", ownerContext);
         if (check) out.push(check);
       }
       if (postClause?.length) {
@@ -555,6 +555,13 @@ function parseCond(args) {
 
 function emitBindKernelArgs(a, h) {
   const { sym, array } = h;
+  const ownerContext = {
+    typeContext: h.typeContext,
+    ownerScope: h.ownerScope ?? h.typeContext?.rootScope,
+    generatedNames: h.generatedNames,
+    annotationGuardsEnabled: h.annotationGuardsEnabled,
+    occurrence: h.sourceOccurrence ?? a[1],
+  };
   if (a[0].type === "keyword") {
     if (a.length !== 3) {
       throw new Error("bind with type annotation requires 3 arguments");
@@ -572,7 +579,7 @@ function emitBindKernelArgs(a, h) {
       }
       return array(sym("const"), lowerDiscardBindingPattern(nameNode), valueNode);
     }
-    const prepared = prepareTypedBind(nameNode, typeKw, "bind");
+    const prepared = prepareTypedBind(nameNode, typeKw, "bind", ownerContext);
     const constDecl = array(sym("const"), prepared.pattern, valueNode);
     return prepared.checks.length === 0
       ? constDecl
@@ -875,12 +882,15 @@ export function emitSurfaceForm(node, h) {
         callable: "fn",
         occurrence: h.sourceOccurrence ?? node,
       });
-      const prepared = params.map((p) => prepareTypedParam(p, "anonymous", { ordinaryTracking: true }));
+      const ownerContext = { typeContext, ownerScope, generatedNames,
+        annotationGuardsEnabled: h.annotationGuardsEnabled, occurrence: h.sourceOccurrence ?? node };
+      const prepared = params.map((p) => prepareTypedParam(p, "anonymous",
+        { ordinaryTracking: true, ownerContext }));
       const pNames = prepared.map((p) => p.pattern);
       const typeChecks = prepared.flatMap((p) => p.checks);
       if (mayHaveTailTry(node.bodyForms.at(-1))) {
         return deferFunctionBody(markKernel(array(sym("=>"), array(...pNames), ...typeChecks)),
-          deferredExitSpec("anonymous", node.bodyForms, null, null, generatedNames));
+          deferredExitSpec("anonymous", node.bodyForms, null, null, generatedNames, ownerContext));
       }
       if (typeChecks.length > 0 || node.bodyForms.length > 1) {
         return array(
@@ -964,6 +974,9 @@ export function emitSurfaceForm(node, h) {
         firstAfterName.values[0].type === "keyword"
       ) {
         assertMultiClauseSignatureSupported(restArgs);
+        const headerScope = typeContext?.extendScope
+          ? typeContext.extendScope(ownerScope, [funcName])
+          : ownerScope;
         captureNamedCallableOwnerRequests(
           typeContext,
           ownerScope,
@@ -971,7 +984,9 @@ export function emitSurfaceForm(node, h) {
           restArgs.map((clause) => clause.values),
           h.sourceOccurrence ?? node,
         );
-        return buildMultiClauseFunc(funcName, nameNode, restArgs, { generatedNames });
+        return buildMultiClauseFunc(funcName, nameNode, restArgs,
+          { generatedNames, typeContext, ownerScope: headerScope,
+            annotationGuardsEnabled: h.annotationGuardsEnabled, occurrence: h.sourceOccurrence ?? node });
       }
       if (firstAfterName && firstAfterName.type === "keyword") {
         const headerScope = typeContext?.extendScope
@@ -983,7 +998,9 @@ export function emitSurfaceForm(node, h) {
           callable: funcName,
           clauseIndex: 0,
         });
-        return buildSingleClauseFunc(funcName, nameNode, restArgs, { generatedNames });
+        return buildSingleClauseFunc(funcName, nameNode, restArgs,
+          { generatedNames, typeContext, ownerScope: headerScope,
+            annotationGuardsEnabled: h.annotationGuardsEnabled, occurrence: h.sourceOccurrence ?? node });
       }
       if (mayHaveTailTry(restArgs.at(-1))) {
         return deferFunctionBody(markKernel(array(sym("function"), nameNode, array())),
@@ -999,7 +1016,16 @@ export function emitSurfaceForm(node, h) {
     case "GenFunc":
       captureNamedCallableOwnerRequests(typeContext, ownerScope, node.nameNode.value,
         [node.restArgs], h.sourceOccurrence ?? node);
-      return emitGenfuncMacro([node.nameNode, ...node.restArgs], { generatedNames });
+      const headerScope = typeContext?.extendScope
+        ? typeContext.extendScope(ownerScope, [node.nameNode.value])
+        : ownerScope;
+      return emitGenfuncMacro([node.nameNode, ...node.restArgs], {
+        generatedNames,
+        typeContext,
+        ownerScope: headerScope,
+        annotationGuardsEnabled: h.annotationGuardsEnabled,
+        occurrence: h.sourceOccurrence ?? node,
+      });
     case "GenFn": {
       const a = node.args;
       const layout = genfnBodyLayout(a);
@@ -1023,7 +1049,10 @@ export function emitSurfaceForm(node, h) {
         occurrence: h.sourceOccurrence ?? node,
         slot: "yields",
       });
-      const prepared = params.map((p) => prepareTypedParam(p, "anonymous", { ordinaryTracking: true }));
+      const ownerContext = { typeContext, ownerScope, generatedNames,
+        annotationGuardsEnabled: h.annotationGuardsEnabled, occurrence: h.sourceOccurrence ?? node };
+      const prepared = params.map((p) => prepareTypedParam(p, "anonymous",
+        { ordinaryTracking: true, ownerContext }));
       const pNames = prepared.map((p) => p.pattern);
       const typeChecks = prepared.flatMap((p) => p.checks);
       let instrumentedBody = bodyForms;
@@ -1032,7 +1061,7 @@ export function emitSurfaceForm(node, h) {
         yieldsType.value !== "any"
       ) {
         instrumentedBody = bodyForms.map((e) =>
-          instrumentYields(e, yieldsType, "anonymous", { generatedNames })
+          instrumentYields(e, yieldsType, "anonymous", { generatedNames, ownerContext })
         );
       }
       return array(
@@ -1055,6 +1084,9 @@ export function emitSurfaceForm(node, h) {
         declarationOccurrence: h.sourceOccurrence ?? node,
         ownerScope,
         generatedNames: h.generatedNames,
+        ownerContext: { typeContext, ownerScope, generatedNames,
+          annotationGuardsEnabled: h.annotationGuardsEnabled,
+          occurrence: h.sourceOccurrence ?? node },
       });
     default:
       throw new Error(`Unknown surface AST node type: ${node.type}`);
@@ -1080,7 +1112,8 @@ export function funcBodyProtectsStatementExit(node) {
     !["any", "void"].includes(declared.value);
 }
 
-export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { generatedNames } = {}) {
+export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs,
+  { generatedNames, typeContext, ownerScope, annotationGuardsEnabled, occurrence } = {}) {
   generatedNames = allocatorFor([sym(funcName), funcNameNode, clauseArgs], generatedNames);
   const gensym = generatedNames.next;
   const clauses = parseKeywordClauses(clauseArgs);
@@ -1099,7 +1132,9 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { gene
   if (argsClause && argsClause.length === 1 && isArray(argsClause[0])) {
     params = parseTypedParams(argsClause[0]);
   }
-  const prepared = params.map((p) => prepareTypedParam(p, funcName, { ordinaryTracking: true }));
+  const ownerContext = { typeContext, ownerScope, generatedNames, annotationGuardsEnabled, occurrence };
+  const prepared = params.map((p) => prepareTypedParam(p, funcName,
+    { ordinaryTracking: true, ownerContext }));
   const pNames = prepared.map((p) => p.pattern);
 
   // Build function body statements
@@ -1135,7 +1170,7 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { gene
 
   if (!isVoid && mayHaveTailTry(bodyClause.at(-1))) {
     return deferFunctionBody(markKernel(array(sym("function"), funcNameNode, array(...pNames), ...bodyStmts)),
-      deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames));
+      deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames, ownerContext));
   }
 
   if (hasPost) {
@@ -1172,6 +1207,7 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { gene
         returnsType,
         funcName,
         "return",
+        ownerContext,
       );
       if (retCheck) bodyStmts.push(retCheck);
     }
@@ -1224,6 +1260,7 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { gene
         returnsType,
         funcName,
         "return",
+        ownerContext,
       );
       if (retCheck) bodyStmts.push(retCheck);
       bodyStmts.push(array(sym("return"), resultVar));
@@ -1246,12 +1283,14 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { gene
   );
 }
 
-export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { generatedNames } = {}) {
+export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists,
+  { generatedNames, typeContext, ownerScope, annotationGuardsEnabled, occurrence } = {}) {
   assertMultiClauseSignatureSupported(clauseLists);
   generatedNames = allocatorFor([sym(funcName), funcNameNode, clauseLists], generatedNames);
   const gensym = generatedNames.next;
   if (clauseLists.length === 1) {
-    return buildSingleClauseFunc(funcName, funcNameNode, clauseLists[0].values, { generatedNames });
+    return buildSingleClauseFunc(funcName, funcNameNode, clauseLists[0].values,
+      { generatedNames, typeContext, ownerScope, annotationGuardsEnabled, occurrence });
   }
   const argsVar = gensym("args");
   const stmts = [];
@@ -1285,7 +1324,8 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
     const accesses = params.map((_, i) => array(sym("get"), argsVar, { type: "number", value: i }));
     const iteratorPrepared = params.some((p) => p.kind === "array")
       ? prepareMultiClauseIteratorParams(params, funcName, gensym, accesses,
-        [...(preClause ?? []), ...(bodyClause ?? []), ...(postClause ?? [])])
+        [...(preClause ?? []), ...(bodyClause ?? []), ...(postClause ?? [])],
+        { typeContext, ownerScope, generatedNames, annotationGuardsEnabled, occurrence })
       : null;
     const prepared = iteratorPrepared?.params ?? params.map((p, i) =>
       prepareMultiClauseParam(
@@ -1293,6 +1333,7 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
         funcName,
         gensym,
         array(sym("get"), argsVar, { type: "number", value: i }),
+        { typeContext, ownerScope, generatedNames, annotationGuardsEnabled, occurrence },
       )
     );
 
@@ -1410,7 +1451,8 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
     const returnsType = clauses.get("returns")?.[0] ?? null;
     if (returnsType?.value !== "void" && mayHaveTailTry(bodyClause.at(-1))) {
       const region = deferFunctionBody(markClauseIteratorBlock(markKernel(array(sym("block"), ...clauseBody)), iteratorPrepared?.plan),
-        deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames));
+        deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames,
+          { typeContext, ownerScope, generatedNames, annotationGuardsEnabled, occurrence }));
       stmts.push(array(sym("if"), condition, region));
       continue;
     }
@@ -1542,7 +1584,8 @@ function literalizeDiscardAliasKeys(pattern) {
  * @param {Map<string, Function>} macroEnv
  */
 
-export function emitGenfuncMacro(args, { generatedNames } = {}) {
+export function emitGenfuncMacro(args,
+  { generatedNames, typeContext, ownerScope, annotationGuardsEnabled, occurrence } = {}) {
   generatedNames = allocatorFor(args, generatedNames);
   if (args.length < 2) {
     throw new Error("genfunc requires at least a name and :yields/:body");
@@ -1576,7 +1619,9 @@ export function emitGenfuncMacro(args, { generatedNames } = {}) {
     params = parseTypedParams(argsClause[0]);
   }
   assertVoidOnlyReturns(yieldsClause?.[0]);
-  const prepared = params.map((p) => prepareTypedParam(p, funcName, { ordinaryTracking: true }));
+  const ownerContext = { typeContext, ownerScope, generatedNames, annotationGuardsEnabled, occurrence };
+  const prepared = params.map((p) => prepareTypedParam(p, funcName,
+    { ordinaryTracking: true, ownerContext }));
   const pNames = prepared.map((p) => p.pattern);
 
   // Build generator body
@@ -1609,7 +1654,7 @@ export function emitGenfuncMacro(args, { generatedNames } = {}) {
     const yieldsType = yieldsClause[0];
     if (isKeyword(yieldsType) && yieldsType.value !== "any") {
       instrumentedBody = bodyClause.map((expr) =>
-        instrumentYields(expr, yieldsType, funcName, { generatedNames })
+        instrumentYields(expr, yieldsType, funcName, { generatedNames, ownerContext })
       );
     }
   }
@@ -1870,6 +1915,7 @@ export function emitTypeMacro(args, {
   declarationOccurrence = null,
   ownerScope,
   generatedNames,
+  ownerContext = null,
 } = {}) {
   if (args.length < 2) {
     throw new Error("type requires a name and at least one constructor");
@@ -1885,6 +1931,7 @@ export function emitTypeMacro(args, {
   const constructors = args.slice(1);
   const forms = [];
   const caseFacts = [];
+  const fieldChecksByConstructor = new Map();
 
   for (const ctor of constructors) {
     if (ctor.type === "atom") {
@@ -1926,10 +1973,14 @@ export function emitTypeMacro(args, {
 
       const paramNames = fields.map((f) => f.name);
       const typeChecks = [];
-      for (const f of fields) {
-        const check = buildTypeCheck(f.name, f.typeKw, ctorName, "field");
+      for (const [index, f] of fields.entries()) {
+        const check = buildTypeCheck(f.name, f.typeKw, ctorName, "field", {
+          ...ownerContext,
+          slot: [ctorName, index],
+        });
         if (check) typeChecks.push(check);
       }
+      fieldChecksByConstructor.set(ctor, typeChecks);
 
       const objPairs = [
         array(sym("tag"), { type: "string", value: ctorName }),
@@ -1951,13 +2002,14 @@ export function emitTypeMacro(args, {
   }
 
   const owner = typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts, ownerScope);
-  const activeOutput = () => emitNominalNamespace(typeName, constructors, generatedNames);
+  const activeOutput = () => emitNominalNamespace(typeName, constructors, generatedNames,
+    fieldChecksByConstructor);
   typeContext.recordEmission?.(owner, forms, activeOutput);
   if (forms.length === 1) return forms[0];
   return forms;
 }
 
-function emitNominalNamespace(typeName, constructors, generatedNames) {
+function emitNominalNamespace(typeName, constructors, generatedNames, fieldChecksByConstructor = new Map()) {
   const freshName = (hint) => generatedNames?.next?.(hint) ?? gensym(hint);
   const ownerToken = freshName("adtOwner");
   const brandKey = freshName("adtBrandKey");
@@ -2021,7 +2073,7 @@ function emitNominalNamespace(typeName, constructors, generatedNames) {
     } else {
       const caseValue = freshName("adtConstructor");
       const params = fields.map((field) => field.name);
-      const checks = fields.map((field) => buildTypeCheck(field.name, field.typeKw, caseName, "field")).filter(Boolean);
+      const checks = fieldChecksByConstructor.get(ctor) ?? [];
       const instance = makeInstance(caseName, fields, false);
       const fnBody = [...checks, array(sym("return"), instance)];
       namespaceEntries.push(array(sym("const"), caseValue,
@@ -2056,7 +2108,7 @@ function emitNominalNamespace(typeName, constructors, generatedNames) {
  * Returns Map<string, any[]>.
  */
 // DD-37 M22: extracted from registerSurfaceMacros inner scope.
-export function instrumentYields(node, yieldsType, funcName, { generatedNames } = {}) {
+export function instrumentYields(node, yieldsType, funcName, { generatedNames, ownerContext = null } = {}) {
   generatedNames = allocatorFor(node, generatedNames);
   const gensym = generatedNames.next;
   if (!node || node.type !== "list") return node;
@@ -2065,9 +2117,9 @@ export function instrumentYields(node, yieldsType, funcName, { generatedNames } 
   if (
     vals[0].type === "atom" && vals[0].value === "yield" && vals.length >= 2
   ) {
-    const yieldedExpr = instrumentYields(vals[1], yieldsType, funcName, { generatedNames });
+    const yieldedExpr = instrumentYields(vals[1], yieldsType, funcName, { generatedNames, ownerContext });
     const vVar = gensym("yv");
-    const check = buildTypeCheck(vVar, yieldsType, funcName, "yield");
+    const check = buildTypeCheck(vVar, yieldsType, funcName, "yield", ownerContext);
     if (check) {
       const iife = array(
         array(
@@ -2087,7 +2139,8 @@ export function instrumentYields(node, yieldsType, funcName, { generatedNames } 
   }
   return {
     ...node,
-    values: vals.map((v) => instrumentYields(v, yieldsType, funcName, { generatedNames })),
+    values: vals.map((v) => instrumentYields(v, yieldsType, funcName,
+      { generatedNames, ownerContext })),
   };
 }
 

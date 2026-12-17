@@ -47,13 +47,55 @@ pub fn emit(
         source_names::reserve_form_names(form, &mut ctx.gensym);
     }
     let mut owner_tokens = std::collections::HashMap::<usize, String>::new();
+    for source_ordinal in unit.active_local_type_ordinals() {
+        owner_tokens.insert(source_ordinal, ctx.gensym.next("adt_owner_token"));
+    }
+    for (occurrence, source_ordinal) in unit.active_annotation_owners() {
+        if owner_tokens.contains_key(&source_ordinal) {
+            ctx.annotation_owner_ordinals
+                .insert(occurrence, source_ordinal);
+        }
+    }
+    for source_ordinal in unit.active_local_type_ordinals() {
+        let Some(declaration) = unit.declared_type_at(source_ordinal) else {
+            continue;
+        };
+        let Some(owner_token) = owner_tokens.get(&source_ordinal).cloned() else {
+            continue;
+        };
+        let cases = declaration
+            .constructors
+            .iter()
+            .map(|constructor| {
+                let fields = constructor
+                    .fields
+                    .iter()
+                    .map(|field| context::NamedFieldGuard {
+                        name: crate::codegen::names::to_js_identifier(&field.name),
+                        type_name: field.type_ann.name.clone(),
+                        active_owner_ordinal: field.type_ann.occurrence.and_then(|occurrence| {
+                            unit.active_annotation_owner_ordinal(occurrence)
+                        }),
+                    })
+                    .collect();
+                context::NamedCaseGuard {
+                    tag: crate::codegen::names::to_js_identifier(&constructor.name),
+                    fields,
+                }
+            })
+            .collect();
+        ctx.named_type_guards.insert(
+            source_ordinal,
+            context::NamedTypeGuard { owner_token, cases },
+        );
+    }
     let mut pattern_specs = unit.qualified_pattern_specs();
     pattern_specs.sort_by_key(|(id, source_ordinal, _, _)| (*source_ordinal, *id));
     for (id, source_ordinal, case_name, fields) in pattern_specs {
         let owner_token = owner_tokens
-            .entry(source_ordinal)
-            .or_insert_with(|| ctx.gensym.next("adt_owner_token"))
-            .clone();
+            .get(&source_ordinal)
+            .cloned()
+            .unwrap_or_else(|| ctx.gensym.next("adt_owner_token"));
         ctx.qualified_patterns.insert(
             id,
             context::QualifiedPatternEmission {

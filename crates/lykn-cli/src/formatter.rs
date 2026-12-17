@@ -1138,10 +1138,7 @@ mod tests {
 
     #[test]
     fn format_keyword() {
-        let kw = SExpr::Keyword {
-            value: "name".into(),
-            span: s(),
-        };
+        let kw = SExpr::keyword("name", s());
         assert_eq!(format_exprs(&[kw], 0), ":name\n");
     }
 
@@ -1183,10 +1180,7 @@ mod tests {
     fn format_list_with_keywords() {
         let exprs = [list(vec![
             atom("obj"),
-            SExpr::Keyword {
-                value: "name".into(),
-                span: s(),
-            },
+            SExpr::keyword("name", s()),
             string("lykn"),
         ])];
         assert_eq!(format_exprs(&exprs, 0), "(obj :name \"lykn\")\n");

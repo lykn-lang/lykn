@@ -1,8 +1,12 @@
 use crate::ast::sexpr::{HostReference, SExpr};
+use crate::ast::surface::TypeAnnotation;
 use crate::codegen::names::to_js_identifier;
 use crate::reader::source_loc::Span;
 
-use super::forms::{atom, list, str_lit};
+use super::{
+    context::{EmitterContext, NamedTypeGuard},
+    forms::{atom, list, str_lit},
+};
 
 fn has_non_hyphen_punctuation(s: &str) -> bool {
     s.chars()
@@ -70,6 +74,221 @@ pub(super) fn emit_type_check_value(
             ]),
         ]),
     ]))
+}
+
+/// Emit an existing annotation check, selecting the authenticated nominal
+/// path only when this exact Source occurrence resolved to an active owner.
+pub(super) fn emit_annotation_type_check(
+    actual: &SExpr,
+    source_name: &str,
+    annotation: &TypeAnnotation,
+    func_name: &str,
+    label: &str,
+    check_span: Span,
+    ctx: &mut EmitterContext,
+) -> Option<SExpr> {
+    let guard = annotation
+        .occurrence
+        .and_then(|occurrence| ctx.annotation_owner_ordinals.get(&occurrence))
+        .and_then(|ordinal| ctx.named_type_guards.get(ordinal))
+        .cloned();
+    if let Some(guard) = guard {
+        Some(emit_named_type_check(
+            actual,
+            NamedTypeCheckMetadata {
+                source_name,
+                type_name: &annotation.name,
+                func_name,
+                label,
+                span: check_span,
+            },
+            &guard,
+            true,
+            ctx,
+        ))
+    } else {
+        emit_type_check_value(
+            actual,
+            source_name,
+            &annotation.name,
+            func_name,
+            label,
+            check_span,
+        )
+    }
+}
+
+pub(super) fn emit_annotation_return_type_check(
+    result_var: &str,
+    annotation: &TypeAnnotation,
+    func_name: &str,
+    ctx: &mut EmitterContext,
+) -> Option<SExpr> {
+    if annotation.name == "any" || annotation.name == "void" {
+        return None;
+    }
+    let actual = atom(result_var);
+    let guard = annotation
+        .occurrence
+        .and_then(|occurrence| ctx.annotation_owner_ordinals.get(&occurrence))
+        .and_then(|ordinal| ctx.named_type_guards.get(ordinal))
+        .cloned();
+    guard.map_or_else(
+        || emit_return_type_check(result_var, &annotation.name, func_name, annotation.span),
+        |guard| {
+            Some(emit_named_type_check(
+                &actual,
+                NamedTypeCheckMetadata {
+                    source_name: "return value",
+                    type_name: &annotation.name,
+                    func_name,
+                    label: "return",
+                    span: annotation.span,
+                },
+                &guard,
+                true,
+                ctx,
+            ))
+        },
+    )
+}
+
+struct NamedTypeCheckMetadata<'a> {
+    source_name: &'a str,
+    type_name: &'a str,
+    func_name: &'a str,
+    label: &'a str,
+    span: Span,
+}
+
+fn emit_named_type_check(
+    actual: &SExpr,
+    metadata: NamedTypeCheckMetadata<'_>,
+    guard: &NamedTypeGuard,
+    validate_fields: bool,
+    ctx: &mut EmitterContext,
+) -> SExpr {
+    let message = build_error_message(
+        actual,
+        metadata.source_name,
+        metadata.type_name,
+        metadata.func_name,
+        metadata.label,
+    );
+    let object_bad = list(vec![
+        atom("||"),
+        list(vec![
+            atom("!=="),
+            list(vec![atom("typeof"), actual.clone()]),
+            str_lit("object"),
+        ]),
+        list(vec![atom("==="), actual.clone(), atom("null")]),
+    ]);
+    let throw_mismatch = |condition: SExpr| {
+        list(vec![
+            atom("if"),
+            condition,
+            list(vec![
+                atom("throw"),
+                list(vec![
+                    atom("new"),
+                    intrinsic(HostReference::TypeError, metadata.span),
+                    message.clone(),
+                ]),
+            ]),
+        ])
+    };
+
+    let brand_key = list(vec![
+        intrinsic(HostReference::SymbolFor, metadata.span),
+        str_lit("lykn.adt.owner.v1"),
+    ]);
+    let brand_value = list(vec![atom("get"), actual.clone(), brand_key]);
+    let brand_bad = list(vec![atom("!=="), brand_value, atom(&guard.owner_token)]);
+    let tag_name = ctx.gensym.next("named_tag");
+    let tag_value = atom(&tag_name);
+    let mut steps = vec![
+        throw_mismatch(object_bad),
+        throw_mismatch(brand_bad),
+        list(vec![
+            atom("const"),
+            tag_value.clone(),
+            list(vec![atom("get"), actual.clone(), str_lit("tag")]),
+        ]),
+    ];
+    let known_tag = guard.cases.iter().fold(bool_lit(false), |condition, case| {
+        list(vec![
+            atom("||"),
+            condition,
+            list(vec![atom("==="), tag_value.clone(), str_lit(&case.tag)]),
+        ])
+    });
+    steps.push(throw_mismatch(list(vec![atom("!"), known_tag])));
+
+    if validate_fields {
+        for case in &guard.cases {
+            let mut case_steps = Vec::new();
+            for field in &case.fields {
+                if field.type_name == "any" {
+                    continue;
+                }
+                let value_name = ctx.gensym.next("named_field");
+                let value = atom(&value_name);
+                case_steps.push(list(vec![
+                    atom("const"),
+                    value.clone(),
+                    list(vec![atom("get"), actual.clone(), str_lit(&field.name)]),
+                ]));
+                let check = if let Some(owner_ordinal) = field.active_owner_ordinal {
+                    ctx.named_type_guards
+                        .get(&owner_ordinal)
+                        .cloned()
+                        .map(|nested| {
+                            emit_named_type_check(
+                                &value,
+                                NamedTypeCheckMetadata {
+                                    source_name: &field.name,
+                                    type_name: &field.type_name,
+                                    func_name: metadata.func_name,
+                                    label: "field",
+                                    span: metadata.span,
+                                },
+                                &nested,
+                                false,
+                                ctx,
+                            )
+                        })
+                } else {
+                    emit_type_check_value(
+                        &value,
+                        &field.name,
+                        &field.type_name,
+                        metadata.func_name,
+                        "field",
+                        metadata.span,
+                    )
+                };
+                if let Some(check) = check {
+                    case_steps.push(check);
+                }
+            }
+            if !case_steps.is_empty() {
+                steps.push(list(vec![
+                    atom("if"),
+                    list(vec![atom("==="), tag_value.clone(), str_lit(&case.tag)]),
+                    list(std::iter::once(atom("block")).chain(case_steps).collect()),
+                ]));
+            }
+        }
+    }
+    list(std::iter::once(atom("block")).chain(steps).collect())
+}
+
+fn bool_lit(value: bool) -> SExpr {
+    SExpr::Bool {
+        value,
+        span: Span::default(),
+    }
 }
 
 /// Build the negated type-check condition for the given type keyword.

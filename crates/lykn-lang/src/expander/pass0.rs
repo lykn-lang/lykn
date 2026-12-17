@@ -808,6 +808,7 @@ mod tests {
                 SExpr::Keyword {
                     value: "name".to_string(),
                     span: s(),
+                    annotation_occurrence: None,
                 },
                 SExpr::Number {
                     value: 42.0,

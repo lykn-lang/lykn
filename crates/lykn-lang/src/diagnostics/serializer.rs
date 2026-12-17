@@ -45,6 +45,7 @@ mod tests {
         let expr = SExpr::Keyword {
             value: "name".to_string(),
             span: s(),
+            annotation_occurrence: None,
         };
         assert_eq!(serialize_sexpr(&expr), ":name");
     }

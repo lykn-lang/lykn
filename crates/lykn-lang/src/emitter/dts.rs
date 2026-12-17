@@ -461,6 +461,7 @@ fn emit_bind_pattern_dts(
                 &TypeAnnotation {
                     name: "any".to_string(),
                     span: binding.span,
+                    occurrence: None,
                 },
                 exported,
                 None,
@@ -604,6 +605,7 @@ mod tests {
         TypeAnnotation {
             name: name.to_string(),
             span: s(),
+            occurrence: None,
         }
     }
 

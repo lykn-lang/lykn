@@ -33,6 +33,7 @@ pub fn classify_with_options(
     let mut prepared = forms.to_vec();
     if opts.strict && !opts.kernel_only {
         forms::mark_qualified_pattern_occurrences(&mut prepared);
+        forms::mark_annotation_occurrences(&mut prepared);
     }
     let mut results = Vec::new();
     let mut errors = Vec::new();

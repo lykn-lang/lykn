@@ -442,6 +442,7 @@ mod tests {
         SExpr::Keyword {
             value: value.to_string(),
             span: Span::default(),
+            annotation_occurrence: None,
         }
     }
 

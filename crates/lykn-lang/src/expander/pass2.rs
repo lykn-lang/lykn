@@ -1134,6 +1134,7 @@ mod tests {
             SExpr::Keyword {
                 value: "key".into(),
                 span: s(),
+                annotation_occurrence: None,
             },
             SExpr::Bool {
                 value: true,
@@ -1193,6 +1194,7 @@ mod tests {
             SExpr::Keyword {
                 value: "key".into(),
                 span: s(),
+                annotation_occurrence: None,
             },
             SExpr::Bool {
                 value: true,

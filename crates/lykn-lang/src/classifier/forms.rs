@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::ast::sexpr::{QualifiedPatternId, SExpr};
+use crate::ast::sexpr::{AnnotationOccurrenceId, QualifiedPatternId, SExpr};
 use crate::ast::surface::*;
 use crate::binding::{
     BindingKind, BindingOccurrence, binding_names_in_pattern, bindings_introduced,
@@ -157,6 +157,42 @@ pub(crate) fn mark_qualified_pattern_occurrences(forms: &mut [SExpr]) {
     let mut next = 0;
     for form in forms {
         walk_expr(form, &mut next);
+    }
+}
+
+/// Assign identities to every keyword occurrence in expanded Source. Type
+/// annotations retain the identity when classification clones them, so two
+/// macro substitutions of one keyword token can resolve independently.
+pub(crate) fn mark_annotation_occurrences(forms: &mut [SExpr]) {
+    fn walk(expr: &mut SExpr, next: &mut u64) {
+        match expr {
+            SExpr::Keyword {
+                annotation_occurrence,
+                ..
+            } => {
+                if let Some(existing) = annotation_occurrence {
+                    *next = (*next).max(existing.value().saturating_add(1));
+                } else {
+                    expr.mark_annotation_occurrence(AnnotationOccurrenceId::new(*next));
+                    *next = (*next).saturating_add(1);
+                }
+            }
+            SExpr::List { values, .. } => {
+                for child in values {
+                    walk(child, next);
+                }
+            }
+            SExpr::Cons { car, cdr, .. } => {
+                walk(car, next);
+                walk(cdr, next);
+            }
+            _ => {}
+        }
+    }
+
+    let mut next = 0;
+    for form in forms {
+        walk(form, &mut next);
     }
 }
 
@@ -1570,9 +1606,14 @@ fn classify_bind(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
         }),
         3 => {
             let type_ann = match &args[0] {
-                SExpr::Keyword { value, span: kspan } => Some(TypeAnnotation {
+                SExpr::Keyword {
+                    value,
+                    span: kspan,
+                    annotation_occurrence,
+                } => Some(TypeAnnotation {
                     name: value.clone(),
                     span: *kspan,
+                    occurrence: *annotation_occurrence,
                 }),
                 _ => {
                     return Err(err(
@@ -1698,7 +1739,9 @@ fn classify_cond(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
         }
 
         match &values[0] {
-            SExpr::Keyword { value, span: kspan } if value == "else" => {
+            SExpr::Keyword {
+                value, span: kspan, ..
+            } if value == "else" => {
                 if seen_else {
                     return Err(err("cond may contain only one :else clause", *kspan));
                 }
@@ -1712,7 +1755,9 @@ fn classify_cond(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
                     span: *clause_span,
                 });
             }
-            SExpr::Keyword { value, span: kspan } => {
+            SExpr::Keyword {
+                value, span: kspan, ..
+            } => {
                 return Err(err(
                     format!("cond keyword clause must be :else, got :{value}"),
                     *kspan,
@@ -1999,13 +2044,19 @@ fn bind_binding_arg_slots(args: &[SExpr]) -> Vec<(usize, usize, Option<TypeAnnot
             return slots;
         }
         3 => {
-            if let SExpr::Keyword { value, span } = &args[0] {
+            if let SExpr::Keyword {
+                value,
+                span,
+                annotation_occurrence,
+            } = &args[0]
+            {
                 slots.push((
                     1,
                     2,
                     Some(TypeAnnotation {
                         name: value.clone(),
                         span: *span,
+                        occurrence: *annotation_occurrence,
                     }),
                 ));
             }
@@ -2016,7 +2067,12 @@ fn bind_binding_arg_slots(args: &[SExpr]) -> Vec<(usize, usize, Option<TypeAnnot
 
     let mut i = 0;
     while i < args.len() {
-        if let Some(SExpr::Keyword { value, span }) = args.get(i) {
+        if let Some(SExpr::Keyword {
+            value,
+            span,
+            annotation_occurrence,
+        }) = args.get(i)
+        {
             if i + 2 >= args.len() {
                 break;
             }
@@ -2026,6 +2082,7 @@ fn bind_binding_arg_slots(args: &[SExpr]) -> Vec<(usize, usize, Option<TypeAnnot
                 Some(TypeAnnotation {
                     name: value.clone(),
                     span: *span,
+                    occurrence: *annotation_occurrence,
                 }),
             ));
             i += 3;
@@ -2492,10 +2549,16 @@ fn parse_func_clause_from_args<'tree>(
     };
 
     let returns = kw_map.get("returns").and_then(|v| v.first()).and_then(|e| {
-        if let SExpr::Keyword { value, span } = e {
+        if let SExpr::Keyword {
+            value,
+            span,
+            annotation_occurrence,
+        } = e
+        {
             Some(TypeAnnotation {
                 name: value.clone(),
                 span: *span,
+                occurrence: *annotation_occurrence,
             })
         } else {
             None
@@ -2652,10 +2715,16 @@ fn parse_genfunc_clause_from_args<'tree>(
     };
 
     let yields = kw_map.get("yields").and_then(|v| v.first()).and_then(|e| {
-        if let SExpr::Keyword { value, span } = e {
+        if let SExpr::Keyword {
+            value,
+            span,
+            annotation_occurrence,
+        } = e
+        {
             Some(TypeAnnotation {
                 name: value.clone(),
                 span: *span,
+                occurrence: *annotation_occurrence,
             })
         } else {
             None
@@ -2663,10 +2732,16 @@ fn parse_genfunc_clause_from_args<'tree>(
     });
 
     let returns = kw_map.get("returns").and_then(|v| v.first()).and_then(|e| {
-        if let SExpr::Keyword { value, span } = e {
+        if let SExpr::Keyword {
+            value,
+            span,
+            annotation_occurrence,
+        } = e
+        {
             Some(TypeAnnotation {
                 name: value.clone(),
                 span: *span,
+                occurrence: *annotation_occurrence,
             })
         } else {
             None
@@ -2726,9 +2801,14 @@ fn classify_genfn<'tree>(
     let yields = layout
         .yields_payload_index
         .and_then(|index| match args.get(index) {
-            Some(SExpr::Keyword { value, span: yspan }) => Some(TypeAnnotation {
+            Some(SExpr::Keyword {
+                value,
+                span: yspan,
+                annotation_occurrence,
+            }) => Some(TypeAnnotation {
                 name: value.clone(),
                 span: *yspan,
+                occurrence: *annotation_occurrence,
             }),
             _ => None,
         });
@@ -3248,6 +3328,7 @@ fn parse_simple_typed_params_with_capture<'tree>(
             SExpr::Keyword {
                 value: type_name,
                 span: kspan,
+                annotation_occurrence,
             } => match values[i + 1].atom_parts() {
                 Some((name, nspan)) => {
                     record_binding(capture, &values[i + 1], BindingKind::Param);
@@ -3255,6 +3336,7 @@ fn parse_simple_typed_params_with_capture<'tree>(
                         type_ann: TypeAnnotation {
                             name: type_name.clone(),
                             span: *kspan,
+                            occurrence: *annotation_occurrence,
                         },
                         name: name.to_string(),
                         name_span: nspan,
@@ -3307,6 +3389,7 @@ fn parse_typed_params_with_capture<'tree>(
                                 SExpr::Keyword {
                                     value: type_name,
                                     span: kspan,
+                                    annotation_occurrence,
                                 },
                                 atom @ SExpr::Atom { .. },
                             ) => {
@@ -3316,6 +3399,7 @@ fn parse_typed_params_with_capture<'tree>(
                                     type_ann: TypeAnnotation {
                                         name: type_name.clone(),
                                         span: *kspan,
+                                        occurrence: *annotation_occurrence,
                                     },
                                     name: name.to_string(),
                                     name_span: nspan,
@@ -3339,6 +3423,7 @@ fn parse_typed_params_with_capture<'tree>(
                                 SExpr::Keyword {
                                     value: type_name,
                                     span: kspan,
+                                    annotation_occurrence,
                                 },
                                 atom @ SExpr::Atom { .. },
                             ) => {
@@ -3348,6 +3433,7 @@ fn parse_typed_params_with_capture<'tree>(
                                     type_ann: TypeAnnotation {
                                         name: type_name.clone(),
                                         span: *kspan,
+                                        occurrence: *annotation_occurrence,
                                     },
                                     name: name.to_string(),
                                     name_span: nspan,
@@ -3374,6 +3460,7 @@ fn parse_typed_params_with_capture<'tree>(
             SExpr::Keyword {
                 value: type_name,
                 span: kspan,
+                annotation_occurrence,
             } => {
                 if i + 1 >= values.len() {
                     return Err(err(
@@ -3388,6 +3475,7 @@ fn parse_typed_params_with_capture<'tree>(
                             type_ann: TypeAnnotation {
                                 name: type_name.clone(),
                                 span: *kspan,
+                                occurrence: *annotation_occurrence,
                             },
                             name: name.to_string(),
                             name_span: nspan,
@@ -3552,6 +3640,7 @@ fn parse_object_destructure<'tree>(
             SExpr::Keyword {
                 value: type_name,
                 span: kspan,
+                annotation_occurrence,
             } => {
                 if i + 1 >= values.len() {
                     return Err(err(
@@ -3568,6 +3657,7 @@ fn parse_object_destructure<'tree>(
                             type_ann: TypeAnnotation {
                                 name: type_name.clone(),
                                 span: *kspan,
+                                occurrence: *annotation_occurrence,
                             },
                             name: name.to_string(),
                             name_span: nspan,
@@ -3608,6 +3698,7 @@ fn parse_type_and_name(
             SExpr::Keyword {
                 value: type_name,
                 span: kspan,
+                annotation_occurrence,
             },
             atom @ SExpr::Atom { .. },
         ) => {
@@ -3616,6 +3707,7 @@ fn parse_type_and_name(
                 TypeAnnotation {
                     name: type_name.clone(),
                     span: *kspan,
+                    occurrence: *annotation_occurrence,
                 },
                 name.to_string(),
                 nspan,
@@ -3742,6 +3834,7 @@ fn parse_array_destructure<'tree>(
             SExpr::Keyword {
                 value: type_name,
                 span: kspan,
+                annotation_occurrence,
             } => {
                 if i + 1 >= values.len() {
                     return Err(err(
@@ -3756,6 +3849,7 @@ fn parse_array_destructure<'tree>(
                             type_ann: TypeAnnotation {
                                 name: type_name.clone(),
                                 span: *kspan,
+                                occurrence: *annotation_occurrence,
                             },
                             name: name.to_string(),
                             name_span: nspan,
@@ -3794,6 +3888,7 @@ fn parse_rest_element(values: &[SExpr], span: Span) -> Result<TypedParam, Diagno
             SExpr::Keyword {
                 value: type_name,
                 span: kspan,
+                annotation_occurrence,
             },
             atom @ SExpr::Atom { .. },
         ) => {
@@ -3802,6 +3897,7 @@ fn parse_rest_element(values: &[SExpr], span: Span) -> Result<TypedParam, Diagno
                 type_ann: TypeAnnotation {
                     name: type_name.clone(),
                     span: *kspan,
+                    occurrence: *annotation_occurrence,
                 },
                 name: name.to_string(),
                 name_span: nspan,
@@ -4016,6 +4112,7 @@ mod tests {
         SExpr::Keyword {
             value: name.to_string(),
             span: s(),
+            annotation_occurrence: None,
         }
     }
 

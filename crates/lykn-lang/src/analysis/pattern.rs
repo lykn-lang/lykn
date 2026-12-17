@@ -267,6 +267,7 @@ mod tests {
         let pat = Pattern::Literal(SExpr::Keyword {
             value: "status".into(),
             span: span(),
+            annotation_occurrence: None,
         });
         let dp = deconstruct_pattern(&pat, &reg).unwrap();
         assert_eq!(

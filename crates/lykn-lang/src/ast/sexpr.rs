@@ -74,6 +74,22 @@ impl QualifiedPatternId {
     }
 }
 
+/// Identity for one expanded Source type annotation occurrence.
+/// Identity assigned to one annotation in expanded Source.
+#[doc(hidden)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct AnnotationOccurrenceId(u64);
+
+impl AnnotationOccurrenceId {
+    pub(crate) fn new(value: u64) -> Self {
+        Self(value)
+    }
+
+    pub(crate) fn value(self) -> u64 {
+        self.0
+    }
+}
+
 /// A compiler-owned host value used by generated guards and errors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum HostReference {
@@ -150,6 +166,7 @@ pub enum SExpr {
     Keyword {
         value: String,
         span: Span,
+        annotation_occurrence: Option<AnnotationOccurrenceId>,
     },
     String {
         value: String,
@@ -187,9 +204,14 @@ impl PartialEq for SExpr {
         match (self, other) {
             // Metadata-insensitive: compare value + span, skip both private tags.
             (SExpr::Atom(a), SExpr::Atom(b)) => a.value == b.value && a.span == b.span,
-            (SExpr::Keyword { value: a, span: sa }, SExpr::Keyword { value: b, span: sb }) => {
-                a == b && sa == sb
-            }
+            (
+                SExpr::Keyword {
+                    value: a, span: sa, ..
+                },
+                SExpr::Keyword {
+                    value: b, span: sb, ..
+                },
+            ) => a == b && sa == sb,
             (SExpr::String { value: a, span: sa }, SExpr::String { value: b, span: sb }) => {
                 a == b && sa == sb
             }
@@ -252,6 +274,15 @@ impl std::fmt::Display for SExpr {
 }
 
 impl SExpr {
+    /// Construct an ordinary, unmarked keyword with its source span.
+    pub fn keyword(value: impl Into<String>, span: Span) -> Self {
+        SExpr::Keyword {
+            value: value.into(),
+            span,
+            annotation_occurrence: None,
+        }
+    }
+
     /// Construct an ordinary unresolved source atom — the §A4 invariant point:
     /// reader-created atoms enter as [`NameRes::Unresolved`] and unmarked. The
     /// resolver pass may tag them; only private compiler constructors can add
@@ -498,6 +529,26 @@ impl SExpr {
         }
     }
 
+    pub(crate) fn annotation_occurrence_id(&self) -> Option<AnnotationOccurrenceId> {
+        match self {
+            SExpr::Keyword {
+                annotation_occurrence,
+                ..
+            } => *annotation_occurrence,
+            _ => None,
+        }
+    }
+
+    pub(crate) fn mark_annotation_occurrence(&mut self, id: AnnotationOccurrenceId) {
+        if let SExpr::Keyword {
+            annotation_occurrence,
+            ..
+        } = self
+        {
+            *annotation_occurrence = Some(id);
+        }
+    }
+
     pub fn as_list(&self) -> Option<&[SExpr]> {
         match self {
             SExpr::List { values, .. } => Some(values),
@@ -526,7 +577,8 @@ mod tests {
         assert_eq!(
             SExpr::Keyword {
                 value: "k".into(),
-                span
+                span,
+                annotation_occurrence: None,
             }
             .span(),
             span
@@ -585,7 +637,8 @@ mod tests {
         assert!(
             SExpr::Keyword {
                 value: "k".into(),
-                span: s()
+                span: s(),
+                annotation_occurrence: None,
             }
             .is_keyword()
         );
@@ -654,6 +707,7 @@ mod tests {
         let expr = SExpr::Keyword {
             value: "name".into(),
             span: s(),
+            annotation_occurrence: None,
         };
         assert_eq!(expr.as_keyword(), Some("name"));
     }

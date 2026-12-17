@@ -2017,6 +2017,7 @@ mod tests {
         SExpr::Keyword {
             value: v.to_string(),
             span: s(),
+            annotation_occurrence: None,
         }
     }
 

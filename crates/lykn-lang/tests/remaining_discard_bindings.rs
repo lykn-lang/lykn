@@ -785,10 +785,7 @@ fn multi_clause_simple_defaults_are_diagnosed_by_classification_and_direct_emit(
         (None, true),
     ] {
         let parameter = ParamShape::Simple(TypedParam {
-            type_ann: TypeAnnotation {
-                name: "any".to_string(),
-                span,
-            },
+            type_ann: TypeAnnotation::new("any", span),
             name: "value".to_string(),
             name_span: span,
             default_value,

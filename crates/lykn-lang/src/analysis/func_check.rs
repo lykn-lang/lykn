@@ -120,6 +120,7 @@ mod tests {
             type_ann: TypeAnnotation {
                 name: type_name.into(),
                 span: span(),
+                occurrence: None,
             },
             name: name.into(),
             name_span: span(),
@@ -344,6 +345,7 @@ mod tests {
                         type_ann: TypeAnnotation {
                             name: "string".into(),
                             span: span(),
+                            occurrence: None,
                         },
                         name: "name".into(),
                         name_span: span(),
@@ -360,6 +362,7 @@ mod tests {
                         type_ann: TypeAnnotation {
                             name: "string".into(),
                             span: span(),
+                            occurrence: None,
                         },
                         name: "label".into(),
                         name_span: span(),
