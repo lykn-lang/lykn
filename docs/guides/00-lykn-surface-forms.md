@@ -81,6 +81,16 @@ identifiers. The conversion is purely lexical.
 
 Immutable binding. Compiles to `const`.
 
+Choose the form by asking where each name is used:
+
+- Use one `bind` when one name is needed by later forms in the surrounding scope.
+- Group related `bind` pairs when later pairs or sibling forms need several names
+  in that same surrounding scope.
+- Use `let` when related names are used only to produce the result of one body.
+
+The declaration stays immutable in all three cases. This choice concerns name
+visibility; use `cell` separately when a value must change.
+
 ```lykn
 (bind x 42)
 ```
@@ -103,18 +113,30 @@ Runtime checks can be stripped with `--strip-assertions`.
 
 `bind` always produces `const`. For mutable state, use `cell`.
 
-Grouped `bind` keeps related local bindings together:
+Grouped `bind` introduces several related names into the surrounding scope.
+Its flat name/value pairs initialize from left to right, so each later pair
+can use earlier names and later sibling forms can use every name in the group.
+The account example keeps both rates visible to a later function that uses
+them together:
 
 ```lykn
-(bind
-  email record:email
-  role (?? record:role "user")
-  label (role-label role))
+(import "@lykn/consl" consl)
+(bind interest-basis-points 600
+      basis-point-denominator 10000)
+(func apply-interest
+  :args (:number balance)
+  :returns :number
+  :body
+  (Math:floor
+    (/ (* balance (+ basis-point-denominator interest-basis-points))
+      basis-point-denominator)))
+(bind balance (apply-interest 10000))
+(consl:log balance)  ;; => 10600
 ```
 
-Grouped bindings are sequential. Each initializer can reference names from
-earlier pairs in the same `bind`, and duplicate names in the same group are
-compile errors. Typed pairs are supported inside the group:
+The final single `bind` gives the result a name for a later sibling form.
+Grouped bindings are sequential; duplicate names in one group are compile
+errors. Typed pairs are supported inside the group:
 
 ```lykn
 (bind
@@ -122,10 +144,11 @@ compile errors. Typed pairs are supported inside the group:
   :string role (?? record:role "user"))
 ```
 
-The binding position may still use destructuring patterns for untyped pairs,
-including patterns that bind no names, such as an empty array/object pattern
-or a pattern made only of `_` discards. These patterns still evaluate the
-initializer and perform their normal destructuring work.
+Single declarations also support type annotations and destructuring patterns.
+Grouped pairs support typed names and untyped destructuring patterns, including
+patterns that bind no names, such as an empty array/object pattern or a pattern
+made only of `_` discards. These patterns still evaluate the initializer and
+perform their normal destructuring work.
 
 ### let (surface)
 

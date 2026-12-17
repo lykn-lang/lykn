@@ -119,13 +119,14 @@ Note: document paths are relative to the lykn project root.
 
 1. **Create project** (if starting fresh): `lykn new my-project`
 2. **Load anti-patterns first**: Read `docs/guides/09-anti-patterns.md` — know what to avoid
-2. **Load core idioms**: Read `docs/guides/01-core-idioms.md` for `bind`, naming, control flow
-3. **Load topic-specific docs**: Based on what you're building (API design, async, etc.)
-4. **Structure the module**: Named exports, `bind` for all values, `func` for named functions
-5. **Write code**: Type annotations on all `func` params, contracts for validation, `match` for branching on tagged data, threading macros for transformation pipelines
-6. **Verify**: `lykn check <file>` for syntax, `lykn compile <file>` to inspect output
-7. **Self-review**: Check against anti-patterns table before finishing
-8. **When ready to publish**: see the **Publishing a Package** workflow below.
+3. **Load core idioms**: Read `docs/guides/01-core-idioms.md` for `bind`, naming, control flow
+4. **Load topic-specific docs**: Based on what you're building (API design, async, etc.)
+5. **Structure the module**: Named exports, `bind` for names in the surrounding scope, `func` for named functions
+6. **Choose each binding's scope**: when drafting or refactoring, inspect consecutive declarations at the same scope. One surrounding name → single `bind`; related names needed by later pairs or sibling forms → grouped `bind`; names used only to produce one body's result → scoped `let`. Keep the group flat and sequential. Check for effects between adjacent declarations before combining them.
+7. **Write code**: Type annotations on all `func` params, contracts for validation, `match` for branching on tagged data, threading macros for transformation pipelines
+8. **Verify**: `lykn check <file>` for syntax, `lykn compile <file>` to inspect output
+9. **Self-review**: Check against anti-patterns table before finishing
+10. **When ready to publish**: see the **Publishing a Package** workflow below.
 
 ### Converting JS to lykn
 
@@ -140,11 +141,12 @@ Note: document paths are relative to the lykn project root.
 
 ### Code Review / Quality Audit
 
-1. **Scan for anti-patterns**: kernel forms where surface forms exist, missing type annotations, unnecessary `cell`, overuse of `js:` interop
-2. **Check error handling**: No empty catches, errors wrapped with context, rejections handled
-3. **Check API surfaces**: All `func` params typed, contracts for validation, consistent return types
-4. **Check mutation discipline**: `cell` only where genuinely needed, `!` suffix on all mutating ops
-5. **Check compiled output**: `lykn compile <file>` — output should be clean, readable JS
+1. **Review binding scope**: For each name, ask who uses it and whether they need it after the current body. Keep one surrounding name as a single `bind`, group related names only when later pairs or sibling forms use them at that same scope, and choose `let` when names only feed one result. Check what each later initializer depends on, what effects cross a proposed group boundary, and whether grouping widens visibility. Leave independent declarations and interleaved effects separate.
+2. **Scan for anti-patterns**: kernel forms where surface forms exist, missing type annotations, unnecessary `cell`, overuse of `js:` interop
+3. **Check error handling**: No empty catches, errors wrapped with context, rejections handled
+4. **Check API surfaces**: All `func` params typed, contracts for validation, consistent return types
+5. **Check mutation discipline**: `cell` only where genuinely needed, `!` suffix on all mutating ops
+6. **Check compiled output**: `lykn compile <file>` — output should be clean, readable JS
 
 ### Publishing a Package
 
@@ -200,6 +202,19 @@ Note: document paths are relative to the lykn project root.
    label (role-label role))
   (obj :email email :role role :label label))
 
+;; Related names used by a later sibling function — surrounding scope
+(bind interest-basis-points 600
+      basis-point-denominator 10000)
+(func apply-interest
+  :args (:number balance)
+  :returns :number
+  :body
+  (Math:floor
+    (/ (* balance (+ basis-point-denominator interest-basis-points))
+      basis-point-denominator)))
+(bind balance (apply-interest 10000))
+(consl:log balance)  ;; => 10600
+
 ;; Body-local values — each initializer runs before its own binding exists
 (let (amount 4
       doubled (* amount 2))
@@ -215,7 +230,11 @@ Note: document paths are relative to the lykn project root.
 The compiler emits an ESM import and runtime type-check helpers where needed.
 The body-local `let` groups lower into nested blocks that preserve
 initializer-before-binding scope; the generated temporary names are private
-implementation details.
+implementation details. The grouped rate example follows
+`examples/surface/account-transitions.lykn`; the sequential awaited group in
+`examples/surface/fish-messages.lykn` preserves request order. Keep listener
+setup, sends, and awaits separate when effects interleave, as in
+`examples/surface/message-channel.lykn`.
 
 > **Note (DD-24):** `bind` type annotations are enforced at runtime for
 > non-literal initializers. Literal initializers are verified at compile
