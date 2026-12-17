@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.6"
+version: "1.7"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,15 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current gate, 2026-12-17:** [the one post-cap S2 pass stopped on a query oracle](slice02-request-configuration-and-forms/artifacts/refinement06-blocked-handoff.md).
+Four HTML targets landed at c1fd1b50, with unchanged package inputs and fresh
+independent served proof. Eleven upstream ESM requests matched; row13 produced
+intended POST/query/body/target and phases but failed a contradictory server
+tag predicate. All eight S2 and ten composition rows remain open. The explicit
+exception is consumed, server stopped/source clean, and further repair/retry
+or S03 activation awaits Operator disposition. No product defect, integration
+or publication is inferred.
 
 **Current authority, 2026-12-17:** Operator approved [one post-cap S2 fixture-only pass](slice02-request-configuration-and-forms/cc-prompt-iteration06.md),
 exactly four missing HTML targets, full existing upstream-first IAB matrix,
@@ -125,7 +134,7 @@ paths, docs, staged-package checks and adequate real tests.
 | Slice | Useful delivered increment | Actual prerequisite / contract families |
 | --- | --- | --- |
 | [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
-| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Source408960e4; full check and affected staged/served gates pass, real upstream ESM row9 fixture mismatch blocks at cap5/5. All8 rows remain open; candidate native/profile proof pending. Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
+| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Source c1fd1b50; four-target exception delivered, fresh served proof clear, real upstream ESM row13 query-oracle mismatch blocks at actual5+1. All8 rows remain open; candidate native/profile proof pending. Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
 | 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
 | 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
@@ -151,6 +160,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.7 — S2's one post-cap HTML pass delivered four targets, then
+  actual upstream ESM stopped on an independent query-oracle contradiction.
+  Retain eleven matched observations and no-fix review; preserve the consumed
+  exception and explicit next decision, with all acceptance/S03 pending.
 
 - 2026-12-17 v1.6 — Operator explicitly authorizes one post-cap S2 HTML-only
   pass and full native matrix, then continuous Arc09 on independent S2
