@@ -22,6 +22,8 @@ import {
   IfLet,
   Let,
   Match,
+  MultiSet,
+  MultiSwap,
   Neq,
   Not,
   Obj,
@@ -146,6 +148,32 @@ export function classifySurfaceForm(head, args) {
         throw new Error("swap!: first argument must be a symbol");
       }
       return Swap(args[0], args[1], args.slice(2));
+    case "multi-set!": {
+      if (args.length !== 1 || args[0]?.type !== "list" || args[0].values.length === 0) {
+        throw new Error("multi-set! requires one nonempty parenthesized clause list");
+      }
+      const clauses = args[0].values.map((clause) => {
+        const values = clause?.type === "list" ? clause.values : [];
+        if (values.length !== 2) throw new Error("multi-set! clause must be (target value)");
+        if (values[0]?.type !== "atom" || !values[0].value.includes(":")) {
+          throw new Error("set! requires a property path (e.g., obj:prop)");
+        }
+        return values;
+      });
+      return MultiSet(clauses);
+    }
+    case "multi-swap!": {
+      if (args.length !== 1 || args[0]?.type !== "list" || args[0].values.length === 0) {
+        throw new Error("multi-swap! requires one nonempty parenthesized clause list");
+      }
+      const clauses = args[0].values.map((clause) => {
+        const values = clause?.type === "list" ? clause.values : [];
+        if (values.length < 2) throw new Error("swap! requires at least 2 arguments");
+        if (values[0]?.type !== "atom") throw new Error("swap!: first argument must be a symbol");
+        return values;
+      });
+      return MultiSwap(clauses);
+    }
     case "reset!":
       if (args.length !== 2) {
         throw new Error(
@@ -670,6 +698,11 @@ export function emitSurfaceForm(node, h) {
       return array(sym("="), sym(`${node.cell.value}:value`), node.value);
     case "SetProp":
       return array(sym("="), node.target, node.value);
+    case "MultiSet":
+      return markKernel(array(sym("block"), ...node.clauses.map(([target, value]) => markKernel(array(sym("="), target, value)))));
+    case "MultiSwap":
+      return markKernel(array(sym("block"), ...node.clauses.map(([target, fn, ...extra]) =>
+        markKernel(array(sym("="), sym(`${target.value}:value`), array(fn, sym(`${target.value}:value`), ...extra))))));
     case "SetSymbol":
       return array(sym("="), array(sym("get"), node.obj, node.key), node.value);
     case "Conj":

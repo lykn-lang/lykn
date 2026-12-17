@@ -173,6 +173,8 @@ pub(crate) fn is_statement_form(expr: &SExpr) -> bool {
         "try",
         "catch",
         "finally",
+        "multi-set!",
+        "multi-swap!",
         "var",
         "const",
         "let",

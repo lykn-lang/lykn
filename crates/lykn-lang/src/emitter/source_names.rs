@@ -98,6 +98,19 @@ pub(super) fn reserve_form_names(form: &SurfaceForm, names: &mut EmitterGensym) 
             expr(func, names);
             exprs(extra_args, names);
         }
+        MultiSet { clauses, .. } => {
+            for (target, value) in clauses {
+                expr(target, names);
+                expr(value, names);
+            }
+        }
+        MultiSwap { clauses, .. } => {
+            for (target, func, extra) in clauses {
+                expr(target, names);
+                expr(func, names);
+                exprs(extra, names);
+            }
+        }
         Reset { target, value, .. } | Set { target, value, .. } => {
             expr(target, names);
             expr(value, names);

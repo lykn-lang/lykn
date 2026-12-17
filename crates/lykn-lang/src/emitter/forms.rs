@@ -442,6 +442,44 @@ fn emit_form_inner(
             extra_args,
             ..
         } => vec![emit_swap(target, func, extra_args, ctx, registry)],
+        SurfaceForm::MultiSet { clauses, span } => {
+            if ctx.expr_context != ExprContext::Statement {
+                ctx.record_fatal(codegen_error(
+                    "multi-set! is a statement form and has no value",
+                    *span,
+                ));
+                return Vec::new();
+            }
+            clauses
+                .iter()
+                .map(|(target, value)| {
+                    list(vec![
+                        atom("="),
+                        emit_in_context(target, ExprContext::Value, ctx, registry),
+                        emit_in_context(value, ExprContext::Value, ctx, registry),
+                    ])
+                })
+                .collect()
+        }
+        SurfaceForm::MultiSwap { clauses, span } => {
+            if ctx.expr_context != ExprContext::Statement {
+                ctx.record_fatal(codegen_error(
+                    "multi-swap! is a statement form and has no value",
+                    *span,
+                ));
+                return Vec::new();
+            }
+            clauses
+                .iter()
+                .map(|(target, func, extra_args)| {
+                    let saved = ctx.expr_context;
+                    ctx.expr_context = ExprContext::Value;
+                    let emitted = emit_swap(target, func, extra_args, ctx, registry);
+                    ctx.expr_context = saved;
+                    emitted
+                })
+                .collect()
+        }
         SurfaceForm::Reset { target, value, .. } => vec![emit_reset(target, value, ctx, registry)],
         SurfaceForm::Set { target, value, .. } => {
             // (set! target:prop value) → (= target:prop value)

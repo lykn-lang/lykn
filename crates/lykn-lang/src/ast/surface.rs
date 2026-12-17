@@ -309,6 +309,14 @@ pub enum SurfaceForm {
         extra_args: Vec<SExpr>,
         span: Span,
     },
+    MultiSet {
+        clauses: Vec<(SExpr, SExpr)>,
+        span: Span,
+    },
+    MultiSwap {
+        clauses: Vec<(SExpr, SExpr, Vec<SExpr>)>,
+        span: Span,
+    },
     Reset {
         target: SExpr,
         value: SExpr,
