@@ -70,15 +70,13 @@
   (try
     (register-fish fish)
     ;; Each request waits for the real reply before sending the next message.
-    (bind before
-      (await
-        (request-fish client (obj :kind "count"))))
-    (bind child
-      (await
+    (bind
+      before (await
+        (request-fish client (obj :kind "count")))
+      child (await
         (request-fish
-          client (obj :kind "reproduce" :child-id "carp-2"))))
-    (bind info
-      (await
+          client (obj :kind "reproduce" :child-id "carp-2")))
+      info (await
         (request-fish client (obj :kind "info"))))
 
     (consl:log
