@@ -70,3 +70,15 @@ conditional lowering instead of head spellings alone, and retaining unchanged
 applicable proof honestly. Arc retrospective must check the eventual Operator
 disposition and remote/CI outcomes. No comparative model-performance claim,
 framework change, new audit tranche or Arc02 dispatch follows from this record.
+
+Delivery follow-through: Duncan explicitly accepted only the disclosed initial
+render loss and resumed delivery. Fresh independent CDC assessed that disposition;
+original chronology and missing-byte limits remain intact. Current exactc1b/8fa
+required no rebase after fetch-all. Both FF-only targets and normal remote pushes
+were read back, integrated artifacts were rebuilt with8/8 actual route tests,
+and source CI49954399612 plus Book Pages/latest EPUB49954415822 succeeded.
+Planning reconciliation is still pending the shared-writer handoff at this
+cutoff. Operator-requested active-branch sync is separately accounted for in
+the verification record, without rebasing local-only historical branches onto
+a newer release or pushing unrelated branches. Historical failed setup runs
+and accepted evidence loss remain part of the result, not erased by success.
