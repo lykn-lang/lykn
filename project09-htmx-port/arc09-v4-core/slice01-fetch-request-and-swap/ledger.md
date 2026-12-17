@@ -9,3 +9,16 @@
 | RF05 | Supported innerHTML processing preserves lifecycle and listener ownership | Process twice then one click gives one request; inserted control works once; removed controls are cleaned; selected result and sibling identity checked | correctness-grade | V4-DOM-SWAP/EVENTS | open | | Full styles/morph/OOB/settle families stay open |
 | RF06 | Actual package/example supports cold ESM and public ESM/classic browser paths | Native source-built compiler, build/dist, fresh staged consumer, generated declarations/exports and actual classic bundle; example docs and make check | correctness-grade | V4-PACKAGE-FORMS; usable increment | open | | Candidate development subset, no published/full package claim |
 | RF07 | Independent review covers exact source, emitted startup and all native observations | CRC reproduces non-browser gates, checks source/served byte applicability, root primary/raw receipts, all row dispositions and bubble-up | correctness-grade | Autonomous Mode | open | | Doer proposes closure; reviewer never authors own fixes |
+
+## Initial independent readiness return
+
+2026-12-17, source candidate58d1f2f: all rows remain open. The
+[initial CRC source review](artifacts/initial-readiness-crc.md), SHA-256
+`a4d9a1c932d73225105eaa27b8cd056729f66f4afdd78e2d5e241f7129d84874`,
+finds that the helper ACK echoes candidate method/status rather than checking
+literal HTTP expectations (RF01/02), and that cancellation's zero-request
+counter is path-scoped (RF04). RF07 therefore withholds readiness. It is not a
+product defect or a failed IAB observation. Source build/cold identity/staging/
+IIFE/example/route-200 reports remain doer-attested at their recorded inputs;
+none is promoted to an independently accepted RF. Refinement01 addresses those
+oracle gaps and completes the originally required full/native/review gates.

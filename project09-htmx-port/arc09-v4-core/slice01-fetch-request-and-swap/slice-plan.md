@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # Usable v4 Fetch request and selected swap
@@ -26,9 +26,11 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The initial assignment is [cc-prompt.md](cc-prompt.md), required-full with this
-plan and [ledger](ledger.md). Five follow-up refinements maximum; new contexts
-never reset the budget. No executed refinements yet. Supporting evidence in
+The current assignment is [cc-prompt-iteration01.md](cc-prompt-iteration01.md),
+required-full with this plan and [ledger](ledger.md). The initial
+[cc-prompt.md](cc-prompt.md) is preserved. Five follow-up refinements maximum;
+new contexts never reset the budget. Refinement01 is issued; none is accepted.
+Supporting evidence in
 `artifacts/` serves actual validation/reproduction/review: command summaries,
 failures, exact candidate/tool IDs, primary/raw native receipts and review. Use
 existing logs and pinned references; no routine archive/inventory campaign.
@@ -121,6 +123,19 @@ actual example startup remain execution prerequisites, not asserted successes.
 - 2026-12-17 initial `cc-prompt.md`: issued for RF01–07; implementation active
   after complete intake/readback; distinct independent CRC and root IAB gates
   required before closure. Actual dispatch IDs follow in the preflight addendum.
+
+- 2026-12-17 initial return: source candidate
+  `58d1f2f29954cb663fef3d73c6e181da39d40e74`, clean dedicated branch, 19 allowed
+  files. Build/focused cold identity/dist/legal IIFE/example build/route checks
+  are doer-attested; no full make check or browser observation. Independent CRC
+  [found two material HTTP/ACK oracle gaps](artifacts/initial-readiness-crc.md).
+  Initial assignment returned for readiness correction; no RF row accepted.
+- 2026-12-17 `cc-prompt-iteration01.md`: first refinement, predecessor
+  `cc-prompt.md`, active for RF01/02/04/07 oracle correction and remaining
+  integrated gates. Literal server-owned HTTP specs, monotonic global ingress
+  cutoffs and eight focused real protocol controls replace the defective ACK
+  predicate. Existing native case families, core scope and independent gates
+  remain unchanged. Root browser release is held until CRC readiness.
 
 ## Actual role dispatch and directive acknowledgement
 
