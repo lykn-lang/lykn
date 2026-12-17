@@ -1053,8 +1053,10 @@ Example package `deno.json` with lykn metadata:
 accepted in 0.6.x for migration, but new docs and workflows should use
 `lykn dist`.
 
-The npm dependency metadata is derived from each member's own
-`deno.json` imports. For example, aliases `generator` and `generator/`
+For an ordinary workspace, runtime and tooling package metadata includes
+root external npm defaults. A member's `deno.json` imports override
+root entries with the same alias key before dependency normalization.
+For example, aliases `generator` and `generator/`
 pointing to `npm:astring@1.9.0` and `npm:astring@1.9.0/` produce one
 `astring: "1.9.0"` dependency in the generated `package.json`.
 The alias is the source import name. The registry identity and explicit
@@ -1070,10 +1072,31 @@ fail. JSR and web imports do not become npm dependencies. Legacy
 The source configuration stays unchanged. A failed stage can leave
 partial output, since staging proceeds package by package.
 
-Root `project.json` imports used for development are not automatically
-copied into member npm metadata. Declare the dependency in the member
-whose generated metadata should contain it. A subpath must also be
-exported by the actual registry package for a consumer to use it.
+The generated root `project.json` carries raw runtime defaults once for
+the ordinary workspace. Registered runtime and tooling local source or
+build targets map to live owned outputs, with source suffixes normalized.
+Legacy rewritten prefix imports receive matching compatibility aliases.
+Missing, unsupported, escaping, symlinked or conflicting local targets
+fail staging. Arbitrary development paths do not automatically ship.
+Keep the entire staged workspace together. A package copied alone cannot
+inherit mappings from a missing root. Member-local runtime aliases remain
+a separate staging limitation, and npm metadata alone cannot resolve an
+arbitrary generator alias. A subpath must also be exported by the actual
+registry package for a consumer to use it.
+
+An explicit root `nodeModulesDir` travels with the ordinary workspace.
+An absent or null value leaves Deno's default in effect. Legacy boolean
+forms retain Deno's deprecated semantics. Deno may prepare cached
+`node_modules` when configured. Tasks, development overlays, plugin-dev
+settings, locks and permissions are not copied. Native loading still
+requires scoped permissions as described in the native addon recipe.
+Staging does not grant permissions or promise installation or lifecycle
+execution.
+
+Plugin workspaces retain their separate JSR import handling and preserve
+compiled JavaScript bytes during staging. Macro modules retain their separate
+metadata policy. The ordinary workspace inheritance rule does not apply
+to every nonplugin member of a plugin workspace.
 
 ---
 

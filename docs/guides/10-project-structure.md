@@ -336,13 +336,25 @@ aliases in the owning `project.json`.
 (import "@shared/strings.js" (slugify))
 ```
 
-For staged npm metadata, declare the npm target in the member's
-`deno.json` imports. The alias can differ from the registry name.
+In an ordinary workspace, runtime and tooling packages inherit root
+external npm defaults for staged npm metadata. A member's `deno.json`
+imports override a root entry with the same alias key before dependency
+identities are normalized. The alias can differ from the registry name.
 An exact alias and its slash prefix for `npm:astring@1.9.0` and
 `npm:astring@1.9.0/` yield one `astring` dependency at `1.9.0`.
 Subpaths do not become part of the dependency name or version. Different
-literal versions for the same identity cause staging to fail. Root
-development imports remain owned by the root configuration.
+literal versions for the same identity cause staging to fail. Member
+legacy `./packages/` prefixes retain their `@lykn/` caret conversion.
+Root local mappings do not create registry dependencies.
+
+Ordinary workspace staging writes raw root runtime defaults to the
+generated root configuration. Registered runtime and tooling local
+targets map to live owned outputs, with source suffixes normalized and
+compatibility aliases for legacy rewritten prefixes. Missing, unsupported,
+escaping, symlinked or conflicting local targets fail staging. Arbitrary
+development paths do not automatically ship. Keep the whole staged
+workspace together to retain its root mappings. Member-local runtime
+aliases remain a separate staging limitation.
 See ID-04d in the CLI guide for the staging rules and limits.
 
 ---
