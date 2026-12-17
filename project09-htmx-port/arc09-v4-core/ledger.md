@@ -15,6 +15,15 @@ implementation, source integration or publication.
 prepared with eight open rows and a non-dispatched initial prompt. Its
 request/HCON/forms implementation and every VC row remain pending.
 
+**2026-12-17 current execution checkpoint:** the opening-only statements above
+are historical. Renewed whole-arc authority is recorded in the arc plan. S2 now
+has source increment15d0c8114b6590bee7bac668f7650683db3014f1 after independent
+frozen-source review. Its one canonical full repository check passed, with
+raw log/exit retained in the [S2 ledger](slice02-request-configuration-and-forms/ledger.md).
+This is source/gate progress, not S2 acceptance: staged/served/native checks,
+eight S2 rows and all composition rows below remain open. S03 preparation is
+read-only while S2 completes; no source integration, publication or Arc04 launch.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | VC-01 | Frozen core requirements, source seams and every applicable case/reference have a v4 disposition and owner | Forward/reverse walk of the exact Arc01 core inventory, including skips, replacements and missing native oracles | correctness-grade | V4 matrix; HT02 | open | | No mock runner result or v2 acceptance counts as v4 proof |

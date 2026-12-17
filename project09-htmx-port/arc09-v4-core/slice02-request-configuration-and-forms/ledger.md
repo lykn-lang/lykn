@@ -153,6 +153,24 @@ HTTP200/matched records. This real runtime risk stays explicit. No source was
 repaired under the documentary disposition; pass4/5 remains returned. Full
 source/package/served/native gates and every RF remain open.
 
+Main CC committed exactly the8 frozen owned paths as source
+`15d0c8114b6590bee7bac668f7650683db3014f1` on `codex/project09-arc09-core`.
+CDC read-only Git inspection confirms the8-path scope, contiguous trailers,
+clean source tree and `git show --check`. No integration/publication occurred.
+The one canonical full `make check` on this commit completed with
+[actual exit0](artifacts/refinement04-make-check.exit). The
+[complete compressed raw log](artifacts/refinement04-make-check.log.gz) is95021
+bytes/SHAa0256d126478c81d43bca831c661e8aa4c0aeb62c3ba3e645a3febb11d5050b3;
+uncompressed550349-byte log SHA317a17c0e9a48069e6a963a9c8c4aa862e5aaabf523c2702456d7c972e70769c.
+It records dependency/citation/build/lint checks, Rust per-binary zero-failure
+results, non-doc1775 passed (94 steps)/0 failed and docs486/0. No Rust aggregate
+is invented. CDC checked the raw hash/exit and summaries, not a second full run.
+CC reports tool hashes unchanged and no missing-tool install; exact staging
+provenance and any setup diagnostics remain due with its final gate return.
+Actual build/dist/staged consumer/classic/served guard and IAB are next; all8 RFs
+and Arc09 composition remain open. Read-only S03 source-map preparation does
+not activate it or authorize source work before S2 acceptance.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
