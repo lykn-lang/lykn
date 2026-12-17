@@ -1742,13 +1742,15 @@ function lowerBindingPatternChild(child) {
 export function compilePattern(pattern, targetSym, {
   typeContext,
   semanticScope,
+  qualifiedPatternsEnabled = false,
   patternOccurrence = pattern,
+  matchOccurrence = null,
 } = {}) {
   const declarations = [];
   const checks = [];
   const bindings = [];
   const member = (target, key) => kernelArray(sym("get"), target,
-    { type: "string", value: toJsIdentifier(key) });
+    key && typeof key === "object" ? key : { type: "string", value: toJsIdentifier(key) });
   const capture = (target, key) => {
     const identity = {};
     const temp = compilerPrivateAtom(identity, "patternField");
@@ -1760,12 +1762,76 @@ export function compilePattern(pattern, targetSym, {
   const literal = (node) => node.type === "number" || node.type === "string" || node.type === "null" ||
     node.type === "keyword" || (node.type === "atom" &&
       ["true", "false", "null", "undefined"].includes(node.value));
-  const visit = (node, target) => {
+  const qualifiedParts = (node) => {
+    let name = null;
+    if (node.type === "atom") name = node.value;
+    else if (node.type === "list" && node.values[0]?.type === "atom") {
+      name = node.values[0].value;
+    }
+    if (typeof name !== "string") return null;
+    const separator = name.indexOf(":");
+    if (separator <= 0 || separator !== name.lastIndexOf(":") ||
+      separator === name.length - 1) return null;
+    return { ownerName: name.slice(0, separator), caseName: name.slice(separator + 1) };
+  };
+  const visit = (node, target, parentRequest = null, parentFieldIndex = null) => {
     if (node.type === "atom" && node.value === "_") return;
     if (literal(node)) {
       const value = node.type === "keyword" ? { type: "string", value: node.value } : node;
       checks.push(array(sym("==="), target, value));
       return;
+    }
+    const qualified = qualifiedParts(node);
+    if (qualified && qualifiedPatternsEnabled && typeContext?.qualifiedPatternsEnabled?.()) {
+      const children = node.type === "list" ? node.values.slice(1) : [];
+      const identity = {};
+      const tokenPlaceholder = compilerPrivateAtom(identity, "adtOwnerToken");
+      const tagNode = { type: "string", value: "" };
+      const fieldKeyNodes = children.map(() => ({ type: "string", value: "" }));
+      const request = typeContext?.captureQualifiedPatternRequest?.(
+        qualified.ownerName,
+        qualified.caseName,
+        semanticScope,
+        {
+          occurrence: node,
+          patternNode: node,
+          matchOccurrence,
+          isRoot: node === pattern && parentRequest === null,
+          parentRequest,
+          parentFieldIndex,
+          fieldCount: children.length,
+          fieldKeyNodes,
+          tagNode,
+          tokenPlaceholder,
+        },
+      );
+      if (request) {
+        const qualifierTemp = compilerPrivateAtom(identity, "adtQualifier");
+        declarations.push(kernelArray(sym("let"), compilerPrivateAtom(identity, "adtQualifier")));
+        checks.push(kernelArray(sym("seq"), kernelArray(sym("="), qualifierTemp,
+          sym(qualified.ownerName)), sym("true")));
+        checks.push(array(sym("!=="), target, sym("null")));
+        checks.push(array(sym("==="), array(sym("typeof"), target), {
+          type: "string",
+          value: "object",
+        }));
+        checks.push(array(
+          sym("==="),
+          member(target, array(hostReference("SymbolFor"), {
+            type: "string",
+            value: "lykn.adt.owner.v1",
+          })),
+          tokenPlaceholder,
+        ));
+        checks.push(array(sym("==="), member(target, "tag"), tagNode));
+        for (let index = 0; index < children.length; index++) {
+          const child = children[index];
+          if (child.type === "atom" && child.value === "_") continue;
+          const cached = capture(target, fieldKeyNodes[index]);
+          visit(child, cached, request, index);
+        }
+        return;
+      }
     }
     if (node.type === "atom" && isPascalCase(node.value)) {
       typeContext?.captureCaseRequest?.(
@@ -1847,23 +1913,37 @@ export function compilePattern(pattern, targetSym, {
 export function compileLetPattern(pattern, tempVar, {
   typeContext,
   semanticScope,
+  qualifiedPatternsEnabled = false,
   patternOccurrence = pattern,
 } = {}) {
+  let qualifiedName = "";
+  if (pattern?.type === "atom") qualifiedName = pattern.value;
+  else if (pattern?.type === "list" && pattern.values[0]?.type === "atom") {
+    qualifiedName = pattern.values[0].value;
+  }
+  const separator = qualifiedName.indexOf(":");
+  const isQualified = qualifiedPatternsEnabled && typeContext?.qualifiedPatternsEnabled?.() && separator > 0 &&
+    separator === qualifiedName.lastIndexOf(":") && separator < qualifiedName.length - 1;
   const isLiteral = ["number", "string", "keyword", "null"].includes(pattern.type) ||
     (pattern.type === "atom" && ["true", "false", "null", "undefined"].includes(pattern.value));
   const isObject = isArray(pattern) && pattern.values[0]?.type === "atom" && pattern.values[0].value === "obj";
   const isConstructor = isArray(pattern) && pattern.values[0]?.type === "atom" && isPascalCase(pattern.values[0].value);
-  if (pattern.type === "atom" && !isPascalCase(pattern.value) && !isObject && !isConstructor) {
+  if (pattern.type === "atom" && !isPascalCase(pattern.value) && !isQualified &&
+    !isObject && !isConstructor) {
     if (pattern.value === "_") return { condition: sym("true"), bindings: [], declarations: [] };
     if (["true", "false", "null", "undefined"].includes(pattern.value)) {
-      const plan = compilePattern(pattern, tempVar, { typeContext, semanticScope, patternOccurrence });
+      const plan = compilePattern(pattern, tempVar, {
+        typeContext, semanticScope, qualifiedPatternsEnabled, patternOccurrence,
+      });
       return { condition: andChain(plan.checks) ?? sym("true"), ...plan };
     }
     const condition = kernelArray(sym("!="), tempVar, sym("null"));
     return { condition, bindings: [array(sym("const"), pattern, tempVar)], declarations: [] };
   }
-  if (isLiteral || (pattern.type === "atom" && isPascalCase(pattern.value)) || isObject || isConstructor) {
-    const plan = compilePattern(pattern, tempVar, { typeContext, semanticScope, patternOccurrence });
+  if (isLiteral || (pattern.type === "atom" && isPascalCase(pattern.value)) || isObject || isConstructor || isQualified) {
+    const plan = compilePattern(pattern, tempVar, {
+      typeContext, semanticScope, qualifiedPatternsEnabled, patternOccurrence,
+    });
     return { condition: andChain(plan.checks) ?? sym("true"), ...plan };
   }
   return null;

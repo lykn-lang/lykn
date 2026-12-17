@@ -27,10 +27,17 @@ pub fn classify_with_options(
     forms: &[SExpr],
     opts: ClassifierOptions,
 ) -> Result<Vec<SurfaceForm>, Vec<Diagnostic>> {
+    // Mark qualified pattern occurrences on a private expanded-source clone.
+    // Surface forms and nested reclassification then retain the same exact
+    // occurrence identity without changing reader-facing syntax.
+    let mut prepared = forms.to_vec();
+    if opts.strict && !opts.kernel_only {
+        forms::mark_qualified_pattern_occurrences(&mut prepared);
+    }
     let mut results = Vec::new();
     let mut errors = Vec::new();
 
-    for form in forms {
+    for form in &prepared {
         let result = if opts.kernel_only {
             classify_expr_kernel_only(form)
         } else if opts.strict {
@@ -51,7 +58,7 @@ pub fn classify_with_options(
             crate::protected_host::InputDialect::Surface
         };
         let policy = crate::protected_host::validate_program_with_root_mode(
-            forms,
+            &prepared,
             dialect,
             crate::protected_host::RootNameMode::ExactSource,
         );

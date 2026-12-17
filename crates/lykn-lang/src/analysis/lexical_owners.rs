@@ -15,7 +15,7 @@ use crate::{
 
 use super::{
     BuiltinDtsType,
-    local_types::{LocalTypes, OwnerRef},
+    local_types::{CaseRef, LocalTypes, OwnerRef},
 };
 
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
@@ -95,6 +95,10 @@ pub(super) struct LexicalOwners {
     capture_qualified_calls: bool,
     qualified_calls: Vec<QualifiedCall>,
     qualified_values: Vec<QualifiedValue>,
+    qualified_patterns: Vec<QualifiedPatternUse>,
+    resolved_pattern_cases: HashMap<u64, CaseRef>,
+    qualified_pattern_producers: HashMap<u64, (OwnerRef, String)>,
+    resolved_pattern_producers: HashMap<u64, CaseRef>,
     observed_qualified_calls: HashSet<FunctionLocator>,
     observed_qualified_values: HashSet<FunctionLocator>,
 }
@@ -115,11 +119,24 @@ struct QualifiedValue {
     span: Span,
 }
 
+#[derive(Debug)]
+struct QualifiedPatternUse {
+    id: u64,
+    owner: Option<OwnerRef>,
+    owner_spelling: String,
+    case_spelling: String,
+    arity: usize,
+    span: Span,
+    root_match: Option<FunctionLocator>,
+    parent: Option<(u64, usize)>,
+}
+
 #[derive(Debug, Default)]
 pub(super) struct OwnerFacts {
     fields: HashMap<FieldLocator, OwnerRef>,
     module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
+    qualified_patterns: HashMap<u64, CaseRef>,
 }
 
 impl LexicalOwners {
@@ -136,9 +153,21 @@ impl LexicalOwners {
             capture_qualified_calls,
             qualified_calls: Vec::new(),
             qualified_values: Vec::new(),
+            qualified_patterns: Vec::new(),
+            resolved_pattern_cases: HashMap::new(),
+            qualified_pattern_producers: HashMap::new(),
+            resolved_pattern_producers: HashMap::new(),
             observed_qualified_calls: HashSet::new(),
             observed_qualified_values: HashSet::new(),
         }
+    }
+
+    pub(super) fn qualified_pattern_case(&self, id: u64) -> Option<&CaseRef> {
+        self.resolved_pattern_cases.get(&id)
+    }
+
+    pub(super) fn qualified_pattern_producer(&self, id: u64) -> Option<&CaseRef> {
+        self.resolved_pattern_producers.get(&id)
     }
 
     pub(super) fn validate_qualified_calls(
@@ -203,6 +232,106 @@ impl LexicalOwners {
         diagnostics
     }
 
+    pub(super) fn validate_qualified_patterns(
+        &mut self,
+        local_types: &LocalTypes,
+        forms: &[SurfaceForm],
+    ) -> Vec<Diagnostic> {
+        let mut diagnostics = Vec::new();
+        let mut resolved_roots = HashMap::<FunctionLocator, OwnerRef>::new();
+        let mut by_id = HashMap::<u64, &QualifiedPatternUse>::new();
+        for usage in &self.qualified_patterns {
+            by_id.insert(usage.id, usage);
+            let Some(owner) = &usage.owner else {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "unknown owner '{}' in qualified pattern",
+                        usage.owner_spelling
+                    ),
+                    usage.span,
+                ));
+                continue;
+            };
+            let Some(owner_name) = local_types.owner_name(owner, forms) else {
+                continue;
+            };
+            if local_types.owner_is_inline_export(owner, forms) {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!("qualified patterns for inline/export type owner '{owner_name}' are not supported yet"),
+                    usage.span,
+                ));
+                continue;
+            }
+            let Some(case) = local_types.case_for_owner(owner, &usage.case_spelling, forms) else {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "unknown case '{}' for type '{owner_name}'",
+                        usage.case_spelling
+                    ),
+                    usage.span,
+                ));
+                continue;
+            };
+            let field_count = local_types
+                .case_field_count(case, forms)
+                .unwrap_or_default();
+            if usage.arity != field_count {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "case '{owner_name}:{}' expects {field_count} pattern field(s), got {}",
+                        usage.case_spelling, usage.arity
+                    ),
+                    usage.span,
+                ));
+            }
+            if let Some(root_match) = &usage.root_match {
+                if let Some(expected) = resolved_roots.get(root_match) {
+                    if expected != owner {
+                        let expected_name = local_types.owner_name(expected, forms).unwrap_or("?");
+                        diagnostics.push(qualified_call_diagnostic(
+                            format!(
+                                "mixed constructor types in match: expected '{expected_name}', found '{owner_name}'"
+                            ),
+                            usage.span,
+                        ));
+                    }
+                } else {
+                    resolved_roots.insert(root_match.clone(), owner.clone());
+                }
+            }
+            let expected_field_owner = usage.parent.and_then(|(parent_id, field_index)| {
+                let parent = by_id.get(&parent_id)?;
+                let parent_owner = parent.owner.as_ref()?;
+                let parent_case =
+                    local_types.case_for_owner(parent_owner, &parent.case_spelling, forms)?;
+                let ordinal = local_types.owner_source_ordinal(&parent_case.owner)?;
+                self.fields.get(&FieldLocator {
+                    source_ordinal: ordinal,
+                    constructor_index: parent_case.constructor_index,
+                    field_index,
+                })
+            });
+            if let Some(expected) = expected_field_owner
+                && expected != owner
+            {
+                let expected_name = local_types.owner_name(expected, forms).unwrap_or("?");
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "nested constructor type mismatch: expected '{expected_name}', found '{owner_name}'"
+                    ),
+                    usage.span,
+                ));
+            }
+            self.resolved_pattern_cases.insert(usage.id, case.clone());
+        }
+        for (id, (owner, case_spelling)) in &self.qualified_pattern_producers {
+            if let Some(case) = local_types.case_for_owner(owner, case_spelling, forms) {
+                self.resolved_pattern_producers.insert(*id, case.clone());
+            }
+        }
+        diagnostics
+    }
+
     pub(super) fn activate_qualified_private_owners(
         &self,
         local_types: &mut LocalTypes,
@@ -220,6 +349,100 @@ impl LexicalOwners {
         {
             if local_types.case_for_owner(owner, spelling, forms).is_some() {
                 local_types.activate_private_owner(owner, forms);
+            }
+        }
+        for usage in &self.qualified_patterns {
+            if let Some(owner) = &usage.owner
+                && local_types
+                    .case_for_owner(owner, &usage.case_spelling, forms)
+                    .is_some()
+            {
+                local_types.activate_private_owner(owner, forms);
+            }
+        }
+    }
+
+    fn observe_qualified_pattern(
+        &mut self,
+        pattern: &crate::ast::surface::Pattern,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        root_match: Option<&FunctionLocator>,
+        parent: Option<(u64, usize)>,
+    ) {
+        if !self.capture_qualified_calls {
+            return;
+        }
+        use crate::ast::surface::Pattern;
+        match pattern {
+            Pattern::QualifiedConstructor {
+                qualifier,
+                case_name,
+                occurrence: Some(id),
+                bindings,
+                span,
+            } => {
+                let owner_spelling = qualifier.as_atom().unwrap_or_default().to_string();
+                let owner = lookup_owner(&owner_spelling, scope, &self.forward_owners);
+                self.qualified_patterns.push(QualifiedPatternUse {
+                    id: *id,
+                    owner,
+                    owner_spelling,
+                    case_spelling: case_name.clone(),
+                    arity: bindings.len(),
+                    span: *span,
+                    root_match: root_match.cloned(),
+                    parent,
+                });
+                for (index, binding) in bindings.iter().enumerate() {
+                    self.observe_qualified_pattern(binding, scope, None, Some((*id, index)));
+                }
+            }
+            Pattern::Constructor { bindings, .. } => {
+                for binding in bindings {
+                    self.observe_qualified_pattern(binding, scope, None, None);
+                }
+            }
+            Pattern::Obj { pairs, .. } => {
+                for (_, child) in pairs {
+                    self.observe_qualified_pattern(child, scope, None, None);
+                }
+            }
+            Pattern::QualifiedConstructor { bindings, .. } => {
+                for binding in bindings {
+                    self.observe_qualified_pattern(binding, scope, None, None);
+                }
+            }
+            Pattern::Wildcard(_) | Pattern::Literal(_) | Pattern::Binding { .. } => {}
+        }
+    }
+
+    fn associate_qualified_pattern_producer(
+        &mut self,
+        target: &SExpr,
+        patterns: &[crate::ast::surface::Pattern],
+        scope: &HashMap<String, Option<OwnerRef>>,
+    ) {
+        if !self.capture_qualified_calls {
+            return;
+        }
+        let Some((owner_spelling, case_spelling)) = target
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(direct_member_call_parts)
+        else {
+            return;
+        };
+        let Some(owner) = lookup_owner(owner_spelling, scope, &self.forward_owners) else {
+            return;
+        };
+        for pattern in patterns {
+            if let crate::ast::surface::Pattern::QualifiedConstructor {
+                occurrence: Some(id),
+                ..
+            } = pattern
+            {
+                self.qualified_pattern_producers
+                    .insert(*id, (owner.clone(), case_spelling.to_owned()));
             }
         }
     }
@@ -761,12 +984,21 @@ impl LexicalOwners {
             SurfaceForm::Match {
                 target, clauses, ..
             } => {
+                self.associate_qualified_pattern_producer(
+                    target,
+                    &clauses
+                        .iter()
+                        .map(|clause| clause.pattern.clone())
+                        .collect::<Vec<_>>(),
+                    scope,
+                );
                 self.observe_expr(
                     target,
                     scope,
                     &locator.nested(FunctionPathStep::MatchSubject),
                 );
                 for (clause_index, clause) in clauses.iter().enumerate() {
+                    self.observe_qualified_pattern(&clause.pattern, scope, Some(locator), None);
                     let mut clause_scope = scope.clone();
                     introduce_classified_pattern(&clause.pattern, &mut clause_scope);
                     if let Some(guard) = &clause.guard {
@@ -816,6 +1048,7 @@ impl LexicalOwners {
                 else_body,
                 ..
             } => {
+                self.observe_qualified_pattern(pattern, scope, None, None);
                 self.observe_expr(
                     expr,
                     scope,
@@ -844,6 +1077,7 @@ impl LexicalOwners {
                 body,
                 ..
             } => {
+                self.observe_qualified_pattern(pattern, scope, None, None);
                 self.observe_expr(
                     expr,
                     scope,
@@ -1878,6 +2112,23 @@ impl LexicalOwners {
         scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
+        if let Some(SurfaceForm::Match { clauses, .. }) = classifier::classify_nested_statement(raw)
+        {
+            let target = raw.as_list().and_then(|values| values.get(1));
+            if let Some(target) = target {
+                self.associate_qualified_pattern_producer(
+                    target,
+                    &clauses
+                        .iter()
+                        .map(|clause| clause.pattern.clone())
+                        .collect::<Vec<_>>(),
+                    scope,
+                );
+            }
+            for clause in &clauses {
+                self.observe_qualified_pattern(&clause.pattern, scope, Some(locator), None);
+            }
+        }
         let Some(values) = raw.as_list() else {
             return;
         };
@@ -1935,11 +2186,16 @@ impl LexicalOwners {
             fields: self.fields,
             module_bindings: self.module_bindings,
             function_headers: self.function_headers,
+            qualified_patterns: self.resolved_pattern_cases,
         }
     }
 }
 
 impl OwnerFacts {
+    pub(super) fn qualified_pattern_cases(&self) -> impl Iterator<Item = (u64, &CaseRef)> {
+        self.qualified_patterns.iter().map(|(id, case)| (*id, case))
+    }
+
     pub(super) fn module_binding_owner(&self, locator: ModuleBindingLocator) -> Option<&OwnerRef> {
         self.module_bindings.get(&locator)
     }
@@ -2023,7 +2279,7 @@ fn introduce_classified_pattern(
         Pattern::Binding { name, .. } if name != "_" => {
             scope.insert(name.clone(), None);
         }
-        Pattern::Constructor { bindings, .. } => {
+        Pattern::Constructor { bindings, .. } | Pattern::QualifiedConstructor { bindings, .. } => {
             for binding in bindings {
                 introduce_classified_pattern(binding, scope);
             }

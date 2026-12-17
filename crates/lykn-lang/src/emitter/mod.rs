@@ -46,9 +46,30 @@ pub fn emit(
     for form in forms {
         source_names::reserve_form_names(form, &mut ctx.gensym);
     }
+    let mut owner_tokens = std::collections::HashMap::<usize, String>::new();
+    let mut pattern_specs = unit.qualified_pattern_specs();
+    pattern_specs.sort_by_key(|(id, source_ordinal, _, _)| (*source_ordinal, *id));
+    for (id, source_ordinal, case_name, fields) in pattern_specs {
+        let owner_token = owner_tokens
+            .entry(source_ordinal)
+            .or_insert_with(|| ctx.gensym.next("adt_owner_token"))
+            .clone();
+        ctx.qualified_patterns.insert(
+            id,
+            context::QualifiedPatternEmission {
+                owner_token,
+                tag: crate::codegen::names::to_js_identifier(&case_name),
+                fields: fields
+                    .iter()
+                    .map(|field| crate::codegen::names::to_js_identifier(field))
+                    .collect(),
+            },
+        );
+    }
     let mut result = Vec::new();
     for (source_ordinal, form) in forms.iter().enumerate() {
         ctx.active_local_type = unit.active_local_type_at(source_ordinal);
+        ctx.active_local_owner_token = owner_tokens.get(&source_ordinal).cloned();
         result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);
     }
     finalize_completion_value_markers(&mut result, &mut ctx);
@@ -273,6 +294,39 @@ mod tests {
     fn test_emit_empty_input() {
         let result = emit(&analyzed(Vec::new()), false).unwrap();
         assert!(result.is_empty());
+    }
+
+    #[test]
+    fn qualified_owner_tokens_are_stable_across_fresh_analyses() {
+        let source = "(type Label (Text :string value))\n\
+                     (type Author (Text :string value))\n\
+                     (bind sample (obj :label (Label:Text \"l\") :author (Author:Text \"a\")))\n\
+                     (match sample\n\
+                       ((obj :label (Label:Text label) :author (Author:Text author))\n\
+                        (console:log label author))\n\
+                       (_ null))";
+        let compile = || {
+            let parsed = crate::reader::read(source).expect("source parses");
+            let resolved = crate::resolver::resolve(&parsed);
+            let forms = crate::classifier::classify_with_options(
+                &resolved,
+                crate::classifier::ClassifierOptions {
+                    strict: true,
+                    kernel_only: false,
+                },
+            )
+            .expect("strict source classifies");
+            let unit =
+                crate::analysis::analyze_strict_source(forms).expect("qualified source analyzes");
+            emit_json(&unit, false)
+                .expect("qualified source emits")
+                .to_string()
+        };
+
+        let expected = compile();
+        for _ in 0..15 {
+            assert_eq!(compile(), expected);
+        }
     }
 
     #[test]

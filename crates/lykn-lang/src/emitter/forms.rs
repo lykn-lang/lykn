@@ -4113,26 +4113,32 @@ fn emit_active_local_type(
     constructors: &[Constructor],
     ctx: &mut EmitterContext,
 ) -> Vec<SExpr> {
-    let owner_token = atom(&ctx.gensym.next("adt_owner_token"));
+    let linked_owner_token = ctx.active_local_owner_token.is_some();
+    let owner_token_name = ctx
+        .active_local_owner_token
+        .clone()
+        .unwrap_or_else(|| ctx.gensym.next("adt_owner_token"));
+    let owner_token = atom(&owner_token_name);
     let brand_key = atom(&ctx.gensym.next("adt_brand_key"));
-    let mut initializer = vec![
-        list(vec![
+    let mut initializer = Vec::new();
+    if !linked_owner_token {
+        initializer.push(list(vec![
             atom("const"),
             owner_token.clone(),
             list(vec![SExpr::host_reference_atom(
                 HostReference::Symbol,
                 Span::default(),
             )]),
-        ]),
+        ]));
+    }
+    initializer.push(list(vec![
+        atom("const"),
+        brand_key.clone(),
         list(vec![
-            atom("const"),
-            brand_key.clone(),
-            list(vec![
-                SExpr::host_reference_atom(HostReference::SymbolFor, Span::default()),
-                str_lit("lykn.adt.owner.v1"),
-            ]),
+            SExpr::host_reference_atom(HostReference::SymbolFor, Span::default()),
+            str_lit("lykn.adt.owner.v1"),
         ]),
-    ];
+    ]));
     let mut namespace_properties = Vec::with_capacity(constructors.len());
 
     for constructor in constructors {
@@ -4235,11 +4241,23 @@ fn emit_active_local_type(
             .chain(initializer)
             .collect(),
     );
-    vec![list(vec![
+    let mut emitted = Vec::new();
+    if linked_owner_token {
+        emitted.push(list(vec![
+            atom("const"),
+            owner_token,
+            list(vec![SExpr::host_reference_atom(
+                HostReference::Symbol,
+                Span::default(),
+            )]),
+        ]));
+    }
+    emitted.push(list(vec![
         atom("const"),
         atom(name),
         list(vec![initializer_function]),
-    ])]
+    ]));
+    emitted
 }
 
 fn null_prototype_object(properties: Vec<SExpr>) -> SExpr {
@@ -7540,6 +7558,18 @@ fn reserve_pattern_names(pattern: &Pattern, reserved: &mut HashSet<String>) {
                 reserve_pattern_names(binding, reserved);
             }
         }
+        Pattern::QualifiedConstructor {
+            qualifier,
+            case_name,
+            bindings,
+            ..
+        } => {
+            reserve_emitted_names(qualifier, reserved);
+            reserved.insert(emitted_identifier_key(case_name));
+            for binding in bindings {
+                reserve_pattern_names(binding, reserved);
+            }
+        }
         Pattern::Obj { pairs, .. } => {
             for (key, value) in pairs {
                 reserved.insert(emitted_identifier_key(key));
@@ -7743,6 +7773,60 @@ fn compile_pattern_node(
                         ]));
                         compile_pattern_node(child, &temp, registry, ctx, reserved, plan);
                     }
+                }
+            }
+        }
+        Pattern::QualifiedConstructor {
+            qualifier,
+            occurrence,
+            bindings,
+            ..
+        } => {
+            // Reading the source qualifier is observable: it preserves TDZ
+            // errors and lexical alias evaluation even for null subjects.
+            plan.checks
+                .push(list(vec![atom("seq"), qualifier.clone(), bool_lit(true)]));
+            plan.checks
+                .push(list(vec![atom("!="), atom(target), atom("null")]));
+            plan.checks.push(list(vec![
+                atom("==="),
+                list(vec![atom("typeof"), atom(target)]),
+                str_lit("object"),
+            ]));
+            if let Some(fact) = occurrence.and_then(|id| ctx.qualified_patterns.get(&id).cloned()) {
+                let brand_key = list(vec![
+                    SExpr::host_reference_atom(HostReference::SymbolFor, Span::default()),
+                    str_lit("lykn.adt.owner.v1"),
+                ]);
+                plan.checks.push(list(vec![
+                    atom("==="),
+                    list(vec![atom("get"), atom(target), brand_key]),
+                    atom(&fact.owner_token),
+                ]));
+                plan.checks.push(list(vec![
+                    atom("==="),
+                    atom(&format!("{target}:tag")),
+                    str_lit(&fact.tag),
+                ]));
+                for (index, child) in bindings.iter().enumerate() {
+                    if matches!(child, Pattern::Wildcard(_)) {
+                        continue;
+                    }
+                    let Some(field_name) = fact.fields.get(index) else {
+                        continue;
+                    };
+                    let temp = next_unreserved_gensym(ctx, "pattern_field", reserved);
+                    plan.declarations.push(list(vec![atom("let"), atom(&temp)]));
+                    plan.checks.push(list(vec![
+                        atom("seq"),
+                        list(vec![
+                            atom("="),
+                            atom(&temp),
+                            list(vec![atom("get"), atom(target), str_lit(field_name)]),
+                        ]),
+                        bool_lit(true),
+                    ]));
+                    compile_pattern_node(child, &temp, registry, ctx, reserved, plan);
                 }
             }
         }

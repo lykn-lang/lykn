@@ -4,6 +4,7 @@
  */
 
 import { toJsIdentifier } from "./identifier.js";
+import { clearCompilerPrivateAtom } from "./compiler-private-atoms.js";
 
 const PRELUDE_CASES = [
   ["Some", ["value"]],
@@ -42,6 +43,9 @@ export function createSurfaceTypeContext() {
   const sourceBindingEvents = new WeakMap();
   const outputBindingEvents = new WeakMap();
   const outputOwnerBindings = new WeakMap();
+  const caseFieldOwners = new WeakMap();
+  const caseFieldTypes = new WeakMap();
+  const activeOwnerTokens = new WeakMap();
   const publishedModuleOwners = new WeakSet();
   const flatCases = new Map();
   const declarationsByName = new Map();
@@ -51,6 +55,7 @@ export function createSurfaceTypeContext() {
   const activeNamespaceNames = new Map();
   const requests = [];
   let sealed = false;
+  let qualifiedPatternsEnabled = false;
   const rootScope = Object.freeze(Object.create(null));
   scopeFacts.set(rootScope, { parent: null, entries: new Map() });
 
@@ -62,7 +67,8 @@ export function createSurfaceTypeContext() {
     requireOpen();
     if (!isLexicalOwnerName(rawName) ||
         (metadata.kind !== "bind-rhs" && metadata.kind !== "qualified-call" &&
-          metadata.kind !== "qualified-value" &&
+          metadata.kind !== "qualified-value" && metadata.kind !== "qualified-pattern" &&
+          metadata.kind !== "field-owner" &&
           BUILTIN_TYPES.has(rawName)) ||
         !scopeFacts.has(scope)) return null;
     const handle = Object.freeze(Object.create(null));
@@ -147,6 +153,15 @@ export function createSurfaceTypeContext() {
 
   return {
     rootScope,
+
+    enableQualifiedPatterns() {
+      requireOpen();
+      qualifiedPatternsEnabled = true;
+    },
+
+    qualifiedPatternsEnabled() {
+      return qualifiedPatternsEnabled;
+    },
 
     /** Add a persistent exact-spelling value frame; absent entries are barriers. */
     extendScope(parent, names, updates = new Map()) {
@@ -317,6 +332,19 @@ export function createSurfaceTypeContext() {
       return request;
     },
 
+    captureQualifiedPatternRequest(ownerName, caseName, scope, metadata = {}) {
+      requireOpen();
+      if (!qualifiedPatternsEnabled) return null;
+      const request = makeRequest(ownerName, scope, {
+        ...metadata,
+        kind: "qualified-pattern",
+        caseName,
+      });
+      if (!request) return null;
+      requestFacts.get(request).tokenPlaceholder = metadata.tokenPlaceholder;
+      return request;
+    },
+
     inspectRequest(handle) {
       const fact = requestFacts.get(handle);
       if (!fact || !sealed) return null;
@@ -360,7 +388,8 @@ export function createSurfaceTypeContext() {
         const fact = requestFacts.get(request);
         if (!fact) continue;
         if (fact.metadata.kind === "qualified-call" ||
-            fact.metadata.kind === "qualified-value") {
+            fact.metadata.kind === "qualified-value" ||
+            fact.metadata.kind === "qualified-pattern") {
           fact.ownerResolution = resolveRequest(request) ?? null;
           const caseHandle = ownerFacts.get(fact.ownerResolution)?.casesByRawName.get(
             fact.metadata.caseName,
@@ -372,6 +401,13 @@ export function createSurfaceTypeContext() {
           fact.resolution = selected?.prelude ? null : selected ?? null;
         } else {
           fact.resolution = resolveRequest(request) ?? null;
+        }
+        if (fact.metadata.kind === "field-owner") {
+          const ownerFact = ownerFacts.get(fact.metadata.owner);
+          const caseHandle = ownerFact?.casesByRawName.get(fact.metadata.caseName);
+          const caseFact = caseFacts.get(caseHandle);
+          const fieldOwners = caseFact && caseFieldOwners.get(caseFact);
+          if (fieldOwners) fieldOwners[fact.metadata.fieldIndex] = fact.resolution;
         }
       }
       sealed = true;
@@ -407,8 +443,76 @@ export function createSurfaceTypeContext() {
       }
     },
 
+    validateQualifiedPatterns() {
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      const roots = new Map();
+      for (const request of requests) {
+        const fact = requestFacts.get(request);
+        if (fact?.metadata.kind !== "qualified-pattern") continue;
+        const owner = fact.ownerResolution;
+        const caseFact = fact.caseResolution;
+        const ownerFact = ownerFacts.get(owner);
+        const patternName = `${fact.rawName}:${fact.metadata.caseName}`;
+        let message = null;
+        if (!owner) {
+          message = `unknown owner '${fact.rawName}' in qualified pattern`;
+        } else if (!caseFact) {
+          message = `unknown case '${fact.metadata.caseName}' for type '${ownerFact.rawName}'`;
+        } else if (fact.metadata.fieldCount !== caseFact.fields.length) {
+          message = `case '${ownerFact.rawName}:${fact.metadata.caseName}' expects ${caseFact.fields.length} pattern field(s), got ${fact.metadata.fieldCount}`;
+        }
+        if (!message && fact.metadata.parentRequest) {
+          const parent = requestFacts.get(fact.metadata.parentRequest);
+          const parentCase = parent?.caseResolution;
+          const expected = parentCase && caseFieldOwners.get(parentCase)?.[fact.metadata.parentFieldIndex];
+          const fieldType = parentCase && caseFieldTypes.get(parentCase)?.[fact.metadata.parentFieldIndex];
+          if (parent?.metadata.kind === "qualified-pattern" && fieldType &&
+            !BUILTIN_TYPES.has(fieldType) && expected !== owner) {
+            const parentOwnerName = ownerFacts.get(parent.ownerResolution)?.rawName ?? parent.rawName;
+            const expectedName = expected ? ownerFacts.get(expected)?.rawName : fieldType;
+            message = `qualified pattern '${patternName}' has owner '${ownerFact.rawName}', but '${parentOwnerName}:${parent.metadata.caseName}' field expects '${expectedName}'`;
+          }
+        }
+        if (!message && fact.metadata.isRoot && fact.metadata.matchOccurrence) {
+          const previous = roots.get(fact.metadata.matchOccurrence);
+          if (previous && previous.owner !== owner) {
+            message = `mixed constructor types in match: expected '${ownerFacts.get(previous.owner).rawName}', found '${ownerFact.rawName}'`;
+          } else if (!previous) {
+            roots.set(fact.metadata.matchOccurrence, { owner });
+          }
+        }
+        if (message) {
+          const error = new Error(message);
+          if (fact.metadata.occurrence?.span !== undefined) error.span = fact.metadata.occurrence.span;
+          throw error;
+        }
+        if (caseFact) {
+          for (let index = 0; index < caseFact.fields.length; index++) {
+            const keyNode = fact.metadata.fieldKeyNodes?.[index];
+            if (keyNode) keyNode.value = toJsIdentifier(caseFact.fields[index]);
+          }
+          if (fact.metadata.tagNode) fact.metadata.tagNode.value = caseFact.normalizedName;
+        }
+      }
+    },
+
+    finalizeQualifiedPatternTokens() {
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      for (const request of requests) {
+        const fact = requestFacts.get(request);
+        if (fact?.metadata.kind !== "qualified-pattern" || !fact.tokenPlaceholder) continue;
+        const tokenName = activeOwnerTokens.get(fact.ownerResolution);
+        if (!tokenName) {
+          const ownerName = ownerFacts.get(fact.ownerResolution)?.rawName ?? fact.rawName;
+          throw new Error(`qualified pattern for '${ownerName}' requires a private local owner token; exported ADT pattern ABI is deferred`);
+        }
+        fact.tokenPlaceholder.value = tokenName;
+        clearCompilerPrivateAtom(fact.tokenPlaceholder);
+      }
+    },
+
     /** Record a fully parsed declaration from the actual Pass-2 emitter. */
-    recordDeclaration(typeName, declarationOccurrence, cases) {
+    recordDeclaration(typeName, declarationOccurrence, cases, ownerScope = rootScope) {
       requireOpen();
       const owner = Object.freeze(Object.create(null));
       const casesByRawName = new Map();
@@ -432,6 +536,21 @@ export function createSurfaceTypeContext() {
           fields: Object.freeze([...item.fields]),
           prelude: false,
         });
+        const fieldOwners = new Array(item.fields.length).fill(null);
+        caseFieldOwners.set(caseFact, fieldOwners);
+        caseFieldTypes.set(caseFact, [...(item.fieldTypes ?? [])]);
+        for (let fieldIndex = 0; fieldIndex < (item.fieldTypes?.length ?? 0); fieldIndex++) {
+          const fieldType = item.fieldTypes[fieldIndex];
+          if (!fieldType || BUILTIN_TYPES.has(fieldType)) continue;
+          const fieldRequest = makeRequest(fieldType, ownerScope, {
+            kind: "field-owner",
+            owner,
+            caseName: item.name,
+            fieldIndex,
+            declarationOccurrence,
+          });
+          if (fieldRequest) fieldOwners[fieldIndex] = fieldRequest;
+        }
         caseFacts.set(handle, caseFact);
         casesByRawName.set(item.name, handle);
         emittedCases.push([caseFact.rawName, handle]);
@@ -457,7 +576,7 @@ export function createSurfaceTypeContext() {
       const active = new Set();
       for (const handle of requests) {
         const fact = requestFacts.get(handle);
-        if (!fact || !["qualified-call", "qualified-value"].includes(fact.metadata.kind)) continue;
+        if (!fact || !["qualified-call", "qualified-value", "qualified-pattern"].includes(fact.metadata.kind)) continue;
         if (fact.ownerResolution && fact.caseResolution) active.add(fact.ownerResolution);
       }
       const replacements = new Map();
@@ -474,14 +593,23 @@ export function createSurfaceTypeContext() {
         if (indices.some((index, offset) => index !== start + offset)) {
           throw new Error(`internal compiler error: selected private ADT owner '${ownerFact?.rawName ?? "<unknown>"}' has noncontiguous emitted forms`);
         }
-        replacements.set(start, activeOutput());
+        const activeResult = activeOutput();
+        if (activeResult && !Array.isArray(activeResult) && activeResult.forms) {
+          activeOwnerTokens.set(owner, activeResult.ownerToken);
+          replacements.set(start, activeResult.forms);
+        } else {
+          replacements.set(start, activeResult);
+        }
         if (ownerFact) activeNamespaceNames.set(toJsIdentifier(ownerFact.rawName), owner);
         for (const index of indices) if (index !== start) skipped.add(index);
       }
       if (replacements.size === 0) return forms;
       const result = [];
       for (let index = 0; index < forms.length; index += 1) {
-        if (replacements.has(index)) result.push(replacements.get(index));
+        if (replacements.has(index)) {
+          const replacement = replacements.get(index);
+          result.push(...(Array.isArray(replacement) ? replacement : [replacement]));
+        }
         else if (!skipped.has(index)) result.push(forms[index]);
       }
       return result;
@@ -491,6 +619,10 @@ export function createSurfaceTypeContext() {
     activeOwnerNames() {
       if (!sealed) throw new TypeError("surface type context is not sealed");
       return Object.freeze([...activeNamespaceNames.keys()]);
+    },
+
+    ownerTokenName(owner) {
+      return sealed ? activeOwnerTokens.get(owner) ?? null : null;
     },
 
     /** Look up the current flat-admission case handle by exact spelling. */

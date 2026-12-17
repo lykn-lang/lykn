@@ -1,6 +1,14 @@
 use super::gensym::EmitterGensym;
 use crate::ast::sexpr::CompletionValueId;
 use crate::error::LyknError;
+use std::collections::HashMap;
+
+#[derive(Debug, Clone)]
+pub(super) struct QualifiedPatternEmission {
+    pub(super) owner_token: String,
+    pub(super) tag: String,
+    pub(super) fields: Vec<String>,
+}
 
 /// Describes how the result of an emitted expression will be used.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,6 +30,8 @@ pub struct EmitterContext {
     pub strip_assertions: bool,
     /// The current top-level type declaration has qualified local activation.
     pub(super) active_local_type: bool,
+    pub(super) active_local_owner_token: Option<String>,
+    pub(super) qualified_patterns: HashMap<u64, QualifiedPatternEmission>,
     /// Deterministic name generator for intermediate bindings.
     pub gensym: EmitterGensym,
     /// Whether we're currently inside a class body (enables `assign`).
@@ -44,6 +54,8 @@ impl EmitterContext {
             gensym: EmitterGensym::new(),
             strip_assertions,
             active_local_type: false,
+            active_local_owner_token: None,
+            qualified_patterns: HashMap::new(),
             in_class_body: false,
             legacy_statement_match: false,
             direct_return_region: false,
