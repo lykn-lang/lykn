@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.13"
+version: "1.14"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -131,6 +131,12 @@ includes new upstream fences and reconciles prior private work.
 The real browser bundle preflight and post-hoc flat case export
 probe identify separate activation and final acceptance constraints.
 The temporary activation bridge stays in place for this corpus pass.
+The [source census](artifacts/d07-source-migration-census.md) and
+[joined preflight](artifacts/d07-joined-preflight.md) record the
+latest-pinned populations. The [independent preflight](artifacts/d07-independent-preflight.md)
+reproduces the budget and export constraints. [Delivery 09](cc-prompt-iteration09.md)
+is the parallel evidence assignment for the compiler activation frontier.
+Delivery 08 remains the active source and Book authoring assignment.
 
 ## Outcome
 
@@ -274,6 +280,9 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.14. Preserve the joined census and independent runtime
+  preflight, then open the scratch-only compiler activation probe.
 
 - 2026-12-17 v1.13. Start owned example and reader-facing Book migration
   after the refreshed census, before changing activation.
