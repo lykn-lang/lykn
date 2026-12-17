@@ -1,6 +1,6 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03 closed10/10; S01 held review01/follow-up03 intake; then S02→S04.
+Status: active; S03 closed10/10; S01 follow-up03 correction active; then S02→S04.
 Version1.9. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
@@ -14,13 +14,13 @@ Final closing metadataeadc8830 is published/read back before S01 dispatch. Remai
 three slices and assembled arc criteria remain open. Current S01 e6/b3 is held
 for reproduced wrong root7 fallback and mapped build symlink/outside write;
 [preserved03](slice01-root-runtime-imports/cc-prompt-iteration03.md) issuedcc3e80b7
-requires actual clean-pair readback and another committed pre-edit checkpoint.
-No current repair or integration is released merely by this status.
+required actual clean-pair readback; dated reviewed pre-edit release is recorded
+in the slice plan before03 repair. Independent acceptance/integration stay open.
 
 Current [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
-issued25934129 pins accepted8510/f745 after fresh target fetch. Initially
+issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially
 read-first only; actual full intake/readback and CDC-reviewed pre-edit decision
-5713d5b7 now release selected CC phase2, R01 done and nine rows open. Current8510 original root
+5713d5b7 then released initial phase2, R01 done and nine rows open. Current8510 original root
 Turso shape stages0 and whole relocated dist runs1 missing its root mapping;
 new retained /private/tmp/lykn-p12-a03-s01-readiness01 and relocated01 prove the
 actual input red without relabeling old124 evidence. Six native Deno2.9.6 policy

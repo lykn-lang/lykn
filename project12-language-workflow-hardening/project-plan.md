@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.17"
+version: "1.18"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -53,9 +53,10 @@ accepted8510/f745. Actual full source-cited intake and clean-pair verification
 precede CDC checkpoint5713d5b7. Initial implementation35be and guide repaire6 /
 Bookb3b3 are now held by actual independent review01: admitted root7 incorrectly
 wins over member42, and a mapped build symlink permits outside-member write.
-Preserved follow-up03/cc3e80b7 is in clean-pair readback phase before a new
-committed CDC pre-edit release. R01 accepted, nine source/Book/delivery rows
-remain open. No source/Book integration or acceptance is inferred.
+Preserved follow-up03/cc3e80b7 actual clean-pair source-cited readback is now
+reviewed; the dated slice checkpoint releases bounded03 repair only after its
+commit. R01 accepted, nine source/Book/delivery rows remain open. No source/Book
+integration or acceptance is inferred.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -467,6 +468,10 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.18: actual clean e6/b3 correction03 readback plus full current
+  Chapter38 completion precede dated CDC pre-edit release. Bounded repair and
+  fresh semantic paired gates proceed; failed review01 and all chronology remain.
 
 - 2026-12-17 v1.17: independent S01 review01 holds e6/b3 for reproduced wrong
   root fallback/mapped outside write; preserved03 supplies bounded faithful

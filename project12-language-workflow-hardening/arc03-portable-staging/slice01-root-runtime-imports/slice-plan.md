@@ -1,6 +1,6 @@
 # Slice01 — Portable root runtime imports
 
-Version1.1,2026-12-17. Status: phase2 released after committed intake review;
+Version1.2,2026-12-17. Status: follow-up03 phase2 released after actual intake;
 R01 accepted, remaining nine rows open.
 Second executed Arc03 child: S03→S01→S02→S04. Read [arc](../arc-plan.md),
 [ledger](ledger.md), [complete initial assignment](cc-prompt.md).
@@ -86,7 +86,7 @@ Bookb3b3b450 after independent review01 reproduced wrong root7 fallback over
 member42 and accepted mapped build symlink/outside write. Exact shared external
 overrides must be faithful; unresolved local/prefix shadowing rejects pending
 S02, mapped existing build symlinks reject before write. Fresh full semantic
-source/native/paired Book gates follow actual clean readback/checkpoint.
+source/native/paired Book gates follow actual clean readback/checkpoint below.
 Prior preserved [follow-up02](cc-prompt-iteration02.md) holds clean initial
 pair35be80df/Bookb3b3b450 for the omitted contradictory source guides10/15.
 CC first read/acknowledged and yielded; actual dated CDC pre-edit release below
@@ -143,3 +143,27 @@ run competing task builds. No new executable or Book change, render/full source
 repeat or implicit acceptance is authorized by this correction. R02–10 remain
 open pending full independent current-pair review/delivery. Actual prior gates
 retain their original pins; no no-op Book commit or waiver of current proof.
+
+### CDC follow-up03 pre-edit release — 2026-12-17 18:30 UTC
+
+CDC read the complete actual03 source-cited readback and factual completion,
+checked its exact stage_runtime/write_deno_json/build_dist anchors against the
+owning current code, and reviewed the planned external shared overrides,
+conservative local/prefix shadow rejection, pre-write mapped build component
+checks including dangling links, genuine fixture separation and full fresh
+source/native/Book obligations. Current Chapter38 full context is now explicitly
+read; Chapter16 is context-only. Earlier receipt/date scopes remain historical.
+Both product trees were independently rechecked clean at e6abb92a/b3b3b450.
+No missing input or consequential contract decision remains. Review01 remains
+a failed independent result, with actual old/new proofs and outside hashes.
+
+**After this decision is committed, release03 phase2 correction now.** CC
+owns allowed source/Book edits/index/build execution until stable paired yield;
+CDC performs no competing mutable execution on those homes. Preserve e6/b3,
+all prior prompts, failures, outputs and uncaptured author-native hash limit.
+New semantic code requires fresh full restricted-PATH/owned-cache source gates,
+actual native35/scoped controls with hash captured before/after, paired Book
+fences/commands/tools/normal formats and immediate independent absent paths.
+R02–10 remain open until independently reproduced/current delivery. S02 must
+still make the retained admitted local shadow graph succeed42; no permanent
+unsupported disposition, broad filesystem safety claim or historical waiver.
