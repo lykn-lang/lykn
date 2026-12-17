@@ -189,3 +189,126 @@ integration/publication has not occurred. Both task trees/indexes are clean,
 all authors/reviewers stopped, and mutation/output ownership is yielded to CDC.
 See [held state and resume inventory](artifacts/held-state.md) for exact pins,
 surviving/missing evidence and the required remaining sequence.
+
+## Explicit disposition and delivery progress — 2026-12-16
+
+Duncan explicitly accepted the documented historical preservation exception and
+directed S03 delivery/Arc01 closure, including pushes and CI/Book publication.
+The answer and fresh independent assessment are preserved in planning3f190762
+and the arc verification addendum. This resolves only the original rejected
+HTML/EPUB loss; original late intake is still noncompliant and no historical
+rendered copy is claimed. The technical criteria and delivery floor are unchanged.
+
+Fetch-all found source release/0.6.x and Book main still exact S02. No source/
+Book rebase or repair was needed, so exact c1b/8fa independently reviewed proof
+remains applicable. Recovery refs preserve both previous targets and candidates.
+FF-only local integrations and normal pushes/readbacks reached sourcec1b83f64 /
+Book8fa1a55d. Lang main stays7f7da5ab. Source workflow inspection confirms CI
+only on this branch push; Book's existing Pages/latest EPUB effects are the
+explicitly authorized publication. No language package release/tag was made.
+
+The actual integrated release-home c1b binary and all five packages were freshly
+rebuilt. Its maintained abrupt-tail harness passes8/8, covering the three slices,
+runtime routes/cold materialization and consumed/malformed negatives. Logs:
+release-home target/p12-a01/s03-integration/{fresh,routes}.log. This proves the
+integrated location; unchanged full candidate/source proof is retained.
+
+Exact Book publication49954415822 is SUCCESS, including build, rolling latest
+EPUB and Pages deploy:
+https://github.com/cnbbooks/lykn/actions/runs/49954415822 . Asset893463130
+lykn-latest.epub was updated2026-12-17T01:53:36Z,143720250 bytes, SHA256
+f1c3cad77f72adca68ec1f17e8937126d1f61ed84ef129aede71f86c970d9f37.
+Its successful log is retained under source target/p12-a01/arc-close/
+book-publication.log. Exact source CI49954399612 was still running at this
+progress cutoff; no success is inferred. Planning delivery remains pending
+the controlled writer handoff/reconciliation, followed by final close receipts.
+
+## Separately requested all-active-branches synchronization
+
+Operator requested full pull/rebase of active branches after pushes from another
+machine. CDC fetched all lang github and Book origin branch refs, then queried
+every checked-out named branch/status/upstream and exact same-name GH counterpart.
+Main's macpro upstream was deliberately not used as its GH target. Native Git
+performed lifecycle/sync operations; the inventory/JSON logic is Lykn in source
+target/p12-a01/arc-close/active-branches.lykn, with active-branches.json/log.
+Initial helper method-receiver syntax, typed anonymous-argument syntax and an
+uncalled trim method failed; initial/second/third helper inputs are preserved.
+The corrected inventory passed. Its existing wider structural-unused warnings
+remain visible and do not invalidate the subprocess Git observations.
+
+Matching remote branches:
+
+| Repo/branch | Observed relationship and operation | State at this progress cutoff |
+| --- | --- | --- |
+| lang main | Equal GH7f7da5ab; macpro upstream left unchanged | synchronized; no source promotion |
+| lang release/0.6.x | Equal GH97e959a4 before delivery; approved S03 FF/push to c1b83f64 | synchronized/read back; CI pending |
+| lang release/0.7.x | Clean,0local/4remote; recovery ref then FF74a90d51→0a1d4170e9574fce0528daae8d7496a3c2dfec52 | synchronized; no push |
+| lang release/0.8.x | Clean,0local/4remote; recovery ref then FF0f3c28ce→9536533db45d15a52bd2951b7bde65adb086038b | synchronized; no push |
+| lang codex/adt-typed-boundaries-11 | Clean,3local/4remote; git cherry proves all3 equivalent; recovery ref then explicit rebase skips all3 | synchronized at a1145d8146f3a79a5ba0bbfbfc4eb5bea55329c4; no push |
+| lang codex/lykn-10-native-formatter | Equal exact-name GH12f844a1 | synchronized unchanged |
+| lang planning | Initially17local/4remote, then20local/4remote including active foreign author/own disposition | isolated clean baeceebb prepared; canonical adoption awaits writer handoff |
+| Book main | Equal GH38061f2e before delivery; approved S03 FF/push to8fa1a55d | synchronized/read back; publication SUCCESS |
+
+Planning GHf537e6f000cd26fb9b2299d183c3d56c3feab72f adds four P13/P14 commits.
+Isolated reconciliation from canonical191bb0be onto it retains all20 local
+patches (git cherry all minus), without conflicts. Old/new tree diff consists
+only of the ten remote P13/P14/README files,1368 insertions. Recovery refs
+codex/p12-a01-final-recovery-planning{,02} retain both preparation baselines.
+Active Project09 author commits and transient dirty slice-plan state were
+observed, so canonical rebase/adoption is withheld pending a controlled clean
+writer handoff. No unknown-owner dirty file was stashed, moved or committed.
+
+Every remaining checked-out named branch below has no exact-name GH counterpart
+and is local-only/unchanged. Being behind a release branch is not a reason to
+rebase these historical task lineages. All are clean except the explicitly
+identified old source logs. The six detached historical snapshots are clean and
+preserved unchanged. No unrelated branch push was made.
+
+| Repo | Local-only branch | Observed state |
+| --- | --- | --- |
+| lang | codex/p03-a01-s23-guard-usefulness | clean/unchanged |
+| lang | codex/promote-p03-s24-structural | clean/unchanged |
+| lang | codex/promote-p03-s25-native | clean/unchanged |
+| lang | codex/p03-a01-s26-census | clean/unchanged |
+| lang | codex/p03-a01-s26-native-fallback | clean/unchanged |
+| lang | codex/publish-p03-s23-close | clean/unchanged |
+| lang | codex/publish-p03-s24-close | clean/unchanged |
+| lang | codex/publish-p03-s25-close | clean/unchanged |
+| lang | codex/publish-p03-s26-close | clean/unchanged |
+| lang | codex/publish-project11-planning | clean/unchanged |
+| lang | codex/p12-a01-planning-sync | initial inventory clean; CDC-owned home later switched to new local-only final reconciliation branches |
+| lang | codex/p12-a01-s03-readfirst-source | clean/unchanged candidate |
+| lang | codex/project11-exhaustiveness-audit | clean/unchanged |
+| lang | codex/s10-two-generator-selections | clean/unchanged |
+| lang | codex/publish-s10-void-planning | clean/unchanged |
+| lang | codex/promote-s10-void-release | clean/unchanged |
+| lang | codex/lykn-13-fn-statement-body | clean/unchanged |
+| lang | codex/project09-arc02-core-request-swap | clean/unchanged |
+| lang | codex/project09-arc03-core-parity-values-verified | clean/unchanged |
+| lang | codex/project09-arc07-slice01-adt-witness | clean/unchanged |
+| lang | codex/project09-arc08-slice01-consl | clean/unchanged |
+| lang | codex/project09-arc08-slice02-consl | clean/unchanged |
+| lang | codex/project09-arc08-slice03-consl | clean/unchanged |
+| lang | codex/project09-arc08-slice05-consl-docs | clean/unchanged |
+| lang | codex/project10-surface-examples | clean/unchanged |
+| lang | codex/scoped-let | clean/unchanged |
+| lang | codex/mycelium-arc06-delivery | clean/unchanged |
+| lang | codex/lykn-9-exported-adt-bindings | four existing untracked candidate-build/dist stderr/stdout logs; untouched |
+| lang | codex/scoped-let-release | clean/unchanged |
+| Book | codex/promote-p03-s23-guard-book | clean/unchanged |
+| Book | codex/p03-a01-s24-structural-book | clean/unchanged |
+| Book | codex/p03-a01-s25-native-book | clean/unchanged |
+| Book | codex/p03-a01-s26-fallback-book | clean/unchanged |
+| Book | codex/p03-a04-s10-typed-boundaries-book | clean/unchanged |
+| Book | codex/p12-a01-s03-readfirst-book | clean/unchanged candidate |
+| Book | codex/s10-two-generator-selections-book | clean/unchanged |
+| Book | codex/promote-s10-void-book | clean/unchanged |
+| Book | codex/project09-arc08-slice05-consl-docs | clean/unchanged |
+| Book | codex/scoped-let-book | clean/unchanged |
+
+The four untouched untracked logs are in the work-profile
+lykn-11-source-module-imports/lang home. Build stderr SHA256
+f7f8daa13204058ee1b189ec2ddc0bc78ec7b46b6d0db6efa445836108577a08;
+dist stderr92130f8db649176d7f706901740d1ebf7d78430f0714cea9b10ecc5e9ad896b6;
+both stdout files are empty SHA256e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.
+These hashes are preservation observations, not test success or ownership claims.
