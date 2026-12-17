@@ -153,7 +153,7 @@
   :returns :boolean
   :body
   (bind recipient (if (and target target:isConnected) target document))
-  (bind event (new CustomEvent name
+  (bind event (new CustomEvent (maybe-adjust-meta-character name)
     (obj :detail detail :bubbles true :cancelable true :composed true)))
   (recipient:dispatchEvent event))
 

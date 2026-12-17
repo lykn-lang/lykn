@@ -72,6 +72,10 @@
     (bind empty-zero (hcon:parse 0))
     (bind empty-null (hcon:parse null))
     (bind empty-string (hcon:parse ""))
+    (bind empty-false-keys (Object:keys empty-false))
+    (bind empty-zero-keys (Object:keys empty-zero))
+    (bind empty-null-keys (Object:keys empty-null))
+    (bind empty-string-keys (Object:keys empty-string))
     (if (and (= parsed:delay "100ms") (= parsed:once false) (= parsed:count 42)
              (= parsed:sse:mode "once") (= parsed:from "ul > li")
              (= split-values:length 5) (= (get split-values 0) "[a,b]")
@@ -79,10 +83,10 @@
              (= (get split-values 3) "\"g,h\"") (= (get split-values 4) "i")
              (= merged:sse:mode "once") (= merged:sse:maxRetries 5)
              (= falsey:changed false) (= falsey:count 0) (= falsey:blank "")
-             (= (Object:keys empty-false):length 0)
-             (= (Object:keys empty-zero):length 0)
-             (= (Object:keys empty-null):length 0)
-             (= (Object:keys empty-string):length 0))
+             (= empty-false-keys:length 0)
+             (= empty-zero-keys:length 0)
+             (= empty-null-keys:length 0)
+             (= empty-string-keys:length 0))
       null
       (throw (new Error "runtime HCON parse/split/merge or falsey corpus mismatch"))))
 
@@ -553,7 +557,7 @@
                        (result-text:includes expected-route)))))))))))
 
 (func ref-snapshot
-  :args (:string name :any event)
+  :args (:string name :string event-name :any event)
   :returns :object
   :body
     (bind detail event:detail)
@@ -568,7 +572,7 @@
     (bind stable-key
       (if (and detail detail:task (task-request-key:has detail:task))
         (task-request-key:get detail:task)
-        (if (= event:type "htmx:error") (template run-id "|/request/malformed") (request-key event-ctx))))
+        (if (= event-name "htmx:error") (template run-id "|/request/malformed") (request-key event-ctx))))
     (bind original-source-id
       (if (case-id-by-request:has stable-key) (case-id-by-request:get stable-key)
         (if (= name "programmatic-detached-source-click") name
@@ -580,7 +584,7 @@
     (bind same-ctx (if has-saved-ctx (= saved-ctx event-ctx) null))
     (bind same-request (if has-saved-request (= saved-request event-request) null))
     (bind same-form-data
-      (if (= event:type "htmx:config:request")
+      (if (= event-name "htmx:config:request")
        (if (= name "get-form")
         (if (express get-form-data) (= (express get-form-data) event-body) null)
         (if (= name "post-form")
@@ -619,7 +623,8 @@
          :runId run-id
          :requestKey stable-key
          :time (Date:now)
-         :eventType event:type
+         :eventType event-name
+         :wireEventType event:type
          :hasContext (if has-ctx true false)
          :hasSwapTasks (if (and detail detail:tasks) true false)
          :swapTaskCount (if (and detail detail:tasks) detail:tasks:length null)
@@ -881,7 +886,7 @@
       null)
     (if (and (= event-name "htmx:before:request") (= source-id "before-cancel-button"))
       (event:preventDefault) null)
-    (bind snapshot (ref-snapshot source-id event))
+    (bind snapshot (ref-snapshot source-id event-name event))
     (if (and (= event-name "htmx:config:request")
              (or (= source-id "get-form") (= source-id "post-form")))
       (if snapshot:sameFormData
@@ -966,10 +971,15 @@
       null))
 
 (func listen-runtime
-  :args (:string event-name)
+  :args (:any runtime :string event-name)
   :returns :void
   :body
-    (native-listen event-name
+    (bind meta-character runtime:config:metaCharacter)
+    (bind actual-event-name
+      (if meta-character
+        (event-name:replace (new RegExp ":" "g") meta-character)
+        event-name))
+    (native-listen actual-event-name
       (fn (:any event) (capture-event event-name event))))
 
 (window-listen "error"
@@ -991,6 +1001,12 @@
         (if (not runtime) (throw (new Error "selected runtime is missing")) null)
         (if (!= runtime-version "4.0.2")
           (throw (new Error (template "expected runtime 4.0.2; received " runtime-version)))
+          null)
+        (if (= profile "prefix-meta")
+          (if (and (= runtime:config:prefix "x-hx-")
+                   (= runtime:config:metaCharacter "@"))
+            null
+            (throw (new Error "prefix-meta startup configuration mismatch")))
           null)
         (bind hcon (cell null))
         (if runtime:__HCON
@@ -1027,18 +1043,18 @@
           (if (!= (js:typeof (get helper 1)) "function")
             (throw (new Error (template "observer helper binding unavailable: " (get helper 0))))
             null))
-        (listen-runtime "htmx:config:request")
-        (listen-runtime "htmx:before:request")
-        (listen-runtime "htmx:before:response")
-        (listen-runtime "htmx:after:request")
-        (listen-runtime "htmx:response:error")
-        (listen-runtime "htmx:before:swap")
-        (listen-runtime "htmx:after:swap")
-        (listen-runtime "htmx:finally:swap")
-        (listen-runtime "htmx:before:settle")
-        (listen-runtime "htmx:after:settle")
-        (listen-runtime "htmx:finally:request")
-        (listen-runtime "htmx:error")
+        (listen-runtime runtime "htmx:config:request")
+        (listen-runtime runtime "htmx:before:request")
+        (listen-runtime runtime "htmx:before:response")
+        (listen-runtime runtime "htmx:after:request")
+        (listen-runtime runtime "htmx:response:error")
+        (listen-runtime runtime "htmx:before:swap")
+        (listen-runtime runtime "htmx:after:swap")
+        (listen-runtime runtime "htmx:finally:swap")
+        (listen-runtime runtime "htmx:before:settle")
+        (listen-runtime runtime "htmx:after:settle")
+        (listen-runtime runtime "htmx:finally:request")
+        (listen-runtime runtime "htmx:error")
         (await
           (new Promise
             (fn (:any resolve)
