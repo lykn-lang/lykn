@@ -97,6 +97,13 @@ explicitly owns the unrun timer/event-shape deltas. Root approved existing-contr
 upgrades plus one narrowly necessary native-enctype File control; no extra family,
 swap style or MIME parser. Full source commit/gates/staging/IAB remain pending.
 
+The exact initial [25-path query input](artifacts/case-population312-query01.md)
+is now retained together rather than only in contributor readbacks. It preserves
+the proposed312 counts and precise path anchors, with an explicit reconcile-on-
+disagreement rule; it does not redefine the census, S2 owner set or execution.
+The auxiliary implementation context now authors line-level dispositions only
+in separate scratch while the sole main CC implements04. CRC remains distinct.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
