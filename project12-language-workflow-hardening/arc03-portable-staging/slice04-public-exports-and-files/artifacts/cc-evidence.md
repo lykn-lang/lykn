@@ -41,3 +41,173 @@ Yield clean paired commits with explicit paths and contiguous trailers and recor
 After CDC's request, read the installed rust-guidelines `guides/03-error-handling.md` lines 1–566 (EH-01–14), `02-api-design.md` lines 33–88, 710–747, 1221–1260 (API-02/03/23/39), `04-ownership-borrowing.md` lines 142–262 (OB-05–07), `01-core-idioms.md` lines 191–220, 272–316, 990–1027 (ID-08/13/39), `13-documentation.md` lines 142–167 (DC-05), and `11-anti-patterns.md` lines 247–281, 341–386, 614–645, 782–813, 1036–1076 (AP-09/12/19/25/33). These are routed sections, not claims of full chapter reads. EH-01/04/08/12 require recoverable user/filesystem errors, typed domain context and propagation. EH-13 advises considering extension of public error enums, with compatibility assessed against the existing DistError surface; EH-14/DC-05 require documenting actual errors on public fallible functions. API-02/03 and OB-05–07 support borrowed config/path inputs with owned normalized output paths, and purposeful clones where metadata needs ownership. API-39 supports admission at the boundary, and AP-09/25/33 warn against panics or discarded errors for malformed declarations. Use BTreeMap and sorted relative file entries for deterministic metadata, matching existing dist.rs collections.
 
 The prior phrase about rejecting symlink traversal was too broad. At 90c dist.rs:288–435 canonicalizes the selected export and checks containment and regular-file status; an internal link resolving within the package can pass. validate_plugin 437–559 does likewise for declared assets, and protects its typed Plugin errors. Keep those existing protected semantics. The ordinary declared export must correspond to a unique current member-owned live output, with invalid escape, dangling target, nested-owner, stale-only and ambiguous output rejected. Compare selected source and output against the current owned inventory, checking canonical containment and nested ownership. Do not impose a blanket ban on internal plugin symlinks or unrelated handwritten JS; package_files_owned_by_member 2245ff excludes canonical nested roots without being a general filesystem confinement mechanism. Existing root/member import-specific symlink checks remain scoped to those planners. No new global filesystem policy or rollback guarantee is implied.
+
+## Phase 2 implementation and actual author verification
+
+CDC committed the pre-edit release at 027bb799. Source and Book began clean at
+90c0a9a6bc436c348019ff4b9d32701f6a1bbe8c and
+adf82b6a9302060fb37c091bf0217aec997b557a. Only the permitted product paths
+and this isolated evidence file were changed. No publication or integration
+was performed. Final paired author commits are
+SOURCE af2021e9249a65106f591bb210a63ab6413752c0 and
+BOOK 8d151fde263639b78dd59b66c4c2a6690d32e541. Both statuses were clean after
+commit. Both commits carry the two required contiguous co-author trailers.
+
+The shared parser and current owned output inventory normalize ordinary
+exports, with preflight before clearing. The writer emits literal sorted
+eligible files and verifies public payload membership. The null/omitted
+fallback requires live owned mod.js; macro and plugin paths remain separate.
+Literal payload names reject the helper's glob metacharacters with contextual
+errors. Tests distinguish current owned outputs, unexported physical files,
+declared public subpaths, and exact main metadata. Existing import-only
+fixtures with no mod source explicitly use null, while fixtures with mod
+retain the declared export. The existing source collision diagnostic retains
+the 'both emit' detail. Later payload/IO failures may leave partial staging.
+
+### Environment and attempt chronology
+
+All validation used the literal source PATH
+/private/tmp/lykn-p12-a03-source/bin:/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime:/Users/oubiwann/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin
+and XDG_CACHE_HOME=/private/tmp/lykn-p12-a03-source/target/p12-a03/s04/cc01/xdg-cache
+and DENO_DIR=/private/tmp/lykn-p12-a03-source/target/p12-a03/s04/cc01/deno-cache.
+Book prepended only /private/tmp/lykn-p12-a01-tools/bin. Native which npm node
+returned exit 1 with empty output for both PATHs. No npm, Node, Python or
+Elixir executable was invoked. XDG began empty. Only prior Deno npm/remote
+registry cache subtrees were copied to the separate warm Deno cache.
+
+All source logs below are retained in
+/private/tmp/lykn-p12-a03-source/target/p12-a03/s04/cc01/.
+materialize01 selected no testable blocks; materialize02 failed on uncached
+JSR manifest access; materialize03 selected zero Rust tests. None proves
+materialization. materialize04 ran the named current-host bridge test 1/1.
+Fresh extracted compiler.js, deno.json and deno.lock compared byte-identically
+with crates/lykn-lang/embedded/packages/lang/ files, including after final
+release build. Compiler SHA256
+76f96315e92fd9c48dafee5935a66bbb5ac97928b6acd91c29c7a2fecd954f4b.
+The final bin/lykn and target/release/lykn SHA256 both equal
+f2a6d73597f86be20e4586a58cb4c6b8d278b906b66d9ddbe194bde3e0266271.
+
+focused01 passed its selected payload test with an overly broad read grant
+and is unaccepted. focused02 passed 3/5 and failed two diagnostic/control assertions.
+focused03 passed 5/5 with exact read/write scopes, cached-only, no-prompt,
+deny-net and deny-run. Its missing-public-admission control actually invokes
+the same Lykn oracle. Its copied payload and separate main check remain
+distinct from actual Deno exports resolution. focused04 passed public 6/6
+and member 6/6 after adding the literal-glob filename negative.
+focused05 passed member 6/6, public 6/6 and source-module 10/10 with the
+selective fixture and contextual collision fixes.
+
+make check (check01) failed 120/122 CLI library tests on the two changed
+literal files snapshots. The .snap.new outputs were manually inspected,
+retained as macro-package-observed01.snap and runtime-package-observed01.snap,
+and only the expected arrays were manually updated. No auto-accept was used.
+check02 failed three member fixture tests. check03 failed one existing
+source collision diagnostic assertion. check04 passed the complete
+make check, including clippy, formatting, build, Rust tests, suite and
+490 documentation tests. Existing loopback gate access used narrow tool
+escalation. make test-publishing (publishing01.log) passed.
+make fresh-artifacts (fresh01.log) built the five current packages, and
+lykn dist (own-dist01.log) staged all five. The earlier fresh02.log is an
+earlier successful build, superseded by the final run. After the source
+commit, make check-cited-paths (citations01.log) passed 64 documents and 601
+historical citations.
+
+Explicit cargo test -p lykn-cli --test publishing_dry_run
+npm_dry_run_produces_expected_file_list -- --nocapture and
+cargo test -p lykn-cli --test publishing_real_packages
+real_packages_dry_run_npm -- --nocapture each exited 0 with
+"SKIP: npm not found on PATH". The two conditional bodies remain unrun.
+No npm packing or registry publication proof is claimed.
+
+cargo doc -p lykn-cli --no-deps used a fresh separate
+CARGO_TARGET_DIR=.../cc01/rustdoc-output01. rustdoc01.log exited 0 with
+three pre-existing warnings in config.rs:226 and main.rs:206 twice. Generated
+doc/lykn_cli/dist/fn.build_dist.html links PublicExports and describes the
+preflight and partial-output boundary; enum.DistError.html contains the new
+variant documentation. No unrelated warning fixes were made.
+
+### Native original-source controls
+
+Original Mycelium planning worktree HEAD
+10ea1cafb17dd5a05ac30aaee3552d9f021d77b4, clean for both input trees.
+Copied only project.json and packages from
+/Users/oubiwann/lab/lykn/mycelium/.worktrees/planning/project07-full-stack/artifacts/spikes/02-full-stack/full-stack-spike
+and sibling 01-turso-persistence/app. The copies under
+/private/tmp/lykn-p12-a03-s04-cc01/{native-producer,smoke-producer}
+matched the originals with diff -qr on packages and cmp on project.json.
+Original and overlay checks followed staging. Actual copied source SHA256
+workflow-checks.lykn 1b3af8306cee4d8c335bc2b03848a3e85fcc682cb2e85fd5de45167a2b515260,
+storage.lykn 1d4bca33f1d8ee31028becb5e80fe965a77ca6c0c607865f0f3c76fef48d88b6,
+and smoke mod.lykn e0c5c9a1bac554260266a5a5c1b275841a0726303ba90f04a7f09d7ff36d7c07.
+
+Each producer ran lykn dist. Its entire unchanged target/lykn/dist was copied
+to /private/tmp/lykn-p12-a03-s04-consumer-cc01/native or smoke. Each consumer
+ran deno install --config project.json --cached-only, reusing three packages
+and downloading zero. Only the owned target DB directories were created.
+The actual loader file was Mach-O arm64, SHA256
+262ffe6e4fd0dcb5aef9d5098bd93f09ab4e2ddab34ee9551bfd7b2e0488b916.
+The following exact invocations ran from the indicated copied workspace.
+The native workflow used narrow loopback tool escalation.
+
+```
+lykn run --no-prompt --cached-only --frozen --deny-run --deny-write --allow-net=127.0.0.1 --allow-read=./node_modules,./full-stack-spike/client.js --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI full-stack-spike/workflow-checks.js
+lykn run --no-prompt --cached-only --frozen --deny-run --deny-write --allow-net=127.0.0.1 --allow-read=./node_modules,./full-stack-spike/client.js --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node full-stack-spike/workflow-checks.js
+```
+
+native-deny01 exited 1 with NotCapable for the exact FFI library.
+native-workflow01 exited 0, RESULT passed 35, browserExecution not run.
+
+```
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node turso-smoke/mod.js -- smoke target/smoke01.db
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node turso-smoke/mod.js -- verify target/smoke01.db
+lykn run --no-prompt --cached-only --frozen --deny-net --deny-run --deny-write --allow-read=./node_modules --allow-env=NAPI_RS_NATIVE_LIBRARY_PATH,NAPI_RS_ENFORCE_VERSION_CHECK,NAPI_RS_FORCE_WASI --allow-ffi=./node_modules/.deno/@tursodatabase+database-darwin-arm64@0.8.4/node_modules/@tursodatabase/database-darwin-arm64/turso.darwin-arm64.node turso-smoke/mod.js -- verify target/absent01.db
+```
+
+smoke-run01 and smoke-verify01 exited 0, creating/querying and reopening
+read-only in a new process. smoke-absent01 exited 1 with entity not found.
+Independent native !-e and !-L checks before and after confirmed no absent DB.
+Scope is macOS ARM64, Deno 2.9.6, Turso 0.8.4, warm registry cache and native
+OS IO trust. Browser, other platforms, cold registry and global FFI were not
+tested.
+
+### Book author evidence
+
+Book target/p12-a03/s04/cc01/tools01.log records make test-build, 15 passed.
+From SOURCE cwd the actual command was
+
+```
+lykn test --docs /private/tmp/lykn-p12-a03-book/src/part3/chapter16/6-module-design.md --docs /private/tmp/lykn-p12-a03-book/src/part6/chapter30/4-lykn-cli.md --docs /private/tmp/lykn-p12-a03-book/src/part6/chapter31/5-deployment.md --fence lisp
+```
+
+book-fences01 exited 0 with 19 passed, 0 failed. The actual
+target/lykn/test/doctest was immediately copied to book-doctest01 in the
+source log directory. This is compile-fence evidence. Separately the complete
+chapter 31 producer/consumer programs were recreated under
+/private/tmp/lykn-p12-a03-s04-cc01/book-example. The producer ran lykn dist;
+only package.json, entry.js, private.js and nested/helper.js were copied
+unchanged into the manual consumer, with cmp checks. The three programs were
+compiled to consumer/target. lykn run --no-prompt --cached-only target/root.js
+printed 42, target/helper.js printed 7, and target/private.js exited 1 with
+ERR_PACKAGE_PATH_NOT_EXPORTED. Actual logs are book-example-stage01,
+book-root01, book-helper01 and book-private01.
+
+For book01 I performed the four native !-e/!-L checks myself immediately
+before render01. Although the renderer exited 0, that is author self-check
+and remains unaccepted. CDC independently performed four separate native
+checks of !-e and !-L on exact BOOK/target/p12-a03/s04/cc01/book02 and
+render02.log, all exit 0, and released the exact command. I then ran from
+BOOK cwd with the strict Book PATH and narrow existing network escalation
+
+```
+make build-mdbook PUBLISH_CONTENT=target/p12-a03/s04/cc01/book02 > target/p12-a03/s04/cc01/render02.log 2>&1
+```
+
+Exit 0. The retained normal HTML and EPUB are under
+BOOK/target/p12-a03/s04/cc01/book02. The renderer reported the existing
+mermaid 0.5.0 versus mdbook 0.5.4 warning. Inspected all three rendered HTML
+pages and the corresponding EPUB HTML, including complete chapter 31 programs,
+local payload instructions, native scoped FFI recipe, cross-chapter links and
+section-name prose. EPUB nav.xhtml names all three pages. unzip -t passed
+without errors. EPUB SHA256
+b10da53aa3e6fa6da0cb88373133065556a678afdd11db10b5fac8423931d052.
+The result is author verification; independent acceptance remains with CDC.
