@@ -139,6 +139,10 @@ The [independent D27 rebase](artifacts/ordinary-typed-iterator-discard-rebase.md
 accepts `5c53f3f7` on published release `c1b83f64`.
 [Delivery 29](cc-prompt-iteration29.md) continues the bounded
 typed-discard case in the winning multi-clause arm.
+[Delivery 29 verification](artifacts/selected-typed-iterator-discard-delivery.md)
+accepts `2f15f7cb` on the published task branch. Wider geometry and
+typed-discard composition in the generator iterator lane remain open
+under TB-02.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

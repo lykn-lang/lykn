@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.52"
+version: "1.53"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -286,6 +286,11 @@ winning multi-clause arm. It starts on `codex/adt-typed-boundaries-21`
 from verified `5c53f3f7`. Luna 6 High implements and Sol 6.1 High
 independently reviews. The separately recorded D28 generator and
 Book work retains its own integration path.
+[Delivery 29 verification](artifacts/selected-typed-iterator-discard-delivery.md)
+accepts `2f15f7cb` on the published task branch. Exact replays prove
+selected-clause iterator isolation, private discard identity and
+unchanged source binding immutability. Wider shape and generator
+composition questions remain under TB-02.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -451,6 +456,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-16 v1.53. Accept selected-clause typed positional discard
+  projection after independent replay on the latest release base.
 
 - 2026-12-16 v1.51. Record independent acceptance of one typed
   positional discard in an ordinary iterator formal.
