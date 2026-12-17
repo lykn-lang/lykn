@@ -168,6 +168,35 @@ impl LocalTypes {
             .map(|declaration| declaration.constructor_refs.as_slice())
     }
 
+    /// Resolves a case spelling within one validated local owner.
+    ///
+    /// Unlike the legacy flat registry projection, this lookup cannot select
+    /// a case declared by another owner. `None` therefore means either that
+    /// the owner is not part of this unit or that its case set omits the
+    /// spelling; callers that already hold a resolved owner can distinguish
+    /// those situations before calling this method.
+    #[cfg(test)]
+    pub(super) fn case_for_owner(
+        &self,
+        owner: &OwnerRef,
+        spelling: &str,
+        forms: &[SurfaceForm],
+    ) -> Option<&CaseRef> {
+        if !Arc::ptr_eq(&self.unit, &owner.unit) {
+            return None;
+        }
+        let declaration = self.declarations.get(&owner.declaration)?;
+        if declaration.owner != *owner {
+            return None;
+        }
+        declaration.constructor_refs.iter().find(|case_ref| {
+            case_ref.owner == *owner
+                && self
+                    .constructor_at(forms, case_ref)
+                    .is_some_and(|constructor| constructor.name == spelling)
+        })
+    }
+
     pub(super) fn case_owner_name<'a>(
         &'a self,
         case: &CaseRef,
@@ -567,6 +596,82 @@ mod tests {
             failure
                 .to_string()
                 .contains("duplicate constructor 'Shared'")
+        );
+    }
+
+    #[test]
+    fn owner_relative_case_lookup_keeps_absence_and_unit_identity() {
+        let source = "(type Packet (Packed :number size))\n\
+                      (bind packet-alias Packet)\n\
+                      (bind :packet-alias selected (Packed 41))";
+        let first = crate::analysis::analyze(classified(source)).expect("first unit analyzes");
+        let second = crate::analysis::analyze(classified(source)).expect("second unit analyzes");
+
+        let owner = first
+            .local_types
+            .test_owner(0)
+            .expect("owner is registered");
+        let foreign_owner = second
+            .local_types
+            .test_owner(0)
+            .expect("foreign owner is registered");
+        let alias_owner = first
+            .lexical_owners
+            .module_binding_owner(crate::analysis::lexical_owners::ModuleBindingLocator {
+                source_ordinal: 2,
+                pair: 0,
+            })
+            .expect("real lexical preparation resolves the lowercase alias");
+        assert_eq!(alias_owner, &owner);
+
+        let packed = first
+            .local_types
+            .case_for_owner(alias_owner, "Packed", first.forms())
+            .expect("declared case resolves under its owner");
+        assert_eq!(
+            packed,
+            &first
+                .local_types
+                .test_case(0, 0)
+                .expect("case is registered")
+        );
+        assert_eq!(
+            first
+                .local_types
+                .case_for_owner(alias_owner, "Absent", first.forms()),
+            None,
+            "a known owner with an absent case remains a distinct probe"
+        );
+        assert_eq!(
+            first
+                .local_types
+                .case_for_owner(&foreign_owner, "Packed", first.forms()),
+            None,
+            "a same-shaped handle from another analyzed unit is rejected"
+        );
+        assert_eq!(
+            second
+                .local_types
+                .case_for_owner(&owner, "Packed", second.forms()),
+            None,
+            "foreign handles cannot resolve through the second unit"
+        );
+
+        // The compatibility registry deliberately retains its old flat view.
+        assert_eq!(first.type_registry().local_case("Packed"), Some(packed));
+
+        let aliased_spelling =
+            crate::analysis::analyze(classified("(type Packet (Pack-ed :number size))"))
+                .expect("hyphenated source case analyzes");
+        let aliased_owner = aliased_spelling
+            .local_types
+            .test_owner(0)
+            .expect("hyphenated source owner is registered");
+        assert!(
+            aliased_spelling
+                .local_types
+                .case_for_owner(&aliased_owner, "PackEd", aliased_spelling.forms())
+                .is_none()
         );
     }
 }
