@@ -1,11 +1,13 @@
-# Arc01 closing report — assembled for final independent acceptance
+# Arc01 closing report — independently accepted7/7
 
 2026-12-16. Assembler: coordinating CDC OpenAI gpt-6.1-sol high. Selected
 gpt-6-luna high CC contexts authored implementation and paired Book. The fresh
 approved gpt-6.1-sol high CDC context owns [independent arc verification](cdc-verification.md).
 All three children are independently closed10/10. The capability and actual
-delivery compose; final assembled-record acceptance remains that separate
-reviewer's gate. This report does not sign off its own assembly.
+delivery compose; the fresh reviewer independently accepted the committed
+assembly2df19a2f with all seven obligations satisfied. Final accepted-status/
+verification publication and exact remote receipt remain; this report does not
+sign off its own assembly.
 
 ## Capability and delivered state
 
@@ -72,8 +74,8 @@ No visual browser screenshot or human edition verdict is claimed.
 | C01 | Done: independent S01 abrupt capability and paired Book, preserved wider owner. |
 | C02 | Done: independent S02 statement/result roles and paired teaching; consumed negatives intact. |
 | C03 | Done: independent S03 receiver/negative/Book proof and all ten child gates. |
-| C04 | Reproduced local composed compiler capability plus actual integrated delivery; final assembled assessment pending. |
-| C05 | Reproduced executable/prose/rendered Book composition and concrete residual owners; final assembled assessment pending. |
+| C04 | Done: reproduced composed compiler capability plus actual integrated delivery; fresh assembled assessment accepts it at2df19a2f. |
+| C05 | Done: reproduced executable/prose/rendered Book composition and concrete residual owners; fresh assembled assessment accepts it at2df19a2f. |
 | C06 | Done: all three exact paired source CI and Book publication endpoints succeeded. |
 | C07 | Done: all three planning closing packets normally pushed/read back with preserved histories; final arc record publication/receipt still required. |
 
@@ -146,3 +148,13 @@ synthesizes all three child analyses and concrete follow-through, not a causal
 model comparison or adopted framework change. Final independent closure must
 check this report, actual receipts and honest bubble-up, then final planning
 record publication/readback follows. Stop at Arc01; Arc02 remains unopened.
+
+Final independent assessment follow-through: the fresh approved CDC inspected
+this actual committed assembly, complete child/arc/project records, all six
+exact hosted receipts, rolling asset metadata, live refs and preserved planning
+patch/content proof. It grants assembled acceptance with all thirty child and
+seven arc rows reconciled. Its only requested metadata correction was the stale
+C05 note saying the already-accepted preservation exception awaited the Operator;
+that note is corrected without altering historical observations. The final
+normal publication/readback of this accepted record and independent verification
+is the remaining receipt step, not an unrun compiler/Book or scope gate.

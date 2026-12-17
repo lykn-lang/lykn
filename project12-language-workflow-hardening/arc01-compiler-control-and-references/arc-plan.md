@@ -1,10 +1,12 @@
 # Arc01 — Compiler control flow and references
 
-Status: ready for final independent closure assessment; version 1.9. All three
+Status: independently accepted7/7; final accepted-record publication/readback
+remains the receipt step; version 2.0. All three
 slices are closed10/10 with verified remote delivery, sourcec1b83f64 /
 Book8fa1a55d and S03 planning packet71a11adf. The Operator explicitly accepted
 only the documented historical initial rejected-render loss. Current technical
-composition passes; assembled arc acceptance is the remaining independent gate.
+composition and final assembled arc acceptance pass in the fresh independent
+CDC record at planning2df19a2f. No technical/process finding remains.
 Initial process noncompliance is preserved, never waived. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
@@ -150,6 +152,12 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v2.0: Fresh independent CDC accepts all seven arc obligations and
+  all thirty child rows at assembly2df19a2f, with live source/Book/planning and
+  all six hosted receipts independently reconciled. Corrected stale C05 pending-
+  Operator note; documented loss was explicitly accepted. Final accepted-record
+  normal publication/readback remains the receipt step. Stop before Arc02.
 
 - 2026-12-16 v1.9: S03 closes10/10 at c1b/8fa with successful exact-SHA source
   CI, public Book Pages/latest EPUB and complete planning packet71a11adf.

@@ -1,4 +1,4 @@
-# Arc01 independent CDC verification — technical composition reproduced; closure held
+# Arc01 independent CDC verification — assembled closure accepted; final publication receipt pending
 
 2026-12-16. Reviewer: fresh independently assigned OpenAI gpt-6.1-sol high
 context `/root/p12_arc01_cdc/arc_independent_cdc`. Coordinating CDC/closure
@@ -16,15 +16,16 @@ handed over after CC and coordinating CDC stopped. This reviewer uses only
 new ignored `target/p12-a01/arc-independent/` outputs and this uncommitted
 record; no implementation, Book, index, ref, fetch, integration or push changes.
 
-**Current verdict:** the bounded compiler and Book changes compose at c1b/8fa.
-No technical finding remains; both identified Book wording defects are resolved.
-S03-01–07's technical/Book criteria are supported by fresh and explicitly
-retained independent evidence. Formal S03 and Arc01 acceptance remain held:
-S03-08 has an irrecoverable historical preservation exception requiring
-Operator disposition; S03-09/10 and resulting arc delivery rows are pending.
-The source evidence below remains valid on unchanged c1b. No exception is
-waived by technical success. Final current-pair checks and ownership yield are
-recorded after the initial5359 observations below.
+**Current verdict:** independently accepted assembled Arc01 capability, Book,
+delivery and closing records at planning2df19a2f / sourcec1b83f64 / Book8fa1a55d,
+subject only to publishing this final verification and accepted-status metadata
+and checking the actual final remote receipt. All seven arc obligations are
+satisfied as assessed in the final assembled-closure addendum below. No technical
+finding remains. The Operator explicitly disposed only the disclosed historical
+initial-render loss; original late intake remains noncompliant history.
+Earlier held/pending snapshots below retain their actual cutoffs and are
+superseded by the dated disposition, delivery and final assessment sections.
+No not-yet-published final receipt or Arc02 authority is claimed.
 
 ## Governing intake and scope
 
@@ -345,3 +346,128 @@ synchronization and all authorized integration/push operations; this reviewer
 performs no product, index, ref or external mutation. This additive record is
 yielded for preservation, pending the requested exact final delivery/workflow
 and closure-record follow-up.
+
+## Final assembled closure assessment — 2026-12-16, planning2df19a2f
+
+Reviewed the actual clean committed assembly at
+`2df19a2f891d3ac81618636a89165ebd919554b1`: full arc closing report and
+retrospective, arc/project plans and ledgers, complete final S03 author report,
+independent reviewer record, slice plan and ten-row ledger, and the bounded
+discovery/P07 receiving follow-through. The final author report's original
+publication placeholder is discharged by the later independent packet receipt;
+the synchronization receipt011951cf is not mislabelled as closing packet71a11adf.
+The four supporting artifacts match the tracked inventory. All issued prompts,
+failed attempts, corrected read-first checkpoint, three real refinements and
+the explicit narrow Operator disposition remain identifiable.
+
+The source and Book task trees remain clean at the exact independently reviewed
+c1b/8fa pair; their integrated homes also identify those exact commits. Inspected
+the actual release-home fresh-artifact log and8/8 maintained route results,
+covering the three slices, cold delivery and negative controls. No source or
+Book drift invalidates the prior independent technical/prose/native/fence/render
+proof. No unchanged full suite was rerun for planning-only assembly.
+
+### Live source, Book and planning delivery checks
+
+Read-only `git ls-remote` independently confirmed:
+
+| Remote ref | Actual observed pin |
+| --- | --- |
+| lang github/main |7f7da5ab0884b7a981252e0665e2bc699c5973d7 |
+| lang github/release/0.6.x |c1b83f6447b218b747432f16ab1e0fb44c5e91d0 |
+| Book origin/main |8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199 |
+| lang github/planning |71a11adfc9c8c5fa3c8d0aa910f43fe5937ec369 |
+
+The local assembled2df record follows that published S03 packet; its final
+verification/status publication has not yet happened at this cutoff. Read-only
+ancestry checks establish011951cf→71a11adf→2df. No fetch or ref/index mutation
+was performed by this reviewer.
+
+Native `gh run view` independently confirms all six exact paired receipts are
+completed SUCCESS at their recorded source/Book SHAs:
+
+| Slice | Source CI | Book publication |
+| --- | --- | --- |
+| S01 | [49910575200](https://github.com/lykn-lang/lykn/actions/runs/49910575200) atd1680619 | [49910577831](https://github.com/cnbbooks/lykn/actions/runs/49910577831) at222035bf |
+| S02 | [49914705605](https://github.com/lykn-lang/lykn/actions/runs/49914705605) at97e959a4 | [49914720501](https://github.com/cnbbooks/lykn/actions/runs/49914720501) at38061f2e |
+| S03 | [49954399612](https://github.com/lykn-lang/lykn/actions/runs/49954399612) atc1b83f64 | [49954415822](https://github.com/cnbbooks/lykn/actions/runs/49954415822) at8fa1a55d |
+
+Final source CI shows six successful jobs: publishing pipeline, lint, bundle
+size, documentation, Rust/JS/Lykn tests and Layer2 Rust integration. Final Book
+build and deploy both succeed, with EPUB and github-pages artifacts. Its hosted
+Node20-deprecation/forced-Node24 annotations remain non-failing implementation
+warnings, not local Node execution. Read-only GitHub asset metadata independently
+identifies uploaded `lykn-latest.epub`893463130,143720250bytes, updated
+2026-12-17T01:53:36Z, server-reported digest
+`sha256:f1c3cad77f72adca68ec1f17e8937126d1f61ed84ef129aede71f86c970d9f37`.
+This is inspection of the publication/asset receipts, not a browser screenshot
+or a claim to have downloaded and independently hashed the143MB asset.
+
+The first sandboxed Git/gh queries failed DNS/API connection; tool-approved
+read-only reruns supplied the actual receipts above. No weaker offline claim
+was substituted for live verification.
+
+### Separately requested active-branch synchronization and foreign preservation
+
+Read the actual Lykn inventory helper and complete before/after logs. Its
+comparison uses each checked-out named branch's exact-name GitHub counterpart,
+separately reporting configured upstream; lang main's macpro upstream therefore
+does not substitute for github/main. The post-sync observations show all matching
+counterparts0/0, six unchanged clean detached snapshots, local-only branches
+preserved, and the same four unrelated untracked build/dist logs. This is a
+review of the completed inventory at its recorded cutoff, not a fresh sweep
+or acceptance of unrelated implementations.
+
+Independently ran read-only `git cherry` from preserved original planning03
+recovery ref to011951cf: all23 local patches are minus/equivalent. Direct tree
+diff contains only the ten remote P13/P14/README files,1368 insertions; the four
+remote commits' tipf537 is an ancestor. No P09/P12 content is dropped by that
+reconciliation. The recorded all-writer handoff precedes canonical adoption,
+and its window was promptly released. Subsequent foreign author ancestry stays
+with the linear canonical history; final own changes remain explicit-path
+metadata. No unrelated branch was pushed or historical local-only lineage
+rebased merely because a release advanced. This separate request is accounted
+for without broadening the compiler/Book acceptance.
+
+### Seven-row acceptance, bubble-up and retrospective judgment
+
+| Arc row | Final independent assessment |
+| --- | --- |
+| C01 | S01 bounded abrupt identity/value-match capability and paired teaching are independently reproduced and delivered; wider JSCF remains owned. |
+| C02 | S02 grammar-owned statement/result roles, effects and consumed negatives are independently reproduced and delivered with paired teaching. |
+| C03 | S03 receiver/property/key/nearest-shadow/namespace and runtime/Book controls pass; all ten child rows close with actual delivery and the precise accepted historical exception. |
+| C04 | Fresh one-candidate composition, genuinely coupled controls, maintained native/public/browser/JSON/cold execution, retained exact-source full gates and actual integrated-location proof satisfy the composed compiler capability. |
+| C05 | Complete ten-page prose/native/fence/whole-Book/render/navigation evidence composes; residual witness, owner and re-entry trigger remain concrete. The Operator disposition resolves the historical evidence-loss hold. |
+| C06 | All three exact source/Book endpoints and CI/publication receipts are independently reconciled against live hosted state; no language package/tag or wider-main promotion is inferred. |
+| C07 | All slice planning closes reached reconciled remote planning, including complete S03 packet71a11adf. Final arc verification/status publication and its actual readback remain the last receipt step. |
+
+The three-slice count, all thirty child rows, seven arc rows and bounded
+specified-versus-delivered scope reconcile. Append-only discovery follow-through
+closes only the mapped subsets; P07 UNUS-IF-01/A3-04 remains open with the exact
+witness and unchanged bounded assignment trigger. It accurately distinguishes
+the repaired member initializer from the still-untracked plain structural-if
+read. No missing implementation or Book obligation is disguised as a deferral.
+
+The retrospective synthesizes all three children, including CDC's initial
+catch-role misinterpretation, insufficiently specific grammar-reuse recipe,
+the corrected intake sequence, conflicting old literal render destination,
+two prose findings, infrastructure failures and successful writer handoffs.
+Recommendations have concrete future owners and limits; they do not claim
+model comparisons, a controlled effectiveness result or an adopted framework
+change. The project bubble-up correctly delivers Arc01 while leaving remaining
+dependency/staging/recipe arcs and application/browser/human-edition gates open.
+No Arc02 authorization follows.
+
+**Independent assembled Arc01 acceptance is granted**, conditional only on
+publishing this final verification and accepted-status metadata and obtaining
+the exact final remote readback. One stale status note must be corrected in
+that metadata update: current arc ledger C05 still says the preservation
+exception awaits the Operator, although it has been explicitly accepted. Keep
+the original held observations as history while updating the current note and
+C04/C05/current closure status. This is a metadata correction, not a reopened
+technical/process finding or another exception.
+
+I do not claim the not-yet-published final receipt. This reviewer yields the
+record to coordinating CDC for the authorized final commit/normal push, with
+one narrow exact-receipt follow-up remaining. No implementation, Book, ref,
+index, integration or external write was performed during this final assessment.

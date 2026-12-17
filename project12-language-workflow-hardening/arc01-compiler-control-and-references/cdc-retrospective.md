@@ -102,3 +102,13 @@ intact. No source/Book drift invalidates the exact current technical proof.
 The final independent reviewer must still assess the actual committed closing
 assembly and its eventual planning publication; this author's retrospective
 does not stand in for that judgment.
+
+Independent close follow-through: fresh CDC assessed the complete committed
+assembly2df19a2f and reconciled all seven arc/thirty child rows, live paired refs,
+all six exact hosted receipts, rolling EPUB metadata and planning patch/content
+preservation. It accepts the capability, scope/bubble-up and this retrospective.
+Its only remaining correction was a stale C05 pending-Operator note; current
+metadata now accurately records the already accepted historical loss. No new
+technical finding, weaker gate or implementation correction was needed. Final
+accepted-record publication/readback remains the receipt step; this does not
+turn the retrospective's local recommendations into adopted framework policy.
