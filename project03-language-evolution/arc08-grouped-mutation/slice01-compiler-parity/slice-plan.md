@@ -27,3 +27,7 @@ CDC readiness covers the real native classifier and emitter, the public
 classifier, existing statement/lexical policies and host entrypoints. The
 assignment identifies the known difference in ordinary cell target admission,
 the non-value tail rule, and a distinguishing runtime trace.
+
+The first [correction](cc-prompt-iteration01.md) addresses native scope
+diagnostics and Clippy before acceptance. The original candidate and its
+positive runtime output remain review evidence.
