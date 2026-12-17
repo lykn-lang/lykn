@@ -72,3 +72,16 @@ binding readiness in observer only; unchanged prior checks remain subject to
 new independent applicability. Fresh explicit Luna/high implementation/review
 contexts replace completed contexts without resetting history/budget. Original
 four native modes and every RF obligation remain required.
+
+## Independent0715 generated-syntax return
+
+All RFs remain open. [Fresh CRC review](artifacts/refinement05-crc-review.md)
+rejected0715's actual byte-identical emitted observer at the activation catch;
+no0715 IAB action occurred. Actual source full make exited0 but misses this client
+parse defect. A separate verified native13-input parser invocation also failed
+on those exact bytes ([method](artifacts/refinement05-parser-method.md),
+[raw error](artifacts/refinement05-parser-failure.log)). This is an authored
+observer topology defect, not a product/compiler claim. Prompt06 is current,
+fourth actual repair within cap5; exact minimal closure repair, real13-file syntax
+check and independent lexical/served review precede any fresh root IAB release.
+No original case, native mode or row is dropped; old58f failure stays failed.

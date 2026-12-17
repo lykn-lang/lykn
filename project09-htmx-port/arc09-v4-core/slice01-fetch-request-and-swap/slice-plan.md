@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
 status: active
-version: "1.5"
+version: "1.6"
 ---
 
 # Usable v4 Fetch request and selected swap
@@ -26,15 +26,17 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The current assignment is [cc-prompt-iteration05.md](cc-prompt-iteration05.md),
+The current assignment is [cc-prompt-iteration06.md](cc-prompt-iteration06.md),
 required-full with this plan and [ledger](ledger.md). The initial
 [cc-prompt.md](cc-prompt.md) is preserved. Five executed repair passes maximum;
 new contexts never reset the budget. Refinement01 returned for further readiness
 correction; prompt02 was superseded before dependent source edits. Prompt03
 started the second repair phase; prompt04 continued it before returning58f,
-which failed its first actual upstream native specimen. Prompt05 is the third
-actual repair cycle. All five issued documents are preserved;02 was unexecuted,
-03/04 one executing phase. No budget reset and no RF acceptance.
+which failed its first actual upstream native specimen. Prompt05's third repair
+returned0715 and failed independent generated-syntax review before IAB. Prompt06
+is the fourth actual cycle (one further actual cycle remains after it). All six
+issued documents are preserved;02 was unexecuted,03/04 one executing phase.
+No budget reset and no RF acceptance.
 Supporting evidence in
 `artifacts/` serves actual validation/reproduction/review: command summaries,
 failures, exact candidate/tool IDs, primary/raw native receipts and review. Use
@@ -162,7 +164,55 @@ actual example startup remain execution prerequisites, not asserted successes.
   first-native fixture failure. Active third actual repair, observer-only scope/
   typed results, preserved failed inputs and fresh same-model role contexts.
 
+- 2026-12-17 `cc-prompt-iteration06.md`: predecessor05 returned by fresh CRC for
+  actual generated observer syntax failure before IAB. Active fourth actual
+  repair, exact activation try/catch boundary plus real native13-input syntax
+  validation, unchanged observer-only scope and original native obligations.
+
 ## Actual role dispatch and directive acknowledgement
+
+2026-12-17 refinement06 issue: source0715a43d229d6e2aceef736199876d878a801ab1
+is clean; observer-only changes restore20 module helpers/Map/boolean but its
+activation catch is malformed. [Fresh CRC review](artifacts/refinement05-crc-review.md),
+SHA-256 `0feebc38cc59a962696d283999702e64a2b519322e825536ceb0cda0bff11c96`,
+independently rebuilt byte-identical output and actual Deno2.9.6 check failed
+at602:14. No0715 browser or candidate-mode action occurred; all rows remain open.
+The [complete source-gate log](artifacts/refinement05-make-check.log.gz) inflates
+to SHA-256 `3da94b04d07999a1a166ba408a07318e93db4c4a2e29f73f01a111e9ab04dd05`;
+the original shell captured exit0 immediately after make. It is repository-gate
+evidence, not proof that the generated client parses.
+
+CDC/root independently inspected the actual authored/emitted function: guard
+tail705 closed the enclosing try before registrations; catch became a bare call.
+The minimal prescribed repair moves that one close to the catch tail. Preserve
+the existing guard/semantics; no compiler/product change. A verified existing
+native esbuild0.25.5 direct13-input browser-chain parse/transform invocation
+also exited1 at observer561:2. Its [method/input record](artifacts/refinement05-parser-method.md)
+and [raw failure](artifacts/refinement05-parser-failure.log), SHA-256
+`a2c4c17123ecb99fd15a3d363483b3a08c9ab90aa90cdd93d6ee2a94ccb28d16`,
+are retained.06 requires the same real tool to parse corrected13 inputs with
+actual exit0 plus direct lexical/try-catch inspection, not a fake DOM or new
+authored validator. Parser output is never served or substituted for Lykn output.
+
+The [0715 manifest](artifacts/refinement05-served-manifest.sha256), SHA-256
+`4fdbf4558460dfd6d7c7fc4fbec93415d9246e88ebb882b373c563883d631acb`,
+and [returned CC record](artifacts/refinement05-cc-record.md) remain historical.
+The record's claimed full-text extents conflict with actual pinned files
+(05=166lines, dispatch plan=352); retain those claims but require explicit
+correction/reload of uncovered text before06 edits, not a comprehension quiz.
+Do not promote reading attestation into independently established coverage.
+The earlier wrong-cwd server500 is preserved as actual
+[headers, lossless gzip](artifacts/refinement05-cwd-failure.headers.gz)/[body](artifacts/refinement05-cwd-failure.body),
+followed by a corrected-cwd200 and zero-ingress preflight in the CC record.
+Port8139 has no listener; both bad copies stay frozen, no retry of the old page.
+
+Same actual fresh Luna/high CC/CRC contexts and ownership continue. This is the
+fourth actual repair after independent return, not a numbering/context reset;
+root approved the existing-budget syntax/topology correction. Author verified
+the native binary version/hash/help and actual bad13-input counterexample;
+consequential correction/check choices are resolved in06. Original native modes,
+acceptance rows and root-exclusive IAB remain required after new independent
+byte readiness. One further actual repair remains after this cycle under cap5.
 
 2026-12-17 observed native failure and refinement05: source candidate
 `58f9855c15705562c218521ed1259896855e0fee` was clean. Its actual full make check

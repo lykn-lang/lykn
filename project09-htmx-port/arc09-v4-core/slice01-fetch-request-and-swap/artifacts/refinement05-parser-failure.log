@@ -1,0 +1,8 @@
+✘ [ERROR] Expected "finally" but found "listenRuntime"
+
+    target/lykn/build/htmx-v4-example/observer.js:561:2:
+      561 │   listenRuntime("htmx:config:request");
+          │   ~~~~~~~~~~~~~
+          ╵   finally
+
+1 error
