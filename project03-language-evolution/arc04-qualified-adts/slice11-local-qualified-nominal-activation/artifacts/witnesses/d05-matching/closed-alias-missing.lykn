@@ -1,0 +1,4 @@
+(type First Away (Here :string name))
+(bind alias First)
+(match (First:Here "hello")
+  ((alias:Here name) name))

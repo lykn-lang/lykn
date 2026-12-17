@@ -1,0 +1,6 @@
+(type First (Here :string name))
+(type Second (Here :string name))
+(type Box (One :First value))
+(match null
+  ((Box:One (Second:Here name)) name)
+  (_ "fallback"))

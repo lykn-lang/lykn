@@ -1,0 +1,12 @@
+(exports make-label describe-label)
+
+(type Label (Text :string value))
+
+(func make-label :args (:string value) :returns :any
+  :body (Label:Text value))
+
+(func describe-label :args (:any candidate) :returns :string
+  :body
+  (match candidate
+    ((Label:Text value) value)
+    (_ "foreign")))

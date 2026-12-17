@@ -1,0 +1,30 @@
+(type Label (Text :string value))
+(bind sample (Label:Text "hello"))
+(bind key (Symbol:for "lykn.adt.owner.v1"))
+(bind expected-token (get sample key))
+(bind foreign-token (Symbol "other"))
+(bind effects (array))
+
+(func specimen :args (:any token :string tag) :returns :any
+  :body
+  (bind value (obj))
+  (Object:define-property value key
+    (obj :get (fn () (effects:push "brand") token)))
+  (Object:define-property value "tag"
+    (obj :get (fn () (effects:push "tag") tag)))
+  (Object:define-property value "value"
+    (obj :get (fn () (effects:push "payload") "hello")))
+  value)
+
+(func show :args (:any value) :returns :any
+  :body
+  (set! effects:length 0)
+  (bind result
+    (match value
+      ((Label:Text text) text)
+      (_ "fallback")))
+  (console:log result (effects:join ",")))
+
+(show (specimen expected-token "Text"))
+(show (specimen foreign-token "Text"))
+(show (specimen expected-token "Unknown"))

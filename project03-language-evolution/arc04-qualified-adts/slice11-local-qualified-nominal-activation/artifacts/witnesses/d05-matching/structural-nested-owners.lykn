@@ -1,0 +1,12 @@
+(type Label (Text :string value))
+(type Author (Text :string value))
+(bind label (Label:Text "label"))
+(bind author (Author:Text "author"))
+(func classify :args (:any subject) :returns :string
+  :body
+  (match subject
+    ((obj :left (Label:Text left) :right (Author:Text right)) (+ left ":" right))
+    (_ "fallback")))
+(console:log "correct" (classify (obj :left label :right author)))
+(console:log "swapped" (classify (obj :left author :right label)))
+(console:log "plain" (classify (obj :left (obj :tag "Text" :value "plain") :right author)))

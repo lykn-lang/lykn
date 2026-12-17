@@ -1,0 +1,7 @@
+(type First Away (Here :string name))
+(bind alias First)
+
+(func describe :args () :returns :string
+  :body
+  (match (alias:Here "hello")
+    ((First:Here name) name)))

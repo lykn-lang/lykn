@@ -1,0 +1,6 @@
+(type Label Here)
+(kernel:if true
+  (match null
+    (Label:Here true)
+    (_ false)))
+(console:log (typeof Label))

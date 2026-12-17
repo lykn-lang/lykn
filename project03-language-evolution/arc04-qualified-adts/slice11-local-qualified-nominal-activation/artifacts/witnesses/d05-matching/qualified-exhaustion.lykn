@@ -1,0 +1,14 @@
+(type Label Absent)
+(bind label Label)
+
+(try
+  (bind unused
+    (match null
+      (label:Absent "unexpected")))
+  (console:log unused)
+  (catch error (console:log "value" error:message)))
+
+(try
+  (match null
+    (label:Absent (console:log "unexpected")))
+  (catch error (console:log "statement" error:message)))

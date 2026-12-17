@@ -1,0 +1,21 @@
+(type Label Missing (Text :string value))
+(type Author (Text :string value))
+(bind good (Label:Text "nominal"))
+(bind other (Author:Text "foreign"))
+(bind key (Symbol:for "lykn.adt.owner.v1"))
+(bind inherited (Object:create good))
+(bind unknown (obj :tag "Unknown" :value "unknown"))
+(Object:define-property unknown key (obj :value (get good key)))
+(func classify :args (:any subject) :returns :string
+  :body
+  (match subject
+    ((Label:Text text) text)
+    (_ "fallback")))
+(console:log "own" (classify good))
+(console:log "inherited" (classify inherited))
+(console:log "other" (classify other))
+(console:log "plain" (classify (obj :tag "Text" :value "plain")))
+(console:log "unknown" (classify unknown))
+(console:log "null" (classify null))
+(console:log "primitive" (classify "Text"))
+(console:log "missing" (classify undefined))

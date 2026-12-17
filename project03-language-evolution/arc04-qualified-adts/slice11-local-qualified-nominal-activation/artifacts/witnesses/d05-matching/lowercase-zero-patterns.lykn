@@ -1,0 +1,11 @@
+(type Presence Available Unavailable)
+(bind lower Presence)
+(func classify :args (:any subject) :returns :string
+  :body
+  (match subject
+    (lower:Available "available")
+    ((lower:Unavailable) "unavailable")
+    (_ "fallback")))
+(console:log (classify Presence:Available))
+(console:log (classify Presence:Unavailable))
+(console:log (classify (obj :tag "Available")))

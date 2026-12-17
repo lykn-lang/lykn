@@ -1,0 +1,2 @@
+result hello:hello
+events subject,outer,inner,guard,outer,inner,body

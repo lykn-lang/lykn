@@ -1,0 +1,12 @@
+(type Label (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(bind events (array))
+(bind sentinel (new Error "payload threw"))
+(bind item (Envelope:Wrapped (Label:Text "hello")))
+(Object:define-property item "payload"
+  (obj :get (fn () (events:push "payload") (throw sentinel)) :configurable true))
+(try
+  (match item
+    ((Envelope:Wrapped (Label:Text text)) text)
+    (_ "fallback"))
+  (catch error (console:log "thrown" (=== error sentinel) (events:join ","))))

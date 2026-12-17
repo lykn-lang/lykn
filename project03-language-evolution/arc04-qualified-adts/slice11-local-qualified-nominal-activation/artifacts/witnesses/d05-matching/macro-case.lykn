@@ -1,0 +1,17 @@
+(macro select-case (subject case-head fallback)
+  `(match ,subject
+     ((,case-head selected-value) selected-value)
+     (_ ,fallback)))
+
+(type Reading (Count :number value))
+(type Inventory (Count :number value))
+(bind reading Reading)
+(bind inventory Inventory)
+(bind reading-value (Reading:Count 11))
+(bind inventory-value (Inventory:Count 23))
+
+(console:log
+  (select-case reading-value reading:Count 0)
+  (select-case inventory-value inventory:Count 0)
+  (select-case inventory-value reading:Count 0)
+  (select-case reading-value inventory:Count 0))

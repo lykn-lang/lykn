@@ -1,0 +1,6 @@
+(import "./module-a.mjs" ((alias make-label make-a) (alias describe-label describe-a)))
+(import "./module-b.mjs" ((alias make-label make-b) (alias describe-label describe-b)))
+
+(bind a (make-a "first"))
+(bind b (make-b "second"))
+(console:log (describe-a a) (describe-b b) (describe-a b) (describe-b a))

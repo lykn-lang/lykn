@@ -1,0 +1,7 @@
+(import "lang/reader.js" (read))
+(import "lang/expander-browser.js" (expand))
+(import "lang/compiler.js" (compile))
+
+(bind input (Deno:read-text-file-sync (Deno:args:at 0)))
+(bind output (Deno:args:at 1))
+(Deno:write-text-file-sync output (compile (expand (read input))))

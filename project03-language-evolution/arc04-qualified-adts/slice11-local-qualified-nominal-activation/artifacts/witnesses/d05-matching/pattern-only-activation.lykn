@@ -1,0 +1,6 @@
+(type Local (Case :string value))
+(bind result
+  (match (obj :tag "Case" :value "plain")
+    ((Local:Case text) text)
+    (_ "fallback")))
+(console:log result (Object:is-frozen Local) (typeof Case))

@@ -1,0 +1,6 @@
+(type First (Here :string name))
+(type Second (Here :string name))
+
+(match (First:Here "first")
+  ((Second:Here name) name)
+  (_ "unexpected"))

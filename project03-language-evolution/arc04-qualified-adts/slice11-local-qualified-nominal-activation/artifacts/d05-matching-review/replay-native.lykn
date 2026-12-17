@@ -1,0 +1,89 @@
+(bind cli "/private/tmp/lykn-s11-execution/d05-review/target/native-final-lykn")
+(bind deno (Deno:exec-path))
+(bind decoder (new TextDecoder))
+(bind directory "/private/tmp/lykn-s11-execution/d05-review/target/native-final/")
+(bind selected-expectations (array "recursive-getters" "structural-nested" "closed-alias-complete"))
+(bind selected-rejections (array "closed-alias-missing" "closed-alias-tail" "mixed-roots"))
+(func invoke :args (:string program :any args) :returns :any
+  :body
+  (bind command (new Deno:Command program (obj :args args :stdout "piped" :stderr "piped")))
+  (command:output-sync))
+(func expect :args (:string name :string path :string expected) :returns :void
+  :body
+  (if (and (Deno:args:includes "subset")
+    (not (selected-expectations:includes name)))
+    (return))
+  (for-of mode (array "checked" "stripped" "kernel" "kernel-stripped")
+    (bind is-kernel (mode:starts-with "kernel"))
+    (bind stem (+ directory name "." mode))
+    (bind output (+ stem (? is-kernel ".json" ".mjs")))
+    (bind args (array "compile" path "-o" output))
+    (if (mode:includes "stripped") (args:push "--strip-assertions"))
+    (if is-kernel (args:push "--kernel-json"))
+    (bind compiled (invoke cli args))
+    (Deno:writeTextFileSync (+ stem ".compile.stderr") (decoder:decode compiled:stderr))
+    (if (!= compiled:code 0)
+      (throw (new Error (+ name " " mode " compile failed: " (decoder:decode compiled:stderr)))))
+    (bind runnable (+ stem ".mjs"))
+    (if is-kernel
+      (do
+        (bind written (invoke deno
+          (array "run" "--config" "/private/tmp/lykn-s11-execution/d05-review/frozen-public-escape-fix/project.json"
+            "--allow-read" "--allow-write=/private/tmp/lykn-s11-execution/d05-review/target"
+            "/private/tmp/lykn-s11-execution/d04-root/candidate/write-native-kernel.mjs" output runnable)))
+        (if (!= written:code 0)
+          (throw (new Error (+ name " writer failed: " (decoder:decode written:stderr)))))))
+    (bind executed (invoke deno (array "run" "--no-config" runnable)))
+    (bind actual (decoder:decode executed:stdout))
+    (Deno:writeTextFileSync (+ stem ".stdout") actual)
+    (Deno:writeTextFileSync (+ stem ".stderr") (decoder:decode executed:stderr))
+    (if (or (!= executed:code 0) (!= actual expected))
+      (throw (new Error (+ name " " mode " wrong output: " actual " " (decoder:decode executed:stderr)))))
+    (console:log "PASS" name mode)))
+(func reject :args (:string name :string path :string message) :returns :void
+  :body
+  (if (and (Deno:args:includes "subset")
+    (not (selected-rejections:includes name)))
+    (return))
+  (for-of mode (array "check" "compile" "stripped")
+    (bind args (? (= mode "check") (array "check" path)
+      (array "compile" path "-o" (+ directory name ".negative.mjs"))))
+    (if (= mode "stripped") (args:push "--strip-assertions"))
+    (bind result (invoke cli args))
+    (bind errors (decoder:decode result:stderr))
+    (Deno:writeTextFileSync (+ directory name "." mode ".diagnostic") errors)
+    (if (or (= result:code 0) (not (errors:includes message)))
+      (throw (new Error (+ name " " mode " wrong diagnostic: " errors))))
+    (console:log "REJECT" name mode)))
+
+(expect "recursive-getters" "/private/tmp/lykn-s11-execution/d05-review/recursive-getter-clauses.lykn"
+  "result hello:hello\nevents subject,outer,inner,guard,outer,inner,body\n")
+(expect "throwing-field" "/private/tmp/lykn-s11-execution/d05-review/throwing-field-identity.lykn" "thrown true payload\n")
+(expect "open-membership" "/private/tmp/lykn-s11-execution/d05-review/open-membership-boundary.lykn"
+  "own nominal\ninherited nominal\nother fallback\nplain fallback\nunknown fallback\nnull fallback\nprimitive fallback\nmissing fallback\n")
+(expect "structural-nested" "/private/tmp/lykn-s11-execution/d05-review/structural-nested-owners.lykn"
+  "correct label:author\nswapped fallback\nplain fallback\n")
+(expect "root-tdz" "/private/tmp/lykn-s11-execution/d05-root/witnesses/root-qualifier-tdz.lykn"
+  "before ReferenceError subject\nafter fallback subject\n")
+(expect "nested-tdz" "/private/tmp/lykn-s11-execution/d05-root/witnesses/nested-qualifier-tdz.lykn"
+  "unreached fallback 0\nreached ReferenceError payload\nafter hello payload\n")
+(expect "same-scope-normalized" "/private/tmp/lykn-s11-execution/d05-root/witnesses/same-scope-bindings.lykn" "first/second\n")
+(expect "closed-alias-complete" "/private/tmp/lykn-s11-execution/d05-root/witnesses/closed-alias-coverage.lykn" "hello\n")
+(expect "book-match-1" "/private/tmp/lykn-s11-execution/d05-root/book-fences/3-match-1.lykn" "count 7\n")
+(expect "book-match-2" "/private/tmp/lykn-s11-execution/d05-root/book-fences/3-match-2.lykn"
+  "reading 7\nmissing\nunrecognised input\nunrecognised input\n")
+(expect "book-guard-1" "/private/tmp/lykn-s11-execution/d05-root/book-fences/4-guards-1.lykn" "soup tomato\n")
+(expect "book-guard-3" "/private/tmp/lykn-s11-execution/d05-root/book-fences/4-guards-3.lykn" "first gala\n")
+(reject "closed-alias-missing" "/private/tmp/lykn-s11-execution/d05-root/witnesses/closed-alias-missing.lykn" "non-exhaustive match")
+(reject "closed-alias-tail" "/private/tmp/lykn-s11-execution/d05-root/witnesses/closed-alias-missing-tail.lykn" "non-exhaustive match")
+(reject "closed-wrong-family" "/private/tmp/lykn-s11-execution/d05-root/witnesses/closed-wrong-family.lykn" "different type")
+(reject "direct-any" "/private/tmp/lykn-s11-execution/d05-root/witnesses/open-missing-fallback.lykn" "explicit :any subject requires an unguarded fallback")
+(reject "book-coverage" "/private/tmp/lykn-s11-execution/d05-root/book-fences/4-guards-2.lykn" "non-exhaustive match")
+(reject "forward-root" "/private/tmp/lykn-s11-execution/d05-review/root-qualifier-tdz.lykn" "unknown owner 'Later' in qualified pattern")
+(reject "forward-nested" "/private/tmp/lykn-s11-execution/d05-review/nested-qualifier-tdz.lykn" "unknown owner 'Later' in qualified pattern")
+(reject "unknown-case" "/private/tmp/lykn-s11-execution/d05-root/witnesses/pattern-unknown-case.lykn" "unknown case 'Away' for type 'First'")
+(reject "pattern-arity" "/private/tmp/lykn-s11-execution/d05-root/witnesses/pattern-arity.lykn" "case 'First:Here' expects 1 pattern field(s), got 0")
+(reject "mixed-roots" "/private/tmp/lykn-s11-execution/d05-root/witnesses/mixed-root-owners.lykn" "mixed constructor types in match: expected 'First', found 'Second'")
+(reject "wrong-nested" "/private/tmp/lykn-s11-execution/d05-root/witnesses/nested-wrong-owner.lykn" "nested constructor type mismatch: expected 'First', found 'Second'")
+(reject "shadowed-owner" "/private/tmp/lykn-s11-execution/d05-root/witnesses/pattern-shadowed-owner.lykn" "unknown owner 'alias' in qualified pattern")
+(reject "inline-export" "/private/tmp/lykn-s11-execution/d05-root/witnesses/pattern-inline-export.lykn" "qualified patterns for inline/export type owner 'First' are not supported yet")

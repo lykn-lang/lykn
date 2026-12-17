@@ -1,0 +1,10 @@
+(type Label (Text :string first-name :string second-name))
+
+(bind label Label)
+(bind item (Label:Text "first" "second"))
+(func both :args (:any input) :returns :string
+  :body
+  (match input
+    ((label:Text label text) (template label "/" text))
+    (_ "fallback")))
+(console:log (both item))

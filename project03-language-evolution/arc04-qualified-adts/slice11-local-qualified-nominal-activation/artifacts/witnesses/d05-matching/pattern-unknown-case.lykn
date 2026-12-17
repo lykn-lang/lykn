@@ -1,0 +1,4 @@
+(type First Here)
+(match null
+  (First:Away true)
+  (_ false))

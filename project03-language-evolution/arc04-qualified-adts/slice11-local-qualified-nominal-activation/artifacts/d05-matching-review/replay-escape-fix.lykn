@@ -1,0 +1,24 @@
+(import "lang/mod.js" ((alias lykn compile-public)))
+(import "browser/compiler.js" ((alias compileLykn compile-browser)))
+(import "file:///private/tmp/lykn-s11-execution/d04-review/book-check/packages/lang/mod.js"
+  ((alias lykn compile-d04-public)))
+(import "file:///private/tmp/lykn-s11-execution/d04-review/book-check/packages/browser/compiler.js"
+  ((alias compileLykn compile-d04-browser)))
+(for-of specimen
+  (array
+    (array "unknown" "/private/tmp/lykn-s11-execution/d05-review/explicit-kernel-pattern.lykn")
+    (array "activation" "/private/tmp/lykn-s11-execution/d05-review/explicit-kernel-activation.lykn"))
+  (bind source (Deno:readTextFileSync (specimen:at 1)))
+  (for-of route
+    (array (array "public" compile-public compile-d04-public)
+      (array "browser" compile-browser compile-d04-browser))
+    (bind compiler (route:at 1))
+    (bind baseline (route:at 2))
+    (bind actual (compiler source))
+    (bind previous (baseline source))
+    (bind prefix (+ "/private/tmp/lykn-s11-execution/d05-review/target/escape-fixed/" (route:at 0) "/" (specimen:at 0)))
+    (Deno:writeTextFileSync (+ prefix ".mjs") actual)
+    (Deno:writeTextFileSync (+ prefix ".d04.mjs") previous)
+    (if (!= actual previous)
+      (throw (new Error (+ "escape output differs: " (specimen:at 0) " " (route:at 0)))))
+    (console:log "MATCH" (specimen:at 0) (route:at 0))))

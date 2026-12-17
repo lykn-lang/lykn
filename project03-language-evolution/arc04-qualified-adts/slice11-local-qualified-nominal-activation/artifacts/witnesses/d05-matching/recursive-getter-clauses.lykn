@@ -1,0 +1,21 @@
+(type Label (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(bind events (array))
+(bind inner (Label:Text "hello"))
+(bind outer (Envelope:Wrapped inner))
+(Object:define-property inner "value"
+  (obj :get (fn () (events:push "inner") "hello") :configurable true))
+(Object:define-property outer "payload"
+  (obj :get (fn () (events:push "outer") inner) :configurable true))
+(func subject :args () :returns :any :body (events:push "subject") outer)
+(bind result
+  (match (subject)
+    ((Envelope:Wrapped (Label:Text text))
+      :when (do (events:push "guard") false)
+      "guarded")
+    ((Envelope:Wrapped (Label:Text text))
+      (events:push "body")
+      (+ text ":" text))
+    (_ "fallback")))
+(console:log "result" result)
+(console:log "events" (events:join ","))

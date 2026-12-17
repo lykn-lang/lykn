@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.8"
+version: "1.9"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -95,6 +95,14 @@ Sol 6.1 High and Luna 6 High roles and authorized verification in both
 compilers, including the checked and stripped paths, before starting
 named guards. The existing construction, local-only ABI and separate
 integration boundaries still apply.
+
+D05 is independently accepted at compiler `33a5cc19` and Book `33e1bd03`.
+The [verification receipt](artifacts/d05-matching-verification.md) records
+native checked and stripped emission, the JavaScript kernel writer in both
+modes, Public and browser Source, and the paired Book lessons. The native
+closed-family proof follows resolved lexical owner identity. The current
+working branches carry the result. Named annotation guards are the next
+checkpoint in this slice.
 
 ## Outcome
 
@@ -239,6 +247,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.9. Record independent acceptance of qualified matching
+  and the paired Book §§10.3–10.4.
 - 2026-12-17 v1.8. Open qualified case matching and its paired Book
   lesson after the independently verified constructor checkpoint.
 - 2026-12-17 v1.7. Record independent acceptance of the local runtime

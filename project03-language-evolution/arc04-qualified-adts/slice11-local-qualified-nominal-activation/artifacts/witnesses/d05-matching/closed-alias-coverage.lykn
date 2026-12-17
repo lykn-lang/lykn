@@ -1,0 +1,5 @@
+(type First Away (Here :string name))
+(bind alias First)
+(match (First:Here "hello")
+  ((alias:Here name) (console:log name))
+  (alias:Away (console:log "away")))

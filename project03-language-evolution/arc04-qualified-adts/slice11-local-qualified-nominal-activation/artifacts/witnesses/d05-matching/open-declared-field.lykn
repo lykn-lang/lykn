@@ -1,0 +1,11 @@
+(type Label (Text :string value))
+(type Wrapper (One :any item))
+
+(func describe :args (:any input) :returns :string
+  :body
+  (match input
+    ((Wrapper:One (Label:Text value)) value)
+    (_ "fallback")))
+
+(console:log (describe (Wrapper:One (Label:Text "hello"))))
+(console:log (describe (Wrapper:One (obj :tag "Text" :value "hidden"))))

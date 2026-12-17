@@ -1,0 +1,48 @@
+(type Label Absent (Text :string value))
+(type Foreign (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(type Quiet Empty)
+(bind label Label)
+
+(func describe :args (:any item) :returns :string
+  :body
+  (match item
+    ((label:Text label-value) label-value)
+    (label:Absent "absent")
+    (_ "fallback")))
+
+(bind label-text (Label:Text "hello"))
+(bind wrapped (Envelope:Wrapped label-text))
+(console:log "qualified" (describe label-text))
+(console:log "zero" (describe Label:Absent))
+(console:log "foreign" (describe (Foreign:Text "hidden")))
+(console:log "plain" (describe (obj :tag "Text" :value "hidden")))
+(console:log "null" (describe null))
+(console:log "number" (describe 9))
+
+(match wrapped
+  ((Envelope:Wrapped (label:Text value)) :when false
+    (console:log "unexpected" value))
+  ((Envelope:Wrapped (label:Text value)) (console:log "nested" value))
+  (_ (console:log "unexpected fallback")))
+(set! wrapped:payload (Foreign:Text "hidden"))
+(console:log "nested foreign"
+  (match wrapped
+    ((Envelope:Wrapped (Label:Text value)) value)
+    (_ "fallback")))
+
+(console:log "if-let"
+  (if-let ((Label:Text value) label-text) value "fallback"))
+(console:log "if-let plain"
+  (if-let ((Label:Text value) (obj :tag "Text" :value "hidden"))
+    value
+    "fallback"))
+(when-let ((Label:Text value) label-text)
+  (console:log "when-let" value))
+(when-let ((Label:Text value) (obj :tag "Text" :value "hidden"))
+  (console:log "unexpected" value))
+(console:log "pattern-only"
+  (match null
+    (Quiet:Empty "unexpected")
+    (_ "fallback"))
+  (Object:is-frozen Quiet))

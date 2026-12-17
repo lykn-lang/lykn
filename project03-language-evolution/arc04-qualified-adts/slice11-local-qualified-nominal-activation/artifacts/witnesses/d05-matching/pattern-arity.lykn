@@ -1,0 +1,4 @@
+(type First (Here :string name))
+(match null
+  (First:Here true)
+  (_ false))

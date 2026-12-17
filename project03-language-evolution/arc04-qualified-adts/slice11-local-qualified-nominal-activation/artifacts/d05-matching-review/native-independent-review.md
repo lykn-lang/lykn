@@ -1,0 +1,106 @@
+# D05 native independent review
+
+2026-12-17. **PASS on exact compiler33a5cc19cb28cc48afbd15723c29b7658398938d**
+(treea6f1ae26ac4ed0d3cbe703765b233852c1d2b181), paired Book33e1bd03.
+Independently observed the final source worktree clean. No tracked changes,
+Python, CUA, mocks, product builds, Git mutations, integration or publication.
+Root owns the authoritative full gate, separately recorded in the joined receipt.
+
+## Actual source reviewed
+
+Read the complete15-file Rust diff and relevant surrounding matching/coverage
+and classification paths: lexical_owners/local_types/match_check/match_subject/
+analysis mod/pattern, sexpr/surface AST, classifier forms/mod, emitter context/
+forms/mod/source_names and protected_host. Read final sort fix and regression.
+
+Qualified occurrences receive per-unit identities on the actual post-expansion
+strict Source clone. They survive nested reclassification and are absent from
+quote/explicit escape and lax/kernel-only classification. Actual lexical owner
+and CaseRef facts validate aliases, arity, roots and declared nested field
+owners. The native producer proof consumes captured CaseRefs, including aliases,
+rather than using qualifier spelling as the owner. Proved coverage deconstructs
+authenticated patterns, uses real full-owner cases/field counts and preserves
+the prior guard-aware/structural truncations. A pattern's name alone is not a
+proof of a closed subject. Direct :any fallback policy remains independent.
+
+The emitter maps exact occurrences to linked token, normalized tag and normalized
+declared fields. Tokens initialize privately at each declaration; namespace
+shape is unchanged. Qualifier read precedes object/brand/tag checks; nested
+selection precedes nested qualifier, with clause-local field captures. The
+identity check has no strip/assertion gate. Existing no-match and host-reference
+paths, real clause control flow and inactive/inline compatibility stay explicit.
+
+## Frozen semantic replay
+
+Initial semantic freeze was native CLI SHA256
+789335a3af7f153cdbc47dd4c5a12e368a1082a5c0fab63deae7f96b3014b31e,
+preserved as target/native-pre-determinism-lykn. Lykn helper replay-native.lykn
+invokes that actual CLI and real Deno, and routes actual emitted native JSON
+through lang/compiler.js via the existing Lykn write-native-kernel helper.
+It does not implement a matcher, compiler or replacement writer.
+
+Independently passed12 sources in4 modes: checked, stripped, actual checked JSON
+through the maintained JS writer and actual stripped JSON through that writer.
+**48 exact runtime passes** covered recursive getters and false guards, original
+payload error identity, inherited/own nominal membership and all open failures,
+independent nominal children under a structural root, root/nested alias TDZ,
+same-scope normalized payload fields, complete closed aliases and4 positive Book
+fences. Stdout/stderr and compiler warnings remain in target/native-final.
+
+Thirteen negatives across native check/compile/stripped compile yielded
+**39 expected rejections**: closed alias missing arm, missing tail arm, wrong
+producer family, direct :any without fallback, Book guarded coverage, original
+forward-alias negatives, unknown case, arity, exact shared mixed-root message,
+wrong nested owner, shadowed owner and inline/export ABI hold.
+
+Book native oracle: positive outputs are count7; reading7/missing/two
+unrecognised-input lines; soup tomato; first gala. Guarded coverage fails at5:1
+with `non-exhaustive match: missing '(Filled _)'`. The later guarded Fruit arm
+warns at7:3 `unreachable match clause` and runtime still prints first gala.
+These are actual native checks, independent of the Public docs runner.
+
+## Preserved modes and old consumers
+
+replay-native-preservation.lykn compares actual generated JS AND default .d.ts
+to frozen D04 for6 sources, each strict and --no-strict: unknown/known explicit
+kernel patterns, old bare construction, inert quote/annotation, old inline
+export and D04 construction witness. **12 full-output and declaration pairs
+match exactly.** No output normalization or fake old implementation is used.
+Public/browser's known explicit-kernel defect is separately closed in
+public-independent-review.md.
+
+On the final native binary, independently compiled one private-owner module
+exporting ordinary factory/matcher functions, copied its exact emitted bytes
+to a second real module, compiled the actual consumer and executed real Deno.
+Output is exactly `first second foreign foreign`: each instance matches its own
+values and rejects the other evaluated instance. No imported namespace/token
+ABI is introduced by that test.
+
+## Found and closed generated-output nondeterminism
+
+The first native candidate allocated token gensyms by iterating the random-order
+qualified-pattern HashMap. Same actual CLI/source in independent processes
+swapped Label/Author token0/1 between identity-order-1.mjs and identity-order-4.mjs.
+Runtime links were consistent, but generated bytes were not reproducible.
+Reported immediately; root had Native sort by declaration ordinal then
+occurrence ID before allocating owner token names. Read the exact minimal
+repair and real regression that repeats16 fresh analyses/emissions.
+
+Final independent binary freeze SHA256:
+8d32daca3b51b44a9c523983918d710d998327481f5abce7a02e6aff27d51e54,
+at target/native-final-lykn. replay-native-determinism.lykn starts8 independent
+real CLI processes; all8 produce identical multiowner output. On that fixed
+binary reran the affected semantic subset: recursive getters, independent
+structural children and complete closed aliases across all4 modes (12 passes),
+plus missing/missing-tail/mixed-root check/compile/strip negatives (9 passes).
+This closes the finding. The earlier full48/39 results are honestly tied to the
+pre-sort binary; final subset and root's exact canonical gate establish repair
+composition without relabeling earlier evidence as a new full rerun.
+
+One reviewer subset helper initially used an unsupported method receiver on a
+parenthesized expression; corrected to named immutable arrays. Its original
+compiler error and ordinary unused-binding warnings are not D05 product findings.
+
+No native finding remains for this bounded D05 matching checkpoint. Named guards,
+final bridge removal/migration, exported owner ABI and full S11 acceptance remain
+open as recorded in the joined receipt.

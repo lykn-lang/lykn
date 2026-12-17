@@ -1,0 +1,17 @@
+(type Label Missing (Text :string value))
+(bind events (array))
+(func subject :args () :returns :any :body (events:push "subject") null)
+
+(try
+  (probe)
+  (catch error (console:log "before" error:name (events:join ","))))
+(bind Later Label)
+
+(func probe :args () :returns :string
+  :body
+  (match (subject)
+    ((Later:Text text) text)
+    (_ "fallback")))
+
+(events:splice 0)
+(console:log "after" (probe) (events:join ","))

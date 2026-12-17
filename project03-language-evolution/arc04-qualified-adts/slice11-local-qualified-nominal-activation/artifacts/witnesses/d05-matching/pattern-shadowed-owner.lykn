@@ -1,0 +1,7 @@
+(type First Here)
+(bind alias First)
+(func describe :args (:any alias :any item) :returns :boolean
+  :body
+  (match item
+    (alias:Here true)
+    (_ false)))

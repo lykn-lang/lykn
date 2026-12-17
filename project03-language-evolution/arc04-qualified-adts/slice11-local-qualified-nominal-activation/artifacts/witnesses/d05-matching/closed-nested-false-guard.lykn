@@ -1,0 +1,8 @@
+(type Label Missing (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(bind envelope (Envelope:Wrapped (Label:Text "hello")))
+(bind result
+  (match envelope
+    ((Envelope:Wrapped (Label:Text text)) :when false "guarded")
+    (_ "fallback")))
+(console:log result)

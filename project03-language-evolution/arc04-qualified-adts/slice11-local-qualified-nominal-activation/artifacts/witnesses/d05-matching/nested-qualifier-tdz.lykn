@@ -1,0 +1,22 @@
+(type Label Missing (Text :string value))
+(type Envelope Empty (Wrapped :Label payload))
+(bind events (array))
+(bind inner (Label:Text "hello"))
+(bind wrapped (Envelope:Wrapped inner))
+(Object:define-property wrapped "payload"
+  (obj :get (fn () (events:push "payload") inner) :configurable true))
+
+(console:log "unreached" (nested Envelope:Empty) events:length)
+(try
+  (nested wrapped)
+  (catch error (console:log "reached" error:name (events:join ","))))
+(bind Later Label)
+
+(func nested :args (:any subject) :returns :string
+  :body
+  (match subject
+    ((Envelope:Wrapped (Later:Text text)) text)
+    (_ "fallback")))
+
+(events:splice 0)
+(console:log "after" (nested wrapped) (events:join ","))

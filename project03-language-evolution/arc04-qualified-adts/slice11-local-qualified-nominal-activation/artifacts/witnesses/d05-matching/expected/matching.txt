@@ -1,0 +1,12 @@
+qualified hello
+zero absent
+foreign fallback
+plain fallback
+null fallback
+number fallback
+nested hello
+nested foreign fallback
+if-let hello
+if-let plain fallback
+when-let hello
+pattern-only fallback true

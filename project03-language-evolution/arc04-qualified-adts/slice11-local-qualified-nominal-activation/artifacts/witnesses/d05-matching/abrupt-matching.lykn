@@ -1,0 +1,22 @@
+(type Action Skip Stop (Keep :number value))
+(bind effects (array))
+(bind actions (array (Action:Keep 1) Action:Skip (Action:Keep 2)
+                    Action:Stop (Action:Keep 3)))
+
+(for-of action actions
+  (match action
+    (Action:Skip (continue))
+    (Action:Stop (break))
+    ((Action:Keep value) (effects:push value))
+    (_ (effects:push "unexpected")))
+  (effects:push "after"))
+
+(func choose :args (:any action) :returns :any :body
+  (return
+    (match action
+      ((Action:Keep value) :when false (return "wrong"))
+      ((Action:Keep value) (return value))
+      (_ "fallback"))))
+
+(console:log (JSON:stringify effects))
+(console:log (choose (Action:Keep 4)) (choose (obj :tag "Keep" :value 5)))
