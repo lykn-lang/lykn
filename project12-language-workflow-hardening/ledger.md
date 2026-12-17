@@ -19,7 +19,10 @@ planning55bf465f closes all10. S02 source90c/Bookadf product endpoints accepted:
 exact source50151891807 all6 and Book50151915950 Pages/latest success, actual
 public bytes/digest/integrated current routes. All10 child rows done with actual
 normal planning publication/readback eff0c22e975baead34440b0bd1dfab08432e1e51.
-S04/arc composition remain open.
+S04 full actual intake/reviewed pre-edit release027bb799 is published/read back,
+E01done/nineopen; CC implementation active in isolated task homes. Active
+planning records use /private/tmp/lykn-p12-a03-planning-sync01, preserving
+foreign canonicalP09 work. S04/arc composition remain open.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.
@@ -28,7 +31,7 @@ Book, integration or independent-review acceptance. Evidence begins as attested;
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | P12-01 | Arc01 delivers dependable control flow and reference diagnostics | Independent child reviews and composed typed throw/try/member controls on maintained affected routes | correctness-grade | DX03–05 | done | All three slices closed10/10; c1b/8fa runtime/native/Book composition and actual delivery reproduced; fresh independent arc assembly accepted at2df19a2f and actual acceptance publication a506080d independently confirmed | Existing broader JSCF/UNUS findings retain concrete residual owners; Arc01 closed7/7 |
 | P12-02 | Arc02 delivers explicit project configuration and scoped native setup | Conflicting/clean config controls, failed and passing native grants with resolved config/library paths | correctness-grade | DX01/07 | done | Arc02 closed6/6,20child rows; fresh independent13native/6union/457whole and normalformats, exact124/a830 CI/publication, final acceptance46a34beb and actual publication4f4d56e2 independently confirmed | Native runtime/setup claims remain distinct and warm macOS ARM64 bounded; residual owners stay open |
-| P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | open | [Arc ledger](arc03-portable-staging/ledger.md); S03 source8510/Bookf745 closed10/10 with actual planning13ee05da | Whole-workspace contract adopted; remaining three slices/composition open; no npm registry-readiness claim |
+| P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | open | [Arc ledger](arc03-portable-staging/ledger.md); S03/S01/S02 closed10/10 with actual planning13ee/55bf/eff0 receipts | S04 E01done/implementation active, assembled arc open; no npm registry-readiness claim |
 | P12-04 | Arc04 delivers verified provider/header/deployment recipes | Fresh generated provider four named tests, literal Headers assertions, actual tutorial deployment command | correctness-grade | DX06/08/10 | open | — | Network setup failure does not prove dependency incompatibility |
 | P12-05 | Every delivery change has a paired accepted Lykn Book update | Walk all twelve planned slices and final changed files against Book revisions, fence/runtime/command and rendered evidence | correctness-grade | Duncan 2026-12-16 follow-up | open | — | No slice closes with Book delivery postponed |
 | P12-06 | Accepted arcs compose into the source-first adopter workflow | Original HTTP workflow with actual count, relocated staged execution, generated provider tests and complete command recipe on exact composed revisions | correctness-grade | Project DoD | open | — | Mycelium owns app/browser acceptance and Chapter39 |
