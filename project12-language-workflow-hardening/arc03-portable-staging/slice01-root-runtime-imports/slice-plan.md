@@ -1,0 +1,86 @@
+# Slice01 — Portable root runtime imports
+
+Version1.0,2026-12-17. Status: issued, phase1 intake only;0/10 accepted.
+Second executed Arc03 child: S03→S01→S02→S04. Read [arc](../arc-plan.md),
+[ledger](ledger.md), [complete initial assignment](cc-prompt.md).
+
+Operator authorizes whole Arc03 Autonomous Mode, CDCgpt-6.1-sol high and fresh
+CCgpt-6-luna high/fork-none, paired source/Book, normal per-slice synchronization,
+release0.6/Bookmain pushes, exact source CI and public Pages/latest EPUB,
+planning receipts and independent closure. Stop before Arc04. No model or
+publication gate remains. Root is read-only transport; CDC owns integration.
+
+## Immutable inputs and ownership
+
+Source /private/tmp/lykn-p12-a03-source, codex/p12-a03-source,
+8510de1eae6b72c888e7b26dcd583d61675cd5b6. Book
+/private/tmp/lykn-p12-a03-book, codex/p12-a03-book,
+f745425741aa2d160ca338d4f7a09e910e89f9cd. Fresh GitHub fetch confirms both
+targets equal these pins. Initial sandbox DNS/Book metadata failures are
+retained in tool history; narrow authorized fetches succeeded. Planning is
+/Users/oubiwann/lab/lykn/lang/.worktrees/planning; foreign work/index preserved.
+S03 closed10/10 with actual planning13ee05da and final metadataeadc8830.
+
+Current native bin SHA256e4fa2e300f3c43c51407c62af1fec84eca2943adbd465a1cbcd36d03f046faec.
+Current-baseline readiness, not candidate acceptance: copied original app shape
+in /private/tmp/lykn-p12-a03-s01-readiness01 stages0 using8510; whole unchanged
+dist copied to /private/tmp/lykn-p12-a03-s01-relocated01 runs1 because Turso's
+root import is absent. stage8510.log/run8510.log and generated configs retain
+that actual red. Root input contains explicit auto, bare/prefix pinned Turso,
+build-namespace app alias, tasks/lint/plugin-dev fields; staged root has only
+workspace. Safe native PATH proved npm/node absent, exit1/nooutput.
+
+Separate Deno2.9.6 grammar readiness at
+/private/tmp/lykn-p12-a03-policy-readiness01 runs constant compiler output with
+auto/manual/none/true/false/null configs: six exit0; booleans deprecated but
+supported. Preserve those policy forms; do not narrow root settings to strings.
+This tests config acceptance, not native package installation on every platform.
+
+## Adopted bounded result
+
+Ordinary whole-workspace staging carries raw root runtime defaults once at
+the relocated root, explicit nodeModulesDir policy, and confined owned local
+targets plus compatibility aliases required by existing JS rewriting. Root
+external npm defaults contribute to runtime/tooling dependency metadata through
+S03's single fallible normalizer after exact member-alias ownership selection.
+Root local edges do not invent registry packages. Protected plugin/JSR and
+macro routes/member legacy conversion stay as specified by the joint arc
+contract. S02 owns member runtime maps and its retained generator alias red;
+S01 does not claim those already work. No graph scanner, new publishing mode,
+command, installer, grants or blanket root-config copy.
+
+Source recipe, admissibility, exact files, discriminating controls, full
+manifest and commands are in the preserved prompt. Book paired delivery:
+chapter30 CLI+project structure, chapter31 deployment and bounded chapter38
+deployment distinction. Teach complete actually executed relocation; no npm
+pack/readiness, browser-build or human-edition acceptance claim.
+
+CC owns only artifacts/cc-evidence.md and its supporting slice evidence during
+phase1. No product edits, helper authorship, candidate tests or renders before
+the CDC-reviewed committed pre-edit checkpoint. Phase2 CC owns allowed source /
+Book product files/index/build execution until stable committed yield. CDC
+then independently reviews/reproduces; serialize mutable execution. No other
+planning writes by CC. Both commit trailers and explicit paths are mandatory.
+
+## Acceptance and continuation
+
+Ten correctness rows start open; CC reports attestation, CDC accepts with
+independent actual evidence. Preserve initial/numbered prompts, every attempt,
+noncompliant history, failures and unique output paths. Maximum5 follow-ups.
+Native restricted PATH is transitive to all local source/publishing gates;
+two conditional npm test bodies remain explicitly unrun, not pack proof.
+Source full check, actual CLI/native/local controls, citations, own-bin/packages,
+changed Book fences, normal HTML/EPUB and actual navigation review are required.
+
+Then fresh main/release0.6/planning/Bookmain refs, recovery before necessary
+rebase, drift revalidation, FF-only normal source/Book push and exact hosted /
+public/integrated receipts; normal planning push/readback precedes formal10/10
+close and S02 dispatch. Closing report, independent verification, retrospective
+and arc/project bubble-up remain mandatory. No force/merge/tag/registry release.
+
+## Current assignment
+
+Read-first phase1 only. CC records complete receipts and actual source-cited
+contract in artifacts/cc-evidence.md, verifies clean immutable inputs, then
+yields. CDC will append and commit the actual phase2 decision after reviewing
+that evidence. This issuance is not a phase2 release or acceptance.
