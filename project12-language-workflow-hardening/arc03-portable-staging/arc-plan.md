@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
 Status: active; existing S03 npm identities is first, then S01→S02→S04.
-Version1.2. Read [project plan](../project-plan.md),
+Version1.3. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Pinned source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -44,6 +44,36 @@ resolves local-target/legacy-JS-rewrite ownership before either S01/S02 dispatch
 accepted S03's actual API/pins and discriminating fixture readiness must still
 be checked when those packets are issued. This is not delegated to first S03 CC.
 No universal import-graph algorithm or complete app deployment product is adopted.
+
+### Local validation tool policy, including transitive test calls
+
+Before every local full Cargo/Make gate, use an explicit native PATH without an
+inherited suffix. The source task bin, pinned Deno runtime, ~/.cargo/bin and
+/usr/bin:/bin:/usr/sbin:/sbin provide the required native tools. Prove npm/node
+absent through native which/command-v, never by executing those tools. Book
+rendering may add the verified Rust mdBook tool directory, after the same check.
+No fake binaries, test filters, detection edits, disabled gates or tool installs
+to manufacture a result. All actual command environments remain in receipts.
+
+Actual test-rust/test-publishing include publishing_dry_run.rs and
+publishing_real_packages.rs. Two test bodies conditionally call npm --version
+then npm pack when present; without it they return with a captured SKIP message
+while Cargo reports ok. Record those **two unrun npm checks separately from the
+Cargo green population**, using targeted unchanged --nocapture observation when
+needed. Full targets still run; genuine Deno/stager/consumer gates remain. No
+npm pack/readiness claim follows from conditional returns or filename presence.
+Existing normal automatically triggered GitHub workflow effects are separately
+authorized by the Operator's CI/publication cadence; do not silently extend them.
+
+S03 exposed the missing preflight: check04/publishing01 inherited installed
+Node/npm and actually launched them, contrary to the local rule. Preserve those
+noncompliant results and eleven existing raw dry-run pack logs; do not use them
+as acceptance proof or claim initial uninterrupted compliance. Preserved
+[follow-up02](slice03-npm-dependency-identities/cc-prompt-iteration02.md) requires
+fresh compliant full source/publishing proof and independent reproduction.
+Historical launches are irreversible; a green correction does not erase them.
+No waiver or new local npm permission is assumed. The final fresh arc reviewer
+must assess the actual history, current evidence and stated limits.
 
 ### Adopted joint S01/S02 contract — CDC2026-12-17
 
@@ -224,6 +254,10 @@ as required. Native installation and app deployment limits remain explicit.
 
 ## Version history
 
+- 2026-12-17 v1.3: S03 actual transitive npm/Node launch exposed missing gate
+  preflight. Carry restricted native PATH/proof, conditional unrun disclosure,
+  original failure retention and separately authorized CI effects into every
+  remaining slice/final review; no historical compliance claim or waiver.
 - 2026-12-17 v1.2: CDC resolves the joint S01/S02 contract before dispatch:
   ordinary whole-workspace ownership, bounded local target admission, legacy
   compatibility aliases, explicit native policy and npm metadata versus local
