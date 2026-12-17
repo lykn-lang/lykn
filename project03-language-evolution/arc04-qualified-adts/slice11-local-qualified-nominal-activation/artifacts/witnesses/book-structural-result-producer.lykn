@@ -1,0 +1,8 @@
+(export (func saved
+  :args (:string short-code)
+  :returns :object
+  :body (obj :ok true :value short-code)))
+(export (func failed
+  :args (:string message)
+  :returns :object
+  :body (obj :ok false :error message)))

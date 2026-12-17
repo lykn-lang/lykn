@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.2"
+version: "1.3"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -36,6 +36,20 @@ acceptance matrix were classified. The changed native export boundary
 needs composition with S12 before integration or publication. A
 non-emitting compiler checkpoint can preserve the existing JS/DTS
 contract once the census gate is accepted.
+
+The refined census passed independent review for
+[Delivery 01 private compiler preparation](cc-prompt-iteration01.md).
+The [parsed source inventory](artifacts/parsed-source-census.md),
+[Book census](artifacts/book-migration-census.md), and
+[Book boundary dispositions](artifacts/book-boundary-disposition.md)
+resolve the actual migration surfaces while separating legacy
+compatibility and phase-two activation evidence. [Independent gate
+review](artifacts/refined-gate-review.md).
+
+[Delivery 02](cc-prompt-iteration02.md) starts the independently
+executable Chapter 38 structural migration leg on the paired Book
+task. The other lessons that teach nominal behavior remain coupled
+to the accepted compiler candidate.
 
 ## Outcome
 
@@ -180,6 +194,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.3. Accept the refined census for non-emitting compiler
+  work and open the independently executable Chapter 38 Book leg.
 - 2026-12-17 v1.2. Record the exact refreshed gate replay, preliminary
   census review and S12 integration dependency.
 - 2026-12-17 v1.1. Open the migration census with the refreshed

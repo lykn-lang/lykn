@@ -1,0 +1,13 @@
+(import "./book-structural-result-producer.mjs" (saved failed))
+
+(func report-result
+  :args (:any response)
+  :returns :string
+  :body
+  (match response
+    ((obj :ok true :value value) (template "saved " value))
+    ((obj :ok false :error error) (template "failed " error))
+    (_ "unexpected response")))
+(console:log (report-result (saved "abc")))
+(console:log (report-result (failed "offline")))
+(console:log (report-result (obj :ok true)))

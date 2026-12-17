@@ -1,0 +1,20 @@
+(bind kv (await (Deno:open-kv ":memory:")))
+
+(func valid-entry :args (:any entry) :returns :boolean :body
+  (match entry
+    ((obj :code code :url url :created-at time :clicks clicks)
+     (and (=== (typeof code) "string")
+          (=== (typeof url) "string")
+          (Number:isFinite time)
+          (Number:isFinite clicks)))
+    (_ false)))
+
+(bind wire-entry (obj :code "abc" :url "https://example.com"
+                     :created-at 41 :clicks 0))
+(bind invalid (obj :code "bad" :url "https://example.com" :clicks 0))
+(if (valid-entry wire-entry)
+  (await (kv:set #a("urls" "abc") wire-entry)))
+(bind stored (await (kv:get #a("urls" "abc"))))
+(console:log stored:value:url stored:value:created-at stored:value:clicks)
+(console:log (valid-entry invalid))
+(kv:close)

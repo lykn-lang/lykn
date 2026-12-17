@@ -1,0 +1,58 @@
+(import "lang/mod.js" (read))
+
+(func index-form :args (:any node :object census :boolean quoted :boolean literal)
+  :returns :void
+  :body
+  (if (and node (=== node:type "list"))
+    (block
+      (bind head (node:values:at 0))
+      (bind name (and head (=== head:type "atom") head:value))
+      (bind declaration
+        (and (=== name "type")
+             (> node:values:length 2)
+             (=== (get (node:values:at 1) "type") "atom")))
+      (if declaration
+        (block
+          (bind type-name (get (node:values:at 1) "value"))
+          (bind cases (array))
+          (for-of item (node:values:slice 2)
+            (if (=== item:type "atom") (cases:push item:value))
+            (if (and (=== item:type "list") (> item:values:length 0))
+              (block
+                (bind item-head (item:values:at 0))
+                (if (=== item-head:type "atom") (cases:push item-head:value)))))
+          (census:declarations:push
+            (obj :owner type-name :cases cases :quoted quoted :literal literal))))
+      (if (=== name "match") (census:pattern-forms:push "match"))
+      (if (=== name "if-let") (census:pattern-forms:push "if-let"))
+      (if (=== name "when-let") (census:pattern-forms:push "when-let"))
+      (for-of item node:values
+        (index-form item census (or quoted (=== name "quote") (=== name "quasiquote")) literal))))
+  (if (and node (=== node:type "atom")
+           (or (=== node:value "Some") (=== node:value "None")
+               (=== node:value "Ok") (=== node:value "Err")))
+    (census:prelude:push node:value))
+  (if (and node (=== node:type "cons"))
+    (block
+      (index-form node:car census quoted literal)
+      (index-form node:cdr census quoted literal)))
+  (if (and node (not literal) (=== node:type "string")
+           (node:value:includes "(type"))
+    (try
+      (for-of form (read node:value) (index-form form census false true))
+      (catch err (census:literal-errors:push err:message)))))
+
+(bind root (Deno:args:at 0))
+(bind manifest (Deno:args:at 1))
+(bind paths (Deno:readTextFileSync manifest))
+(for-of filename (paths:split "\n")
+  (if (> filename:length 0)
+    (block
+      (bind counts (obj :path filename :declarations (array) :prelude (array)
+                    :pattern-forms (array) :literal-errors (array)))
+      (try
+        (bind forms (read (Deno:readTextFileSync (+ root "/" filename))))
+        (for-of form forms (index-form form counts false false))
+        (console:log (JSON:stringify counts))
+        (catch err
+          (console:log (JSON:stringify (obj :path filename :error err:message))))))))

@@ -1,0 +1,40 @@
+(type Label Missing (Text :string value))
+(type Author (Name :string name))
+
+(macro from-alias (value)
+  `(case-owner:Text ,value))
+
+(bind case-owner Label)
+(bind known Label:Missing)
+(func first-owner
+  :args (:string value)
+  :returns :any
+  :body (from-alias value))
+(func second-owner
+  :args (:string value)
+  :returns :any
+  :body
+  (bind case-owner Author)
+  (from-alias value))
+(func second-valid
+  :args (:string value)
+  :returns :any
+  :body
+  (bind case-owner Author)
+  (case-owner:Name value))
+(func shadowed
+  :args (:object case-owner)
+  :returns :any
+  :body (from-alias "ordinary"))
+(func absent-case
+  :args ()
+  :returns :any
+  :body Label:Unknown)
+(func by-pattern
+  :args (:any subject)
+  :returns :string
+  :body
+  (match subject
+    ((Label:Text captured) captured)
+    (Label:Missing "missing")
+    (_ "fallback")))

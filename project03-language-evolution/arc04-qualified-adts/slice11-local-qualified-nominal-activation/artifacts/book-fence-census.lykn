@@ -1,0 +1,41 @@
+(bind _tracked (Deno:readTextFileSync (Deno:args:at 0)))
+(bind _root (Deno:args:at 1))
+(bind lisp (cell 0))
+(bind plain (cell 0))
+(bind skip (cell 0))
+(bind compile-fail (cell 0))
+(bind fragment (cell 0))
+(bind continue-count (cell 0))
+(bind other-lisp-mode (cell 0))
+(bind files (cell 0))
+(for-of relative-path (_tracked:split "\n")
+  (if (!= relative-path "")
+    (do
+      (swap! files (fn (:number n) (+ n 1)))
+      (bind source (Deno:readTextFileSync (+ _root "/" relative-path)))
+      (for-of line (source:split "\n")
+        (bind trimmed (line:trim))
+        (if (trimmed:startsWith "```lisp")
+          (do
+            (swap! lisp (fn (:number n) (+ n 1)))
+                (if (= trimmed "```lisp")
+                  (swap! plain (fn (:number n) (+ n 1)))
+                  (if (= trimmed "```lisp,skip")
+                    (swap! skip (fn (:number n) (+ n 1)))
+                    (if (= trimmed "```lisp,compile-fail")
+                      (swap! compile-fail (fn (:number n) (+ n 1)))
+                      (if (= trimmed "```lisp,fragment")
+                        (swap! fragment (fn (:number n) (+ n 1)))
+                        (if (= trimmed "```lisp,continue")
+                          (swap! continue-count (fn (:number n) (+ n 1)))
+                          (swap! other-lisp-mode (fn (:number n) (+ n 1))))))))))))))
+(Deno:writeTextFileSync
+  (Deno:args:at 2)
+  (+ "tracked_markdown_files=" (String (express files)) "\n"
+     "lisp_fenced_blocks=" (String (express lisp)) "\n"
+     "lisp_plain=" (String (express plain)) "\n"
+     "lisp_skip=" (String (express skip)) "\n"
+     "lisp_compile_fail=" (String (express compile-fail)) "\n"
+     "lisp_fragment=" (String (express fragment)) "\n"
+     "lisp_continue=" (String (express continue-count)) "\n"
+     "lisp_other_mode=" (String (express other-lisp-mode)) "\n"))
