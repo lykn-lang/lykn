@@ -45,8 +45,10 @@ and S12 composition.
 The [D11 export receipt](artifacts/d11-export-provenance-verification.md)
 adds exact expanded binding and real JS/TypeScript consumer evidence
 toward LQ-06. The [v1 proposal](artifacts/legacy-to-v1-transition-proposal.md)
-awaits approval. [Delivery 12](cc-prompt-iteration12.md) measures the
-LQ-05 size blocker against the D11 baseline (84,789 gzip bytes).
+awaits approval. The [D12 experiment receipt](artifacts/d12-browser-size-experiments.md)
+keeps LQ-05 open at the D11 control (84,789 gzip bytes against
+81,920). B1 adds 72 gzip bytes. B2 adds 67 gzip bytes and changes
+behavior when source binds `get`.
 
 | ID | Criterion | Reproduction required | Origin | Status |
 | --- | --- | --- | --- | --- |

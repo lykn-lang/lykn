@@ -88,7 +88,10 @@ rules to the namespace and generated ABI names. Reject missing,
 nested, imported and duplicate owner requests. Macro expansion
 uses the same authenticated source roles. The nominal lane
 emits the namespace under its public name plus the S01 versioned
-owner token and exact per-case bindings. Consumers use the namespace
+owner token and exact per-case bindings. For this example those are
+`Outcome`, `__lykn_adt_v1_owner_Outcome`,
+`__lykn_adt_v1_case_Outcome_Accepted` and
+`__lykn_adt_v1_case_Outcome_Rejected`. Consumers use the namespace
 and its precise type. Existing inline `(export (type ...))` and exact
 working flat `(exports Accepted Rejected)` retain the compatibility
 lane for this release. This is a proposed transitional distinction
@@ -109,6 +112,15 @@ owner when `Alias` is merely an ordinary bound value. Bring a known
 legacy alias that needs migration back with its exact ESM and TS
 contract. Imported Lykn owner resolution, reexports and loader-instance
 identity remain with Arc06.
+
+Keep existing unversioned producers' exported function and value
+signatures in the compatibility lane unless their authors opt in.
+An annotation or exported initializer alone does not promote an
+owner. Before default private activation, review each discovered
+public escape where switching the representation would change runtime
+behavior without a correspondingly precise published declaration.
+The measured `payload(value: Outcome)` mismatch is the first
+acceptance control for that handoff.
 
 ## Delivery order after approval
 

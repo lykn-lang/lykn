@@ -1,0 +1,5 @@
+(func get :args (:any subject :any key) :returns :any :body
+  (console:log "captured") false)
+(type Label (Text :string value))
+(bind sample (Label:Text "hello"))
+(console:log (match sample ((Label:Text text) text) (_ "fallback")))
