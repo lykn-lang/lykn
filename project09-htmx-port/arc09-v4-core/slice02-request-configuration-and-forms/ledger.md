@@ -104,6 +104,15 @@ disagreement rule; it does not redefine the census, S2 owner set or execution.
 The auxiliary implementation context now authors line-level dispositions only
 in separate scratch while the sole main CC implements04. CRC remains distinct.
 
+The retained [proposal02 and selector-owner checkpoint](artifacts/disposition-checkpoint02.md)
+now binds all356 static locators to the report and preserves both original and
+corrected CRC notes. Five selector cases overlap planned native oracles;28
+shared variants remain explicitly unrun (including request-relevant include-this),
+and2 overloaded/public API cases belong to S09. No blanket35-case S03 transfer
+or runtime-pass claim is accepted. Header/event cross-owner and three reference
+prefix corrections are explicit. This is report-only work inside04; all8 RFs
+remain open and no Slice02 browser action has occurred.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
