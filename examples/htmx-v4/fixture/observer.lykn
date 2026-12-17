@@ -164,12 +164,68 @@
         null))
     (express count))
 
+(func phase-contract
+  :args (:any snapshot)
+  :returns :object
+  :body
+    (bind stable-key snapshot:requestKey)
+    (bind source-id snapshot:sourceId)
+    (bind status snapshot:responseStatus)
+    (bind expected
+      (if snapshot:sourceDetached
+        #a()
+        (if (= source-id "config-cancel-button")
+          #a("htmx:config:request")
+          (if (= source-id "before-cancel-button")
+            #a("htmx:config:request" "htmx:before:request" "htmx:finally:request")
+            (if (= status 204)
+              #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:before:swap" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")
+              (if (= status 418)
+                #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:response:error" "htmx:before:swap" "htmx:before:settle" "htmx:after:settle" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")
+                #a("htmx:config:request" "htmx:before:request" "htmx:before:response" "htmx:after:request" "htmx:before:swap" "htmx:before:settle" "htmx:after:settle" "htmx:after:swap" "htmx:finally:swap" "htmx:finally:request")))))))
+    (bind expected-index (cell 0))
+    (bind identity-failure (cell null))
+    (bind order-failure (cell null))
+    (for-of item events
+      (if (= item:requestKey stable-key)
+        (do
+          (bind task-only
+            (or (= item:eventType "htmx:before:settle")
+                (= item:eventType "htmx:after:settle")))
+          (if (and (not task-only)
+                   (or (!= item:sameCtx true) (!= item:sameRequest true)))
+            (if (express identity-failure)
+              null
+              (reset! identity-failure
+                (obj :kind "identity" :phase item:eventType
+                  :sameCtx item:sameCtx :sameRequest item:sameRequest)))
+            null)
+          (bind index (express expected-index))
+          (bind expected-phase (if (< index expected:length) (get expected index) null))
+          (if (= item:eventType expected-phase)
+            (swap! expected-index (fn (:number value) (+ value 1)))
+            (if (express order-failure)
+              null
+              (reset! order-failure
+                (obj :kind "order" :index index
+                  :expectedPhase expected-phase :actualPhase item:eventType)))))
+        null))
+    (if (and (not (express order-failure)) (< (express expected-index) expected:length))
+      (reset! order-failure
+        (obj :kind "missing" :index (express expected-index)
+          :expectedPhase (get expected (express expected-index))))
+      null)
+    (obj :ok (and (not (express identity-failure)) (not (express order-failure)))
+      :expected expected :identityFailure (express identity-failure)
+      :phaseFailure (express order-failure)))
+
 (func witness-passes
   :args (:any snapshot)
   :returns :boolean
   :body
     (bind witness-source-id snapshot:sourceId)
     (bind stable-key snapshot:requestKey)
+    (bind phase-result (phase-contract snapshot))
     (bind expected-route (expected-path witness-source-id))
     (bind result-text snapshot:resultText)
     (bind refs-same (and (= snapshot:sameCtx true) (= snapshot:sameRequest true)))
@@ -191,7 +247,7 @@
     (bind cleanup-ok
       (and snapshot:afterCleanup:controlReleased snapshot:afterCleanup:indicatorReleased))
     (if (= witness-source-id "config-cancel-button")
-      (and refs-same
+      (and refs-same phase-result:ok
            (= config-count 1)
            (= before-count 0)
            (= before-response-count 0)
@@ -202,7 +258,7 @@
            (= snapshot:indicatorActive false)
            cleanup-ok)
       (if (= witness-source-id "before-cancel-button")
-        (and refs-same
+        (and refs-same phase-result:ok
              (= config-count 1)
              (= before-count 1)
              (= (prevented-count stable-key "htmx:before:request") 1)
@@ -215,7 +271,7 @@
              (= finally-count 1)
              (= before-swap-count 0)
              cleanup-ok)
-        (and refs-same
+        (and refs-same phase-result:ok
              (= config-count 1)
              (= before-count 1)
              (= before-response-count 1)
@@ -237,12 +293,19 @@
                     (= before-settle-snapshot:taskSameKey true)
                     (= before-settle-snapshot:settleTasksCount 0)
                     (> before-settle-snapshot:newContentCount 0)
-                    (= before-settle-snapshot:firstContentAdded false)
                     (= after-settle-snapshot:taskKnown true)
                     (= after-settle-snapshot:taskSameKey true)
                     (= after-settle-snapshot:settleTasksCount 0)
                     (> after-settle-snapshot:newContentCount 0)
-                    (= after-settle-snapshot:firstContentAdded true)))
+                    (if (= witness-source-id "status-418-button")
+                      (and (= before-settle-snapshot:firstContentNodeType 3)
+                           (= before-settle-snapshot:firstContentAdded null)
+                           (= after-settle-snapshot:firstContentNodeType 3)
+                           (= after-settle-snapshot:firstContentAdded null))
+                      (and (= before-settle-snapshot:firstContentNodeType 1)
+                           (= before-settle-snapshot:firstContentAdded false)
+                           (= after-settle-snapshot:firstContentNodeType 1)
+                           (= after-settle-snapshot:firstContentAdded true)))))
              cleanup-ok
              (= snapshot:responseStatus
                (if (= witness-source-id "status-418-button") 418
@@ -250,7 +313,17 @@
              (if (or (= witness-source-id "get-form") (= witness-source-id "post-form"))
                (form-data-proof:has stable-key)
                true)
-             (if (= witness-source-id "explicit-inherited-button")
+             (if (= witness-source-id "insert-button")
+               (and (= snapshot:insertSourceConnected false)
+                    (= snapshot:insertedButtonId "inserted-button")
+                    (= snapshot:insertedButtonTag "BUTTON")
+                    (= snapshot:insertedButtonGet
+                      (template "/request/inserted?runId=" run-id))
+                    (= snapshot:insertedButtonTarget "#insert-result")
+                    (= snapshot:insertedResultId "insert-result")
+                    (= snapshot:insertedResultTag "DIV")
+                    (= snapshot:insertedResultInsideTarget true))
+               (if (= witness-source-id "explicit-inherited-button")
                (and snapshot:chosenText
                     (not snapshot:decoyText)
                     snapshot:outsideSame)
@@ -266,7 +339,7 @@
                      (if (= witness-source-id "status-418-button")
                        (and (= snapshot:responseStatus 418)
                             (result-text:includes "actual-status-418-body"))
-                       (result-text:includes expected-route)))))))))))
+                       (result-text:includes expected-route))))))))))))
 
 (func ref-snapshot
   :args (:string name :any event)
@@ -308,8 +381,10 @@
     (bind target (document:getElementById "selected-target"))
     (bind chosen (if target (target:querySelector "#chosen") null))
     (bind decoy (if target (target:querySelector "#decoy") null))
-    (bind bare-chosen (document:querySelector "#chosen"))
-    (bind bare-decoy (document:querySelector "#decoy"))
+    (bind bare-control
+      (if (control-by-request:has stable-key) (control-by-request:get stable-key) null))
+    (bind bare-chosen (if bare-control (bare-control:querySelector "#chosen") null))
+    (bind bare-decoy (if bare-control (bare-control:querySelector "#decoy") null))
     (bind watched-control
       (if (control-by-request:has stable-key) (control-by-request:get stable-key)
         (control-for original-source-id)))
@@ -318,6 +393,10 @@
         (indicator-for original-source-id)))
     (bind result-element (result-for original-source-id))
     (bind result-text (if result-element result-element:textContent ""))
+    (bind insert-target (if (= original-source-id "insert-button") result-element null))
+    (bind inserted-button (if insert-target (insert-target:querySelector "#inserted-button") null))
+    (bind inserted-result (if insert-target (insert-target:querySelector "#insert-result") null))
+    (bind document-inserted-result (document:getElementById "insert-result"))
     (bind parent-target-text (if (= name "bare-parent-button") bare-parent-element:textContent
       (if (= name "direct-override-button") direct-parent-element:textContent "")))
     (obj :name name
@@ -336,6 +415,7 @@
          :hasNewContent (if (and detail detail:newContent) true false)
          :newContentNodeName (if (and detail detail:newContent) detail:newContent:nodeName null)
          :newContentCount (if new-content new-content:length null)
+         :firstContentNodeType (if first-content first-content:nodeType null)
          :firstContentAdded (if (and first-content first-content:classList)
            (first-content:classList:contains "htmx-added") null)
          :settleTasksCount (if (and detail detail:settleTasks) detail:settleTasks:length null)
@@ -353,6 +433,14 @@
          :rawResponseBodyUsed (if raw-response raw-response:bodyUsed null)
          :responseStatus (if (and event-ctx event-ctx:response) event-ctx:response:status null)
          :resultText result-text
+         :insertSourceConnected (if (= original-source-id "insert-button") watched-control:isConnected null)
+         :insertedButtonId (if inserted-button inserted-button:id null)
+         :insertedButtonTag (if inserted-button inserted-button:tagName null)
+         :insertedButtonGet (if inserted-button (inserted-button:getAttribute "hx-get") null)
+         :insertedButtonTarget (if inserted-button (inserted-button:getAttribute "hx-target") null)
+         :insertedResultId (if inserted-result inserted-result:id null)
+         :insertedResultTag (if inserted-result inserted-result:tagName null)
+         :insertedResultInsideTarget (if inserted-result (= inserted-result document-inserted-result) false)
          :parentTargetText parent-target-text
          :bareParentUnchanged (if (= name "bare-parent-button") (= parent-target-text bare-parent-initial) null)
          :directParentUnchanged (if (= name "direct-override-button") (= parent-target-text direct-parent-initial) null)
@@ -379,14 +467,18 @@
                  (!= snapshot:sourceId "before-cancel-button"))
           true
           (if snapshot:url false null)))
+      (bind phase-result (phase-contract snapshot))
       (bind observer-checks
-        (if snapshot:sourceDetached true (witness-passes snapshot)))
+        (if snapshot:sourceDetached true
+          (and phase-result:ok (witness-passes snapshot))))
       (if observer-checks
         null
         (fail-terminal
-          (template "native lifecycle/DOM witness failed for " snapshot:sourceId)))
+          (template "native lifecycle/DOM witness failed for " snapshot:sourceId
+            "; phase contract=" (JSON:stringify phase-result))))
       (bind payload
-        (assoc (assoc snapshot :observerChecks observer-checks)
+        (assoc (assoc (assoc snapshot :observerChecks observer-checks)
+            :phaseContract phase-result)
           :expectedHttp expected-http))
       (try
         (bind response

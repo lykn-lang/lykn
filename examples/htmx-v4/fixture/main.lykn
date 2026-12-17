@@ -386,7 +386,12 @@
                                                     (template "<section id=\"inserted-content\"><button id=\"inserted-button\" hx-get=\"/request/inserted?runId=" (?? (url:searchParams:get "runId") "missing") "\" hx-target=\"#insert-result\">Inserted native request control</button><div id=\"insert-result\">inserted result unchanged</div></section>")
                                                     (if (= path "/request/status-418")
                                                       "actual-status-418-body"
-                                                      (template "<section id=\"chosen\">actual response for " path "</section><section id=\"decoy\">real decoy response</section><aside id=\"outside-response\">outside response</aside>")))))
+                                                      (if (or (= path "/request/inherited") (= path "/request/bare-parent"))
+                                                        (template "<section id=\"chosen\">actual response for " path "</section><section id=\"decoy\">real decoy response</section><aside id=\"outside-response\">outside response</aside>")
+                                                        (do
+                                                          (bind route-slug (path:slice 1))
+                                                          (bind route-id (route-slug:replaceAll "/" "-"))
+                                                          (template "<section id=\"chosen-" route-id "\">actual response for " path "</section><section id=\"decoy-" route-id "\">real decoy response</section><aside id=\"outside-response-" route-id "\">outside response</aside>")))))))
                                               (send-response body "text/html; charset=utf-8" status))
                                             (send-response "not found" "text/plain; charset=utf-8" 404))))))))))))))))))))
   ))
