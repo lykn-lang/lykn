@@ -143,6 +143,10 @@ typed-discard case in the winning multi-clause arm.
 accepts `2f15f7cb` on the published task branch. Wider geometry and
 typed-discard composition in the generator iterator lane remain open
 under TB-02.
+The [D27/D29 release promotion](artifacts/release-selected-typed-iterator-discard-promotion.md)
+published `2f15f7cb` with all six hosted jobs green. The
+[D28 rebase](artifacts/d28-rebase-assignment.md) follows on the
+compiler and Book task branches.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

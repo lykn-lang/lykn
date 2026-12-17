@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.53"
+version: "1.54"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -291,6 +291,11 @@ accepts `2f15f7cb` on the published task branch. Exact replays prove
 selected-clause iterator isolation, private discard identity and
 unchanged source binding immutability. Wider shape and generator
 composition questions remain under TB-02.
+The [D27/D29 release promotion](artifacts/release-selected-typed-iterator-discard-promotion.md)
+published `2f15f7cb` and passed all six hosted jobs. The
+[D28 rebase assignment](artifacts/d28-rebase-assignment.md) pairs
+the recovered compiler and Book work on their current bases after
+that gate.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
