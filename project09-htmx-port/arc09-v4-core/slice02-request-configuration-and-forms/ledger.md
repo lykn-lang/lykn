@@ -75,6 +75,12 @@ identified static IDs, with case-level S2/baseline/later-owner reconciliation
 still required. hx-method reference omission and cross-owner header/status/
 disable evidence must resolve; this is not356 executed or all-S2 tests.
 
+The [returned core-input archive](artifacts/refinement-core-inputs01-02.md)
+retains exact pass01/pass02 source/kernel/JS, selected focused logs/module chains
+and current frontend. It records the parser-version correction and withdrawn
+stale-hash claim without inventing missing intermediate inputs. These are
+provenance and bounded focused-check records, not full acceptance.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
