@@ -1,12 +1,25 @@
 # Arc02 S01 — Owning project resolution
 
-Status: open, complete phase1 intake independently reviewed; pre-edit checkpoint
-recorded before internal implementation release; version1.1;2026-12-17.
+Status: open at9done/1open, technical/paired remote delivery independently
+accepted; only planning receipt pending actual shared-writer handoff;
+version1.2;2026-12-17. Original intake and implementation instructions below
+remain historical provenance, not a new assignment.
 CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high/fork-none. Full Arc02-only
 Autonomous authority and paired delivery cadence are in the project/arc plans.
 No consequential unresolved design decision blocks this slice. Stop before Arc03.
 
 ## Pinned inputs and useful increment
+
+Current accepted sourcec0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae /
+Booke7d0d4e96920dd716c784f7ba34e91473154d06b, both normally pushed/read back.
+Original authoraf805726 retained; clean rebase onto liveP03release2f15 proved
+patch-equivalent then fully revalidated. Actual sourceCI50004838050attempt2
+SUCCESS, original kernel-only failure retained/P08 CLI-04; Book50004851966
+normal build/deploy/latest SUCCESS. [Independent exact proof](cdc-verification.md)
+and [retrospective](cdc-retrospective.md) complete A01–A09. A10 and formal S02
+dispatch await safe canonical planning reconciliation/push/readback. Complete
+S02 draft exists but is not issued. No initial render-command compliance or
+original disposable docs-generated-byte preservation is claimed retroactively.
 
 Source /private/tmp/lykn-p12-a02-source, codex/p12-a02-source, clean at
 c1b83f6447b218b747432f16ab1e0fb44c5e91d0. Book

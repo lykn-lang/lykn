@@ -1,5 +1,11 @@
 # Arc02 acceptance ledger
 
+2026-12-17: S01 independently accepted technical/source-Book remote endpoint
+c0b5acde/e7d0d4e9, exact CI attempt2 and public Book build/deploy/latest success.
+Slice9/10 duties complete; canonical planning handoff/push remains open, so D01
+is not formally advanced. S02 complete prepared draft is not issued. All arc rows
+remain open pending their actual child/composition/planning endpoints.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | D01 | S01 uses the owning project config with correct bases and Book teaching | Independent real CLI conflicting-parent/clean/nested controls, lock/config diff and paired Book review | correctness-grade | ADCF/DX01 | open | — | No universal symlink requirement |

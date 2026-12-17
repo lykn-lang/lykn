@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -52,6 +52,15 @@ No Python execution, npm/Node executable or Elixir; authored helper/validator/
 JSON/orchestration/command-construction logic is Lykn. Contributor Cargo/Deno/
 Make remain permitted. No generated-output repair, auto snapshots, injected
 grants/lifecycle execution or safety bypass. Source and Book gates stay paired.
+
+Current Arc02 checkpoint2026-12-17: S01 source/Book independently accepted and
+normally pushed/read back atc0b5acde06d0bdd0a6bfb96aa1e382e60e7960ae /
+e7d0d4e96920dd716c784f7ba34e91473154d06b; source CI50004838050 attempt2
+SUCCESS (original unchanged-kernel-test failure retained/P08 CLI-04), Book
+50004851966 build/deploy/latest SUCCESS. S01 formal planning close is held for
+actual shared-writer handoff before safe prepared reconciliation/push. S02 full
+guidance-only open-set draft is ready but not issued. Arc02/project remain active;
+no Arc03 assignment or historical-loss waiver is inferred.
 
 ## Historical Arc01 execution and decisions
 
@@ -387,6 +396,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.7: S01 technical/paired remote endpoint acceptedc0b5acde/e7d0d4e9
+  with actual hosted CI/public Book success and original failed-job residual.
+  Formal planning receipt awaits actual shared-writer handoff; S02 complete
+  guidance-only draft is prepared/not issued, no authority or gate waiver.
 
 - 2026-12-17 v1.6: Explicit Operator authorization opens the whole two-slice
   Arc02 in Autonomous Mode with the same selected models and standing paired

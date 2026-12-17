@@ -2,7 +2,7 @@
 project: project08-maintenance
 arc: arc03-cli-cleanup
 status: active
-version: "0.6"
+version: "0.7"
 planned-release: null
 depends-on: []
 related: [project08-cli-plugins, project02-language-toolchain-alignment]
@@ -133,7 +133,35 @@ that hold remains. CDC owns routing/design reconciliation with Duncan; a new
 implementation assignment or external GitHub action needs its own applicable
 authority. All authored helpers remain Lykn; no Python execution is permitted.
 
+## Dated receiving queue — 2026-12-17
+
+CLI-04 / D-2612-KRAC: Project12 Arc02 S01 actual source CI50004838050,
+publishing job154139645552 at sourcec0b5acde, failed the existing
+`lyk_file_rejects_surface_form_at_top_level` assertion: expected surface/kernel
+diagnostic, received `error creating directory target/lykn/test/test/kernel/fixtures:
+No such file or directory (os error 2)`. Its sibling passed; all7 add controls
+passed. Both tests share the repo cwd/default output, while native test
+`wipe_test_out_dir` removes/recreates that output before parent creation.
+Those test and runner files are unchanged from exact pre-Arc02c1b. Three focused
+default-parallel local reruns each passed2/2; local triggering was not reproduced.
+This is a concrete shared-output isolation hazard with an actual hosted failure,
+not a claim that source behavior was repaired or a universal diagnosis of CI.
+
+Receiving owner is this finite maintenance CLI intake, separately from accepted
+CLI-03 and the original five-row batch. Re-entry: authorize a bounded test-
+fixture isolation correction preserving both real classification/diagnostic
+assertions, choose separate actual temp roots or supported output directories,
+then default-parallel focused execution and normal full/source hosted gates.
+Do not weaken assertions, globally serialize tests or redesign the runner here.
+The Project12 [independent record](../../project12-language-workflow-hardening/arc02-dependency-config-and-native-setup/slice01-owning-project-resolution/cdc-verification.md)
+retains failure/retry evidence and the residual; no implementation is assigned
+by this receiving note. Original batch1done/4open/5 is unchanged; adding this
+distinct open row makes all recorded2done/5open/7 at this dated intake.
+
 ## Version history
+
+- v0.7 — 2026-12-17: receive D-2612-KRAC as separate open CLI-04 with exact
+  hosted failure and bounded fixture-isolation reentry; original batch intact.
 
 - v0.6 — 2026-12-14: actual whole-Arc08 endpoint delivers CLI03/c659 with final
   PASS/Linux6/6/canonical workflow; original cleanup batch and UAT holds remain.

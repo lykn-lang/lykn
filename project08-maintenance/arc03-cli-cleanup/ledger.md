@@ -1,5 +1,9 @@
 # CLI cleanup batch ledger
 
+2026-12-17 dated addition: separate CLI-04 below receives a hosted shared-output
+test-isolation failure. Current all-recorded population is2done/5open/7; the
+earlier totals below remain historical and original five-row batch unchanged.
+
 Cross-project reconciliation: **1 done/4 open/5 total**. Read the [arc plan](arc-plan.md).
 The CLI plugins project owns delivery; only CCU-02 consumes actual accepted
 source/help proof below. Proposals do not close the other rows; no local CC.
@@ -20,3 +24,4 @@ This does not close the original batch, authorize other implementation or resume
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | CLI-03 | Explicit absolute/parent-relative test operands stage output under the selected directory with agreed mapping/collision policy. | Actual absolute inside/outside, parent-relative, nested uniqueness and pre-wipe distinct-source collision controls on approved repair; preserve compiler identity and ordinary relative outputs. | correctness-grade | Arc08 source inspection plus explicit user staging selection2026-12-14 | done | [Actual accepted S03 source/runtime proof](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/cdc-verification.md), [whole-arc delivery](../../project08-cli-plugins/arc08-developer-command-plugins/cdc-verification.md) | Accepted/delivered c659/current native5+host controls within independent27/native0; actual inside/outside/parent/default/alias/collision outputs, exact-head Ubuntu6/6/finalPASS/canonical delivery. Original CCU01–05/totals/history unchanged. |
+| CLI-04 | Kernel-only integration controls retain distinct output ownership under parallel execution. | Bounded real fixture/output isolation, unchanged two diagnostic assertions, default-parallel focused and normal full/hosted gates. | serious | D-2612-KRAC, actual P12 hosted publishing failure2026-12-17 | open | [Exact witness and receiving/reentry](arc-plan.md#dated-receiving-queue--2026-12-17) | Source/test unchanged from pre-Arc02c1b;3 local2/2 runs did not trigger. No repair or global serialization assigned. |
