@@ -59,7 +59,9 @@ P07 UNUS-CALL-01/A3-04 real typed/async helper-call warning and wider UNUS.
 P08 lifecycle/cache/locks #5/#6/#7 are not closed wholesale. Source warnings,
 original failures and bounded receiving/reentry records remain intact.
 
-Original prompts/readbacks/checkpoints and all failed/passing outputs survive.
+Original prompts/readbacks/checkpoints, attempt logs/fixtures and failed/passing
+rendered outputs remain retained; successful docs snapshots preserve their
+actual generated populations, without claiming transient shared staging immutable.
 S02 original project.json-parent observations were corrected by a genuine
 deno.json negative;03 plain-only direction was never implemented,04 restored
 functional navigation. Four numbered follow-ups count within five. No Arc01

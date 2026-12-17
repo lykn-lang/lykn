@@ -19,8 +19,10 @@ not a need for a broader audit or waived scope.
 
 Arc01's read-first and literal-path improvements helped: every dependent edit
 waited for a committed source-cited checkpoint, while every format attempt had
-a new concrete destination and independent absence check. All Arc02 outputs
-survive. Later scaffold reading was honestly labelled later but preceded the
+a new concrete destination and independent absence check. Required attempt logs,
+fixtures and rendered outputs remain intact; successful docs populations were
+copied from their actual staging. Transient shared build/test staging is not
+claimed immutable. Later scaffold reading was honestly labelled later but preceded the
 dependent raw/native controls. Required chronology was not silently rewritten.
 Four numbered S02 follow-ups, including setup and unused03, count against five.
 
