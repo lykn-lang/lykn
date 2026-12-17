@@ -481,6 +481,9 @@ Arc06.
   with explicit re-entry criteria.
 - 2026-12-17 v1.55. Independently accept the rebased D28 compiler
   and Book pair after green hosted D27/D29 release validation.
+- 2026-12-17 v1.55. Close the bounded D27–D29 composition and S11 handoff,
+  defer the remaining TB-02 geometries with explicit re-entry criteria,
+  and record the compiler and Book publication status.
 - 2026-12-17 v1.54. Record the D27/D29 release validation and the paired
   D28 rebase assignment in published planning at `ad252ae1`.
 
