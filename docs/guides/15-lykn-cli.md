@@ -88,6 +88,17 @@ ordinary provider's own build/run recipe and its caller-owned grants.
 For the separate public consumer and staged generated-child workflow, see the
 maintained [`create-consumer` walkthrough](../../examples/plugins/create-consumer/README.md).
 
+The starter pins `testing` and `testing/` to `jsr:@lykn/testing@0.5.2`
+and its subpath prefix. Its four checks cover greeting, default-name greeting,
+Unicode greeting and empty-name greeting. The host and testing package versions
+are independent. A failure loading dependencies before test names execute
+calls for checking resolution and access. The macros compile to Deno tests
+and an assert import. The child's `deno.lock` records resolved runtime
+dependencies and may list testing as a workspace declaration. Review and
+commit that actual lock. The compiler has a separate frozen lock.
+`lykn test -- --cached-only --frozen` replays a warm runtime lock and cache
+without establishing that all macro acquisition and compilation are offline.
+
 The facade derives exact read/write scopes for its bundled runtime resources
 and the new destination. It doubles literal commas in those paths as required
 by Deno's permission-list syntax. On the observed Deno 2.9.6 host, however, a

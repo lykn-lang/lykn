@@ -35,6 +35,16 @@ Its v2 plugin metadata suggests one `NAME` command for the `./cli` export when
 the name is at most 128 bytes. Longer valid names keep an empty command list
 and remain available through the ordinary package-basename fallback.
 
+The child keeps the `testing` and `testing/` imports pinned to
+`jsr:@lykn/testing@0.5.2`. Its four starter checks cover Ada, World, Unicode
+and an empty name. Build the child before testing its package import. The
+testing macros emit Deno tests and an assert import, so a dependency failure
+before test names appear is a loading failure. Review the child's real
+`deno.lock` after resolution and commit it with the child. The compiler uses
+its own configuration and frozen lock. A warm
+`lykn test -- --cached-only --frozen` checks the runtime lock and cache;
+it does not prove every macro acquisition or compilation step is offline.
+
 ## Register the provider from a separate consumer
 
 The direct `lykn run` recipe above invokes the provider yourself. To see the

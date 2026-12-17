@@ -27,6 +27,23 @@ or terminal side effects. The starter test fetches its pinned `@lykn/testing`
 dependency when `lykn test` runs; project creation itself does not fetch
 dependencies.
 
+The starter deliberately pins `testing` and `testing/` to
+`jsr:@lykn/testing@0.5.2` and its subpath prefix. The host and testing package
+have independent versions. After building, `lykn test` runs four checks in
+`test/mod_test.lykn`: greeting (Ada), default-name greeting (World), Unicode
+greeting (雪), and empty-name greeting. A successful run reports four passed
+and zero failed. If dependency loading fails before those names execute,
+investigate dependency access and resolution first.
+
+The testing macros compile into `Deno.test` calls and an import of
+`jsr:@std/assert`. The consumer's `deno.lock` records resolved runtime
+dependencies such as assert and internal; the testing pin can appear as a
+workspace declaration. Macro acquisition and compilation use a separate
+compiler-owned configuration and frozen lock. After a successful run, try
+`lykn test -- --cached-only --frozen` to replay the runtime against its
+cached dependencies and lock. This does not establish that every compilation
+or macro-acquisition step can run offline.
+
 The generated `deno.lock` is consumer-owned: after resolving dependencies,
 review and commit the real lock. If you later add a registry plugin command,
 resolve and commit its actual `lykn.plugins.lock.json` too. These lock files are
