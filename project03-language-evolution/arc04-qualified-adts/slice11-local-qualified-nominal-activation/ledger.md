@@ -3,6 +3,10 @@
 All delivery rows are open. The [release preflight](artifacts/release-preflight.md)
 records baseline observations, not implementation acceptance.
 
+The [checkpoint receipt](artifacts/d01-d02-verification.md) records the
+local owner lookup and the Chapter 38 structural examples. It adds
+evidence toward LQ-01 and LQ-05. The full criteria below remain open.
+
 | ID | Criterion | Reproduction required | Origin | Status |
 | --- | --- | --- | --- | --- |
 | LQ-01 | Local ownership, aliasing, constructor/pattern arity and name diagnostics agree in native and public Source. | Positive same-unit, inline-export declaration and lowercase immutable alias cases. Negative unknown qualified case, direct zero call, short/long call or pattern, mixed root owner, unsupported nested declaration and duplicate/reserved/normalized name. Preserve computed and ordinary methods and repeat/fail/recover in one compiler process. Run checked, stripped and native check as applicable. | LC-02, LC-03/04, S08/S09 | open |

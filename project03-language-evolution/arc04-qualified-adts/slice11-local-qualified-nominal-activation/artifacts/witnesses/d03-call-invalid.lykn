@@ -1,0 +1,19 @@
+(type Label Absent (Text-case :string value))
+(type Author (Name :string value))
+
+(bind case-owner Label)
+
+(macro d03-construct (value)
+  `(case-owner:Text-case ,value))
+
+(func via-label
+  :args ()
+  :returns :any
+  :body (d03-construct "captured"))
+
+(func via-author
+  :args ()
+  :returns :any
+  :body
+  (bind case-owner Author)
+  (d03-construct "absent"))

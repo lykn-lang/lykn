@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.3"
+version: "1.4"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -50,6 +50,14 @@ review](artifacts/refined-gate-review.md).
 executable Chapter 38 structural migration leg on the paired Book
 task. The other lessons that teach nominal behavior remain coupled
 to the accepted compiler candidate.
+
+The [D01 and D02 checkpoint receipt](artifacts/d01-d02-verification.md)
+records the local compiler and Book revisions and the full compiler
+gate. [Delivery 03](cc-prompt-iteration03.md) uses the proven owner
+lookup to validate fixed-argument direct qualified applications on
+the task branch. First establish strict Source provenance around the
+existing raw and lax paths. Namespace emission, matching and guards
+remain distinct work within the same acceptance unit.
 
 ## Outcome
 
@@ -194,6 +202,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.4. Record the non-emitting compiler and Chapter 38
+  candidates and issue the bounded direct-call validation checkpoint.
 - 2026-12-17 v1.3. Accept the refined census for non-emitting compiler
   work and open the independently executable Chapter 38 Book leg.
 - 2026-12-17 v1.2. Record the exact refreshed gate replay, preliminary

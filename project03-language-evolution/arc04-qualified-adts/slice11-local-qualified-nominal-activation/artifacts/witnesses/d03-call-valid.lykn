@@ -1,0 +1,34 @@
+(type Label Absent (Text-case :string value))
+(type Author (Name :string value))
+
+(bind case-owner Label)
+(bind number Label)
+(bind first (Label:Text-case "root"))
+(bind second (number:Text-case "value role"))
+
+(macro d03-construct (value)
+  `(case-owner:Text-case ,value))
+
+(func via-label
+  :args ()
+  :returns :any
+  :body (d03-construct "captured"))
+
+(func via-shadow
+  :args (:object case-owner)
+  :returns :any
+  :body (d03-construct "ordinary"))
+
+(func via-author
+  :args ()
+  :returns :any
+  :body
+  (bind case-owner Author)
+  (case-owner:Name "author"))
+
+(bind later (Future:Message "forward"))
+(type Future (Message :string value))
+
+(bind detached Label:Text-case)
+(bind extra (detached "ordinary arity" 17))
+(bind computed ((get Label "TextCase") "computed" 18))
