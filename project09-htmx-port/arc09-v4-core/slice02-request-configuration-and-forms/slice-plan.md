@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.10"
+version: "1.11"
 ---
 
 # Request configuration and forms
@@ -165,6 +165,16 @@ passes remain separately recorded against the unchanged shared cap.
 ## Authority and checkpoint
 
 ### Current corrective assignment — refinement05
+
+Current authority also includes root-directed [amendment01](cc-prompt-iteration05-amendment01.md)
+of active unreturned05. Original05 is preserved; this explicit slice-root naming
+exception is not a sixth pass or budget reset. [Focused readiness](artifacts/refinement05-profile-readiness.md)
+confirms the four-read fix and one further existing-profile blocker: lifecycle
+event names need the configured meta-character in runtime and observer.
+Minimal scope is now two files: existing `trigger-event` helper reuse and
+observer actual-name subscription/capture/startup witness. No target, public
+extension/onLoad/hx-on or other-family change. Affected product/staged/classic
+proof must be fresh. Same5/5, full original assertions; no further publication.
 
 2026-12-17: [cc-prompt-iteration05.md](cc-prompt-iteration05.md) is the fifth
 and final allowed actual refinement, predecessor04. First IAB upstream ESM
@@ -467,6 +477,10 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.11 — Record root's amendment of active unreturned05 and naming
+  exception. Correct configured lifecycle names within existing S2 scope;
+  preserve original prompt/cap, all oracles and fresh affected package proof.
 
 - 2026-12-17 v1.10 — Issue fifth and final refinement after actual IAB startup
   failed before clicks. Preserve the firsthand/native observation and independent

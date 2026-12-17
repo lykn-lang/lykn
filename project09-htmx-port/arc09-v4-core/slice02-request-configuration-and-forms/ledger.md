@@ -191,6 +191,16 @@ independent source/emission review, fresh committed-tree full gate and affected
 served/native proof. All8 RFs remain open; no sixth source pass without explicit
 Operator disposition if convergence fails.
 
+Root verified another existing-profile blocker while05 stayed active/unreturned:
+upstream translates lifecycle names under metaCharacter; runtime/observer did
+not. The [focused no-fix review](artifacts/refinement05-profile-readiness.md)
+found no further confirmed profile blocker and retracted an initial target
+concern after full collector tracing. Root directed [amendment01](cc-prompt-iteration05-amendment01.md)
+of the SAME fifth pass, preserving issued05/no sixth: minimal runtime helper
+reuse and observer actual-name subscription/capture/startup witness. Two source
+files now owned; affected staged/classic/native proof fresh. All8 RFs open,
+no scope reduction, reset or publication.
+
 The [independent backend checkpoint](artifacts/backend-checkpoint01.md) verifies
 the exact36-file auxiliary proposal and real current-backend protocol: four
 positive ACK200, five deliberate ACK409, one held408 with actual cancel/release/
