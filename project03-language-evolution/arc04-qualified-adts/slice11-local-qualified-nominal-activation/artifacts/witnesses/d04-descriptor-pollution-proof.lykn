@@ -1,0 +1,19 @@
+(bind previous-get (Object:get-own-property-descriptor Object:prototype "get"))
+(if (not (=== previous-get undefined))
+  (throw (new Error "run this probe in a fresh Deno process")))
+(bind sentinel (new Error "inherited descriptor getter was read"))
+(bind reads (array))
+(Object:define-property Object:prototype "get"
+  (obj :get (fn () (reads:push "inherited") (throw sentinel))
+       :configurable true))
+
+(type Parcel Empty (Packed :string value))
+(bind item (Parcel:Packed "hello"))
+(bind empty Parcel:Empty)
+
+(Reflect:delete-property Object:prototype "get")
+(console:log "namespace" (Object:is-frozen Parcel))
+(console:log "singleton" (Object:is-frozen empty))
+(console:log "payload" item:value)
+(console:log "inherited-reads" reads:length)
+(console:log "clean" (not (Object:has-own Object:prototype "get")))

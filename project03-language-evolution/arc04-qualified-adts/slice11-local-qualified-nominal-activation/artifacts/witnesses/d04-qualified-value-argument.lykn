@@ -1,0 +1,4 @@
+(type Inner Empty)
+(type Outer (Wrap :any value))
+(bind item (Outer:Wrap Inner:Empty))
+(console:log item:value:tag (Object:is-frozen item:value))

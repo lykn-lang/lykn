@@ -1,0 +1,15 @@
+(type Symbol (Payload :number value))
+(type Object Missing)
+
+(bind Number (obj :isNaN (fn (:any value) false)))
+(bind TypeError (fn (:any message) "shadowed TypeError"))
+
+(bind valid (Symbol:Payload 11))
+(bind no-value Object:Missing)
+(console:log "valid" valid:value (globalThis:Object:is-frozen no-value))
+(try
+  (bind invalid (Symbol:Payload "eleven"))
+  (console:log "unchecked" invalid:value)
+  (catch error (console:log "checked" error:name)))
+
+(console:log "user bindings" (Number:isNaN "test") (TypeError "test"))

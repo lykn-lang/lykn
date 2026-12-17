@@ -1,0 +1,3 @@
+(type Inner Empty)
+(type Outer (Wrap :any value))
+(bind item (Outer:Wrap Inner:Missing))

@@ -1,0 +1,7 @@
+(type Presence (Available) Unavailable)
+
+(bind namespace Presence)
+(bind ready namespace:Available)
+(bind ready-again Presence:Available)
+(console:log ready:tag (=== ready ready-again) (Object:is-frozen namespace))
+(console:log (typeof Available) (typeof Unavailable))

@@ -1,0 +1,3 @@
+(type Label Missing (Text :string value))
+(bind value (Text "old source"))
+(console:log value:tag value:value Missing:tag)

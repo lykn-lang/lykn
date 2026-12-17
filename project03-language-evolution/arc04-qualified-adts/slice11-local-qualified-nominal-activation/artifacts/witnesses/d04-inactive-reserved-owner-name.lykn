@@ -1,0 +1,3 @@
+(type package (Case :string value))
+(bind val (Case "legacy namespace spelling"))
+(console:log val:value)

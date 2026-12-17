@@ -1,0 +1,6 @@
+(import "lang/compiler.js" ((alias compile compile-kernel)))
+
+(bind input (Deno:args:at 0))
+(bind output (Deno:args:at 1))
+(bind kernel (JSON:parse (Deno:readTextFileSync input)))
+(Deno:writeTextFileSync output (compile-kernel kernel))

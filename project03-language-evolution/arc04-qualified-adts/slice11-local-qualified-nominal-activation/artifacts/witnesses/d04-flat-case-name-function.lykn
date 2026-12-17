@@ -1,0 +1,9 @@
+(type Label (Text :string value))
+
+(func Text
+  :args ()
+  :returns :string
+  :body "ordinary")
+
+(bind value (Label:Text "qualified"))
+(console:log (Text) value:value)

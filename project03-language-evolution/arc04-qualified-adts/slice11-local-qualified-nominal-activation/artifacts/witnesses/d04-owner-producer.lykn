@@ -1,0 +1,13 @@
+(exports make-text make-absent)
+
+(type Label Absent (Text :string value))
+
+(func make-text
+  :args (:string value)
+  :returns :any
+  :body (Label:Text value))
+
+(func make-absent
+  :args ()
+  :returns :any
+  :body Label:Absent)

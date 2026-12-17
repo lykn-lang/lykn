@@ -1,0 +1,3 @@
+(type Presence Available)
+(bind miss Presence:Missing)
+(console:log miss)

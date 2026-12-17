@@ -1,0 +1,3 @@
+(import "./legacy-inline-export.mjs" (Text))
+(bind value (Text "inline legacy"))
+(console:log value:tag value:value)

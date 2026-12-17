@@ -1,0 +1,7 @@
+(macro d04-define-box (annotation)
+  `(type Box (Text ,annotation value) Missing))
+
+(d04-define-box :string)
+(bind owner Box)
+(bind val (owner:Text "macro owner"))
+(console:log val:tag val:value owner:Missing:tag)

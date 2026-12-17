@@ -1,0 +1,17 @@
+(import "./owner-a.mjs" ((alias make-text a-text) (alias make-absent a-absent)))
+(import "./owner-a.mjs" ((alias make-text a-text-again)))
+(import "./owner-b.mjs" ((alias make-text b-text) (alias make-absent b-absent)))
+
+(bind brand-key (Symbol:for "lykn.adt.owner.v1"))
+(bind first (a-text "first"))
+(bind second (a-text "second"))
+(bind alias-value (a-text-again "alias"))
+(bind foreign (b-text "foreign"))
+(bind token (get first brand-key))
+
+(console:log "token-symbol" (= (typeof token) "symbol"))
+(console:log "one-owner" (=== token (get second brand-key)))
+(console:log "same-instance-alias" (=== token (get alias-value brand-key)))
+(console:log "separate-instance" (not (=== token (get foreign brand-key))))
+(console:log "zero-instance" (=== (a-absent) (a-absent))
+             (not (=== (a-absent) (b-absent))))

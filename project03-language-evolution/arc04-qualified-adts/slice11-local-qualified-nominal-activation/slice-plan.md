@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.6"
+version: "1.7"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -79,6 +79,15 @@ Luna 6 High authors the compiler legs. Pair the constructor lesson and
 verify runtime behavior before starting qualified dispatch or membership
 guards. The assignment records the temporary construction boundary and
 the existing S12 integration hold.
+
+D04 is independently accepted for its private constructor checkpoint
+at compiler `a69a3f5f` and Book `2ed0e4f`.
+The [runtime verification receipt](artifacts/d04-construction-verification.md)
+records checked/stripped construction, ownership and descriptors across
+the actual compiler and runtime routes. The Book lesson verifies
+construction before qualified dispatch or named membership. The
+construction bridge and S12 export composition are still required
+context for interpreting this result.
 
 ## Outcome
 
@@ -223,6 +232,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.7. Record independent acceptance of the local runtime
+  namespace and owner-token checkpoint, paired with Book §10.2.
 - 2026-12-17 v1.6. Open private constructor emission and the paired
   Lykn Book constructor lesson with independent verification.
 - 2026-12-17 v1.5. Record the strict Source direct-call candidate and

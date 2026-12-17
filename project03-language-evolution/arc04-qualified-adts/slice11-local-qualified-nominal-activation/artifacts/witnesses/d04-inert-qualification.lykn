@@ -1,0 +1,10 @@
+(type Label (Text :string value))
+
+(if false (console:log (quote Label:Text)))
+
+(func read-label
+  :args (:Label item)
+  :returns :any
+  :body item:value)
+
+(console:log (read-label (Text "legacy")))

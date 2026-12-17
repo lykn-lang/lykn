@@ -1,0 +1,4 @@
+(type Label (Text :string value))
+(bind qualified (Label:Text "first"))
+(bind Label (obj :Text 0))
+(console:log qualified:value Label:Text)

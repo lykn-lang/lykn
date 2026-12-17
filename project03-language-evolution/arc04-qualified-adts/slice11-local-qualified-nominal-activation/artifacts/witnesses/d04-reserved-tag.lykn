@@ -1,0 +1,2 @@
+(type Label (Text :string tag))
+(Label:Text "value")

@@ -1,0 +1,2 @@
+(type Label (Text :string value))
+(kernel:const raw-only (Label:Text "kernel expression"))

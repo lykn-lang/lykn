@@ -1,0 +1,4 @@
+(type Box (Box :number count) (Text-case :string value))
+(bind boxed (Box:Box 1))
+(bind text (Box:Text-case "dash"))
+(console:log boxed:tag boxed:count text:tag text:value)

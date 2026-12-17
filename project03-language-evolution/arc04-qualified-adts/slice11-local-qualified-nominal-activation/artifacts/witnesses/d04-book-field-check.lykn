@@ -1,0 +1,7 @@
+(type Reading (Count :number value))
+
+(try
+  (bind result (Reading:Count "twelve"))
+  (console:log result:value)
+  (catch error
+    (console:log error:name)))
