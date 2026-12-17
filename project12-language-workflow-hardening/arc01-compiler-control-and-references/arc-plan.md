@@ -1,7 +1,7 @@
 # Arc01 — Compiler control flow and references
 
-Status: independently accepted7/7; final accepted-record publication/readback
-remains the receipt step; version 2.0. All three
+Status: closed7/7; accepted-record publication a506080d independently confirmed;
+version 2.1. All three
 slices are closed10/10 with verified remote delivery, sourcec1b83f64 /
 Book8fa1a55d and S03 planning packet71a11adf. The Operator explicitly accepted
 only the documented historical initial rejected-render loss. Current technical
@@ -152,6 +152,12 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v2.1: Fresh independent CDC confirms actual remote planning
+  a506080d5ad206b652cb23e1cc679ea57cbddc49 contains the accepted verification/
+  status packet, with exact product refs unchanged. All seven arc/thirty child
+  rows are definitively closed; no acceptance or delivery gate remains. Publish
+  this concluding receipt normally and stop before Arc02.
 
 - 2026-12-16 v2.0: Fresh independent CDC accepts all seven arc obligations and
   all thirty child rows at assembly2df19a2f, with live source/Book/planning and

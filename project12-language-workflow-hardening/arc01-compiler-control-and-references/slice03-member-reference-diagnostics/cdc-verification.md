@@ -9,8 +9,9 @@ S03 closes10/10 after independently reproduced technical/Book gates, explicit
 Operator acceptance of only the historical rejected-render loss, actual exact-SHA
 source CI/Book publication success and planning close packet71a11adf pushed/read
 back. Earlier held snapshots below retain their actual chronology; final dated
-addenda supersede their pending states. Arc closure still requires fresh review
-of the assembled arc report; no Arc02 or package-release authority is inferred.
+addenda supersede their pending states. Fresh independent CDC has accepted the
+assembled arc and independently confirmed its actual acceptance publication
+a506080d; Arc01 is closed7/7. No Arc02 or package-release authority is inferred.
 
 ## Actual chronology and distinct attempts
 

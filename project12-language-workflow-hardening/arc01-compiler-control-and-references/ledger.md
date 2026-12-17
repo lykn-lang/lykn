@@ -2,8 +2,9 @@
 
 All three children close10/10 and all seven arc rows are independently accepted.
 Fresh CDC assessed actual assembly2df19a2f, live refs, all exact hosted receipts,
-scope/bubble-up and retrospective; only final accepted-record publication and
-exact readback remain. Original historical observations are retained.
+scope/bubble-up and retrospective, then independently confirmed accepted-record
+publication/readback at a506080d. Closed7/7; no acceptance or delivery gate
+remains. Original historical observations are retained.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

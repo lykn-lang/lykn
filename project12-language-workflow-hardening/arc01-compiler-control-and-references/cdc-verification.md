@@ -1,4 +1,4 @@
-# Arc01 independent CDC verification — assembled closure accepted; final publication receipt pending
+# Arc01 independent CDC verification — closed7/7; published acceptance confirmed
 
 2026-12-16. Reviewer: fresh independently assigned OpenAI gpt-6.1-sol high
 context `/root/p12_arc01_cdc/arc_independent_cdc`. Coordinating CDC/closure
@@ -16,16 +16,18 @@ handed over after CC and coordinating CDC stopped. This reviewer uses only
 new ignored `target/p12-a01/arc-independent/` outputs and this uncommitted
 record; no implementation, Book, index, ref, fetch, integration or push changes.
 
-**Current verdict:** independently accepted assembled Arc01 capability, Book,
-delivery and closing records at planning2df19a2f / sourcec1b83f64 / Book8fa1a55d,
-subject only to publishing this final verification and accepted-status metadata
-and checking the actual final remote receipt. All seven arc obligations are
-satisfied as assessed in the final assembled-closure addendum below. No technical
-finding remains. The Operator explicitly disposed only the disclosed historical
-initial-render loss; original late intake remains noncompliant history.
-Earlier held/pending snapshots below retain their actual cutoffs and are
-superseded by the dated disposition, delivery and final assessment sections.
-No not-yet-published final receipt or Arc02 authority is claimed.
+**Current verdict:** Arc01 is independently closed7/7, all three slices closed
+10/10. Accepted sourcec1b83f64 / Book8fa1a55d and the assembled closure reviewed
+at2df19a2f remain unchanged. Publication of this review and accepted-status
+metadata is independently confirmed at actual remote planning
+`a506080d5ad206b652cb23e1cc679ea57cbddc49`; the prior receipt condition is met.
+No technical, delivery or independent acceptance gate remains for Arc01.
+The Operator explicitly disposed only the disclosed historical initial-render
+loss; original late intake remains noncompliant history. Earlier held/pending
+snapshots below retain their actual cutoffs and are superseded by the dated
+disposition, delivery, assessment and publication-receipt sections. The new
+receipt addendum's own later publication hash is not yet known or claimed.
+Stop before Arc02; Project12's remaining owning gates stay open.
 
 ## Governing intake and scope
 
@@ -471,3 +473,42 @@ I do not claim the not-yet-published final receipt. This reviewer yields the
 record to coordinating CDC for the authorized final commit/normal push, with
 one narrow exact-receipt follow-up remaining. No implementation, Book, ref,
 index, integration or external write was performed during this final assessment.
+
+## Actual accepted-record publication receipt — 2026-12-16
+
+Independently confirmed live `github/planning` by read-only `git ls-remote` at
+exact `a506080d5ad206b652cb23e1cc679ea57cbddc49`. Canonical planning was clean
+at that same SHA before this receipt edit. The accepted reviewer record on disk
+matched its published a506 Git object with no diff. The earlier assembled2df
+is an ancestor; the published change contains only the seven named Arc01/
+Project12 verification, retrospective, report, ledger and plan files.
+
+Inspected the actual metadata diff: C04/C05 are done, the stale C05 pending-
+Operator note is replaced with the explicit accepted historical exception,
+all seven arc rows reconcile, and Project12 P12-01 is done while all other
+project obligations remain open. Current plans/report/retrospective accurately
+attribute independent acceptance and preserve historical cutoffs. Their prior
+final-publication placeholders are now discharged by this observed a506 receipt;
+they were not claims of an unknown future commit hash.
+
+The same live read-only check independently reconfirms source release/0.6.x
+`c1b83f6447b218b747432f16ab1e0fb44c5e91d0`, Book main
+`8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199`, and unchanged lang main
+`7f7da5ab0884b7a981252e0665e2bc699c5973d7`. Both task trees remain clean at
+their accepted product pins. There is no product drift or new concern requiring
+repetition of unchanged suites or the already reconciled successful CI/Book
+publication receipts.
+
+**Definitive verdict: Arc01 complete and independently closed7/7**, with all
+thirty child rows, paired Book delivery, actual publication/planning endpoints,
+scope/residual accounting and retrospective fulfilled. The explicit historical
+render-loss exception and original noncompliant late intake remain disclosed;
+no historical original bytes are newly claimed preserved. Project12 remains
+active beyond its accepted Arc01 increment. Arc02 is unopened and unauthorized.
+
+This final receipt addendum is yielded uncommitted to coordinating CDC for its
+normal publication and exact readback. Its own eventual commit SHA is unknown
+at authorship and is not identified as a506; a506 is the independently observed
+publication of the accepted verification/status packet. Coordinating CDC owns
+publication of this concluding receipt metadata. No implementation, Book, index,
+ref or external mutation was performed by this reviewer.

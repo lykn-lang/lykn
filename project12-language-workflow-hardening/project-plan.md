@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -16,8 +16,8 @@ successful exact-SHA CI and Pages/latest EPUB. Complete S03 planning packet
 71a11adf is normally pushed/read back after safe planning reconciliation and
 separately requested all-active-branch synchronization. Fresh independent
 assembled arc closure is accepted at planning2df19a2f, all seven arc rows and
-thirty child rows reconciled; final accepted-record publication/readback remains
-the receipt step. This does not close Project12.
+thirty child rows reconciled; actual accepted-record publication/readback at
+a506080d is independently confirmed. Arc01 is closed. This does not close Project12.
 Only the documented historical initial rejected-render loss was explicitly
 accepted. Original late intake remains noncompliant; wider JSCF/UNUS and
 UNUS-IF-01 remain P07-owned. No new arc/dependency/staging/application ownership
@@ -338,6 +338,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-16 v1.5: Fresh independent CDC confirms actual remote acceptance
+  publication a506080d and unchanged exact source/Book refs; Arc01 closes7/7,
+  all30 child rows fulfilled. Project12 remains active, all other project
+  criteria and Arcs02–04 owning gates unchanged. Stop before Arc02.
 
 - 2026-12-16 v1.4: Fresh independent CDC accepts Arc01's assembled capability,
   paired Book, delivery, residual accounting and retrospective at2df19a2f, all

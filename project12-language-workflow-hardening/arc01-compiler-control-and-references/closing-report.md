@@ -5,9 +5,9 @@ gpt-6-luna high CC contexts authored implementation and paired Book. The fresh
 approved gpt-6.1-sol high CDC context owns [independent arc verification](cdc-verification.md).
 All three children are independently closed10/10. The capability and actual
 delivery compose; the fresh reviewer independently accepted the committed
-assembly2df19a2f with all seven obligations satisfied. Final accepted-status/
-verification publication and exact remote receipt remain; this report does not
-sign off its own assembly.
+assembly2df19a2f with all seven obligations satisfied. It then independently
+confirmed actual accepted-status/verification publication and exact remote
+receipt a506080d. Arc01 is closed7/7; this report does not sign off its own assembly.
 
 ## Capability and delivered state
 
@@ -158,3 +158,12 @@ C05 note saying the already-accepted preservation exception awaited the Operator
 that note is corrected without altering historical observations. The final
 normal publication/readback of this accepted record and independent verification
 is the remaining receipt step, not an unrun compiler/Book or scope gate.
+
+Actual final receipt follow-through: fresh independent CDC confirms remote
+planninga506080d5ad206b652cb23e1cc679ea57cbddc49 publishes the accepted
+verification/status packet, with unchanged sourcec1b83f64 / Book8fa1a55d and
+lang main7f7da5ab. All seven arc/thirty child obligations are definitively
+closed; earlier publication placeholders above retain their original cutoffs
+and are discharged. This concluding receipt metadata is normally published
+after that independent observation; it is not mislabelled as the earlier a506
+commit. There is no pending Arc01 acceptance, implementation or delivery gate.
