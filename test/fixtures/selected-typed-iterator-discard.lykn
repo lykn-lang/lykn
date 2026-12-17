@@ -1,0 +1,112 @@
+(bind events (array))
+(bind selected "outer sentinel")
+(bind getter-error (new Error "discard getter"))
+(bind leaf-error (new Error "leaf getter"))
+(bind close-error (new Error "close"))
+
+(func source :args (:string layout :string mode) :returns :any :body
+  (bind record (obj))
+  (bind candidate (? (= mode "parent") (fn () null) (obj)))
+  (Object:define-property record "selected" (obj :get (fn ()
+    (events:push "selected") candidate)))
+  (Object:define-property candidate "leaf" (obj :get (fn ()
+    (events:push "leaf")
+    (if (or (= mode "leaf") (= mode "both")) (throw leaf-error))
+    7)))
+  (bind iterable (array))
+  (Object:define-property iterable Symbol:iterator (obj :get (fn ()
+    (events:push "lookup")
+    (fn ()
+      (events:push "iterator")
+      (bind position (cell 0))
+      (obj :next (fn ()
+        (swap! position (fn (:number n) (+ n 1)))
+        (bind step position:value)
+        (events:push (array "next" step))
+        (if (and (= mode "exhausted") (= step 4)) (return (obj :done true)))
+        (bind entry (obj :done false))
+        (Object:define-property entry "value" (obj :get (fn ()
+          (events:push (array "value" step))
+          (if (and (= layout "before") (= step 2))
+            (throw (new Error "elision read")))
+          (if (and (= layout "after") (= step 1))
+            (throw (new Error "elision read")))
+          (if (and (= mode "getter") (= step (? (= layout "before") 1 4)))
+            (throw getter-error))
+          (if (and (= mode "bad") (= step (? (= layout "before") 1 4))) "bad"
+            (? (= step (? (= layout "before") 3 2)) record 6)))))
+        entry)
+        :return (fn ()
+          (events:push "close")
+          (if (or (= mode "close") (= mode "both")) (throw close-error))
+          (obj :done true)))))))
+  iterable)
+
+(func before
+  (:args (:number tag (array :number _ _ (object (alias :object selected (object :number leaf))) :any tail))
+   :pre (do (events:push "pre") true)
+   :body (events:push "body") (array leaf tail this:marker arguments:length)
+   :post (do (events:push "post") true))
+  (:args (:string tag :any input) :body (events:push "alternate") tag))
+
+(func after
+  (:args (:number tag (array _ (object (alias :object selected (object :number leaf))) :any tail :number _))
+   :pre (do (events:push "pre") true)
+   :body (events:push "body") (array leaf tail this:marker arguments:length)
+   :post (do (events:push "post") true))
+  (:args (:string tag :any input) :body (events:push "alternate") tag))
+
+(func any-after
+  (:args (:number tag (array _ (object (alias :object selected (object :number leaf))) :any tail :any _))
+   :body (events:push "body") (array leaf tail this:marker arguments:length))
+  (:args (:string tag :any input) :body (events:push "alternate") tag))
+
+(func tail-try
+  (:args (:number tag (array :number _ _ (object (alias :object selected (object :number leaf))) :any tail))
+   :post (do (events:push "post") true)
+   :body (try (events:push "body") leaf (finally (events:push "finally"))))
+  (:args (:string tag :any input) :body tag))
+
+(func observe :args (:string label :function callable :string layout :string mode) :returns :array :body
+  (events:splice 0)
+  (try
+    (bind result (callable:call (obj :marker "receiver") 1 (source layout mode)))
+    (return (array label "returned" result (events:slice) callable:length))
+    (catch failure
+      (return (array label "thrown" failure:name failure:message
+        (= failure getter-error) (= failure leaf-error) (= failure close-error) (events:slice))))))
+
+(console:log (JSON:stringify (array
+  (observe "before" before "before" "valid")
+  (observe "before-bad" before "before" "bad")
+  (observe "after" after "after" "valid")
+  (observe "after-bad" after "after" "bad")
+  (observe "any" any-after "after" "bad")
+  (observe "getter" before "before" "getter")
+  (observe "leaf" after "after" "leaf")
+  (observe "parent" after "after" "parent")
+  (observe "close" before "before" "close")
+  (observe "both" before "before" "both")
+  (observe "exhausted" before "before" "exhausted")
+  (observe "tail-try" tail-try "before" "valid"))))
+
+(bind untouched (array))
+(Object:define-property untouched Symbol:iterator (obj :get (fn () (throw getter-error))))
+(events:splice 0)
+(console:log (JSON:stringify (array "alternate" (before "fallback" untouched) (events:slice))))
+(events:splice 0)
+(try (before false untouched)
+  (catch failure (console:log (JSON:stringify (array "no-match" failure:name (events:slice))))))
+
+(func immutable
+  (:args (:number tag (array :number _ _ (object (alias :object selected (object :number leaf))) :any tail))
+   :body (events:push "write") (kernel:= leaf 99) leaf)
+  (:args (:string tag :any input) :body tag))
+(events:splice 0)
+(try (immutable 1 (source "before" "valid"))
+  (catch failure (console:log (JSON:stringify (array "immutable" failure:name failure:message (events:slice))))))
+
+(func held
+  (:args (:number tag (array :number _ (object (alias :object selected (object :number leaf))) :number _))
+   :body leaf)
+  (:args (:string tag :any input) :body tag))

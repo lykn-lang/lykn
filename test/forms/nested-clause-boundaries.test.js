@@ -164,6 +164,52 @@ Deno.test("nested multi-clause object selectors preserve exact boundaries", asyn
            :body (bind leaf 4) leaf)
           (:args (:string tag :any input) :body tag))`);
       assertEquals(overlap.includes("static set value("), false);
+      await assertSelectedTypedDiscard(compile);
     });
   }
 });
+
+async function assertSelectedTypedDiscard(compile) {
+  const source = await Deno.readTextFile(
+    `${Deno.cwd()}/test/fixtures/selected-typed-iterator-discard.lykn`,
+  );
+  const before = ["lookup", "iterator", ["next", 1], ["value", 1], ["next", 2],
+    ["next", 3], ["value", 3], "selected", "leaf", ["next", 4], ["value", 4], "close"];
+  const after = ["lookup", "iterator", ["next", 1], ["next", 2], ["value", 2],
+    "selected", "leaf", ["next", 3], ["value", 3], ["next", 4], ["value", 4], "close"];
+  const getter = ["lookup", "iterator", ["next", 1], ["value", 1]];
+  const leaf = ["lookup", "iterator", ["next", 1], ["next", 2], ["value", 2],
+    "selected", "leaf", "close"];
+  const both = ["lookup", "iterator", ["next", 1], ["value", 1], ["next", 2],
+    ["next", 3], ["value", 3], "selected", "leaf", "close"];
+  const exhausted = ["lookup", "iterator", ["next", 1], ["value", 1], ["next", 2],
+    ["next", 3], ["value", 3], "selected", "leaf", ["next", 4]];
+  const expected = [
+    [
+      ["before", "returned", [7, 6, "receiver", 2], [...before, "pre", "body", "post"], 0],
+      ["before-bad", "thrown", "TypeError", "before: arg '_' expected number, got string", false, false, false, before],
+      ["after", "returned", [7, 6, "receiver", 2], [...after, "pre", "body", "post"], 0],
+      ["after-bad", "thrown", "TypeError", "after: arg '_' expected number, got string", false, false, false, after],
+      ["any", "returned", [7, 6, "receiver", 2], [...after, "body"], 0],
+      ["getter", "thrown", "Error", "discard getter", true, false, false, getter],
+      ["leaf", "thrown", "Error", "leaf getter", false, true, false, leaf],
+      ["parent", "thrown", "TypeError", "after: arg 'selected' expected object, got function", false, false, false, after],
+      ["close", "thrown", "Error", "close", false, false, true, before],
+      ["both", "thrown", "Error", "leaf getter", false, true, false, both],
+      ["exhausted", "returned", [7, null, "receiver", 2], [...exhausted, "pre", "body", "post"], 0],
+      ["tail-try", "returned", 7, [...before, "body", "finally", "post"], 0],
+    ],
+    ["alternate", "fallback", ["alternate"]],
+    ["no-match", "TypeError", []],
+    ["immutable", "TypeError", "Assignment to constant variable.", [...before, "write"]],
+  ];
+  const generated = compile(source);
+  assertEquals(generated.includes("static set value("), true);
+  assertEquals(await runGenerated(generated), expected);
+  const held = compile(`
+        (func held
+          (:args (:number tag (array :number _ (object (alias :object selected (object :number leaf))) :number _))
+           :body leaf)
+          (:args (:string tag :any input) :body tag))`);
+  assertEquals(held.includes("static set value("), false);
+}

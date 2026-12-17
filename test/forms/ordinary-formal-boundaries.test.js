@@ -248,7 +248,7 @@ Deno.test("ordinary projection retains public lexical duplicate and async bounda
       `(genfunc held :args ((array :number _ (object (alias :object selected (object :number leaf)))))
           :body (yield leaf))`,
       `(func held
-          (:args (:number tag (array :number _ (object (alias :object selected (object :number leaf))))) :body leaf)
+          (:args (:number tag (array :number _ (object (alias :object selected (object :number leaf))) :number _)) :body leaf)
           (:args (:string tag :any input) :body tag))`,
     ]) {
       assert(!lykn(source).includes("static set value("));

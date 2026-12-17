@@ -189,7 +189,7 @@ function settleClauseIterator(block) {
   const declarations = block.values.slice(1, 1 + plan.initializerLength);
   if (declarations.some((node) => kernelHead(node) !== "const")) return;
   const patterns = declarations.map((node) => node.values[1]);
-  const iterator = callableIteratorProjection(patterns);
+  const iterator = callableIteratorProjection(patterns, { typedDiscard: true });
   if (!iterator) return;
   const body = block.values.slice(1 + plan.prefixLength);
   const probe = array(sym("function"), plan.probeName, array(...patterns), ...body,
@@ -215,6 +215,7 @@ function settleClauseIterator(block) {
     let selectedPattern = null;
     const privateName = (name) => {
       const temporary = plan.next("clauseBinding");
+      if (ordinaryDiscardMarks.has(name)) ordinaryDiscardMarks.add(temporary);
       originals.push([name, temporary]);
       return temporary;
     };
@@ -229,7 +230,7 @@ function settleClauseIterator(block) {
         array(leaves.values[0], ...targets)));
     });
     const privatePattern = array(original.values[0], ...elements);
-    const privatePlan = callableIteratorProjection([privatePattern]);
+    const privatePlan = callableIteratorProjection([privatePattern], { typedDiscard: true });
     if (!privatePlan) return;
     buildIteratorProjection(privatePattern, privatePlan, declaration.values[2], { next: plan.next },
       captures, initializers, selectedPattern);
@@ -1493,7 +1494,7 @@ function projectObjectFields(fields, owner, funcName, gensym, initializers, chec
 export function prepareMultiClauseIteratorParams(params, funcName, gensym, argAccesses, sourceForms) {
   const prepared = params.map((p) => prepareTypedParam(p, funcName, { ordinaryTracking: true }));
   const patterns = prepared.map((p) => p.actual ?? p.pattern);
-  const plan = callableIteratorProjection(patterns);
+  const plan = callableIteratorProjection(patterns, { typedDiscard: true });
   if (!plan || sourceForms.some((node) => node?.type === "string" && node.value === "use strict")) return null;
   const output = prepared.map((p, index) => ({
     initializers: [array(sym("const"), patterns[index], argAccesses[index])],

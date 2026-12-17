@@ -1860,6 +1860,7 @@ events ["setup","setup","setup","body"]"#;
     let writer_config = prepare_public_kernel_writer(&root, temp.path(), &driver_js);
 
     let cases = [
+        ("selected-typed-iterator-discard", "", "", true),
         ("ordinary-typed-iterator-discard", "", "", true),
         ("multi-clause-iterator-projection", "", "", true),
         ("ordinary-iterator-projection", "", "", true),
@@ -2045,7 +2046,9 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
     for (name, checked, stripped, expect_stage) in cases {
         let fixture = if matches!(
             name,
-            "multi-clause-iterator-projection" | "ordinary-typed-iterator-discard"
+            "multi-clause-iterator-projection"
+                | "ordinary-typed-iterator-discard"
+                | "selected-typed-iterator-discard"
         ) {
             root.join(format!("test/fixtures/{name}.lykn"))
         } else {
@@ -2109,7 +2112,26 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                 String::from_utf8_lossy(&compiled.stderr)
             );
             let generated = std::fs::read_to_string(&native_js).expect("read native output");
-            if name == "multi-clause-iterator-projection" && !strip {
+            if name == "selected-typed-iterator-discard" && strip {
+                assert!(
+                    generated.contains("const [completionValue")
+                        && generated.contains("const [, {selected: {leaf}}")
+                        && !generated.contains("static set value("),
+                    "stripped output must retain original array destructuring:\n{generated}"
+                );
+            } else if name == "selected-typed-iterator-discard" && !strip {
+                let held = generated
+                    .split("function held(")
+                    .nth(1)
+                    .expect("held function");
+                assert!(
+                    generated.contains("static set value(")
+                        && generated.contains("completionValue")
+                        && generated.contains("lyknIntrinsicArrayIsArray")
+                        && !held.contains("static set value("),
+                    "missing selected discard staging or held geometry changed:\n{generated}"
+                );
+            } else if name == "multi-clause-iterator-projection" && !strip {
                 assert!(
                     generated.contains("static set value(")
                         && generated.contains("const leaf = projected_value")
@@ -2226,7 +2248,9 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "{name} runtime stderr: {}",
                     String::from_utf8_lossy(&run.stderr)
                 );
-                if name == "ordinary-typed-iterator-discard" {
+                if name == "selected-typed-iterator-discard" {
+                    assert_selected_typed_iterator_discard_output(&run.stdout, strip);
+                } else if name == "ordinary-typed-iterator-discard" {
                     assert_typed_iterator_discard_output(&run.stdout, strip);
                 } else if name == "multi-clause-iterator-projection" {
                     assert_multi_iterator_projection_output(&run.stdout, strip);
@@ -2475,6 +2499,228 @@ fn assert_typed_iterator_discard_output(stdout: &[u8], strip: bool) {
         records,
         [first, second],
         "typed iterator discard strip={strip}"
+    );
+}
+
+fn assert_selected_typed_iterator_discard_output(stdout: &[u8], strip: bool) {
+    let records = String::from_utf8_lossy(stdout)
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).expect("selected observation is JSON"))
+        .collect::<Vec<_>>();
+    let before = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["value", 1],
+        ["next", 2],
+        ["next", 3],
+        ["value", 3],
+        "selected",
+        "leaf",
+        ["next", 4],
+        ["value", 4],
+        "close"
+    ]);
+    let after = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["next", 2],
+        ["value", 2],
+        "selected",
+        "leaf",
+        ["next", 3],
+        ["value", 3],
+        ["next", 4],
+        ["value", 4],
+        "close"
+    ]);
+    let exhausted = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["value", 1],
+        ["next", 2],
+        ["next", 3],
+        ["value", 3],
+        "selected",
+        "leaf",
+        ["next", 4]
+    ]);
+    let failed = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["next", 2],
+        ["value", 2],
+        "selected",
+        "leaf",
+        "close"
+    ]);
+    let both = json!([
+        "lookup",
+        "iterator",
+        ["next", 1],
+        ["value", 1],
+        ["next", 2],
+        ["next", 3],
+        ["value", 3],
+        "selected",
+        "leaf",
+        "close"
+    ]);
+    let getter = json!(["lookup", "iterator", ["next", 1], ["value", 1]]);
+    let events = |prefix: &Value, tail: &[&str]| {
+        let mut values = prefix.as_array().unwrap().clone();
+        values.extend(tail.iter().map(|s| json!(s)));
+        values
+    };
+    let contracts: &[&str] = if strip {
+        &["body"]
+    } else {
+        &["pre", "body", "post"]
+    };
+    let mut rows = vec![json!([
+        "before",
+        "returned",
+        [7, 6, "receiver", 2],
+        events(&before, contracts),
+        0
+    ])];
+    if strip {
+        rows.push(json!([
+            "before-bad",
+            "returned",
+            [7, 6, "receiver", 2],
+            events(&before, contracts),
+            0
+        ]));
+    } else {
+        rows.push(json!([
+            "before-bad",
+            "thrown",
+            "TypeError",
+            "before: arg '_' expected number, got string",
+            false,
+            false,
+            false,
+            before
+        ]));
+    }
+    rows.push(json!([
+        "after",
+        "returned",
+        [7, 6, "receiver", 2],
+        events(&after, contracts),
+        0
+    ]));
+    if strip {
+        rows.push(json!([
+            "after-bad",
+            "returned",
+            [7, 6, "receiver", 2],
+            events(&after, contracts),
+            0
+        ]));
+    } else {
+        rows.push(json!([
+            "after-bad",
+            "thrown",
+            "TypeError",
+            "after: arg '_' expected number, got string",
+            false,
+            false,
+            false,
+            after
+        ]));
+    }
+    rows.push(json!([
+        "any",
+        "returned",
+        [7, 6, "receiver", 2],
+        events(&after, &["body"]),
+        0
+    ]));
+    rows.push(json!([
+        "getter",
+        "thrown",
+        "Error",
+        "discard getter",
+        true,
+        false,
+        false,
+        getter
+    ]));
+    rows.push(json!([
+        "leaf",
+        "thrown",
+        "Error",
+        "leaf getter",
+        false,
+        true,
+        false,
+        failed
+    ]));
+    if strip {
+        rows.push(json!([
+            "parent",
+            "returned",
+            [7, 6, "receiver", 2],
+            events(&after, contracts),
+            0
+        ]));
+    } else {
+        rows.push(json!([
+            "parent",
+            "thrown",
+            "TypeError",
+            "after: arg 'selected' expected object, got function",
+            false,
+            false,
+            false,
+            after
+        ]));
+    }
+    rows.push(json!([
+        "close", "thrown", "Error", "close", false, false, true, before
+    ]));
+    rows.push(json!([
+        "both",
+        "thrown",
+        "Error",
+        "leaf getter",
+        false,
+        true,
+        false,
+        both
+    ]));
+    rows.push(json!([
+        "exhausted",
+        "returned",
+        [7, null, "receiver", 2],
+        events(&exhausted, contracts),
+        0
+    ]));
+    let tail: &[&str] = if strip {
+        &["body", "finally"]
+    } else {
+        &["body", "finally", "post"]
+    };
+    rows.push(json!(["tail-try", "returned", 7, events(&before, tail), 0]));
+    let expected = vec![
+        json!(rows),
+        json!(["alternate", "fallback", ["alternate"]]),
+        json!(["no-match", "TypeError", []]),
+        json!([
+            "immutable",
+            "TypeError",
+            "Assignment to constant variable.",
+            events(&before, &["write"])
+        ]),
+    ];
+    assert_eq!(
+        records, expected,
+        "selected typed iterator discard strip={strip}"
     );
 }
 

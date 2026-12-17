@@ -5696,7 +5696,7 @@ fn stage_selected_iterator_clause(
     ctx: &mut EmitterContext,
     func_name: &str,
 ) {
-    if ctx.strip_assertions || !callable_iterator_projection(params) {
+    if ctx.strip_assertions || !bounded_iterator_projection(params, true) {
         return;
     }
     let old_prefix = prepared
