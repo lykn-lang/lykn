@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.12"
+version: "1.13"
 ---
 
 # Compatibility baseline
@@ -35,11 +35,16 @@ records actual approved roles and root's exclusive IAB operation. A fresh
 accepts HB01 only at static source-accounting strength; HB02/HB03 remain open.
 The [open handoff](artifacts/v4-open-arc-handoff.md) states the four remaining
 fixture/oracle conditions and a narrow Operator remediation choice or pause.
-No v4 arc close is issued and no post-cap source repair is authorized.
+No v4 arc close is issued. The Operator subsequently selected the four-condition
+remediation in [iteration07](slice02-reference-and-feasibility/cc-prompt-iteration07.md),
+one explicit post-cap pass with the same roles, scope and affected-only checks.
+The original no-post-cap authority state is superseded only by that decision;
+no product source or further pass is authorized.
 An external Project12 sync replayed earlier planning commits without changing
 Project09 bytes, verified at published ace823c7; original identities stay
-historical. This task's final evidence/handoff records after that verified sync
-remain local. No source integration, push/publication or Arc09 work is granted.
+historical. Later separate synchronization published exact f734cd49/8d46e0ff
+by 504a9f93, as qualified in the final CRC addendum. Current iteration07 writes
+remain local unless separately synchronized.
 
 The [research seed](slice01-upstream-contract/artifacts/htmx-4.0.2-retarget-research.md)
 provides exact-release source findings and selected hashes. It is retained
@@ -174,3 +179,7 @@ final native/package evidence. It does not close any HB row.
 - 2026-12-16 v1.12 — Record independent HF03 and separate HB01 acceptance at
   their exact strengths, retain HF01/HF04/HB02/HB03 open at the cap, and issue
   a concrete reviewed open handoff rather than a false closure.
+
+- 2026-12-16 v1.13 — Slice02 received explicit Operator authority for its four
+  recorded fixture conditions in one post-cap iteration07. Preserve the old cap,
+  unchanged acceptance and open HB rows until affected independent review passes.
