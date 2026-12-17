@@ -1,7 +1,7 @@
 # Arc02 S02 — Native setup guidance
 
 Status: open, phase1 fully read and independently reviewed; committed pre-edit
-checkpoint precedes internal phase2 release; version1.1;2026-12-17. S01's exact hosted
+checkpoint47462804 preceded internal phase2 release; version1.2;2026-12-17. S01's exact hosted
 source/Book and actual planning receipt9cb0414a closed10/10 before dispatch.
 No dependent edits are released before CDC checkpoint. Selected CDC gpt-6.1-sol high; fresh CC gpt-6-luna high,
 fork-none. Full Arc02-only Autonomous authority persists; stop before Arc03.
@@ -57,6 +57,18 @@ the loader's generic npm-install suggestion.
 Use a fresh project at s02/cc01/native-raw, owning config nodeModulesDir:auto,
 and a conflicting manual parent. Actual candidate `lykn add npm:@tursodatabase/database@0.8.4`
 must succeed without symlink, retain exact import pair and leave nonowner bytes.
+Source-grounded initial-execution clarification: native new.rs301–365 can find
+local testing beside invocation cwd/executable and write a nonempty testing
+project.local.json (guide15 ID00 describes this). Inspect actual scaffold before
+calling a fixture raw. Preserve generated owned overlay bytes/provenance, then
+explicitly establish overlay absence only in that disposable raw fixture and
+verify no effective config was selected. Separate overlay control deliberately
+restores a nonempty self-import. Read the actual owning scaffold/config source
+before these dependent controls. CC confirmed no raw/native control had run
+when this watch item arrived; initial required manifest/readback is not falsely
+relabelled as having covered the additional scaffold source. No new command/
+flag/policy or removal of foreign config is authorized. Book teaching must
+qualify the source-checkout case, not prescribe universal extra setup/removal.
 The useful complete source creates a local table, uses parameterized upsert,
 asserts exact saved row, closes in finally, reopens readonly/fileMustExist, and
 provides a verify mode which executes no schema/seed writes. Adapt the complete
@@ -133,6 +145,11 @@ requires fresh independent composition, coupled add→native controls and whole
 Book/changed union proof. No source-only acceptance or Arc03 dispatch.
 
 ## Version history
+
+- 2026-12-17 v1.2: fresh independent preparatory review caught source-checkout
+  scaffold testing overlay before any dependent raw/native control. Require
+  actual source-cited inspection, retained owned-overlay provenance and proven
+  raw absence; no universal reader removal step or scope/refinement expansion.
 
 - 2026-12-17 v1.1: complete CC manifest/source-cited readback independently
   reviewed at actual clean538b/37cf; committed CDC pre-edit checkpoint precedes
