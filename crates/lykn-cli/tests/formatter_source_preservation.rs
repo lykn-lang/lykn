@@ -776,3 +776,131 @@ fn formatter_cli_is_a_fixed_point_for_all_pinned_sources_at_60_columns() {
         );
     }
 }
+
+#[test]
+fn formatter_cli_lays_out_grouped_mutations_at_default_and_narrow_widths() {
+    let temp = tempfile::tempdir().expect("create grouped-mutation formatter fixture");
+    let compact =
+        "(multi-set! ((box:x 1) (box:y 2)))\n(multi-swap! ((counter inc 1) (index advance 2)))\n";
+    let compact_path = write_source(temp.path(), "compact.lykn", compact);
+    let compact_default = run(&["fmt", compact_path.to_str().unwrap()]);
+    assert!(compact_default.status.success());
+    assert_eq!(compact_default.stdout, compact.as_bytes());
+    let compact_narrow = run(&["fmt", "--line-width", "30", compact_path.to_str().unwrap()]);
+    assert!(compact_narrow.status.success());
+    assert_eq!(
+        compact_narrow.stdout,
+        b"(multi-set!\n  ((box:x 1)\n   (box:y 2)))\n(multi-swap!\n  ((counter inc 1)\n   (index advance 2)))\n"
+    );
+
+    let source = r#"(multi-set! ((box:title (template "Title: " (render-title document section))) (box:body (render-body document section))))
+(multi-swap! ((index (advance-index index consumed offset) extra-seed) (blocks (fn (:array items) (conj items (make-block document section))))))
+(bind callback (fn () (multi-set! ((box:x (compute-x document)) (box:y (compute-y document))))))
+"#;
+    let path = write_source(temp.path(), "grouped.lykn", source);
+    let path_arg = path.to_str().unwrap();
+
+    let default = run(&["fmt", path_arg]);
+    assert!(default.status.success());
+    assert_eq!(
+        default.stdout,
+        b"(multi-set!\n  ((box:title (template \"Title: \" (render-title document section)))\n   (box:body (render-body document section))))\n(multi-swap!\n  ((index (advance-index index consumed offset) extra-seed)\n   (blocks (fn (:array items) (conj items (make-block document section))))))\n(bind\n  callback\n  (fn () (multi-set! ((box:x (compute-x document)) (box:y (compute-y document))))))\n"
+    );
+
+    let narrow = run(&["fmt", "--line-width", "45", path_arg]);
+    assert!(narrow.status.success());
+    assert_eq!(
+        narrow.stdout,
+        b"(multi-set!\n  ((box:title\n     (template\n       \"Title: \"\n       (render-title document section)))\n   (box:body\n     (render-body document section))))\n(multi-swap!\n  ((index\n     (advance-index index consumed offset)\n     extra-seed)\n   (blocks\n     (fn\n       (:array items)\n       (conj\n         items\n         (make-block document section))))))\n(bind\n  callback\n  (fn\n    ()\n    (multi-set!\n      ((box:x (compute-x document))\n       (box:y (compute-y document))))))\n"
+    );
+}
+
+#[test]
+fn formatter_cli_preserves_grouped_comments_and_unusual_operand_shapes() {
+    let temp = tempfile::tempdir().expect("create grouped-mutation preservation fixture");
+    let commented = "(multi-set! ((box:x 1) ; inline comment\n             ;; list comment\n             (box:y 2)))\n";
+    let path = write_source(temp.path(), "commented.lykn", commented);
+    let output = run(&["fmt", "--line-width", "30", path.to_str().unwrap()]);
+    assert!(output.status.success());
+    assert_eq!(output.stdout, commented.as_bytes());
+
+    for malformed in [
+        "(multi-set! ((box:x 1)) extra)\n",
+        "(multi-swap! ((cell)))\n",
+    ] {
+        let path = write_source(temp.path(), "malformed.lykn", malformed);
+        let output = run(&["fmt", path.to_str().unwrap()]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, malformed.as_bytes());
+    }
+
+    let quoted = "'(multi-set! ((box:x 1) (box:y 2)))\n";
+    let path = write_source(temp.path(), "quoted.lykn", quoted);
+    let output = run(&["fmt", "--line-width", "20", path.to_str().unwrap()]);
+    assert!(output.status.success());
+    assert_eq!(output.stdout, quoted.as_bytes());
+
+    let macro_data = "(macro keep () '(multi-set! ((box:x 1) (box:y 2))))\n";
+    let path = write_source(temp.path(), "macro-data.lykn", macro_data);
+    let output = run(&["fmt", "--line-width", "20", path.to_str().unwrap()]);
+    assert!(output.status.success());
+    assert_eq!(
+        output.stdout,
+        b"(macro\n  keep\n  ()\n  '(multi-set! ((box:x 1) (box:y 2))))\n"
+    );
+
+    let invalid = "(multi-set! ((box:x 1))\n";
+    let path = write_source(temp.path(), "invalid.lykn", invalid);
+    let output = run(&["fmt", "--write", path.to_str().unwrap()]);
+    assert!(!output.status.success());
+    assert_eq!(fs::read(&path).unwrap(), invalid.as_bytes());
+}
+
+#[test]
+fn formatter_cli_grouped_write_is_idempotent_and_runtime_preserving() {
+    let temp = tempfile::tempdir().expect("create grouped-mutation runtime fixture");
+    fs::write(temp.path().join("project.json"), "{}\n").unwrap();
+    let source = r#"(bind box (obj :x 0 :y 0))
+(bind counter (cell 1))
+(multi-set! ((box:x (+ box:x 2)) (box:y (+ box:x 4))))
+(multi-swap! ((counter (fn (:number n :number amount) (+ n amount)) 2) (counter (fn (:number n :number amount) (+ n amount)) 3)))
+(console:log (JSON:stringify #a(box:x box:y (express counter))))
+"#;
+    let path = write_source(temp.path(), "runtime.lykn", source);
+    let path_arg = path.to_str().unwrap();
+    let before = run_in(&["run", path_arg], temp.path());
+    assert!(
+        before.status.success(),
+        "{}",
+        String::from_utf8_lossy(&before.stderr)
+    );
+
+    let original = fs::read(&path).unwrap();
+    let check_unformatted = run(&["fmt", "--check", path_arg]);
+    assert_eq!(check_unformatted.status.code(), Some(1));
+    assert_eq!(fs::read(&path).unwrap(), original);
+
+    let write = run(&["fmt", "--write", path_arg]);
+    assert!(
+        write.status.success(),
+        "{}",
+        String::from_utf8_lossy(&write.stderr)
+    );
+    let once = fs::read(&path).unwrap();
+    let after = run_in(&["run", path_arg], temp.path());
+    assert!(
+        after.status.success(),
+        "{}",
+        String::from_utf8_lossy(&after.stderr)
+    );
+    assert_eq!(before.stdout, after.stdout);
+
+    let second_write = run(&["fmt", "--write", path_arg]);
+    assert!(second_write.status.success());
+    assert_eq!(fs::read(&path).unwrap(), once);
+    assert!(run(&["fmt", "--check", path_arg]).status.success());
+}
