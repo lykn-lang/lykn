@@ -105,3 +105,6 @@ and independent slice and arc closure with CDC retrospectives.
   starts the source examples while the independently owned
   [Book draft](slice03-book-guidance/slice-plan.md) uses the established
   Arc07 binding contract. Guide work follows S01; closure composes all three.
+- 2026-12-17 — [Close S01](slice01-surface-examples/closing-report.md) after
+  independent example checks. [Open S02](slice02-authoring-guidance/slice-plan.md)
+  with the accepted grouped declarations and their scope and effect controls.
