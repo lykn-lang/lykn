@@ -1,7 +1,7 @@
 {
   "name": "@lykn/htmx",
   "version": "0.0.0-dev",
-  "description": "A source-first Lykn implementation of the native htmx GET and swap path",
+  "description": "A source-first Lykn development subset of htmx 4.0.2",
   "exports": ".\/mod.js",
   "lykn": {
     "kind": "runtime"

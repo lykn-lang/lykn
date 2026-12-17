@@ -1,0 +1,596 @@
+(import "/assets/receipt-reader.js" (bounded-body-text bounded-json-body))
+
+(bind trace-element (document:getElementById "trace"))
+(bind runtime-status (document:getElementById "runtime-status"))
+(bind terminal-status (document:getElementById "terminal-status"))
+(bind mode document:body:dataset:mode)
+(bind run-id document:body:dataset:runId)
+(bind events (array))
+(bind failures (array))
+(bind ctx-by-request (new Map))
+(bind request-by-request (new Map))
+(bind get-form-data (cell null))
+(bind post-form-data (cell null))
+(bind form-data-proof (new Map))
+(bind task-request-key (new Map))
+(bind old-source (cell null))
+(bind terminal-count (cell 0))
+(bind request-count (cell 0))
+(bind outside-reference (document:getElementById "selected-outside"))
+(bind indicator-element (document:getElementById "request-indicator"))
+(bind bare-parent-element (document:getElementById "bare-parent-result"))
+(bind direct-parent-element (document:getElementById "direct-parent-result"))
+(bind status-element (document:getElementById "status-result"))
+(bind bare-parent-initial bare-parent-element:textContent)
+(bind direct-parent-initial direct-parent-element:textContent)
+(bind status-initial status-element:textContent)
+(bind native-listen (js:bind document:body:addEventListener document:body))
+(bind window-listen (js:bind window:addEventListener window))
+(bind enable-ids #a(
+  "get-button" "post-button" "put-button" "patch-button" "delete-button"
+  "bare-parent-button" "explicit-inherited-button" "direct-override-button"
+  "alias-button" "config-cancel-button" "before-cancel-button"
+  "status-418-button" "status-204-button" "process-twice-button"
+  "once-button" "insert-button" "detached-check-button"))
+
+(func append-trace
+  :args (:any value)
+  :returns :void
+  :body
+    (events:push value)
+    (set! trace-element:textContent
+      (template trace-element:textContent (JSON:stringify value) "\n")))
+
+(func fail-terminal
+  :args (:string message)
+  :returns :void
+  :body
+    (failures:push message)
+    (set! terminal-status:textContent
+      (template "FAILED: " message)))
+
+(func control-for
+  :args (:string source-id)
+  :returns :any
+  :body
+    (if (= source-id "get-form") (document:getElementById "get-button")
+      (if (= source-id "post-form") (document:getElementById "post-button")
+        (document:getElementById source-id))))
+
+(func request-key
+  :args (:any ctx)
+  :returns :string
+  :body
+    (if (and ctx ctx:request ctx:request:action)
+      (do
+        (bind request-url (new URL ctx:request:action window:location:href))
+        (template run-id "|" request-url:pathname))
+      ""))
+
+(func result-for
+  :args (:string source-id)
+  :returns :any
+  :body
+    (if (= source-id "get-form") (document:getElementById "get-result")
+      (if (= source-id "post-form") (document:getElementById "post-result")
+        (if (or (= source-id "put-button") (or (= source-id "patch-button") (= source-id "delete-button")))
+          (document:getElementById "verb-result")
+          (if (= source-id "bare-parent-button") (document:getElementById "bare-parent-button")
+            (if (= source-id "explicit-inherited-button") (document:getElementById "selected-target")
+              (if (= source-id "direct-override-button") (document:getElementById "direct-child-result")
+                (if (= source-id "alias-button") (document:getElementById "alias-result")
+                  (if (or (= source-id "status-418-button") (= source-id "status-204-button"))
+                    (document:getElementById "status-result")
+                    (if (= source-id "once-button") (document:getElementById "process-result")
+                      (if (= source-id "insert-button") (document:getElementById "insert-target")
+                        (if (= source-id "inserted-button") (document:getElementById "insert-result") null))))))))))))
+
+(func expected-path
+  :args (:string source-id)
+  :returns :string
+  :body
+    (if (= source-id "get-form") "/request/get"
+      (if (= source-id "post-form") "/request/post"
+        (if (= source-id "put-button") "/request/put"
+          (if (= source-id "patch-button") "/request/patch"
+            (if (= source-id "delete-button") "/request/delete"
+              (if (= source-id "bare-parent-button") "/request/bare-parent"
+                (if (= source-id "explicit-inherited-button") "/request/inherited"
+                  (if (= source-id "direct-override-button") "/request/direct"
+                    (if (= source-id "alias-button") "/request/alias"
+                      (if (= source-id "status-418-button") "/request/status-418"
+                        (if (= source-id "status-204-button") "/request/status-204"
+                          (if (= source-id "once-button") "/request/once"
+                            (if (= source-id "insert-button") "/request/insert"
+                              (if (= source-id "inserted-button") "/request/inserted" ""))))))))))))))
+
+(func phase-count
+  :args (:string stable-key :string phase)
+  :returns :number
+  :body
+    (bind count (cell 0))
+    (for-of item events
+      (if (and (= item:requestKey stable-key) (= item:eventType phase))
+        (swap! count (fn (:number n) (+ n 1)))
+        null))
+    (express count))
+
+(func phase-snapshot
+  :args (:string stable-key :string phase)
+  :returns :any
+  :body
+    (bind found (cell null))
+    (for-of item events
+      (if (and (= item:requestKey stable-key) (= item:eventType phase))
+        (reset! found item)
+        null))
+    (express found))
+
+(func phase-true-count
+  :args (:string stable-key :string phase :string field)
+  :returns :number
+  :body
+    (bind count (cell 0))
+    (for-of item events
+      (if (and (= item:requestKey stable-key)
+               (= item:eventType phase)
+               (= (get item field) true))
+        (swap! count (fn (:number n) (+ n 1)))
+        null))
+    (express count))
+
+(func prevented-count
+  :args (:string stable-key :string phase)
+  :returns :number
+  :body
+    (bind count (cell 0))
+    (for-of item events
+      (if (and (= item:requestKey stable-key)
+               (= item:eventType phase)
+               (= item:eventDefaultPrevented true))
+        (swap! count (fn (:number n) (+ n 1)))
+        null))
+    (express count))
+
+(func witness-passes
+  :args (:any snapshot)
+  :returns :boolean
+  :body
+    (bind source-id snapshot:sourceId)
+    (bind stable-key snapshot:requestKey)
+    (bind expected-route (expected-path source-id))
+    (bind result-text snapshot:resultText)
+    (bind refs-same (and (= snapshot:sameCtx true) (= snapshot:sameRequest true)))
+    (bind config-count (phase-count stable-key "htmx:config:request"))
+    (bind before-count (phase-count stable-key "htmx:before:request"))
+    (bind before-response-count (phase-count stable-key "htmx:before:response"))
+    (bind after-request-count (phase-count stable-key "htmx:after:request"))
+    (bind finally-count (phase-count stable-key "htmx:finally:request"))
+    (bind response-error-count (phase-count stable-key "htmx:response:error"))
+    (bind before-swap-count (phase-count stable-key "htmx:before:swap"))
+    (bind after-swap-count (phase-count stable-key "htmx:after:swap"))
+    (bind finally-swap-count (phase-count stable-key "htmx:finally:swap"))
+    (bind before-settle-count (phase-count stable-key "htmx:before:settle"))
+    (bind after-settle-count (phase-count stable-key "htmx:after:settle"))
+    (bind before-settle-snapshot (phase-snapshot stable-key "htmx:before:settle"))
+    (bind after-settle-snapshot (phase-snapshot stable-key "htmx:after:settle"))
+    (bind before-swap-snapshot (phase-snapshot stable-key "htmx:before:swap"))
+    (bind no-swap (= snapshot:responseStatus 204))
+    (bind cleanup-ok
+      (and snapshot:afterCleanup:controlReleased snapshot:afterCleanup:indicatorReleased))
+    (if (= source-id "config-cancel-button")
+      (and refs-same
+           (= config-count 1)
+           (= before-count 0)
+           (= before-response-count 0)
+           (= after-request-count 0)
+           (= finally-count 0)
+             (= before-swap-count 0)
+           (= snapshot:controlDisabled false)
+           (= snapshot:indicatorActive false)
+           cleanup-ok)
+      (if (= source-id "before-cancel-button")
+        (and refs-same
+             (= config-count 1)
+             (= before-count 1)
+             (= (prevented-count stable-key "htmx:before:request") 1)
+             (= (phase-true-count stable-key "htmx:before:request" "controlDisabled") 1)
+             (= (phase-true-count stable-key "htmx:finally:request" "controlDisabled") 1)
+             (= (phase-true-count stable-key "htmx:before:request" "indicatorActive") 1)
+             (= (phase-true-count stable-key "htmx:finally:request" "indicatorActive") 1)
+             (= before-response-count 0)
+             (= after-request-count 0)
+             (= finally-count 1)
+             (= before-swap-count 0)
+             cleanup-ok)
+        (and refs-same
+             (= config-count 1)
+             (= before-count 1)
+             (= before-response-count 1)
+             (= after-request-count 1)
+             (= finally-count 1)
+             (= response-error-count (if (= snapshot:responseStatus 418) 1 0))
+             (= before-swap-count (if no-swap 0 1))
+             (= after-swap-count (if no-swap 0 1))
+             (= finally-swap-count (if no-swap 0 1))
+             (if no-swap true
+               (and before-swap-snapshot
+                    (= before-swap-snapshot:hasSwapTasks true)
+                    (> before-swap-snapshot:swapTaskCount 0)))
+             (= before-settle-count (if no-swap 0 1))
+             (= after-settle-count (if no-swap 0 1))
+             (if no-swap true
+               (and before-settle-snapshot after-settle-snapshot
+                    (= before-settle-snapshot:taskKnown true)
+                    (= before-settle-snapshot:taskSameKey true)
+                    (= before-settle-snapshot:settleTasksCount 0)
+                    (> before-settle-snapshot:newContentCount 0)
+                    (= before-settle-snapshot:firstContentAdded false)
+                    (= after-settle-snapshot:taskKnown true)
+                    (= after-settle-snapshot:taskSameKey true)
+                    (= after-settle-snapshot:settleTasksCount 0)
+                    (> after-settle-snapshot:newContentCount 0)
+                    (= after-settle-snapshot:firstContentAdded true)))
+             cleanup-ok
+             (= snapshot:responseStatus
+               (if (= source-id "status-418-button") 418
+                 (if (= source-id "status-204-button") 204 200)))
+             (if (or (= source-id "get-form") (= source-id "post-form"))
+               (form-data-proof:has stable-key)
+               true)
+             (if (= source-id "explicit-inherited-button")
+               (and snapshot:chosenText
+                    (not snapshot:decoyText)
+                    snapshot:outsideSame)
+               (if (= source-id "bare-parent-button")
+                 (and snapshot:bareParentUnchanged
+                      (snapshot:bareChosenText:includes expected-route)
+                      snapshot:bareDecoyText)
+                 (if (= source-id "direct-override-button")
+                   (and snapshot:directParentUnchanged
+                        (result-text:includes expected-route))
+                   (if (= source-id "status-204-button")
+                     snapshot:statusTargetUnchanged
+                     (if (= source-id "status-418-button")
+                       (and (= snapshot:responseStatus 418)
+                            (result-text:includes "actual-status-418-body"))
+                       (result-text:includes expected-route)))))))))))
+
+(func ref-snapshot
+  :args (:string name :any event)
+  :returns :object
+  :body
+    (bind detail event:detail)
+    (bind has-ctx (and detail detail:ctx))
+    (bind event-ctx (if has-ctx detail:ctx null))
+    (bind event-request (if (and event-ctx event-ctx:request) event-ctx:request null))
+    (bind event-body (if (and event-request event-request:body) event-request:body null))
+    (bind stable-key (request-key event-ctx))
+    (bind has-saved-ctx (ctx-by-request:has stable-key))
+    (bind saved-ctx (if has-saved-ctx (ctx-by-request:get stable-key) null))
+    (bind has-saved-request (request-by-request:has stable-key))
+    (bind saved-request (if has-saved-request (request-by-request:get stable-key) null))
+    (bind same-ctx (if has-saved-ctx (= saved-ctx event-ctx) null))
+    (bind same-request (if has-saved-request (= saved-request event-request) null))
+    (bind same-form-data
+      (if (= event:type "htmx:config:request")
+       (if (= name "get-form")
+        (if (express get-form-data) (= (express get-form-data) event-body) null)
+        (if (= name "post-form")
+          (if (express post-form-data) (= (express post-form-data) event-body) null)
+          null))
+       null))
+    (bind raw-response
+      (if (and event-ctx event-ctx:response event-ctx:response:raw)
+        event-ctx:response:raw null))
+    (bind new-content (if (and detail detail:newContent) detail:newContent null))
+    (bind first-content
+      (if (and new-content (> new-content:length 0)) (get new-content 0) null))
+    (bind target (document:getElementById "selected-target"))
+    (bind chosen (if target (target:querySelector "#chosen") null))
+    (bind decoy (if target (target:querySelector "#decoy") null))
+    (bind bare-chosen (document:querySelector "#chosen"))
+    (bind bare-decoy (document:querySelector "#decoy"))
+    (bind watched-control (control-for name))
+    (bind result-element (result-for (if (and event-ctx event-ctx:sourceElement) event-ctx:sourceElement:id "")))
+    (bind result-text (if result-element result-element:textContent ""))
+    (bind parent-target-text (if (= name "bare-parent-button") bare-parent-element:textContent
+      (if (= name "direct-override-button") direct-parent-element:textContent "")))
+    (obj :name name
+         :mode mode
+         :runId run-id
+         :requestKey stable-key
+         :time (Date:now)
+         :eventType event:type
+         :hasContext (if has-ctx true false)
+         :hasSwapTasks (if (and detail detail:tasks) true false)
+         :swapTaskCount (if (and detail detail:tasks) detail:tasks:length null)
+         :hasTask (if (and detail detail:task) true false)
+         :taskKnown (if (and detail detail:task) (task-request-key:has detail:task) null)
+         :taskSameKey (if (and detail detail:task)
+           (= (?? (task-request-key:get detail:task) "") stable-key) null)
+         :hasNewContent (if (and detail detail:newContent) true false)
+         :newContentNodeName (if (and detail detail:newContent) detail:newContent:nodeName null)
+         :newContentCount (if new-content new-content:length null)
+         :firstContentAdded (if (and first-content first-content:classList)
+           (first-content:classList:contains "htmx-added") null)
+         :settleTasksCount (if (and detail detail:settleTasks) detail:settleTasks:length null)
+         :eventDefaultPrevented event:defaultPrevented
+         :sourceId (if (and event-ctx event-ctx:sourceElement) event-ctx:sourceElement:id null)
+         :sameCtx same-ctx
+         :sameRequest same-request
+         :sameFormData same-form-data
+         :controlDisabled (if watched-control watched-control:disabled null)
+         :indicatorActive (indicator-element:className:includes "htmx-request")
+         :status (if event-ctx event-ctx:status null)
+         :method (if event-request event-request:method null)
+         :url (if event-request event-request:action null)
+         :probeHeader (if event-request (get event-request:headers "X-Probe") null)
+         :rawResponseBodyUsed (if raw-response raw-response:bodyUsed null)
+         :responseStatus (if (and event-ctx event-ctx:response) event-ctx:response:status null)
+         :resultText result-text
+         :parentTargetText parent-target-text
+         :bareParentUnchanged (if (= name "bare-parent-button") (= parent-target-text bare-parent-initial) null)
+         :directParentUnchanged (if (= name "direct-override-button") (= parent-target-text direct-parent-initial) null)
+         :statusTargetText (if result-element result-element:textContent null)
+         :statusTargetUnchanged (if (= name "status-204-button") (= result-text status-initial) null)
+         :selectedTargetText (if target target:textContent null)
+         :chosenText (if chosen chosen:textContent null)
+         :decoyText (if decoy decoy:textContent null)
+         :bareChosenText (if bare-chosen bare-chosen:textContent null)
+         :bareDecoyText (if bare-decoy bare-decoy:textContent null)
+         :outsideSame (= outside-reference (document:getElementById "selected-outside"))
+         :navigatorUserAgent navigator:userAgent
+         :visibilityState document:visibilityState
+         :indicatorClass indicator-element:className))
+
+(async
+  (func post-ack
+    :args (:any snapshot)
+    :returns :void
+    :body
+      (bind expected-http
+        (if (and snapshot:url
+                 (!= snapshot:sourceId "config-cancel-button")
+                 (!= snapshot:sourceId "before-cancel-button"))
+          true
+          (if snapshot:url false null)))
+      (bind observer-checks
+        (if snapshot:sourceDetached true (witness-passes snapshot)))
+      (if observer-checks
+        null
+        (fail-terminal
+          (template "native lifecycle/DOM witness failed for " snapshot:sourceId)))
+      (bind payload
+        (assoc (assoc snapshot :observerChecks observer-checks)
+          :expectedHttp expected-http))
+      (try
+        (bind response
+          (await
+            (fetch "/ack"
+              (obj :method "POST"
+                   :headers (new Headers #a(#a("Content-Type" "application/json")))
+                   :signal (AbortSignal:timeout 5000)
+                   :body (JSON:stringify payload)))))
+        (bind acknowledgement (await (bounded-json-body response "ack-response")))
+        (if (and (= response:status 200) acknowledgement:ack
+                 acknowledgement:requestMatched
+                 acknowledgement:observerChecks
+                 (= acknowledgement:runId run-id))
+          (if (> failures:length 0)
+            null
+            (do
+              (swap! terminal-count (fn (:number n) (+ n 1)))
+              (set! terminal-status:textContent
+                (template "ACK " (express terminal-count) "/" (express request-count)
+                  " actual HTTP " response:status " for " acknowledgement:runId))))
+          (fail-terminal
+            (template "ack status/body mismatch: " response:status " "
+              (JSON:stringify acknowledgement))))
+        (catch error
+          (fail-terminal (template "ack failed: " error:name ":" error:message))))))
+
+(async
+  (func read-receipts
+    :returns :any
+    :body
+      (bind response
+        (await
+          (fetch (template "/receipts?runId=" run-id)
+            (obj :signal (AbortSignal:timeout 5000)))))
+      (if (!= response:status 200)
+        (throw (new Error (template "receipts status " response:status)))
+        null)
+      (await (bounded-json-body response "receipts-response"))))
+
+(async
+  (func verify-detached-source
+    :args (:any source)
+    :returns :void
+    :body
+      (try
+        (bind before (await (read-receipts)))
+        (if (document:body:contains source)
+          (throw (new Error "saved source is still attached; insert request did not remove it"))
+          null)
+        (source:click)
+        (await (new Promise (fn (:any resolve) (setTimeout resolve 250))))
+        (bind after (await (read-receipts)))
+        (if (= before:requests:length after:requests:length)
+          (do
+            (set! terminal-status:textContent
+              "DETACHED SOURCE CHECK ACK: programmatic detached-source click left actual server receipt count unchanged")
+            (post-ack
+              (obj :runId run-id :mode mode :name "programmatic-detached-source-click"
+                   :sourceDetached true :beforeReceiptCount before:requests:length
+                   :afterReceiptCount after:requests:length :expectedHttp null)))
+          (fail-terminal "programmatic detached-source click added an actual server request"))
+        (catch error
+          (fail-terminal (template "detached-source check failed: " error:name ":" error:message))))))
+
+(func capture-event
+  :args (:string event-name :any event)
+  :returns :void
+  :body
+    (bind detail event:detail)
+    (bind has-ctx (and detail detail:ctx))
+    (bind ctx (if has-ctx detail:ctx null))
+    (bind has-request (and ctx ctx:request))
+    (bind source-id (if (and ctx ctx:sourceElement) ctx:sourceElement:id ""))
+    (if (and (= event-name "htmx:before:swap") has-ctx detail:tasks)
+      (for-of task detail:tasks (task-request-key:set task (request-key ctx)))
+      null)
+    (if (and (!= event-name "htmx:before:settle")
+             (!= event-name "htmx:after:settle")
+             (not has-ctx))
+      (fail-terminal (template event-name " arrived without its required ctx"))
+      null)
+    (if (and (= event-name "htmx:config:request") (not has-request))
+      (fail-terminal "config:request arrived without ctx.request")
+      null)
+    (if (= event-name "htmx:config:request")
+      (do
+        (bind stable-key (request-key ctx))
+        (if (and (!= stable-key "") (not (ctx-by-request:has stable-key)))
+          (ctx-by-request:set stable-key ctx) null)
+        (if (and ctx ctx:request (!= stable-key "")
+                 (not (request-by-request:has stable-key)))
+          (request-by-request:set stable-key ctx:request) null)
+        (if (= source-id "get-form")
+          (do
+            (if (not (express get-form-data)) (reset! get-form-data ctx:request:body) null)
+            (ctx:request:body:append "tag" "c")
+            (Reflect:set ctx:request:headers "X-Probe" "changed-by-config"))
+          null)
+        (if (= source-id "post-form")
+          (do
+            (if (not (express post-form-data)) (reset! post-form-data ctx:request:body) null)
+            (ctx:request:body:set "field" "changed-by-config")
+            (Reflect:set ctx:request:headers "X-Probe" "changed-by-config"))
+          null)
+        (if (= source-id "config-cancel-button") (event:preventDefault) null))
+      null)
+    (if (and (= event-name "htmx:before:request") (= source-id "before-cancel-button"))
+      (event:preventDefault) null)
+    (bind snapshot (ref-snapshot source-id event))
+    (if (and (= event-name "htmx:config:request")
+             (or (= source-id "get-form") (= source-id "post-form")))
+      (if snapshot:sameFormData
+        (form-data-proof:set snapshot:requestKey true)
+        (fail-terminal (template source-id " config FormData reference changed")))
+      null)
+    (if (and (= event-name "htmx:before:response")
+             (!= snapshot:rawResponseBodyUsed false))
+      (fail-terminal "before:response raw Response bodyUsed was not false")
+      null)
+    (if (and (= event-name "htmx:after:request")
+             (!= snapshot:responseStatus 204)
+             (!= snapshot:rawResponseBodyUsed true))
+      (fail-terminal "after:request non-204 raw Response bodyUsed was not true")
+      null)
+    (if (or (= event-name "htmx:before:settle") (= event-name "htmx:after:settle"))
+      (if (and detail detail:task)
+        (set! snapshot:requestKey (?? (task-request-key:get detail:task) ""))
+        (fail-terminal (template event-name " arrived without detail.task")))
+      null)
+    (append-trace snapshot)
+    (if (= source-id "config-cancel-button")
+      (setTimeout
+        (fn ()
+          (bind watched-control (control-for source-id))
+          (bind after-cleanup
+            (obj :controlReleased (if watched-control (not watched-control:disabled) true)
+                 :indicatorClass indicator-element:className
+                 :indicatorReleased (not (indicator-element:className:includes "htmx-request"))))
+          (post-ack (assoc snapshot :afterCleanup after-cleanup)))
+        150)
+      null)
+    (if (= event-name "htmx:finally:request")
+      (do
+        (swap! request-count (fn (:number n) (+ n 1)))
+        (bind watched-control (control-for source-id))
+        (setTimeout
+          (fn ()
+            (bind after-cleanup
+              (obj :controlReleased (if watched-control (not watched-control:disabled) true)
+                   :indicatorClass indicator-element:className
+                   :indicatorReleased (not (indicator-element:className:includes "htmx-request"))))
+            (if (and after-cleanup:controlReleased after-cleanup:indicatorReleased)
+              null
+              (fail-terminal "finally cleanup did not release control and indicator"))
+            (post-ack (assoc snapshot :afterCleanup after-cleanup)))
+          0))
+      null))
+
+(func listen-runtime
+  :args (:string event-name)
+  :returns :void
+  :body
+    (native-listen event-name
+      (fn (:any event) (capture-event event-name event))))
+
+(window-listen "error"
+  (fn (:any event)
+    (fail-terminal (template "window error: " event:message))))
+(window-listen "unhandledrejection"
+  (fn (:any event)
+    (bind reason event:reason)
+    (bind message (if (and reason reason:message) reason:message reason))
+    (fail-terminal (template "unhandled rejection: " message))))
+
+(async
+  (func activate-observer
+    :args (:any runtime :string selected-mode)
+    :returns :void
+    :body
+      (bind runtime-version (if runtime runtime:version "missing"))
+      (try
+        (if (not runtime) (throw (new Error "selected runtime is missing")) null)
+        (if (!= runtime-version "4.0.2")
+          (throw (new Error (template "expected runtime 4.0.2; received " runtime-version)))
+          null)
+        (listen-runtime "htmx:config:request")
+        (listen-runtime "htmx:before:request")
+        (listen-runtime "htmx:before:response")
+        (listen-runtime "htmx:after:request")
+        (listen-runtime "htmx:response:error")
+        (listen-runtime "htmx:before:swap")
+        (listen-runtime "htmx:after:swap")
+        (listen-runtime "htmx:finally:swap")
+        (listen-runtime "htmx:before:settle")
+        (listen-runtime "htmx:after:settle")
+        (listen-runtime "htmx:finally:request")
+        (await
+          (new Promise
+            (fn (:any resolve)
+              (setTimeout resolve 0))))
+        (for-of id enable-ids
+          (bind control (document:getElementById id))
+          (if control (set! control:disabled false) null))
+        (bind process-button (document:getElementById "process-twice-button"))
+        (process-button:addEventListener "click"
+          (fn (:any event)
+            (runtime:process (document:getElementById "process-area"))
+            (runtime:process (document:getElementById "process-area"))
+            (set! runtime-status:textContent
+              (template selected-mode ": runtime=" runtime-version
+                "; process-area processed twice"))))
+        (bind insert-button (document:getElementById "insert-button"))
+        (reset! old-source insert-button)
+        (bind detached-button (document:getElementById "detached-check-button"))
+        (detached-button:addEventListener "click"
+          (fn (:any event)
+            (bind detached-source (express old-source))
+            (if detached-source
+              (verify-detached-source detached-source)
+              (fail-terminal "saved source reference is missing"))))
+        (set! runtime-status:textContent
+          (template selected-mode ": runtime=" runtime-version
+            "; process-twice handler installed; public auto-initialization turn settled; no manual process call; native action pending"
+            "; userAgent=" navigator:userAgent
+            "; visibility=" document:visibilityState))
+        (catch error
+          (fail-terminal (template "runtime activation failed: " error:name ":" error:message))
+          (set! runtime-status:textContent "runtime activation failed; controls remain disabled")))))
+
+(exports activate-observer)

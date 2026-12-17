@@ -1,10 +1,7 @@
-(import "./runtime.js" (htmx))
-
-(bind browser-htmx htmx)
-
+(import "./runtime.js" (version config process htmx))
 (if (!= (typeof document) "undefined")
-  (do
-    (set! globalThis:htmx htmx)))
-
+  (set! globalThis:htmx htmx))
+(bind browser-htmx htmx)
 (exports browser-htmx)
-(export default browser-htmx)
+(exports version config process htmx)
+(export default htmx)

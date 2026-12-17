@@ -1,0 +1,3 @@
+(import "/upstream/htmx.esm.js" htmx)
+(import "/assets/observer.js" (activate-observer))
+(activate-observer htmx "upstream-esm")

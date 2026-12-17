@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lykn htmx v4 native request probe</title>
+  <style>
+    body { font: 16px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 66rem; padding: 0 1rem; }
+    fieldset { margin: 1rem 0; padding: 1rem; }
+    button, input { font: inherit; margin: .25rem; }
+    button:disabled { opacity: .55; }
+    .htmx-indicator { visibility: hidden; }
+    .htmx-request .htmx-indicator, .htmx-indicator.htmx-request { visibility: visible; }
+    #trace { max-height: 28rem; overflow: auto; white-space: pre-wrap; }
+    .region { border: 1px solid #888; margin: .5rem; min-height: 2rem; padding: .5rem; }
+  </style>
+</head>
+<body data-mode="__MODE__" data-run-id="__RUN_ID__">
+  <h1>Native v4 request probe</h1>
+  <p>Mode: <code id="mode">__MODE__</code>; run: <code id="run-id">__RUN_ID__</code></p>
+  <p id="runtime-status" role="status" aria-live="polite">starting; controls disabled</p>
+  <p id="terminal-status" role="status" aria-live="polite">waiting for native control actions</p>
+  <div id="request-indicator" class="htmx-indicator" aria-live="polite">request in progress</div>
+
+  <fieldset>
+    <legend>Verbs and live request mutation</legend>
+    <form id="get-form" hx-get="/request/get?runId=__RUN_ID__&amp;tag=old" hx-target="#get-result" hx-disable="#get-button" hx-indicator="#request-indicator">
+      <input name="tag" value="a"><input name="tag" value="b">
+      <button id="get-button" disabled>GET: query values a, b, then config adds c</button>
+    </form>
+    <form id="post-form" action="/request/post?runId=__RUN_ID__" method="post" hx-action="/request/post?runId=__RUN_ID__" hx-method="POST" hx-target="#post-result" hx-disable="#post-button" hx-indicator="#request-indicator">
+      <input name="field" value="before"><input name="repeat" value="one"><input name="repeat" value="two">
+      <button id="post-button" disabled>POST: config changes field</button>
+    </form>
+    <button id="put-button" hx-put="/request/put?runId=__RUN_ID__" hx-target="#verb-result" disabled>PUT</button>
+    <button id="patch-button" hx-patch="/request/patch?runId=__RUN_ID__" hx-target="#verb-result" disabled>PATCH</button>
+    <button id="delete-button" hx-delete="/request/delete?runId=__RUN_ID__&amp;tag=delete-query" hx-target="#verb-result" disabled>DELETE: query, no body</button>
+    <div id="get-result" class="region">GET result unchanged</div>
+    <div id="post-result" class="region">POST result unchanged</div>
+    <div id="verb-result" class="region">verb result unchanged</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Attribute resolution and selection</legend>
+    <div hx-target="#bare-parent-result" hx-select="#chosen">
+      <button id="bare-parent-button" hx-get="/request/bare-parent?runId=__RUN_ID__" disabled>Bare parent target must not be inherited</button>
+    </div>
+    <div id="bare-parent-result" class="region">bare-parent target unchanged</div>
+    <div hx-target:inherited="#selected-target" hx-select:inherited="#chosen">
+      <button id="explicit-inherited-button" hx-get="/request/inherited?runId=__RUN_ID__" disabled>Explicit inherited target plus selected response</button>
+    </div>
+    <div id="selected-target" class="region">selected target unchanged</div>
+    <div id="implicit-decoy" class="region">implicit decoy unchanged</div>
+    <div id="selected-outside" class="region">outside sibling unchanged</div>
+    <div hx-target="#direct-parent-result">
+      <button id="direct-override-button" hx-get="/request/direct?runId=__RUN_ID__" hx-target="#direct-child-result" disabled>Direct child target overrides parent</button>
+    </div>
+    <div id="direct-parent-result" class="region">direct-parent target unchanged</div>
+    <div id="direct-child-result" class="region">direct-child target unchanged</div>
+    <button id="alias-button" data-hx-get="/request/alias?runId=__RUN_ID__" data-hx-target="#alias-result" disabled>data-hx alias request</button>
+    <div id="alias-result" class="region">alias target unchanged</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Cancellation, HTTP status, and cleanup</legend>
+    <button id="config-cancel-button" hx-get="/request/config-cancel?runId=__RUN_ID__" hx-disable="#config-cancel-button" disabled>Cancel at config:request</button>
+    <button id="before-cancel-button" hx-get="/request/before-cancel?runId=__RUN_ID__" hx-disable="#before-cancel-button" disabled>Cancel at before:request</button>
+    <button id="status-418-button" hx-get="/request/status-418?runId=__RUN_ID__" hx-target="#status-result" disabled>Real HTTP 418 (body swaps)</button>
+    <button id="status-204-button" hx-get="/request/status-204?runId=__RUN_ID__" hx-target="#status-result" disabled>Real HTTP 204 (no swap)</button>
+    <div id="status-result" class="region">status target unchanged</div>
+    <div id="process-area">
+      <button id="process-twice-button" disabled>Process supported subtree twice</button>
+      <button id="once-button" hx-get="/request/once?runId=__RUN_ID__" hx-target="#process-result" disabled>After process twice, click once</button>
+      <div id="process-result" class="region">process target unchanged</div>
+    </div>
+    <div id="insert-target" class="region"><button id="insert-button" hx-get="/request/insert?runId=__RUN_ID__" hx-target="#insert-target" disabled>Insert a native control</button> insert target unchanged</div>
+    <button id="detached-check-button" disabled>Run labeled programmatic detached-source click check</button>
+  </fieldset>
+
+  <h2>Event snapshots and actual ACKs</h2>
+  <pre id="trace" aria-live="polite"></pre>
+  __RUNTIME_SCRIPT__
+  <script type="module" src="/assets/observer.js"></script>
+  <script type="module" src="__ENTRY_SCRIPT__"></script>
+</body>
+</html>

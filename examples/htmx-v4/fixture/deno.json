@@ -1,0 +1,7 @@
+{
+  "name": "@lykn/htmx-v4-example",
+  "version": "0.0.0-dev",
+  "description": "Native v4 request and selected-swap acceptance page",
+  "exports": "./main.js",
+  "lykn": { "kind": "runtime" }
+}

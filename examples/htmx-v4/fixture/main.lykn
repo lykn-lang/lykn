@@ -1,0 +1,254 @@
+(import "./receipt-reader.js" (bounded-body-text bounded-json-body))
+
+(bind port (Number (?? (get Deno.args 0) "8139")))
+(bind upstream-root (?? (get Deno.args 1) ""))
+(bind candidate-root (?? (get Deno.args 2) ""))
+(bind candidate-classic-path (?? (get Deno.args 3) ""))
+(bind request-records (array))
+(bind observer-acks (array))
+
+(func send-response
+  :args (:any body :string content-type :number status)
+  :returns :object
+  :body
+    (new Response body
+      (obj :status status
+           :headers (new Headers #a(
+             #a("Content-Type" content-type)
+             #a("Cache-Control" "no-store, max-age=0"))))))
+
+(func send-json
+  :args (:any value :number status)
+  :returns :object
+  :body
+    (send-response (JSON:stringify value)
+      "application/json; charset=utf-8" status))
+
+(func entry-name
+  :args (:string mode)
+  :returns :string
+  :body
+    (if (= mode "upstream-classic") "upstream-classic-entry.js"
+      (if (= mode "candidate-classic") "candidate-classic-entry.js"
+        (if (= mode "upstream-esm") "upstream-esm-entry.js"
+          "candidate-esm-entry.js"))))
+
+(func runtime-source
+  :args (:string mode)
+  :returns :string
+  :body
+    (if (= mode "upstream-classic") "<script src=\"/upstream/htmx.js\"></script>"
+      (if (= mode "candidate-classic") "<script src=\"/candidate/classic.js\"></script>"
+        "")))
+
+(func valid-mode
+  :args (:string mode)
+  :returns :boolean
+  :body
+    (or (= mode "upstream-classic")
+      (or (= mode "candidate-classic")
+        (or (= mode "upstream-esm") (= mode "candidate-esm")))))
+
+(async
+  (func page-response
+  :args (:string mode :string run-id)
+  :returns :object
+  :body
+    (bind :string page-source (await (Deno:readTextFile "fixture/index.html")))
+    (bind page-with-mode (page-source:replaceAll "__MODE__" mode))
+    (bind page-with-id (page-with-mode:replaceAll "__RUN_ID__" run-id))
+    (bind page-with-runtime
+      (page-with-id:replaceAll "__RUNTIME_SCRIPT__" (runtime-source mode)))
+    (bind page-with-entry
+      (page-with-runtime:replaceAll "__ENTRY_SCRIPT__"
+        (template "/assets/" (entry-name mode))))
+    (send-response page-with-entry "text/html; charset=utf-8" 200)))
+
+(async
+  (func source-asset
+  :args (:string name)
+  :returns :object
+  :body
+    (bind :string asset
+      (await (Deno:readTextFile (template "target/lykn/build/htmx-v4-example/" name))))
+    (send-response asset "text/javascript; charset=utf-8" 200)))
+
+(async
+  (func candidate-asset
+  :args (:string name)
+  :returns :object
+  :body
+    (if (= candidate-root "")
+      (send-response "candidate dist root required as server argument" "text/plain; charset=utf-8" 503)
+      (do
+        (bind :string asset
+          (await (Deno:readTextFile (template candidate-root "/" name))))
+        (send-response asset "text/javascript; charset=utf-8" 200)))))
+
+(async
+  (func candidate-classic-asset
+  :returns :object
+  :body
+    (if (= candidate-classic-path "")
+      (send-response "candidate classic bundle path required as server argument" "text/plain; charset=utf-8" 503)
+      (do
+        (bind :string asset (await (Deno:readTextFile candidate-classic-path)))
+        (send-response asset "text/javascript; charset=utf-8" 200)))))
+
+(async
+  (func upstream-asset
+  :args (:string name)
+  :returns :object
+  :body
+    (if (= upstream-root "")
+      (send-response "pinned upstream dist root required as server argument" "text/plain; charset=utf-8" 503)
+      (do
+        (bind :string asset
+          (await (Deno:readTextFile (template upstream-root "/" name))))
+        (send-response asset "text/javascript; charset=utf-8" 200)))))
+
+(async
+  (func handle-request
+    :args (:any request)
+    :returns :object
+    :body
+      (bind url (new URL request:url))
+      (bind path url:pathname)
+      (if (= path "/")
+        (do
+          (bind mode (?? (url:searchParams:get "mode") ""))
+          (if (valid-mode mode)
+            (await (page-response mode (crypto:randomUUID)))
+            (send-response "choose one mode=upstream-classic|candidate-classic|upstream-esm|candidate-esm" "text/plain; charset=utf-8" 400)))
+        (if (= path "/health")
+          (send-response "htmx-v4 example server ready" "text/plain; charset=utf-8" 200)
+          (if (= path "/assets/observer.js")
+            (await (source-asset "observer.js"))
+            (if (= path "/assets/receipt-reader.js")
+              (await (source-asset "receipt-reader.js"))
+              (if (= path "/assets/upstream-classic-entry.js")
+              (await (source-asset "upstream-classic-entry.js"))
+              (if (= path "/assets/candidate-classic-entry.js")
+                (await (source-asset "candidate-classic-entry.js"))
+                (if (= path "/assets/upstream-esm-entry.js")
+                  (await (source-asset "upstream-esm-entry.js"))
+                  (if (= path "/assets/candidate-esm-entry.js")
+                    (await (source-asset "candidate-esm-entry.js"))
+                    (if (= path "/candidate/mod.js")
+                      (await (candidate-asset "mod.js"))
+                      (if (= path "/candidate/runtime.js")
+                        (await (candidate-asset "runtime.js"))
+                        (if (= path "/candidate/v4-runtime.js")
+                          (await (candidate-asset "v4-runtime.js"))
+                          (if (= path "/candidate/browser.js")
+                            (await (candidate-asset "browser.js"))
+                            (if (= path "/candidate/classic.js")
+                              (await (candidate-classic-asset))
+                              (if (= path "/upstream/htmx.js")
+                                (await (upstream-asset "htmx.js"))
+                                (if (= path "/upstream/htmx.esm.js")
+                                  (await (upstream-asset "htmx.esm.js"))
+                                  (if (= path "/ack")
+                              (do
+                                (bind posted (await (bounded-json-body request "ack")))
+                                (bind expected-url
+                                  (if posted:url (new URL posted:url request:url) null))
+                                (bind expected-path (if expected-url expected-url:pathname null))
+                                (bind matching-count (cell 0))
+                                (bind valid-request-count (cell 0))
+                                (if expected-path
+                                  (for-of record request-records
+                                    (if (and (= record:runId posted:runId)
+                                             (= record:path expected-path))
+                                      (do
+                                        (swap! matching-count
+                                          (fn (:number count) (+ count 1)))
+                                        (if (and (= posted:expectedHttp true)
+                                                 (= record:method posted:method)
+                                                 (= record:status posted:responseStatus))
+                                          (swap! valid-request-count
+                                            (fn (:number count) (+ count 1)))
+                                          null))
+                                      null))
+                                  null)
+                                (bind matched
+                  (and posted:observerChecks
+                    (if (= posted:expectedHttp true)
+                      (and (= (express matching-count) 1)
+                           (= (express valid-request-count) 1))
+                      (if (= posted:expectedHttp false)
+                        (= (express matching-count) 0)
+                        true))))
+                                (observer-acks:push
+                                  (obj :serverSequence observer-acks:length
+                                       :runId posted:runId
+                                       :requestMatched matched
+                                   :observerChecks posted:observerChecks
+                                       :matchingCount (express matching-count)
+                                       :validRequestCount (express valid-request-count)
+                                       :snapshot posted))
+                                (send-json
+                                  (obj :ack matched :requestMatched matched
+                                       :observerChecks posted:observerChecks
+                                       :matchingCount (express matching-count)
+                                       :validRequestCount (express valid-request-count)
+                                       :runId posted:runId
+                                       :count observer-acks:length)
+                                  (if matched 200 409)))
+                              (if (= path "/receipts")
+                                (do
+                                  (bind receipt-run-id (url:searchParams:get "runId"))
+                                  (bind selected-requests
+                                    (if receipt-run-id
+                                      (request-records:filter
+                                        (fn (:any item) (= item:runId receipt-run-id)))
+                                      request-records))
+                                  (bind selected-acks
+                                    (if receipt-run-id
+                                      (observer-acks:filter
+                                        (fn (:any item) (= item:runId receipt-run-id)))
+                                      observer-acks))
+                                  (send-json
+                                    (obj :runId receipt-run-id
+                                         :requests selected-requests
+                                         :acks selected-acks)
+                                    200))
+                                (if (url:pathname:startsWith "/request/")
+                                  (do
+                                    (bind request-body
+                                      (await (bounded-body-text request "action-request")))
+                                    (bind status
+                                      (if (= path "/request/status-418") 418
+                                        (if (= path "/request/status-204") 204 200)))
+                                    (bind record
+                                      (obj :runId (url:searchParams:get "runId")
+                                           :method request:method
+                                           :url request:url
+                                           :path path
+                                           :status status
+                                           :query (url:searchParams:toString)
+                                           :body request-body
+                                           :contentType (request:headers:get "Content-Type")
+                                           :accept (request:headers:get "Accept")
+                                           :hxRequest (request:headers:get "HX-Request")
+                                           :hxSource (request:headers:get "HX-Source")
+                                           :hxCurrentUrl (request:headers:get "HX-Current-URL")
+                                           :hxTarget (request:headers:get "HX-Target")
+                                           :hxSelect (request:headers:get "HX-Select")
+                                           :hxRequestType (request:headers:get "HX-Request-Type")
+                                           :hxBoosted (request:headers:get "HX-Boosted")
+                                           :probe (request:headers:get "X-Probe")))
+                                    (request-records:push record)
+                                    (bind body
+                                      (if (= status 204) null
+                                        (if (= path "/request/insert")
+                                          (template "<section id=\"inserted-content\"><button id=\"inserted-button\" hx-get=\"/request/inserted?runId=" (?? (url:searchParams:get "runId") "missing") "\" hx-target=\"#insert-result\">Inserted native request control</button><div id=\"insert-result\">inserted result unchanged</div></section>")
+                                          (if (= path "/request/status-418")
+                                            "actual-status-418-body"
+                                            (template "<section id=\"chosen\">actual response for " path "</section><section id=\"decoy\">real decoy response</section><aside id=\"outside-response\">outside response</aside>")))))
+                                    (send-response body "text/html; charset=utf-8" status))
+                                  (send-response "not found" "text/plain; charset=utf-8" 404)))))))))))))))))))))
+
+(Deno:serve
+  (obj :hostname "127.0.0.1" :port port)
+  handle-request)

@@ -1,0 +1,508 @@
+(bind version "4.0.2")
+(bind config
+  (obj
+    :prefix "data-hx-"
+    :implicitInheritance false
+    :defaultSettleDelay 1
+    :defaultTimeout 60000
+    :defaultSwap "innerHTML"
+    :noSwap #a(204 304)
+    :requestClass "htmx-request"
+    :addedClass "htmx-added"
+    :swappingClass "htmx-swapping"
+    :settlingClass "htmx-settling"))
+(bind processed (new WeakMap))
+(bind initialized (cell false))
+
+(func attr
+  :args (:any element :string name)
+  :returns :any
+  :body
+  (bind value (element:getAttribute name))
+  (if (= value null)
+    (element:getAttribute (name:replace (new RegExp "^hx-") config:prefix))
+    value))
+
+(func attr-owner
+  :args (:any element :string name)
+  :returns :any
+  :body
+  (if (or (!= (attr element name) null) (!= (attr element (+ name ":inherited")) null))
+    element
+    (do
+      (bind current (cell element:parentElement))
+      (bind owner (cell null))
+      (while (and (!= (express current) null) (= (express owner) null))
+        (do
+          (bind item (express current))
+          (if (!= (attr item (+ name ":inherited")) null)
+            (reset! owner item)
+            (reset! current item:parentElement))))
+      (express owner))))
+
+(func inherited-attr
+  :args (:any element :string name :boolean enabled)
+  :returns :any
+  :body
+  (bind direct (attr element name))
+  (bind explicit (attr element (+ name ":inherited")))
+  (if (!= direct null)
+    direct
+    (if (!= explicit null)
+      explicit
+      (if enabled
+        (do
+          (bind current (cell element:parentElement))
+          (bind result (cell null))
+          (while (and (!= (express current) null) (= (express result) null))
+            (do
+              (bind item (express current))
+              (bind value (attr item (+ name ":inherited")))
+              (if (!= value null)
+                (reset! result value)
+                (reset! current item:parentElement))))
+          (express result))
+        null))))
+
+(func action-info
+  :args (:any element)
+  :returns :any
+  :body
+  (bind action (inherited-attr element "hx-action" false))
+  (bind method (inherited-attr element "hx-method" true))
+  (if action
+    (obj :action action :method (?? method "GET") :explicitMethod method :actionAttribute true)
+    (do
+      (bind result (cell null))
+      (for-of verb #a("get" "post" "put" "patch" "delete")
+        (do
+          (bind path (inherited-attr element (template "hx-" verb) false))
+          (if (and (= (express result) null) (!= path null))
+            (reset! result (obj :action path :method (verb:toUpperCase) :explicitMethod (verb:toUpperCase) :actionAttribute false)))))
+      (express result))))
+
+(func target-for
+  :args (:any element :any selector)
+  :returns :any
+  :body
+  (if (= selector null)
+    element
+    (if (= selector "this")
+      (?? (attr-owner element "hx-target") element)
+      (document:querySelector selector))))
+
+(func trigger-event
+  :args (:any target :string name :any detail)
+  :returns :boolean
+  :body
+  (bind recipient (if (and target target:isConnected) target document))
+  (bind event (new CustomEvent name
+    (obj :detail detail :bubbles true :cancelable true :composed true)))
+  (recipient:dispatchEvent event))
+
+(func set-header
+  :args (:any headers :string name :string value)
+  :returns :void
+  :body
+  (Object:defineProperty headers name (obj :value value :enumerable true :configurable true :writable true)))
+
+(func extract-response-headers
+  :args (:any response-headers)
+  :returns :any
+  :body
+  (bind normalized (obj))
+  (for-of pair response-headers
+    (do
+      (bind name (get pair 0))
+      (bind value (get pair 1))
+      (bind lower-name (name:toLowerCase))
+      (if (lower-name:startsWith "hx-")
+        (do
+          (bind key (lower-name:slice 3))
+          (bind normalized-key (key:replace (new RegExp "-" "g") ""))
+          (Object:defineProperty normalized normalized-key
+            (obj :value value :enumerable true :configurable true :writable true))))))
+  normalized)
+
+(func parse-timeout
+  :args (:any value)
+  :returns :any
+  :body
+  (if (= (typeof value) "number")
+    value
+    (if (= (typeof value) "string")
+      (do
+        (bind text (value:trim:toLowerCase))
+        (bind amount (Number:parseFloat text))
+        (if (Number:isNaN amount)
+          null
+          (if (text:endsWith "ms") amount
+            (if (text:endsWith "s") (* amount 1000)
+              (if (text:endsWith "m") (* amount 60000) amount)))))
+      null)))
+
+(func query-values
+  :args (:any form-data :any url)
+  :returns :void
+  :body
+  (bind keys (Array:from (form-data:keys)))
+  (for-of key keys (url:searchParams:delete key))
+  (for-of pair form-data
+    (url:searchParams:append (get pair 0) (get pair 1))))
+
+(func append-source-value
+  :args (:any form-data :any element)
+  :returns :void
+  :body
+  (bind name (element:getAttribute "name"))
+  (bind kind (if element:type (element:type:toLowerCase) ""))
+  (if (and (!= name null) (!= name "") (not element:disabled)
+        (or (element:matches "input,select,textarea,button") (element:matches "[name]")))
+    (if (and (or (= kind "checkbox") (= kind "radio")) (not element:checked))
+      null
+      (if (and (= element:tagName "SELECT") element:multiple)
+        (for-of option (element:querySelectorAll "option:checked")
+          (form-data:append name option:value))
+        (form-data:append name element:value)))))
+
+(func collect-form-data
+  :args (:any element :string method :any event)
+  :returns :any
+  :body
+  (bind form (if (element:matches "form") element (if (!= element:form null) element:form (element:closest "form"))))
+  (bind submitter (if event:submitter event:submitter (if (and form (= element:type "submit")) element null)))
+  (bind query-method (or (= method "GET") (= method "DELETE")))
+  (if (and query-method (not (element:matches "form")))
+    (do
+      (bind form-data (new FormData))
+      (append-source-value form-data element)
+      form-data)
+    (if form
+      (if submitter
+        (new FormData form submitter)
+        (new FormData form))
+      (do
+        (bind form-data (new FormData))
+        (append-source-value form-data element)
+        form-data))))
+
+(func make-task
+  :args (:any ctx :any fragment)
+  :returns :any
+  :body
+  (obj
+    :type "main"
+    :fragment fragment
+    :target ctx:target
+    :swapSpec (obj :style ctx:swap)
+    :sourceElement ctx:sourceElement
+    :transition false))
+
+(func remove-swapping-class
+  :args (:any target)
+  :returns :void
+  :body
+  (if target (target:classList:remove config:swappingClass) null))
+
+(async (func swap-response
+  :args (:any ctx)
+  :body
+  (bind template-node (document:createElement "template"))
+  (set! template-node:innerHTML ctx:text)
+  (bind fragment (cell template-node:content))
+  (if ctx:select
+    (do
+      (bind current-fragment (express fragment))
+      (bind selected (Array:from (current-fragment:querySelectorAll ctx:select)))
+      (bind selected-fragment (document:createDocumentFragment))
+      (Reflect:apply selected-fragment:append selected-fragment selected)
+      (reset! fragment selected-fragment)))
+  (bind actual-fragment (express fragment))
+  (bind tasks #a((make-task ctx actual-fragment)))
+  (bind swap-target (cell null))
+  (try
+    (if (trigger-event ctx:sourceElement "htmx:before:swap" (obj :ctx ctx :tasks tasks))
+      (if (= tasks:length 0)
+        (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
+        (do
+        (bind task (get tasks 0))
+        (bind target task:target)
+        (reset! swap-target target)
+        (bind style (?? task:swapSpec:style config:defaultSwap))
+        (if (not target:isConnected)
+          null
+        (if (or (config:noSwap:includes ctx:response:status) (= style "none"))
+          (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
+          (if (= style "innerHTML")
+            (do
+              (target:classList:add config:swappingClass)
+              (bind children (Array:from target:children))
+              (for-of child children (cleanup child))
+              (Reflect:apply target:replaceChildren target (Array:from task:fragment:childNodes))
+              (bind new-content (Array:from target:childNodes))
+              (bind settle-detail (obj :task task :newContent new-content :settleTasks #a()))
+              (target:classList:remove config:swappingClass)
+              (trigger-event target "htmx:before:settle" settle-detail)
+              (for-of child new-content
+                (if child:classList (child:classList:add config:addedClass)))
+              (await (new Promise (fn (:any resolve)
+                (globalThis:setTimeout resolve config:defaultSettleDelay))))
+              (trigger-event target "htmx:after:settle" settle-detail)
+              (for-of child new-content
+                (if child:classList
+                  (do (child:classList:remove config:addedClass) (process child))))
+              (if (and (not ctx:sourceElement:isConnected) target:isConnected)
+                (set! ctx:sourceElement target))
+              (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx)))
+            (throw (new Error (template "Unsupported v4 swap style: " style))))))))
+      null)
+    (finally
+      (remove-swapping-class (express swap-target))
+      (trigger-event ctx:sourceElement "htmx:finally:swap" (obj :ctx ctx))))))
+
+(func cleanup
+  :args (:any element)
+  :returns :void
+  :body
+  (bind record (processed:get element))
+  (if record
+    (do
+      (element:removeEventListener record:event record:listener)
+      (processed:delete element)))
+  (for-of child (Array:from element:children) (cleanup child)))
+
+(func select-disabled-elements
+  :args (:any source :any selector)
+  :returns :array
+  :body
+  (if (or (= selector null) (= selector ""))
+    #a()
+    (if (= selector "this")
+      #a(source)
+      (do
+        (bind root (source:getRootNode))
+        (bind selected (Array:from (root:querySelectorAll selector)))
+        (if (source:matches selector) (selected:unshift source))
+        selected))))
+
+(func select-indicator-elements
+  :args (:any source :any selector)
+  :returns :array
+  :body
+  (if (= selector null)
+    #a(source)
+    (select-disabled-elements source selector)))
+
+(func enable-elements
+  :args (:array elements)
+  :returns :void
+  :body
+  (for-of element elements (set! element:disabled false)))
+
+(async (func issue-request
+  :args (:any ctx)
+  :body
+  (set! ctx:status "issuing")
+  (bind source ctx:sourceElement)
+  (bind timeout-value (if (!= ctx:request:timeout null)
+    (parse-timeout ctx:request:timeout)
+    config:defaultTimeout))
+  (bind timeout-id (if (> timeout-value 0)
+    (globalThis:setTimeout (fn () (ctx:request:abort "timeout")) timeout-value)
+    null))
+  (for-of element ctx:indicators (element:classList:add config:requestClass))
+  (for-of element ctx:disabledElements (set! element:disabled true))
+  (try
+    (if (not ctx:fetch)
+      (set! ctx:fetch (globalThis:fetch:bind globalThis)))
+    (set-header ctx:request:headers "HX-Request-Type" (if (or (= ctx:target document:body) ctx:select) "full" "partial"))
+    (if (not (trigger-event source "htmx:before:request" (obj :ctx ctx)))
+      null
+      (do
+        (bind response (await (ctx:fetch ctx:request:action ctx:request)))
+        (set! ctx:response (obj :raw response :status response:status :headers response:headers))
+        (set! ctx:hx (extract-response-headers response:headers))
+        (if (trigger-event source "htmx:before:response" (obj :ctx ctx))
+          (do
+            (set! ctx:text (await (response:text)))
+            (if (trigger-event source "htmx:after:request" (obj :ctx ctx))
+              (do
+                (if (>= response:status 400)
+                  (trigger-event source "htmx:response:error" (obj :ctx ctx)))
+                (if (and (= ctx:status "issuing") ctx:target:isConnected)
+                  (do
+                    (set! ctx:status "response received")
+                    (if (config:noSwap:includes response:status)
+                      (set! ctx:swap "none"))
+                    (await (swap-response ctx))
+                    (set! ctx:status "swapped"))
+                  null))
+              null))
+      null)))
+    (catch error
+      (set! ctx:status (template "error: " error))
+      (if (or (not (= error:name "AbortError")) (= ctx:request:signal:reason "timeout"))
+        (trigger-event source "htmx:error" (obj :ctx ctx :error error))
+        null))
+    (finally
+      (if timeout-id (globalThis:clearTimeout timeout-id))
+      (trigger-event source "htmx:finally:request" (obj :ctx ctx))
+      (for-of element ctx:indicators (element:classList:remove config:requestClass))
+      (enable-elements ctx:disabledElements)))))
+
+(async (func request
+  :args (:any element :any event :any info)
+  :body
+  (bind target-selector (inherited-attr element "hx-target" true))
+  (bind target (target-for element target-selector))
+  (bind select (inherited-attr element "hx-select" true))
+      (bind disabled-selector (inherited-attr element "hx-disable" false))
+      (bind disabled-elements (select-disabled-elements element disabled-selector))
+      (bind indicator-selector (inherited-attr element "hx-indicator" true))
+      (bind indicators (select-indicator-elements element indicator-selector))
+  (if target
+    (do
+      (bind controller (new AbortController))
+      (bind form (if (element:matches "form") element (if element:form element:form (element:closest "form"))))
+      (bind submitter (if event:submitter event:submitter (if (and form (= element:type "submit")) element null)))
+      (bind submitter-method (if event:submitter (event:submitter:getAttribute "formmethod") null))
+      (bind element-method (element:getAttribute "method"))
+      (bind method-value (if info:explicitMethod info:method
+        (or submitter-method element-method "GET")))
+      (bind method (cell (method-value:toUpperCase)))
+      (bind form-data (collect-form-data element (express method) event))
+      (bind action-parts (info:action:split "#"))
+      (bind action (get action-parts 0))
+      (bind anchor (get action-parts 1))
+      (bind headers (obj))
+      (set-header headers "HX-Request" "true")
+      (set-header headers "HX-Source" (template (element:tagName:toLowerCase) (if element:id (template "#" (encodeURI element:id)) "")))
+      (set-header headers "HX-Current-URL" location:href)
+      (set-header headers "Accept" "text/html")
+      (bind request-options (obj
+        :method (express method)
+        :headers headers
+        :credentials "same-origin"
+        :signal controller:signal
+        :mode "same-origin"
+        :timeout config:defaultTimeout
+        :body form-data
+        :form (if (and (not (element:matches "form")) (or (= (express method) "GET") (= (express method) "DELETE"))) null form)
+        :submitter submitter
+        :validate (and (element:matches "form") (not element:noValidate)
+          (if event:submitter (not event:submitter:formNoValidate) true))
+        :abort (controller:abort:bind controller)))
+      (set-header headers "HX-Target" (template (target:tagName:toLowerCase) (if target:id (template "#" (encodeURI target:id)) "")))
+      (bind ctx (obj
+        :sourceElement element
+        :sourceEvent event
+        :status "created"
+        :target target
+        :select select
+        :disabledElements disabled-elements
+        :indicators indicators
+        :swap (?? (inherited-attr element "hx-swap" true) config:defaultSwap)
+        :fetch null
+        :request (Object:assign request-options (obj :action action :anchor anchor))))
+      (set! ctx:request:body form-data)
+      (if (not (trigger-event element "htmx:config:request" (obj :ctx ctx)))
+        null
+        (do
+          (reset! method (ctx:request:method:toUpperCase))
+          (set! ctx:request:method (express method))
+          (set! ctx:request:mode "same-origin")
+          (if (or (= (express method) "GET") (= (express method) "DELETE"))
+            (do
+              (bind url (new URL ctx:request:action document:baseURI))
+              (query-values ctx:request:body url)
+              (bind serialized-action (cell url:href))
+              (if (= url:origin location:origin)
+                (reset! serialized-action (template url:pathname url:search)))
+              (set! ctx:request:action (express serialized-action))
+              (set! ctx:request:body null))
+            (if (and form (= (form:enctype:toLowerCase) "multipart/form-data"))
+              null
+              (set! ctx:request:body (new URLSearchParams ctx:request:body)))
+          (await (issue-request ctx)))))))
+  null))
+
+(func process-element
+  :args (:any element)
+  :returns :void
+  :body
+  (bind info (action-info element))
+  (bind old (processed:get element))
+  (bind ignored (or (!= (element:closest "[hx-ignore]") null)
+    (!= (element:closest "[data-hx-ignore]") null)))
+  (if ignored
+    null
+    (if old
+      null
+      (if info
+      (do
+        (bind event-name (if (element:matches "form") "submit" (if (element:matches "input,select,textarea") "change" "click")))
+        (bind listener (async (fn (:any event)
+          (if (modifier-link-click? element event)
+            null
+            (do
+              (if (should-cancel? element event) (event:preventDefault))
+              (await (request element event info)))))))
+        (element:addEventListener event-name listener)
+        (processed:set element (obj :event event-name :listener listener)))))))
+
+(func process
+  :args (:any root)
+  :returns :void
+  :body
+  (if root
+    (do
+      (process-element root)
+      (for-of element (Array:from (root:querySelectorAll "*")) (process-element element)))))
+
+(func modifier-link-click?
+  :args (:any element :any event)
+  :returns :boolean
+  :body
+  (and (= event:type "click")
+    (or event:ctrlKey event:metaKey event:shiftKey)
+    (!= (element:closest "a[href]") null)))
+
+(func should-cancel?
+  :args (:any element :any event)
+  :returns :boolean
+  :body
+  (if (= event:type "submit")
+    (element:matches "form")
+    (if (and (= event:type "click") (= event:button 0))
+      (do
+        (bind button (element:closest "button,input[type=submit],input[type=image]"))
+        (bind form (if button (if button:form button:form (button:closest "form")) null))
+        (bind submit-button (and button (not button:disabled) form
+          (or (= button:type "submit") (= button:type "image")
+            (and (= button:tagName "BUTTON") (= button:type "")))))
+        (if submit-button
+          true
+          (do
+            (bind link (element:closest "a"))
+            (if (and link link:href)
+              (do
+                (bind href (link:getAttribute "href"))
+                (not (and href (href:startsWith "#") (> href:length 1))))
+              false))))
+      false)))
+
+(func initialize
+  :returns :void
+  :body
+  (if (or (= (typeof document) "undefined") (express initialized))
+    null
+    (do
+      (reset! initialized true)
+      (if (= document:readyState "loading")
+        (document:addEventListener "DOMContentLoaded" (fn () (process document:body)) (obj :once true))
+        (process document:body)))))
+
+(bind htmx (obj :version version :config config :process process))
+(exports version config process htmx)
+(export default htmx)
+(initialize)

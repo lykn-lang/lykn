@@ -1,0 +1,2 @@
+(import "/assets/observer.js" (activate-observer))
+(activate-observer globalThis:htmx "candidate-classic")
