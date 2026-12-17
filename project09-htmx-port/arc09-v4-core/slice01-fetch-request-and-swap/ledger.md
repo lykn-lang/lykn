@@ -46,3 +46,11 @@ then superseded by `cc-prompt-iteration03.md`: same still-unexecuted second repa
 of five, plus route-specific generic response IDs and bare-source-scoped queries
 to remove source-proven fixture confounds. Original prompt02 is preserved. Same
 approved roles, source worktree, case controls and RF obligations; no IAB run.
+
+Current assignment is now `cc-prompt-iteration04.md`, preserving02/03 and
+continuing the same executing second repair phase before a returned candidate.
+It fixes source-proven418 TextNode and insertion DOM witness confounds while
+retaining actual case stimuli and every original acceptance row.03's two-file
+delta and actual parse failure are preserved; no budget reset or inferred
+product failure. All rows remain open pending coherent source/gates, independent
+native-readiness review and actual upstream/candidate IAB receipts.

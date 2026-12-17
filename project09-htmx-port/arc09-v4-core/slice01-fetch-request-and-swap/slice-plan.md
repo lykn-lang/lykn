@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice01-fetch-request-and-swap
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Usable v4 Fetch request and selected swap
@@ -26,12 +26,14 @@ scratch/tool output. Root alone operates IAB. Roles/context IDs are appended on
 dispatch. Source compiler is built from the exact base, fingerprinted and used
 with explicit cwd; no reuse of a different revision's binary as new proof.
 
-The current assignment is [cc-prompt-iteration03.md](cc-prompt-iteration03.md),
+The current assignment is [cc-prompt-iteration04.md](cc-prompt-iteration04.md),
 required-full with this plan and [ledger](ledger.md). The initial
 [cc-prompt.md](cc-prompt.md) is preserved. Five executed repair passes maximum;
 new contexts never reset the budget. Refinement01 returned for further readiness
 correction; prompt02 was superseded before dependent source edits. Prompt03
-amends that still-unexecuted second repair pass. None is accepted.
+started that second repair phase; prompt04 continues it with explicit case-shape
+corrections before any returned candidate. Two actual repair phases including
+the in-progress one; all four issued prompts retained. None is accepted.
 Supporting evidence in
 `artifacts/` serves actual validation/reproduction/review: command summaries,
 failures, exact candidate/tool IDs, primary/raw native receipts and review. Use
@@ -149,8 +151,25 @@ actual example startup remain execution prerequisites, not asserted successes.
   actual bare-source-scoped lookup, preserving original browser controls and
   the identity/order repair. Third numbered follow-up, second executed pass
   pending; the five-executed-pass limit is unchanged.
+- 2026-12-17 `cc-prompt-iteration04.md`: continuation of the executing second
+  repair phase, predecessor03 preserved.03 had started two-file edits and a real
+  unterminated-list example-build failure; no candidate was returned. Root
+  approved consolidation of actual TextNode418 and insertion DOM witness fixes
+  in this executable phase. No new stimuli/claims, budget reset or product fix.
 
 ## Actual role dispatch and directive acknowledgement
+
+2026-12-17 continuation: CDC's whole case/predicate walk identified418's genuine
+TextNode (so added-class snapshots null, not false→true) and the inserted-control
+response's lack of a visible `/request/insert` substring. Prompt04 retains actual
+text/DOM shapes and all original phases, specifies actual nodeType and native
+inserted button/action/target plus original-source disconnection, and keeps all
+other element-class checks. Root approved the same executable repair phase; CC
+confirmed03 edits had begun only in main/observer and preserved an actual parse
+failure in owned output. Historical source bytes/log must remain separate.
+No candidate was returned, no browser was run, and no product defect inferred.
+After source/emission coherence and the original full gate, the actual upstream
+native controls test the fixture; no extra speculative suite or new stimulus.
 
 2026-12-17 predelivery amendment: CDC source inspection found generic responses
 reuse `chosen`/`decoy`/`outside-response` IDs, so shared verb-result PATCH/DELETE
