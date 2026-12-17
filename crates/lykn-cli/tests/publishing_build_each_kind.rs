@@ -136,6 +136,11 @@ fn build_runtime_with_imports_rewrites_correctly() {
     let imports = r#"{ "lang/": "./packages/lang/" }"#;
     let tmp = setup_single_package_project(&fixture, "fixture-runtime-imports", Some(imports));
     let root = tmp.path();
+    let member_path = root.join("packages/fixture-runtime-imports/deno.json");
+    let mut member: serde_json::Value =
+        serde_json::from_slice(&fs::read(&member_path).unwrap()).unwrap();
+    member.as_object_mut().unwrap().remove("imports");
+    fs::write(&member_path, serde_json::to_vec_pretty(&member).unwrap()).unwrap();
     let project_path = root.join("project.json");
     let mut project: serde_json::Value =
         serde_json::from_slice(&fs::read(&project_path).unwrap()).unwrap();

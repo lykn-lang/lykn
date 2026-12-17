@@ -4,9 +4,9 @@ expression: value
 ---
 {
   "imports": {
-    "@lykn/lang/": "./lang/",
+    "@lykn/runtime-lang/": "./lang/",
     "astring": "npm:astring@^1.9.0",
-    "lang/": "./lang/"
+    "runtime-lang/": "./lang/"
   },
   "workspace": [
     "./lang",

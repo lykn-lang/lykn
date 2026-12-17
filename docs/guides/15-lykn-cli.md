@@ -1084,6 +1084,15 @@ a separate staging limitation, and npm metadata alone cannot resolve an
 arbitrary generator alias. A subpath must also be exported by the actual
 registry package for a consumer to use it.
 
+For an exact alias shared by root and member, external npm, JSR and
+HTTP(S) targets can be overridden in the member's generated `deno.json`.
+Other overlapping root and member keys, including prefix overlaps and
+generated compatibility aliases, fail before staging with both config
+paths and targets. Nonoverlapping member-only aliases remain outside
+runtime staging. Use a root mapping for the whole workspace when its
+target is a registered owned output. Existing mapped build targets and
+their ancestors must be free of symlinks, including dangling links.
+
 An explicit root `nodeModulesDir` travels with the ordinary workspace.
 An absent or null value leaves Deno's default in effect. Legacy boolean
 forms retain Deno's deprecated semantics. Deno may prepare cached

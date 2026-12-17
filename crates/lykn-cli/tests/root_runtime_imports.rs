@@ -252,3 +252,199 @@ fn node_modules_policy_is_preserved_without_inventing_a_default() {
         assert!(success(output).contains("PASS policy 42"));
     }
 }
+
+#[test]
+fn exact_shared_external_override_runs_from_member_config() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "project.json",
+        r#"{"workspace":["./packages/demo"],"imports":{"generator":"jsr:@std/path@1.0.0"}}"#,
+    );
+    fixture.write(
+        "packages/demo/deno.json",
+        r#"{"name":"@fixture/demo","version":"1.0.0","exports":"./main.js","imports":{"generator":"npm:astring@1.9.0"}}"#,
+    );
+    fixture.write(
+        "packages/demo/main.lykn",
+        r#"(import "generator" (generate))
+(bind result (generate (obj :type "Literal" :value 42)))
+(if (!= result "42") (throw (new Error "Expected generator 42")))
+(console:log "PASS external override" result)
+"#,
+    );
+    success(fixture.cli(&["dist"]));
+    assert_eq!(
+        fixture.read_json("target/lykn/dist/demo/deno.json")["imports"]["generator"],
+        "npm:astring@1.9.0"
+    );
+    assert_eq!(
+        fixture.read_json("target/lykn/dist/demo/package.json")["dependencies"],
+        json!({"astring":"1.9.0"})
+    );
+    let relocated = tempfile::tempdir().unwrap();
+    copy_tree(&fixture.root.join("target/lykn/dist"), relocated.path());
+    let output = Command::new(env!("CARGO_BIN_EXE_lykn"))
+        .args(["run", "--no-prompt", "--cached-only", "demo/main.js"])
+        .current_dir(relocated.path())
+        .env("DENO_NO_UPDATE_CHECK", "1")
+        .output()
+        .unwrap();
+    assert!(success(output).contains("PASS external override 42"));
+}
+
+#[test]
+fn unresolved_root_member_overlaps_reject_before_staging() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "lib/other/root-helper.lykn",
+        "(bind VALUE 7)\n(exports VALUE)\n",
+    );
+    fixture.write(
+        "packages/demo/member-helper.lykn",
+        "(bind VALUE 42)\n(exports VALUE)\n",
+    );
+    fixture.write(
+        "packages/demo/main.lykn",
+        "(import \"helper\" (VALUE))\n(if (!= VALUE 42) (throw (new Error \"Expected member helper 42\")))\n",
+    );
+    fixture.write("target/lykn/dist/sentinel", "unchanged");
+    for (root_alias, root_target, member_alias, member_target) in [
+        (
+            "helper",
+            "./lib/other/root-helper.lykn",
+            "helper",
+            "./member-helper.lykn",
+        ),
+        (
+            "helper/",
+            "./lib/other/",
+            "helper/file.js",
+            "./member-helper.lykn",
+        ),
+        (
+            "helper/file.js",
+            "./lib/other/root-helper.lykn",
+            "helper/",
+            "./",
+        ),
+        (
+            "helper",
+            "npm:astring@1.9.0",
+            "helper",
+            "./member-helper.lykn",
+        ),
+        (
+            "helper/",
+            "npm:astring@1.9.0/",
+            "helper/file.js",
+            "npm:astring@1.9.0",
+        ),
+        (
+            "demo/",
+            "./packages/demo/",
+            "@lykn/demo/",
+            "./member-helper.lykn",
+        ),
+    ] {
+        let project = json!({"workspace":["./packages/demo","./lib/other"],"imports":{root_alias:root_target}});
+        let member = json!({"name":"@fixture/demo","version":"1.0.0","exports":"./main.js","imports":{member_alias:member_target}});
+        fixture.write("project.json", &project.to_string());
+        fixture.write("packages/demo/deno.json", &member.to_string());
+        let project_before = fs::read(fixture.root.join("project.json")).unwrap();
+        let member_before = fs::read(fixture.root.join("packages/demo/deno.json")).unwrap();
+        let output = fixture.cli(&["dist"]);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            !output.status.success()
+                && stderr.contains("deno.json")
+                && stderr.contains("project.json")
+                && stderr.contains(member_alias)
+                && stderr.contains(root_alias),
+            "{stderr}"
+        );
+        assert_eq!(
+            fs::read(fixture.root.join("project.json")).unwrap(),
+            project_before
+        );
+        assert_eq!(
+            fs::read(fixture.root.join("packages/demo/deno.json")).unwrap(),
+            member_before
+        );
+        assert_eq!(
+            fs::read(fixture.root.join("target/lykn/dist/sentinel")).unwrap(),
+            b"unchanged"
+        );
+        assert!(!fixture.root.join("target/lykn/build/demo/main.js").exists());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn mapped_build_symlinks_reject_without_writing_outside() {
+    use std::os::unix::fs::symlink;
+    let fixture = Fixture::new();
+    fixture.write("seed.lykn", "(bind value 42)\n(exports value)\n");
+    fixture.write(
+        "packages/demo/helper.lykn",
+        "(bind value 43)\n(exports value)\n",
+    );
+    fixture.write(
+        "packages/demo/nested/helper.lykn",
+        "(bind value 43)\n(exports value)\n",
+    );
+    let outside = fixture.root.join("outside-owned");
+    fs::create_dir_all(&outside).unwrap();
+    let seed = outside.join("helper.js");
+    success(fixture.cli(&["compile", "seed.lykn", "-o", seed.to_str().unwrap()]));
+    let before = fs::read(&seed).unwrap();
+    let build = fixture.root.join("target/lykn/build/demo");
+    fs::create_dir_all(&build).unwrap();
+    for (target, link, destination) in [
+        (
+            "./target/lykn/build/demo/helper.js",
+            build.join("helper.js"),
+            seed.clone(),
+        ),
+        (
+            "./target/lykn/build/demo/",
+            build.join("helper.js"),
+            seed.clone(),
+        ),
+        (
+            "./target/lykn/build/demo/nested/helper.js",
+            build.join("nested"),
+            outside.clone(),
+        ),
+        (
+            "./target/lykn/build/demo/nested/",
+            build.join("nested"),
+            outside.clone(),
+        ),
+        (
+            "./target/lykn/build/demo/helper.js",
+            build.join("helper.js"),
+            outside.join("missing.js"),
+        ),
+    ] {
+        symlink(&destination, &link).unwrap();
+        let alias = if target.ends_with('/') {
+            "entry/"
+        } else {
+            "entry"
+        };
+        let project = json!({"workspace":["./packages/demo"],"imports":{alias:target}});
+        fixture.write("project.json", &project.to_string());
+        let output = fixture.cli(&["dist"]);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            !output.status.success()
+                && stderr.contains("symlink")
+                && stderr.contains(alias)
+                && stderr.contains("project.json"),
+            "{stderr}"
+        );
+        assert_eq!(fs::read(&seed).unwrap(), before);
+        assert!(!outside.join("missing.js").exists());
+        fs::remove_file(&link).unwrap();
+    }
+}

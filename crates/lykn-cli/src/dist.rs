@@ -77,6 +77,35 @@ pub enum DistError {
         target: String,
         message: String,
     },
+
+    /// A member import would shadow a root mapping that staging cannot preserve.
+    #[error("invalid staged import in {} for {alias:?} targeting {target:?} (root {root}): overlapping mappings cannot be staged safely", path.display())]
+    MemberImport {
+        path: PathBuf,
+        alias: String,
+        target: String,
+        root: Box<RootImportContext>,
+    },
+}
+
+/// Root configuration context for a conflicting member import.
+#[derive(Debug)]
+pub struct RootImportContext {
+    path: PathBuf,
+    alias: String,
+    target: String,
+}
+
+impl std::fmt::Display for RootImportContext {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "{}: {:?} targeting {:?}",
+            self.path.display(),
+            self.alias,
+            self.target
+        )
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -895,6 +924,30 @@ fn root_import_error(
     }
 }
 
+fn external_runtime_target(target: &str) -> bool {
+    ["npm:", "jsr:", "https://", "http://"]
+        .iter()
+        .any(|scheme| target.starts_with(scheme))
+}
+
+// Check every existing component, including dangling symlinks, before any
+// compiler output can follow a mapped build path outside the workspace.
+fn validate_mapped_build_path(canonical_root: &Path, relative: &Path) -> Result<(), &'static str> {
+    let mut current = canonical_root.to_path_buf();
+    for component in relative.components() {
+        current.push(component);
+        match fs::symlink_metadata(&current) {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err("mapped build target or ancestor is a symlink");
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => break,
+            Err(_) => return Err("cannot inspect mapped build target or ancestor"),
+        }
+    }
+    Ok(())
+}
+
 // Root aliases describe the whole relocated workspace. Resolve them against
 // source ownership, never against possibly stale build directory contents.
 fn staged_runtime_imports(
@@ -905,10 +958,7 @@ fn staged_runtime_imports(
     let mut staged = IndexMap::new();
     let mut compatibility = Vec::new();
     for (alias, target) in imports {
-        if ["npm:", "jsr:", "https://", "http://"]
-            .iter()
-            .any(|scheme| target.starts_with(scheme))
-        {
+        if external_runtime_target(target) {
             staged.insert(alias.clone(), target.clone());
             continue;
         }
@@ -962,6 +1012,9 @@ fn staged_runtime_imports(
                 path: project_root.to_path_buf(),
                 source,
             })?;
+        if *built {
+            validate_mapped_build_path(&canonical_root, &path).map_err(invalid)?;
+        }
         let member = clean_relative_path(&package.member)
             .ok_or_else(|| invalid("unsafe workspace member"))?;
         let source_root = canonical_root.join(member);
@@ -1012,6 +1065,12 @@ fn staged_runtime_imports(
                 if source.canonicalize().ok().as_ref() != Some(&expected) {
                     return Err(invalid("owned output resolves through a symlink"));
                 }
+                if *built {
+                    let output_path = PathBuf::from("target/lykn/build")
+                        .join(&package.short_name)
+                        .join(&output);
+                    validate_mapped_build_path(&canonical_root, &output_path).map_err(invalid)?;
+                }
                 matches.push(output);
             }
         }
@@ -1058,6 +1117,54 @@ fn staged_runtime_imports(
         staged.insert(alias, destination);
     }
     Ok(staged)
+}
+
+fn import_keys_overlap(a: &str, b: &str) -> bool {
+    a == b || (a.ends_with('/') && b.starts_with(a)) || (b.ends_with('/') && a.starts_with(b))
+}
+
+// Ordinary member maps are still only staged for exact shared external
+// overrides. Other overlaps need member-base mapping support before they can
+// safely replace the root default.
+fn plan_member_overrides(
+    project_root: &Path,
+    packages: &[WorkspacePackage],
+    root_imports: &IndexMap<String, String>,
+    staged_root: &IndexMap<String, String>,
+) -> Result<Vec<IndexMap<String, String>>, DistError> {
+    let mut plans = Vec::with_capacity(packages.len());
+    for package in packages {
+        let mut overrides = IndexMap::new();
+        if package.config.lykn.kind != PackageKind::MacroModule {
+            for (alias, target) in &package.config.imports {
+                for (root_alias, staged_target) in staged_root {
+                    if !import_keys_overlap(alias, root_alias) {
+                        continue;
+                    }
+                    let root_target = root_imports.get(root_alias).unwrap_or(staged_target);
+                    if alias == root_alias
+                        && external_runtime_target(root_target)
+                        && external_runtime_target(target)
+                    {
+                        overrides.insert(alias.clone(), target.clone());
+                    } else {
+                        return Err(DistError::MemberImport {
+                            path: package.source.join("deno.json"),
+                            alias: alias.clone(),
+                            target: target.clone(),
+                            root: Box::new(RootImportContext {
+                                path: project_root.join("project.json"),
+                                alias: root_alias.clone(),
+                                target: root_target.clone(),
+                            }),
+                        });
+                    }
+                }
+            }
+        }
+        plans.push(overrides);
+    }
+    Ok(plans)
 }
 
 fn staged_jsr_imports(
@@ -1355,6 +1462,12 @@ fn rewrite_imports(source: &str, import_map: &IndexMap<String, String>) -> Strin
 // Per-kind builders
 // ---------------------------------------------------------------------------
 
+struct StageImports<'a> {
+    plugin: Option<&'a IndexMap<String, String>>,
+    root: Option<&'a IndexMap<String, String>>,
+    member: Option<&'a IndexMap<String, String>>,
+}
+
 /// Stage a runtime package into `target/lykn/dist/<pkg>/` for publishing.
 ///
 /// Reads compiled JS from `target/lykn/build/<pkg>/` (populated by
@@ -1365,8 +1478,7 @@ fn stage_runtime(
     pkg_dir: &str,
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
-    staged_imports: Option<&IndexMap<String, String>>,
-    runtime_imports: Option<&IndexMap<String, String>>,
+    imports: &StageImports<'_>,
     nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
     let sname = config::short_name(&pkg_config.name);
@@ -1395,7 +1507,7 @@ fn stage_runtime(
         &dist_dir,
         project_imports,
         &current_outputs,
-        staged_imports.is_some(),
+        imports.plugin.is_some(),
     )?;
     if let Some((_, assets)) = &plugin_payload {
         copy_plugin_assets(&pkg_path, &dist_dir, pkg_config, assets)?;
@@ -1414,9 +1526,9 @@ fn stage_runtime(
         pkg_config,
         plugin_meta,
         normalized_exports.as_ref(),
-        staged_imports,
+        imports.plugin.or(imports.member),
     )?;
-    write_package_json(&dist_dir, pkg_config, runtime_imports)?;
+    write_package_json(&dist_dir, pkg_config, imports.root)?;
     if let (Some(plugin), Some((exports, _))) =
         (pkg_config.lykn.plugin.as_ref(), plugin_payload.as_ref())
     {
@@ -1467,8 +1579,7 @@ fn stage_tooling(
     pkg_dir: &str,
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
-    staged_imports: Option<&IndexMap<String, String>>,
-    runtime_imports: Option<&IndexMap<String, String>>,
+    imports: &StageImports<'_>,
     nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
     stage_runtime(
@@ -1476,8 +1587,7 @@ fn stage_tooling(
         pkg_dir,
         pkg_config,
         project_imports,
-        staged_imports,
-        runtime_imports,
+        imports,
         nested_members,
     )
 }
@@ -2322,6 +2432,11 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     } else {
         None
     };
+    let member_overrides = if let Some(root) = &runtime_imports {
+        plan_member_overrides(project_root, &packages, &project_config.imports, root)?
+    } else {
+        vec![IndexMap::new(); packages.len()]
+    };
     for package in &packages {
         validate_plugin(&package.source, &package.config)?;
     }
@@ -2336,10 +2451,15 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     let mut built = Vec::new();
     let mut short_names = Vec::new();
 
-    for package in &packages {
+    for (package, overrides) in packages.iter().zip(&member_overrides) {
         let pkg_config = &package.config;
         let sname = package.short_name.clone();
         let nested_members = nested_workspace_members(package, &packages)?;
+        let imports = StageImports {
+            plugin: staged_imports.as_ref(),
+            root: runtime_imports.as_ref().map(|_| &project_config.imports),
+            member: (!overrides.is_empty()).then_some(overrides),
+        };
 
         match pkg_config.lykn.kind {
             PackageKind::Runtime => {
@@ -2348,8 +2468,7 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
                     &package.member,
                     pkg_config,
                     &project_config.imports,
-                    staged_imports.as_ref(),
-                    runtime_imports.as_ref().map(|_| &project_config.imports),
+                    &imports,
                     &nested_members,
                 )?;
             }
@@ -2362,8 +2481,7 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
                     &package.member,
                     pkg_config,
                     &project_config.imports,
-                    staged_imports.as_ref(),
-                    runtime_imports.as_ref().map(|_| &project_config.imports),
+                    &imports,
                     &nested_members,
                 )?;
             }
@@ -2552,7 +2670,7 @@ mod tests {
         let root = tmp.path();
 
         fs::create_dir_all(root.join("packages/lang")).unwrap();
-        fs::create_dir_all(root.join("packages/browser")).unwrap();
+        fs::create_dir_all(root.join("packages/browser/packages/lang")).unwrap();
 
         // project.json
         fs::write(
@@ -2560,7 +2678,7 @@ mod tests {
             r#"{
                 "workspace": ["./packages/lang", "./packages/browser"],
                 "imports": {
-                    "lang/": "./packages/lang/",
+                    "runtime-lang/": "./packages/lang/",
                     "astring": "npm:astring@^1.9.0"
                 }
             }"#,
@@ -2602,10 +2720,17 @@ mod tests {
         )
         .unwrap();
 
+        // The member's legacy alias is relative to the member itself.
+        fs::write(
+            root.join("packages/browser/packages/lang/mod.js"),
+            "export function lykn() { return 42; }\n",
+        )
+        .unwrap();
+
         // packages/browser/mod.js — uses workspace import
         fs::write(
             root.join("packages/browser/mod.js"),
-            "import { lykn } from 'lang/mod.js';\nexport { lykn };\n",
+            "import { lykn } from 'runtime-lang/mod.js';\nexport { lykn };\n",
         )
         .unwrap();
 
@@ -2704,7 +2829,7 @@ mod tests {
 
         let content = fs::read_to_string(root.join("target/lykn/dist/browser/mod.js")).unwrap();
         assert!(
-            content.contains("from '@lykn/lang/mod.js'"),
+            content.contains("from '@lykn/runtime-lang/mod.js'"),
             "expected rewritten import, got: {content}"
         );
     }
