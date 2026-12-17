@@ -174,6 +174,28 @@ actual example startup remain execution prerequisites, not asserted successes.
 
 ## Actual role dispatch and directive acknowledgement
 
+2026-12-17 final repair source4bcdf3c1daac66335659d953bbf94ebe75fd31c8
+returned clean. [Execution record](artifacts/refinement07-execution.md) identifies
+the actual old-HEAD full gate/equal-tree message correction, required Deno bundle,
+13-file parse/16-content freeze, independent readiness, failed/corrected HTTP
+preflight and independently reconciled first native candidate-classic GET.
+Root's one GET passed actual wire/response/DOM/cleanup/ACK; CRC released only
+the remaining same-page matrix. All RFs remain open pending every original
+mode/row and final independent review. No sixth repair/source scope expansion.
+
+2026-12-17 prompt07 committed43b14c552dde9e317651ca5208b6990bfdb52854 and
+actually dispatched with `followup_task` to the same explicit Luna/high CC
+`/root/htmx_v4_cdc/v4_a09_s01_scope_cc` and distinct CRC
+`/root/htmx_v4_cdc/v4_a09_s01_scope_crc`. CC acknowledged intake before edits;
+CRC read current prompt/plan/ledger and retained failure provenance, finding no
+prompt-level blocker. This is the fifth/final actual cycle, not acceptance.
+CC's owned authored path explicitly changes to `lib/htmx/v4-runtime.lykn` only;
+observer/server/HTML/entries remain immutable. Root confirmed native order:
+candidate-classic first GET/full matrix, upstream-ESM, candidate-ESM after exact
+independent readiness. Retained41bd upstream-classic requires used-byte
+applicability; no old candidate page is retried or reloaded. Current roles retain
+their actual tool-returned IDs/settings from the preserved dispatch record.
+
 2026-12-17 refinement06 issue: source0715a43d229d6e2aceef736199876d878a801ab1
 is clean; observer-only changes restore20 module helpers/Map/boolean but its
 activation catch is malformed. [Fresh CRC review](artifacts/refinement05-crc-review.md),

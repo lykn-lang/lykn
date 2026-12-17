@@ -5,6 +5,17 @@ served manifest766ea08f6597c5c4fc5a7df0cdfbd95de39df9d92bfda5cc4d37d181b3dca0c0.
 All RFs remain open. Full upstream-classic calibration passed; first candidate
 GET failed, other candidate actions and both ESM modes were not run.
 
+[Prior CRC readiness](refinement06-crc-readiness.md) cleared exact41bd source/
+emission,16 copied/hash-compared inputs and the13 browser-file syntax checks,
+plus real observer GET200 and zero-ingress preflight. It did not establish
+candidate request dispatch. The [frozen manifest](refinement06-served-manifest.sha256)
+and [parser input list](refinement06-parser-input-hashes.txt)/[log](refinement06-parser.log)
+retain those identities. Complete [make log, lossless gzip](refinement06-make-check.log.gz)
+inflates to542489 bytes, SHA-256
+6e7f0edbf42f89f157f2274797ceba8325bbda6def82a3feface0ed029e3f16c;
+native tool session63006 reported actual exit0. These remain limited repository/
+syntax gates despite the later candidate runtime failure.
+
 Primary [upstream observation](refinement06-upstream-classic-primary.md),
 [raw final JSON](refinement06-upstream-classic-receipts.json), and
 [independent reconciliation](refinement06-crc-upstream-classic.md) retain14
