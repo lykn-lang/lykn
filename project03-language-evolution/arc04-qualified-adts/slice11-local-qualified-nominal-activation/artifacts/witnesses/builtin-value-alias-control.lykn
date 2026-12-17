@@ -1,0 +1,16 @@
+(type Label (Text :string value))
+(func inspect-annotation
+  :args (:any owner)
+  :returns :void
+  :body
+  (bind number owner)
+  (func stable-number
+    :args (:number value)
+    :returns :number
+    :body value)
+  (bind :number sample (stable-number 7))
+  (console:log number sample)
+  (try
+    (console:log "accepted" (stable-number owner))
+    (catch err (console:log "annotation error" err:name))))
+(inspect-annotation "ordinary alias")

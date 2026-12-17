@@ -1,0 +1,9 @@
+(type Label Absent (Text :string value))
+(func sample
+  :args ()
+  :returns :any
+  :body
+  (Label:Text "one" "extra")
+  (Label:Absent)
+  Label:Missing)
+(console:log "compiled")

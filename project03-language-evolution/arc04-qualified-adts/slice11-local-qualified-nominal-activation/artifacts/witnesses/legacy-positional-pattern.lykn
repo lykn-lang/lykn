@@ -1,0 +1,5 @@
+(bind obj-value (obj :tag "Foreign" :answer 7))
+(console:log
+  (match obj-value
+    ((Foreign answer) answer)
+    (_ "fallback")))

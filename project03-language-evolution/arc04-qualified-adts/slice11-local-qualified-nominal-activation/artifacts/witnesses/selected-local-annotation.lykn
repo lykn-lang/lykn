@@ -1,0 +1,30 @@
+(type Label (Text :string value))
+(bind events (array))
+(bind sentinel (new Error "selector threw"))
+(func result
+  :args ((object :Label payload))
+  :returns :string
+  :body
+  (events:push "body")
+  payload:value)
+(func probe
+  :args (:string label :object input)
+  :returns :void
+  :body
+  (events:splice 0)
+  (try
+    (console:log label (result input) (events:join ","))
+    (catch err
+      (console:log label err:name (=== err sentinel) (events:join ",")))))
+(bind accepted (obj))
+(Object:define-property accepted "payload"
+  (obj :get (fn () (events:push "accepted:get") (Text "hello"))))
+(bind plain (obj))
+(Object:define-property plain "payload"
+  (obj :get (fn () (events:push "plain:get") (obj :tag "Text" :value "plain"))))
+(bind throwing (obj))
+(Object:define-property throwing "payload"
+  (obj :get (fn () (events:push "throwing:get") (throw sentinel))))
+(probe "accept" accepted)
+(probe "plain" plain)
+(probe "throw" throwing)

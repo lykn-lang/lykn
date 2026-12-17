@@ -1,0 +1,8 @@
+(type First (Packed :number size))
+(type Second (Filled :number size))
+(bind sample (Packed 7))
+(console:log
+  (match sample
+    ((First:Packed size) size)
+    ((Second:Filled size) size)
+    (_ 0)))

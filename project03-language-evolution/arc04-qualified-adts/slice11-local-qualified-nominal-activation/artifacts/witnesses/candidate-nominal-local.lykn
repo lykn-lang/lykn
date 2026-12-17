@@ -1,0 +1,34 @@
+(type Label Missing (Text :string value))
+(type Other (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(bind label Label)
+(bind accepted (Envelope:Wrapped (label:Text "hello")))
+(bind foreign (Other:Text "foreign"))
+(bind plain (obj :tag "Text" :value "plain"))
+(func classify-label
+  :args (:any value)
+  :returns :string
+  :body (match value
+    ((label:Text captured) captured)
+    (label:Missing "missing")
+    (_ "fallback")))
+(func checked-label
+  :args (:Label value)
+  :returns :any
+  :body value)
+(func check-plain
+  :args ()
+  :returns :void
+  :body (try
+    (console:log "checked" (get (checked-label plain) "value"))
+    (catch err (console:log "checked" err:name))))
+(console:log
+  (match accepted
+    ((Envelope:Wrapped (label:Text text)) :when false "guarded")
+    ((Envelope:Wrapped (label:Text text)) text)
+    (_ "fallback")))
+(console:log (classify-label foreign))
+(console:log (classify-label plain))
+(console:log (classify-label label:Missing))
+(console:log (=== label:Missing Label:Missing))
+(check-plain)

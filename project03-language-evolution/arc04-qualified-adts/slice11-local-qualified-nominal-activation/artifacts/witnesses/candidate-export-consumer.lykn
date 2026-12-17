@@ -1,0 +1,4 @@
+(import "./candidate-export-producer.mjs" (Outcome))
+(bind result (Outcome:Accepted 9))
+(console:log result:count)
+(console:log Outcome:Rejected:tag)

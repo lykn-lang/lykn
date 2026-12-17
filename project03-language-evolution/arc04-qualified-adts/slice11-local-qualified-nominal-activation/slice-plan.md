@@ -3,13 +3,13 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.1"
+version: "1.2"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
 # Local qualified ADT construction, matching, and guards
 
-2026-12-17. Scope and preflight only. The operator selected Autonomous
+2026-12-17. At the original scoping checkpoint, the operator selected Autonomous
 Mode with Sol 6.1 High as CDC and Luna 6 High as CC. The current release
 preflight is at `538b90af405aacf077c5442bc3ebb92ad1c7fb8c` and Book
 `37cf4340380adfa5a78416467f90a446bdf2b6c8`. This proposal introduces no
@@ -26,6 +26,16 @@ Product authoring belongs on `codex/s11-local-qualified-adt` and
 `codex/s11-local-qualified-book` in the corresponding S11 worktrees.
 The authorized endpoint is a locally accepted paired slice. Integration
 and publication retain separate authority.
+
+The [refreshed gate replay](artifacts/migration-gate-replay.md) records
+the exact build and compiler/Book baseline, real legacy export/DTS
+consumers, strict public PascalCase fallback, and scalar and selected
+annotation controls. The [preliminary independent review](artifacts/preliminary-independent-review.md)
+held production work while the remaining source and Book census and
+acceptance matrix were classified. The changed native export boundary
+needs composition with S12 before integration or publication. A
+non-emitting compiler checkpoint can preserve the existing JS/DTS
+contract once the census gate is accepted.
 
 ## Outcome
 
@@ -170,6 +180,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.2. Record the exact refreshed gate replay, preliminary
+  census review and S12 integration dependency.
 - 2026-12-17 v1.1. Open the migration census with the refreshed
   compiler and Book pins and record the gated implementation authority.
 - 2026-12-17 v1.0. Scope the local nominal increment from the published

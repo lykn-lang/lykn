@@ -1,0 +1,5 @@
+(export (type Outcome (Accepted :number count) Rejected))
+(bind produced (Outcome:Accepted 7))
+(console:log (match produced
+  ((Outcome:Accepted count) count)
+  (Outcome:Rejected 0)))

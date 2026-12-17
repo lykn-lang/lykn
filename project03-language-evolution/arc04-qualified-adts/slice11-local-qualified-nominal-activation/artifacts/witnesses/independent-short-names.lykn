@@ -1,0 +1,3 @@
+(type First (Shared :number value))
+(type Second (Shared :number value))
+(console:log "compiled")

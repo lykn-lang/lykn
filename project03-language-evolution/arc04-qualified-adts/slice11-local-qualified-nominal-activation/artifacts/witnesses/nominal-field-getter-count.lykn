@@ -1,0 +1,27 @@
+(type Label (Text :string value))
+(type Envelope (Wrapped :Label payload))
+(bind events (array))
+(bind sentinel (new Error "foreign payload getter"))
+(bind nested (Text "value"))
+(bind envelope (Wrapped nested))
+(Object:defineProperty envelope "payload"
+  (obj :get (fn () (events:push "payload") nested)))
+(Object:defineProperty nested "value"
+  (obj :get (fn () (events:push "value") "hello")))
+(console:log
+  (match envelope
+    ((Envelope:Wrapped (Label:Text text))
+      :when (do (events:push "guard") false)
+      "guarded")
+    ((Envelope:Wrapped (Label:Text text)) text)
+    (_ "fallback"))
+  (events:join ","))
+(bind throwing (Wrapped (Text "unused")))
+(Object:defineProperty throwing "payload"
+  (obj :get (fn () (throw sentinel))))
+(try
+  (console:log
+    (match throwing
+      ((Envelope:Wrapped (Label:Text text)) text)
+      (_ "fallback")))
+  (catch err (console:log "foreign throw" (=== err sentinel))))

@@ -1,0 +1,3 @@
+(import "./exported-local-producer.mjs" (Accepted Rejected))
+(bind value (Accepted 9))
+(console:log value:count Rejected:tag)

@@ -1,0 +1,34 @@
+(type Label (Text :string value))
+(type Holder (Holds :Label payload))
+(func guard-param
+  :args (:Label value)
+  :returns :any
+  :body value:value)
+(func guard-bind
+  :args (:any value)
+  :returns :any
+  :body (bind :Label typed value) typed:value)
+(func guard-return
+  :args (:any value)
+  :returns :Label
+  :body value)
+(func guard-field
+  :args (:any value)
+  :returns :any
+  :body (bind holder (Holds value)) holder:payload:value)
+(func report
+  :args (:string kind :function thunk)
+  :returns :void
+  :body (try
+    (console:log kind (thunk))
+    (catch err (console:log kind err:name))))
+(bind declared (Text "local"))
+(bind plain (obj :tag "Text" :value "plain"))
+(report "param local" (fn () (guard-param declared)))
+(report "param plain" (fn () (guard-param plain)))
+(report "bind local" (fn () (guard-bind declared)))
+(report "bind plain" (fn () (guard-bind plain)))
+(report "return local" (fn () (get (guard-return declared) "value")))
+(report "return plain" (fn () (get (guard-return plain) "value")))
+(report "field local" (fn () (guard-field declared)))
+(report "field plain" (fn () (guard-field plain)))
