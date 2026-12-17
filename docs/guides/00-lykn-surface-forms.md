@@ -372,7 +372,7 @@ Bindings, parameters, fields, and generator yields cannot use `:void`.
 | `:bigint` | `typeof !== "bigint"` |
 | `:any` | No check |
 | `:void` | Suppresses only the implicit final-expression return (`:returns` only) |
-| `:<UserType>` | `typeof !== "object" \|\| null \|\| !("tag" in ...)` |
+| `:<UserType>` | A declared local ADT boundary checks owner/case identity; a visible `tag` alone is not proof of membership. |
 
 **Pre-conditions** (`:pre`) — caller blame:
 
@@ -586,8 +586,9 @@ These examples log `7`, then `Hello, world!`, then `10`.
 
 ### type (surface) — algebraic data types
 
-Define tagged constructors. Each constructor is a function (or constant
-for zero-field variants) that returns `{ tag: "Name", ...fields }`.
+Define a local family of cases with typed fields. Construct or match a case
+through its owner namespace, such as `Shape:Circle`; case names do not create
+flat bindings. A zero-field case is a value such as `Shape:Point`.
 
 ```lykn
 (import "@lykn/consl" consl)
@@ -602,14 +603,16 @@ With typed fields:
   (Circle :number radius)
   (Rect :number width :number height)
   (Point))
+(bind circle (Shape:Circle 5))
 ```
 
-Zero-field constructors become constants (not functions). Call `Point`
-directly, not `Point()`.
+Fielded case constructors validate their fields. The zero-field case is the
+singleton `Shape:Point`, not a function call.
 
-**Prelude types** — `Option` (`Some`/`None`) and `Result` (`Ok`/`Err`)
-are pre-registered in the type registry so `match` can resolve their
-fields without a preceding `type` declaration.
+**Option and Result** — the compiler has metadata for these familiar names,
+but Lykn does not provide runtime `Some`, `None`, `Ok`, or `Err` constructors.
+Declare a local family (or use a real provider) before constructing or matching
+these values.
 
 ### match (surface) — exhaustive pattern matching
 
@@ -629,10 +632,10 @@ final result keeps its clauses in the function's lexical region and returns
 the selected result directly from that function. Other value-position matches
 retain their existing wrapper.
 
-The subject is evaluated in the incoming scope. Each clause's pattern is
-structural syntax, and its bindings scope only over that clause's guard and
-ordered body; body declarations are visible to later expressions in the same
-clause.
+The subject is evaluated in the incoming scope. A constructor pattern names
+its owner and case; an `obj` pattern tests ordinary object fields. Bindings
+scope only over that clause's guard and ordered body; body declarations are
+visible to later expressions in the same clause.
 
 **Literal patterns:**
 
@@ -648,8 +651,9 @@ clause.
 ```lykn
 (type Option (Some :any value) None)
 (match opt
-  ((Some v) v)
-  (None 0))
+  ((Option:Some v) v)
+  (Option:None 0)
+  (_ "outside Option"))
 ```
 
 **Structural object patterns:**
@@ -663,10 +667,12 @@ clause.
 **Guard clauses** (`:when`):
 
 ```lykn
+(type Option (Some :any value) None)
 (match opt
-  ((Some v) :when (> v 10) "big")
-  ((Some v) "small")
-  (None "none"))
+  ((Option:Some v) :when (> v 10) "big")
+  ((Option:Some v) "small")
+  (Option:None "none")
+  (_ "outside Option"))
 ```
 
 **Pattern types summary:**
@@ -678,8 +684,8 @@ clause.
 | `"ok"` | String literal | Nothing |
 | `true` / `false` / `null` | Literal | Nothing |
 | `x` | Anything (binding) | `const x = target` |
-| `None` | Zero-field ADT (PascalCase) | Nothing |
-| `(Some v)` | ADT constructor | Named fields |
+| `Option:None` | Zero-field case of `Option` | Nothing |
+| `(Option:Some v)` | Case of `Option` | Named fields |
 | `(obj :key v)` | Structural object | Selected fields |
 
 Without a wildcard or binding as the last clause, `match` adds a
@@ -700,7 +706,8 @@ Simple binding (null check):
 ADT pattern:
 
 ```lykn
-(if-let ((Some v) (find-user id))
+(type Option (Some :any value) None)
+(if-let ((Option:Some v) (find-user id))
   (greet v)
   "none")
 ```
@@ -717,16 +724,16 @@ ADT pattern:
 ```lykn
 (type Option (Some :any value) None)
 
-(bind a (Some 42))
-(bind b None)
+(bind a (Option:Some 42))
+(bind b Option:None)
 
 (consl:log-lines #a(
   (match a
-    ((Some v) v)
-    (None "nothing"))
+    ((Option:Some v) v)
+    (Option:None "nothing"))
   (match b
-    ((Some v) v)
-    (None "nothing"))
+    ((Option:Some v) v)
+    (Option:None "nothing"))
   (match 404
     (200 "ok")
     (404 "not found")

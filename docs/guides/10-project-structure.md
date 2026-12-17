@@ -488,6 +488,12 @@ code, JSDoc annotations may still be useful.
   (Err :string message)))
 ```
 
+**Compatibility scope:** these snippets show top-level exported declaration
+syntax. They do not define a public JavaScript/TypeScript case ABI or establish
+nominal owner identity in a second module. For an inter-module data boundary,
+document the ordinary record shape and validate/reconstruct local values in the
+module that owns the ADT.
+
 **See also**: `05-type-discipline.md` ID-03, ID-17
 
 ---

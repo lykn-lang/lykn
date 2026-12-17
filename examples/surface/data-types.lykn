@@ -2,18 +2,22 @@
 ; Demonstrates type, match, and :keyword literals.
 (import "@lykn/consl" consl)
 
-;; --- Option (auto-imported from lykn/core) ---
+;; --- Local Option and Result families ---
+(type Option (Some :any value) None)
+(type Result
+  (Ok :Option value)
+  (Err :string error))
 
 (func unwrap-or
   :args (:any opt :any fallback)
   :returns :any
   :body (match opt
-    ((Some v) v)
-    (None fallback)
+    ((Option:Some v) v)
+    (Option:None fallback)
     (_ (do (throw (new Error "unwrap-or: received a value outside Option"))))))
 
-(consl:log "unwrap Some:" (unwrap-or (Some 42) 0))
-(consl:log "unwrap None:" (unwrap-or None 0))
+(consl:log "unwrap Some:" (unwrap-or (Option:Some 42) 0))
+(consl:log "unwrap None:" (unwrap-or Option:None 0))
 
 ;; --- Result ---
 
@@ -25,13 +29,13 @@
   :args (:any outcome)
   :returns :string
   :body (match outcome
-    ((Success msg) (+ "OK: " msg))
-    ((Failure reason code) (+ "FAIL(" code "): " reason))
+    ((Outcome:Success msg) (+ "OK: " msg))
+    ((Outcome:Failure reason code) (+ "FAIL(" code "): " reason))
     (_ (do (throw (new Error "describe-outcome: received a value outside Outcome"))))))
 
 (consl:log-lines-with
   describe-outcome
-  #a((Success "saved") (Failure "not found" 404)))
+  #a((Outcome:Success "saved") (Outcome:Failure "not found" 404)))
 
 ;; --- Tree (recursive ADT) ---
 
@@ -43,14 +47,14 @@
   :args (:any tree)
   :returns :number
   :body (match tree
-    ((Leaf v) v)
-    ((Node l r) (+ (tree-sum l) (tree-sum r)))
+    ((Tree:Leaf v) v)
+    ((Tree:Node l r) (+ (tree-sum l) (tree-sum r)))
     (_ (do (throw (new Error "tree-sum: received a value outside Tree"))))))
 
 (bind my-tree
-  (Node
-    (Node (Leaf 1) (Leaf 2))
-    (Leaf 3)))
+  (Tree:Node
+    (Tree:Node (Tree:Leaf 1) (Tree:Leaf 2))
+    (Tree:Leaf 3)))
 
 (consl:log "tree sum:" (tree-sum my-tree))
 
@@ -60,13 +64,14 @@
   :args (:any opt)
   :returns :string
   :body (match opt
-    ((Some v) :when (> v 0) "positive")
-    ((Some v) :when (= v 0) "zero")
-    ((Some v) "negative")
-    (None "absent")
+    ((Option:Some v) :when (> v 0) "positive")
+    ((Option:Some v) :when (= v 0) "zero")
+    ((Option:Some v) "negative")
+    (Option:None "absent")
     (_ (do (throw (new Error "classify: received a value outside Option"))))))
 
-(consl:log-lines-with classify #a((Some 5) (Some 0) (Some -3) None))
+(consl:log-lines-with classify
+  #a((Option:Some 5) (Option:Some 0) (Option:Some -3) Option:None))
 
 ;; --- Keyword literals as field names ---
 
@@ -80,11 +85,13 @@
   :args (:any result)
   :returns :string
   :body (match result
-    ((Ok (Some name)) name)
-    ((Ok None) "anonymous")
-    ((Err e) (+ "error: " e))
+    ((Result:Ok (Option:Some name)) name)
+    ((Result:Ok Option:None) "anonymous")
+    ((Result:Err e) (+ "error: " e))
     (_ (do (throw (new Error "extract-name: received a value outside Result"))))))
 
 (consl:log-lines-with
   extract-name
-  #a((Ok (Some "Duncan")) (Ok None) (Err "timeout")))
+  #a((Result:Ok (Option:Some "Duncan"))
+     (Result:Ok Option:None)
+     (Result:Err "timeout")))

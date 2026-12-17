@@ -714,12 +714,13 @@ use `type` with `Some`/`None`. Reserve `throw` for unexpected failures.
 
 (func find-user :args (:string id) :returns :any :body
   (bind user (users:get id))
-  (if (js:eq user null) (None) (Some user)))
+  (if (js:eq user null) Option:None (Option:Some user)))
 
 ;; Caller uses match — can't forget to handle None
 (match (find-user "abc")
-  ((Some u) (greet u))
-  (None (consl:log "not found")))
+  ((Option:Some u) (greet u))
+  (Option:None (consl:log "not found"))
+  (_ (consl:log "not found")))
 ```
 
 **Rationale**: Throwing forces callers into `try`/`catch` for routine
@@ -835,13 +836,13 @@ This is safer than `instanceof` chains.
 ;; Dispatch known variants and name an open-input fallback
 (func handle-error :args (:any err) :returns :void :body
   (match err
-    ((NotFound r)
+    ((AppError:NotFound r)
       (consl:log (template "Not found: " r))
       (show-404))
-    ((Forbidden r)
+    ((AppError:Forbidden r)
       (consl:log (template "Forbidden: " r))
       (show-403))
-    ((ServerError s m)
+    ((AppError:ServerError s m)
       (consl:error (template "Server error " s ": " m))
       (show-500))
     (_ (do (throw (new Error "handle-error: value is outside AppError"))))))
@@ -856,17 +857,17 @@ This is safer than `instanceof` chains.
 
 (func handle-error :args (:any err) :returns :void :body
   (match err
-    ((NotFound r)
+    ((AppError:NotFound r)
       (consl:log (template "Not found: " r)))
-    ((Forbidden r)
+    ((AppError:Forbidden r)
       (consl:log (template "Forbidden: " r)))
-    ((ServerError s m)
+    ((AppError:ServerError s m)
       (consl:log (template "Server error " s ": " m)))
     (_ (do (throw (new Error "handle-error: value is outside AppError"))))))
 
-(handle-error (NotFound "user/42"))
-(handle-error (Forbidden "admin only"))
-(handle-error (ServerError 500 "internal"))
+(handle-error (AppError:NotFound "user/42"))
+(handle-error (AppError:Forbidden "admin only"))
+(handle-error (AppError:ServerError 500 "internal"))
 ```
 
 These three calls produce the native console entries `Not found: user/42`,
@@ -913,7 +914,7 @@ also names an unguarded fallback for other values that callers may pass.
 | 22 | Awaiting is shallow | SHOULD | `:map` with async returns `Promise[]` |
 | 23 | `func` contracts at boundaries | SHOULD | `:pre` replaces manual guard clauses |
 | 24 | Fail fast with `:pre` | MUST | Catches invalid input at the call site |
-| 25 | `type` for modeled absence | SHOULD | `Some`/`None` safer than `null`/`undefined` |
+| 25 | `type` for modeled absence | SHOULD | `Option:Some`/`Option:None` safer than `null`/`undefined` |
 | 26 | Assertions for tests only | SHOULD | Use `:pre` contracts in production |
 | 27 | Never swallow errors silently | MUST | Log, handle, or rethrow — never ignore |
 | 28 | `throw` in async, not `Promise:reject` | SHOULD | `throw` is the natural rejection |

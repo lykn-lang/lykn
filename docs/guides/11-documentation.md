@@ -239,7 +239,7 @@ what conditions with comments.
 
 ```lykn
 ;; Look up a user by email.
-;; Returns Some(user) if found, None if no user has this email.
+;; Returns Option:Some(user) if found, Option:None if no user has this email.
 (type Option (Some :any value) None)
 
 (func find-user-by-email
@@ -247,7 +247,7 @@ what conditions with comments.
   :returns :any
   :body
   (bind user (db:find-by-email email))
-  (if (js:eq user null) (None) (Some user)))
+  (if (js:eq user null) Option:None (Option:Some user)))
 ```
 
 ---
