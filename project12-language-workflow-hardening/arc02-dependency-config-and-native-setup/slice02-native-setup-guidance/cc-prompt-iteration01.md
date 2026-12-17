@@ -1,7 +1,7 @@
 # S02 initial execution clarification01 — scaffold overlay provenance
 
-2026-12-17. Binding bounded setup clarification after phase2 release, not a
-new semantic refinement or retrospective change to the original required
+2026-12-17. Canonical numbered follow-up01, bounded setup clarification after
+phase2 release, not a semantic repair or retrospective change to the original required
 reading. The issued cc-prompt.md at707a7c31 is preserved unchanged. Initial
 intake/checkpoint47462804 preceded guide edits; the independent preparatory
 reviewer then identified this available scaffold interaction. CC explicitly
@@ -31,5 +31,8 @@ Do not imply this source was part of the original pre-edit reading chronology.
 No Rust/runtime command, flag, dependency, lifecycle/grant/lock policy or scope
 change. Original10 rows and raw/effective acceptance remain binding. Same
 selected models, paired Book/full gates and all output preservation apply.
+Accounting:1 numbered setup follow-up,0 semantic candidate repairs. Conservatively
+reserve follow-up01 within the maximum5 refinement budget; no filename or label
+waives that limit or hides a later real correction.
 All authored helper/orchestration/JSON logic remains Lykn; NO Python execution,
 Node/npm executable or Elixir. No generated JS/maps edits or gate bypass.
