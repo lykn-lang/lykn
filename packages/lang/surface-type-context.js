@@ -312,6 +312,13 @@ export function createSurfaceTypeContext() {
       }));
     },
 
+    /** Private prepared-unit inspection: an authentic owner's exact case. */
+    inspectOwnedCase(owner, rawName) {
+      if (!sealed) return null;
+      const handle = ownerFacts.get(owner)?.casesByRawName.get(rawName);
+      return handle ? caseFacts.get(handle) ?? null : null;
+    },
+
     seal() {
       if (sealed) return;
       for (const request of requests) {

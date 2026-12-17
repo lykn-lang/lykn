@@ -568,17 +568,89 @@ Deno.test("owned case handles retain their declaration occurrence and reject for
     { name: "B1Case", fields: ["later"] },
   ]);
   const laterHandle = first.lookupOwnedCase(laterOwner, "B1Case");
+  const laterCaseFact = first.resolveCase(laterHandle);
   assertEquals(first.lookupCase("B1Case"), laterHandle);
   assertEquals(first.lookupOwnedCase(owner, "B1Case"), handle);
   assertEquals(first.resolveCase(handle)?.fields, ["first", "value"]);
   assertEquals(first.resolveCase(laterHandle)?.fields, ["later"]);
   assertEquals(first.resolveCase(handle) === first.resolveCase(laterHandle), false);
+  assertEquals(first.inspectOwnedCase(owner, "B1Case"), null);
   first.seal();
   assertEquals(first.inspectRequest(capturedCase), capturedCaseFact);
+  assertEquals(first.inspectOwnedCase(owner, "B1Case"), capturedCaseFact);
+  assertEquals(first.inspectOwnedCase(owner, "B1Zero")?.fields, []);
+  assertEquals(first.inspectOwnedCase(owner, "Absent"), null);
+  assertEquals(first.inspectOwnedCase(laterOwner, "B1Case"), laterCaseFact);
+  assertEquals(first.inspectOwnedCase(Object.freeze({ ...owner }), "B1Case"), null);
   assertEquals(first.inspectRequest(Object.freeze({ ...capturedCase })), null);
   assertThrows(() => first.lookupCase("B1Case"), TypeError);
   assertThrows(() => first.lookupOwnedCase(owner, "B1Case"), TypeError);
   assertThrows(() => first.resolveCase(handle), TypeError);
+});
+
+Deno.test("prepared source owners expose only their exact owned public cases", () => {
+  const source = `
+    (type Label (Missing) (Text :string value) (Text-case :string value))
+    (type Author (Text :string label) (Name :string name))
+    (bind case-owner Label)
+    (bind lowercase-owner case-owner)
+    (bind author-owner Author)
+    (func exact-hyphenated-owner
+      :args (:case-owner value)
+      :returns :any
+      :body value)
+    (func camel-normalized-lookalike
+      :args (:caseOwner value)
+      :returns :any
+      :body value)
+    (func alias-formal
+      :args (:lowercase-owner value)
+      :returns :any
+      :body value)
+  `;
+  const context = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+  const requests = context.inspectRequests();
+  const label = requests.find((request) =>
+    request.rawName === "Label" && request.kind === "bind-rhs"
+  )?.resolution;
+  const author = requests.find((request) =>
+    request.rawName === "Author" && request.kind === "bind-rhs"
+  )?.resolution;
+  const lowercaseAlias = requests.find((request) =>
+    request.rawName === "lowercase-owner" && request.kind === "callable-header"
+  );
+  const exactHyphenated = requests.find((request) =>
+    request.rawName === "case-owner" && request.kind === "callable-header"
+  );
+  const camelNormalizedLookalike = requests.find((request) =>
+    request.rawName === "caseOwner" && request.kind === "callable-header"
+  );
+  assertEquals(label !== null && label !== undefined, true);
+  assertEquals(author !== null && author !== undefined, true);
+  assertEquals(lowercaseAlias?.resolution, label);
+  assertEquals(exactHyphenated?.resolution, label);
+  assertEquals(camelNormalizedLookalike?.resolution, null);
+  const labelText = context.inspectOwnedCase(label, "Text");
+  const authorText = context.inspectOwnedCase(author, "Text");
+  assertEquals(labelText?.owner, label);
+  assertEquals(authorText?.owner, author);
+  assertEquals(labelText === authorText, false);
+  assertEquals(labelText?.fields, ["value"]);
+  assertEquals(context.inspectOwnedCase(label, "Text-case")?.fields, ["value"]);
+  assertEquals(context.inspectOwnedCase(label, "TextCase"), null);
+  assertEquals(context.inspectOwnedCase(label, "Missing")?.fields, []);
+  assertEquals(context.inspectOwnedCase(author, "Text")?.fields, ["label"]);
+  assertEquals(context.inspectOwnedCase(author, "Missing"), null);
+  assertEquals(context.inspectOwnedCase(label, "Name"), null);
+  assertEquals(context.inspectOwnedCase(author, "Name")?.fields, ["name"]);
+  assertEquals(context.inspectOwnedCase(Object.freeze({ ...label }), "Text"), null);
+
+  const foreign = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+  const foreignLabel = foreign.inspectRequests().find((request) =>
+    request.rawName === "Label" && request.kind === "bind-rhs"
+  )?.resolution;
+  assertEquals(foreign.inspectOwnedCase(label, "Text"), null);
+  assertEquals(context.inspectOwnedCase(foreignLabel, "Text"), null);
 });
 
 Deno.test("owner requests close over exact lexical frames and root declarations", () => {
