@@ -68,12 +68,24 @@ merge, tag, registry release, unrelated push or next arc.
 
 ## Current assignment / checkpoint
 
-Phase1 only: full required reading with recovered truncation and source-cited
+Current prompt: [follow-up01](cc-prompt-iteration01.md), read with preserved
+initial prompt. Phase1 only: full required reading with recovered truncation and source-cited
 contract readback while both tracked trees remain clean at pinned inputs. CC
 records actual receipts/contract, candidate command plan and missing inputs,
 then yields **before dependent edits or implementation tests**. CDC independently
 checks the readback and commits a dated phase2 release here before CC edits.
 This initial entry is not that release and does not assert intake compliance.
+
+## Assignment history
+
+| Date | Prompt | Predecessor/reason | Disposition |
+| --- | --- | --- | --- |
+| 2026-12-17 | cc-prompt.md,392199d7 | Initial complete S03 first-executed intake assignment | Preserved; contract supplemented by01 while intake active |
+| 2026-12-17 | cc-prompt-iteration01.md | Initial §3.2 internal-space/range ambiguity; preserve opaque version text, reject edge whitespace/controls | Active intake-only, before CDC phase2 release |
+
+Executed implementation refinement passes:0/5. Follow-up01 corrects the
+pre-edit contract while intake is underway; no implementation was yet released.
+Initial prompt and actual later-reading chronology remain preserved.
 
 ## Version history
 
