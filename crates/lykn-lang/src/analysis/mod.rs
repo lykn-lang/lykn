@@ -87,6 +87,20 @@ impl AnalyzedUnit {
         self.local_types.is_active_at(source_ordinal)
     }
 
+    pub(crate) fn qualified_pattern_specs(&self) -> Vec<(u64, usize, String, Vec<String>)> {
+        self.lexical_owners
+            .qualified_pattern_cases()
+            .filter_map(|(id, case)| {
+                Some((
+                    id,
+                    self.local_types.owner_source_ordinal(&case.owner)?,
+                    self.local_types.case_name(case, &self.forms)?.to_owned(),
+                    self.local_types.case_field_names(case, &self.forms)?,
+                ))
+            })
+            .collect()
+    }
+
     pub(crate) fn captured_field_type_name(
         &self,
         source_ordinal: usize,
@@ -304,6 +318,7 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
     }
     if strict_source {
         diagnostics.extend(lexical_owners.validate_qualified_calls(&local_types, forms));
+        diagnostics.extend(lexical_owners.validate_qualified_patterns(&local_types, forms));
         lexical_owners.activate_qualified_private_owners(&mut local_types, forms);
     }
 

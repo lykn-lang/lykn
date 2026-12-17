@@ -776,6 +776,7 @@ export function emitSurfaceForm(node, h) {
       const stmts = [array(sym("const"), tempVar, expr)];
       const result = compileLetPattern(pattern, tempVar, {
         typeContext,
+        qualifiedPatternsEnabled: h.qualifiedPatternsEnabled,
         semanticScope: ownerScope,
         patternOccurrence: pattern,
       });
@@ -810,6 +811,7 @@ export function emitSurfaceForm(node, h) {
       const stmts = [array(sym("const"), tempVar, expr)];
       const result = compileLetPattern(pattern, tempVar, {
         typeContext,
+        qualifiedPatternsEnabled: h.qualifiedPatternsEnabled,
         semanticScope: ownerScope,
         patternOccurrence: pattern,
       });
@@ -1010,6 +1012,7 @@ export function emitSurfaceForm(node, h) {
     case "Match":
       return emitMatchMacro([node.expr, ...node.clauses], {
         typeContext,
+        qualifiedPatternsEnabled: h.qualifiedPatternsEnabled,
         semanticScope: ownerScope,
         generatedNames,
       });
@@ -1610,7 +1613,18 @@ function parseMatchClause(clause, i) {
   return { pattern, guard, bodyForms };
 }
 
-export function emitMatchMacro(args, { typeContext, semanticScope, generatedNames } = {}) {
+function isQualifiedPatternAtom(node) {
+  if (node?.type !== "atom" || typeof node.value !== "string") return false;
+  const separator = node.value.indexOf(":");
+  return separator > 0 && separator === node.value.lastIndexOf(":") && separator < node.value.length - 1;
+}
+
+export function emitMatchMacro(args, {
+  typeContext,
+  qualifiedPatternsEnabled = false,
+  semanticScope,
+  generatedNames,
+} = {}) {
   if (args.length < 2) {
     throw new Error("match requires an expression and at least one clause");
   }
@@ -1620,15 +1634,19 @@ export function emitMatchMacro(args, { typeContext, semanticScope, generatedName
   const gensym = generatedNames.next;
   const targetVar = gensym("target");
   const stmts = [array(sym("const"), targetVar, expr)];
+  let lastClauseIrrefutable = false;
 
   for (let i = 0; i < clauses.length; i++) {
     const { pattern, guard, bodyForms } = parseMatchClause(clauses[i], i);
 
     const { checks, bindings, declarations } = compilePattern(pattern, targetVar, {
       typeContext,
+      qualifiedPatternsEnabled,
       semanticScope,
       patternOccurrence: pattern,
+      matchOccurrence: args,
     });
+    lastClauseIrrefutable = !guard && checks.length === 0;
     stmts.push(...declarations);
 
     // Add guard to checks
@@ -1658,6 +1676,7 @@ export function emitMatchMacro(args, { typeContext, semanticScope, generatedName
       const isWildcard = pattern.type === "atom" && pattern.value === "_";
       const isSimpleBinding = pattern.type === "atom" &&
         !isPascalCase(pattern.value) &&
+        !(qualifiedPatternsEnabled && isQualifiedPatternAtom(pattern)) &&
         pattern.value !== "_" &&
         pattern.value !== "true" &&
         pattern.value !== "false" &&
@@ -1679,19 +1698,7 @@ export function emitMatchMacro(args, { typeContext, semanticScope, generatedName
   }
 
   // If last clause is not a wildcard/binding, add throw
-  const lastClause = clauses[clauses.length - 1];
-  const lastPattern = lastClause.values[0];
-  const lastGuarded = isMatchGuardSlot(lastClause);
-  const isLastWildcard = lastPattern.type === "atom" &&
-    lastPattern.value === "_";
-  const isLastBinding = lastPattern.type === "atom" &&
-    !isPascalCase(lastPattern.value) &&
-    lastPattern.value !== "true" &&
-    lastPattern.value !== "false" &&
-    lastPattern.value !== "null" &&
-    lastPattern.value !== "undefined";
-
-  if (lastGuarded || (!isLastWildcard && !isLastBinding)) {
+  if (!lastClauseIrrefutable) {
     stmts.push(
       array(
         sym("throw"),
@@ -1735,6 +1742,7 @@ export function emitMatchStatementMacro(args, {
   env,
   extendEnv,
   typeContext,
+  qualifiedPatternsEnabled = false,
   semanticScope,
   reserveNames,
   generatedNames,
@@ -1751,8 +1759,10 @@ export function emitMatchStatementMacro(args, {
     const { pattern, guard, bodyForms } = parseMatchClause(args[i + 1], i);
     const compiled = compilePattern(pattern, provisional, {
       typeContext,
+      qualifiedPatternsEnabled,
       semanticScope,
       patternOccurrence: pattern,
+      matchOccurrence: args,
     });
     const names = compiled.bindings.flatMap((binding) =>
       binding?.type === "list" && binding.values[0]?.value === "const" &&
@@ -1813,9 +1823,7 @@ export function emitMatchStatementMacro(args, {
       array(sym("if"), clause.guard.value, selected));
     else candidate.push(selected);
     out.push(array(sym("if"), andChain([array(sym("!"), matched), ...checks]), array(...candidate)));
-    const p = clause.pattern;
-    const irrefutable = p?.type === "atom" && (p.value === "_" ||
-      (!isPascalCase(p.value) && !["true", "false", "null", "undefined"].includes(p.value)));
+    const irrefutable = !clause.guard && checks.length === 0;
     if (!clause.guard && irrefutable) { terminal = true; break; }
   }
   if (!terminal) out.push(array(sym("if"), array(sym("!"), matched),
@@ -1874,7 +1882,8 @@ export function emitTypeMacro(args, {
         declarationOccurrence,
       });
       const fieldNames = fields.map((f) => f.name.value);
-      caseFacts.push({ name: ctorName, fields: fieldNames });
+      caseFacts.push({ name: ctorName, fields: fieldNames,
+        fieldTypes: fields.map((field) => field.typeKw?.value ?? null) });
 
       if (fields.length === 0) {
         forms.push(array(sym("const"), sym(ctorName),
@@ -1908,7 +1917,7 @@ export function emitTypeMacro(args, {
     }
   }
 
-  const owner = typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts);
+  const owner = typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts, ownerScope);
   const activeOutput = () => emitNominalNamespace(typeName, constructors, generatedNames);
   typeContext.recordEmission?.(owner, forms, activeOutput);
   if (forms.length === 1) return forms[0];
@@ -1991,7 +2000,6 @@ function emitNominalNamespace(typeName, constructors, generatedNames) {
   }
   const namespace = freshName("adtNamespace");
   const body = [
-    array(sym("const"), ownerToken, array(hostReference("Symbol"))),
     array(sym("const"), brandKey,
       array(hostReference("SymbolFor"), { type: "string", value: "lykn.adt.owner.v1" })),
     ...namespaceEntries,
@@ -1999,7 +2007,13 @@ function emitNominalNamespace(typeName, constructors, generatedNames) {
     array(sym("return"), array(hostReference("ObjectFreeze"), namespace)),
   ];
   const initializer = array(array(sym("=>"), array(), array(sym("block"), ...body)));
-  return markKernel(array(sym("const"), typeName, initializer));
+  return {
+    forms: [
+      markKernel(array(sym("const"), ownerToken, array(hostReference("Symbol")))),
+      markKernel(array(sym("const"), typeName, initializer)),
+    ],
+    ownerToken: ownerToken.value,
+  };
 }
 
 /**

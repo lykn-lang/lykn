@@ -129,7 +129,7 @@ pub(super) fn observe_match(
         .then(|| super::match_check::check_explicit_any_fallback(form))
         .flatten();
 
-    let mut proof = prove_subject(target, scope, forms, collected);
+    let mut proof = prove_subject(target, clauses, scope, forms, collected);
     if let SubjectProof::Proven {
         owner,
         producer_case,
@@ -175,6 +175,7 @@ pub(super) fn observe_match(
             form,
             &collected.registry,
             &collected.local_types,
+            &collected.lexical_owners,
             forms,
             &observation,
         );
@@ -1884,7 +1885,7 @@ fn introduce_raw_pattern(pattern: &SExpr, scope: &mut ProducerScope) {
 fn introduce_surface_pattern(pattern: &Pattern, scope: &mut ProducerScope) {
     match pattern {
         Pattern::Binding { name, .. } if name != "_" => scope.shadow(name.clone()),
-        Pattern::Constructor { bindings, .. } => {
+        Pattern::Constructor { bindings, .. } | Pattern::QualifiedConstructor { bindings, .. } => {
             for binding in bindings {
                 introduce_surface_pattern(binding, scope);
             }
@@ -1900,12 +1901,53 @@ fn introduce_surface_pattern(pattern: &Pattern, scope: &mut ProducerScope) {
 
 fn prove_subject(
     target: &SExpr,
+    clauses: &[MatchClause],
     scope: &ProducerScope,
     forms: &[SurfaceForm],
     collected: &CollectedAnalysisInputs,
 ) -> SubjectProof {
     if scope.opaque_eval.get() {
         return SubjectProof::Unproved(UnprovedReason::OpaqueEvaluation);
+    }
+    if let Some((_producer_alias, _)) = target
+        .as_list()
+        .and_then(|values| values.first())
+        .and_then(crate::codegen::names::direct_member_call_parts)
+        && let Some(pattern_id) = clauses.iter().find_map(|clause| match &clause.pattern {
+            Pattern::QualifiedConstructor {
+                occurrence: Some(id),
+                ..
+            } => Some(*id),
+            _ => None,
+        })
+        && let Some(producer_case) = collected
+            .lexical_owners
+            .qualified_pattern_producer(pattern_id)
+        && let Some(owner_name) = collected
+            .local_types
+            .owner_name(&producer_case.owner, forms)
+        && let Some(owner_ordinal) = collected
+            .local_types
+            .owner_source_ordinal(&producer_case.owner)
+        && let Some(declaration) = collected
+            .local_types
+            .declaration_at_forms(forms, owner_ordinal)
+        && !declaration.constructors.iter().any(|constructor| {
+            constructor
+                .fields
+                .iter()
+                .any(|field| to_js_identifier(&field.name) == "tag")
+        })
+        && collected
+            .local_types
+            .case_field_count(producer_case, forms)
+            .is_some_and(|field_count| field_count > 0)
+    {
+        let _ = owner_name;
+        return SubjectProof::Proven {
+            owner: producer_case.owner.clone(),
+            producer_case: producer_case.clone(),
+        };
     }
     let Some(values) = target.as_list() else {
         return SubjectProof::Unproved(UnprovedReason::NotFreshConstructorCall);
@@ -1968,22 +2010,18 @@ fn coverage_facts(
     })?;
     let declared_cases = collected.local_types.cases_at(owner_ordinal)?;
     let constructors = collected.registry.all_constructors_of(owner_name);
-    if declared_cases.len() != constructors.len() || constructors.is_empty() {
+    if declared_cases.len() != constructors.len() || declared_cases.is_empty() {
         return None;
     }
     let mut family = Vec::with_capacity(constructors.len());
-    for (index, constructor) in constructors.into_iter().enumerate() {
-        let case = collected.registry.local_case(&constructor.name)?.clone();
-        if case.owner != *owner
-            || case != declared_cases.get(index)?.clone()
-            || collected
-                .local_types
-                .case_owner_name(&case, forms)
-                .is_none()
-        {
+    for case in declared_cases {
+        let name = collected.local_types.case_name(case, forms)?;
+        let normalized_name = to_js_identifier(name);
+        if case.owner != *owner || collected.local_types.case_owner_name(case, forms).is_none() {
             return None;
         }
-        family.push((constructor.name.clone(), constructor.fields.len(), case));
+        let arity = collected.local_types.case_field_count(case, forms)?;
+        family.push((normalized_name, arity, case.clone()));
     }
 
     let mut matrix = Vec::new();
@@ -2008,20 +2046,37 @@ fn coverage_facts(
         }
     }
 
-    let wrong_owner = clauses.iter().enumerate().find_map(|(index, clause)| {
-        let Pattern::Constructor { name, .. } = &clause.pattern else {
-            return None;
-        };
-        let constructor = collected.registry.lookup_constructor(name)?;
-        let case_is_owned = collected
-            .registry
-            .local_case(name)
-            .is_some_and(|case| case.owner == *owner);
-        (constructor.owning_type != owner_name || !case_is_owned).then(|| WrongOwnerArm {
-            index,
-            name: name.clone(),
-        })
-    });
+    let wrong_owner =
+        clauses
+            .iter()
+            .enumerate()
+            .find_map(|(index, clause)| match &clause.pattern {
+                Pattern::Constructor { name, .. } => {
+                    let constructor = collected.registry.lookup_constructor(name)?;
+                    let case_is_owned = collected
+                        .registry
+                        .local_case(name)
+                        .is_some_and(|case| case.owner == *owner);
+                    (constructor.owning_type != owner_name || !case_is_owned).then(|| {
+                        WrongOwnerArm {
+                            index,
+                            name: name.clone(),
+                        }
+                    })
+                }
+                Pattern::QualifiedConstructor {
+                    occurrence: Some(id),
+                    case_name,
+                    ..
+                } => {
+                    let case = collected.lexical_owners.qualified_pattern_case(*id)?;
+                    (case.owner != *owner).then(|| WrongOwnerArm {
+                        index,
+                        name: to_js_identifier(case_name),
+                    })
+                }
+                _ => None,
+            });
 
     Some((missing, wrong_owner))
 }
@@ -2059,7 +2114,28 @@ fn admitted_coverage_row(
             }
             Some(lowered)
         }
-        Pattern::Literal(_) | Pattern::Obj { .. } => None,
+        Pattern::QualifiedConstructor {
+            occurrence: Some(id),
+            bindings,
+            ..
+        } => {
+            let case = collected.lexical_owners.qualified_pattern_case(*id)?;
+            if case.owner != *owner
+                || bindings.iter().any(|binding| {
+                    !matches!(binding, Pattern::Wildcard(_) | Pattern::Binding { .. })
+                })
+            {
+                return None;
+            }
+            let name = collected.local_types.case_name(case, forms)?;
+            let arity = collected.local_types.case_field_count(case, forms)?;
+            Some(DeconPattern::Constructor {
+                type_name: collected.local_types.owner_name(owner, forms)?.to_owned(),
+                ctor_name: to_js_identifier(name),
+                fields: vec![DeconPattern::Wildcard; arity],
+            })
+        }
+        Pattern::Literal(_) | Pattern::QualifiedConstructor { .. } | Pattern::Obj { .. } => None,
     }
 }
 
@@ -2087,9 +2163,28 @@ fn pattern_observation_safe(
                                 && to_js_identifier(&field.name) != "__proto__"
                         })
                     }
-                    Pattern::Constructor { .. } | Pattern::Obj { .. } => false,
+                    Pattern::Constructor { .. }
+                    | Pattern::QualifiedConstructor { .. }
+                    | Pattern::Obj { .. } => false,
                 })
         }
+        Pattern::QualifiedConstructor {
+            occurrence: Some(id),
+            bindings,
+            ..
+        } => {
+            collected
+                .lexical_owners
+                .qualified_pattern_case(*id)
+                .is_some()
+                && bindings.iter().all(|binding| {
+                    matches!(
+                        binding,
+                        Pattern::Wildcard(_) | Pattern::Binding { .. } | Pattern::Literal(_)
+                    )
+                })
+        }
+        Pattern::QualifiedConstructor { .. } => false,
         Pattern::Obj { pairs, .. } => {
             let Some(owner_name) = collected.local_types.owner_name(owner, forms) else {
                 return false;
@@ -2489,6 +2584,45 @@ mod tests {
         let scope = ProducerScope::default();
         observe_match(ordinal, Vec::new(), form, &scope, &forms, &collected)
             .expect("surface match observed")
+    }
+
+    #[test]
+    fn qualified_direct_producer_uses_captured_pattern_linkage() {
+        let source = "(type First Away (Here :string name))\n\
+                     (bind alias First)\n\
+                     (match (First:Here \"hello\")\n\
+                       ((alias:Here name) name)\n\
+                       (alias:Away \"away\"))";
+        let parsed = reader::read(source).expect("source parses");
+        let resolved = resolver::resolve(&parsed);
+        let forms = classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("source classifies");
+        let collected = super::super::collect_analysis_inputs(&forms, true);
+        let (ordinal, form) = forms
+            .iter()
+            .enumerate()
+            .find(|(_, form)| matches!(form, SurfaceForm::Match { .. }))
+            .expect("match form");
+        let observation = observe_match(
+            ordinal,
+            Vec::new(),
+            form,
+            &ProducerScope::default(),
+            &forms,
+            &collected,
+        )
+        .expect("match observed");
+        assert!(
+            matches!(observation.proof, SubjectProof::Proven { .. }),
+            "{:?}",
+            observation.proof
+        );
     }
 
     #[test]

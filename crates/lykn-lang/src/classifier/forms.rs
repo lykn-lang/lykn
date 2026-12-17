@@ -1,10 +1,11 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::ast::sexpr::SExpr;
+use crate::ast::sexpr::{QualifiedPatternId, SExpr};
 use crate::ast::surface::*;
 use crate::binding::{
     BindingKind, BindingOccurrence, binding_names_in_pattern, bindings_introduced,
 };
+use crate::codegen::names::direct_member_call_parts;
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
 use crate::semantic_roles::{
@@ -39,6 +40,124 @@ fn closest_kernel_form(name: &str) -> Option<&'static str> {
         }
     }
     if best_dist <= 2 { best } else { None }
+}
+
+/// Assign stable per-unit identities to qualified pattern heads after macro
+/// expansion. Later lexical analysis and emission reclassify nested source
+/// forms, so the identity must travel with the cloned source atom rather than
+/// with a transient `Pattern` allocation or source span.
+pub(crate) fn mark_qualified_pattern_occurrences(forms: &mut [SExpr]) {
+    fn mark_pattern(pattern: &mut SExpr, next: &mut u64) {
+        match pattern {
+            SExpr::Atom(_) => {
+                if direct_member_call_parts(pattern).is_some() {
+                    if let Some(existing) = pattern.qualified_pattern_id() {
+                        *next = (*next).max(existing.value().saturating_add(1));
+                    } else {
+                        pattern.mark_qualified_pattern(QualifiedPatternId::new(*next));
+                        *next = (*next).saturating_add(1);
+                    }
+                }
+            }
+            SExpr::List { values, .. } if !values.is_empty() => {
+                if values.first().and_then(SExpr::as_atom) == Some("obj") {
+                    for index in (2..values.len()).step_by(2) {
+                        mark_pattern(&mut values[index], next);
+                    }
+                    return;
+                }
+                if values
+                    .first()
+                    .is_some_and(|head| direct_member_call_parts(head).is_some())
+                {
+                    let head = &mut values[0];
+                    if let Some(existing) = head.qualified_pattern_id() {
+                        *next = (*next).max(existing.value().saturating_add(1));
+                    } else {
+                        head.mark_qualified_pattern(QualifiedPatternId::new(*next));
+                        *next = (*next).saturating_add(1);
+                    }
+                    for child in &mut values[1..] {
+                        mark_pattern(child, next);
+                    }
+                } else {
+                    // Legacy constructor patterns can contain a qualified
+                    // nested case in a source field position.
+                    for child in &mut values[1..] {
+                        mark_pattern(child, next);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn walk_expr(expr: &mut SExpr, next: &mut u64) {
+        let SExpr::List { values, .. } = expr else {
+            if let SExpr::Cons { car, cdr, .. } = expr {
+                walk_expr(car, next);
+                walk_expr(cdr, next);
+            }
+            return;
+        };
+        let Some(head) = values.first().and_then(SExpr::as_form_head) else {
+            for child in values {
+                walk_expr(child, next);
+            }
+            return;
+        };
+        if matches!(head, "quote" | "quasiquote" | "syntax-quote") || head.starts_with("kernel:") {
+            return;
+        }
+        match head {
+            "match" => {
+                if let Some(subject) = values.get_mut(1) {
+                    walk_expr(subject, next);
+                }
+                for clause in values.iter_mut().skip(2) {
+                    let SExpr::List { values: clause, .. } = clause else {
+                        continue;
+                    };
+                    if clause.len() < 2 {
+                        continue;
+                    }
+                    mark_pattern(&mut clause[0], next);
+                    let body_start = if clause.get(1).and_then(SExpr::as_keyword) == Some("when") {
+                        if let Some(guard) = clause.get_mut(2) {
+                            walk_expr(guard, next);
+                        }
+                        3
+                    } else {
+                        1
+                    };
+                    for body in clause.iter_mut().skip(body_start) {
+                        walk_expr(body, next);
+                    }
+                }
+            }
+            "if-let" | "when-let" => {
+                if let Some(SExpr::List { values: pair, .. }) = values.get_mut(1)
+                    && pair.len() == 2
+                {
+                    mark_pattern(&mut pair[0], next);
+                    walk_expr(&mut pair[1], next);
+                }
+                for body in values.iter_mut().skip(2) {
+                    walk_expr(body, next);
+                }
+            }
+            _ => {
+                for child in values.iter_mut().skip(1) {
+                    walk_expr(child, next);
+                }
+            }
+        }
+    }
+
+    let mut next = 0;
+    for form in forms {
+        walk_expr(form, &mut next);
+    }
 }
 
 /// Classify one explicit `kernel:` escape while preserving the original
@@ -2619,15 +2738,24 @@ fn classify_pattern_captured<'tree>(
 ) -> Result<Pattern, Diagnostic> {
     match expr {
         a @ SExpr::Atom { .. } if a.as_atom() == Some("_") => Ok(Pattern::Wildcard(a.span())),
-        SExpr::Atom { .. }
+        SExpr::Atom { .. } => {
+            if let Some((owner, case_name)) = direct_member_call_parts(expr)
+                && let Some(occurrence) = expr.qualified_pattern_id()
+            {
+                return Ok(Pattern::QualifiedConstructor {
+                    qualifier: SExpr::atom(owner, expr.span()),
+                    case_name: case_name.to_string(),
+                    occurrence: Some(occurrence.value()),
+                    bindings: Vec::new(),
+                    span: expr.span(),
+                });
+            }
             if matches!(
                 expr.as_atom(),
                 Some("true" | "false" | "null" | "undefined")
-            ) =>
-        {
-            Ok(Pattern::Literal(expr.clone()))
-        }
-        SExpr::Atom { .. } => {
+            ) {
+                return Ok(Pattern::Literal(expr.clone()));
+            }
             let (value, span) = expr.atom_parts().unwrap();
             if value.starts_with(|c: char| c.is_uppercase()) {
                 // PascalCase — zero-field constructor
@@ -2657,6 +2785,21 @@ fn classify_pattern_captured<'tree>(
             if let Some(value) = head.as_atom() {
                 if value == "obj" {
                     return classify_obj_pattern(&values[1..], *span, capture);
+                }
+                if let Some((owner, case_name)) = direct_member_call_parts(head)
+                    && let Some(occurrence) = head.qualified_pattern_id()
+                {
+                    let bindings = values[1..]
+                        .iter()
+                        .map(|pattern| classify_pattern_captured(pattern, capture))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    return Ok(Pattern::QualifiedConstructor {
+                        qualifier: SExpr::atom(owner, head.span()),
+                        case_name: case_name.to_string(),
+                        occurrence: Some(occurrence.value()),
+                        bindings,
+                        span: *span,
+                    });
                 }
                 if value.starts_with(|c: char| c.is_uppercase()) {
                     // ADT constructor pattern

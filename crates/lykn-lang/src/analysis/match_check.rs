@@ -6,6 +6,7 @@
 use crate::ast::surface::{MatchClause, Pattern, SurfaceForm};
 use crate::diagnostics::{Diagnostic, Severity};
 
+use super::lexical_owners::LexicalOwners;
 use super::local_types::{LocalTypes, OwnerRef};
 use super::maranget;
 use super::match_subject::{MatchObservation, SubjectProof};
@@ -136,6 +137,7 @@ pub(super) fn check_proved_match(
     form: &SurfaceForm,
     registry: &TypeRegistry,
     local_types: &LocalTypes,
+    owner_facts: &LexicalOwners,
     forms: &[SurfaceForm],
     observation: &MatchObservation,
 ) -> Vec<Diagnostic> {
@@ -152,7 +154,13 @@ pub(super) fn check_proved_match(
     let mut decon_patterns = Vec::with_capacity(clauses.len());
     let mut diagnostics = Vec::new();
     for clause in clauses {
-        match deconstruct_pattern(&clause.pattern, registry) {
+        match deconstruct_authenticated_pattern(
+            &clause.pattern,
+            registry,
+            local_types,
+            owner_facts,
+            forms,
+        ) {
             Ok(pattern) => decon_patterns.push((pattern, clause.guard.is_some())),
             Err(diagnostic) => diagnostics.push(diagnostic),
         }
@@ -175,13 +183,13 @@ pub(super) fn check_proved_match(
     }
 
     for missing in &observation.missing {
-        let Some(constructor) = registry.lookup_constructor(&missing.name) else {
+        let Some(field_count) = local_types.case_field_count(&missing.case, forms) else {
             continue;
         };
         let witness = DeconPattern::Constructor {
             type_name: owner_name.to_owned(),
             ctor_name: missing.name.clone(),
-            fields: vec![DeconPattern::Wildcard; constructor.fields.len()],
+            fields: vec![DeconPattern::Wildcard; field_count],
         };
         diagnostics.push(Diagnostic {
             severity: Severity::Error,
@@ -194,6 +202,86 @@ pub(super) fn check_proved_match(
     diagnostics.extend(check_reachability(clauses, &decon_patterns, registry));
 
     diagnostics
+}
+
+fn deconstruct_authenticated_pattern(
+    pattern: &Pattern,
+    registry: &TypeRegistry,
+    local_types: &LocalTypes,
+    owner_facts: &LexicalOwners,
+    forms: &[SurfaceForm],
+) -> Result<DeconPattern, Diagnostic> {
+    match pattern {
+        Pattern::Wildcard(_)
+        | Pattern::Binding { .. }
+        | Pattern::Literal(_)
+        | Pattern::Constructor { .. }
+        | Pattern::Obj { .. } => deconstruct_pattern(pattern, registry),
+        Pattern::QualifiedConstructor {
+            occurrence: Some(id),
+            bindings,
+            ..
+        } => {
+            let case = owner_facts
+                .qualified_pattern_case(*id)
+                .ok_or_else(|| Diagnostic {
+                    severity: Severity::Error,
+                    message: "qualified pattern lost its resolved case".into(),
+                    span: pattern_span(pattern),
+                    suggestion: None,
+                })?;
+            let owner_name =
+                local_types
+                    .owner_name(&case.owner, forms)
+                    .ok_or_else(|| Diagnostic {
+                        severity: Severity::Error,
+                        message: "qualified pattern lost its resolved owner".into(),
+                        span: pattern_span(pattern),
+                        suggestion: None,
+                    })?;
+            let case_name = local_types
+                .case_name(case, forms)
+                .ok_or_else(|| Diagnostic {
+                    severity: Severity::Error,
+                    message: "qualified pattern lost its resolved case name".into(),
+                    span: pattern_span(pattern),
+                    suggestion: None,
+                })?;
+            Ok(DeconPattern::Constructor {
+                type_name: owner_name.to_owned(),
+                ctor_name: crate::codegen::names::to_js_identifier(case_name),
+                fields: bindings
+                    .iter()
+                    .map(|child| {
+                        deconstruct_authenticated_pattern(
+                            child,
+                            registry,
+                            local_types,
+                            owner_facts,
+                            forms,
+                        )
+                    })
+                    .collect::<Result<Vec<_>, _>>()?,
+            })
+        }
+        Pattern::QualifiedConstructor { .. } => Err(Diagnostic {
+            severity: Severity::Error,
+            message: "qualified pattern has no resolved occurrence".into(),
+            span: pattern_span(pattern),
+            suggestion: None,
+        }),
+    }
+}
+
+fn pattern_span(pattern: &Pattern) -> crate::reader::source_loc::Span {
+    match pattern {
+        Pattern::Wildcard(span) => *span,
+        Pattern::Literal(value) => value.span(),
+        Pattern::Binding { span, .. }
+        | Pattern::Constructor { span, .. }
+        | Pattern::QualifiedConstructor { span, .. }
+        | Pattern::Obj { span, .. } => *span,
+    }
 }
 
 /// Reuse the single established S23/S24 reachability policy for both match
