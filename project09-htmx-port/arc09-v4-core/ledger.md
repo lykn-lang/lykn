@@ -1,5 +1,10 @@
 # Arc09 v4 core composition ledger
 
+**Current gate, 2026-12-17:** [complete44-case proposal review is ready for Operator approval](slice02-request-configuration-and-forms/artifacts/fixture-audit07-approval.md).
+No source patch is applied, source c1fd1b50 is unchanged and all8 S2/all10
+composition rows remain open. Scratch compilation is static evidence only;
+all native/profile requirements and prior failure/cap history remain intact.
+
 **Current assignment, 2026-12-17:** [static44-case S2 audit/proposal](slice02-request-configuration-and-forms/cc-prompt-iteration07.md)
 is Operator-authorized, with distinct independent review and one actual diff
 for approval before source changes/rerun. No additional correction has landed;

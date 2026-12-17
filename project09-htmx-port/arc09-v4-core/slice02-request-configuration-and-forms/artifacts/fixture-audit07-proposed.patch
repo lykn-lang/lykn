@@ -1,0 +1,166 @@
+--- a/examples/htmx-v4/fixture/main.lykn
++++ b/examples/htmx-v4/fixture/main.lykn
+@@ -34,12 +34,12 @@
+   #a("status-204-button" (obj :path "/request/status-204" :method "GET" :status 204 :source "button#status-204-button" :target "div#status-result" :requestType "partial" :bodyKind "empty"))
+   #a("once-button" (obj :path "/request/once" :method "GET" :status 200 :source "button#once-button" :target "div#process-result" :requestType "partial" :bodyKind "empty"))
+   #a("insert-button" (obj :path "/request/insert" :method "GET" :status 200 :source "button#insert-button" :target "div#insert-target" :requestType "partial" :bodyKind "empty"))
+-  #a("inserted-button" (obj :path "/request/inserted" :method "GET" :status 200 :source "button#inserted-button" :target "div#insert-result" :requestType "partial"))
++  #a("inserted-button" (obj :path "/request/inserted" :method "GET" :status 200 :source "button#inserted-button" :target "div#insert-result" :requestType "partial" :bodyKind "empty"))
+   #a("truthy-action-button" (obj :path "/request/truthy-action" :method "DELETE" :status 200 :source "button#truthy-action-button" :target "div#advanced-result" :requestType "partial" :bodyKind "empty"))
+   #a("empty-action-button" (obj :path "/request/empty-action" :method "GET" :status 200 :source "button#empty-action-button" :target "div#advanced-result" :requestType "partial" :bodyKind "empty"))
+   #a("query-body-form" (obj :path "/request/query-body" :method "QUERY" :status 200 :source "form#query-body-form" :target "div#advanced-result" :requestType "partial" :bodyKind "query-body"))
+   #a("early-config-form" (obj :path "/request/early-config" :method "GET" :status 200 :source "form#early-config-form" :target "div#advanced-result" :requestType "partial" :bodyKind "empty" :queryKind "early-query"))
+-  #a("late-config-button" (obj :path "/request/late-config" :method "POST" :status 200 :source "button#late-config-button" :target "div#advanced-result" :requestType "partial" :bodyKind "empty" :queryKind "late-query"))
++  #a("late-config-button" (obj :path "/request/late-config" :method "POST" :status 200 :source "button#late-config-button" :target "div#advanced-result" :requestType "partial" :bodyKind "empty" :queryKind "late-query" :tagValues #a("early")))
+   #a("dialog-button" (obj :path "/request/dialog" :method "DIALOG" :status null :source "button#dialog-button" :target "div#advanced-result" :requestType "partial" :bodyKind "none"))
+   #a("invalid-form" (obj :path "/request/invalid" :method "POST" :status null :source "form#invalid-form" :target "div#advanced-result" :requestType "partial" :bodyKind "none"))
+   #a("validate-form" (obj :path "/request/validate" :method "POST" :status null :source "form#validate-form" :target "div#advanced-result" :requestType "partial" :bodyKind "none"))
+--- a/examples/htmx-v4/fixture/observer.lykn
++++ b/examples/htmx-v4/fixture/observer.lykn
+@@ -207,6 +207,8 @@
+   #a("get-include-button" "/request/get-include")
+   #a("values-form" "/request/values")
+   #a("mode-button" "/request/mode")
++  #a("novalidate-form" "/request/novalidate")
++  #a("controls-form" "/request/controls")
+   #a("malformed-button" "/request/malformed")
+   #a("prefix-meta-button" "/request/prefix-meta")
+   #a("shadow-include-button" "/request/shadow-include")
+@@ -370,7 +372,10 @@
+     (bind before-swap-snapshot (phase-snapshot stable-key "htmx:before:swap"))
+     (bind no-swap (= snapshot:responseStatus 204))
+     (bind cleanup-ok
+-      (and snapshot:afterCleanup:controlReleased snapshot:afterCleanup:indicatorReleased))
++      (if snapshot:afterCleanup
++        (and (= snapshot:afterCleanup:controlReleased true)
++             (= snapshot:afterCleanup:indicatorReleased true))
++        false))
+     (if (= witness-source-id "malformed-button")
+       (return (and phase-result:ok (= (phase-count stable-key "htmx:error") 1)
+                    (= snapshot:errorName "SyntaxError")
+@@ -384,13 +389,16 @@
+                    (= snapshot:action snapshot:expectedGuestAction)))
+       null)
+     (if (= witness-source-id "dialog-button")
+-      (return (and phase-result:ok (= config-count 1) (= before-count 0) (= finally-count 0)))
++      (return (and phase-result:ok (= config-count 1) (= snapshot:method "DIALOG")
++                   (= snapshot:eventDefaultPrevented false)
++                   (= before-count 0) (= finally-count 0)))
+       null)
+     (if (= witness-source-id "prefix-meta-button")
+       (return
+         (and refs-same phase-result:ok
+              (= config-count 1) (= before-count 1) (= before-response-count 1)
+              (= after-request-count 1) (= finally-count 1)
++             (!= expected-route "")
+              (result-text:includes expected-route)
+              (= snapshot:prefixTargetId "prefix-meta-result")
+              snapshot:prefixActualTarget
+@@ -411,6 +419,7 @@
+     (if (= witness-source-id "config-cancel-button")
+       (and refs-same phase-result:ok
+            (= config-count 1)
++           (= snapshot:eventDefaultPrevented true)
+            (= before-count 0)
+            (= before-response-count 0)
+            (= after-request-count 0)
+@@ -472,6 +481,10 @@
+              (= snapshot:responseStatus
+                (if (= witness-source-id "status-418-button") 418
+                  (if (= witness-source-id "status-204-button") 204 200)))
++             (if (= witness-source-id "mode-button")
++               (and (= snapshot:requestModeBefore "same-origin")
++                    (= snapshot:requestMode "cors"))
++               true)
+              (if (or (= witness-source-id "get-form") (= witness-source-id "post-form"))
+                (form-data-proof:has stable-key)
+                true)
+@@ -554,7 +567,7 @@
+                      (if (= witness-source-id "status-418-button")
+                        (and (= snapshot:responseStatus 418)
+                             (result-text:includes "actual-status-418-body"))
+-                       (result-text:includes expected-route)))))))))))
++                       (and (!= expected-route "") (result-text:includes expected-route))))))))))))
+ 
+ (func ref-snapshot
+   :args (:string name :string event-name :any event)
+@@ -732,7 +745,7 @@
+ (async
+   (func post-ack
+     :args (:any snapshot)
+-    :returns :void
++    :returns :boolean
+     :body
+       (bind expected-http
+         (if (and snapshot:url
+@@ -769,17 +782,21 @@
+                  acknowledgement:httpMatched observer-checks
+                  (= acknowledgement:runId run-id))
+           (if (> failures:length 0)
+-            null
++            false
+             (do
+               (swap! terminal-count (fn (:number n) (+ n 1)))
+               (set! terminal-status:textContent
+                 (template "ACK " (express terminal-count) "/" (express request-count)
+-                  " receipt HTTP " response:status " for " acknowledgement:runId))))
+-          (fail-terminal
+-            (template "ack status/body mismatch: " response:status " "
+-              (JSON:stringify acknowledgement))))
+-        (catch error
+-          (fail-terminal (template "ack failed: " error:name ":" error:message))))))
++                  " receipt HTTP " response:status " for " acknowledgement:runId))
++              true))
++          (do
++            (fail-terminal
++              (template "ack status/body mismatch: " response:status " "
++                (JSON:stringify acknowledgement)))
++            false))
++      (catch error
++        (fail-terminal (template "ack failed: " error:name ":" error:message))
++        false))))
+ 
+ (async
+   (func read-receipts
+@@ -946,7 +963,7 @@
+         (bind watched-control (if (control-by-request:has stable-key) (control-by-request:get stable-key) null))
+         (bind watched-indicator (if (indicator-by-request:has stable-key) (indicator-by-request:get stable-key) null))
+         (setTimeout
+-          (fn ()
++          (async (fn ()
+             (bind after-cleanup
+               (obj :controlReleased (if watched-control (not watched-control:disabled) true)
+                    :indicatorClass (if watched-indicator watched-indicator:className "")
+@@ -954,21 +971,19 @@
+             (if (and after-cleanup:controlReleased after-cleanup:indicatorReleased)
+               null
+               (fail-terminal "finally cleanup did not release control and indicator"))
+-            (post-ack (assoc snapshot :afterCleanup after-cleanup)))
++            (bind accepted (await (post-ack (assoc snapshot :afterCleanup after-cleanup))))
++            (if (and accepted (= source-id "prefix-meta-button"))
++              (do
++                (bind detached-control (if (control-by-request:has stable-key)
++                  (control-by-request:get stable-key)
++                  null))
++                (if detached-control
++                  (await (verify-detached-source detached-control))
++                  (fail-terminal "prefix-meta target swap did not retain its original source reference")))
++              null)))
+           0))
+       null)
+-    (if (and (= event-name "htmx:finally:request") (= source-id "prefix-meta-button"))
+-      (setTimeout
+-        (fn ()
+-          (bind stable-key snapshot:requestKey)
+-          (bind detached-control (if (control-by-request:has stable-key)
+-            (control-by-request:get stable-key)
+-            null))
+-          (if detached-control
+-            (verify-detached-source detached-control)
+-            (fail-terminal "prefix-meta target swap did not retain its original source reference")))
+-        0)
+-      null))
++    null)
+ 
+ (func listen-runtime
+   :args (:any runtime :string event-name)

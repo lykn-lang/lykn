@@ -3,10 +3,26 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.15"
+version: "1.16"
 ---
 
 # Request configuration and forms
+
+## Current gate — reviewed fixture proposal awaits approval
+
+2026-12-17: the [consolidated approval packet](artifacts/fixture-audit07-approval.md)
+contains the complete44-row audit, exact two-file unified diff, independent CRC
+review and preserved evidence. Patch SHA a01723cbad0e854e17582b6069367b67ceca71219f552fa538ea840e2c327d60
+has NOT been applied. Source remains clean c1fd1b50. No tests/server/browser or
+S03 execution occurred. All eight RFs stay open and5+1 applied-pass history is
+unchanged; iteration07 is audit/proposal only.
+
+The [preserved07 prompt](cc-prompt-iteration07.md) and [explicit companion](cc-prompt-iteration07-amendment01.md)
+allowed pinned normal emission of changed scratch drafts only. First observer
+draft failed parsing; the corrected frozen draft compiled both files0 and its
+actual guards/returns/callers were independently inspected. This is static
+lowering evidence, not native success. The Operator's requested approval gate
+now has a concrete reviewed diff; do not apply or rerun before that approval.
 
 ## Current assignment — static44-case audit and proposed diff only
 
@@ -547,6 +563,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.16 — Record complete44-case audit and independently reviewed
+  two-file scratch patch held for Operator approval. Preserve the scratch
+  emission clarification, first parser failure, final normal outputs and all
+  residual native limits; source unchanged and no additional applied pass.
 
 - 2026-12-17 v1.15 — Operator approves finite44-case static audit and one
   consolidated scratch fixture diff for review before any application/rerun.
