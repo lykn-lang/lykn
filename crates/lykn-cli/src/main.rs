@@ -190,14 +190,17 @@ enum Commands {
     /// Build all workspace packages to target/lykn/build/
     Build {
         /// Build the browser bundle (dist/lykn-browser.js)
-        #[arg(long)]
+        #[arg(long, conflicts_with = "with_stable_intrinsics")]
         browser: bool,
         /// Build the npm package [deprecated: use lykn dist]
-        #[arg(long)]
+        #[arg(long, conflicts_with = "with_stable_intrinsics")]
         npm: bool,
         /// Stage all workspace packages for publishing [deprecated: use lykn dist]
-        #[arg(long)]
+        #[arg(long, conflicts_with = "with_stable_intrinsics")]
         dist: bool,
+        /// Assume standard host intrinsics remain intact throughout application evaluation.
+        #[arg(long, conflicts_with_all = ["browser", "npm", "dist"])]
+        with_stable_intrinsics: bool,
     },
     /// Stage all workspace packages into target/lykn/dist/ for publishing
     Dist,
@@ -386,7 +389,12 @@ fn dispatch(
             no_strict,
         ),
         Commands::Run(run) => cmd_run(&run),
-        Commands::Build { browser, npm, dist } => cmd_build(browser, npm, dist),
+        Commands::Build {
+            browser,
+            npm,
+            dist,
+            with_stable_intrinsics,
+        } => cmd_build(browser, npm, dist, with_stable_intrinsics),
         Commands::Dist => cmd_dist(),
         Commands::Add { specifier } => cmd_add(&specifier),
         Commands::Link { package, path } => cmd_link(&package, &path),
@@ -1083,7 +1091,30 @@ fn cmd_publish(jsr: bool, npm: bool, dry_run: bool, no_build: bool, allow_dirty:
 // lykn build — build artifacts
 // ---------------------------------------------------------------------------
 
-fn cmd_build(browser: bool, npm: bool, dist_flag: bool) {
+fn cmd_build(browser: bool, npm: bool, dist_flag: bool, with_stable_intrinsics: bool) {
+    if with_stable_intrinsics {
+        match dist::build_stable_host_application(Path::new(".")) {
+            Ok((packages, generation)) => {
+                for pkg in &packages {
+                    eprintln!(
+                        "{} built in {}/packages/{}/",
+                        pkg.name,
+                        generation.display(),
+                        pkg.short_name
+                    );
+                }
+                eprintln!(
+                    "Completed stable-host-v1 application generation at {}",
+                    generation.display()
+                );
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                process::exit(1);
+            }
+        }
+        return;
+    }
     if browser {
         build_browser_bundle();
         return;

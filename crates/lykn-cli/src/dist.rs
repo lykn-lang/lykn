@@ -94,6 +94,10 @@ pub enum DistError {
         target: String,
         message: String,
     },
+
+    /// An opted application build cannot safely create or finalize its generation.
+    #[error("invalid application build output at {}: {message}", path.display())]
+    ApplicationBuildOutput { path: PathBuf, message: String },
 }
 
 /// Root configuration context for a conflicting member import.
@@ -2922,6 +2926,97 @@ fn write_dist_project_json(
 /// `.js` files into the build directory. This is the local-dev compile-all
 /// step that makes `lykn test` and `lykn run` work after a fresh clone.
 pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
+    build_project_to(project_root, &project_root.join("target/lykn/build"))
+}
+
+/// Build an application into a fresh, isolated stable-host generation.
+///
+/// The generated tree is finalized by a directory rename only after every
+/// workspace package and its receipt have been written successfully. Existing
+/// generations and the ordinary build tree are left intact.
+pub fn build_stable_host_application(
+    project_root: &Path,
+) -> Result<(Vec<BuiltPackage>, PathBuf), DistError> {
+    let canonical_root = project_root
+        .canonicalize()
+        .map_err(|source| DistError::Io {
+            path: project_root.to_path_buf(),
+            source,
+        })?;
+    let mode_relative = Path::new("target/lykn/app-build/stable-host-v1");
+    let mode_root = canonical_root.join(mode_relative);
+    let invalid_output = |message: &str| DistError::ApplicationBuildOutput {
+        path: mode_root.clone(),
+        message: message.to_owned(),
+    };
+    validate_mapped_build_path(&canonical_root, mode_relative)
+        .map_err(|message| invalid_output(message))?;
+    fs::create_dir_all(&mode_root).map_err(|source| DistError::Io {
+        path: mode_root.clone(),
+        source,
+    })?;
+
+    let staging = tempfile::Builder::new()
+        .prefix(".staging-")
+        .tempdir_in(&mode_root)
+        .map_err(|source| DistError::Io {
+            path: mode_root.clone(),
+            source,
+        })?;
+    let packages_root = staging.path().join("packages");
+    fs::create_dir(&packages_root).map_err(|source| DistError::Io {
+        path: packages_root.clone(),
+        source,
+    })?;
+
+    let built = build_project_to(&canonical_root, &packages_root)?;
+    let receipt = serde_json::json!({
+        "mode": "stable-host-v1",
+        "compilerVersion": env!("CARGO_PKG_VERSION"),
+        "emission": "conservative"
+    });
+    let receipt_path = staging.path().join("build.json");
+    let receipt_text = serde_json::to_string_pretty(&receipt)?;
+    write_text(&receipt_path, &format!("{receipt_text}\n"))?;
+
+    let staging_name = staging
+        .path()
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or_else(|| invalid_output("staging directory has no valid UTF-8 name"))?;
+    let unique_suffix = staging_name
+        .strip_prefix(".staging-")
+        .ok_or_else(|| invalid_output("staging directory name lost its unique prefix"))?;
+    let generation = mode_root.join(format!("generation-{unique_suffix}"));
+    match fs::symlink_metadata(&generation) {
+        Ok(_) => {
+            return Err(invalid_output(
+                "generation name already exists; retry the build",
+            ));
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(source) => {
+            return Err(DistError::Io {
+                path: generation,
+                source,
+            });
+        }
+    }
+    fs::rename(staging.path(), &generation).map_err(|source| DistError::Io {
+        path: generation.clone(),
+        source,
+    })?;
+    // The TempDir owner remains live through rename; disarm cleanup only after
+    // the path has become the completed generation.
+    let _completed_path = staging.keep();
+
+    Ok((built, generation))
+}
+
+fn build_project_to(
+    project_root: &Path,
+    build_root: &Path,
+) -> Result<Vec<BuiltPackage>, DistError> {
     let project_config = config::read_project_config(&project_root.join("project.json"))?;
     let packages = workspace_packages(project_root, &project_config)?;
 
@@ -2933,9 +3028,7 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
         if let Some((_, assets)) = &plugin_payload {
             live_js_outputs(&package.source, &package.config, assets, &nested_members)?;
         }
-        let build_dir = project_root
-            .join("target/lykn/build")
-            .join(&package.short_name);
+        let build_dir = build_root.join(&package.short_name);
 
         let emit_dts = package.config.lykn.emit_dts.unwrap_or(true);
         compile_lykn_sources(&package.source, &build_dir, emit_dts, &nested_members)?;
