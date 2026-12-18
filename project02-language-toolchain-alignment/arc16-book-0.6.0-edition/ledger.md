@@ -30,3 +30,9 @@ closure or recomputation/reopening of these historical nine rows/428 examples.
 Final coordination2026-12-13: S04 closed9/9 at same bookc29c39c0 after corrected
 checkout-resident validation, actual docs431/0/19skip, sole final PASS/root IAB.
 BDOC setup resolved, DWRT open; these historical9/9/428 rows remain unchanged.
+
+Coordination2026-12-17: [Project12 Arc04S01](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice01-provider-testing-contract/closing-report.md)
+delivers source6564824f/Bookc34ff52 testing/CLI lessons. Current changed fences8/8,
+real provider4/4/frozen4/4, tools15, normal HTML/EPUB446CRC/context/nav plus exact
+public Pages/latest EPUB receipts are independently verified. This is a bounded
+new result, not a recomputation of historical9/9/428 or human edition acceptance.

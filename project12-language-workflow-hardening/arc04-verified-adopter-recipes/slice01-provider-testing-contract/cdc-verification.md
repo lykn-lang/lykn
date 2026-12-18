@@ -1,6 +1,6 @@
 # CDC verification — S01 provider compatibility and lock lesson
 
-P01–P09 accepted; P10 actual planning receipt remains. CDC gpt-6.1-sol/high independently reviews CC
+P01–P10 accepted and delivered. CDC gpt-6.1-sol/high independently reviews CC
 gpt-6-luna/high source6564824fe0a4b95b9efd1928c74c54e3e1f42cc0 and
 Bookc34ff525eae2c8587eefb2ec2a1fa5678fe0154a. Author yielded both clean;
 CDC exclusively owns product execution now. Exact attempts/read-first releases
@@ -91,5 +91,8 @@ route above. Do not combine these into an unperformed control. Integrated logs:
 /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p12-a04/s01/integrated01.
 Both integrated target tracked/index states remain clean.
 
-P10 complete close/retro/planning publication/readback remains before S02.
-Foreign shared canonical planning has not been mutated or adopted.
+Complete actual delivery/verification/retro checkpointdb3e1a3d2ef2e3dd1726809d2a3c403f91f56cba
+was normal-pushed and actually read back. P10 closes on that actual receipt;
+final formal/bubble-up metadata normal publication/readback precedes S02 dispatch.
+No future/self-hash receipt. Foreign shared canonical planning has not been
+mutated or adopted. Arc04's other two slices and fresh assembled close remain.

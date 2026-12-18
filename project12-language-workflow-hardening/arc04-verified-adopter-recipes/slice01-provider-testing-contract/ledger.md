@@ -1,6 +1,7 @@
 # S01 provider testing acceptance ledger
 
-P01–P09 independently accepted and paired products published; P10 actual planning receipt remains open.
+Closed10/10. Source6564824f/Bookc34ff52 delivered; complete reviewed delivery/retro
+checkpointdb3e1a3d normal-pushed and actually read back before this final disposition.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -13,4 +14,4 @@ P01–P09 independently accepted and paired products published; P10 actual plann
 | P07 | Both paired Book lessons compile and actual commands execute | Two named changed paths nonzero selected lisp fences, immediate harness snapshot, real provider commands separate | correctness-grade | Duncan paired Book | done | CDC1+7=8/8/0skip; immediate actual snapshot; real provider separate4/4 | No implicit fixture/grant/config injection |
 | P08 | Current normal HTML/EPUB/context/navigation are independently inspected | Tools, FOUR otheractor absence checks/new literal paths, actual CRC/prose/programs/links/nav | correctness-grade | Book contract | done | cdc-verification.md; tools15/normalformats0/446CRC/context actual href/nav/spine | No .md/fragment inference/human edition waiver |
 | P09 | Paired products reach authorized exact usable remote endpoint | Fresh refs/recovery/revalidation, FF-only release0.6/Bookmain normal pushes, all CI/Pages/latest/public bytes/digest and integrated fresh own-bin/five-packages/provider route | correctness-grade | Standing cadence | done | cdc-verification.md actual source656/Bookc34; CI50190562750/50190585695SUCCESS; publicHTML2cmp0/EPUB898522896digest+CRC+2payloadcmp0; actual integrated ownhost/provider/dispatch/denial/recovery | Main7f7 unchanged, no registry/tag; no rebase/drift |
-| P10 | Complete reviewed close/retro/bubble-up planning is published | All-row walk/sourceBook pins/receivers/retrospective, safe planning sync/normal push/actual readback before S02 | correctness-grade | Autonomous contract | open | — | Preserve foreign canonical work |
+| P10 | Complete reviewed close/retro/bubble-up planning is published | All-row walk/sourceBook pins/receivers/retrospective, safe planning sync/normal push/actual readback before S02 | correctness-grade | Autonomous contract | done | Actual published/read-back db3e1a3d2ef2e3dd1726809d2a3c403f91f56cba complete delivery/verification/retro checkpoint; current formal disposition normal-published next before S02 | Foreign canonical untouched; no self/future-hash receipt |

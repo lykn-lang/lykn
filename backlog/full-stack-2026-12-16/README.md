@@ -153,6 +153,13 @@ documented build/test path through Lykn; inspect intended package support before
 choosing a pin. The original complete generated provider is preserved in
 Mycelium Project07. No publication is needed to verify this.
 
+**Follow-up2026-12-17:** [Project12 Arc04S01](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice01-provider-testing-contract/closing-report.md)
+closed the bounded verification question at delivered source6564824f/Bookc34ff52:
+retained0.5.2, actual four named tests4/4 and frozen warm runtime4/4/lock0,
+primary consumed-source identity and independently verified provider/Book/delivery
+proof. Original no-test/fetch-failure intake above remains historical; no
+incompatibility/version bump or all-phase offline claim follows.
+
 ## DX10 → D-2612-BDIR: book deployment command passes directory to compile
 
 Book `src/part8/chapter38/6-deploy.md:4` teaches directory input; the

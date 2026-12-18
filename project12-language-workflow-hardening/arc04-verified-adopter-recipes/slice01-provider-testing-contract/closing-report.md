@@ -1,6 +1,6 @@
-# S01 paired delivery — actual planning receipt pending
+# S01 closed10/10 — paired verified compatibility lesson delivered
 
-CDC independently accepted P01–P09 at source6564824fe0a4b95b9efd1928c74c54e3e1f42cc0
+CDC independently accepted P01–P10 at source6564824fe0a4b95b9efd1928c74c54e3e1f42cc0
 and Bookc34ff525eae2c8587eefb2ec2a1fa5678fe0154a. Both reached their authorized
 remote targets by FF-only normal pushes; exact source50190562750(all6jobs) and
 Book50190585695(build/Pages/latest EPUB) succeeded. Actual two public HTML files
@@ -10,8 +10,11 @@ four actual provider tests plus frozen replay/lock0, real public local dispatch,
 context/denial/recovery passed. See [independent verification](cdc-verification.md)
 for precise pins/commands/denominators/limits and [retrospective](cdc-retrospective.md).
 
-P10 remains open until this complete reviewed close/retro/delivery state is
-normal-pushed and actually read back. S02 is not yet dispatched. Actual source
+P10 closes on actual normal-published/read-back delivery/verification/retro
+checkpointdb3e1a3d2ef2e3dd1726809d2a3c403f91f56cba. This final disposition and
+bounded P02/P08/discovery/project bubble-up are normal-published before S02
+dispatch; returned exact readback is the final receipt, without a self-hash loop.
+S02 is not yet dispatched. Actual source
 implementation/pin/program/config/grant policy is unchanged; only verified
 provider testing/lock teaching ships. Both initial/follow-up histories and old
 fullcheck pin are retained; two issued follow-ups used2/5, one wording repair.

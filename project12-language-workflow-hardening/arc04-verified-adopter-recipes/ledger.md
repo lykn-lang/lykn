@@ -1,13 +1,13 @@
 # Arc04 acceptance ledger
 
-Active execution under explicit whole-Arc04 authority; S01 has9/10 child rows
-accepted and paired products published, planning receipt pending. All7 arc rows
-remain open until their actual endpoints. Original five criteria retained;
+Active execution under explicit whole-Arc04 authority; S01 closed10/10 with
+paired products/actual planning receipt. Arc1done/6open/7total. S02/S03 and
+assembled composition/closure remain open. Original five criteria retained;
 R06/R07 state standing delivery/independent publication.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R01 | Generated provider's actual testing contract is verified and taught | Fresh create/build/test/dist/dispatch, all four named tests and real pins/locks, independent source/Book review | correctness-grade | PTST/DX08 | open | — | Do not infer incompatibility from fetch failure or unequal version numbers |
+| R01 | Generated provider's actual testing contract is verified and taught | Fresh create/build/test/dist/dispatch, all four named tests and real pins/locks, independent source/Book review | correctness-grade | PTST/DX08 | done | slice01 closing-report/cdc-verification,10/10; source656/Bookc34, exact CI/publication/integrated proof and actual planning db3e1a3d readback | Retain verified0.5.2/four programs; no global compatibility or offline claim |
 | R02 | HTTP header recipes preserve protocol names and explain keyword behavior | Headers plus actual response helper name/value assertions, keyword control and paired Book lesson | correctness-grade | HDRS/DX06 | open | — | No keyword compiler semantic change |
 | R03 | Deployment teaching uses supported commands and usable artifacts | Execute exact clean-start commands, inspect output, actual relocated/browser boundary promised by recipe, Book rendered review | correctness-grade | BDIR/DX10 | open | — | Depends only on actual accepted Arc01–03 inputs needed |
 | R04 | Recipes compose on paired language and Book revisions | One coherent provider/header/deployment walkthrough, selected examples and real command counts, normal HTML/EPUB/navigation | correctness-grade | Arc capability | open | — | Independent arc-scale proof required |

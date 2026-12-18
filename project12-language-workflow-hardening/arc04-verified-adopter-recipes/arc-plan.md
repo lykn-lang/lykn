@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active; S01 issued at44716b85, read-first checkpoint reviewed before phase2. Version1.2. [Project plan](../project-plan.md),
+Status: active; S01 closed10/10, S02 next/unissued, S03 and assembled close pending. Version1.3. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
@@ -13,9 +13,10 @@ different final CDC6.1SolHigh, exact reusable task homes and per-slice FF-normal
 source/Book/planning push/CI/public Pages/latest/integrated endpoint are in the
 project's active authority. Current clean source4bd75e45/Book51ae10d9 and
 planningd1af01e9 equalled fresh remote targets at opening; no product drift/rebase.
-S01's actual readback and independent clean-pin/index checks are recorded in its
-committed checkpoint; communicating that SHA transfers exclusive product work
-to its selected CC. Canonical foreign
+S01's actual readbacks preceded edits; its accepted656/c34 pair is now integrated,
+normally pushed, hosted/public/integrated verified and planning receipt published.
+CDC again owns product execution until S02's later reviewed read-first release.
+Canonical foreign
 work stays untouched; no new tree solely for its name or inferred writer pause.
 
 All three original slices/five original criteria stay; R06/R07 make standing
@@ -34,12 +35,13 @@ other-actor native absence checks before release. No future waiver.
 
 ### Source-grounded detailed checkpoints
 
-S01 is ready for its complete [assignment](slice01-provider-testing-contract/cc-prompt.md):
-retain actual testing0.5.2/four-test programs; update generated README/source
-provider guidance and the two named Book lessons, with full source and real
-provider/lock/dispatch/Book/delivery gates. Actual fresh author create/build/test
-and warm frozen replay4/4/lock cmp0, immutable consumed macro-source identity,
-and existing complete integration1/1 support this decision, not version labels.
+S01 is [closed10/10](slice01-provider-testing-contract/closing-report.md): retained
+actual testing0.5.2/four programs, delivered generated README/source guidance and
+two Book lessons at656/c34. Independent real provider4/4/frozen4/4/lockcmp0,
+consumed immutable macro identity, complete local route1/1 and current Book8/8,
+normal formats, exact CI/public/integrated and actual planning receipt support
+this bounded compatibility result. Initial assignment and numbered01/02 preserve
+one lock-wording repair; two issued followups used2/5. S02 remains unissued.
 
 S02 retains intended keyword camel conversion and correct Chapter38 Headers
 pairs. Current Chapter37 cors object is misleading but unused by its literal
@@ -131,6 +133,9 @@ only the stated per-slice source/Book/planning delivery and existing pipeline
 effects, with no language registry release.
 
 ## Version history
+
+- 2026-12-17 v1.3: S01 actual10/10 delivery/CI/publication/planning receipt;
+  R01done, six arc rows remain, S02 next. No whole-project acceptance.
 
 - 2026-12-17 v1.2: S01 complete assignment44716b85 published/read back and
   selected fresh CC assigned intake-only; pre-edit review still required.

@@ -2184,6 +2184,8 @@ that altered teaching examples repair the remaining structural defect.
 
 ### `D-2612-PTST` — generated plugin provider's testing pin needs compatibility evidence
 
+The bullets retain the original intake; current bounded disposition follows.
+
 - **What:** the 0.6.0 host generates testing imports pinned to 0.5.2.
   Creation/build/consumer dispatch pass; provider tests were not run.
 - **Where:** pinned source
@@ -2194,6 +2196,16 @@ that altered teaching examples repair the remaining structural defect.
 - **Kind:** `gap` · **Status:** `open`.
 - **Owner:** unassigned CLI plugin-template maintenance. DX08. Treat this as a
   verification question, not proof of incompatibility or authority to bump a pin.
+
+**Current2026-12-17: closed as a bounded verification gap by Project12 Arc04S01.**
+Source6564824f/Bookc34ff52 delivered unchanged0.5.2/four programs and accurate
+paired guidance. Actual fresh four named tests4/4, warm runtime frozen4/4/lock0,
+consumed primary-byte identity, complete local route, independent8Book fences/
+normal formats, exact CI/public/integrated and actual planning checkpointdb3e1a3d
+support the [accepted result](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice01-provider-testing-contract/cdc-verification.md).
+This does not prove other versions/platforms/all-phase offline acquisition or
+close CLI-plugin architecture/conversion/human UAT. Re-enter on a concrete
+different host/library tuple or actual named-test incompatibility.
 
 ### `D-2612-BDIR` — book deployment page passes a directory to single-file compile
 

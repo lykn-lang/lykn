@@ -1,5 +1,12 @@
 # Project 08 ledger
 
+Bounded coordination2026-12-17: [Project12 Arc04S01](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice01-provider-testing-contract/closing-report.md)
+verified unchanged generated testing0.5.2/four programs and delivered accurate
+embedded README/source/Book teaching at source6564824f/Bookc34ff52, with exact
+CI/public/integrated/planning receipts. PTST verification gap closes there;
+generator architecture/conversions/held human UAT and this project's existing
+acceptance counts remain unchanged. No new runtime/grant/installation policy.
+
 **CURRENT2026-12-14:12 done/21 open/33 total.** [Arc08 closes9/9/children24/24](arc08-developer-command-plugins/closing-report.md)
 at accepted/delivered/pushed c6593d20/tree42864c7a with sole fresh final PASS,
 exact-head Ubuntu6/6 and actual canonical own-bin developer workflow. P08-A08 is
