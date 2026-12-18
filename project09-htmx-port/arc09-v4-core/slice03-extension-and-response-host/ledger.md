@@ -101,6 +101,17 @@ checks counts/owners only; final crosswalk and remaining native controls stay ow
 make connected stale-listener and actual rejection observations discriminating.
 No complete RF closes; actual review-return count stays2/5.
 
+The old S2 JSON inspection used a noncompliant method, disclosed in the
+[method record](artifacts/s2-candidate-regression-crc-method-addendum.md).
+The [actual Lykn reinspection](artifacts/s2-candidate-regression-crc-lykn-inspection-addendum.md)
+now verifies the same eight frozen inputs with check/compile/run 0 and complete
+132-line output; [source/log archive](artifacts/s2-lykn-inspection-evidence.tar.gz),
+SHA256 19f2ef7abd0d372773d4bba4065be7b818b174a4c0ab6262739a8ee490958bb3.
+It explicitly corrects the earlier 418 completion/request-body attribution.
+Original review/raw/native evidence is unchanged, no browser or source replay,
+and the bounded 44×2 result is supported by compliant independent inspection.
+All S3 RFs remain open; actual returned-refinement count stays 2/5.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
