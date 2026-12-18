@@ -64,6 +64,22 @@ fn assert_failure(output: Output, expected: &str, context: &str) -> String {
     combined
 }
 
+fn completed_generation(fixture: &Fixture, output: Output) -> PathBuf {
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(
+        output.status.success(),
+        "stable-host build failed\nstdout:\n{}\nstderr:\n{stderr}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let path = stderr
+        .lines()
+        .find_map(|line| line.strip_prefix("Completed stable-host-v1 application generation at "))
+        .expect("successful build reports its completed generation");
+    let generation = PathBuf::from(path);
+    assert!(generation.starts_with(fixture.root.join("target/lykn/app-build/stable-host-v1")));
+    generation
+}
+
 fn source_tree(fixture: &Fixture) {
     fixture.write(
         "packages/demo/nested/helper.lykn",
@@ -215,6 +231,174 @@ fn source_resolution_rejects_member_escapes_and_output_collisions() {
         "both emit a.js",
         "handwritten JavaScript output collision",
     );
+}
+
+#[test]
+fn stable_host_generations_are_isolated_runnable_and_conservative() {
+    let fixture = Fixture::new();
+    source_tree(&fixture);
+    fixture.write(
+        "packages/demo/retired.lykn",
+        "(export (const retired-value \"old\"))\n",
+    );
+
+    assert_success(fixture.cli(&["build"]), "ordinary build before opt-in");
+    let ordinary = fixture.root.join("target/lykn/build/demo");
+    let ordinary_entry = fs::read_to_string(ordinary.join("a.js")).expect("ordinary JS");
+    let first = completed_generation(
+        &fixture,
+        fixture.cli(&["build", "--with-stable-intrinsics"]),
+    );
+    let first_package = first.join("packages/demo");
+    assert_eq!(
+        fs::read_to_string(first_package.join("a.js")).expect("opt-in JS"),
+        ordinary_entry,
+        "this increment records the mode but keeps conservative emission"
+    );
+    let ordinary_declarations =
+        fs::read_to_string(ordinary.join("nested/helper.d.ts")).expect("ordinary declarations");
+    assert_eq!(
+        fs::read_to_string(first_package.join("nested/helper.d.ts")).expect("opt-in declarations"),
+        ordinary_declarations,
+        "application mode preserves conservative declarations"
+    );
+    assert!(first_package.join("retired.js").is_file());
+    let receipt: serde_json::Value = serde_json::from_slice(
+        &fs::read(first.join("build.json")).expect("completed build receipt"),
+    )
+    .expect("valid receipt JSON");
+    assert_eq!(receipt["mode"], "stable-host-v1");
+    assert_eq!(receipt["compilerVersion"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(receipt["emission"], "conservative");
+
+    let deno = Command::new("deno")
+        .args(["run", "a.js"])
+        .current_dir(&first_package)
+        .env("DENO_NO_UPDATE_CHECK", "1")
+        .output()
+        .expect("run real Deno against stable-host ESM");
+    let deno_stdout = assert_success(deno, "stable-host Deno execution");
+    assert!(deno_stdout.contains("hi friend"));
+    assert!(deno_stdout.contains("dynamic"));
+    assert!(deno_stdout.contains("cycle kernel plain"));
+
+    fs::remove_file(fixture.package().join("retired.lykn")).expect("remove retired source");
+    let second = completed_generation(
+        &fixture,
+        fixture.cli(&["build", "--with-stable-intrinsics"]),
+    );
+    assert_ne!(first, second, "each invocation gets a fresh generation");
+    assert!(
+        first_package.join("retired.js").is_file(),
+        "old generation remains readable"
+    );
+    assert!(
+        !second.join("packages/demo/retired.js").exists(),
+        "fresh generation cannot inherit stale output"
+    );
+    assert!(
+        ordinary.join("a.js").is_file(),
+        "ordinary build remains intact"
+    );
+
+    assert_success(fixture.cli(&["dist"]), "ordinary dist after opt-in");
+    assert_eq!(
+        fs::read_to_string(fixture.root.join("target/lykn/dist/demo/a.js"))
+            .expect("ordinary dist entrypoint"),
+        ordinary_entry,
+        "dist keeps the ordinary conservative output route"
+    );
+    assert!(ordinary.join("a.js").is_file());
+}
+
+#[test]
+fn stable_host_late_failure_keeps_completed_generation_and_allows_retry() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "project.json",
+        r#"{"workspace":["./packages/demo","./packages/broken"],"imports":{}}"#,
+    );
+    fixture.write(
+        "packages/demo/deno.json",
+        r#"{"name":"@fixture/demo","version":"0.0.0","exports":"./a.lykn"}"#,
+    );
+    fixture.write("packages/demo/a.lykn", "(export (const value \"ready\"))\n");
+    fixture.write(
+        "packages/broken/deno.json",
+        r#"{"name":"@fixture/broken","version":"0.0.0","exports":"./bad.lykn"}"#,
+    );
+    fixture.write(
+        "packages/broken/bad.lykn",
+        "(export (const recovered \"ok\"))\n",
+    );
+    let completed = completed_generation(
+        &fixture,
+        fixture.cli(&["build", "--with-stable-intrinsics"]),
+    );
+    assert!(completed.join("packages/demo/a.js").is_file());
+    let mode_root = fixture.root.join("target/lykn/app-build/stable-host-v1");
+    fixture.write("packages/broken/bad.lykn", "(func incomplete\n");
+    let failed = fixture.cli(&["build", "--with-stable-intrinsics"]);
+    assert_failure(failed, "error", "late member build failure");
+    assert!(completed.join("packages/demo/a.js").is_file());
+    let visible_generations = fs::read_dir(&mode_root)
+        .expect("read application mode root")
+        .filter_map(Result::ok)
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with("generation-")
+        })
+        .count();
+    assert_eq!(visible_generations, 1, "failed work is never finalized");
+
+    fixture.write(
+        "packages/broken/bad.lykn",
+        "(export (const recovered \"ok\"))\n",
+    );
+    let retried = completed_generation(
+        &fixture,
+        fixture.cli(&["build", "--with-stable-intrinsics"]),
+    );
+    assert_ne!(completed, retried);
+    assert!(retried.join("packages/demo/a.js").is_file());
+    assert!(retried.join("packages/broken/bad.js").is_file());
+}
+
+#[test]
+fn stable_host_conflicts_fail_before_output_and_symlinked_mode_root_is_rejected() {
+    let fixture = Fixture::new();
+    fixture.write("packages/demo/a.lykn", "(export (const value \"ok\"))\n");
+    for incompatible in ["--browser", "--dist", "--npm"] {
+        let failed = fixture.cli(&["build", "--with-stable-intrinsics", incompatible]);
+        assert_failure(failed, "cannot be used with", incompatible);
+        assert!(
+            !fixture.root.join("target").exists(),
+            "parse error writes no output"
+        );
+    }
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+
+        let outside = fixture.root.join("outside");
+        fs::create_dir(&outside).expect("create symlink target");
+        let app_build = fixture.root.join("target/lykn/app-build");
+        fs::create_dir_all(app_build.parent().expect("target parent"))
+            .expect("create safe ancestors");
+        symlink(&outside, &app_build).expect("link opted output ancestor");
+        let failed = fixture.cli(&["build", "--with-stable-intrinsics"]);
+        assert_failure(failed, "symlink", "symlinked opted output ancestor");
+        assert!(
+            fs::read_dir(outside)
+                .expect("inspect symlink target")
+                .next()
+                .is_none(),
+            "the redirected location remains untouched"
+        );
+    }
 }
 
 #[test]
