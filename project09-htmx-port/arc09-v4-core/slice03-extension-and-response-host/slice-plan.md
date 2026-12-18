@@ -1,0 +1,139 @@
+---
+project: project09-htmx-port
+arc: arc09-v4-core
+slice: slice03-extension-and-response-host
+status: active
+version: "1.0"
+---
+
+# Finite extension and response host
+
+2026-12-18. S2 closed locally at planning40d9e88c, independently accepting its
+bounded increment at source9145caeaf64fe6dde479f4fb329412ad6a8ed92f. The Operator's
+whole-Arc09 Autonomous authority continues. Root approved this finite S03 cut:
+real registration/hooks/response takeover and the exact original finite SSE
+consumer, explicit method ownership, no stubs or persistent entrance claim.
+No source integration, publication, remote CI, other arc or Arc04 execution.
+
+CDC is `/root/htmx_v4_cdc`, requested Sol6.1/high. New distinct CC and CRC
+contexts use the already explicitly selected GPT-6 Luna/high, OpenAI provider;
+planned role names `v4_a09_s03_cc` / `v4_a09_s03_crc`, actual dispatch recorded in
+the ledger. Root exclusively operates IAB; CDC owns canonical planning. One CC
+owns source; CRC is no-fix/read-only. Source is the existing app worktree
+`project09-arc09-core/0.6.x`, branch `codex/project09-arc09-core`; no new worktree
+or compiler repin. Initial source is9145caea/tree9906f4ab, clean before dispatch.
+Five actual review-return refinement passes maximum; no cap reset by staffing
+or filenames. Initial implementation/self-checks and actual returns stay distinct.
+
+## Current assignment and readiness
+
+[cc-prompt.md](cc-prompt.md) is the initial implementation assignment, issued
+2026-12-18, no predecessor in S03. S2's prompts remain historical and unchanged.
+Implement the eight open rows in [ledger.md](ledger.md), then independent review,
+actual native proof, close/bubble-up/retrospective. Do not stop at source presence
+or an extension init callback. Do not start any later slice before this closes.
+
+CDC inspected the current runtime request/attribute/swap/cleanup functions and
+pinned upstream host/response/finite-consumer code. Consequential choices:
+registration snapshots startup approval; canonical hooks precede DOM meta-name
+adjustment; public trigger is separate; status matching uses raw status; public
+swap normalizes actual HCON style/options without Fetch-only status coupling;
+the host waits the actual extensionPromise; finite vendor code stays unchanged.
+Concrete source shapes, native discriminators and failure policy are in prompt.
+No invented interface stubs or second runtime are needed. Full API/trigger/morph
+dependencies are explicitly outside the finite cut, not silently implemented.
+
+## Scope and method ownership
+
+Deliver `htmx.registerExtension`, real hook registry/dispatch and finite response
+host on the actual staged object. Add live `htmx.trigger`, `htmx.swap(ctx)` and
+`htmx.parseInterval` required by the original consumer. Keep current named/root
+exports and cold-import/global behavior; no extra public test seam. Add actual
+extension init API fields only when backed by live production code:
+
+| Pinned internal API field | This increment / later owner |
+| --- | --- |
+| HCON | Live original S2 primitive object, S03 init exposure |
+| attributeValue | Live S03 five-argument bridge to S2 resolver, including default/collector semantics |
+| htmxProp | Live S03 native node cache and cleanup lifecycle |
+| triggerHtmxEvent | Live S03 canonical hook+DOM pipeline |
+| determineMethodAndAction, createRequestContext, collectFormData, getAttributeObject | S2 underlying request primitives; complete extension exposure/signature audit S09, absent rather than stubs here |
+| parseTriggerSpecs, onTrigger | Full trigger grammar/listener host S05, complete API audit S09 |
+| insertContent | Full insertion primitive/task API S06, complete host audit S09 |
+| morph, isSoftMatch | S07 implementation, S09 complete host audit |
+| initSecurity, executeJavaScript | Complete security/guest extension exposure S09; preserve S2 existing guest behavior |
+
+This inventories all15 fields; four are live extension-facing fields now.
+Remaining fields are not advertised as available, not success-shaped no-ops.
+Public ajax, on/onLoad/find overloads and the rest remain S09, with onTrigger
+dependencies S05. Finite POST has no hx-sse:connect, so never calls onTrigger or
+ajax. The handoff must list these persistent prerequisites; finite proof alone
+does NOT clear persistent Arc04 entrance. No SSE translation or parser/cursor/
+reconnect/transport segmentation claim. Original vendor source is an input.
+
+S03 owns response extraction/retarget/reselect/reswap/status/noSwap and HX-Trigger
+receipt/handling; S05 cross-references triggered-event semantics. Refresh,
+Redirect, Location and history actions remain S08 native navigation owners.
+The basic style parser/innerHTML/none and real custom handle_swap seam needed
+here do not discharge S06 styles, all task mutation or settle timing. S2's
+case234 remains UNRUN S2 source-primary/S10 validation, other27 shared variants
+S10,135/262 S09; no blanket selector family moves to S03.
+
+## Source, evidence and validation contract
+
+Product authoring is surface Lykn. Allowed source paths: existing
+`lib/htmx/v4-runtime.lykn`, `lib/htmx/README.md`, `lib/htmx/UPSTREAM.md`, a new
+`test/surface/htmx-v4-host_test.lykn`, and standalone
+`examples/htmx-v4-host/` (project.json, fixture/deno.json, inert HTML and .lykn).
+Keep host additions in the existing runtime module so the staged core graph
+and accepted S2 fixture's known routing remain usable. Do not edit S2 fixture,
+HCON primitive, compiler, root workspace/dependencies/locks or generated source.
+Escalate a real needed scope change rather than quietly alter these inputs.
+
+The source-only philosophy, AGENTS, source Lykn guides and current framework3.2.0
+contracts govern. Compiler remains actual0.6.0 ea355b0557b1b6135b64d91caa5314688d0dc8e0d9d5cbe525d500ab279914d5;
+Deno2.9.6 b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71;
+native esbuild0.25.5 58d144357454bca840167171380785b133b1e5e682d0c51afa8c80158bfd3f8a.
+Record actual selected executables, PATH/cache/cwd/argv/exits and post-state.
+Normal declared locked retrieval is authorized, no bootstrap/tool install or
+dependency upgrade. Preserve accepted compiler copy and source locks.
+
+Use actual pure tests where DOM is unnecessary; native DOM/Fetch/HTTP and root
+IAB for host behavior. Author positive/negative oracle cases before browser,
+validate them on real loopback, then fresh zero-state processes. Source/emission,
+parser, protocol, format and native evidence remain separate. Preserve all
+failures and immutable cutoff variants, full archives beside bounded small
+control views; no fabricated history or replayed successful observation.
+
+Run focused source checks/tests, actual build/dist and current cold root import,
+then ONE complete make check at exact final source tree. It already includes
+docs; no duplicate test-docs. Reuse existing cargo-binstall/outdated on selected
+PATH; no accidental ensure-binstall download. Build real classic with original
+pinned Deno recipe, record format/browser/config/owned-lock/output/input argv;
+an unmaterialized local-only lock is disclosed, not invented. Source/locks/tool
+hashes and frozen trees must survive. Actual classic startup/no module statements
+and actual ESM import are syntax-goal checks distinct from served-byte hashes.
+
+Every applicable source/static case/reference/config field gets a primary owner
+and evidence/skip disposition. Full1846 lexical census and128 reference paths
+remain authority; bootstrap27/findAllExt35/package1 are shared populations, not
+63 host tests. No v2 or mocked upstream test assertion is accepted v4 behavior.
+Use exact quoted source/reference paths and original release-relative locators.
+
+## Close and advance
+
+CC authors closing-report.md content in scratch, per8 rows, artifact inventory
+and Bubble-up answers; CDC copies it to canonical planning. CRC independently
+verifies source/gates/native receipts and accepted limits in crc-verification.md.
+CDC closes ledger/status, records cdc-retrospective.md and arc owner changes,
+commits locally, then continues Arc09 under standing authority. Source commits
+are explicit-path `git commit --only` with both required contiguous trailers.
+No canonical planning writes by CC/CRC; durable evidence ultimately lives here
+under artifacts, not a permanent tmp override. Stop on a real blocker and
+preserve an honest open handoff; never infer acceptance or expand another arc.
+
+## Version history
+
+- 2026-12-18 v1.0 — Open the approved bounded finite extension/response host
+  after S2 close, with concrete methods, real original consumer, exact format/
+  oracle gates and named persistent/full-core prerequisites.

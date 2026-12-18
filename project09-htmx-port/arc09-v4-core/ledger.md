@@ -1,5 +1,11 @@
 # Arc09 v4 core composition ledger
 
+**Current execution, 2026-12-18:** [S03 initial prompt](slice03-extension-and-response-host/cc-prompt.md)
+opens after local S2 close40d9e88c on source9145. All8 S03/all10 composition rows
+remain OPEN. Real finite host/original-consumer cut has explicit15-field owners,
+no stubs and no persistent Arc04 entrance claim. Root-approved continuous Arc09,
+same model profiles, existing task branch/root-only IAB; no publication/integration.
+
 **S2 accepted locally, 2026-12-17:** [CRC close](slice02-request-configuration-and-forms/crc-verification.md)
 accepts all8 bounded S2 rows at9145caea after four actual44-action modes and the
 exact-tree full gate. Correct classic3114/root07 passed; failed9664 pre-click
