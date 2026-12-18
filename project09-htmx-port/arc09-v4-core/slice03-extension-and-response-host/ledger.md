@@ -255,6 +255,29 @@ only, disjoint from immutable root02 native testing; provisional facts remain
 pending, final docs commit awaits actual results, final full check owned by CDC.
 No further source repair or cap reset is implied.
 
+Current execution is STOPPED at exact final-tree make-check failure; see
+[open handoff](artifacts/iteration10-open-handoff.md). Approved two-read source
+b6d0111c and exact two-doc completion d0fc91e2 are clean. All4 root-IAB B modes
+passed68 actions/60 application cases/180 accepted ordered ACKs with their
+original raw/primary/guard provenance; all4 processes stopped130,8141free,26
+hashes/path inventory unchanged. [Independent reconciliation](artifacts/response09-four-mode-independent-crc-reconciliation.md)
+is read with its [manual-method limit](artifacts/response09-final-open-crc-handoff.md),
+not a rerunnable extracted-fingerprint receipt. Current
+[238/128/23/15+15 crosswalk](artifacts/response09-owner-evidence-crosswalk.md),
+[exact projection](artifacts/selected-238-projection.txt) and
+[review](artifacts/response09-crosswalk-crc-disposition.md) keep source assertions
+unrun and all precise future owners/limits; two stale status cells were normalized
+by CDC, original draft preserved. Actual makecheck session29164 EXIT2 at two
+response-server.lykn360/361shadow warnings; runtime/test/docs stages UNRUN.
+Compiler/locks unchanged; no suppression or source repair. The
+[independent proposal](artifacts/response09-server-shadow-lint-diagnosis.md)
+is delete ONLY two redundant inner binds, reusing the identical outer nonce;
+static native/protocol applicability is retained, not rerun evidence. Focused
+source/emission checks and final full gate still owed after explicit approval.
+[Archive](artifacts/response09-evidence.tar.gz) SHA256
+89b7297542b726d38c3c63371ea15cfc6e6ca823ad119a7362986a29c3647905.
+All8 RFs OPEN; five returns+one approved round spent, no next source/S04/Arc04.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
