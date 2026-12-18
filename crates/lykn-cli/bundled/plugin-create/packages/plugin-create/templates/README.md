@@ -38,8 +38,9 @@ investigate dependency access and resolution first.
 The testing macros compile into `Deno.test` calls and an import of
 `jsr:@std/assert`. The consumer's `deno.lock` records resolved runtime
 dependencies such as assert and internal; the testing pin can appear as a
-workspace declaration. Macro acquisition and compilation use a separate
-compiler-owned configuration and frozen lock. After a successful run, try
+workspace declaration. The test compiler's evaluator uses its own
+configuration and frozen lock. Macro acquisition separately resolves and
+caches source and may need registry access. After a successful run, try
 `lykn test -- --cached-only --frozen` to replay the runtime against its
 cached dependencies and lock. This does not establish that every compilation
 or macro-acquisition step can run offline.
