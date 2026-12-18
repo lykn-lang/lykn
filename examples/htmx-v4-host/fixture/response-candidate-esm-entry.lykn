@@ -1,0 +1,7 @@
+(import "/candidate/mod.js" candidate-default)
+(import "/candidate/mod.js" (htmx))
+(import "/assets/response-host.js" (activate-response-host))
+(if (!= candidate-default htmx)
+  (throw (new Error "candidate root default and named exports diverged")))
+(set! globalThis:htmx htmx)
+(activate-response-host htmx "candidate-esm")

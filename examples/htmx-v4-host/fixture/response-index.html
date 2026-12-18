@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"extensions":"response-first,response-second,response-custom,response-late","metaCharacter":"@","defaultTimeout":1200}'>
+  <title>Lykn htmx v4 response and extension host</title>
+  <style>
+    body { font: 16px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 64rem; padding: 0 1rem; }
+    button { font: inherit; margin: .3rem; }
+    fieldset { margin: 1rem 0; padding: 1rem; }
+    pre { max-height: 32rem; overflow: auto; white-space: pre-wrap; }
+    .htmx-indicator { visibility: hidden; }
+    .htmx-request .htmx-indicator, .htmx-indicator.htmx-request { visibility: visible; }
+  </style>
+</head>
+<body data-mode="__MODE__" data-run-id="__RUN_ID__" data-nonce="__NONCE__">
+  <h1>Real htmx v4 response and extension controls</h1>
+  <p>Mode <code id="mode">__MODE__</code>; run <code id="run-id">__RUN_ID__</code></p>
+  <p id="runtime-status" role="status" aria-live="polite">starting; controls disabled</p>
+  <p id="terminal-status" role="status" aria-live="polite">waiting for native actions</p>
+  <div id="indicator" class="htmx-indicator" aria-live="polite">request in progress</div>
+  <div id="response-prestate" hidden></div>
+  <fieldset>
+    <legend>Actual extension registry and helper/event API</legend>
+    <div id="helper-parent" hx-probe="parent-direct">
+      <span id="helper-child" hx-probe="">helper child</span>
+      <span id="append-helper-child" hx-probe@append="child-value">append helper child</span>
+      <span id="explicit-helper-child" hx-probe@inherited="child-explicit">explicit helper child</span>
+    </div>
+    <button id="registry-action" type="button" disabled>Exercise startup registry snapshot</button>
+    <button id="helper-action" type="button" disabled>Exercise actual helper and internal/public events</button>
+  </fieldset>
+  <fieldset>
+    <legend>Actual response headers, status and guards</legend>
+    <div id="header-original" class="header-shell"><span class="chosen">header-original</span></div>
+    <div id="header-panel"><span class="decoy">header-panel-original</span></div>
+    <span id="header-sentinel">header-sentinel-original</span>
+    <span id="header-event-target">header-event-target-original</span>
+    <button id="header-action" type="button" hx-get="/response/header?runId=__RUN_ID__" hx-target="#header-original" hx-select=".never" hx-swap="outerHTML" disabled>Apply retarget/reselect/reswap response</button>
+    <div id="mutable-target">mutable-original</div>
+    <button id="mutable-action" type="button" hx-get="/response/mutable?runId=__RUN_ID__" hx-target="#mutable-target" hx-swap="innerHTML" disabled>Raw 200 with mutable status 418</button>
+    <div id="status-target">status-original</div>
+    <button id="status-exact" type="button" hx-get="/response/status-exact?runId=__RUN_ID__" hx-target="#status-target" hx-swap="innerHTML" hx-status@200='{"target":"#exact-panel","swap":"innerHTML"}' disabled>Exact status beats broad noSwap</button>
+    <div id="exact-panel">exact-original</div>
+    <button id="status-pattern" type="button" hx-get="/response/status-pattern?runId=__RUN_ID__" hx-target="#status-target" hx-swap="innerHTML" hx-status@20x='{"target":"#pattern-panel","swap":"innerHTML"}' hx-status@201='{"target":"#exact-panel","swap":"innerHTML"}' disabled>Specific status pattern</button>
+    <div id="pattern-panel">pattern-original</div>
+    <button id="status-noswap" type="button" hx-get="/response/status-noswap?runId=__RUN_ID__" hx-target="#status-target" hx-swap="innerHTML" disabled>Broad noSwap response</button>
+    <button id="status-exact-noswap" type="button" hx-get="/response/status-exact-noswap?runId=__RUN_ID__" hx-target="#status-target" hx-swap="innerHTML" hx-status@201='{"target":"#exact-panel","swap":"innerHTML"}' disabled>Exact noSwap beats exact override</button>
+    <button id="status-203" type="button" hx-get="/response/status-203?runId=__RUN_ID__" hx-target="#status-target" hx-swap="innerHTML" disabled>Raw 203 broad noSwap</button>
+    <button id="status-204" type="button" hx-get="/response/status-204?runId=__RUN_ID__" hx-target="#status-target" hx-swap="innerHTML" disabled>Bodyless 204 default noSwap</button>
+    <div id="reserved-container"><div id="reserved-target">reserved-original</div></div>
+    <button id="status-reserved" type="button" hx-get="/response/status-reserved?runId=__RUN_ID__" hx-target="#reserved-target" hx-swap="outerHTML" disabled>Reserved built in style</button>
+    <button id="status-raw-trigger" type="button" hx-get="/response/status-raw-trigger?runId=__RUN_ID__" hx-target="#raw-trigger-target" hx-swap="innerHTML" disabled>Raw HX-Trigger</button>
+    <span id="raw-trigger-target">raw-trigger-original</span>
+    <button id="status-comma-trigger" type="button" hx-get="/response/status-comma-trigger?runId=__RUN_ID__" hx-target="#comma-trigger-target" hx-swap="innerHTML" disabled>Comma HX-Trigger</button>
+    <span id="comma-trigger-target">comma-trigger-original</span>
+    <div id="completed-original">completed-original</div>
+    <div id="completed-sentinel">completed-sentinel-original</div>
+    <button id="completed-action" type="button" hx-get="/response/completed?runId=__RUN_ID__" hx-target="#completed-original" hx-select=".completed-content" hx-swap="innerHTML" disabled>Completed status guard</button>
+    <div id="detached-region"><div id="detached-target">detached-original</div></div>
+    <button id="detached-action" type="button" hx-get="/response/detached?runId=__RUN_ID__" hx-target="#detached-target" hx-select=".detached-content" hx-swap="innerHTML" disabled>Detached final target guard</button>
+    <span id="guard-sentinel">detached-sentinel-original</span>
+  </fieldset>
+  <fieldset>
+    <legend>Returned native node</legend>
+    <div id="custom-target">custom-target-original</div>
+    <button id="custom-action" type="button" hx-get="/response/custom?runId=__RUN_ID__" hx-target="#custom-target" hx-swap="response-array" disabled>Return inert template button</button>
+  </fieldset>
+  <pre id="trace" aria-live="polite"></pre>
+  <script src="/assets/response-prelude.js"></script>
+  __CORE_SCRIPT__
+  <script type="module" src="__ENTRY_SCRIPT__"></script>
+</body>
+</html>

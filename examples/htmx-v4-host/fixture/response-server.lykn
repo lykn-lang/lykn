@@ -1,0 +1,424 @@
+(import "./response-reader.js" (bounded-body-text))
+
+(bind port (Number (?? (get Deno.args 0) "8141")))
+(bind upstream-dist (?? (get Deno.args 1) ""))
+(bind candidate-dist (?? (get Deno.args 2) ""))
+(bind candidate-classic (?? (get Deno.args 3) ""))
+(bind attempts (array))
+(bind application-arrivals (array))
+(bind control-attempts (array))
+(bind acknowledgements (array))
+(bind accepted-acks (array))
+(bind ack-progress (new Map))
+(bind accepted-applications (new Map))
+(bind server-errors (array))
+
+(func response
+  :args (:number status :any body :string content-type :any source-headers)
+  :returns :any
+  :body
+  (bind headers (new Headers (?? source-headers (obj))))
+  (headers:set "Content-Type" content-type)
+  (headers:set "Cache-Control" "no-store")
+  (new Response body (obj :status status :headers headers)))
+
+(func json-response
+  :args (:number status :any value)
+  :returns :any
+  :body
+  (response status (JSON:stringify value) "application/json; charset=utf-8" null))
+
+(func empty-response
+  :args (:number status)
+  :returns :any
+  :body
+  (new Response null (obj :status status)))
+
+(async (func read-static
+  :args (:string path :string content-type)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" content-type)
+  (headers:set "Cache-Control" "no-store")
+  (new Response (await (Deno:readTextFile path)) (obj :status 200 :headers headers))))
+
+(func request-fields
+  :args (:any request :any url :string body)
+  :returns :object
+  :body
+  (obj :method request:method :path url:pathname :query url:search :body body
+    :accept (request:headers:get "Accept")
+    :contentType (request:headers:get "Content-Type")
+    :hxRequest (request:headers:get "HX-Request")
+    :hxRequestType (request:headers:get "HX-Request-Type")
+    :hxSource (request:headers:get "HX-Source")
+    :hxTarget (request:headers:get "HX-Target")
+    :hxCurrentUrl (request:headers:get "HX-Current-URL")))
+
+(func mark-attempt
+  :args (:any request :any url)
+  :returns :object
+  :body
+  (bind entry (request-fields request url ""))
+  (set! entry:sequence attempts:length)
+  (attempts:push entry)
+  (application-arrivals:push entry)
+  entry)
+
+(func safe-run-id?
+  :args (:any run-id)
+  :returns :boolean
+  :body
+  (and (= (typeof run-id) "string")
+    (or (= run-id "response") (= run-id "protocol")
+      (= run-id "response-upstream-esm")
+      (= run-id "response-upstream-classic")
+      (= run-id "response-candidate-esm")
+      (= run-id "response-candidate-classic"))))
+
+(func run-id-matches-mode?
+  :args (:string mode :string run-id)
+  :returns :boolean
+  :body
+  (or (and (= mode "upstream-esm") (= run-id "response-upstream-esm"))
+    (or (and (= mode "upstream-classic") (= run-id "response-upstream-classic"))
+      (or (and (= mode "candidate-esm") (= run-id "response-candidate-esm"))
+        (and (= mode "candidate-classic") (= run-id "response-candidate-classic"))))))
+
+(func safe-nonce?
+  :args (:any nonce)
+  :returns :boolean
+  :body
+  (and (= (typeof nonce) "string") (= nonce:length 20)
+    (not (nonce:match "[^A-Za-z0-9_-]"))))
+
+(func safe-response-case?
+  :args (:any case-id)
+  :returns :boolean
+  :body
+  (and (= (typeof case-id) "string")
+    (or (= case-id "protocol") (= case-id "header")
+      (= case-id "mutable-status") (= case-id "status-exact")
+      (= case-id "status-pattern") (= case-id "status-noswap")
+      (= case-id "status-exact-noswap") (= case-id "status-203")
+      (= case-id "status-204") (= case-id "status-reserved")
+      (= case-id "status-raw-trigger") (= case-id "status-comma-trigger")
+      (= case-id "completed") (= case-id "detached")
+      (= case-id "custom") (= case-id "returned"))))
+
+(func exact-page-query?
+  :args (:any url :any mode :any run-id :any nonce)
+  :returns :boolean
+  :body
+  (and url (= url:searchParams:size 3)
+    (= url:search (template "?mode=" mode "&runId=" run-id "&nonce=" nonce))
+    (= (url:searchParams:get "mode") mode)
+    (= (url:searchParams:get "runId") run-id)
+    (= (url:searchParams:get "nonce") nonce)
+    (safe-nonce? nonce)))
+
+(func valid-current-url?
+  :args (:any entry :any run-id :string mode :string nonce)
+  :returns :boolean
+  :body
+  (bind valid (cell false))
+  (try
+    (bind current (new URL entry:hxCurrentUrl))
+    (reset! valid (and (= current:origin (template "http://127.0.0.1:" port))
+      (= current:pathname "/")
+      (exact-page-query? current mode run-id nonce)))
+    (catch error (reset! valid false)))
+  (express valid))
+
+(func expected-accept?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (= value "text/html"))
+
+(func parse-current-url
+  :args (:any value)
+  :returns :any
+  :body
+  (bind parsed (cell null))
+  (try
+    (reset! parsed (new URL value))
+    (catch error (reset! parsed null)))
+  (express parsed))
+
+(func valid-app-request?
+  :args (:any entry :any run-id :string case-id :string query :string body
+    :string request-type :string source :string target :string mode :string nonce)
+  :returns :boolean
+  :body
+  (and (safe-run-id? run-id)
+    (= entry:method "GET") (= entry:query query) (= entry:body body)
+    (= entry:contentType null) (expected-accept? entry:accept)
+    (= entry:hxRequest "true") (= entry:hxRequestType request-type)
+    (= entry:hxSource source) (= entry:hxTarget target)
+    (valid-current-url? entry run-id mode nonce)))
+
+(func make-page
+  :args (:any url)
+  :returns :any
+  :body
+  (bind mode (url:searchParams:get "mode"))
+  (bind run-id (url:searchParams:get "runId"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind valid (and (safe-run-id? run-id) (safe-nonce? nonce)
+    (or (= mode "upstream-esm") (= mode "upstream-classic")
+      (= mode "candidate-esm") (= mode "candidate-classic"))
+    (run-id-matches-mode? mode run-id)
+    (exact-page-query? url mode run-id nonce)))
+  (if (not valid)
+    (response 400 "invalid response host mode/run/nonce" "text/plain; charset=utf-8" null)
+    (do
+      (bind page (Deno:readTextFileSync "fixture/response-index.html"))
+      (bind core (if (= mode "upstream-classic")
+        "<script src=\"/upstream/htmx.js\"></script>"
+        (if (= mode "candidate-classic") "<script src=\"/candidate/classic.js\"></script>" "")))
+      (bind entry (if (= mode "upstream-esm") "/assets/response-upstream-esm-entry.js"
+        (if (= mode "candidate-esm") "/assets/response-candidate-esm-entry.js"
+          "/assets/response-classic-entry.js")))
+      (bind output-mode (page:replaceAll "__MODE__" mode))
+      (bind output-run (output-mode:replaceAll "__RUN_ID__" run-id))
+      (bind output-nonce (output-run:replaceAll "__NONCE__" nonce))
+      (bind output-core (output-nonce:replaceAll "__CORE_SCRIPT__" core))
+      (bind output-entry (output-core:replaceAll "__ENTRY_SCRIPT__" entry))
+      (response 200 output-entry "text/html; charset=utf-8" null))))
+
+(func script-path
+  :args (:string name)
+  :returns :string
+  :body
+  (template "target/lykn/build/htmx-v4-host/" name ".js"))
+
+(func response-case-spec
+  :args (:string case-id)
+  :returns :any
+  :body
+  (bind specs (new Map))
+  (specs:set "header" (array "/response/header" "header-action" "header-original"))
+  (specs:set "mutable-status" (array "/response/mutable" "mutable-action" "mutable-target"))
+  (specs:set "status-exact" (array "/response/status-exact" "status-exact" "status-target"))
+  (specs:set "status-pattern" (array "/response/status-pattern" "status-pattern" "status-target"))
+  (specs:set "status-noswap" (array "/response/status-noswap" "status-noswap" "status-target"))
+  (specs:set "status-exact-noswap" (array "/response/status-exact-noswap" "status-exact-noswap" "status-target"))
+  (specs:set "status-203" (array "/response/status-203" "status-203" "status-target"))
+  (specs:set "status-204" (array "/response/status-204" "status-204" "status-target"))
+  (specs:set "status-reserved" (array "/response/status-reserved" "status-reserved" "reserved-target"))
+  (specs:set "status-raw-trigger" (array "/response/status-raw-trigger" "status-raw-trigger" "raw-trigger-target"))
+  (specs:set "status-comma-trigger" (array "/response/status-comma-trigger" "status-comma-trigger" "comma-trigger-target"))
+  (specs:set "completed" (array "/response/completed" "completed-action" "completed-original"))
+  (specs:set "detached" (array "/response/detached" "detached-action" "detached-target"))
+  (specs:set "custom" (array "/response/custom" "custom-action" "custom-target"))
+  (specs:set "returned" (array "/response/returned" "returned-button" "custom-target"))
+  (specs:get case-id))
+
+(func expected-case?
+  :args (:any entry :any run-id :string case-id :string mode :string nonce)
+  :returns :boolean
+  :body
+  (bind spec (response-case-spec case-id))
+  (bind request-type (if (or (= case-id "header")
+    (or (= case-id "completed") (= case-id "detached"))) "full" "partial"))
+  (and spec (= entry:path (get spec 0))
+    (valid-app-request? entry run-id case-id (template "?runId=" run-id) ""
+      request-type (template "button#" (get spec 1))
+      (template "div#" (get spec 2)) mode nonce)))
+
+(func response-headers
+  :args (:string case-id)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (if (= case-id "header")
+    (do
+      (headers:set "HX-Retarget" "#header-panel")
+      (headers:set "HX-Reselect" ".chosen")
+      (headers:set "HX-Reswap" "innerHTML swapEmpty:false")
+      (headers:set "HX-Trigger" "{\"response-header-event\":{\"marker\":\"header-event-payload\",\"target\":\"#header-event-target\"}}"))
+    null)
+  (if (or (= case-id "completed") (= case-id "detached"))
+    (headers:set "HX-Trigger" (if (= case-id "completed")
+      "{\"response-completed-event\":{\"marker\":\"completed-trigger\",\"target\":\"#completed-sentinel\"}}"
+      "{\"response-detached-event\":{\"marker\":\"detached-trigger\",\"target\":\"#guard-sentinel\"}}"))
+    null)
+  (if (= case-id "completed")
+    (do
+      (headers:set "HX-Retarget" "#completed-sentinel")
+      (headers:set "HX-Reselect" ".completed-content")
+      (headers:set "HX-Reswap" "outerHTML"))
+    null)
+  (if (= case-id "status-raw-trigger")
+    (headers:set "HX-Trigger" "response-raw-event") null)
+  (if (= case-id "status-comma-trigger")
+    (headers:set "HX-Trigger" "response-comma-one, response-comma-two") null)
+  headers)
+
+(func response-body
+  :args (:string case-id :string run-id)
+  :returns :any
+  :body
+  (bind bodies (new Map))
+  (bodies:set "header" "<div><span class=\"chosen\">header-selected</span><span class=\"decoy\">header-decoy</span></div>")
+  (bodies:set "mutable-status" "mutable-response-body")
+  (bodies:set "status-exact" "exact-status-body")
+  (bodies:set "status-pattern" "pattern-status-body")
+  (bodies:set "status-noswap" "noswap-status-body")
+  (bodies:set "status-exact-noswap" "exact-noswap-body")
+  (bodies:set "status-203" "status-203-body")
+  (bodies:set "status-204" null)
+  (bodies:set "status-reserved" "<span id=\"reserved-result\">reserved-style-body</span>")
+  (bodies:set "status-raw-trigger" "raw-trigger-body")
+  (bodies:set "status-comma-trigger" "comma-trigger-body")
+  (bodies:set "completed" "<span class=\"completed-content\">completed-response-body</span>")
+  (bodies:set "detached" "<span class=\"detached-content\">detached-response-body</span>")
+  (bodies:set "custom" (template "<template id=\"inert-template\"><button id=\"returned-button\" type=\"button\" hx-get=\"/response/returned?runId=" run-id "\" hx-target=\"#custom-target\" hx-swap=\"innerHTML\">Click actual returned node</button></template>"))
+  (bodies:set "returned" "returned-node-second-response")
+  (bodies:get case-id))
+
+(func response-case-from-path
+  :args (:string path)
+  :returns :string
+  :body
+  (bind routes (new Map))
+  (routes:set "/response/header" "header")
+  (routes:set "/response/mutable" "mutable-status")
+  (routes:set "/response/status-exact" "status-exact")
+  (routes:set "/response/status-pattern" "status-pattern")
+  (routes:set "/response/status-noswap" "status-noswap")
+  (routes:set "/response/status-exact-noswap" "status-exact-noswap")
+  (routes:set "/response/status-203" "status-203")
+  (routes:set "/response/status-204" "status-204")
+  (routes:set "/response/status-reserved" "status-reserved")
+  (routes:set "/response/status-raw-trigger" "status-raw-trigger")
+  (routes:set "/response/status-comma-trigger" "status-comma-trigger")
+  (routes:set "/response/completed" "completed")
+  (routes:set "/response/detached" "detached")
+  (routes:set "/response/custom" "custom")
+  (routes:set "/response/returned" "returned")
+  (?? (routes:get path) "unknown"))
+
+(async (func handle-ack
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind query-ok (and (= url:searchParams:size 4)
+    (= url:search (template "?runId=" (url:searchParams:get "runId")
+      "&case=" (url:searchParams:get "case")
+      "&stage=" (url:searchParams:get "stage")
+      "&nonce=" (url:searchParams:get "nonce")))))
+  (bind run-id (url:searchParams:get "runId"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind stage (url:searchParams:get "stage"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind header (request:headers:get "X-Response-Ack"))
+  (bind body (if (= request:method "POST")
+    (await (bounded-body-text request "response-ack")) ""))
+  (bind key (template run-id ":" case-id))
+  (bind progress (?? (ack-progress:get key) 0))
+  (bind application (accepted-applications:get key))
+  (bind stages #a("after-request" "finally" "restored"))
+  (bind expected-stage (if (< progress stages:length) (get stages progress) null))
+  (bind accepted (and (= request:method "POST") query-ok
+    (safe-run-id? run-id)
+    (safe-response-case? case-id) stage expected-stage (= stage expected-stage)
+    application (= application:nonce nonce) (safe-nonce? nonce)
+    (< (Date:now) application:expiresAt)
+    (= header stage)
+    (= (request:headers:get "Content-Type") "text/plain;charset=UTF-8")
+    (= body (template "case=" case-id "&stage=" stage))))
+  (bind status (if accepted 200 400))
+  (bind entry (obj :method request:method :query url:search :runId run-id
+    :case case-id :stage stage :expectedStage expected-stage :progress progress
+    :header header :body body :accepted accepted :responseStatus status))
+  (acknowledgements:push entry)
+  (control-attempts:push entry)
+  (if accepted
+    (do
+      (ack-progress:set key (+ progress 1))
+      (accepted-acks:push entry)
+      (json-response status (obj :accepted true :runId run-id :case case-id
+        :stage stage :nonce nonce :sequence progress)))
+    (json-response status (obj :accepted false :reason "ack-mismatch-or-repeat" :actual entry)))))
+
+(async (func handle-application
+  :args (:any request :any url :any entry)
+  :returns :any
+  :body
+  (bind run-id (url:searchParams:get "runId"))
+  (bind page-url (parse-current-url entry:hxCurrentUrl))
+  (bind mode (if page-url (page-url:searchParams:get "mode") ""))
+  (bind nonce (if page-url (page-url:searchParams:get "nonce") ""))
+  (bind case-id (response-case-from-path url:pathname))
+  (bind valid (expected-case? entry run-id case-id mode nonce))
+  (if (not valid)
+    (json-response 422 (obj :accepted false :reason "method-query-header-or-control-mismatch" :actual entry))
+    (do
+      (bind page-url (parse-current-url entry:hxCurrentUrl))
+      (bind nonce (if page-url (page-url:searchParams:get "nonce") ""))
+      (bind case-key (template run-id ":" case-id))
+      (accepted-applications:set case-key (obj :runId run-id :case case-id
+        :nonce nonce :mode mode :acceptedAt (Date:now)
+        :expiresAt (+ (Date:now) 60000)))
+      (bind statuses (new Map))
+      (statuses:set "status-pattern" 202)
+      (statuses:set "status-noswap" 201)
+      (statuses:set "status-exact-noswap" 201)
+      (statuses:set "status-203" 203)
+      (statuses:set "status-204" 204)
+      (bind status (?? (statuses:get case-id) 200))
+      (bind headers (response-headers case-id))
+      (bind body (response-body case-id run-id))
+      (if (= case-id "header")
+        (response status body "text/html; charset=utf-8" headers)
+        (if (or (= case-id "completed") (= case-id "detached"))
+          (response status body "text/html; charset=utf-8" headers)
+          (response status body "text/html; charset=utf-8" headers)))))))
+
+(async (func handle-request
+  :args (:any request)
+  :returns :any
+  :body
+  (bind url (new URL request:url))
+  (bind path url:pathname)
+  (if (and (= request:method "GET") (= path "/health"))
+    (return (json-response 200 (obj :ok true :attempts attempts:length
+      :applicationArrivals application-arrivals:length :controlAttempts control-attempts:length
+      :acknowledgements acknowledgements:length :acceptedAcks accepted-acks:length
+      :serverErrors server-errors))))
+  (if (and (= request:method "GET") (= path "/receipts"))
+    (return (json-response 200 (obj :attempts attempts :applicationArrivals application-arrivals
+      :controlAttempts control-attempts :acknowledgements acknowledgements
+      :acceptedAcks accepted-acks :serverErrors server-errors))))
+  (if (and (= request:method "GET") (= path "/favicon.ico")) (return (empty-response 204)))
+  (if (= path "/response/ack") (return (await (handle-ack request url))))
+  (if (and (= request:method "GET") (= path "/")) (return (make-page url)))
+  (if (and (= request:method "GET") (= path "/assets/response-prelude.js"))
+    (return (await (read-static (script-path "response-prelude") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/response-host.js"))
+    (return (await (read-static (script-path "response-host") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/response-upstream-esm-entry.js"))
+    (return (await (read-static (script-path "response-upstream-esm-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/response-candidate-esm-entry.js"))
+    (return (await (read-static (script-path "response-candidate-esm-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/response-classic-entry.js"))
+    (return (await (read-static (script-path "response-classic-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.js"))
+    (return (await (read-static (template upstream-dist "/htmx.js") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.esm.js"))
+    (return (await (read-static (template upstream-dist "/htmx.esm.js") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (path:startsWith "/candidate/"))
+    (do
+      (bind name (path:slice 11))
+      (if (or (= name "mod.js") (= name "runtime.js") (= name "v4-runtime.js") (= name "v4-hcon.js"))
+        (return (await (read-static (template candidate-dist "/" name) "text/javascript; charset=utf-8")))
+        (if (= name "classic.js")
+          (return (await (read-static candidate-classic "text/javascript; charset=utf-8")))
+          null))))
+  (bind entry (mark-attempt request url))
+  (await (handle-application request url entry))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

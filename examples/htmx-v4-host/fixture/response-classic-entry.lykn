@@ -1,0 +1,4 @@
+(import "/assets/response-host.js" (activate-response-host))
+(if (not globalThis:htmx)
+  (throw (new Error "classic runtime did not install globalThis.htmx")))
+(activate-response-host globalThis:htmx document:body:dataset:mode)

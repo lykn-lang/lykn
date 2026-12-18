@@ -1,0 +1,5 @@
+(import "/upstream/htmx.esm.js" upstream-htmx)
+(import "/assets/response-host.js" (activate-response-host))
+(if (!= globalThis:htmx upstream-htmx)
+  (throw (new Error "upstream ESM did not install its imported runtime globally")))
+(activate-response-host upstream-htmx "upstream-esm")
