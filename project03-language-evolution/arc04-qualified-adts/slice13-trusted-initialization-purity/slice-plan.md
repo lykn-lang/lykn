@@ -103,7 +103,10 @@ authenticated owner allocation and namespace IIFE hints. Its
 records independent acceptance of that gate. The
 [pinned esbuild gate](artifacts/native-bundle-removal-gate.md) measured
 partial removal. Public ABI projections and exclusive intrinsic captures
-remain. Top-level TDZ differs for this bundling route. Promotion is held.
+remain. The [repair proposal](artifacts/removal-repair-proposal.md) scopes
+the two native checkpoints and awaits operator approval before source
+changes. The [separate esbuild TDZ discovery](../../../backlog/discoveries.md#d-2612-estz--esbuild-changes-the-top-level-forward-alias-tdz-error)
+tracks the observed compatibility difference. Promotion is held.
 
 ## Sequence after approval
 
@@ -181,6 +184,9 @@ The reserved compiler task branch is
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-18 v1.5. Propose native public-case and host-capture changes for
+  review. Track esbuild TDZ compatibility separately.
 
 - 2026-12-18 v1.4. Record the adverse pinned esbuild whole-graph check
   and the ordinary/stable top-level TDZ comparison.
