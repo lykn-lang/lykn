@@ -46,3 +46,8 @@ The pinned bundler changed top-level TDZ error class in both build modes,
 with no argument evaluation before failure. TI-03 retains that outstanding
 compatibility gate. Promotion and the paired optimized-route Book lesson
 remain held.
+
+2026-12-18 scope proposal. The [two retention repairs](artifacts/removal-repair-proposal.md)
+await operator approval. TI-02 and LC-06 retain the actual whole-graph gate.
+The [separate TDZ entry](../../../backlog/discoveries.md#d-2612-estz--esbuild-changes-the-top-level-forward-alias-tdz-error)
+records the TI-03 compatibility decision and its surviving proof obligation.
