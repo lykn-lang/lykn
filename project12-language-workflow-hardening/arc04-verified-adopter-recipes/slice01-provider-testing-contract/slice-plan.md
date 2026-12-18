@@ -1,6 +1,6 @@
 # S01 — Verify and teach the generated provider testing contract
 
-Status: open, read-first checkpoint reviewed; phase2 released on committed checkpoint communication. Version1.1,2026-12-17.
+Status: open, original and01+02 read-first checkpoints reviewed; corrected phase2 released on committed checkpoint communication. Version1.2,2026-12-17.
 Owns D-2612-PTST/DX08 and Arc04R01; [arc](../arc-plan.md), [ledger](ledger.md).
 
 ## Outcome, inputs and authority
@@ -122,6 +122,11 @@ claim unsnapshotted full-source intermediate harnesses were archived. No empty
 closing/verification/retro files at opening.
 
 ## Assignment history
+
+- 2026-12-17: source-cited01+02 readbacks reviewed against actual definitions;
+  independent clean6b/3175 HEAD/status/index and sole command's completed0/490
+  checked before correction. Committed reviewed release in cc-evidence.md.
+  Two issued follow-ups use2/5 budget; one semantic wording repair, no reset.
 
 - 2026-12-17 iteration02: explicitly supersedes only01's redundant fullcheck
   repeat after actual cc01 check0/490docs. Retain that proof at6b only when

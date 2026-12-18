@@ -52,3 +52,33 @@ product checks. CC may then append its actual attempts here without planning Git
 The renderer still requires its separate immediate FOUR otheractor checks/release.
 The real consumer-lock recommendation is reader guidance, not authorization to
 commit disposable fixtures or any sixth product path. All P02–P10 gates remain.
+
+## Iteration 01 intake and held attempt
+
+Read cc-prompt-iteration01.md and both affected candidate paragraphs in context. Source 6b53630be82c33a62bfa01905211da8541cacca7 and Book 3175d64dfa818a4ef81c5a9c4335625ec92cabe7 have empty porcelain status and empty cached diffs. The generated README and Book30 overstate acquisition lock ownership. packages/lang/macro-imports-deno.js:133–200 runs deno info --json and separate metadata/file fetches, with await_fetch at 250–256 invoking deno eval without explicit compiler lock flags. crates/lykn-cli/src/test_compiler.rs:70–75,112–120 supplies materialized compiler config and lock with frozen-lockfile=true for the test evaluator. This establishes the evaluator boundary, not a universal statement about ambient acquisition configuration. Correct only the two affected paragraphs after CDC release. Other three prose paths retain the runtime/compiler distinction.
+
+Original candidate make check completed exit 0 in SOURCE/target/p12-a04/s01/cc01/check01.log, including 490 documentation tests passed. Its results belong to 6b53630b/3175d64 only. No further gates or edits started pending review.
+
+## Iteration 02 intake
+
+Read cc-prompt-iteration02.md. The original make check exit 0 at source 6b53630b retains its actual coverage only. Subject to confirming the subsequent diff is confined to the two prose corrections with no executable fence drift, its unchanged executable/config/test coverage applies without repeating it. A fresh make fresh-artifacts, corrected embedded provider, current focused integration, publishing, five packages, citations, both visible unrun npm receipts, real provider and frozen replay, macro/embedded identities, Book fences and normal formats remain required. No current gate or candidate wording is accepted yet. No edits or additional gates started.
+
+### CDC reviewed01+02 pre-edit release
+
+CDC independently read the actual01/02 readbacks and source definitions: nested
+info/fetch argument lists do not supply the evaluator's explicit frozen lock;
+test_compiler.rs112–120 does. Native independent current HEAD/status/index
+checks again confirm exact6b53630be82c33a62bfa01905211da8541cacca7 and
+3175d64dfa818a4ef81c5a9c4335625ec92cabe7, all empty. The sole old running
+command completed; actual check01.log ends All checks passed/490docs0failed.
+No dependent correction preceded this review. On communication of this committed
+record's actual SHA, CC is released to the two prose corrections and current
+gates under01 as explicitly amended by02. Exclusive product ownership remains
+CC; CDC runs no competing product checks. Both issued follow-ups count2/5;
+there is one actual semantic wording repair, no budget reset. P01 remains done
+for actual initial and follow-up chronology, not technical acceptance.
+
+Old6b fullcheck coverage may support only independently established unchanged
+code/config/tests/fences. Corrected embedded README bytes require a new actual
+host and real freshly generated output; old/new native-byte equality is neither
+expected nor claimed. All other current proof and Book output handshakes remain.
