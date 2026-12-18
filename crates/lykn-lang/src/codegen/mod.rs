@@ -34,10 +34,18 @@ pub mod precedence;
 
 use crate::ast::sexpr::{NativeInitializerRole, SExpr};
 use crate::error::LyknError;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use emit::emit_statement;
 use format::{JsWriter, ModuleSpecifierResolver};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct NativeCaseProjectionExpectation {
+    pub(crate) source_ordinal: usize,
+    pub(crate) case_occurrence: usize,
+    pub(crate) case_key: String,
+    pub(crate) exported_name: String,
+}
 
 /// Emit a module (list of kernel forms) as JavaScript source text.
 ///
@@ -64,8 +72,13 @@ pub(crate) fn emit_module_js_with_native_initializer_hints(
     forms: &[SExpr],
     resolver: ModuleSpecifierResolver,
     expected_initializers: &[usize],
+    expected_case_projections: &[NativeCaseProjectionExpectation],
 ) -> Result<String, LyknError> {
-    validate_native_initializer_provenance(forms, expected_initializers)?;
+    validate_native_initializer_provenance(
+        forms,
+        expected_initializers,
+        expected_case_projections,
+    )?;
     emit_module_js_inner(forms, &[], Some(resolver), true)
 }
 
@@ -146,6 +159,7 @@ fn emit_module_js_inner(
 fn validate_native_initializer_provenance(
     forms: &[SExpr],
     expected: &[usize],
+    expected_case_projections: &[NativeCaseProjectionExpectation],
 ) -> Result<(), LyknError> {
     fn invalid() -> LyknError {
         LyknError::Codegen(crate::diagnostics::Diagnostic {
@@ -166,13 +180,41 @@ fn validate_native_initializer_provenance(
         }
     }
 
-    let expected_ordinals = expected.iter().copied().collect::<HashSet<_>>();
-    if expected_ordinals.len() != expected.len() {
+    if !expected
+        .windows(2)
+        .all(|ordinals| ordinals[0] < ordinals[1])
+    {
         return Err(invalid());
     }
-    let mut owners = HashSet::new();
-    let mut namespaces = HashSet::new();
-    for form in forms {
+    let expected_ordinals = expected.iter().copied().collect::<HashSet<_>>();
+    let mut cases_by_owner = HashMap::<usize, Vec<&NativeCaseProjectionExpectation>>::new();
+    for projection in expected_case_projections {
+        if !expected_ordinals.contains(&projection.source_ordinal) {
+            return Err(invalid());
+        }
+        cases_by_owner
+            .entry(projection.source_ordinal)
+            .or_default()
+            .push(projection);
+    }
+    for projections in cases_by_owner.values() {
+        if !projections
+            .windows(2)
+            .all(|cases| cases[0].case_occurrence < cases[1].case_occurrence)
+            || projections
+                .iter()
+                .enumerate()
+                .any(|(index, case)| case.case_occurrence != index)
+        {
+            return Err(invalid());
+        }
+    }
+
+    let mut namespace_positions = HashMap::new();
+    let mut namespace_bindings = HashMap::new();
+    let mut projection_bindings = HashMap::new();
+    let mut actual_roles = Vec::new();
+    for (form_index, form) in forms.iter().enumerate() {
         let Some(values) = form.as_list() else {
             if count_marks(form) != 0 {
                 return Err(invalid());
@@ -190,20 +232,19 @@ fn validate_native_initializer_provenance(
         if marks != 1 || values.len() != 3 || values[0].as_form_head() != Some("const") {
             return Err(invalid());
         }
-        if !values[1].is_atom() {
+        let Some(binding) = values[1].as_atom() else {
             return Err(invalid());
-        }
+        };
         let Some(initializer) = values[2].as_list() else {
             return Err(invalid());
         };
+        actual_roles.push((marker.source_ordinal, marker.role));
         match marker.role {
             NativeInitializerRole::OwnerTokenAllocation => {
                 if initializer.len() != 1 || initializer[0].as_atom().is_none() {
                     return Err(invalid());
                 }
-                if !expected_ordinals.contains(&marker.source_ordinal)
-                    || !owners.insert(marker.source_ordinal)
-                {
+                if !expected_ordinals.contains(&marker.source_ordinal) {
                     return Err(invalid());
                 }
             }
@@ -229,15 +270,107 @@ fn validate_native_initializer_provenance(
                     return Err(invalid());
                 }
                 if !expected_ordinals.contains(&marker.source_ordinal)
-                    || !namespaces.insert(marker.source_ordinal)
+                    || namespace_positions
+                        .insert(marker.source_ordinal, form_index)
+                        .is_some()
+                {
+                    return Err(invalid());
+                }
+                namespace_bindings.insert(marker.source_ordinal, binding.to_owned());
+            }
+            NativeInitializerRole::PublicCaseProjection { case_occurrence } => {
+                let Some(expected_case) = cases_by_owner
+                    .get(&marker.source_ordinal)
+                    .and_then(|cases| cases.get(case_occurrence))
+                    .filter(|case| case.case_occurrence == case_occurrence)
+                else {
+                    return Err(invalid());
+                };
+                if initializer.len() != 3
+                    || initializer[0].as_form_head() != Some("get")
+                    || initializer[1].as_atom().is_none()
+                    || !matches!(
+                        &initializer[2],
+                        SExpr::String { value, .. } if value == &expected_case.case_key
+                    )
+                {
+                    return Err(invalid());
+                }
+                let Some(namespace_position) =
+                    namespace_positions.get(&marker.source_ordinal).copied()
+                else {
+                    return Err(invalid());
+                };
+                let Some(namespace_binding) = namespace_bindings.get(&marker.source_ordinal) else {
+                    return Err(invalid());
+                };
+                if form_index != namespace_position + case_occurrence + 1
+                    || initializer[1].as_atom() != Some(namespace_binding)
+                {
+                    return Err(invalid());
+                }
+                if projection_bindings
+                    .insert(expected_case.exported_name.as_str(), binding.to_owned())
+                    .is_some()
                 {
                     return Err(invalid());
                 }
             }
         }
     }
-    if owners != expected_ordinals || namespaces != expected_ordinals {
+    let mut expected_roles = Vec::new();
+    for source_ordinal in expected {
+        expected_roles.push((*source_ordinal, NativeInitializerRole::OwnerTokenAllocation));
+        expected_roles.push((*source_ordinal, NativeInitializerRole::NamespaceIife));
+        if let Some(projections) = cases_by_owner.get(source_ordinal) {
+            expected_roles.extend(projections.iter().map(|projection| {
+                (
+                    *source_ordinal,
+                    NativeInitializerRole::PublicCaseProjection {
+                        case_occurrence: projection.case_occurrence,
+                    },
+                )
+            }));
+        }
+    }
+    if actual_roles != expected_roles {
         return Err(invalid());
+    }
+
+    let mut exported_locals = HashMap::<&str, Vec<&str>>::new();
+    for names in forms
+        .iter()
+        .filter_map(SExpr::as_list)
+        .filter(|values| values.first().and_then(SExpr::as_form_head) == Some("export"))
+        .filter_map(|values| values.get(1).and_then(SExpr::as_list))
+        .filter(|names| names.first().and_then(SExpr::as_form_head) == Some("names"))
+    {
+        for spec in names.iter().skip(1) {
+            let mapping = match spec.as_list() {
+                Some(alias) if alias.first().and_then(SExpr::as_form_head) == Some("alias") => {
+                    Some((
+                        alias.get(1).and_then(SExpr::as_atom),
+                        alias.get(2).and_then(SExpr::as_atom),
+                    ))
+                }
+                _ => spec.as_atom().map(|name| (Some(name), Some(name))),
+            };
+            if let Some((Some(local), Some(exported))) = mapping {
+                exported_locals.entry(exported).or_default().push(local);
+            }
+        }
+    }
+    for expected_case in expected_case_projections {
+        let Some(local_binding) = projection_bindings.get(expected_case.exported_name.as_str())
+        else {
+            return Err(invalid());
+        };
+        if !exported_locals
+            .get(expected_case.exported_name.as_str())
+            .is_some_and(|locals| locals.as_slice() == [local_binding.as_str()])
+        {
+            return Err(invalid());
+        }
     }
     Ok(())
 }
@@ -291,6 +424,7 @@ mod tests {
     fn marked_initializer(
         source_ordinal: usize,
         role: NativeInitializerRole,
+        binding: &str,
         initializer: SExpr,
     ) -> SExpr {
         let mut declaration = atom("const");
@@ -298,66 +432,260 @@ mod tests {
             source_ordinal,
             role,
         });
-        list(vec![declaration, atom("owner"), initializer])
+        list(vec![declaration, atom(binding), initializer])
     }
 
     #[test]
-    fn native_initializer_writer_rejects_lost_duplicate_and_malformed_roles() {
+    fn native_initializer_writer_validates_exact_public_case_projection_authority() {
         use NativeInitializerRole::{NamespaceIife, OwnerTokenAllocation};
 
         let owner = marked_initializer(
             4,
             OwnerTokenAllocation,
+            "__lykn_adt_v1_owner_Owner",
             list(vec![atom("lyknIntrinsicSymbol0")]),
         );
-        let initializer = marked_initializer(
+        let namespace = marked_initializer(
             4,
             NamespaceIife,
+            "Owner",
             list(vec![list(vec![
                 atom("=>"),
                 list(vec![]),
                 list(vec![atom("return"), list(vec![atom("object")])]),
             ])]),
         );
+        let projection = marked_initializer(
+            4,
+            NativeInitializerRole::PublicCaseProjection { case_occurrence: 0 },
+            "localCase",
+            list(vec![atom("get"), atom("Owner"), str_lit("One")]),
+        );
+        let exports = list(vec![
+            atom("export"),
+            list(vec![
+                atom("names"),
+                list(vec![
+                    atom("alias"),
+                    atom("localCase"),
+                    atom("__lykn_adt_v1_case_Owner_One"),
+                ]),
+            ]),
+        ]);
+        let expected_case = NativeCaseProjectionExpectation {
+            source_ordinal: 4,
+            case_occurrence: 0,
+            case_key: "One".to_owned(),
+            exported_name: "__lykn_adt_v1_case_Owner_One".to_owned(),
+        };
+        let valid = vec![
+            owner.clone(),
+            namespace.clone(),
+            projection.clone(),
+            exports.clone(),
+        ];
         assert!(
-            validate_native_initializer_provenance(&[owner.clone(), initializer.clone()], &[4])
-                .is_ok()
+            validate_native_initializer_provenance(
+                &valid,
+                &[4],
+                std::slice::from_ref(&expected_case),
+            )
+            .is_ok()
         );
 
         assert!(
-            validate_native_initializer_provenance(std::slice::from_ref(&owner), &[4]).is_err()
-        );
-        let duplicate = marked_initializer(
-            4,
-            OwnerTokenAllocation,
-            list(vec![atom("lyknIntrinsicSymbol0")]),
-        );
-        let other = marked_initializer(
-            5,
-            NamespaceIife,
-            list(vec![list(vec![
-                atom("=>"),
-                list(vec![]),
-                list(vec![atom("return"), list(vec![atom("object")])]),
-            ])]),
-        );
-        assert!(
             validate_native_initializer_provenance(
-                &[owner.clone(), duplicate, initializer.clone(), other],
-                &[4, 5]
+                &valid[..2],
+                &[4],
+                std::slice::from_ref(&expected_case)
             )
             .is_err()
         );
-        let malformed = marked_initializer(
-            4,
-            NamespaceIife,
-            list(vec![list(vec![
-                atom("=>"),
-                list(vec![]),
-                atom("not-an-iife"),
-            ])]),
+
+        let duplicate = vec![
+            owner.clone(),
+            namespace.clone(),
+            projection.clone(),
+            projection.clone(),
+            exports.clone(),
+        ];
+        assert!(
+            validate_native_initializer_provenance(
+                &duplicate,
+                &[4],
+                std::slice::from_ref(&expected_case)
+            )
+            .is_err()
         );
-        assert!(validate_native_initializer_provenance(&[owner, malformed], &[4]).is_err());
+
+        let wrong_receiver = marked_initializer(
+            4,
+            NativeInitializerRole::PublicCaseProjection { case_occurrence: 0 },
+            "localCase",
+            list(vec![atom("get"), atom("OtherOwner"), str_lit("One")]),
+        );
+        assert!(
+            validate_native_initializer_provenance(
+                &[
+                    owner.clone(),
+                    namespace.clone(),
+                    wrong_receiver,
+                    exports.clone()
+                ],
+                &[4],
+                std::slice::from_ref(&expected_case),
+            )
+            .is_err()
+        );
+
+        let wrong_key = marked_initializer(
+            4,
+            NativeInitializerRole::PublicCaseProjection { case_occurrence: 0 },
+            "localCase",
+            list(vec![atom("get"), atom("Owner"), str_lit("Two")]),
+        );
+        assert!(
+            validate_native_initializer_provenance(
+                &[owner.clone(), namespace.clone(), wrong_key, exports.clone()],
+                &[4],
+                std::slice::from_ref(&expected_case),
+            )
+            .is_err()
+        );
+
+        let wrong_occurrence = marked_initializer(
+            4,
+            NativeInitializerRole::PublicCaseProjection { case_occurrence: 1 },
+            "localCase",
+            list(vec![atom("get"), atom("Owner"), str_lit("One")]),
+        );
+        assert!(
+            validate_native_initializer_provenance(
+                &[
+                    owner.clone(),
+                    namespace.clone(),
+                    wrong_occurrence,
+                    exports.clone(),
+                ],
+                &[4],
+                std::slice::from_ref(&expected_case),
+            )
+            .is_err()
+        );
+
+        let wrong_destination = list(vec![
+            atom("export"),
+            list(vec![
+                atom("names"),
+                list(vec![
+                    atom("alias"),
+                    atom("otherLocal"),
+                    atom("__lykn_adt_v1_case_Owner_One"),
+                ]),
+            ]),
+        ]);
+        assert!(
+            validate_native_initializer_provenance(
+                &[
+                    owner.clone(),
+                    namespace.clone(),
+                    projection.clone(),
+                    wrong_destination
+                ],
+                &[4],
+                std::slice::from_ref(&expected_case),
+            )
+            .is_err()
+        );
+
+        let duplicate_export = list(vec![
+            atom("export"),
+            list(vec![
+                atom("names"),
+                list(vec![
+                    atom("alias"),
+                    atom("localCase"),
+                    atom("__lykn_adt_v1_case_Owner_One"),
+                ]),
+                list(vec![
+                    atom("alias"),
+                    atom("otherLocal"),
+                    atom("__lykn_adt_v1_case_Owner_One"),
+                ]),
+            ]),
+        ]);
+        assert!(
+            validate_native_initializer_provenance(
+                &[
+                    owner.clone(),
+                    namespace.clone(),
+                    projection.clone(),
+                    duplicate_export,
+                ],
+                &[4],
+                std::slice::from_ref(&expected_case),
+            )
+            .is_err()
+        );
+
+        let swapped_first = marked_initializer(
+            4,
+            NativeInitializerRole::PublicCaseProjection { case_occurrence: 1 },
+            "caseOne",
+            list(vec![atom("get"), atom("Owner"), str_lit("One")]),
+        );
+        let swapped_second = marked_initializer(
+            4,
+            NativeInitializerRole::PublicCaseProjection { case_occurrence: 0 },
+            "caseTwo",
+            list(vec![atom("get"), atom("Owner"), str_lit("Two")]),
+        );
+        let two_cases = [
+            NativeCaseProjectionExpectation {
+                source_ordinal: 4,
+                case_occurrence: 0,
+                case_key: "One".to_owned(),
+                exported_name: "__lykn_adt_v1_case_Owner_One".to_owned(),
+            },
+            NativeCaseProjectionExpectation {
+                source_ordinal: 4,
+                case_occurrence: 1,
+                case_key: "Two".to_owned(),
+                exported_name: "__lykn_adt_v1_case_Owner_Two".to_owned(),
+            },
+        ];
+        let two_case_exports = list(vec![
+            atom("export"),
+            list(vec![
+                atom("names"),
+                atom("__lykn_adt_v1_case_Owner_One"),
+                atom("__lykn_adt_v1_case_Owner_Two"),
+            ]),
+        ]);
+        assert!(
+            validate_native_initializer_provenance(
+                &[
+                    owner.clone(),
+                    namespace.clone(),
+                    swapped_first,
+                    swapped_second,
+                    two_case_exports,
+                ],
+                &[4],
+                &two_cases,
+            )
+            .is_err()
+        );
+
+        let nested_mark = list(vec![atom("console:log"), projection.clone()]);
+        assert!(
+            validate_native_initializer_provenance(
+                &[owner, namespace, nested_mark, exports],
+                &[4],
+                std::slice::from_ref(&expected_case),
+            )
+            .is_err()
+        );
     }
 
     #[test]

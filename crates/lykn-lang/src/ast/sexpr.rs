@@ -58,8 +58,8 @@ pub struct AtomData {
     /// after macro expansion. Clones preserve the occurrence through nested
     /// classification and emission.
     qualified_pattern: Option<QualifiedPatternId>,
-    /// Private authority minted by the strict Source emitter for the two ADT
-    /// initializer operations eligible for native stable-host hints.
+    /// Private authority minted by the strict Source emitter for ADT
+    /// declarations eligible for native stable-host hints.
     native_initializer: Option<Box<NativeInitializerMark>>,
 }
 
@@ -69,6 +69,7 @@ pub struct AtomData {
 pub(crate) enum NativeInitializerRole {
     OwnerTokenAllocation,
     NamespaceIife,
+    PublicCaseProjection { case_occurrence: usize },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

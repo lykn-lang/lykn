@@ -52,11 +52,38 @@ pub fn emit_stable_host_module_js(
     resolver: crate::codegen::format::ModuleSpecifierResolver,
 ) -> Result<String, crate::error::LyknError> {
     let expected_initializers = unit.active_local_type_ordinals().collect::<Vec<_>>();
+    let mut expected_case_projections = Vec::new();
+    for source_ordinal in &expected_initializers {
+        if !unit.public_local_type_at(*source_ordinal) {
+            continue;
+        }
+        let declaration = unit.declared_type_at(*source_ordinal).ok_or_else(|| {
+            crate::error::LyknError::Codegen(crate::diagnostics::Diagnostic {
+                severity: crate::diagnostics::Severity::Error,
+                message: "native public case projection provenance was lost".to_owned(),
+                span: crate::reader::source_loc::Span::default(),
+                suggestion: None,
+            })
+        })?;
+        let owner = crate::codegen::names::to_js_identifier(declaration.name);
+        expected_case_projections.extend(declaration.constructors.iter().enumerate().map(
+            |(case_occurrence, constructor)| {
+                let case_key = crate::codegen::names::to_js_identifier(&constructor.name);
+                crate::codegen::NativeCaseProjectionExpectation {
+                    source_ordinal: *source_ordinal,
+                    case_occurrence,
+                    exported_name: format!("__lykn_adt_v1_case_{owner}_{case_key}"),
+                    case_key,
+                }
+            },
+        ));
+    }
     let forms = emit_kernel(unit, false, true)?;
     crate::codegen::emit_module_js_with_native_initializer_hints(
         &forms,
         resolver,
         &expected_initializers,
+        &expected_case_projections,
     )
 }
 
@@ -435,7 +462,7 @@ mod tests {
         let resolver: crate::codegen::format::ModuleSpecifierResolver =
             std::sync::Arc::new(|_, _| Ok(None));
         let native = emit_stable_host_module_js(&unit, resolver).expect("native source emits");
-        assert_eq!(native.matches("/* @__PURE__ */").count(), 4, "{native}");
+        assert_eq!(native.matches("/* @__PURE__ */").count(), 8, "{native}");
         assert_eq!(
             native
                 .matches(" = /* @__PURE__ */ lyknIntrinsicSymbol")
@@ -452,6 +479,18 @@ mod tests {
             "{native}"
         );
         assert!(native.contains("lookalike = (() => 7)()"), "{native}");
+        assert!(
+            native.contains(
+                "const __lykn_adt_v1_case_Box_Box = /* @__PURE__ */ (() => Box[\"Box\"])();"
+            ),
+            "{native}"
+        );
+        assert!(
+            native.contains(
+                "const __lykn_adt_v1_case_Flag_Off = /* @__PURE__ */ (() => Flag[\"Off\"])();"
+            ),
+            "{native}"
+        );
     }
 
     #[test]

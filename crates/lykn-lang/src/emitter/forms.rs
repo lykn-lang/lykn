@@ -4309,14 +4309,21 @@ fn emit_active_local_type(
         list(vec![initializer_function]),
     ]));
     if ctx.public_local_type {
-        for constructor in constructors {
+        for (case_occurrence, constructor) in constructors.iter().enumerate() {
             let public_name = format!(
                 "__lykn_adt_v1_case_{}_{}",
                 crate::codegen::names::to_js_identifier(name),
                 crate::codegen::names::to_js_identifier(&constructor.name)
             );
+            let mut declaration_head = atom("const");
+            if let Some(source_ordinal) = ctx.native_initializer_source_ordinal {
+                declaration_head.mark_native_initializer(NativeInitializerMark {
+                    source_ordinal,
+                    role: NativeInitializerRole::PublicCaseProjection { case_occurrence },
+                });
+            }
             emitted.push(list(vec![
-                atom("const"),
+                declaration_head,
                 atom(&public_name),
                 list(vec![
                     atom("get"),

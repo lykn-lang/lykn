@@ -353,15 +353,11 @@ fn emit_list(w: &mut JsWriter, values: &[SExpr], parent_prec: u8) -> Result<(), 
     match head {
         // ── Declarations ───────────────────────────────────────────
         "const" | "let" | "var" => {
-            let pure_initializer = w.native_initializer_hints()
-                && values[0].native_initializer_mark().is_some_and(|mark| {
-                    matches!(
-                        mark.role,
-                        crate::ast::sexpr::NativeInitializerRole::OwnerTokenAllocation
-                            | crate::ast::sexpr::NativeInitializerRole::NamespaceIife
-                    )
-                });
-            emit_declaration(w, head, args, pure_initializer)?;
+            let initializer_role = w
+                .native_initializer_hints()
+                .then(|| values[0].native_initializer_mark().map(|mark| mark.role))
+                .flatten();
+            emit_declaration(w, head, args, initializer_role)?;
         }
 
         // ── Functions ──────────────────────────────────────────────
@@ -591,7 +587,7 @@ fn emit_declaration(
     w: &mut JsWriter,
     kind: &str,
     args: &[SExpr],
-    pure_initializer: bool,
+    initializer_role: Option<crate::ast::sexpr::NativeInitializerRole>,
 ) -> Result<(), LyknError> {
     // (const binding) or (const binding init)
     w.write(kind);
@@ -604,10 +600,19 @@ fn emit_declaration(
     emit_pattern(w, &args[0])?;
     if args.len() >= 2 {
         w.write(" = ");
-        if pure_initializer {
+        if initializer_role.is_some() {
             w.write("/* @__PURE__ */ ");
         }
-        emit_expr(w, &args[1], 0)?;
+        if matches!(
+            initializer_role,
+            Some(crate::ast::sexpr::NativeInitializerRole::PublicCaseProjection { .. })
+        ) {
+            w.write("(() => ");
+            emit_expr(w, &args[1], 0)?;
+            w.write(")()");
+        } else {
+            emit_expr(w, &args[1], 0)?;
+        }
     }
     w.semicolon();
     Ok(())
