@@ -1,0 +1,111 @@
+(import-macros "testing" (test is-equal))
+
+(import "htmx/v4-request-queue.js" (make-request-queue))
+
+(test
+  "queue admits first request without invoking its run callback"
+  (bind queue (make-request-queue))
+  (bind started (cell 0))
+  (bind run (fn () (swap! started (fn (:number value) (+ value 1)))))
+  (bind abort (fn () null))
+  (is-equal (queue:admit "queue first" run abort) "run")
+  (is-equal (express started) 0)
+  (queue:continue abort)
+  (is-equal (express started) 0))
+
+(test
+  "queue first retains one pending run and drops the next"
+  (bind queue (make-request-queue))
+  (bind first-abort (fn () null))
+  (bind called (cell 0))
+  (bind waiter (fn () (swap! called (fn (:number value) (+ value 1)))))
+  (is-equal (queue:admit "queue first" waiter first-abort) "run")
+  (is-equal (queue:admit "queue first" waiter (fn () null)) "queued")
+  (is-equal (queue:admit "queue first" waiter (fn () null)) "dropped")
+  (queue:continue first-abort)
+  (is-equal (express called) 1))
+
+(test
+  "queue all preserves FIFO and queue last replaces its waiter"
+  (bind all (make-request-queue))
+  (bind all-started (cell #a()))
+  (bind all-started-array (express all-started))
+  (bind owner (fn () null))
+  (bind two-abort (fn () null))
+  (bind three-abort (fn () null))
+  (bind two (fn ()
+    (all:admit "queue all" (fn () null) two-abort)
+    (all-started-array:push 2)))
+  (bind three (fn ()
+    (all:admit "queue all" (fn () null) three-abort)
+    (all-started-array:push 3)))
+  (is-equal (all:admit "queue first" (fn () null) owner) "run")
+  (is-equal (all:admit "queue all" two (fn () null)) "queued")
+  (is-equal (all:admit "queue all" three (fn () null)) "queued")
+  (all:continue owner)
+  (is-equal (express all-started) #a(2))
+  (all:continue two-abort)
+  (is-equal (express all-started) #a(2 3))
+  (bind last (make-request-queue))
+  (bind last-started (cell #a()))
+  (bind last-started-array (express last-started))
+  (bind last-owner (fn () null))
+  (bind last-abort (fn () null))
+  (bind last-run (fn ()
+    (last:admit "queue last" (fn () null) last-abort)
+    (last-started-array:push 3)))
+  (is-equal (last:admit "queue first" (fn () null) last-owner) "run")
+  (is-equal (last:admit "queue last" (fn () (last-started-array:push 2)) (fn () null)) "queued")
+  (is-equal (last:admit "queue last" last-run (fn () null)) "queued")
+  (last:continue last-owner)
+  (is-equal (express last-started) #a(3)))
+
+(test
+  "replace clears pending work and stale continuation cannot unlock owner"
+  (bind queue (make-request-queue))
+  (bind ran (cell 0))
+  (bind old-abort (fn () null))
+  (bind new-abort (fn () null))
+  (bind stale-waiter (fn () (swap! ran (fn (:number value) (+ value 1)))))
+  (is-equal (queue:admit "queue first" stale-waiter old-abort) "run")
+  (is-equal (queue:admit "queue all" stale-waiter (fn () null)) "queued")
+  (is-equal (queue:admit "replace" stale-waiter new-abort) "run")
+  (is-equal (queue:admit "queue all" stale-waiter (fn () null)) "queued")
+  (queue:continue old-abort)
+  (is-equal (express ran) 0)
+  (queue:continue new-abort)
+  (is-equal (express ran) 1))
+
+(test
+  "abort strategy displaces an abortable current request"
+  (bind queue (make-request-queue))
+  (bind aborted (cell 0))
+  (bind first-abort (fn () (swap! aborted (fn (:number value) (+ value 1)))))
+  (bind next-abort (fn () "abort result"))
+  (is-equal (queue:admit "abort" (fn () null) first-abort) "run")
+  (is-equal (queue:admit "queue first" (fn () null) next-abort) "run")
+  (is-equal (express aborted) 1)
+  (is-equal (queue:continue first-abort) undefined)
+  (is-equal (queue:abort) undefined)
+  (is-equal (express aborted) 1))
+
+(test
+  "drop and abort reject pending requests under a nonabortable owner"
+  (bind queue (make-request-queue))
+  (bind owner (fn () null))
+  (is-equal (queue:admit "queue first" (fn () null) owner) "run")
+  (is-equal (queue:admit "drop" (fn () null) (fn () null)) "dropped")
+  (is-equal (queue:admit "abort" (fn () null) (fn () null)) "dropped"))
+
+(test
+  "continue ignores a callback with different identity"
+  (bind queue (make-request-queue))
+  (bind calls (cell 0))
+  (bind owner (fn () null))
+  (bind waiter (fn () (swap! calls (fn (:number value) (+ value 1)))))
+  (is-equal (queue:admit "queue first" waiter owner) "run")
+  (is-equal (queue:admit "queue first" waiter (fn () null)) "queued")
+  (queue:continue (fn () null))
+  (is-equal (express calls) 0)
+  (queue:continue owner)
+  (is-equal (express calls) 1))

@@ -1,0 +1,53 @@
+(func make-request-queue
+  :returns :object
+  :body
+  (bind current (cell null))
+  (bind pending (cell #a()))
+  (obj
+    :admit (fn (:string strategy :function run-request :function abort-request)
+      (bind active (express current))
+      (if (not active)
+        (do
+          (reset! current (obj :strategy strategy :abort abort-request))
+          "run")
+        (if (or (= strategy "replace")
+            (and (!= strategy "abort") (= active:strategy "abort")))
+          (do
+            (reset! pending #a())
+            (if active:abort (active:abort))
+            (reset! current (obj :strategy strategy :abort abort-request))
+            "run")
+          (if (= strategy "queue all")
+            (do
+              (bind waiting (express pending))
+              (waiting:push run-request)
+              "queued")
+            (if (= strategy "queue last")
+              (do
+                (reset! pending #a(run-request))
+                "queued")
+              (do
+                (bind waiting (express pending))
+                (if (and (!= strategy "drop") (!= strategy "abort")
+                    (= waiting:length 0))
+                (do
+                  (waiting:push run-request)
+                  "queued")
+                "dropped")))))))
+    :continue (fn (:function abort-request)
+      (bind active (express current))
+      (if (and active (= active:abort abort-request))
+        (do
+          (reset! current null)
+          (bind waiting (express pending))
+          (bind queued (waiting:shift))
+          (if queued (queued))
+          null)
+        null)
+      undefined)
+    :abort (fn ()
+      (bind active (express current))
+      (if (and active active:abort) (active:abort) null)
+      undefined)))
+
+(exports make-request-queue)

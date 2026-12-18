@@ -1,4 +1,5 @@
 (import "./v4-hcon.js" (hcon-parse hcon-split hcon-merge))
+(import "./v4-request-queue.js" (make-request-queue))
 
 (bind version "4.0.2")
 (bind config
@@ -770,49 +771,100 @@
   (if record (processed:delete element))
   (for-of child (Array:from element:children) (cleanup child)))
 
-(func select-disabled-elements
-  :args (:any source :any selector)
-  :returns :array
+(func htmx-state
+  :args (:any element)
+  :returns :any
   :body
-  (if (or (= selector null) (= selector ""))
-    #a()
-    (if (= selector "this")
-      #a(source)
+  (bind state (if element:_htmx_state element:_htmx_state (obj)))
+  (if (not element:_htmx_state) (set! element:_htmx_state state))
+  state)
+
+(func get-request-queue
+  :args (:any source)
+  :returns :any
+  :body
+  (bind sync-value (inherited-attr source "hx-sync" config:implicitInheritance))
+  (bind selector (if sync-value
+    (if (sync-value:includes ":")
       (do
-        (bind root (source:getRootNode))
-        (bind selected (Array:from (root:querySelectorAll selector)))
-        (if (source:matches selector) (selected:unshift source))
-        selected))))
-
-(func select-indicator-elements
-  :args (:any source :any selector)
-  :returns :array
-  :body
-  (if (= selector null)
-    #a(source)
-    (select-disabled-elements source selector)))
-
-(func enable-elements
-  :args (:array elements)
-  :returns :void
-  :body
-  (for-of element elements (set! element:disabled false)))
+        (bind selector-end (sync-value:lastIndexOf ":"))
+        (bind selector-text (sync-value:slice 0 selector-end))
+        (selector-text:trim))
+      (do
+        (bind strategy-prefix (new RegExp "^(drop|abort|replace|queue)"))
+        (if (strategy-prefix:test sync-value) null sync-value)))
+    null))
+  (bind selected (if selector (find-all-ext source selector "hx-sync") #a()))
+  (bind sync-element (if (> selected:length 0) (get selected 0) source))
+  (bind state (htmx-state sync-element))
+  (if (not state:rq) (set! state:rq (make-request-queue)))
+  state:rq)
 
 (async (func issue-request
   :args (:any ctx)
   :body
-  (set! ctx:status "issuing")
   (bind source ctx:sourceElement)
-  (bind timeout-value (if (!= ctx:request:timeout null)
-    (parse-timeout ctx:request:timeout)
-    config:defaultTimeout))
-  (bind timeout-id (if (> timeout-value 0)
-    (globalThis:setTimeout (fn () (ctx:request:abort "timeout")) timeout-value)
-    null))
-  (set! ctx:requestTimeout timeout-id)
-  (for-of element ctx:indicators (element:classList:add config:requestClass))
-  (for-of element ctx:disabledElements (set! element:disabled true))
+  (bind sync-value (inherited-attr source "hx-sync" config:implicitInheritance))
+  (bind strategy (if sync-value
+    (do
+      (bind pieces (sync-value:split ":"))
+      (bind last-piece (get pieces (- pieces:length 1)))
+      (bind candidate (last-piece:trim))
+      (bind strategy-prefix (new RegExp "^(drop|abort|replace|queue)"))
+      (if (strategy-prefix:test candidate) candidate "queue first"))
+    "queue first"))
+  (bind queue (get-request-queue source))
+  (bind prop (htmx-prop source))
+  (if prop:abortInitialized
+    null
+    (do
+      (set! prop:abortInitialized true)
+      (bind handler (fn ()
+        (bind current-queue (get-request-queue source))
+        (current-queue:abort)))
+      (source:addEventListener "htmx:abort" handler)
+      (prop:listeners:push (obj :fromElt source :eventName "htmx:abort" :handler handler))))
+  (bind abort-request (fn ()
+    (bind request ctx:request)
+    (if (js:eq request null)
+      null
+      (if (js:eq request:abort null) null (request:abort)))))
+  (bind admission (queue:admit strategy
+    (fn () (issue-request ctx)) abort-request))
+  (if (!= admission "run") (return null))
+  (set! ctx:status "issuing")
+  (if (js:eq ctx:indicators null) (set! ctx:indicators #a()))
+  (if (js:eq ctx:disabledElements null) (set! ctx:disabledElements #a()))
   (try
+    (bind indicator-selector (inherited-attr source "hx-indicator" config:implicitInheritance))
+    (bind disabled-selector (inherited-attr source "hx-disable" config:implicitInheritance))
+    (bind indicator-elements (if indicator-selector
+      (find-all-ext source indicator-selector "hx-indicator")
+      (if (= source document:body) #a() #a(source))))
+    (for-of element indicator-elements
+      (do
+        (ctx:indicators:push element)
+        (bind state (htmx-state element))
+        (set! state:rc (+ (?? state:rc 0) 1))
+        (element:classList:add config:requestClass)))
+    (if disabled-selector
+      (for-of element (find-all-ext source disabled-selector "hx-disable")
+        (do
+          (ctx:disabledElements:push element)
+          (bind state (htmx-state element))
+          (set! state:dc (+ (?? state:dc 0) 1))
+          (set! element:disabled true))))
+    (bind timeout-value (if (!= ctx:request:timeout null)
+      (parse-timeout ctx:request:timeout)
+      config:defaultTimeout))
+    (bind timeout-id (if (> timeout-value 0)
+      (globalThis:setTimeout (fn ()
+        (bind request ctx:request)
+        (if (js:eq request null)
+          null
+          (if (js:eq request:abort null) null (request:abort "timeout")))) timeout-value)
+      null))
+    (set! ctx:requestTimeout timeout-id)
     (if (not ctx:fetch)
       (set! ctx:fetch (globalThis:fetch:bind globalThis)))
     (set-header ctx:request:headers "HX-Request-Type" (if (or (= ctx:target document:body) ctx:select) "full" "partial"))
@@ -858,8 +910,29 @@
       (if ctx:requestTimeout (globalThis:clearTimeout ctx:requestTimeout))
       (if (and ctx:hx ctx:hx:trigger) (handle-trigger-header ctx:hx:trigger ctx:sourceElement))
       (trigger-event source "htmx:finally:request" (obj :ctx ctx))
-      (for-of element ctx:indicators (element:classList:remove config:requestClass))
-      (enable-elements ctx:disabledElements)))))
+      (if (not ctx:keepIndicators)
+        (do
+          (for-of element ctx:indicators
+            (do
+              (bind state (htmx-state element))
+              (if (and state state:rc)
+                (do
+                  (set! state:rc (- state:rc 1))
+                  (if (<= state:rc 0)
+                    (do
+                      (element:classList:remove config:requestClass)
+                      (delete state:rc)))))))
+          (for-of element ctx:disabledElements
+            (do
+              (bind state (htmx-state element))
+              (if (and state state:dc)
+                (do
+                  (set! state:dc (- state:dc 1))
+                  (if (<= state:dc 0)
+                    (do
+                      (set! element:disabled false)
+                      (delete state:dc)))))))))
+      (queue:continue abort-request)))))
 
 (func create-request-context
   :args (:any element :any event)
@@ -872,10 +945,6 @@
       (bind target-selector (inherited-attr element "hx-target" config:implicitInheritance))
       (bind target (target-for element target-selector))
       (bind select (inherited-attr element "hx-select" config:implicitInheritance))
-      (bind disabled-selector (inherited-attr element "hx-disable" false))
-      (bind disabled-elements (select-disabled-elements element disabled-selector))
-      (bind indicator-selector (inherited-attr element "hx-indicator" config:implicitInheritance))
-      (bind indicators (select-indicator-elements element indicator-selector))
       (bind submitter-method (if event:submitter (event:submitter:getAttribute "formmethod") null))
       (bind element-method (element:getAttribute "method"))
       (bind method-value (if info:explicitMethod info:explicitMethod (or submitter-method element-method "GET")))
@@ -902,7 +971,6 @@
       (if target (set-header headers "HX-Target" (template (target:tagName:toLowerCase) (if target:id (template "#" (encodeURI target:id)) ""))))
       (bind ctx (obj
         :sourceElement element :sourceEvent event :status "created" :target target :select select
-        :disabledElements disabled-elements :indicators indicators
         :swap (?? (inherited-attr element "hx-swap" config:implicitInheritance) config:defaultSwap)
         :fetch null :request (Object:assign request-options (obj :action action :anchor anchor :method initial-method))))
       (bind hx-config (inherited-attr element "hx-config" config:implicitInheritance))
