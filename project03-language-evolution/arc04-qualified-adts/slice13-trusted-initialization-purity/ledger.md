@@ -35,3 +35,14 @@ runtime build. The placement, forgery and runtime controls passed and
 `make check` passed on the identical accepted source tree. TI-01 through
 TI-05 remain open. Actual bundle removal and host-support composition
 remain ahead of the final Book lesson.
+
+2026-12-18 checkpoint. The independently replayed
+[pinned esbuild gate](artifacts/native-bundle-removal-gate.md) failed the
+whole-graph criterion. Native private initializer calls can disappear.
+Public ABI projections retain unused public owners, and exclusive alias
+or inlined data-module captures can still execute. TI-02 and LC-06 remain
+open. Live constructor, identity, getter and guard controls passed.
+The pinned bundler changed top-level TDZ error class in both build modes,
+with no argument evaluation before failure. TI-03 retains that outstanding
+compatibility gate. Promotion and the paired optimized-route Book lesson
+remain held.

@@ -1,0 +1,10 @@
+(import "./effect.lykn")
+(import "./public-alias.lykn")
+(import "./public-shadow.lykn")
+(import "./live.lykn" (Outcome))
+(func argument :args () :returns :number :body
+  (console:log "argument-effect")
+  7)
+(bind accepted (Outcome:Accepted (argument)))
+(bind brand-key (Symbol:for "lykn.adt.owner.v1"))
+(console:log "live" accepted:value (= (get accepted brand-key) (get Outcome:Waiting brand-key)) (= Outcome:Waiting Outcome:Waiting))

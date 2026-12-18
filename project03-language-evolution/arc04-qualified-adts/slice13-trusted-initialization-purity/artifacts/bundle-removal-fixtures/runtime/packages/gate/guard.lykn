@@ -1,0 +1,8 @@
+(type Choice (Accepted :number value))
+(func argument :args () :returns :any :body
+  (console:log "guard-argument")
+  "invalid")
+(try
+  (Choice:Accepted (argument))
+  (console:log "unexpected-success")
+  (catch error (console:log "caught" error:name error:message)))

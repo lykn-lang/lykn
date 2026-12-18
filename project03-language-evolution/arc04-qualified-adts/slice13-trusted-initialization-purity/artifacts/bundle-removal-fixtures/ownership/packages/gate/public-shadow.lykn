@@ -1,0 +1,5 @@
+(bind Object "lexical Object")
+(bind Symbol "lexical Symbol")
+(type ShadowSpare ExclusiveShadowCase)
+(exports (type ShadowSpare))
+(console:log "shadow-producer-effect" Object Symbol)

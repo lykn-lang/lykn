@@ -1,0 +1,5 @@
+(bind Object "lexical Object")
+(bind Symbol "lexical Symbol")
+(type ShadowSpare ExclusiveShadowCase)
+(func unused-activation :args () :body ShadowSpare:ExclusiveShadowCase)
+(console:log "shadow-producer-effect" Object Symbol)

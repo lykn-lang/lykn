@@ -1,0 +1,22 @@
+(type Label (Text :string value))
+(bind events (array))
+
+(func arg-effect
+  :args ()
+  :returns :string
+  :body (events:push "argument") "hello")
+
+(try
+  (use)
+  (catch error
+    (console:log "tdz" error:name events:length)))
+
+(bind Later Label)
+
+(func use
+  :args ()
+  :returns :any
+  :body (Later:Text (arg-effect)))
+
+(bind produced (use))
+(console:log "after" produced:value (events:join ","))
