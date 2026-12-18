@@ -64,6 +64,15 @@ after green S27 CI. The current baseline confirms related
 native/public value and typed-tail failures within the existing
 scoped-let completion contract.
 
+S28 is independently accepted at task tip `4be6c3ee`.
+The [closing report](arc01-compiler-semantic-integrity/slice28-scoped-let-await/closing-report.md)
+records 343 exact execution and seven diagnostic replays.
+The earlier typed-tail scoped-let probe was valid Source under
+the accepted surface contract. Public's statement-only
+diagnostic was a compiler failure and is repaired, together
+with the native and public async value and statement paths.
+Release integration of the accepted task remains pending.
+
 ### Structural usefulness warning scoped — 2026-12-14
 
 [Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)

@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice28-scoped-let-await
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 planned-release: unassigned
 ---
 
@@ -59,3 +59,11 @@ baseline. [Iteration02](cc-prompt-iteration02.md) corrects this
 other half of the scoped-let statement/value distinction.
 The earlier candidate and canonical observations retain their
 original pin.
+
+Sol 6.1 High independently accepted
+`4be6c3ee307d674281461b81df7915fa13f943fc`.
+LA-01 through LA-03 are done. The
+[closing report](closing-report.md), [verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md) retain the 343 exact
+executions, seven negative diagnostics and both cold gates.
+The accepted final task tip is published on its task branch.

@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.44"
+version: "0.45"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -19,6 +19,13 @@ scoped-let statement/value await completion under Arc07's existing
 lexical contract. The released value and typed-tail witnesses
 extend the original statement reproduction. This is a bounded
 compiler repair, with prior Book and arc dispositions preserved.
+
+S28 is independently accepted at
+[`4be6c3ee`](slice28-scoped-let-await/closing-report.md).
+Its three LA criteria are done, including original statement
+and typed value cases, scoped validation roles and raw/kernel
+statement diagnostics. The repair is published on its task
+branch, with release integration still open.
 
 ## S27 native await precedence — 2026-12-17
 
