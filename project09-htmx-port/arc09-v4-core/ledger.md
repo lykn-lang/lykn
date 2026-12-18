@@ -1,5 +1,11 @@
 # Arc09 v4 core composition ledger
 
+**Current assignment, 2026-12-17:** [S2 iteration09 is explicitly approved](slice02-request-configuration-and-forms/cc-prompt-iteration09.md).
+Two-path compact-count repair retains full archive/bound/click/delta/ACK semantics;
+fresh proof and independent known-asset/zero guard precede full upstream-first IAB.
+All8 S2/all10 VC rows remain open, continuous Arc09 conditional on S2 acceptance,
+no extra source scope, integration/publication or silent iteration reset.
+
 **Current gate, 2026-12-17:** [S2 iteration08 stopped on the full cumulative receipt bound](slice02-request-configuration-and-forms/artifacts/iteration08-stopped-handoff.md).
 Source30628452 and fresh affected fixture/served proof are retained. Upstream
 ESM rows1–40 passed (30 applications/completions,38 accepted ACKs,31 finally);

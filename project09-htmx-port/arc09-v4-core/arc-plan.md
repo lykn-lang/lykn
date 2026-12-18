@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.11"
+version: "1.12"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,12 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current assignment, 2026-12-17:** [Operator approved S2 iteration09 compact-count repair](slice02-request-configuration-and-forms/cc-prompt-iteration09.md).
+Exact fixture main/observer scope, unchanged limit/archive/authoritative counter,
+fresh affected proof and independent guard precede full root-IAB matrix.
+Continuous Arc09 resumes after independent S2 acceptance under existing explicit
+Sol/Luna roles. All8 S2/all10 VC remain open; no broader repair or publication.
 
 **Current gate, 2026-12-17:** [S2 iteration08 stopped before its retained-node click](slice02-request-configuration-and-forms/artifacts/iteration08-stopped-handoff.md).
 Exact source30628452 is clean. Fresh affected fixture gates and independent
@@ -189,6 +195,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.12 — Operator approves bounded S2 iteration09 and full matrix;
+  all prior evidence and conditional continuous Arc09 authority remain intact.
+- 2026-12-17 v1.11 — Record iteration08 cumulative-receipt stop and independent
+  prospective handoff with all acceptance rows open.
 
 - 2026-12-17 v1.10 — Operator approves exact S2 patch a01723cb application,
   affected real checks and full upstream-first IAB matrix; continued Arc09
