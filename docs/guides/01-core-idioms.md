@@ -986,6 +986,20 @@ They provide a clean, consistent syntax for object construction and
 update. The lisp-case to camelCase conversion applies to keywords
 just as it does to identifiers.
 
+Use keywords for keys belonging to a Lykn object. When an API specifies
+the spelling of a protocol name, pass that name as a string to the API.
+For example, `:content-type` becomes `contentType`, while an HTTP
+`Content-Type` header needs its hyphen. A `Headers` constructor accepts
+literal name/value pairs.
+
+```lykn
+(bind headers (new Headers #a(
+  #a("Content-Type" "application/json")
+  #a("Access-Control-Allow-Origin" "*"))))
+```
+
+Header lookup is case-insensitive. Removing a hyphen changes the name.
+
 **See also**: `00-lykn-surface-forms.md` Keywords
 
 ---
