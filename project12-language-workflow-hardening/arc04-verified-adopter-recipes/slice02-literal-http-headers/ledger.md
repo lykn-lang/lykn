@@ -1,10 +1,10 @@
 # S02 literal Headers acceptance ledger
 
-All10 rows open. Author readiness is not candidate acceptance.
+H01done after actual reviewed committed intake; remaining9 rows open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| H01 | Read-first full manifest and source-cited contract precede edits | Actual extents/data, clean pinned pair, committed CDC-reviewed release | serious | Intake contract | open | — | No retroactive reading |
+| H01 | Read-first full manifest and source-cited contract precede edits | Actual extents/data, clean pinned pair, committed CDC-reviewed release | serious | Intake contract | done | artifacts/cc-evidence.md actual intake, honest additional pre-edit CF reads and CDC checkpoint | Independent exact clean HEAD/status/index confirmed before release; no retroactive reading |
 | H02 | Exact taught response preserves four literal protocol values | Actual extracted Book helper/native15control driver | correctness-grade | HDRS/DX06 | open | — | Case-insensitive names; lost hyphens matter |
 | H03 | Status/JSON and intentional keyword mapping remain correct | Status201/two JSON fields;4camel values/4absent protocol negatives; protected Chapter38 control | correctness-grade | Language/protocol boundary | open | — | No compiler remapping/CORS-policy claim |
 | H04 | Source/Book teaching is coherent and bounded | Exact guide01 ID27 +2Book diffs; no unrelated edits/semantics/config/grants | correctness-grade | Paired contract | open | — | Old cors object unused, not proven live failure |

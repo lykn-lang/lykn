@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active; S01 closed10/10, S02 issued intake-only, S03 and assembled close pending. Version1.4. [Project plan](../project-plan.md),
+Status: active; S01 closed10/10, S02 read-first reviewed/implementation released by committed checkpoint, S03 and assembled close pending. Version1.5. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at

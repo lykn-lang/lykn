@@ -1,7 +1,7 @@
 # S02 — Literal HTTP names at the Headers boundary
 
-Open; complete initial assignment issued intake-only after fresh pin check.
-2026-12-17 v1.0. Owns D-2612-HDRS/DX06 and Arc04R02. S01 closed10/10 and
+Open; full readback reviewed, phase2 released on committed checkpoint communication.
+2026-12-17 v1.1. Owns D-2612-HDRS/DX06 and Arc04R02. S01 closed10/10 and
 normal-published/read back planning03e480144d89d46d5db9b7edbd5754a15669b5c6;
 source6564824fe0a4b95b9efd1928c74c54e3e1f42cc0 and
 Bookc34ff525eae2c8587eefb2ec2a1fa5678fe0154a are actual delivered inputs.
@@ -78,6 +78,12 @@ close/retro/planning normal push/readback precedes S03. Projectwide human/editio
 and original Mycelium workflow remain separate; no implicit whole-project close.
 
 ## Assignment history
+
+Initial e0e6c60e read fully; actual source-cited intake and additional routed CF
+posture reads complete before edits. CDC independent clean pinned HEAD/status/
+index checks and reviewed committed release recorded in cc-evidence.md. H01done,
+no semantic change/follow-up. Exclusive paired product work transfers on actual
+checkpoint SHA communication; CDC no competing execution.
 
 Initial cc-prompt.md issued intake-only; selected fresh CC reads before a
 CDC-reviewed committed release. No dependent edits. Follow-ups0/5.
