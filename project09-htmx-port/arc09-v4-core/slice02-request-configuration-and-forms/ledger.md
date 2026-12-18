@@ -1,5 +1,15 @@
 # Slice02 request configuration and forms ledger
 
+**Current gate, 2026-12-17:** [iteration09 stopped after default recovery passed](artifacts/iteration09-stopped-handoff.md).
+Source20296532, fresh affected checks/build/parse and independent live guard are
+retained. Real upstream ESM all41 default actions passed:39 accepted ACKs/30
+applications/completions/31 finally, actual row41 before30/after30. Full152864
+bytes and compact75 bytes prove the former cap gap closed. Prefix first request/
+swap/ACK passed, but second ACK was absent; actual raw name changed to result
+while stable sourceId remained prefix button, and the continuation tests the
+transient local. All8 RF stay open. No other profiles/modes, repair/retry/S03 or
+reset follows; minimum stable-ID predicate correction is prospective only.
+
 **Current assignment, 2026-12-17:** [Operator approved iteration09](cc-prompt-iteration09.md).
 Only two fixture files add existing-run compact same-global-count view and its
 validated shared-reader use. Preserve65536-byte cap/fullarchive/click/timing/

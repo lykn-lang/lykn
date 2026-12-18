@@ -1,0 +1,25 @@
+# Iteration09 prefix-meta observer identity finding (CRC)
+
+Date: 2026-12-17. Scope: one confirmed fixture-observer failure in the first-mode prefix-meta profile, after its default sequence passed. No source edits or additional runtime/probe by CRC.
+
+## Observed native boundary
+
+Root's first mode was upstream ESM. The default 41-action sequence passed, including row41 detached-source ACK. The subsequent `prefix-meta` single-control page used runId `e12103d3-5b84-413c-aa36-050b4f7d2027`. Its one actual button click issued GET `/request/prefix-meta`, swapped into `#prefix-meta-result`, detached the original source, preserved the outside sibling, and received its first ACK (run counters then 40 ACKs/31 application entries and completions, settled cutoff31). The observer did not produce the expected second detached-source ACK after 8,500ms. Console was empty. No other profile or mode ran. Thus the prefix-source check did not complete; this is a fixture observer omission, not an observed product no-ingress failure.
+
+## Exact source/emission cause
+
+- Current source commit: `20296532f98ee4abb2be3b42655e24b7054a83d5`. Fixture observer source SHA-256 `4bf4e224490cf5dd8c31574bf283d5c1fc6fd9050db737f0963406b16780c834`; root05 emitted observer SHA-256 `32ed366a203e451b93d032c752d1e9a667739dabd2bceb15f444b57f4d7a46c0`.
+- `capture-event` binds local `source-id` directly from current `ctx.sourceElement:id` (`observer.lykn:858`). The stable per-request source identity is separately reconstructed from `case-id-by-request` in `ref-snapshot` (`:589–592`); actual root snapshot showed `name="prefix-meta-result"` while `sourceId="prefix-meta-button"` at `htmx@finally@request`.
+- After the awaited first `post-ack`, the finally callback gates `verify-detached-source` on local `source-id == "prefix-meta-button"` (`observer.lykn:985–993`). On the actual post-swap event, that local value is `prefix-meta-result`, so the branch is skipped despite the ACK being accepted. Emitted `observer.js` has the same lowering: `sourceId` from current ctx, then `accepted && sourceId === "prefix-meta-button"`.
+- Pinned upstream is commit `b3ad39a947fe6ee48dd5e9958959e24964dac430`; `src/htmx.js` SHA-256 `479f2bebbfaae2d6c20579b21adc38fdfcd21215842fa4faa78180764265095b`, `dist/htmx.esm.js` SHA-256 `de983374dc39cdaa5e4d09638b3cb9953ee8e82406a824565b738aa4c3b32a83`. Upstream `src/htmx.js:631` emits `htmx:finally:request` with `ctx`; emitted ESM `dist/htmx.esm.js:1317–1325` updates `ctx.sourceElement` to the connected `mainSwap.target` after the original source is removed, then triggers post-swap lifecycle events. This matches the actual `name`/stable `sourceId` split.
+- Same-identity consumer scan: config/guest/dialog/cancel branches using local source identity run at config/before-request time before the swap. Cleanup and control lookup use stable request-key maps. The final-after-swap prefix-meta branch is the only confirmed post-swap source-ID predicate in this observer.
+
+## Minimum prospective correction only
+
+If separately authorized, compare the accepted callback's stable `snapshot.sourceId` to `"prefix-meta-button"` in the one branch, retaining the existing awaited first ACK, saved-control lookup, detached verification, click/250ms read window and second ACK behavior. This is proposal-only: no code edit, retry, new test/server/browser action, or additional repair authority. The prior44-row audit missed this actual lifecycle-identity transition; preserve that audit miss as part of the evidence rather than treating the static review as complete parity.
+
+No second profile ACK was observed, no other mode/profile ran, and all eight S2 RFs/ten composition rows remain open.
+
+## Immutable prefix receipt reconciliation
+
+Root's actual prefix profile raw receipt is `/private/tmp/lykn-p09-s02-iteration09/upstream-esm-prefix-e12103d3-full.json`, 157,403 bytes, SHA-256 `2527a036b07056d8150576fd19c6a27cc5635994a3dc428c6151438d9a08b44f`; headers SHA `da70cf156b5e05a67a511a198729ec93d075370f16d5663f06508456d3e4ad1a`. The paired compact receipt is 75 bytes, SHA-256 `f0dc526695436674516254fa70e4d9b660429c482b3529aaf91258dab44bafe6`; headers SHA `a362014a1f2122e19d9374031c8de996f732725ee5fad955a73bc3b97d6af3b4`. It echoes runId e121…d2027 and global count31. I independently checked these file sizes/hashes and inspected the exact raw entry: the accepted prefix ACK has sequence39, runId e121…, `sourceId="prefix-meta-button"`, HTTP matched true, and its nested snapshot has `name="prefix-meta-result"`, `eventType="htmx:finally:request"`, `wireEventType="htmx@finally@request"`, and stable `sourceId="prefix-meta-button"`. No sequence40 ACK for that run and no `programmatic-detached-source-click` record for that run appear in the full body. These raw observations agree with root's 8,500ms stop; the compact count response itself proves the unchanged global count31, not that a second observer ACK was accepted. Root stopped PID71203/session59130 with Ctrl-C exit130; port8139 is free and root05 manifest remains unchanged.

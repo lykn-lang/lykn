@@ -1,5 +1,13 @@
 # Arc09 v4 core composition ledger
 
+**Current gate, 2026-12-17:** [S2 iteration09 is returned at prefix continuation](slice02-request-configuration-and-forms/artifacts/iteration09-stopped-handoff.md).
+All41 upstream ESM defaults passed at source20296532, including actual row41
+and bounded count recovery; prefix first ACK passed but required second ACK
+never ran because post-swap transient source ID mismatched the saved case ID.
+No candidate/no-inheritance/append-order observation or S2 acceptance follows.
+All8 S2/all10 VC stay open; stopped source/server evidence and exact prospective
+fixture predicate correction are retained without edit/retry authority.
+
 **Current assignment, 2026-12-17:** [S2 iteration09 is explicitly approved](slice02-request-configuration-and-forms/cc-prompt-iteration09.md).
 Two-path compact-count repair retains full archive/bound/click/delta/ACK semantics;
 fresh proof and independent known-asset/zero guard precede full upstream-first IAB.
