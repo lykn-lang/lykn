@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active; S01 closed10/10, S02 read-first reviewed/implementation released by committed checkpoint, S03 and assembled close pending. Version1.5. [Project plan](../project-plan.md),
+Status: active; S01/S02 closed20/20 child rows, S03 next/unissued and assembled close pending. Version1.6. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
@@ -11,11 +11,12 @@ Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a
 Whole-Arc04 Autonomous authority, selected CDC6.1SolHigh/CC6LunaHigh/fresh
 different final CDC6.1SolHigh, exact reusable task homes and per-slice FF-normal
 source/Book/planning push/CI/public Pages/latest/integrated endpoint are in the
-project's active authority. Current clean source4bd75e45/Book51ae10d9 and
+project's active authority. Opening clean source4bd75e45/Book51ae10d9 and
 planningd1af01e9 equalled fresh remote targets at opening; no product drift/rebase.
 S01's actual readbacks preceded edits; its accepted656/c34 pair is now integrated,
 normally pushed, hosted/public/integrated verified and planning receipt published.
-CDC again owns product execution until S02's later reviewed read-first release.
+CDC again owns product execution after S02's stable yield/delivery, until S03's
+later reviewed read-first release.
 Canonical foreign
 work stays untouched; no new tree solely for its name or inferred writer pause.
 
@@ -41,10 +42,12 @@ two Book lessons at656/c34. Independent real provider4/4/frozen4/4/lockcmp0,
 consumed immutable macro identity, complete local route1/1 and current Book8/8,
 normal formats, exact CI/public/integrated and actual planning receipt support
 this bounded compatibility result. Initial assignment and numbered01/02 preserve
-one lock-wording repair; two issued followups used2/5. S02's separate complete
-initial assignment is now issued intake-only on the delivered656/c34 baseline.
+one lock-wording repair; two issued followups used2/5. S02's separate initial
+assignmente0e6c60e used that656/c34 baseline; its actual22c/a1 close follows below.
 
-S02 retains intended keyword camel conversion and correct Chapter38 Headers
+S02 [closed10/10](slice02-literal-http-headers/closing-report.md) at22c/a1 with
+actual CI/public/integrated and planning58cb9450 receipt. It retains intended
+keyword camel conversion and correct Chapter38 Headers
 pairs. Current Chapter37 cors object is misleading but unused by its literal
 helper; teach all three literal CORS names plus content-type through complete
 Headers/Response assertions and a genuine keyword negative, not a claimed
@@ -148,6 +151,10 @@ only the stated per-slice source/Book/planning delivery and existing pipeline
 effects, with no language registry release.
 
 ## Version history
+
+- 2026-12-17 v1.6: S02 exact10/10 delivery/planning receipt, R02done; S03
+  bounded actual FILE/strip/relocation/static resource readiness retained,
+  no issued S03 prompt or whole-project acceptance.
 
 - 2026-12-17 v1.4: S02 complete source-grounded initial assignment on accepted
   delivered656/c34, actual15control readiness and existing P07 warning receiver;

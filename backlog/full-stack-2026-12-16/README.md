@@ -194,6 +194,12 @@ HTTP failure because the shown helper sets literal headers separately.
 Chapter38's API page already uses literal Headers pairs correctly. Teach the
 working recipe consistently; do not claim all existing server examples are broken.
 
+**Follow-up2026-12-17:** [Project12 Arc04S02](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice02-literal-http-headers/closing-report.md)
+closed the documentation trap at delivered22c/a1. Exact Book helper15 and
+keyword16 controls, paired Book6/2existing exclusions/formats, hosted/public/
+integrated and actual planning58cb9450 receipts pass. Original intake remains
+historical; intentional keyword semantics and correct Chapter38 are unchanged.
+
 ## Intake disposition
 
 All seven new rows are open pending concrete owning-plan assignment; two

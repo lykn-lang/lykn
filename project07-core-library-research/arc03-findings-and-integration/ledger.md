@@ -29,6 +29,13 @@ evidence without diagnosing an identical internal cause or opening a new audit.
 Same explicit re-entry/real-use preservation applies. Do not underscore/suppress
 the binding; no Header/runtime/compiler repair or wider UNUS closure follows.
 
+2026-12-17 S02 follow-through: actual current Book-helper/driver at22c/a1
+[exact program](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice02-literal-http-headers/artifacts/review01/actual-helper-driver.lykn)
+still warns payload28:1 while independent15controls pass;
+[raw result](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice02-literal-http-headers/artifacts/review01/header-runtime01.log).
+Integrated release repeats the same result. S02 closes only protocol teaching;
+this A3-04/UNUS-IF-01 receiver and unchanged re-entry remain open.
+
 ## Dated receiving queue — 2026-12-17
 
 Distinct retained shape under existing A3-04/D-2609-UNUS; no new warning audit,

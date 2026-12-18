@@ -2224,6 +2224,8 @@ different host/library tuple or actual named-test incompatibility.
 
 ### `D-2612-HDRS` — document literal HTTP header names instead of keyword object keys
 
+The bullets retain the original intake; current bounded disposition follows.
+
 - **What:** keyword `:content-type` intentionally becomes `contentType`;
   Headers then lacks `content-type`. Literal string pairs preserve the name.
   The book's analogous CORS keyword object deserves clarification; the shown
@@ -2237,6 +2239,15 @@ different host/library tuple or actual named-test incompatibility.
 - **Kind:** `trap` · **Status:** `open`.
 - **Owner:** proposed existing Project02 Arc16 / separate book owner, pending
   concrete committed assignment. DX06. This is not a keyword compiler defect.
+
+**Current2026-12-17: closed documentation trap by Project12 Arc04S02.**
+Source22c7a070/Booka1c11e92 delivered accurate literal Headers teaching. Exact
+actual Book helper15controls, existing keyword16, Book6/2existing exclusions,
+normal formats and exact CI/public/integrated/planning58cb9450 receipt support
+the [accepted result](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice02-literal-http-headers/cdc-verification.md).
+Keyword semantics and correct Chapter38 API remain; no old live failure or
+comprehensive browser CORS-policy claim. Re-enter on a concrete protocol-name
+or actual taught-helper mismatch, without broadening a keyword compiler change.
 
 ### Scoped trending update
 

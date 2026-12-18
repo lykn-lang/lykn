@@ -448,7 +448,7 @@ Broader historical discoveries retain their original scope and acceptance.
 | D-2612-NDEP / new | Arc03 S03: npm dependency extraction normalizes aliases/prefixes to valid exact identities | No npm/Node executable or publication needed to validate generated metadata |
 | D-2612-NEXP / new | Arc03 S04: npm entry/subpath exports and file admission reflect declared outputs | Existing JSR/plugin source-export normalization remains protected |
 | D-2612-PTST / DX08 | Arc04 S01 closed10/10: verified0.5.2/four tests, real lock/frozen boundary, delivered source656/Bookc34 and actual planning receipt; see its closing-report | CLI plugins project retains generator architecture, conversions and held human UAT; no global version/offline compatibility claim |
-| D-2612-HDRS / DX06 | Arc04 S02: teach literal HTTP header keys and preserve keyword naming | No keyword spelling/compiler semantic change |
+| D-2612-HDRS / DX06 | Arc04 S02 closed10/10 at delivered22c/a1: actual helper15, keyword16, Book6+2existing fragments/formats and exact CI/public/integrated/planning receipt | No keyword spelling/compiler semantic change or claimed old live-server failure |
 | D-2612-BDIR / DX10 | Arc04 S03: teach and run a supported build/browser/deployment recipe | Project02 Arc16 retains historical edition acceptance; app and Chapter39 stay in Mycelium |
 
 ## Arc roadmap and delivery order
