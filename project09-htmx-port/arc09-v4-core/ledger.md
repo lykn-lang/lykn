@@ -1,5 +1,15 @@
 # Arc09 v4 core composition ledger
 
+**S2 accepted locally, 2026-12-17:** [CRC close](slice02-request-configuration-and-forms/crc-verification.md)
+accepts all8 bounded S2 rows at9145caea after four actual44-action modes and the
+exact-tree full gate. Correct classic3114/root07 passed; failed9664 pre-click
+startup remains evidence. All10 VC rows below remain OPEN: no family-wide
+core-parity or composition claim transfers from this increment. Existing S10
+must validate UNRUN234 (S2 source-primary) plus other27 shared variants;135/262
+remain S09, five hostile HCON cases source-only. S04 consumes the timeout-shape
+handoff. S03 opening follows standing authority after local close; no Arc04,
+integration/publication or changed ledger denominator. [S2 retrospective](slice02-request-configuration-and-forms/cdc-retrospective.md).
+
 **Current assignment, 2026-12-17:** [S2 iteration10 exact correction is approved](slice02-request-configuration-and-forms/cc-prompt-iteration10.md).
 Only the fixture prefix predicate changes to stable case identity after accepted
 first ACK. Fresh affected gates and independent root06/zero guard precede full

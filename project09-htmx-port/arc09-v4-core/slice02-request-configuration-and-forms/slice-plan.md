@@ -2,11 +2,34 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
-status: active
-version: "1.21"
+status: closed
+version: "1.22"
 ---
 
 # Request configuration and forms
+
+## Accepted local close
+
+2026-12-17: [CC close](closing-report.md) and [independent CRC verification](crc-verification.md)
+close all8 RF rows at source `9145caeaf64fe6dde479f4fb329412ad6a8ed92f`,
+tree9906f4ab453c1df5c7052a265d0208d4ea38edac. All44 actions passed in each of
+upstream ESM/classic and candidate ESM/recovered classic: each mode43 ACKs/33
+actual application entries/completions. Exact-tree full make check passed,
+1775 tests/94 steps and486 docs with zero failures, Rust per-binary checks passed.
+Compiler/source locks remain unchanged. The bad9664 ESM-as-classic pre-click
+failure remains preserved; real pinned Deno generated3114 IIFE/root07 and the
+fresh recovered classic run passed. No source integration/publication occurred.
+
+This accepts the bounded request/forms/HCON increment, not complete core parity.
+Case234 stays UNRUN, S2 source-primary/S10 assembled-validation; other27 shared
+variants remain unrun S10 and135/262 S09. All356 static IDs/128 references/23
+config owners and five source-only hostile HCON cases retain exact dispositions.
+The S04 timeout-shape handoff and later family owners remain. Arc09 composition
+rows remain open. [CDC retrospective](cdc-retrospective.md) records failures,
+provenance limits and follow-through; every issued prompt/failed return remains.
+Standing whole-Arc09 authority now permits the S03 opening/dispatch after this
+local close, with root IAB and explicit Sol/Luna roles. No Arc04 activation.
+Earlier current-assignment/gate statements below are historical.
 
 ## Current assignment — exact approved stable-ID continuation
 
@@ -636,6 +659,10 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.22 — Accept all8 bounded RF rows after four real44-action
+  modes, exact-tree full gate and independent review; preserve failed classic
+  artifact/recovery, source-only/unrun owners, S04 and S10 handoffs before S03.
 
 - 2026-12-17 v1.21 — Issue explicit Operator-approved one-line iteration10
   continuation correction with proportional gates and complete native matrix.
