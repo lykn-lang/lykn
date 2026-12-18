@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Finite extension and response host
@@ -114,6 +114,34 @@ CDC verified the numeric setup cause and same-action public-event discriminator,
 retained scope/known limits and clarified actual CC-server/root-IAB ownership.
 All8 rows remain open; actual charged return count is2 of5.
 
+The corrected freeze04 has now passed actual upstream finite calibration in
+both ESM and classic, with one native click per fresh process. Root alone
+operated IAB. Independent [ESM reconciliation](artifacts/finite-upstream-esm-crc-reconciliation.md)
+and [classic reconciliation](artifacts/finite-upstream-classic-crc-reconciliation.md)
+bind the literal browser DOM traces and separately captured live server JSON
+to the frozen source/emission and guarded assets. Numeric config 500 and real
+timer handles were observed; elapsed holds were 767.2999992370605ms and
+761.7999992370605ms respectively, with no abort, held controls and finally count
+zero. Both then observed one real written `hx:release` DOM event with original
+form identity and empty data/id, one finally and settled restoration before
+second content, retained second content after empty data, and one ended close.
+
+Each raw server receipt contains one expected POST and four accepted gates in
+order, exact body/HX/custom fields, one SSE Accept token, the exact page URL and
+closed true without timeout/failure. Browser `gate-ack` lines record response
+arrival, which may follow the next visual event; they are not server acceptance
+timestamps. Both owners stopped their processes with exit 130 and verified no
+listener. No candidate, cancellation/rejection, full API, parser/cursor or
+persistent-connection result follows from these upstream calibrations.
+
+[Native evidence archive](artifacts/finite-upstream04-evidence.tar.gz), SHA256
+e0c842d26d78154cef0b535c8666fef1cde36a25c3190a042ea738f5a947caf4,
+retains exact freeze04, changed-input checks, guards, manifests/stops, literal
+operator-copied traces, direct server bodies/headers and provenance. Engine and
+visibility values are not asserted from those trace files. Candidate delivery
+and all remaining original host controls are still pending; all eight ledger
+rows remain open and the actual correction-return count stays two of five.
+
 CDC inspected the current runtime request/attribute/swap/cleanup functions and
 pinned upstream host/response/finite-consumer code. Consequential choices:
 registration snapshots startup approval; canonical hooks precede DOM meta-name
@@ -214,6 +242,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.5 — Preserve independently reconciled real upstream ESM/classic
+  finite calibrations, precise event-versus-ACK timing and stopped-process
+  provenance; retain candidate and remaining host work without a slice close.
 
 - 2026-12-18 v1.4 — Issue the consolidated two-path finite-fixture return02,
   preserve complete freeze03 and stopped parked process, retain prior proof
