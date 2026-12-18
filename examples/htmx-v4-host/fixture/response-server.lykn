@@ -357,8 +357,6 @@
   (if (not valid)
     (json-response 422 (obj :accepted false :reason "method-query-header-or-control-mismatch" :actual entry))
     (do
-      (bind page-url (parse-current-url entry:hxCurrentUrl))
-      (bind nonce (if page-url (page-url:searchParams:get "nonce") ""))
       (bind case-key (template run-id ":" case-id))
       (accepted-applications:set case-key (obj :runId run-id :case case-id
         :nonce nonce :mode mode :acceptedAt (Date:now)
