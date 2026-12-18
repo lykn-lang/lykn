@@ -1,5 +1,16 @@
 # Arc09 v4 core composition ledger
 
+**Accepted S03 local close, 2026-12-18:** [CRC](slice03-extension-and-response-host/crc-verification.md)
+accepts all8 bounded rows at source d61f63ef/tree50acf7c2 after exact-final-tree
+makecheck0 (1777combined/486docs,0failed,15docskippedblocks), complete four B
+modes68actions/60HTTP/180ACKs and scoped retained finite/A/S2/package evidence.
+[CC bubble-up](slice03-extension-and-response-host/closing-report.md) and
+[CDC retrospective](slice03-extension-and-response-host/cdc-retrospective.md)
+preserve all failures and explicit unrun/future owners. No new structural slice;
+S04 resnapshots actual current timeout fields and queue/resource ownership,
+S09/S10 retain initialization and assembled obligations. All10 VC rows OPEN.
+Continuous Arc09 opening follows canonical close; no Arc04, integration/push.
+
 **Current gate, 2026-12-18:** [S03 open checkpoint](slice03-extension-and-response-host/artifacts/iteration10-open-handoff.md)
 records full B upstream/candidate ESM/classic pass at68native actions/60HTTP
 cases/180acceptedACKs, final docs source d0fc91e2 and failed required makecheck
