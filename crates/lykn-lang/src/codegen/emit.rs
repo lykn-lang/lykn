@@ -352,7 +352,17 @@ fn emit_list(w: &mut JsWriter, values: &[SExpr], parent_prec: u8) -> Result<(), 
 
     match head {
         // ── Declarations ───────────────────────────────────────────
-        "const" | "let" | "var" => emit_declaration(w, head, args)?,
+        "const" | "let" | "var" => {
+            let pure_initializer = w.native_initializer_hints()
+                && values[0].native_initializer_mark().is_some_and(|mark| {
+                    matches!(
+                        mark.role,
+                        crate::ast::sexpr::NativeInitializerRole::OwnerTokenAllocation
+                            | crate::ast::sexpr::NativeInitializerRole::NamespaceIife
+                    )
+                });
+            emit_declaration(w, head, args, pure_initializer)?;
+        }
 
         // ── Functions ──────────────────────────────────────────────
         "=>" => emit_arrow(w, args, false)?,
@@ -577,7 +587,12 @@ fn emit_array_pattern(w: &mut JsWriter, elements: &[SExpr]) -> Result<(), LyknEr
 
 // ── Declarations ───────────────────────────────────────────────────────
 
-fn emit_declaration(w: &mut JsWriter, kind: &str, args: &[SExpr]) -> Result<(), LyknError> {
+fn emit_declaration(
+    w: &mut JsWriter,
+    kind: &str,
+    args: &[SExpr],
+    pure_initializer: bool,
+) -> Result<(), LyknError> {
     // (const binding) or (const binding init)
     w.write(kind);
     w.write(" ");
@@ -589,6 +604,9 @@ fn emit_declaration(w: &mut JsWriter, kind: &str, args: &[SExpr]) -> Result<(), 
     emit_pattern(w, &args[0])?;
     if args.len() >= 2 {
         w.write(" = ");
+        if pure_initializer {
+            w.write("/* @__PURE__ */ ");
+        }
         emit_expr(w, &args[1], 0)?;
     }
     w.semicolon();

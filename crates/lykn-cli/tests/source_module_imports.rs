@@ -253,8 +253,9 @@ fn stable_host_generations_are_isolated_runnable_and_conservative() {
     assert_eq!(
         fs::read_to_string(first_package.join("a.js")).expect("opt-in JS"),
         ordinary_entry,
-        "this increment records the mode but keeps conservative emission"
+        "stable-host output with no eligible ADTs remains byte-identical"
     );
+    assert!(!ordinary_entry.contains("/* @__PURE__ */"));
     let ordinary_declarations =
         fs::read_to_string(ordinary.join("nested/helper.d.ts")).expect("ordinary declarations");
     assert_eq!(
@@ -269,7 +270,7 @@ fn stable_host_generations_are_isolated_runnable_and_conservative() {
     .expect("valid receipt JSON");
     assert_eq!(receipt["mode"], "stable-host-v1");
     assert_eq!(receipt["compilerVersion"], env!("CARGO_PKG_VERSION"));
-    assert_eq!(receipt["emission"], "conservative");
+    assert_eq!(receipt["emission"], "native-adt-initializer-pure-v1");
 
     let deno = Command::new("deno")
         .args(["run", "a.js"])

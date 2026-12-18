@@ -40,6 +40,31 @@ pub fn emit(
     unit: &AnalyzedUnit,
     strip_assertions: bool,
 ) -> Result<Vec<SExpr>, crate::error::LyknError> {
+    emit_kernel(unit, strip_assertions, false)
+}
+
+/// Emit one analyzed strict Source unit through the isolated native
+/// stable-host writer. The opaque initializer marks never leave this call as
+/// kernel IR: only the real writer consumes them and returns JavaScript.
+#[doc(hidden)]
+pub fn emit_stable_host_module_js(
+    unit: &AnalyzedUnit,
+    resolver: crate::codegen::format::ModuleSpecifierResolver,
+) -> Result<String, crate::error::LyknError> {
+    let expected_initializers = unit.active_local_type_ordinals().collect::<Vec<_>>();
+    let forms = emit_kernel(unit, false, true)?;
+    crate::codegen::emit_module_js_with_native_initializer_hints(
+        &forms,
+        resolver,
+        &expected_initializers,
+    )
+}
+
+fn emit_kernel(
+    unit: &AnalyzedUnit,
+    strip_assertions: bool,
+    native_initializer_provenance: bool,
+) -> Result<Vec<SExpr>, crate::error::LyknError> {
     let forms = unit.forms();
     let registry = unit.type_registry();
     let mut ctx = EmitterContext::new(strip_assertions);
@@ -125,6 +150,8 @@ pub fn emit(
         ctx.active_local_type = unit.active_local_type_at(source_ordinal);
         ctx.public_local_type = unit.public_local_type_at(source_ordinal);
         ctx.active_local_owner_token = owner_tokens.get(&source_ordinal).cloned();
+        ctx.native_initializer_source_ordinal =
+            (native_initializer_provenance && ctx.active_local_type).then_some(source_ordinal);
         result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);
     }
     finalize_completion_value_markers(&mut result, &mut ctx);
@@ -393,6 +420,59 @@ mod tests {
         assert!(
             declarations.contains("export declare const Box: { readonly [\"Box\"]:"),
             "{declarations}"
+        );
+    }
+
+    #[test]
+    fn stable_host_writer_marks_only_authenticated_activated_initializers() {
+        let unit = strict_unit(
+            "(exports (type Box) (type Flag))\n\
+             (type Box (Box :number value) Empty)\n\
+             (type Flag (On) (Off))\n\
+             (bind box (Box:Box 3))\n\
+             (bind lookalike ((=> () 7)))",
+        );
+        let resolver: crate::codegen::format::ModuleSpecifierResolver =
+            std::sync::Arc::new(|_, _| Ok(None));
+        let native = emit_stable_host_module_js(&unit, resolver).expect("native source emits");
+        assert_eq!(native.matches("/* @__PURE__ */").count(), 4, "{native}");
+        assert_eq!(
+            native
+                .matches(" = /* @__PURE__ */ lyknIntrinsicSymbol")
+                .count(),
+            2,
+            "owner-token calls carry exactly two hints: {native}"
+        );
+        assert!(
+            native.contains("const Box = /* @__PURE__ */ (() =>"),
+            "{native}"
+        );
+        assert!(
+            native.contains("const Flag = /* @__PURE__ */ (() =>"),
+            "{native}"
+        );
+        assert!(native.contains("lookalike = (() => 7)()"), "{native}");
+    }
+
+    #[test]
+    fn ordinary_kernel_json_and_recycled_plain_ir_have_no_native_hints() {
+        let unit = strict_unit(
+            "(exports (type Box))\n(type Box (Box :number value) Empty)\n(bind box (Box:Box 3))",
+        );
+        let plain = emit(&unit, false).expect("ordinary native kernel emits");
+        let recycled = plain.clone();
+        let js = crate::codegen::emit_module_js(&recycled).expect("plain kernel writes");
+        let json = emit_json(&unit, false).expect("plain kernel JSON serializes");
+        assert!(!js.contains("/* @__PURE__ */"), "{js}");
+        assert!(!json.contains("@__PURE__"), "{json}");
+
+        let mut transplanted = recycled.clone();
+        transplanted.extend(recycled.iter().cloned());
+        let transplanted_js = crate::codegen::emit_module_js(&transplanted)
+            .expect("transplanted plain IR writes conservatively");
+        assert!(
+            !transplanted_js.contains("/* @__PURE__ */"),
+            "{transplanted_js}"
         );
     }
 

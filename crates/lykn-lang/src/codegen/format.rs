@@ -23,6 +23,7 @@ pub struct JsWriter {
     invocation_helper_name: String,
     host_references: HashMap<usize, String>,
     module_specifier_resolver: Option<ModuleSpecifierResolver>,
+    native_initializer_hints: bool,
 }
 
 impl JsWriter {
@@ -36,6 +37,7 @@ impl JsWriter {
             invocation_helper_name: String::new(),
             host_references: HashMap::new(),
             module_specifier_resolver: None,
+            native_initializer_hints: false,
         }
     }
 
@@ -84,6 +86,15 @@ impl JsWriter {
     ) -> Self {
         self.module_specifier_resolver = Some(resolver);
         self
+    }
+
+    pub(crate) fn with_native_initializer_hints(mut self) -> Self {
+        self.native_initializer_hints = true;
+        self
+    }
+
+    pub(crate) fn native_initializer_hints(&self) -> bool {
+        self.native_initializer_hints
     }
 
     pub(crate) fn resolve_module_specifier(
