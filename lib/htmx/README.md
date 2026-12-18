@@ -47,3 +47,37 @@ establish the complete guest host or security policy. Use the normal Lykn CLI
 workflow; compiled JavaScript is generated output.
 
 Upstream reference source and its notice are recorded in [`UPSTREAM.md`](UPSTREAM.md).
+
+## Extension host and finite response consumer
+
+The extension registration surface is intentionally narrow. At startup the
+host snapshots the configured extension-name allowlist. Each approved extension
+receives the same actual four-field internal API object during `init`; an
+unapproved name or duplicate registration returns `false`, while successful
+registration returns `undefined`. Both the pinned upstream runtime and this
+finite Lykn host have those runtime results. The upstream TypeScript
+declaration says `void` and its authoring guide states no result, so the
+declaration does not express the runtime rejection value.
+
+Internal extension hooks are separate from the public `htmx.trigger` method.
+The internal `triggerHtmxEvent` resolves selector targets, adjusts the DOM event
+name using the configured meta character, invokes registered hooks in order,
+and then dispatches the adjusted DOM event. Public `trigger` dispatches its
+public event without calling that internal hook registry. Only the four
+implemented internal API fields are available; the remaining eleven upstream
+extension fields and the wider public API retain their assigned owners.
+
+The response host can hand a real Fetch `Response` to a registered finite
+consumer before the core reads its text. Its fixture loads the unchanged
+original-vendor SSE extension from the pinned upstream checkout for a finite
+POST example using the ordinary extension seam, public swap/trigger calls and
+`handle_swap`; the staged Lykn core package does not include or bundle that
+extension. Lykn does not yet implement persistent `hx-sse:connect`, trigger
+spec integration, decoder/cursor/reconnect/visibility policy, or long-lived
+request ownership. Those remain prerequisites for any persistent SSE claim
+and for later Arc04 work.
+
+The finite response host has been observed in upstream and candidate runtime,
+ESM and classic fixture modes. This covers only its named finite cases; it does
+not establish the remaining extension/public APIs, swap styles, persistent SSE
+behavior, package distribution matrix, or completion of the assigned slice.

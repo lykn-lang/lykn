@@ -42,3 +42,32 @@ DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
 AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
+
+## Registration return and evidence boundary
+
+Both the pinned upstream runtime and this finite Lykn host return `false` for
+an unapproved name and for a duplicate, and `undefined` for successful
+registration. Upstream `src/htmx.d.ts` types `registerExtension` as returning
+`void`; the extension authoring guide does not promise a boolean rejection
+result. The type and guide therefore do not express the runtime's rejection
+value. Startup approval uses the configured extension-name allowlist snapshot,
+and an approved extension's `init` receives the actual four-field internal
+API object.
+
+The browser fixture loads the unchanged original-vendor SSE extension from the
+pinned upstream checkout as a finite consumer of the selected extension and
+response ownership seams. The staged Lykn core package does not include or
+bundle that extension, and the finite consumer is not persistent Lykn SSE
+support. The Lykn package does not currently implement `hx-sse:connect`,
+persistent trigger registration, stream decoding, cursor/reconnect/visibility
+policy, or long-lived request ownership. These remain explicitly assigned
+work before persistent behavior or the later Arc04 work can be claimed.
+
+The finite response host has been observed in all four fixture modes: upstream
+and candidate runtime, each in ESM and classic delivery. Each mode passed the
+17 named controls with 15 application arrivals and 45 correlated control
+acknowledgements. These results apply to the named finite fixture cases only.
+Upstream unit-test declarations are source provenance; the selected 238
+declarations are not represented as 238 executed assertions. The remaining
+extension/public API, swap, persistent SSE and package distribution contracts
+retain their named owners.
