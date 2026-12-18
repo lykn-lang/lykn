@@ -3,6 +3,10 @@
 2026-12-17. Slice 12, PE-05. The implementation
 proposal awaits operator approval. All compiler and Book work stays private.
 
+The historical measurements below use the 80 KiB cap. The
+[subsequent policy decision](../slice-plan.md#private-verification)
+set a 90 KiB cap and records the passing local gate.
+
 ## Matched builds
 
 | Source | Raw bytes | Minified bytes | Gzip bytes | Against 81,920-byte cap |
@@ -113,7 +117,7 @@ diagnostics. Retain the prior `get` shadowing witness, the getter and
 guard-order cases, formal iterator close and protected-host controls.
 Run the real package build and dist and canonical compiler checks
 before accepting a composed candidate. Verify the size on the pinned CI
-platform before closing PE-05. Its cap stays at 81,920 gzip bytes.
+platform before closing PE-05 and use the cap recorded in the slice plan.
 The paired Book stays at the verified public contract. These experiments
 must preserve that contract. Coordinate and independently verify with
 Sol 6.1 High and implement with Luna 6 High. Use no Python. Promotion

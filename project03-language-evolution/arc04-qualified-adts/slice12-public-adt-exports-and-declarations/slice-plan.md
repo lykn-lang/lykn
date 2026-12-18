@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice12-public-adt-exports-and-declarations
 status: active
-version: "1.5"
+version: "1.6"
 depends-on: [slice11-local-qualified-nominal-activation]
 ---
 
@@ -55,25 +55,32 @@ case type in the presence of a same-named constructor field.
 [Correction 03](cc-prompt-iteration03.md) aligns captured references
 with the emitted public type spelling.
 
-The official browser cap stays at 81,920 gzip bytes and D11 carried
-84,789. Measure the exact new candidate with the official gate.
-A failing bundle budget leaves the promotion gate open. It does not
-authorize another optimization or change the approved export contract.
+The operator approved a temporary 90 KiB (92,160 gzip bytes) cap.
+Measure the exact candidate with the official gate and keep the
+DD-37 comparison. The approved export contract continues to govern.
 
 ## Private verification
 
 The [verification receipt](artifacts/s12-verification.md) records the
 accepted private implementation at compiler `e1fc54a0` and Book
-`2b583dd`. PE-01 through PE-04 pass. PE-05 retains the official browser
-cap at 81,920 gzip bytes against 85,902 measured. Promotion remains
-held.
+`2b583dd`. PE-01 through PE-04 pass.
+
+Policy commit `ef805d88dbad62743687c6447979e8969a1d1b10` changes
+the cap and its documentation. On macOS arm64 with pinned Deno
+2.7.7, `make bundle-size-check` passed at 85,902 gzip bytes
+with 6,258 bytes of headroom. The old gate rejected the same
+299,897 minified and 85,902 gzipped bytes in the same checkout.
+The DD-37 reference remains 27,906 gzip bytes in this run.
+The size criterion passes locally. Hosted CI and promotion are held.
 
 The [retained-dependency audit and proposal](artifacts/browser-retained-dependency-audit.md)
-reproduce the failing gate and identify shared Source compiler growth.
-The real-browser fixture and inspection-only experiment are proposed.
-Compiler changes await operator approval.
+record the prior 80 KiB gate and identify shared Source compiler growth.
+The real-browser fixture and inspection-only experiment await approval.
 
 ## Version history
+
+- 2026-12-17 v1.6. Record the approved 90 KiB cap, the passing local
+  official gate, and the promotion hold.
 
 - 2026-12-17 v1.5. Record the retained-dependency measurements and the
   bounded experiment proposal. PE-05 and promotion remain open.
