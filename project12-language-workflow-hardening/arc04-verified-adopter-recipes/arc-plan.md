@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active; S01/S02 closed20/20 child rows, S03 complete assignment issued intake-only, assembled close pending. Version1.7. [Project plan](../project-plan.md),
+Status: active; S01/S02 closed20/20 child rows, S03 full read-first reviewed/phase2 released on committed checkpoint communication, assembled close pending. Version1.8. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at

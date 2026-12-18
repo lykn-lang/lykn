@@ -1,10 +1,10 @@
 # S03 supported deployment recipe acceptance
 
-All10 open. Author readiness does not supply current candidate acceptance.
+D01done on actual reviewed committed read-first release; nine rows open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| D01 | Complete read-first/source-cited contract precedes edits | Full manifest/recovered output, clean pinned pair, committed CDC review/release | serious | Intake | open | — | No retroactive reading |
+| D01 | Complete read-first/source-cited contract precedes edits | Full manifest/recovered output, clean pinned pair, committed CDC review/release | serious | Intake | done | artifacts/cc-evidence.md full coverage/source-cited contract and CDC-reviewed independent clean HEAD/status/index | No retroactive reading or candidate acceptance |
 | D02 | Actual taught commands use supported FILE/flags/output parents | Directory expected1, three real explicit FILE compilations0; actual source CLI contract | correctness-grade | BDIR/DX10 | open | — | No app bundler/directory/compiler feature |
 | D03 | Actual static payload relocates with faithful module/HTML/base layout | Actual Book-extracted programs, unaltered whole copy/relative edges/native imported result; optional declarations retained | correctness-grade | Deployment contract | open | — | Consumer config/helpers outside payload; no generated rescue |
 | D04 | Strip behavior is proved on the selected route | Genuine debug wrong-type TypeError1 vs stripped0 and proper valid helper output | correctness-grade | CLI flags | open | — | No workspace strip flag or all-app acceptance |

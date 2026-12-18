@@ -1,7 +1,7 @@
 # S03 — Supported file compilation and deployment layout
 
-Open, complete initial assignment issued intake-only after fresh pin check.
-2026-12-17 v1.0. D-2612-BDIR/DX10, Arc04R03. S01/S02 closed20/20 with exact
+Open, actual full readback reviewed; phase2 released on committed checkpoint communication.
+2026-12-17 v1.1. D-2612-BDIR/DX10, Arc04R03. S01/S02 closed20/20 with exact
 paired product/hosted/public/integrated and normal planning receipts; S02 final
 2639aaa28789d4194e49b5cd25760af70a8c3559 is actual remote readback.
 Whole-Arc04 authority/models/cadence persist; no whole-project acceptance.
@@ -85,6 +85,12 @@ close/retro/delivery/final planning receipts. Stop at Arc04, not implicit projec
 final acceptance. No force/merge commit/tag/registry/unrelated propagation.
 
 ## Assignment history
+
+Actual full manifest/data/source-cited contract reviewed against inspected CLI/
+Book/readiness; independent exact clean HEAD/status/index confirmed before
+committed release in cc-evidence.md. D01done, no technical acceptance or new
+semantic instruction. Exclusive product ownership transfers on actual SHA
+communication; CDC no competing execution. Follow-ups0/5.
 
 Initial cc-prompt.md, intake-only before actual reviewed committed release.
 Issued followups0/5; preserve initial and every numbered instruction/attempt.
