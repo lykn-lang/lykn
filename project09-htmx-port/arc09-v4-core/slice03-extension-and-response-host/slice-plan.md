@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.7"
+version: "2.8"
 ---
 
 # Finite extension and response host
@@ -29,6 +29,30 @@ Five actual review-return refinement passes maximum; no cap reset by staffing
 or filenames. Initial implementation/self-checks and actual returns stay distinct.
 
 ## Current assignment and readiness
+
+Operator explicitly approved ONE post-limit two-read fixture correction and
+the full upstream-first response matrix, then independently accepted Slice03
+close and continuous Arc09: “Fix just those two fixture reads, then rerun the
+full response matrix upstream-first in-app. If independent review passes, close
+Slice03 and keep truckin’ through Arc09 in the same Autonomous Mode!”
+Current assignment is [iteration09](cc-prompt-iteration09.md), predecessor08;
+five spent actual returns remain recorded, with this additional round explicitly
+authorized rather than reset. Same requested Sol6.1/high CDC and distinct existing
+explicit GPT-6 Luna/high B CC/CRC. Immediate source change is exactly removal
+of the two express wrappers from saved sentinel-string comparisons; no other
+fixture/runtime change. Root alone operates IAB. Unchanged backend protocol
+retains proof only by exact independent applicability. Four fresh guarded modes,
+17 existing actions/45 ordered accepted ACKs each; all criteria/docs/crosswalk/
+exact-final-tree full check and independent acceptance still owed before close.
+All8 RFs remain OPEN. Author readiness: exact source bindings/uses, emitted
+undefined reads and correct header comparison inspected against source Lykn
+Bindings & Mutation; narrow direct-string route resolves the observed cause.
+Existing independent CRC reviewed the exact draft iteration09 SHA256
+172533df996ebc8572f1137240b04adc882ab8258bb08c4e02c11d46fe39473d:
+no readiness blocker; two substitutions, retained proof and full close gates
+are coherent. This is prompt readiness, not implementation/native acceptance.
+
+### Preserved fifth-return stop
 
 Execution is STOPPED after the fifth/last actual refinement. The first B
 upstream-ESM native mode passed registry/helper and11 complete HTTP controls
@@ -149,6 +173,7 @@ or an extension init callback. Do not start any later slice before this closes.
 | 2026-12-18 | [cc-prompt-iteration06.md](cc-prompt-iteration06.md) | cc-prompt-iteration05.md | Correct CDC's detached-target oracle before that case was authored: headers apply before final connection check, so the detached guard has no retarget header. All other05 obligations remain. No new executed software pass; count3/5. Record persistent CDC ownership of8140 after pre-HTML transport outage. |
 | 2026-12-18 | [cc-prompt-iteration07.md](cc-prompt-iteration07.md) | cc-prompt-iteration06.md | Actual return4/5 to A: remove four cancellation-success/property writes that contaminate restoration measurement. Fresh upstream cancellation pairs only, then complete candidate ESM/classic A. B06 continues; no runtime/package/S2 changes or cap reset. |
 | 2026-12-18 | [cc-prompt-iteration08.md](cc-prompt-iteration08.md) | cc-prompt-iteration07.md; B06 | Fifth/last actual return: correct the two-file B consumer/oracle defects and missing assigned public/header witnesses from the first complete ace31ab freeze. Retain all current cases and backend semantics, use one independently captured real protocol and fresh root-only IAB after immutable guard; no B native evidence yet or cap reset. |
+| 2026-12-18 | [cc-prompt-iteration09.md](cc-prompt-iteration09.md) | cc-prompt-iteration08.md | Active ONE explicit Operator-approved post-limit round: remove only two saved-string express wrappers, retain full matrix/ACKs and unchanged backend proof by identity; root fresh upstream-first IAB. Five prior actual returns and stopped evidence remain. Close/advance only after complete independent acceptance. |
 
 [A boundary and ownership](artifacts/iteration05-a-boundary-and-ownership.md)
 records source8b75483d/treeb05614c1, exact corrected source/emission and static
@@ -541,6 +566,15 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.8 — Record explicit Operator post-limit approval and issue09
+  for exactly two string-read corrections, unchanged backend applicability,
+  full upstream-first four-mode proof and complete independent close before
+  continuous Arc09 advancement. No counter reset or additional repair allowance.
+
+- 2026-12-18 v2.7 — Preserved at planningbd437a89: actual B first-mode stop,
+  exhaustive two-string/cell diagnosis, full native/protocol archive and proposed
+  re-entry; all8 rows OPEN at5/5, no implicit sixth source pass.
 
 - 2026-12-18 v2.6 — Record corrected two-file source readiness, exact26-file
   upcoming protocol/guard inputs and root's explicit negative-only diagnostic
