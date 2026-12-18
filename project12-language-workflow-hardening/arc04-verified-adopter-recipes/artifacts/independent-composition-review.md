@@ -394,6 +394,47 @@ boundary; UNUS-CALL-02/A3-04 retain call/transformed ownership and explicitly
 the module-level for-of/conditional re-entry. No new queue ID, population,
 probe, suppression, runtime failure or broad residual closure is inferred.
 
+## Final actual-record assessment — ACCEPT published 01d6511a
+
+The coordinator's explicit final-assessment trigger supplied actual complete
+checkpoint `01d6511ad5b48881c494609f47eeadf382e4f92b`. Independently read its
+committed [close/handoff](../closing-report.md), [verification](../cdc-verification.md),
+[retrospective](../cdc-retrospective.md), all seven arc rows/current arc plan,
+Project12 ledger bubble-up, P02 edition receiver and P07 exact-occurrence
+addendum. Re-walked all30 child rows at their proper scale; their records are
+unchanged from the already-reviewed final child closes. No product rerun.
+
+Fresh native ls-remote independently returns planning exact01d6511a, source
+release exact e407, source main7f7da5ab and Book main exact16d. Native HEAD/
+all-untracked/status/index checks confirm source/Book still clean at that pair;
+planning was clean at01d before this assessment append. Native ancestry confirms
+b27e6fa3 precedes01d; no drift/rebase or future/self-hash receipt is needed.
+
+The assembled record agrees with the actual local proof and independently
+inspected three child CI/public/integrated/planning populations above. It keeps
+the distinct provider4+4, header15, coupling11, HTTP14, union30, whole185files/
+480/19existing exclusions, nine expected failures/two continue fences and
+tools15 populations straight. Corrected native caller provenance, retained
+helper/registry failures, actual source-removal control, primary macro/lock
+identity, current materialization and two npm bodies UNRUN remain explicit.
+The retrospective explains actual corrections and prevention within existing
+disciplines without weakening gates or adopting a host-skill change.
+
+The existing bounded handoff section supplies the concrete e407/16d/provider/
+Headers/static-layout packet through Duncan. It separates this actual local
+API/static-resource evidence from original Mycelium server/persistence/HTTP,
+prior Arc02 native-addon controls, browser DOM, Chapter39 and project/human
+acceptance. P02 preserves historical9/9/428/human attribution. P07's exact
+additional warning occurrences retain existing UNUS-IF-01/UNUS-CALL-02/A3-04
+owners/re-entry; P08's stated open responsibilities remain intact.
+
+**ACCEPT the actual published assembled close, retrospective, bounded handoff
+and receipts at01d6511a. R07 and Project12 P12-04 can now be marked done.**
+No blocking finding or new repair is required. P12-05–09 and all separate
+whole-project/edition/human/Mycelium gates remain open at their own scope.
+This actual completed publication supports closure now; formal recording of
+this verdict may be confirmed once by a compact publication-delta readback.
+
 ## Historical coordinating CDC reviewed execution release — b27e6fa3
 
 Coordinating selected6.1SolHigh CDC independently read the complete initial and
@@ -419,4 +460,5 @@ fallback/rescue/generated repair. FOUR separate immediate otheractor checks
 still precede its exact new normal renderer. Coordinator owns only planning/
 Git/ref/publication and read-only review, no competing product execution.
 At that release R04/R07 proof/assembled close assessment remained pending;
-the later actual local verdict above accepts proof, with final R07 still held.
+the later local verdict accepted proof while R07 was held at that cutoff. The
+subsequent actual-record ACCEPT above now resolves R07 on real published01d.

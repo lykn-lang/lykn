@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.30"
+version: "1.31"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -10,7 +10,15 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 
 # Language workflow hardening
 
-## Active Arc04 authority — 2026-12-17
+## Completed Arc04 authority and current project boundary — 2026-12-17
+
+Arc04 is closed7/7 with all30 child rows at delivered sourcee407/Book16d.
+Fresh DIFFERENT selected CDC actual assembly and real published01d6511a
+close/retro/delivery/planning receipt assessment ACCEPTED; P12-04done. All four
+planned arcs are closed at their own scope. Project12 remains active because
+P12-05–09 require separate project-scale Book/workflow/residual/usable-handoff
+verification and explicit edition/human/Mycelium acceptance. This Arc04 authority
+ends here; no further project work or implicit Operator final acceptance follows.
 
 Duncan explicitly instructed: “Great, let's detail Arc04 and open its first
 slice with a complete CC prompt, then run the whole arc in Autonomous Mode
@@ -468,11 +476,12 @@ One writer owns overlapping compiler files; one owns shared CLI/config/staging
 files and one coordinates shared Book passages. Parallel implementation is not
 authorized by this roadmap.
 
-All four arcs are mapped with acceptance ledgers. No slice is opened or assigned
-yet; late detailing supplies its full open set and source-grounded implementation
-recipe before dispatch. This is a complete roadmap, not twelve speculative CC
-prompts. Amend and split a slice if detailed work cannot fit one context with
-review/correction headroom; preserve all mapped obligations.
+At the original roadmap cutoff all four arcs were mapped, with no slice opened
+or assigned; detailing supplied each complete source-grounded open set before
+dispatch. That historical roadmap was not twelve speculative CC prompts. All
+twelve planned child slices are now closed in their accepted arcs; project-scale
+criteria above remain separate. Original guidance to split an overlarge slice
+with review/correction headroom and preserve mapped obligations remains history.
 
 ## Architecture and decisions
 
@@ -558,6 +567,12 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-17 v1.31: all7Arc04/30child rows accepted, fresh true coupled/native/
+  Book30/whole185files480/formats proof and actual published01d6511a final close/
+  retro/receipts independently ACCEPTED at e407/16d. Concrete bounded recipe
+  handoff through Duncan. P12-01–04done; P12-05–09 remain project-scale/human/
+  Mycelium gates, no further work or whole-project acceptance implied.
 
 - 2026-12-17 v1.30: explicit whole-Arc04 Autonomous authority retains selected
   models/paired delivery cadence and verified reusable homes/safe isolated

@@ -1,10 +1,10 @@
 # Arc04 acceptance ledger
 
-Active execution under explicit whole-Arc04 authority; S01/S02 each closed10/10
+Closed under explicit whole-Arc04 authority; S01/S02 each closed10/10
 with paired products/actual planning receipt. S03 now also closed10/10 at
-e407/16d and actual planning0d0b8a64. Arc rows:6done/1open/7total;
-fresh assembled proof and bounded receiving handoff now accepted.
-Final actual independent close/publication assessment remains. Original five criteria retained;
+e407/16d and actual planning0d0b8a64. Arc rows:7done/0open/7total;
+fresh assembled proof and actual published close/retro/receiving checkpoint
+01d6511a independently ACCEPTED. Original five criteria retained;
 R06/R07 state standing delivery/independent publication.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
@@ -15,4 +15,4 @@ R06/R07 state standing delivery/independent publication.
 | R04 | Recipes compose on paired language and Book revisions | One coherent provider/header/deployment walkthrough, selected examples and real command counts, normal HTML/EPUB/navigation | correctness-grade | Arc capability | done | Fresh different CDC local ACCEPT: copied-provider/header/deployment coupling11/HTTP14/provider4+4/header15; union30/whole185files480/19existing exclusions/tools15/current formats and six publicHTML+sixEPUBpayloads; cdc-verification | Independent arc-scale proof exceeds child pointers |
 | R05 | Existing owners receive bounded outcomes without inherited closure | P02 Arc16/P08 plugins/Mycelium recipe-revision handoff and remaining gate review | correctness-grade | Ownership contract | done | Each child P02/discovery/P08 receiving updates; closing-report concrete e407/16d recipe handoff through Duncan with API/native/browser/project gates explicit; P07 exact extra occurrences retain existing owners | Project-level full-stack composition remains separate |
 | R06 | Every slice reaches its authorized paired usable delivery endpoint | Fresh refs/recovery/revalidation, FF-only normal release0.6/Bookmain push, exact CI/Pages/latest/public bytes and integrated own-bin/five-packages/actual route, complete planning receipt before advance | correctness-grade | Standing Arc04 authority2026-12-17 | done | All three child delivery/verification receipts,30/30rows; final e407/16d exact CI/public/integrated and actual planning0d0b8a64 | No force/merge/tag/registry release/unrelated propagation |
-| R07 | Actual assembled close/retrospective and final planning publication are independently accepted | Fresh different selected CDC reproduces composed recipes/changed-union/whole Book/formats and assesses actual close/retro/delivery/planning receipts; normal final push/readback | correctness-grade | Autonomous/paired Book contract | open | — | No child-pointer-only composition or implicit whole-project acceptance |
+| R07 | Actual assembled close/retrospective and final planning publication are independently accepted | Fresh different selected CDC reproduces composed recipes/changed-union/whole Book/formats and assesses actual close/retro/delivery/planning receipts; normal final push/readback | correctness-grade | Autonomous/paired Book contract | done | Fresh selected independent actual-record ACCEPT of real normal-published/read-back01d6511ad5b48881c494609f47eeadf382e4f92b; review.md final verdict; all30 childrows/7arc criteria/retro/receivers/delivery assessed | No child-pointer-only composition or implicit whole-project acceptance |

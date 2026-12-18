@@ -62,7 +62,7 @@ remain explicit: macOS ARM64/Deno2.9.6 and warm registry provenance; full browse
 DOM, remote API/cloud, native-addon app integration and human edition acceptance
 are separate. Arc04 does not close Project12 P12-05–09.
 
-## Delivered endpoints and remaining final gate
+## Delivered endpoints and final actual-record acceptance
 
 All30 child rows close on actual paired target/CI/public/integrated/planning
 receipts listed in [closing report](closing-report.md). Exact source6-job and
@@ -76,6 +76,11 @@ registry/tag/force/merge propagation. Foreign canonical planning untouched.
 
 Fresh final refs before this close remain sourcee407/Book16d/main7f7 with
 planningb27 ancestor0; no drift/rebase or unperformed composition repair.
-Local assembled proof ACCEPTS R04, not final R07. R07 remains pending actual
-independent assessment of this assembled close/retrospective/receiving handoff
-and normal planning publication/readback. No future/self-hash receipt is claimed.
+Local assembled proof accepted R04. A subsequent triggered fresh independent
+actual-record assessment ACCEPTS the real normal-published assembled checkpoint
+01d6511ad5b48881c494609f47eeadf382e4f92b, including all seven arc/thirty child
+criteria, closing/retrospective/receivers, exact live target/CI/public/integrated/
+planning receipts and declared limits. R07/P12-04done; Project12 P12-05–09 stay
+open. Actual01d normal-publication/readback and independent ACCEPT support that
+closure. Formal metadata's returned tool receipt and compact delta confirmation
+accompany final handoff rather than a future/self-hash assertion here.

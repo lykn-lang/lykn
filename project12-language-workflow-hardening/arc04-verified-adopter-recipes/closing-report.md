@@ -1,12 +1,13 @@
-# Arc04 — assembled proof accepted; final receipt assessment pending
+# Arc04 closed7/7 — verified adopter recipes delivered
 
 All three slices are independently closed30/30 with paired source/Book, exact
 hosted/public/integrated and actual planning receipts. Final delivered source
 e4078b7a99ccdba3f87da499073c6fa0c9e1db55 is on release/0.6.x; Book
 16d03850af5f0862a0964df68a310f3d06dfa481 is on main. Lang main remains7f7da5ab.
-Arc R01–R06done (six of seven); R07 still requires actual final close/retro/
-publication receipt review. This record does not yet claim final arc or whole
-Project12 acceptance.
+All seven arc criteria and30 child rows are done. Fresh DIFFERENT selected CDC
+independently ACCEPTS the actual normal-published assembled close/verification/
+retrospective/receiving checkpoint01d6511ad5b48881c494609f47eeadf382e4f92b.
+This closes Arc04/P12-04, with whole Project12 acceptance remaining separate.
 
 | Slice | Delivered source / Book | Exact source CI / Book Pages+latest | Actual complete planning receipt |
 | --- | --- | --- | --- |
@@ -32,7 +33,7 @@ outputs remain explicit. No force/merge/tag/registry release, langmain or later-
 release propagation. Isolated planning publication preserves foreign canonical
 writers without claiming shared canonical adoption.
 
-## Actual fresh assembly; final receipt assessment pending
+## Actual fresh assembly and final independent acceptance
 
 Fresh DIFFERENT selected6.1SolHigh reviewer executed after actual full intake/
 S03 receipt readback and published reviewed checkpointb27e6fa3. Actual local
@@ -44,9 +45,13 @@ CRC/actual six-lesson links/navigation and six publicHTML+six EPUB payloads pass
 See [assembled verification](cdc-verification.md) and [actual independent review](artifacts/independent-composition-review.md).
 No product finding requires repair. Preserved helper syntax/strict-child-env/
 registry attempts are scoped accurately; current accepted native proof replaces
-the non-strict helper child calls, not their history. R07 remains open until
-actual assembled close/retro/receivers and normal publication/readback receive
-the later independent assessment. No future/self-hash receipt is claimed.
+the non-strict helper child calls, not their history. The subsequent triggered
+independent actual-record assessment ACCEPTS published01d6511a after rewalking
+all30 children/seven arc criteria, exact live target/CI/public/planning receipts,
+retrospective and receiving limits. R07/P12-04done on that actual receipt. Formal
+accepted-state metadata records the earned verdict. Final handoff includes its
+actual normal-publication/readback and compact reviewer delta confirmation,
+without a future/self-hash receipt field in this document.
 
 ## Bounded recipe/revision handoff through Duncan
 
@@ -57,8 +62,8 @@ chapters30/31/38. Use the actual FILE/relative `.js`/whole-site recipe, with
 consumer config/verifiers outside static payload, site-only read and exact
 loopback18404 preview scope. No remote API/database/account is required for this
 small layout check. Source CLI guide15 ID02 and provider generated README agree.
-The actual assembled result above passes; final independent close/publication
-receipt remains pending before this packet is final.
+The actual assembled result and independently accepted published close above
+make this the final bounded handoff packet through Duncan.
 
 The API evidence here is the actual Headers/Response helper and local static
 preview resources. Original Mycelium API/server/persistence workflow acceptance

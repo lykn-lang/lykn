@@ -55,6 +55,7 @@ current sourcee407/Book16d provider/header/deployment coupling11/HTTP14, six-fil
 Book union30 (3/1/7/9/3/7) and whole185files/480passed/19existing exclusions.
 Current normal six-lesson formats/links/navigation, six publicHTML and six final
 EPUB chapter payloads match. [Actual assembled record](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/cdc-verification.md)
-retains tool/helper failures and strict-child-env corrected proof; final actual
-arc close/retro/planning receipt assessment remains pending. Historical edition
+retains tool/helper failures and strict-child-env corrected proof. Fresh final
+actual-record assessment ACCEPTS real published01d6511a assembled close/retro/
+receiving/delivery/planning checkpoint, closing all7arc/30child criteria. Historical edition
 rows/counts/human acceptance stay separate and unchanged.

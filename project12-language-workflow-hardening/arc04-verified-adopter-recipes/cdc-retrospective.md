@@ -1,4 +1,4 @@
-# Arc04 retrospective — assembled proof accepted; final record assessment pending
+# Arc04 retrospective — complete and independently accepted
 
 The selected roles stayed fixed: coordinating6.1SolHigh CDC, fresh6LunaHigh CCs
 and a fresh different6.1SolHigh final CDC. Each actual full required-reading/
@@ -46,5 +46,8 @@ Additional direct helper warnings retain existing P07 conditional/for-of owners,
 without a new survey or suppressed real use. These observations refine execution
 of existing local policies; no host-skill or method-wide change is adopted.
 
-Final actual assembled close/retro/publication assessment remains the separate
-R07 gate. Project-scale/human/Mycelium acceptance remains explicit.
+Fresh independent final actual-record assessment ACCEPTS real published
+01d6511a close/retro/receiving/delivery checkpoint after rewalking seven arc/
+thirty child criteria. R07 closes on that actual receipt; formal accepted state
+records the completed assessment. Project-scale/human/
+Mycelium acceptance remains explicit; this work stops at Arc04.

@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: all three slices closed30/30, fresh assembled proof accepted at e407/16d; arc6/7done, final actual close/publication assessment pending. Version1.11. [Project plan](../project-plan.md),
+Status: closed7/7 with all30 child rows; fresh actual assembly and published01d6511a close/retro/receipts independently ACCEPTED at e407/16d. Version1.12. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
@@ -25,7 +25,10 @@ One issued followup of five; original pair/attempts retained. Fresh different
 reviewer executed after published reviewed checkpointb27e6fa3 and accepted actual
 coupling11/HTTP14/provider4+4/header15/union30/whole185files480/19existing exclusions/
 normal formats and six publicHTML+sixEPUB payloads. Product execution yielded;
-CDC now assembles actual close/retro/receivers for final independent R07 review.
+Fresh final actual-record assessment also ACCEPTS published01d6511a close/retro/
+receivers/delivery/planning receipts; R07/P12-04done. Formal accepted state records
+that actual assessment; final exact normal-publication receipt accompanies the
+handoff through Duncan.
 Canonical foreign
 work stays untouched; no new tree solely for its name or inferred writer pause.
 
@@ -160,6 +163,11 @@ only the stated per-slice source/Book/planning delivery and existing pipeline
 effects, with no language registry release.
 
 ## Version history
+
+- 2026-12-17 v1.12: fresh independent actual published01d6511a close/retro/
+  receivers and all target/CI/public/planning receipts ACCEPTED; all7arc/30child
+  rows done. Final bounded e407/16d recipe packet through Duncan; separate
+  Project12 P12-05–09/human/Mycelium gates remain open, no further work opened.
 
 - 2026-12-17 v1.11: all30 child rows delivered with actual receipts; fresh
   DIFFERENT independent current coupled/source/Book/normal/public proof accepts
