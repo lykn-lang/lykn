@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.5"
+version: "1.6"
 ---
 
 # Finite extension and response host
@@ -29,10 +29,12 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
-[cc-prompt-iteration02.md](cc-prompt-iteration02.md) is the current assignment:
-the second actual review-return correction, issued 2026-12-18, restricted to two
-finite-fixture inputs. Its predecessors [iteration01](cc-prompt-iteration01.md)
-and [cc-prompt.md](cc-prompt.md) remain unchanged, as do S2's prompts.
+[cc-prompt-iteration03.md](cc-prompt-iteration03.md) is the current assignment:
+continuation of the original still-open controls after four finite calibrations,
+not a third review return. The actual correction count remains two of five.
+Its predecessors [iteration02](cc-prompt-iteration02.md),
+[iteration01](cc-prompt-iteration01.md) and [cc-prompt.md](cc-prompt.md)
+remain unchanged, as do S2's prompts.
 Implement the eight open rows in [ledger.md](ledger.md), then independent review,
 actual native proof, close/bubble-up/retrospective. Do not stop at source presence
 or an extension init callback. Do not start any later slice before this closes.
@@ -43,7 +45,8 @@ or an extension init callback. Do not start any later slice before this closes.
 | --- | --- | --- | --- |
 | 2026-12-18 | [cc-prompt.md](cc-prompt.md) | none | Initial implementation; frozen runtime returned for four confirmed source/emission corrections. Other initial fixture/gate obligations carry forward, none accepted by source presence. |
 | 2026-12-18 | [cc-prompt-iteration01.md](cc-prompt-iteration01.md) | cc-prompt.md | Runtime repairs independently clear at freeze02; full slice remains open. Superseded for current execution by iteration02; first actual return of five retained. |
-| 2026-12-18 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | cc-prompt-iteration01.md | Active: numeric500 meta config and actual public hx:release DOM witness in the same finite action. Second actual return of five; only index.html and activate-host.lykn may change in this return. |
+| 2026-12-18 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | cc-prompt-iteration01.md | Numeric500 and actual public hx:release DOM witness independently clear; four finite modes pass. Second actual return of five; the two corrected inputs are preserved. |
+| 2026-12-18 | [cc-prompt-iteration03.md](cc-prompt-iteration03.md) | cc-prompt-iteration02.md | Active continuation of remaining initial registry/helper/header/status/custom/cleanup obligations, separate new fixture controls with runtime and accepted finite bytes frozen. Not a new correction return. |
 
 The independent [freeze01 review](artifacts/runtime-freeze01-crc-review.md)
 identifies those four defects against source8a807493/emittedf1d91418. It also
@@ -152,6 +155,46 @@ Concrete source shapes, native discriminators and failure policy are in prompt.
 No invented interface stubs or second runtime are needed. Full API/trigger/morph
 dependencies are explicitly outside the finite cut, not silently implemented.
 
+Both candidate finite forms now also pass one-click native IAB against the actual
+staged package. Independent [ESM reconciliation](artifacts/candidate04-esm-crc-reconciliation.md)
+and [classic reconciliation](artifacts/candidate04-classic-crc-reconciliation.md)
+bind the raw receipts and literal DOM traces to runtime a445de4b / emitted4777917f.
+Measured holds were 767.6000003814697ms and 764ms with numeric500, actual browser
+handle3, held controls/finally0 and no abort, followed by the same real named
+release, one finally/restoration, second/empty retention and ended close.
+Each actual wire receipt has one expected POST and four accepted ACKs in order.
+Both owners stopped with exit130 and no listener. Candidate classic loaded the
+real generated IIFE as a plain script; candidate ESM explicitly mounted the
+strictly same imported root object, without a natural-global or pre-state claim.
+
+The [package review](artifacts/candidate-package04-crc-review.md) and
+[workspace-resolution addendum](artifacts/candidate-package04-workspace-resolution-crc-addendum.md)
+separate the first direct-file import-map cold gate from the corrected actual
+Deno workspace name/exports resolution. Build/dist and the actual pinned Deno
+IIFE recipe passed; its output is6d4ce7cf. The prior no-lock run is diagnostic,
+excluded from acceptance. Initial candidate-live01 discovered an ancestor config,
+rewrote only a scratch lock and its incomplete guard requested an unserved
+browser.js route; no browser action occurred. A new isolated explicit-config
+root preserved source locks and supplied the valid
+[ESM guard](artifacts/candidate-live02-crc-guard.md) and
+[classic guard](artifacts/candidate-classic02-crc-guard.md), with its
+[manifest](artifacts/candidate-live02-manifest.md). Historical records are retained;
+the clean process is not a relabelled failed guard.
+
+Iteration03 implements the remaining original obligations using separate source
+files. Root approved grouping cleanup/cancellation/promise rejection first while
+other controls are authored; all eight RFs remain open. CDC supplies explicit
+real HTTP/gate/late-attempt recipes, response/status inputs and an external
+compiled prelude before all core imports. The accepted finite observer/server/
+entries and runtime stay fixed. A new runtime mismatch requires preservation and
+independent return before repair. Required S2 candidate44×2 replays may overlap
+fixture-only authoring on exact staged runtime bytes, with CRC guards and root IAB;
+upstream S2 results require exact unchanged input applicability. One final-tree
+full make check remains owed. Author readiness: CRC prepared the residual control
+recipe; CDC checked the actual cleanup/status/trigger/attribute/runtime paths,
+separated retained finite evidence from unrun negative controls, and resolved
+control gates, metadata ordering and proof applicability within the original scope.
+
 ## Scope and method ownership
 
 Deliver `htmx.registerExtension`, real hook registry/dispatch and finite response
@@ -242,6 +285,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.6 — Preserve four-mode finite evidence and real package resolution,
+  then issue remaining initial host controls with a frozen runtime and separate
+  fixture batches. Two actual returns remain used; all RFs stay open.
 
 - 2026-12-18 v1.5 — Preserve independently reconciled real upstream ESM/classic
   finite calibrations, precise event-versus-ACK timing and stopped-process
