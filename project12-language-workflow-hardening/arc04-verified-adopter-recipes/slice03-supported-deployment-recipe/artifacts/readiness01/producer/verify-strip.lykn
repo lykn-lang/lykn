@@ -1,0 +1,4 @@
+(import "./site/dist/api.js" (endpoint))
+(bind value (endpoint (JSON:parse "4") "/api/list"))
+(if (not (= value "4/api/list")) (throw (new Error "Strip control mismatch")))
+(console:log "PASS stripped assertion control" value)

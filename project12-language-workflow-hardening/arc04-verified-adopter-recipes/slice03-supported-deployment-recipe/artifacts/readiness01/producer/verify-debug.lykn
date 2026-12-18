@@ -1,0 +1,2 @@
+(import "./debug/api.js" (endpoint))
+(console:log (endpoint (JSON:parse "4") "/api/list"))

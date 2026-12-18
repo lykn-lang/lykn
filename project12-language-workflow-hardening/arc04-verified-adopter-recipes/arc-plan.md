@@ -59,18 +59,32 @@ keyword-produced camel name does not supply the hyphenated protocol header.
 Native Headers normalizes case; casing alone is not the negative oracle. No
 compiler remapping, unrelated route implementation or browser CORS-policy claim.
 
-S03 must use supported ordinary workspace or explicit SOURCE FILE compilation.
-Inspected main.rs1086–1115 shows ordinary build versus staging;1353–1414 shows
-build --browser builds Lykn's own compiler bundle, NOT an application bundler.
-Current Chapter38 teaches three app/api/render modules and index.html pointing
-at dist/app.js; directory-to-single-file compile is invalid. Before S03 issuance,
-pin a complete clean named tutorial input, execute the exact selected per-file/
-workspace recipe, preserve relative module/HTML/API-base layout and prove strip
-behavior/relocated serving at that boundary. Do not infer full browser DOM or
-native app deployment from compiler-bundle or library staging output. Routine
-source-grounded fixture/command detailing remains ahead of that independent
-slice, not an unresolved dependency of S01. Any actual broader app/tooling need
-returns as a consequential decision before affected work.
+S03 author readiness at immutable656 now establishes the selected recipe.
+Inspected main.rs623–676 compiles ONE FILE and writes to an existing output
+parent, preserving runtime specifiers;1086–1115 distinguishes ordinary build/
+staging;1353–1414 build --browser builds Lykn's own compiler bundle. Use three
+explicit strip-assertions FILE commands, genuine project.json{}, source imports
+./api.js and ./render.js, mkdir of target/site/dist, and a separately copied
+HTML shell. No invented app bundler or workspace strip flag. Typed endpoint/
+status helpers and a small complete app/api/render+HTML deployment-layout
+example are retained in [readiness inputs](slice03-supported-deployment-recipe/artifacts/readiness01).
+This complete small example demonstrates the deployment layout; it does not
+establish assembly/DOM behavior of all earlier conceptual shortn UI fragments.
+
+Actual old directory command1, three strip FILE compilations0; genuine debug
+wrong-type runtime1 versus stripped0; unchanged whole static payload copied
+outside producer ancestry, actual native imported helper result0. Scoped Lykn
+preview read of exact consumer target/site and loopback127.0.0.1:18404 served
+HTML/entry/two dependencies200 with correct MIME and four native bytecmp0;
+missing path404/curl22. Server intentionally stopped after proof, all inputs/
+logs retained; no browser-DOM, remote API/account or full app acceptance claim.
+The native consumer's genuine empty config/verifier stay OUTSIDE static payload;
+no import rescue or generated edits. Source guide15 ID02 and named three Book
+paths must teach these same boundaries, preserved relative layout/HTML data
+API-base, and working chapter.html navigation. Before S03 issuance refresh to
+accepted S02/current live pins and revalidate actual drift; current readiness
+does not relabel656 proof as a future-head run. No consequential design gate
+remains for this bounded recipe; wider application work retains its owners.
 
 The remaining adopter recipes work as taught: a generated provider is tested
 through its actual dependency/toolchain, literal HTTP header names survive,

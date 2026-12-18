@@ -1,0 +1,20 @@
+(func file-response
+  :args (:string path :string content-type)
+  :returns :any
+  :body
+  (new Response (Deno:read-text-file-sync path)
+    (obj :headers (new Headers #a(#a("Content-Type" content-type))))))
+
+(func static-response
+  :args (:any request)
+  :returns :any
+  :body
+  (bind parsed-url (new URL request:url))
+  (match parsed-url:pathname
+    ("/" (file-response "./target/site/index.html" "text/html; charset=utf-8"))
+    ("/dist/app.js" (file-response "./target/site/dist/app.js" "text/javascript; charset=utf-8"))
+    ("/dist/api.js" (file-response "./target/site/dist/api.js" "text/javascript; charset=utf-8"))
+    ("/dist/render.js" (file-response "./target/site/dist/render.js" "text/javascript; charset=utf-8"))
+    (_ (new Response "Not Found" (obj :status 404)))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port 18404) static-response)

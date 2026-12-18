@@ -1,0 +1,5 @@
+(func status-message
+  :args (:string url)
+  :returns :string
+  :body (template "API endpoint: " url))
+(exports status-message)

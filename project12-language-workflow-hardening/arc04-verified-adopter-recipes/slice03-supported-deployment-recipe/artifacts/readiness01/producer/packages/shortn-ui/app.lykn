@@ -1,0 +1,5 @@
+(import "./api.js" (endpoint))
+(import "./render.js" (status-message))
+(bind api-base document:body:dataset:api-base)
+(bind output (document:get-element-by-id "status"))
+(set! output:text-content (status-message (endpoint api-base "/api/list")))

@@ -1,0 +1,5 @@
+error: Uncaught (in promise) TypeError: endpoint: arg 'base' expected string, got number
+    throw new lyknIntrinsicTypeError0("endpoint: arg 'base' expected string, got " + typeof base);
+          ^
+    at endpoint (file:///private/tmp/lykn-p12-a04-s03-readiness01/producer/target/debug/api.js:4:11)
+    at file:///private/tmp/lykn-p12-a04-s03-readiness01/producer/target/verify-debug.js:2:13

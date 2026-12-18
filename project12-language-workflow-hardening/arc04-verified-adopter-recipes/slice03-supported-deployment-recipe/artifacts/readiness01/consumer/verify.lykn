@@ -1,0 +1,6 @@
+(import "./site/dist/api.js" (endpoint))
+(import "./site/dist/render.js" (status-message))
+(bind value (status-message (endpoint "https://api.shortn.example.com" "/api/list")))
+(if (not (= value "API endpoint: https://api.shortn.example.com/api/list"))
+  (throw (new Error "Relocated module output mismatch")))
+(console:log "PASS relocated deployment modules" value)

@@ -1,0 +1,5 @@
+(func endpoint
+  :args (:string base :string path)
+  :returns :string
+  :body (template base path))
+(exports endpoint)
