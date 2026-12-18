@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.15"
+version: "1.16"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,13 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current assignment, 2026-12-18:** [S03 finite extension/response host](slice03-extension-and-response-host/cc-prompt.md)
+opens after committed S2 close40d9e88c. Root approved four real live init API
+fields/finite original SSE consumer with explicit15-field future ownership,
+no stubs or persistent entrance claim. Fresh explicit Luna/high CC/CRC and
+requested Sol6.1/high CDC continue on existing source branch; root IAB only.
+All8 S03/all10 VC rows open. No Arc04, source integration or publication.
 
 **Accepted local S2 close, 2026-12-17:** [independent verification](slice02-request-configuration-and-forms/crc-verification.md)
 accepts all8 bounded rows at source9145caea. Four actual44-action modes and the
@@ -194,7 +201,7 @@ paths, docs, staged-package checks and adequate real tests.
 | --- | --- | --- |
 | [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
 | [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Accepted bounded method/action/query, controls/validation/include/vals/encoding, HCON and inheritance/config/header increment | Accepted source9145caea: all8 rows; four44-action native modes, exact-source full gate, real Deno IIFE3114/root07. Case234 remains unrun S2 source-primary/S10 validation; full selector/core parity is not inherited. |
-| 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
+| [03 Extension and response host](slice03-extension-and-response-host/slice-plan.md) | Real registration/hooks/response interception and finite takeover/release/swap/cleanup; exact original same-tree SSE finite consumer | Accepted01/02; four live init API fields and public trigger/swap/parseInterval, explicit15-field owners. No stubs; finite proof alone does NOT clear persistent hx-sse:connect/Arc04 entrance. S05/S09 trigger/API and full-host prerequisites remain; no Arc04 start. |
 | 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY; consume [S2 timeout-shape handoff](slice02-request-configuration-and-forms/artifacts/s04-timeout-shape-handoff01.md), including create-time pre-seeding versus upstream late initialization. |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
 | 06 Swaps and settle | Full ordinary styles/options and task-list mutation, fragment/title/script processing, cleanup/insert activation, conditional CSS settle work/timing, delay/transition/focus/scroll/preservation | 01/03/05; V4-DOM-SWAP/EVENTS/SECURITY. Slice01 exercises a single task and does not establish timing parity; this owner retains the full obligations |
@@ -219,6 +226,10 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-18 v1.16 — Open approved bounded S03 after S2 close; make finite
+  original-consumer scope and15-field ownership/persistent prerequisites explicit,
+  with no stub interfaces or inference that finite proof clears Arc04 entrance.
 
 - 2026-12-17 v1.15 — Roll up S2's independent bounded close; update its actual
   capability/status and explicit existing S04/S10 handoffs before S03. No new
