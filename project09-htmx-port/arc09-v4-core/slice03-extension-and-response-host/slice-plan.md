@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.4"
+version: "2.5"
 ---
 
 # Finite extension and response host
@@ -30,6 +30,32 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
+Current B implementation is [iteration08](cc-prompt-iteration08.md), the fifth
+and last actual review return, on clean sourceace31ab78589246b208343e46d7c0e87294dc74b.
+The [complete frozen review](artifacts/response-freeze01-crc-review.md) and
+[public/header addendum](artifacts/response-freeze01-crc-addendum-public-header.md)
+confirm four source/oracle blockers plus two missing assigned witnesses. Only
+response-index.html and response-host.lykn may be corrected: target tag/header
+agreement, shared lexical snapshot, proper caught error event, exact registry
+returns/init counts, native public-event flags/bubbling/fallback/bypass and
+retained outside-header identity. Existing cases and backend predicates remain.
+No B browser action or asset/zero guard ran. The [freeze archive](artifacts/response-b-freeze01-evidence.tar.gz),
+SHA256 fb4ae3c420ca8da9890ccb1ad7c67dcf816cec4b6dd6037dea83cb7c53456eed,
+preserves nine-source/eight-emission inputs and available protocol provenance;
+old complete protocol counts are author-attested, not shared raw acceptance.
+The [static intake](artifacts/response-b-static-intake-crc-addendum.md) separately
+clears the exact238 projection and existing owner inventories without behavioral
+claims. Author readiness: CDC inspected the exact source/runtime/dispatch sites,
+applied the loaded Lykn closure/strict-value/error guides and testing proof rules,
+and supplied concrete native counterexamples; CRC checked the complete proposed
+prompt and found no blocking scope/semantic inconsistency. Same explicit Luna/high
+B CC and distinct CRC remain assigned. CDC now
+owns the future persistent8141 server/capture on an immutable owned root with
+explicit isolated config/lock. CRC executes the owed real protocol once with
+direct raw evidence before fresh native mode processes. The mutable source
+example is not a serve root. No sixth pass, new controls, runtime edits or
+weakened criteria are authorized; all8 RFs remain OPEN.
+
 The bounded A tranche now independently reconciles at source
 34188f6648e46e8a0dc637eec4585d187b1be29c: [final A receipt](artifacts/controls-a-host18-final-crc-receipt.md),
 read with its [event-order correction](artifacts/controls-a-host18-final-crc-receipt-correction01.md).
@@ -46,7 +72,7 @@ preserves exact source/root/gates, correct literal primaries, separate terminal
 HTTP views and process records for reproducibility after temporary roots expire.
 All processes stopped130, port8140 is free, all27 root hashes remain unchanged.
 This is partial criterion evidence: all8 RFs remain OPEN and count stays4/5.
-B continues06; initial-draft protocol/ACK/status/helper/readiness gaps were
+B previously continued06; initial-draft protocol/ACK/status/helper/readiness gaps were
 returned within its initial preparation, with no independent freeze or native
 release. Final B controls, RF06 crosswalk, two docs and exact-final-tree full
 make check remain owed. No S04, S09 or persistent Arc04 prerequisite closes.
@@ -77,6 +103,7 @@ or an extension init callback. Do not start any later slice before this closes.
 | 2026-12-18 | [cc-prompt-iteration05.md](cc-prompt-iteration05.md) | cc-prompt-iteration04.md | Active disjoint B continuation: new response-* registry/helper/header/status/custom controls and final docs; A source is frozen while its separate guard/native evidence proceeds. Not another corrective return; count remains3/5. |
 | 2026-12-18 | [cc-prompt-iteration06.md](cc-prompt-iteration06.md) | cc-prompt-iteration05.md | Correct CDC's detached-target oracle before that case was authored: headers apply before final connection check, so the detached guard has no retarget header. All other05 obligations remain. No new executed software pass; count3/5. Record persistent CDC ownership of8140 after pre-HTML transport outage. |
 | 2026-12-18 | [cc-prompt-iteration07.md](cc-prompt-iteration07.md) | cc-prompt-iteration06.md | Actual return4/5 to A: remove four cancellation-success/property writes that contaminate restoration measurement. Fresh upstream cancellation pairs only, then complete candidate ESM/classic A. B06 continues; no runtime/package/S2 changes or cap reset. |
+| 2026-12-18 | [cc-prompt-iteration08.md](cc-prompt-iteration08.md) | cc-prompt-iteration07.md; B06 | Fifth/last actual return: correct the two-file B consumer/oracle defects and missing assigned public/header witnesses from the first complete ace31ab freeze. Retain all current cases and backend semantics, use one independently captured real protocol and fresh root-only IAB after immutable guard; no B native evidence yet or cap reset. |
 
 [A boundary and ownership](artifacts/iteration05-a-boundary-and-ownership.md)
 records source8b75483d/treeb05614c1, exact corrected source/emission and static
@@ -469,6 +496,11 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.5 — Preserve first complete B freeze and independent source/oracle
+  return plus static inventory clearance; issue one consolidated fifth/last
+  correction with explicit two-file source scope and persistent CDC8141 ownership.
+  Retain attestation/raw distinctions and all8 pending RFs; no pre-repair browser.
 
 - 2026-12-18 v2.4 — Preserve the original final A review and append its
   correction: the observed post-finally external click order is ESM-only;
