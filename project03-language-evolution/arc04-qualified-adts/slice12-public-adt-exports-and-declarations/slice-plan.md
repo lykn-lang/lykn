@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice12-public-adt-exports-and-declarations
 status: active
-version: "1.0"
+version: "1.1"
 depends-on: [slice11-local-qualified-nominal-activation]
 ---
 
@@ -45,12 +45,19 @@ paired Book. The real package matrix covers direct and installed
 consumers, root and subpath, legacy, repeated staging, and removed
 or replaced source. See [the ledger](ledger.md) for acceptance.
 
+An independent executable check identified duplicate namespace exports
+and escaped ABI-name collisions. [Correction 01](cc-prompt-iteration01.md)
+uses the emitted identity rules and reruns both native and Public routes.
+
 The official browser cap stays at 81,920 gzip bytes and D11 carried
 84,789. Measure the exact new candidate with the official gate.
 A failing bundle budget leaves the promotion gate open. It does not
 authorize another optimization or change the approved export contract.
 
 ## Version history
+
+- 2026-12-17 v1.1. Record the independently reproduced emitted-name
+  collisions and issue a focused correction.
 
 - 2026-12-17 v1.0. Open the approved producer and declaration staging
   implementation with the current private source and Book baselines.
