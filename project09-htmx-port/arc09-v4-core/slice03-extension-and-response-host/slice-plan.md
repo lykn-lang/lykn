@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.10"
+version: "2.11"
 ---
 
 # Finite extension and response host
@@ -29,6 +29,21 @@ Five actual review-return refinement passes maximum; no cap reset by staffing
 or filenames. Initial implementation/self-checks and actual returns stay distinct.
 
 ## Current assignment and readiness
+
+Operator explicitly approved the exact two-binding lint cleanup and rerun of
+make check, followed only on independent pass by S03 close and continuous Arc09.
+Current CC assignment is [iteration11](cc-prompt-iteration11.md), predecessor10,
+the SECOND explicit post-limit correction after five returns and approved09;
+no reset or further repair allowance. Only delete the two redundant inner
+response-server.lykn bindings; actual source d0fc91e2 rechecked clean. Same
+requested Sol6.1/high CDC and distinct existing explicit Luna6/high CC/CRC.
+Root sole IAB; no new native/protocol replay required under reviewed static
+equivalence, all original run/hash provenance retained. Fresh focused source/
+emission checks and exact-final-tree full make check are owed; all8 RFs OPEN.
+CDC/CRC author readiness follows complete handler/callee inspection, source
+immutability/scope guidance and the existing independent two-bind diagnosis.
+
+### Preserved final-gate stop before the new approval
 
 Execution is STOPPED at the required final repository gate after all four B
 native modes passed. Final source d0fc91e26bccb57dc633d8caab341cd01812b205 /
@@ -218,6 +233,7 @@ or an extension init callback. Do not start any later slice before this closes.
 | 2026-12-18 | [cc-prompt-iteration08.md](cc-prompt-iteration08.md) | cc-prompt-iteration07.md; B06 | Fifth/last actual return: correct the two-file B consumer/oracle defects and missing assigned public/header witnesses from the first complete ace31ab freeze. Retain all current cases and backend semantics, use one independently captured real protocol and fresh root-only IAB after immutable guard; no B native evidence yet or cap reset. |
 | 2026-12-18 | [cc-prompt-iteration09.md](cc-prompt-iteration09.md) | cc-prompt-iteration08.md | Executed ONE explicit Operator-approved post-limit round at b6d0111c: only two saved-string express wrappers removed; all four B native modes pass at68 actions/60 app cases/180 ACKs. Five prior actual returns and stopped evidence remain; no further repair authority. |
 | 2026-12-18 | [cc-prompt-iteration10.md](cc-prompt-iteration10.md) | cc-prompt-iteration09.md; original05 | Original docs/crosswalk completion returned: exact two-doc commit d0fc91e2 and explicit unrun/owner accounting. Final exact-tree make check failed at source lint before tests; all RFs open, prospective two-bind server cleanup awaits Operator decision. No extra correction spent by record work. |
+| 2026-12-18 | [cc-prompt-iteration11.md](cc-prompt-iteration11.md) | cc-prompt-iteration10.md | Active explicit SECOND post-limit approval: delete exactly two redundant server binds, fresh focused source/emission and exact-tree make check, static native/protocol retention with original provenance. Close and advance only after whole-row independent acceptance. |
 
 [A boundary and ownership](artifacts/iteration05-a-boundary-and-ownership.md)
 records source8b75483d/treeb05614c1, exact corrected source/emission and static
@@ -610,6 +626,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.11 — Record explicit second post-limit approval, issue lightweight
+  exact two-binding cleanup and required full gate; no expanded repair, replay
+  or premature close/S04 activation.
 
 - 2026-12-18 v2.10 — Preserve full passing four-mode B/native record and final
   two-doc source, but stop on real exact-tree make-check lint failure. Retain

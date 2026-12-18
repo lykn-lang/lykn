@@ -278,6 +278,15 @@ source/emission checks and final full gate still owed after explicit approval.
 89b7297542b726d38c3c63371ea15cfc6e6ca823ad119a7362986a29c3647905.
 All8 RFs OPEN; five returns+one approved round spent, no next source/S04/Arc04.
 
+Operator now explicitly approves [iteration11](cc-prompt-iteration11.md): ONLY
+delete the two redundant inner server bindings, then fresh focused source/
+normal-emission checks and exact-final-tree make check. This is the second
+explicit post-limit correction after5returns+approved09, no reset/extra repair.
+Reviewed static native/protocol applicability retains old source/run provenance;
+no replay or overwrite. Same explicit Sol/Luna roles, root IAB only, CDC full
+gate/canonical owner. All8 RFs remain OPEN; close/retrospective and continuous
+Arc09 advance occur only after independent whole-row pass. No push/Arc04.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
