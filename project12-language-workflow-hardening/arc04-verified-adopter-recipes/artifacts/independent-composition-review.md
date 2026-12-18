@@ -149,3 +149,102 @@ unrun, as do all final remote/public/integrated receipt checks.
 **READY for coordinator review of this intake.** Product execution remains held
 until actual S03 close/final paired pins are supplied, required final records
 are read and the coordinator reviews/commits an explicit execution release.
+
+## Supplemental S03 final intake — read-only READY
+
+Read the actual final [S03 close](../slice03-supported-deployment-recipe/closing-report.md),
+[verification](../slice03-supported-deployment-recipe/cdc-verification.md),
+[retrospective](../slice03-supported-deployment-recipe/cdc-retrospective.md),
+[all ten ledger rows](../slice03-supported-deployment-recipe/ledger.md) and full
+[CC evidence](../slice03-supported-deployment-recipe/artifacts/cc-evidence.md),
+including the final correction against the already-read numbered01 assignment.
+The held Book8e1/31 result remains historical; current Book16d fixes the copied
+recipe. The ten actual deployment input fences, later23 selected Book fences,
+1776 JS+Lykn tests/98 steps/491 source-doc evidence and two npm bodies UNRUN remain
+separate populations. This intake reproduced no product execution.
+
+Re-read current arc/project ledger/plan changes and bounded receiving addenda
+in P02 Arc16, discovery BDIR and original intake. Child30/30 and arc4/7 are
+supported by the supplied closes; R04/R05/R07 and P12-04 remain open. The
+coordinator's newly assembled arc close/retro drafts await the later triggered
+assessment and are not acceptance evidence at this checkpoint.
+
+Native current HEAD/status/all-untracked/index checks confirm SOURCE
+`e4078b7a99ccdba3f87da499073c6fa0c9e1db55` and BOOK
+`16d03850af5f0862a0964df68a310f3d06dfa481`, both clean with empty indexes.
+PLAN HEAD is `c6acdf3eb00086a7b621de7962f5f1629daf1f57`; its coordinator-owned
+arc-plan/project-ledger edits and new arc-close/retro drafts are present and
+untouched. Native git show and ancestry check confirm completed checkpoint
+`0d0b8a64906e304a5919bc800f009cd1b27f703a` precedes formal close c6acdf3e.
+Fresh read-only ls-remote confirms exact release/0.6.x e407, Book main16d and
+planning c6acdf3e; source main separately remains7f7da5ab. Initial sandbox DNS
+failures128 were superseded by successful authorized read-only remote reads.
+
+Read actual native SOURCE cdc01 source-run02/03 and final source-jobs01 plus
+BOOK cdc01 book-run02/public01 Pages/latest receipts. Fresh native gh run view
+independently confirms [source50204840873](https://github.com/lykn-lang/lykn/actions/runs/50204840873)
+completed SUCCESS at e407 with all SIX jobs SUCCESS, and
+[Book50204851025](https://github.com/cnbbooks/lykn/actions/runs/50204851025)
+completed SUCCESS at16d: build, rolling-latest and Pages deploy successful;
+tagged-release step SKIPPED. The earlier source02 in-progress snapshot is not
+a final failure. Fresh native asset metadata confirms id898856623, uploaded
+143736556 bytes and publisher SHA256
+`e049102c1f3457aa95b95991e163d5d08d8c6867d986afc044e155aacda56305`.
+The existing BOOK cdc01/public01 archive was reused: actual shasum matches,
+native unzip CRC passes, and each retained public CLI/deployment/layout HTML
+and EPUB payload compares0 with its corresponding normal CDC output. No
+archive was downloaded again; rolling latest itself is mutable.
+
+Read actual SOURCE cdc01 directory/debug negative, stripped/relocated positive,
+four HTTP200/MIME and missing404, Book23 and npm-skip logs; read BOOK normal
+render log and public CRC. Read integrated release-home fresh-artifacts,
+five-package dist, colon16/16 and actual consumer logs; its HEAD is exact e407
+and clean with empty index. These are inspected child receipts, not a newly
+executed independent arc demonstration. Read-only guessed-home/filename
+lookups failed and were recovered against the actual owning paths; no missing
+artifact or stale-byte conclusion follows from those failed lookups.
+
+The execution contract above remains binding. In the coupled proof, greet
+must come from an actual staged/copied provider outside its producer ancestry,
+alongside the separate relocated deployment copy. Retain original inputs and
+unedited copied bytes/metadata; no original-producer fallback or rescue imports.
+The separate public-route test still removes its owning test source as the
+existing fixture requires. Fresh independent own-bin/materialization, all
+named runtime controls, six-file union/whole Book/current normal formats,
+all three child receipt assessment and later actual arc-close/retro receipt
+assessment remain required; no broader human/project acceptance is implied.
+
+**READY for review and COMMITTED execution release.** No missing input or
+binding contract question remains. No helper/build/render/product command has
+run in this independent role; execution remains held.
+
+Coordinator review correction: the initial supplemental wording mislabeled
+1776 tests and98 steps as Rust/native populations. Corrected above against
+the already-read source log/CDC verification; Rust suites retain their separate
+per-target populations. No rerun or new research was needed.
+
+## Coordinating CDC reviewed execution release
+
+Coordinating selected6.1SolHigh CDC independently read the complete initial and
+actual S03 supplemental coverage, separate data and source-cited composed
+contract. Runtime/lock/FILE/static/keyword semantics, exact four-source/six-Book
+scope, actual child30/30 receipts, portable copied-provider coupling and final
+arc-versus-project limits agree with inspected owning inputs. Reviewer corrected
+its count label to1776 JS+Lykn tests/98 steps before release; Rust populations
+remain separate. No missing binding input, product finding or design gate remains.
+
+S03 actual complete planning0d0b8a64 and formalc6acdf3e are already normal-pushed/
+read back. Exact final sourcee4078b7a99ccdba3f87da499073c6fa0c9e1db55 and
+Book16d03850af5f0862a0964df68a310f3d06dfa481 match integrated/remote targets and
+raw exact CI/publication receipts. Independent clean paired status/index checks
+immediately before this record agree; no coordinating product process runs.
+
+On communication of this committed record's actual SHA, the fresh independent
+reviewer exclusively owns product/helper/build/test/render outputs under initial
+assignment's NEW arc/cdc01 paths until stable yield. No product implementation/
+Book prose/index/ref mutation. Coupled greet comes from actual staged/copied
+provider outside its producer ancestry, alongside relocated deployment; no
+fallback/rescue/generated repair. FOUR separate immediate otheractor checks
+still precede its exact new normal renderer. Coordinator owns only planning/
+Git/ref/publication and read-only review, no competing product execution.
+Actual R04/R07 proof/assembled close assessment remains pending until performed.

@@ -15,13 +15,15 @@ project's active authority. Opening clean source4bd75e45/Book51ae10d9 and
 planningd1af01e9 equalled fresh remote targets at opening; no product drift/rebase.
 S01's actual readbacks preceded edits; its accepted656/c34 pair is now integrated,
 normally pushed, hosted/public/integrated verified and planning receipt published.
-S03's selected CC currently owns product execution after actual reviewed
-initial60b6f0e4 and focused numbered01 release099b552a. Source e407 fullcheck0
-remains exact unchanged-source proof; candidate e407/8e1 is not independently
-accepted. Book31's unexecuted generic entry rename is being replaced with the
-complete Chapter38 producer prerequisite and same whole-site copy commands.
-Fresh cc02 Book command/fence/format evidence is required; original attempts
-remain retained. One issued followup of five.
+At S03 initial60b6f0e4/focused01 release099b552a, the selected CC owned product
+execution. Its initially unexecuted Book31 entry rename was corrected to the
+complete Chapter38 producer prerequisite and same whole-site copy. Source e407
+fullcheck0 remains exact unchanged-source proof; fresh cc02 and independent
+current Book/native/format proof accepted final e407/16d. All ten S03 rows now
+close on actual paired endpoint and planning0d0b8a64/formalc6acdf3e receipts.
+One issued followup of five; original pair/attempts retained. CDC owns current
+coordination while fresh different final reviewer finishes supplemental receipt
+intake before a reviewed committed arc execution release.
 Canonical foreign
 work stays untouched; no new tree solely for its name or inferred writer pause.
 
