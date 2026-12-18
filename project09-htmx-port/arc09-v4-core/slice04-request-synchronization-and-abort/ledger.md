@@ -5,6 +5,12 @@ Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
 GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt.md PhaseA.
 All rows OPEN. Five actual returns across the entire slice; no phase/context reset.
 
+Initial dispatch at planning b98e3f265ceda0a99643abbda7413881ca4bbba5:
+CC `/root/htmx_v4_cdc/v4_a09_s04_cc` and independent no-fix CRC
+`/root/htmx_v4_cdc/v4_a09_s04_crc`, each explicitly gpt-6-luna/high,
+fresh fork none. Three-path PhaseA ownership and actual role/settings approval
+are recorded in [the slice plan](slice-plan.md); no browser/server release yet.
+
 | ID | Criterion | Verification | Significance | Origin | Status | Evidence | Notes/owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 |S4-RF01|Actual production queue preserves run/queued/dropped, all/first/last/drop/abort/replace, pending clearing and exact stale abort-owner continuation.|Real pure-component units importing the production factory, plus actual held HTTP strategy sequences.|correctness-grade|V4-REQUEST-CONTEXT / pinned RequestQueue|open||No second queue implementation or fake host.|

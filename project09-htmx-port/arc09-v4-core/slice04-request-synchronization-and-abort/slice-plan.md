@@ -121,6 +121,14 @@ no disappearance of1846/88/128/23/internal15/public15 or S2case234/shared guards
 
 ## Assignment history
 
+Opening commit b98e3f265ceda0a99643abbda7413881ca4bbba5; issued initial prompt
+SHA2566487eae4c4e358e3544f9e896b7e31b6770b91bc63d36a1ff58043be09283fcb.
+Actual fresh contributor contexts explicitly selected gpt-6-luna/high, fork none:
+CC `/root/htmx_v4_cdc/v4_a09_s04_cc`; distinct no-fix CRC
+`/root/htmx_v4_cdc/v4_a09_s04_crc`. CDC remains `/root/htmx_v4_cdc`
+(Operator-requested Sol6.1/high), root exclusively IAB. CC owns exactly the
+three PhaseA source paths in the prompt; CRC owns only separate scratch review.
+
 | Date | Prompt | Disposition |
 | --- | --- | --- |
 |2026-12-18|[cc-prompt.md](cc-prompt.md)|Active PhaseA contained implementation; all8 rows OPEN, zero actual returns used.|
