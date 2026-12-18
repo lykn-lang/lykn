@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.6"
+version: "1.7"
 ---
 
 # Finite extension and response host
@@ -203,6 +203,50 @@ recipe; CDC checked the actual cleanup/status/trigger/attribute/runtime paths,
 separated retained finite evidence from unrun negative controls, and resolved
 control gates, metadata ordering and proof applicability within the original scope.
 
+The frozen S3 implementation/finite snapshot is now locally committed as
+af8012d6d7400c8b18eb999a21af94732ae58549 (tree998ab8970470647ac7cf4c44cd84df8a90950955),
+with exact permitted paths, both trailers and no byte change at commit. This is
+an interim implementation commit, not independent Slice03 acceptance.
+
+Required affected S2 candidate regressions now independently pass 44×2 on that
+same runtime: [CRC reconciliation](artifacts/s2-candidate-regression-crc-reconciliation.md)
+checks all saved ACK/HTTP/phase/observer records against the
+[operator-owned IAB primary](artifacts/s2-regression-iab-primary.md). Each mode
+completed 41 default actions plus three profiles, with default 39 ACK/30 app entries
+and completions/31 finally, final 43 ACK/33 app entries and completions. Real
+default detached30→30 and prefix detached31→31 were additional zero-delta checks,
+not extra denominator cases. Default full archives were 152964/153364 bytes with
+matching 75-byte compact count-30 views; final full 167191/167631 with compact count33. Original
+per-profile cutoffs are the actual browser transcript; later API arrays are not
+relabeled as earlier raw snapshots. Both owners stopped with exit130/port free; all 37 served
+root hashes checked after classic. The S2 upstream evidence is retained only by
+independently verified unchanged fixture/compiled/upstream input identity.
+
+[Regression archive](artifacts/s2-candidate-regression-evidence.tar.gz), SHA256
+2fe0c20fe3c12fc6ab6250ade6db207ac9b7db4a584c54d9cd3e553008030dea,
+retains the served root, original live default/final pairs, root primary,
+actual argv/logs, guards and reconciliation. Its payload inventory has 116 files
+plus the inventory itself. A metadata copy of the separate 45-file canonical
+input manifest identifies its own Git 2f381227 source set, not the payload.
+
+The [RF06 static consistency review](artifacts/s03-rf06-owner-census-consistency-crc.md)
+reconciles the 1846 census/128 reference paths/23 config fields and distinct 15-field
+internal/public API populations, plus S2's 356 working IDs and named unrun owners.
+It uses a byte-verified immutable transport copy from canonical2f381227 after a
+context encountered an unrelated publish checkout. No alternate checkout became
+authority. The final authored per-case crosswalk and actual remaining controls
+are still pending; this static check does not close RF06.
+
+[Control-oracle clarifications](artifacts/iteration03-control-oracle-clarifications.md)
+preserve source-grounded choices made before the residual freeze: connected
+reattachment without reprocessing to distinguish actual listener removal,
+retained upstream cache arrays, observation-only real Fetch rejection forwarding,
+conservative method/path exclusions, mode-qualified API/style outcomes and the
+independent finally HX-Trigger path. Root confirmed the reattachment and native
+rejection recipes. The issued iteration03 is unchanged; two actual returns stay
+used. CC continues separate controls, all eight RFs open and final-tree full
+make check still pending.
+
 ## Scope and method ownership
 
 Deliver `htmx.registerExtension`, real hook registry/dispatch and finite response
@@ -293,6 +337,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.7 — Record interim source snapshot, independent S2 candidate 44×2
+  regressions and preserved raw/primary evidence, RF06 static count consistency,
+  and discriminating initial control clarifications without closing any RF.
 
 - 2026-12-18 v1.6 — Preserve four-mode finite evidence and real package resolution,
   then issue remaining initial host controls with a frozen runtime and separate
