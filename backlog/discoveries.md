@@ -721,6 +721,28 @@ discussion. **Logged so the pending conversation is durable, not to pre-empt it.
 
 ## Language & docs
 
+### `D-2612-ESTZ` — esbuild changes the top-level forward-alias TDZ error
+
+- **What:** The Lykn forward-alias witness prints `tdz ReferenceError 0`
+  as native ESM. esbuild 0.27.4 prints `tdz TypeError 0` for the same
+  source. The qualifier fails before the argument effect in every run.
+  The ordinary and opt-in minified bundles are byte-identical. The
+  function-local TDZ control retained the original error in all routes.
+- **Where:** [Pinned native bundle-removal receipt](../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/artifacts/native-bundle-removal-gate.md#runtime-checks)
+  and the [exact TDZ fixture](../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/artifacts/bundle-removal-fixtures/runtime/packages/gate/tdz.lykn).
+  The pinned compiler is `720c9027`. Readable bundle output changes
+  the generated top-level `const Later` into `var Later`; the
+  [esbuild FAQ](https://esbuild.github.io/faq/#top-level-var) documents
+  this bundling behavior and its implications for TDZ side effects.
+- **How found:** `probe` — ordinary and stable builds, readable and
+  minified outputs, and independent Deno runs.
+- **Guess:** High for applications that depend on early-read error class
+  or ordering. Scope of other top-level early reads is unmeasured.
+- **Kind:** `gap` · **Status:** `open`.
+- **Re-entry:** Decide the supported bundling contract separately before
+  promotion or teaching that route. Preserve the native ESM requirement,
+  the pinned esbuild counterexample, and the function-local control.
+
 ### `D-2612-FRJS` — byte-equal authored JS can remain falsely stale after build
 
 - **What/where:** At source156e3822, CLI dist.rs `copy_js_to_build` copies only
