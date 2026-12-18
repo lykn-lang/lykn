@@ -121,6 +121,8 @@ prints expected endpoint. Full scoped HTTP/strip proof is the exact paired CDC
 candidate route above, not falsely relabelled an integrated rerun. Integrated
 Book main three files compare0 to task Book; both target checkouts clean.
 
-D09done; D10 awaits actual complete planning publication/readback. Fresh different
+D09done; D10 closes on actual complete checkpoint normal publication/readback
+0d0b8a64906e304a5919bc800f009cd1b27f703a. All ten rows walked at their own
+scope; P02/discovery/project receiving updates recorded. Fresh different
 arc reviewer has completed read-only intake, no product/helper execution until
 S03 closes and final actual records/pins are read on a committed checkpoint.

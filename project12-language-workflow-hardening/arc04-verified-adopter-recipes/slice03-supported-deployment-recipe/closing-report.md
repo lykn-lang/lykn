@@ -1,4 +1,4 @@
-# S03 delivered; complete planning receipt pending
+# S03 closed10/10 — supported deployment recipe delivered
 
 CDC independently accepts D01–D08 on exact sourcee407/Book16d, actual FILE/
 strip/whole-site/native/four HTTP controls, Book23/23/tools15/new normal formats/
@@ -7,9 +7,11 @@ Book50204851025 Pages/latestSUCCESS, three actual publicHTMLcmp0 and single
 asset898856623 digest/CRC/three payloads match; fresh integrated own host/dist5/
 actual layout and TestCompiler16/current embedded0. Detailed current proof and
 unchanged-source full gate applicability in [verification](cdc-verification.md),
-process in [retrospective](cdc-retrospective.md). D10 stays open until actual
-normal planning publication/readback of this complete checkpoint. Formal close
-will cite that observed receipt, not its own future hash. Fresh independent
+process in [retrospective](cdc-retrospective.md). D10 closes on actual normal
+planning publication/readback0d0b8a64906e304a5919bc800f009cd1b27f703a of the
+complete checkpoint. Formal P02/discovery/project bubbleup is recorded before
+fresh arc execution. Returned normal publication readback supplies this final
+metadata receipt without a self-hash loop. Fresh independent
 arc composition/closure and separate project criteria remain required.
 
 ## Preserved CC proposed stable yield

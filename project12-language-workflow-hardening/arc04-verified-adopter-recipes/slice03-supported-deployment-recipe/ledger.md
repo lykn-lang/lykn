@@ -1,6 +1,8 @@
 # S03 supported deployment recipe acceptance
 
-D01–D09 independently accepted/delivered at sourcee407/Book16d; D10 open.
+D01–D10 independently accepted/delivered at sourcee407/Book16d; closed10/10.
+Actual complete checkpoint0d0b8a64906e304a5919bc800f009cd1b27f703a was
+normal-pushed/read back before this formal D10 disposition.
 Actual commands, pins, environment and limits: [verification](cdc-verification.md).
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
@@ -14,4 +16,4 @@ Actual commands, pins, environment and limits: [verification](cdc-verification.m
 | D07 | Three paired Book populations/actual commands pass | Nonzero normal lisp selections per file, immediate snapshot/actual exclusions; exact shown source/commands execute | correctness-grade | Paired Book | done | Independent23/23 (7+9+7),0skip/immediate snapshot; exact runtime/HTTP proof | Compilation separate from runtime/HTTP proof |
 | D08 | Current normal formats/context/links/navigation pass independently | Tools/new literal paths/FOUR immediate otheractor checks, CRC/complete prose/code/actual chapter links/destinations/nav | correctness-grade | Book contract | done | Tools15; root-checked new cdc01 normal0/CRC0, actual contexts/links/nav/spine; three fullHTMLcmp0 | No human edition waiver |
 | D09 | Exact paired usable remote/integrated endpoint is delivered | Fresh refs/revalidate/FF-normal pushes, exact CI/Pages/latest/3publicHTML/digest/3payloads, integrated ownbin/fivepackages/actual layout | correctness-grade | Standing cadence | done | cdc-verification actual e407/16d FF-push, exact50204840873 all6/50204851025SUCCESS; public3HTML/asset898856623 digest+CRC+3payloads; integrated ownhost/dist5/layout0/16TestCompiler | Main unchanged/no registry/tag/unrelated branches |
-| D10 | Complete independent close/retro/receivers/planning receipt precede arc close | All-row walk and actual normal planning push/readback, precise recipe handoff/remaining project gates | correctness-grade | Autonomous | open | — | Fresh different arc composition still required |
+| D10 | Complete independent close/retro/receivers/planning receipt precede arc close | All-row walk and actual normal planning push/readback, precise recipe handoff/remaining project gates | correctness-grade | Autonomous | done | All-row verification/close/retrospective complete; actual normal planning0d0b8a64 readback; P02/discovery/project bubbleup recorded | Fresh different arc composition still required |

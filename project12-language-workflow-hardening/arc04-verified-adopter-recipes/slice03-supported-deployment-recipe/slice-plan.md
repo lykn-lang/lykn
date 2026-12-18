@@ -1,7 +1,8 @@
 # S03 — Supported file compilation and deployment layout
 
-Open, D01–D08 independently accepted at e407/16d. Paired remote/integrated and
-planning D09/D10 remain. Numbered01 corrected Book31 exact-command coherence.
+Closed10/10 at e407/16d with exact hosted/public/integrated proof and actual
+normal planning0d0b8a64 readback. Numbered01 corrected Book31 exact-command
+coherence; fresh different arc composition/actual final assessment remains.
 2026-12-17 v1.1. D-2612-BDIR/DX10, Arc04R03. S01/S02 closed20/20 with exact
 paired product/hosted/public/integrated and normal planning receipts; S02 final
 2639aaa28789d4194e49b5cd25760af70a8c3559 is actual remote readback.

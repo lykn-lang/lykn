@@ -176,6 +176,13 @@ do not replace it with an untested deployment promise. Coordinate with the
 existing Project02 Arc16 and separate book repo. No old chapter-wide validation
 is claimed and no book change was made in this intake.
 
+**Follow-up2026-12-17:** [Project12 Arc04S03](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice03-supported-deployment-recipe/closing-report.md)
+closed10/10 at delivered sourcee407/Book16d with actual planning0d0b8a64:
+supported explicit FILE/strip commands, unchanged whole static layout/native
+helper/four served-resource proof and three accepted Book lessons. Exact
+CI/publication/integrated proof passes. Original directory failure above is
+retained; no full previous UI assembly/DOM/cloud/human acceptance inferred.
+
 ## DX06 → D-2612-HDRS: keyword keys are a documentation trap for HTTP headers
 
 From `repros/book/`:

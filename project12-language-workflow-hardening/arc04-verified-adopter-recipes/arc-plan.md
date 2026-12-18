@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active; S01/S02 closed20/20 child rows, S03 numbered01 Book31-only correction released after actual reviewed read-first checkpoint099b552a, assembled close pending. Version1.9. [Project plan](../project-plan.md),
+Status: all three slices closed30/30 child rows at final e407/16d, actual planning0d0b8a64 receipt; fresh assembled composition/closure pending. Version1.10. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at

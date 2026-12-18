@@ -2209,6 +2209,8 @@ different host/library tuple or actual named-test incompatibility.
 
 ### `D-2612-BDIR` — book deployment page passes a directory to single-file compile
 
+The bullets retain original intake; current bounded disposition follows.
+
 - **What:** book chapter38 teaches `lykn compile --strip-assertions
   packages/shortn-ui/ -o dist/`; same input shape exits 1, `Is a directory`.
 - **Where:** book commit `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`,
@@ -2221,6 +2223,14 @@ different host/library tuple or actual named-test incompatibility.
 - **Owner:** proposed existing Project02 Arc16 / separate book owner, pending
   concrete committed assignment. DX10. Verify the replacement recipe; no broad
   chapter validation or new book project is implied.
+
+**Disposition2026-12-17: closed bounded teaching trap.** [Project12 Arc04S03](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice03-supported-deployment-recipe/closing-report.md)
+delivered sourcee407/Book16d and actual planning0d0b8a64 receipt: explicit three
+FILE commands/whole-site copy, current debug versus strip/native relocation and
+four HTTP resources, paired Book23/normal formats/actual publication all verified.
+P02 Arc16 receives separately from historical edition; Mycelium retains full
+app/browser/Chapter39 and project-scale original workflow acceptance. Re-enter
+on an exact newly taught command/input/layout mismatch, not an assumed app bundler.
 
 ### `D-2612-HDRS` — document literal HTTP header names instead of keyword object keys
 

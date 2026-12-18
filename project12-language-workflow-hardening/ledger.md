@@ -2,10 +2,11 @@
 
 Active Arc04 cutoff: S01/S02 closed20/20 at delivered656/c34 then22c/a1 with
 exact hosted/public/integrated and actual planning03e48014/58cb9450 receipts.
-R01/R02done. S03 initial86af4bbe and actual reviewed read-first release60b6f0e4
-are published; sourcee407/Book8e1 remain an unaccepted candidate. Numbered01
-Book31-only whole-site copy coherence correction was read before its reviewed
-release099b552a, with source e407 fullcheck retained and fresh Book proof due.
+S03 now also closed10/10 at delivered sourcee407/Book16d with exact
+CI/public/integrated and actual complete planning0d0b8a64 readback. All30 child
+rows done; arcR01/R02/R03/R06done. Fresh different selected CDC actual composed
+provider/header/deployment and six-file union/whole Book/formats/final-record
+acceptance remains, with no child-pointer-only or whole-project acceptance.
 P12-04 and all separate projectwide criteria remain open.
 The following Arc01–03 cutoff observations are historical.
 
