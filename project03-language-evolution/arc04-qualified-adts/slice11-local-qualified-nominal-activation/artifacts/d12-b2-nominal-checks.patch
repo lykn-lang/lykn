@@ -1,0 +1,122 @@
+diff --git a/crates/lykn-lang/embedded/packages/lang/surface-helpers.js b/crates/lykn-lang/embedded/packages/lang/surface-helpers.js
+index 713a87b45af6785e143318674277ba3f6c1bd917..b1218956eb7b00e0e1f2dc915123c93319799830 100644
+--- a/crates/lykn-lang/embedded/packages/lang/surface-helpers.js
++++ b/crates/lykn-lang/embedded/packages/lang/surface-helpers.js
+@@ -73,0 +74,23 @@ const CONTROL_TRANSFER_HEADS = ["return", "throw", "break", "continue"];
++function nominalNonNullObjectCheck(value) {
++  return array(sym("&&"),
++    array(sym("!=="), value, sym("null")),
++    array(sym("==="), array(sym("typeof"), value), { type: "string", value: "object" }));
++}
++
++function nominalOwnerBrand(value) {
++  return array(sym("get"), value,
++    array(hostReference("SymbolFor"), { type: "string", value: "lykn.adt.owner.v1" }));
++}
++
++function nominalOwnerCheck(value, token) {
++  return array(sym("==="), nominalOwnerBrand(value), token);
++}
++
++function nominalTagValue(value) {
++  return array(sym("get"), value, { type: "string", value: "tag" });
++}
++
++function nominalTagCheck(value, tag) {
++  return array(sym("==="), value, tag);
++}
++
+@@ -1253,5 +1276 @@ function ownerMembershipGuard(paramNode, typeName, funcName, label, sourceName,
+-  const badObject = array(sym("||"),
+-    array(sym("==="), paramNode, sym("null")),
+-    array(sym("!=="), array(sym("typeof"), paramNode), { type: "string", value: "object" }));
+-  const brandKey = array(hostReference("SymbolFor"), { type: "string", value: "lykn.adt.owner.v1" });
+-  const brand = array(sym("get"), paramNode, brandKey);
++  const badObject = array(sym("!"), nominalNonNullObjectCheck(paramNode));
+@@ -1266,2 +1285,2 @@ function ownerMembershipGuard(paramNode, typeName, funcName, label, sourceName,
+-    invalid(array(sym("!=="), brand, sym(owner.tokenName))),
+-    array(sym("const"), tagName, array(sym("get"), paramNode, { type: "string", value: "tag" })),
++    invalid(array(sym("!"), nominalOwnerCheck(paramNode, sym(owner.tokenName)))),
++    array(sym("const"), tagName, nominalTagValue(paramNode)),
+@@ -1292 +1311 @@ function ownerMembershipGuard(paramNode, typeName, funcName, label, sourceName,
+-        body.push(array(sym("if"), array(sym("==="), tag,
++        body.push(array(sym("if"), nominalTagCheck(tag,
+@@ -1928,14 +1947,3 @@ export function compilePattern(pattern, targetSym, {
+-        checks.push(array(sym("!=="), target, sym("null")));
+-        checks.push(array(sym("==="), array(sym("typeof"), target), {
+-          type: "string",
+-          value: "object",
+-        }));
+-        checks.push(array(
+-          sym("==="),
+-          member(target, array(hostReference("SymbolFor"), {
+-            type: "string",
+-            value: "lykn.adt.owner.v1",
+-          })),
+-          tokenPlaceholder,
+-        ));
+-        checks.push(array(sym("==="), member(target, "tag"), tagNode));
++        checks.push(nominalNonNullObjectCheck(target));
++        checks.push(nominalOwnerCheck(target, tokenPlaceholder));
++        checks.push(nominalTagCheck(nominalTagValue(target), tagNode));
+diff --git a/packages/lang/surface-helpers.js b/packages/lang/surface-helpers.js
+index 713a87b45af6785e143318674277ba3f6c1bd917..b1218956eb7b00e0e1f2dc915123c93319799830 100644
+--- a/packages/lang/surface-helpers.js
++++ b/packages/lang/surface-helpers.js
+@@ -73,0 +74,23 @@ const CONTROL_TRANSFER_HEADS = ["return", "throw", "break", "continue"];
++function nominalNonNullObjectCheck(value) {
++  return array(sym("&&"),
++    array(sym("!=="), value, sym("null")),
++    array(sym("==="), array(sym("typeof"), value), { type: "string", value: "object" }));
++}
++
++function nominalOwnerBrand(value) {
++  return array(sym("get"), value,
++    array(hostReference("SymbolFor"), { type: "string", value: "lykn.adt.owner.v1" }));
++}
++
++function nominalOwnerCheck(value, token) {
++  return array(sym("==="), nominalOwnerBrand(value), token);
++}
++
++function nominalTagValue(value) {
++  return array(sym("get"), value, { type: "string", value: "tag" });
++}
++
++function nominalTagCheck(value, tag) {
++  return array(sym("==="), value, tag);
++}
++
+@@ -1253,5 +1276 @@ function ownerMembershipGuard(paramNode, typeName, funcName, label, sourceName,
+-  const badObject = array(sym("||"),
+-    array(sym("==="), paramNode, sym("null")),
+-    array(sym("!=="), array(sym("typeof"), paramNode), { type: "string", value: "object" }));
+-  const brandKey = array(hostReference("SymbolFor"), { type: "string", value: "lykn.adt.owner.v1" });
+-  const brand = array(sym("get"), paramNode, brandKey);
++  const badObject = array(sym("!"), nominalNonNullObjectCheck(paramNode));
+@@ -1266,2 +1285,2 @@ function ownerMembershipGuard(paramNode, typeName, funcName, label, sourceName,
+-    invalid(array(sym("!=="), brand, sym(owner.tokenName))),
+-    array(sym("const"), tagName, array(sym("get"), paramNode, { type: "string", value: "tag" })),
++    invalid(array(sym("!"), nominalOwnerCheck(paramNode, sym(owner.tokenName)))),
++    array(sym("const"), tagName, nominalTagValue(paramNode)),
+@@ -1292 +1311 @@ function ownerMembershipGuard(paramNode, typeName, funcName, label, sourceName,
+-        body.push(array(sym("if"), array(sym("==="), tag,
++        body.push(array(sym("if"), nominalTagCheck(tag,
+@@ -1928,14 +1947,3 @@ export function compilePattern(pattern, targetSym, {
+-        checks.push(array(sym("!=="), target, sym("null")));
+-        checks.push(array(sym("==="), array(sym("typeof"), target), {
+-          type: "string",
+-          value: "object",
+-        }));
+-        checks.push(array(
+-          sym("==="),
+-          member(target, array(hostReference("SymbolFor"), {
+-            type: "string",
+-            value: "lykn.adt.owner.v1",
+-          })),
+-          tokenPlaceholder,
+-        ));
+-        checks.push(array(sym("==="), member(target, "tag"), tagNode));
++        checks.push(nominalNonNullObjectCheck(target));
++        checks.push(nominalOwnerCheck(target, tokenPlaceholder));
++        checks.push(nominalTagCheck(nominalTagValue(target), tagNode));

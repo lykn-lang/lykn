@@ -1,5 +1,12 @@
 # Qualified ADTs arc ledger
 
+2026-12-17. [S12 closes](slice12-public-adt-exports-and-declarations/closing-report.md)
+with compiler `89b1ad72` and Book `56ccd982` published and verified.
+Its five rows pass, including exact public ADT exports, owned
+package declarations, the size check, hosted CI and Book deployment.
+S11 default activation and the wider Book migration, S13 purity and
+Arc06 imported-owner composition retain their original gates.
+
 2026-12-17. [S10 closes its bounded handoff](slice10-typed-boundary-prerequisites/closing-report.md)
 with compiler `538b90af` and Book `37cf4340` published and verified.
 [Promotion evidence](slice10-typed-boundary-prerequisites/artifacts/d28-promotion.md).

@@ -1,0 +1,162 @@
+diff --git a/crates/lykn-lang/embedded/packages/lang/surface-type-context.js b/crates/lykn-lang/embedded/packages/lang/surface-type-context.js
+index ecfa13d08df606d8ea970eedf6a98f9bc864e348..4ff7bbb77ca12d1650dfd88d8c98c9135eb2105f 100644
+--- a/crates/lykn-lang/embedded/packages/lang/surface-type-context.js
++++ b/crates/lykn-lang/embedded/packages/lang/surface-type-context.js
+@@ -124,0 +125,14 @@ export function createSurfaceTypeContext() {
++  const isQualifiedRequest = (kind) => kind === "qualified-call" ||
++    kind === "qualified-value" || kind === "qualified-pattern";
++
++  const qualifiedOwnerResolution = (fact) => {
++    const caseFact = caseFacts.get(fact?.resolution);
++    return caseFact?.owner ?? (ownerFacts.has(fact?.resolution) ? fact.resolution : null);
++  };
++
++  const qualifiedCaseResolution = (fact) => caseFacts.get(fact?.resolution) ?? null;
++
++  const inspectedResolution = (fact) => isQualifiedRequest(fact.metadata.kind)
++    ? qualifiedCaseResolution(fact)
++    : fact.resolution ?? null;
++
+@@ -388 +402 @@ export function createSurfaceTypeContext() {
+-      return fact.resolution ?? null;
++      return inspectedResolution(fact);
+@@ -408,2 +422,6 @@ export function createSurfaceTypeContext() {
+-          ownerResolution: fact.ownerResolution ?? null,
+-          caseResolution: fact.caseResolution ?? null,
++          ownerResolution: isQualifiedRequest(fact.metadata.kind)
++            ? qualifiedOwnerResolution(fact)
++            : null,
++          caseResolution: isQualifiedRequest(fact.metadata.kind)
++            ? qualifiedCaseResolution(fact)
++            : null,
+@@ -412 +430 @@ export function createSurfaceTypeContext() {
+-          resolution: fact.resolution ?? null,
++          resolution: inspectedResolution(fact),
+@@ -429,5 +447,3 @@ export function createSurfaceTypeContext() {
+-        if (fact.metadata.kind === "qualified-call" ||
+-            fact.metadata.kind === "qualified-value" ||
+-            fact.metadata.kind === "qualified-pattern") {
+-          fact.ownerResolution = resolveRequest(request) ?? null;
+-          const caseHandle = ownerFacts.get(fact.ownerResolution)?.casesByRawName.get(
++        if (isQualifiedRequest(fact.metadata.kind)) {
++          const owner = resolveRequest(request) ?? null;
++          const caseHandle = ownerFacts.get(owner)?.casesByRawName.get(
+@@ -436,2 +452 @@ export function createSurfaceTypeContext() {
+-          fact.caseResolution = caseFacts.get(caseHandle) ?? null;
+-          fact.resolution = fact.caseResolution;
++          fact.resolution = caseHandle ?? owner;
+@@ -460,3 +475,4 @@ export function createSurfaceTypeContext() {
+-        if (!fact || !["qualified-call", "qualified-value"].includes(fact.metadata.kind) ||
+-            !fact.ownerResolution) continue;
+-        const ownerFact = ownerFacts.get(fact.ownerResolution);
++        if (!fact || !["qualified-call", "qualified-value"].includes(fact.metadata.kind)) continue;
++        const owner = qualifiedOwnerResolution(fact);
++        if (!owner) continue;
++        const ownerFact = ownerFacts.get(owner);
+@@ -465 +481 @@ export function createSurfaceTypeContext() {
+-        const caseFact = fact.caseResolution;
++        const caseFact = qualifiedCaseResolution(fact);
+@@ -491,2 +507,2 @@ export function createSurfaceTypeContext() {
+-        const owner = fact.ownerResolution;
+-        const caseFact = fact.caseResolution;
++        const owner = qualifiedOwnerResolution(fact);
++        const caseFact = qualifiedCaseResolution(fact);
+@@ -505 +521 @@ export function createSurfaceTypeContext() {
+-          const parentCase = parent?.caseResolution;
++          const parentCase = parent && qualifiedCaseResolution(parent);
+@@ -510 +526 @@ export function createSurfaceTypeContext() {
+-            const parentOwnerName = ownerFacts.get(parent.ownerResolution)?.rawName ?? parent.rawName;
++            const parentOwnerName = ownerFacts.get(qualifiedOwnerResolution(parent))?.rawName ?? parent.rawName;
+@@ -543 +559 @@ export function createSurfaceTypeContext() {
+-        const tokenName = activeOwnerTokens.get(fact.ownerResolution);
++        const tokenName = activeOwnerTokens.get(qualifiedOwnerResolution(fact));
+@@ -545 +561 @@ export function createSurfaceTypeContext() {
+-          const ownerName = ownerFacts.get(fact.ownerResolution)?.rawName ?? fact.rawName;
++          const ownerName = ownerFacts.get(qualifiedOwnerResolution(fact))?.rawName ?? fact.rawName;
+@@ -709,2 +725,3 @@ export function createSurfaceTypeContext() {
+-        if (!fact || !["qualified-call", "qualified-value", "qualified-pattern"].includes(fact.metadata.kind)) continue;
+-        if (fact.ownerResolution && fact.caseResolution) active.add(fact.ownerResolution);
++        if (!fact || !isQualifiedRequest(fact.metadata.kind)) continue;
++        const owner = qualifiedOwnerResolution(fact);
++        if (owner && qualifiedCaseResolution(fact)) active.add(owner);
+diff --git a/packages/lang/surface-type-context.js b/packages/lang/surface-type-context.js
+index ecfa13d08df606d8ea970eedf6a98f9bc864e348..4ff7bbb77ca12d1650dfd88d8c98c9135eb2105f 100644
+--- a/packages/lang/surface-type-context.js
++++ b/packages/lang/surface-type-context.js
+@@ -124,0 +125,14 @@ export function createSurfaceTypeContext() {
++  const isQualifiedRequest = (kind) => kind === "qualified-call" ||
++    kind === "qualified-value" || kind === "qualified-pattern";
++
++  const qualifiedOwnerResolution = (fact) => {
++    const caseFact = caseFacts.get(fact?.resolution);
++    return caseFact?.owner ?? (ownerFacts.has(fact?.resolution) ? fact.resolution : null);
++  };
++
++  const qualifiedCaseResolution = (fact) => caseFacts.get(fact?.resolution) ?? null;
++
++  const inspectedResolution = (fact) => isQualifiedRequest(fact.metadata.kind)
++    ? qualifiedCaseResolution(fact)
++    : fact.resolution ?? null;
++
+@@ -388 +402 @@ export function createSurfaceTypeContext() {
+-      return fact.resolution ?? null;
++      return inspectedResolution(fact);
+@@ -408,2 +422,6 @@ export function createSurfaceTypeContext() {
+-          ownerResolution: fact.ownerResolution ?? null,
+-          caseResolution: fact.caseResolution ?? null,
++          ownerResolution: isQualifiedRequest(fact.metadata.kind)
++            ? qualifiedOwnerResolution(fact)
++            : null,
++          caseResolution: isQualifiedRequest(fact.metadata.kind)
++            ? qualifiedCaseResolution(fact)
++            : null,
+@@ -412 +430 @@ export function createSurfaceTypeContext() {
+-          resolution: fact.resolution ?? null,
++          resolution: inspectedResolution(fact),
+@@ -429,5 +447,3 @@ export function createSurfaceTypeContext() {
+-        if (fact.metadata.kind === "qualified-call" ||
+-            fact.metadata.kind === "qualified-value" ||
+-            fact.metadata.kind === "qualified-pattern") {
+-          fact.ownerResolution = resolveRequest(request) ?? null;
+-          const caseHandle = ownerFacts.get(fact.ownerResolution)?.casesByRawName.get(
++        if (isQualifiedRequest(fact.metadata.kind)) {
++          const owner = resolveRequest(request) ?? null;
++          const caseHandle = ownerFacts.get(owner)?.casesByRawName.get(
+@@ -436,2 +452 @@ export function createSurfaceTypeContext() {
+-          fact.caseResolution = caseFacts.get(caseHandle) ?? null;
+-          fact.resolution = fact.caseResolution;
++          fact.resolution = caseHandle ?? owner;
+@@ -460,3 +475,4 @@ export function createSurfaceTypeContext() {
+-        if (!fact || !["qualified-call", "qualified-value"].includes(fact.metadata.kind) ||
+-            !fact.ownerResolution) continue;
+-        const ownerFact = ownerFacts.get(fact.ownerResolution);
++        if (!fact || !["qualified-call", "qualified-value"].includes(fact.metadata.kind)) continue;
++        const owner = qualifiedOwnerResolution(fact);
++        if (!owner) continue;
++        const ownerFact = ownerFacts.get(owner);
+@@ -465 +481 @@ export function createSurfaceTypeContext() {
+-        const caseFact = fact.caseResolution;
++        const caseFact = qualifiedCaseResolution(fact);
+@@ -491,2 +507,2 @@ export function createSurfaceTypeContext() {
+-        const owner = fact.ownerResolution;
+-        const caseFact = fact.caseResolution;
++        const owner = qualifiedOwnerResolution(fact);
++        const caseFact = qualifiedCaseResolution(fact);
+@@ -505 +521 @@ export function createSurfaceTypeContext() {
+-          const parentCase = parent?.caseResolution;
++          const parentCase = parent && qualifiedCaseResolution(parent);
+@@ -510 +526 @@ export function createSurfaceTypeContext() {
+-            const parentOwnerName = ownerFacts.get(parent.ownerResolution)?.rawName ?? parent.rawName;
++            const parentOwnerName = ownerFacts.get(qualifiedOwnerResolution(parent))?.rawName ?? parent.rawName;
+@@ -543 +559 @@ export function createSurfaceTypeContext() {
+-        const tokenName = activeOwnerTokens.get(fact.ownerResolution);
++        const tokenName = activeOwnerTokens.get(qualifiedOwnerResolution(fact));
+@@ -545 +561 @@ export function createSurfaceTypeContext() {
+-          const ownerName = ownerFacts.get(fact.ownerResolution)?.rawName ?? fact.rawName;
++          const ownerName = ownerFacts.get(qualifiedOwnerResolution(fact))?.rawName ?? fact.rawName;
+@@ -709,2 +725,3 @@ export function createSurfaceTypeContext() {
+-        if (!fact || !["qualified-call", "qualified-value", "qualified-pattern"].includes(fact.metadata.kind)) continue;
+-        if (fact.ownerResolution && fact.caseResolution) active.add(fact.ownerResolution);
++        if (!fact || !isQualifiedRequest(fact.metadata.kind)) continue;
++        const owner = qualifiedOwnerResolution(fact);
++        if (owner && qualifiedCaseResolution(fact)) active.add(owner);

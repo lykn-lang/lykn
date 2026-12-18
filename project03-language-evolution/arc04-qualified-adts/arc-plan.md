@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.21"
+version: "2.22"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,14 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-17. [S12 is published and verified](slice12-public-adt-exports-and-declarations/closing-report.md)
+at compiler `89b1ad72` and Book `56ccd982`. The
+[promotion receipt](slice12-public-adt-exports-and-declarations/artifacts/promotion.md)
+records all compiler jobs and the live Book. Explicit public export
+and declaration staging include the verified S11 local use-triggered
+source prerequisites. Broader S11 default activation and Book migration,
+S13 trusted initialization, and Arc06 imported-owner work keep their scope.
 
 2026-12-17. [S10's bounded handoff to S11](slice10-typed-boundary-prerequisites/closing-report.md)
 is independently verified at published compiler `538b90af` and Book
@@ -173,8 +181,9 @@ The local core has completed its native S08 and public S09 preparation.
 S10 has closed its bounded handoff. [S11 is scoped and preflighted](slice11-local-qualified-nominal-activation/slice-plan.md)
 at the published compiler and Book pins. Its implementation entry gate
 requires the real migration census, exact nominal and selected-value
-witnesses, and the paired Book before activation. Size S12 and S13
-against actual source before opening each.
+witnesses, and the paired Book before default activation. S12 now
+delivers the explicit export and real local consumer evidence.
+Size S13 against actual source before opening it.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
@@ -182,7 +191,7 @@ against actual source before opening each.
 | [S09 public resolved owner/case unit](slice09-public-resolved-owner-case-unit/slice-plan.md) | Per-occurrence private requests and closed per-call owner/case facts through actual expansion and fragment/finalizer boundaries | LC-02/05, accepted B1/B2-LX, one existing macro expansion pass and per-call ownership |
 | [S10 typed-boundary prerequisites](slice10-typed-boundary-prerequisites/slice-plan.md) | Builtin guard parity and nested annotation value, projection and effect handling required by the nominal feature | LC-04/05; known symbol, bigint, promise and nested-selector gaps require explicit dispositions. Existing simple-multi default/rest scope carries forward. |
 | [S11 coherent local nominal activation](slice11-local-qualified-nominal-activation/slice-plan.md) | Qualified construction, nominal namespace/values, recursive qualified matching and required ADT guards agree across both compilers. Necessary corpus migration and paired Book land with it. | LC-02/03/04, S08/S09 facts, S10 prerequisites and relevant Arc05 native/public hygiene |
-| S12 declarations and local public consumers | Exact JS/TS type/value ABI, CLI/browser-compile/embedded/JSON behavior and real declaration consumers describe the same local feature | LC-05/07; S11 and actual supported consumer policies |
+| [S12 declarations and local public consumers](slice12-public-adt-exports-and-declarations/slice-plan.md) | Exact JS/TS type/value ABI, CLI/browser-compile/embedded/JSON behavior and real declaration consumers describe the same local feature | LC-05/07; S11 and actual supported consumer policies |
 | S13 trusted initialization purity | Private typed provenance through owned initialization/serialization/codegen, including necessary feature-local support; application effects remain visible | LC-06/07; reviewed producer/writer contract and S11/S12 consumers |
 
 Private semantic infrastructure may land before activation, without claiming
@@ -405,6 +414,9 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-17 v2.22. Record the published S12 compiler and Book,
+  closure of its five rows, and the remaining S11, S13 and Arc06 scope.
 
 - 2026-12-17 v2.18. Scope S11's coherent local feature and pair it
   with a release preflight, explicit migration gates and Book delivery.
