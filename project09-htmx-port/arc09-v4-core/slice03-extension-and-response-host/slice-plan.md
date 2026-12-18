@@ -181,6 +181,14 @@ root preserved source locks and supplied the valid
 [manifest](artifacts/candidate-live02-manifest.md). Historical records are retained;
 the clean process is not a relabelled failed guard.
 
+[Finite candidate archive](artifacts/finite-candidate04-evidence.tar.gz), SHA256
+9f7e5b5371ce3de3f751edc3d08f00e241b53b0171de3423ca3af6714c60f436,
+preserves source/emission, the actual 13-file staged package, build/dist/cold/IIFE
+logs, the contaminated and clean live roots, all four literal primary/raw native
+records and relevant reviews/provenance. Its inventory checks all156 payload
+files; with the inventory itself there are157 files. Full source mirrors/caches
+are excluded. Counts are observed, not the earlier informal14-file estimate.
+
 Iteration03 implements the remaining original obligations using separate source
 files. Root approved grouping cleanup/cancellation/promise rejection first while
 other controls are authored; all eight RFs remain open. CDC supplies explicit
