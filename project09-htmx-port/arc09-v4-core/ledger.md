@@ -1,5 +1,12 @@
 # Arc09 v4 core composition ledger
 
+**S04 source checkpoint, 2026-12-18:** [Phase A](slice04-request-synchronization-and-abort/artifacts/phasea-checkpoint.md)
+is independently reviewed at a337eede with actual seven-unit reproduction; all
+eight S04 and all ten VC rows remain OPEN. The planned runtime-only Phase B
+continuation now addresses confirmation/timer/finally before native batches.
+No full-suite exact-final-tree or warning-parity claim; explicit S09 diagnostic
+and S05 reprocess handoffs, same shared five-return budget, no publication.
+
 **Current S04 opening, 2026-12-18:** [initial prompt](slice04-request-synchronization-and-abort/cc-prompt.md)
 starts actual queue/admission/resource/literal-abort PhaseA on clean source
 d61f63ef after accepted S03 closeb1a8b758. [All8 S04 rows](slice04-request-synchronization-and-abort/ledger.md)

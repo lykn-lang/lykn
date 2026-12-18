@@ -2,8 +2,18 @@
 
 2026-12-18. Source base d61f63ef/tree50acf7c2, S03 close planningb1a8b758.
 Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
-GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt.md PhaseA.
+GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration01.md,
+the planned Phase B production continuation after independently reviewed Phase A.
 All rows OPEN. Five actual returns across the entire slice; no phase/context reset.
+
+[Phase A checkpoint](artifacts/phasea-checkpoint.md): source a337eede/tree414860ec,
+independent actual seven-unit reproduction passes with successful exit0; no code
+return requested. Once-suite1784/0 output predates final edits and has unknown
+numeric outer exit, so no exact-final-tree full-suite claim. Zero actual returns
+used. Native/confirmation/timer/package/final make and all row closure remain due.
+Correct functional unmatched hx-sync fallback omits the pinned console warning;
+existing S09 logging/default/API owns that diagnostic gap, no equivalent-warning
+claim or Phase A expansion. Marker/reprocess boundary remains S05.
 
 Initial dispatch at planning b98e3f265ceda0a99643abbda7413881ca4bbba5:
 CC `/root/htmx_v4_cdc/v4_a09_s04_cc` and independent no-fix CRC

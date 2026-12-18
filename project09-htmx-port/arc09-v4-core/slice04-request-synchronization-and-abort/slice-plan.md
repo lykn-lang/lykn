@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -18,6 +18,14 @@ remains the only source home. No new worktree, push, integration, rebase, remote
 CI, dependency/tool repin, other arc or Arc04 execution.
 
 ## Current assignment and staged delivery
+
+Phase A source a337eede/tree414860ec is independently reviewed with an actual
+seven-unit reproduction, no requested code return and no RF closure. The current
+[Phase B production continuation](cc-prompt-iteration01.md) owns only runtime
+confirmation, timeout and error/finally completion. [Checkpoint and exact limits](artifacts/phasea-checkpoint.md)
+retain source/emission/raw gates, the non-final-tree suite result with unknown
+numeric outer exit, and the S09 missing-warning handoff. Native fixtures remain
+unissued; all eight rows OPEN and zero actual returns used.
 
 Initial [cc-prompt.md](cc-prompt.md) is a contained PhaseA: actual private
 RequestQueue component, source admission/continuation, late acquired shared
@@ -131,7 +139,8 @@ three PhaseA source paths in the prompt; CRC owns only separate scratch review.
 
 | Date | Prompt | Disposition |
 | --- | --- | --- |
-|2026-12-18|[cc-prompt.md](cc-prompt.md)|Active PhaseA contained implementation; all8 rows OPEN, zero actual returns used.|
+|2026-12-18|[cc-prompt.md](cc-prompt.md)|Phase A source a337eede independently reviewed; seven actual factory units reproduced; all eight rows OPEN, zero returns.|
+|2026-12-18|[cc-prompt-iteration01.md](cc-prompt-iteration01.md)|Active planned Phase B production continuation, runtime only. Not a review return or budget reset; native/package/full-close duties stay open.|
 
 ## Author readiness
 
@@ -144,6 +153,10 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.1 — Retain independently reviewed Phase A code/component scope
+  and precise raw-gate limitations; dispatch the planned one-path production
+  continuation with all rows open and explicit diagnostic/lifecycle owners.
 
 - 2026-12-18 v1.0 — Open the existing Arc09 S04 after independently closed S03;
 stage real contained queue/resource implementation while preserving complete
