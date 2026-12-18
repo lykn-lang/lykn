@@ -122,6 +122,72 @@ destinations relative to /private/tmp/lykn-p12-a04-s03-cc01.
 No edits or gates since the bounded01 hold. READY for CDC review and
 committed iteration01 release before the Book31 correction.
 
+## Iteration01 implementation and current gates
+
+CDC released reviewed committed099b552a. Source remains
+e4078b7a99ccdba3f87da499073c6fa0c9e1db55; Book correction
+16d03850af5f0862a0964df68a310f3d06dfa481 changes only Book31. Its Browser
+App subsection names the complete Chapter38 producer prerequisite and uses
+the actual mkdir and whole-tree copy, retaining the chapter.html link.
+
+The cc02 paths and fixture were absent, including symlinks, before creation.
+The exact strict PATH in the prompt was used with XDG_CACHE_HOME
+SOURCE/target/p12-a04/s03/cc02/xdg-cache initially empty and DENO_DIR
+SOURCE/target/p12-a04/s03/cc02/deno-cache initially populated only with
+cc01 npm and remote. Native which npm node returned1 with empty output.
+The typed extractor copied to cc02/extract.lykn read the current Book38
+and extracted ten marked inputs unchanged to the matching cc02 fixture.
+All ten native comparisons against cc01 returned0. Source and Book31
+correction have no generated module edits or new product paths.
+
+Current directory control returned1, Is a directory (os error 21), in
+cc02/directory-red01.log. The three FILE compilations, HTML copy, exact
+Book31 whole-site copy, consumer compilation and native relocated verifier
+all returned0. Debug/probe compilations0, debug run1 with TypeError
+endpoint base expected string got number, strip run0 with 4/api/list.
+The copied site contains HTML, three JS modules and two declarations.
+App imports ./api.js and ./render.js, reads document.body.dataset.apiBase
+from the HTML attribute, and loads as dist/app.js. No browser DOM ran.
+Scoped preview used only site read and loopback18404. Four HTTP200 with
+HTML/JS MIME and all four byte comparisons0; missing404/curl22. The owned
+preview was intentionally stopped with Ctrl-C, exit1. Raw logs, headers,
+bodies and current fixture remain in cc02 paths.
+
+Source full make check0 remains the actual unchanged e407 run in cc01.
+Current cc02 focused colon TestCompiler route0, 16 passed. After this
+actual route, native cmp of embedded compiler.js, deno.json and deno.lock
+to current source all0. make test-publishing0, own bin/lykn dist0 for
+lang/browser/testing/htmx/consl, committed check-cited-paths0 with 64
+documents and 601 historical census entries. Both exact npm test receipts
+returned Cargo0 and SKIP: npm not found on PATH. Their bodies are UNRUN.
+
+Current three-file Book fence command0, generated3 files with23 blocks,
+0 skipped, 23 passed. Chapter30 7, Chapter31 9, Chapter38 7. Immediately
+copied the actual source doctest directory to BOOK/target/p12-a04/s03/cc02/
+book-doctest01, copy0. Book make test-build0, protocol15 passed. Full logs
+are retained under the respective cc02 targets. STOP READY for four
+separate immediate OTHERactor absence checks and explicit renderer release.
+
+## Renderer and stable yield
+
+CDC performed four separate immediate native absence checks of exact
+BOOK/target/p12-a04/s03/cc02/book01 and render01.log, checking both
+nonexistence and non-symlink. All four returned0/empty. CDC released the
+literal command immediately. Normal make build-mdbook with the prompt's
+strict Book PATH and PUBLISH_CONTENT=target/p12-a04/s03/cc02/book01
+returned0. The log retains the mdbook-mermaid 0.5.0 vs mdbook 0.5.4 warning.
+No Calibre, PDF, default clean or historical waiver was used.
+
+Inspected the complete actual changed three HTML main sections and three
+EPUB XHTML lessons including all code and prose. New Chapter30/31 links
+resolve to actual Chapter38 HTML/XHTML; Chapter38 links to actual Chapter30
+and Chapter31 pages. HTML section anchors, previous/next navigation and EPUB
+manifest, spine and nav entries were inspected. EPUB unzip CRC returned0.
+EPUB SHA256 73db5541728108aa711ad60036c5ba1a73017d3a54644d5e5196afd42f75a3c0.
+Render log SHA256 a4cf34a4b53bfd8f72a84e64d895e6e7ee9d8a120f260db175d32a4797cf850d.
+Book fence log SHA256 0e5ec66e34c010a411c0e8e8e021ee5ccdd2a6663bb29c3a33f0ee520cb19529.
+No human visual acceptance or browser DOM execution is claimed.
+
 ## CDC reviewed iteration01 release
 
 CDC independently read the actual focused01 readback and ten named fence/file
