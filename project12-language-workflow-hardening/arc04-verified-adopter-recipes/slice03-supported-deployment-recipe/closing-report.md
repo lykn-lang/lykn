@@ -1,4 +1,12 @@
-# S03 proposed stable yield — supported deployment recipe
+# S03 technical acceptance; delivery pending
+
+CDC independently accepts D01–D08 on exact sourcee407/Book16d, actual FILE/
+strip/whole-site/native/four HTTP controls, Book23/23/tools15/new normal formats/
+CRC/context/links/navigation. Detailed current proof and unchanged-source full
+gate applicability in [verification](cdc-verification.md). D09/D10 remain open
+for exact paired remote/integrated endpoint and actual planning close/readback.
+
+## Preserved CC proposed stable yield
 
 Clean SOURCE e4078b7a99ccdba3f87da499073c6fa0c9e1db55 and BOOK
 16d03850af5f0862a0964df68a310f3d06dfa481. Source changes only guide15
