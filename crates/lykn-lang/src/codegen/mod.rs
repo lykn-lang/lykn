@@ -324,7 +324,9 @@ mod tests {
                 .is_ok()
         );
 
-        assert!(validate_native_initializer_provenance(&[owner.clone()], &[4]).is_err());
+        assert!(
+            validate_native_initializer_provenance(std::slice::from_ref(&owner), &[4]).is_err()
+        );
         let duplicate = marked_initializer(
             4,
             OwnerTokenAllocation,
