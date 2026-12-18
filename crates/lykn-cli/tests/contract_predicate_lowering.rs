@@ -4,6 +4,10 @@ use std::process::{Command, Output};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
+#[path = "support/kernel_writer.rs"]
+mod kernel_writer;
+use kernel_writer::prepare_public_kernel_writer;
+
 const OBSERVE: &str = r#"
 (func observe
   :args (:string label :function thunk)
@@ -3240,68 +3244,6 @@ fn assert_iterator_projection_output(stdout: &[u8], strip: bool) {
         ["exhausted", exhausted, {"value": [7, null, "receiver", 1], "done": false}, exhausted_body, 1, true]
     ]);
     assert_eq!(actual, expected, "iterator projection strip={strip}");
-}
-
-fn prepare_public_kernel_writer(
-    root: &Path,
-    directory: &Path,
-    driver: &Path,
-) -> std::path::PathBuf {
-    let manifest: Value = serde_json::from_slice(
-        &std::fs::read(root.join("packages/lang/deno.json")).expect("read compiler manifest"),
-    )
-    .expect("parse compiler manifest");
-    let specifier = manifest["imports"]["astring"]
-        .as_str()
-        .expect("compiler declares astring");
-    let root_lock: Value = serde_json::from_slice(
-        &std::fs::read(root.join("deno.lock")).expect("read repository lock"),
-    )
-    .expect("parse repository lock");
-    let version = root_lock["specifiers"][specifier]
-        .as_str()
-        .expect("astring resolution in repository lock");
-    let package = format!("astring@{version}");
-    let entry = &root_lock["npm"][&package];
-    assert!(
-        entry["integrity"].is_string(),
-        "astring integrity in repository lock"
-    );
-
-    // The standalone writer imports astring. The workspace lock also lists
-    // development tooling, which this test must be able to run without.
-    let config = directory.join("deno.json");
-    let lock = json!({
-        "version": root_lock["version"],
-        "specifiers": { (specifier): version },
-        "npm": { (package): entry },
-        "workspace": { "dependencies": [specifier] },
-    });
-    std::fs::write(
-        &config,
-        serde_json::to_vec(&json!({ "imports": { "astring": specifier } }))
-            .expect("serialize writer import map"),
-    )
-    .expect("write standalone writer config");
-    std::fs::write(
-        directory.join("deno.lock"),
-        serde_json::to_vec(&lock).expect("serialize standalone writer lock"),
-    )
-    .expect("write standalone writer lock");
-    let prepared = execute(
-        Command::new("deno")
-            .current_dir(directory)
-            .args(["cache", "--frozen", "--config"])
-            .arg(&config)
-            .arg(driver),
-    )
-    .expect("prepare public writer dependencies");
-    assert!(
-        prepared.status.success(),
-        "prepare public writer dependencies: {}",
-        String::from_utf8_lossy(&prepared.stderr)
-    );
-    config
 }
 
 #[test]

@@ -1,0 +1,5 @@
+(async (func stopped :args () :returns :number :body
+  (let (local (await (Promise:resolve 9)))
+    (return local))
+  99))
+(console:log (await (stopped)))

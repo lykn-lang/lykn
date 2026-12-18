@@ -1,0 +1,2 @@
+(bind value (+ 2 (let (x (await (Promise:resolve 3))) (+ x 4))))
+(console:log value)

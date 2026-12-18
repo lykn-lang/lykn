@@ -1,0 +1,7 @@
+(async (func let-await :args () :returns :number :body
+  (bind result (cell 0))
+  (let (local 1)
+    (bind resolved (await (Promise:resolve 7)))
+    (reset! result (+ resolved local)))
+  (express result)))
+(console:log (await (let-await)))

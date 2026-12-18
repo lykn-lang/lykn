@@ -850,7 +850,22 @@ fn walk_no_else_if_expression(expr: &SExpr, position: ExprUse, out: &mut Vec<Dia
                 "switch" => {
                     walk_switch_args(&values[1..], out);
                 }
-                "const" | "let" | "var" => {
+                "let" => {
+                    if let Ok(SurfaceForm::Let { bindings, body, .. }) = classify_form(expr) {
+                        for binding in &bindings {
+                            for value in
+                                crate::lexical_regions::pattern_default_values(&binding.name)
+                            {
+                                walk_no_else_if_expression(value, ExprUse::Value, out);
+                            }
+                            walk_no_else_if_expression(&binding.value, ExprUse::Value, out);
+                        }
+                        walk_do_args(&body, position, out);
+                    } else {
+                        walk_kernel_children(values, position, out);
+                    }
+                }
+                "const" | "var" => {
                     walk_kernel_children(values, position, out);
                 }
                 "throw" | "return" => walk_args(&values[1..], ExprUse::Value, out),
@@ -8329,6 +8344,25 @@ mod tests {
                 no_else_if_errs(src).is_empty(),
                 "statement-position no-else if should be valid for {src}"
             );
+        }
+    }
+
+    #[test]
+    fn test_no_else_if_scoped_let_uses_body_position_and_value_initializers() {
+        for src in [
+            "(for (kernel:let i 0) (< i 4) (kernel:+= i 1) (let (x i) (if (= x 1) (continue)) (if (= x 3) (break))))",
+            "(bind result (let (x 1) (if cond (console:log x)) x))",
+            "(kernel:let x (if cond 1 2))",
+        ] {
+            assert!(no_else_if_errs(src).is_empty(), "{src}");
+        }
+        for src in [
+            "(let (x (if cond 1)) x)",
+            "(bind result (let (x 1) (if cond x)))",
+            "(bind result (let ((array (default x (if cond 1))) #a()) x))",
+            "(kernel:let x (if cond 1))",
+        ] {
+            assert_eq!(no_else_if_errs(src).len(), 1, "{src}");
         }
     }
 

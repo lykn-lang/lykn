@@ -2266,20 +2266,14 @@ function expandScopedLet(node, env, use) {
     return { init, temporary, declarations };
   });
 
+  const valueIdentity = {};
   let body;
   if (isResultOperandUse(use)) {
     body = expandResultClause(node.body, cur, use);
   } else if (use === "Statement" || use === "DirectStatement") {
     body = expandChildrenSeq(node.body, cur, "DirectStatement");
   } else {
-    const { prefix, tail } = expandChildrenTail(node.body, cur, "Legacy", "Value");
-    body = [...prefix];
-    if (tail === null || isExpandedStatement(tail) || isDirectTransfer(tail)) {
-      if (tail !== null) body.push(tail);
-      body.push(array(sym("return"), sym("undefined")));
-    } else {
-      body.push(array(sym("return"), tail));
-    }
+    body = expandResultClause(node.body, cur, { kind: "Assign", identity: valueIdentity });
   }
 
   const bodyForms = Array.isArray(body) ? body : [body];
@@ -2294,8 +2288,12 @@ function expandScopedLet(node, env, use) {
 
   if (use === "Statement" || use === "DirectStatement") return body;
   if (isResultOperandUse(use)) return directBlock([body]);
-  const arrow = markKernel(array(sym("=>"), array(), array(sym("block"), body)));
-  return markKernel(array(arrow));
+  return markKernel(array(
+    sym("do"),
+    markKernel(array(sym("let"), completionValueAtom(valueIdentity))),
+    body,
+    completionValueAtom(valueIdentity),
+  ));
 }
 
 // --- Expansion Walk ---

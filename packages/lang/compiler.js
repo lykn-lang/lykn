@@ -842,7 +842,7 @@ const macros = {
     return {
       type: 'NewExpression',
       callee: compileExpr(args[0], 'expression'),
-      arguments: args.slice(1).map(compileExpr),
+      arguments: args.slice(1).map(arg => compileExpr(arg, 'expression')),
     };
   },
 
@@ -852,7 +852,7 @@ const macros = {
       type: 'ArrayExpression',
       elements: args.map((arg) => role === CATCH_BINDING
         ? compileExprWithRole(arg, 'expression', CATCH_BINDING)
-        : compileExpr(arg)),
+        : compileExpr(arg, 'expression')),
     };
   },
 
@@ -2351,7 +2351,7 @@ function compileClassMember(node, isStatic) {
     const fieldName = node.values[1].value;
     const key = toClassKey(fieldName);
     tagWriterOrigin(key, node.values[1], 'data');
-    const value = node.values.length === 3 ? compileExpr(node.values[2]) : null;
+    const value = node.values.length === 3 ? compileExpr(node.values[2], 'expression') : null;
     return {
       type: 'PropertyDefinition',
       key,

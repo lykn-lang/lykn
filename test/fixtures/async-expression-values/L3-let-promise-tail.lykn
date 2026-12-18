@@ -1,0 +1,4 @@
+(bind pending (Promise:resolve 9))
+(bind result (array (let (x (await (Promise:resolve 0))) pending)))
+(bind stored (get result 0))
+(console:log (JSON:stringify (array (= stored pending) (await stored))))

@@ -1,0 +1,4 @@
+(bind result (+ 2
+  (let ((array (default n (await (Promise:resolve 7)))) #a())
+    n)))
+(console:log result)
