@@ -1,4 +1,4 @@
-# Arc04 retrospective — final assembled assessment pending
+# Arc04 retrospective — assembled proof accepted; final record assessment pending
 
 The selected roles stayed fixed: coordinating6.1SolHigh CDC, fresh6LunaHigh CCs
 and a fresh different6.1SolHigh final CDC. Each actual full required-reading/
@@ -30,6 +30,21 @@ receipts completed per child without a canonical rewrite or foreign writer
 pause. A single exact published EPUB asset verified digest/content, avoiding
 redundant large artifact transfers. Read-only final intake safely overlapped
 S03 delivery; no reviewer product execution was allowed before the later actual
-S03 receipt/checkpoint. Actual assembled outcome/final receipt will be added
-after execution and independent final close review; child pointers alone are
-insufficient. Project-scale/human/Mycelium gates remain explicit.
+S03 receipt/checkpoint. Actual independent coupling11/HTTP14/provider4+4/header15,
+union30/whole185files480/19existing exclusions and six-lesson normal/public proof
+now pass. Child pointers alone were not used as arc composition.
+
+The fresh verifier preserved a Lykn receiver-syntax failure and a later bare-
+binding mutation error, correcting only helper code. Deno's own internal PATH
+augmentation exposed a separate orchestration pitfall: explicit native caller
+PATH must be preserved across authored subprocesses. Old helper-spawned calls
+remain excluded; fresh native provider setup/replay supplies accepted proof.
+No Node/npm launch was inferred from a Deno compatibility symlink. Original
+prepare01 text reconstructed from the exact preserved tool input is labelled
+accurately. Known registry-tool failure/retry and all renders remain retained.
+Additional direct helper warnings retain existing P07 conditional/for-of owners,
+without a new survey or suppressed real use. These observations refine execution
+of existing local policies; no host-skill or method-wide change is adopted.
+
+Final actual assembled close/retro/publication assessment remains the separate
+R07 gate. Project-scale/human/Mycelium acceptance remains explicit.

@@ -52,6 +52,18 @@ warning-free compilation, expand Arc02 into an unused-reference repair, or close
 UNUS-IF-01/the wider D-2609-UNUS population. Book native trust/runtime teaching
 remains valid; the inherited compiler warning is a separate diagnostic defect.
 
+2026-12-17 Arc04 assembled-proof additional occurrences under the SAME existing
+UNUS-IF-01/UNUS-CALL-02/A3-04 owners: [actual proof/source/log trace](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/artifacts/independent-composition-review.md#independent-local-composition-verdict--accept-within-the-assigned-scope)
+retains format-audit.lykn62/63 generated/expected referenced only in conditional
+checks (format-audit02.log) and semantic-audit.lykn1/2 root/plain referenced
+through top-level for-of calls (semantic-audit01.log), at sourcee407. All six lessons'
+actual format/text checks pass with warnings unsuppressed. Exact helpers/logs
+remain in /private/tmp/lykn-p12-a04-arc-cdc01 and source target/p12-a04/arc/cdc01.
+Existing conditional/module-level loop re-entry triggers above apply; no new
+queue ID, identical internal-cause diagnosis, probe survey, repair or broader
+UNUS closure is inferred. Project12's [assembled verification](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/cdc-verification.md)
+keeps the same bounded residual trace.
+
 2026-09-14 CDC: [Slice08 partial review](slice08-document-route-design/cdc-verification.md)
 verifies DR-02/03/05. DR-01/04 and A3-08 remain open for licence and final
 bootstrap-scope/authority review. All arc rows are unchanged; no route proof,

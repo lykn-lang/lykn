@@ -49,3 +49,12 @@ Actual directory/debug negatives, stripped/native relocation/four HTTP resources
 23 current fences/tools15/normal formats/CRC/links/nav and exact CI/public/
 integrated/planning0d0b8a64 pass. Historical9/9/428 and human edition acceptance
 remain unchanged; small layout proof is not full earlier UI/DOM assembly.
+
+Arc04 assembled follow-through2026-12-17: fresh DIFFERENT selected CDC accepts
+current sourcee407/Book16d provider/header/deployment coupling11/HTTP14, six-file
+Book union30 (3/1/7/9/3/7) and whole185files/480passed/19existing exclusions.
+Current normal six-lesson formats/links/navigation, six publicHTML and six final
+EPUB chapter payloads match. [Actual assembled record](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/cdc-verification.md)
+retains tool/helper failures and strict-child-env corrected proof; final actual
+arc close/retro/planning receipt assessment remains pending. Historical edition
+rows/counts/human acceptance stay separate and unchanged.

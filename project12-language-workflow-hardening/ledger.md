@@ -4,9 +4,10 @@ Active Arc04 cutoff: S01/S02 closed20/20 at delivered656/c34 then22c/a1 with
 exact hosted/public/integrated and actual planning03e48014/58cb9450 receipts.
 S03 now also closed10/10 at delivered sourcee407/Book16d with exact
 CI/public/integrated and actual complete planning0d0b8a64 readback. All30 child
-rows done; arcR01/R02/R03/R06done. Fresh different selected CDC actual composed
-provider/header/deployment and six-file union/whole Book/formats/final-record
-acceptance remains, with no child-pointer-only or whole-project acceptance.
+rows done. Fresh different selected CDC actual coupling11/HTTP14/provider4+4/
+headers15, six-file union30/whole185files480/19existing exclusions and current
+formats/public payloads pass; arcR01–R06done. Final actual close/retro/planning
+receipt assessment remains, with no child-pointer-only or whole-project acceptance.
 P12-04 and all separate projectwide criteria remain open.
 The following Arc01–03 cutoff observations are historical.
 
@@ -56,7 +57,7 @@ Book, integration or independent-review acceptance. Evidence begins as attested;
 | P12-01 | Arc01 delivers dependable control flow and reference diagnostics | Independent child reviews and composed typed throw/try/member controls on maintained affected routes | correctness-grade | DX03–05 | done | All three slices closed10/10; c1b/8fa runtime/native/Book composition and actual delivery reproduced; fresh independent arc assembly accepted at2df19a2f and actual acceptance publication a506080d independently confirmed | Existing broader JSCF/UNUS findings retain concrete residual owners; Arc01 closed7/7 |
 | P12-02 | Arc02 delivers explicit project configuration and scoped native setup | Conflicting/clean config controls, failed and passing native grants with resolved config/library paths | correctness-grade | DX01/07 | done | Arc02 closed6/6,20child rows; fresh independent13native/6union/457whole and normalformats, exact124/a830 CI/publication, final acceptance46a34beb and actual publication4f4d56e2 independently confirmed | Native runtime/setup claims remain distinct and warm macOS ARM64 bounded; residual owners stay open |
 | P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | done | [Arc ledger](arc03-portable-staging/ledger.md);40 child/all8 arc rows, fresh graph/public/native35/union21/whole472/formats and final independent actual published close/retro/receipts ACCEPT at e11198fd | Scope warm macOS ARM64/Deno2.9.6; two local npm bodies unrun/no pack-readiness; later project criteria open |
-| P12-04 | Arc04 delivers verified provider/header/deployment recipes | Fresh generated provider four named tests, literal Headers assertions, actual tutorial deployment command | correctness-grade | DX06/08/10 | open | All30Arc04 childrows closed; final e407/16d exactCI/public/integrated/planning0d0b8a64/formalc6acdf3e; arc4/7done | Fresh actual composition/independent arc close remain; no projectwide acceptance |
+| P12-04 | Arc04 delivers verified provider/header/deployment recipes | Fresh generated provider four named tests, literal Headers assertions, actual tutorial deployment command | correctness-grade | DX06/08/10 | open | All30Arc04 childrows closed; final e407/16d exactCI/public/integrated/planning0d0b8a64/formalc6acdf3e; fresh true coupling/union30/whole480/formats/public accepted, arc6/7done | Final actual close/retro/receipt assessment remains; no projectwide acceptance |
 | P12-05 | Every delivery change has a paired accepted Lykn Book update | Walk all twelve planned slices and final changed files against Book revisions, fence/runtime/command and rendered evidence | correctness-grade | Duncan 2026-12-16 follow-up | open | — | No slice closes with Book delivery postponed |
 | P12-06 | Accepted arcs compose into the source-first adopter workflow | Original HTTP workflow with actual count, relocated staged execution, generated provider tests and complete command recipe on exact composed revisions | correctness-grade | Project DoD | open | — | Mycelium owns app/browser acceptance and Chapter39 |
 | P12-07 | Book lessons compose and edition/human gates remain explicit | Whole-book selection counts, expected negatives, normal HTML/EPUB, cross-chapter/render/navigation review, attributed human verdicts where required | correctness-grade | Book requirement; P02 Arc16 | open | — | Historical Arc16 closure is not this acceptance |

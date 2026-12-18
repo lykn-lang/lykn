@@ -223,7 +223,178 @@ Coordinator review correction: the initial supplemental wording mislabeled
 the already-read source log/CDC verification; Rust suites retain their separate
 per-target populations. No rerun or new research was needed.
 
-## Coordinating CDC reviewed execution release
+## Independent local composition verdict — ACCEPT within the assigned scope
+
+Executed only after reviewed, normal-published checkpoint
+`b27e6fa3417f5588f5a0609b4e28d71547936ed1`. Actual paired SOURCE e407/BOOK16d
+remain clean with empty indexes after proof. No product source, Book prose,
+Git/index/ref or publication mutation was made by this reviewer. SOURCE/BOOK
+evidence homes are each `target/p12-a04/arc/cdc01`; retained inputs/helpers and
+copied outputs live at `/private/tmp/lykn-p12-a04-arc-cdc01`.
+
+### Execution provenance and preserved failures
+
+Initial native absence/symlink tests preceded creation of the assigned homes;
+fresh own XDG was observed empty before any TestCompiler use. Only final S03
+Deno npm/remote registry trees were copied, never embedded/compiler/macros.
+`fresh-artifacts01.log` records fresh own release host and all five packages.
+The current host is SHA256 fbb9e79f0b2dff7cca0fa64ed3971e7cbdb84a51701a5d67ecfca0386e412d03.
+
+The initial authored helper failed parsing its expression receiver
+(`prepare01.log`); corrected binding produced `prepare02.log`. The retained
+`prepare01.lykn` is reconstructed from the exact original tool input/known
+pre-edit line, not an untouched original snapshot; `prepare02.lykn` preserves
+the corrected source. It extracted all ten current Book deployment inputs and
+the exact response helper, then created/built a provider. Its environment
+receipt revealed Deno's normal internal `node_compat_bin` PATH augmentation.
+Those helper-spawned create/build results are historical, not strict-caller
+proof; no Node/npm executable launch was observed or inferred. The first test
+failed during macro acquisition before any test names; native strict retry02
+with authorized registry access passed4. All logs/inputs remain.
+
+Accepted provider proof instead uses a separately absent/symlink-checked
+`provider-parent02/test-plugin`, generated and exercised by native literal-PATH
+calls: create/build/test/frozen/dist03, then copied to `relocated-provider02`.
+All subsequent product calls were native with the exact assigned caller PATH,
+XDG and DENO_DIR, not helper-spawned. `native-caller-environment03.log` records
+the literal caller values; native npm/node checks return1 with empty logs for
+both strict source and Book PATHs. Deno's internal compatibility symlink is
+distinct from these caller lookup results. No Python/npm/Node/Elixir/Ruby or
+handwritten JavaScript/helper-generated JavaScript repair was used.
+
+`format-audit01.log` preserves another authored helper error: bare-binding
+`set!` is invalid. Original `format-audit01.lykn` remains; the corrected helper
+uses property state and passes as02. Its manifest pattern was made tolerant of
+the actual attribute order before execution. Additional unused-binding warnings
+from the proof helpers remain in their logs, as does the established response
+driver warning28:1; none was suppressed or turned into a new audit claim.
+
+### Actual provider, headers, deployment and coupled behavior
+
+Native provider-test03 and frozen03 each execute all four names: greeting,
+default-name, Unicode and empty-name,4passed/0failed. The real lock is unchanged
+by the frozen replay (nativecmp0): assert1.0.19/internal1.0.14 are resolved
+runtime dependencies; testing0.5.2 is the workspace declaration. Actual cached
+primary deno.json/mod.lykn/macros.js hashes equal the independently read S01
+primary bytes (aac4bd09/f9dae3a0/646eb947 respectively); no version-label-only
+identity inference. Dist03 succeeds; whole staged/copied provider diff0 retains
+generated metadata/assets and original source. Current generated README equals
+the source template with only the scaffold's exact name substitution.
+
+The unchanged existing Rust public-route fixture independently passes1/1 in
+`public-route01.log`, with actual source-parent removal, staged link/dispatch,
+tail/context checks, omitted-read denial, missing-asset denial/recovery, unlink
+and unprepared-command denial. That fixture's source-removal proof remains
+separate from the manually retained provider source used for coupling.
+
+`headers01.log` records15 controls using the exact current extracted Book
+helper: four literal values, status201, two JSON fields, four camelCase keyword
+names and four missing-hyphen negatives. No CORS-policy or compiler change.
+
+Ten uniquely marked Book38 inputs were extracted unchanged. Three literal FILE
+compilations and HTML copy succeed; directory-negative01 exits1/Is a directory.
+Default debug wrong-type probe exits1/TypeError expected string/got number;
+stripped probe exits0/4/api/list. The genuine consumer config/verifier stay
+outside the copied site; relocated execution prints the expected endpoint
+message. Recursive producer/copied site diff0: six files = HTML, three JS and
+two declarations. Actual app imports ./api.js and ./render.js; actual HTML's
+data-api-base/script path agree. No app DOM execution is inferred.
+
+`coupled01.log` passes11 distinct controls: actual `greet` from the unedited
+copied provider outside producer ancestry returns `Hello, Ada!`; actual
+relocated endpoint/status-message produce the loopback API-module URL/message;
+these values flow into the EXACT extracted Book json-response. Four headers,
+status201, three actual body fields and the real endpoint fetch's200/MIME/body
+are asserted. The fetched body equals the actual copied api.js bytes. No
+original-producer fallback, rescue import, alias map or stub is involved.
+Separate `http-controls01.log` passes14 controls: four resources each200 with
+exact MIME/body equality, plus404/Not Found for a missing path. Preview grants
+only target/site and127.0.0.1:18404. Own session56574 was stopped by Ctrl-C130;
+no other server was stopped.
+
+### Current Book populations and normal formats
+
+The actual SIX repeated --docs paths with --fence lisp pass30/0, in order:
+keywords3, running-tests1, CLI7, deployment9, routes3, layout7. The two existing
+keyword annotation/match fragments are excluded. The immediate actual harness
+snapshot is BOOK arc/cdc01/union-doctest01. Whole Book independently generates
+185 files and passes480/0 with19 existing exclusions; its immediate snapshot
+is whole-doctest01. These are compilation/output checks, not runtime evaluation
+of every tutorial command or the independently executed native controls above.
+
+The19 exclusions reconcile to16 skip fences and3 fragments: pipeline kernel
+sketch1; kernel vocabulary1; keyword type/match fragments2; private-method
+fragment1; Chapter29 philosophy1, writing-tests5, assertions4, suites/steps2,
+test-compiles1; reader sketch1. The nine compile-fail fences (conditional1,
+overlap3, exceptions1, edge-cases3, classifier1) execute as expected negatives;
+the two Chapter29 continue fences remain selected. No new exclusion/grant.
+
+Book strict `test-build01.log` passes fmt/clippy and15 protocol tests.
+Coordinator's FOUR separate immediate other-actor !-e/!-L checks, all0/empty,
+preceded its explicit release and the exact normal make build-mdbook command.
+`render01.log` completes HTML and EPUB0, retaining the existing Mermaid0.5.0
+versus mdBook0.5.4 warning. Native EPUB CRC passes. No clean/Calibre/PDF,
+overwrite of a previous render, or browser/e-reader visual verdict.
+
+Read complete actual six HTML lesson contexts, recovering the CLI in bounded
+chunks. `semantic-audit01.log` verifies complete corresponding EPUB lesson
+text after only tag/whitespace/quote-typography normalization; retained raw
+EPUB payloads were also inspected. `format-audit02.log` validates every lesson's
+actual local destinations/anchors, four prev/next links, manifest entry/spine
+reference/nav/toc. Lesson HTML-link counts5/6/22/10/4/4 and EPUB-link counts
+0/0/4/3/0/2 are separate from fence counts. Exact fresh public SIX HTML pages
+and SIX payloads extracted from the already-downloaded final asset each equal
+the independently rendered bytes. No duplicate EPUB download or whole-archive
+timestamp equality assumption.
+
+### Current source applicability and actual child endpoints
+
+After real TestCompiler use, current embedded compiler.js/deno.json/deno.lock
+and macro-imports-deno.js each nativecmp0 to current SOURCE, and bin/release
+cmp0. Current compiler/config/lock hashes76f96315/d5babd2a/739f42d4 agree with
+the raw S03 records. Reviewed actual current full source check: per-target Rust
+populations remain separate;1776 JS+Lykn tests/98steps and491 docs pass.
+Publishing pipeline and citation64documents/601 historical evidence pass.
+Both explicit npm receipts state SKIP npm absent, so both npm bodies stay UNRUN.
+No unchanged full-suite replay was needed.
+
+Independently read raw all-three-child exact source CI six-job success and
+Book build/latest/Pages success receipts: S01 50190562750/50190585695 at656/c34,
+S02 50197323930/50197344233 at22c/a1, S03 50204840873/50204851025 at e407/16d.
+Latest is a rolling mutable release; historical receipts retain exact asset
+IDs/publisher metadata. Existing S01/S02 archives actual SHA256 c910d424... /
+23a00925... match their retained publisher digests and CRC0; historical changed
+HTML/EPUB payloads each compare0 to the corresponding independent child normal
+output. Final asset898856623/e049102c... was independently confirmed above.
+Actual integrated own-bin/five-package/dist and provider/header/colon/deployment
+route logs were read at each proper child scale. No unperformed integrated
+control is substituted for a child or arc control.
+
+Native git show/ancestry confirms actual completed planning checkpoints
+db3e1a3d2ef2e3dd1726809d2a3c403f91f56cba,
+58cb94507dfeeb47ab13df864189f0de9c10e490 and
+0d0b8a64906e304a5919bc800f009cd1b27f703a precede the actual reviewed execution
+release b27e6fa3. Prior missing-file/guessed-home reads were recovered against
+their actual homes; no missing/stale-byte finding follows from those queries.
+
+**Stable local verdict: ACCEPT the assigned composed recipes, SIX-path/whole
+Book compilation and normal-format/public-payload proof at e407/16d. No product
+finding requires a repair.** R07 and final assembled closure remain HOLD until
+the separate triggered assessment of actual close/retro,7arc/30child rows,
+bounded receivers/project bubble-up and actual final delivery/planning receipt.
+All P07/P08 re-entry owners and original Mycelium/browser/edition/human/project
+acceptance limits from the contract remain; whole Project12 is not accepted.
+
+Coordinator's bounded receiver cross-check confirms these additional direct
+helper witnesses stay under existing P07 ownership: format-audit.lykn62/63
+(`generated`/`expected`, references within an if condition; format-audit02.log)
+and semantic-audit.lykn1/2 (`root`/`plain`, references through top-level for-of
+calls; semantic-audit01.log). UNUS-IF-01 retains the structural conditional
+boundary; UNUS-CALL-02/A3-04 retain call/transformed ownership and explicitly
+the module-level for-of/conditional re-entry. No new queue ID, population,
+probe, suppression, runtime failure or broad residual closure is inferred.
+
+## Historical coordinating CDC reviewed execution release — b27e6fa3
 
 Coordinating selected6.1SolHigh CDC independently read the complete initial and
 actual S03 supplemental coverage, separate data and source-cited composed
@@ -247,4 +418,5 @@ provider outside its producer ancestry, alongside relocated deployment; no
 fallback/rescue/generated repair. FOUR separate immediate otheractor checks
 still precede its exact new normal renderer. Coordinator owns only planning/
 Git/ref/publication and read-only review, no competing product execution.
-Actual R04/R07 proof/assembled close assessment remains pending until performed.
+At that release R04/R07 proof/assembled close assessment remained pending;
+the later actual local verdict above accepts proof, with final R07 still held.

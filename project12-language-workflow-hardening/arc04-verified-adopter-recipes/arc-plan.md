@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: all three slices closed30/30 child rows at final e407/16d, actual planning0d0b8a64 receipt; fresh assembled composition/closure pending. Version1.10. [Project plan](../project-plan.md),
+Status: all three slices closed30/30, fresh assembled proof accepted at e407/16d; arc6/7done, final actual close/publication assessment pending. Version1.11. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
@@ -21,9 +21,11 @@ complete Chapter38 producer prerequisite and same whole-site copy. Source e407
 fullcheck0 remains exact unchanged-source proof; fresh cc02 and independent
 current Book/native/format proof accepted final e407/16d. All ten S03 rows now
 close on actual paired endpoint and planning0d0b8a64/formalc6acdf3e receipts.
-One issued followup of five; original pair/attempts retained. CDC owns current
-coordination while fresh different final reviewer finishes supplemental receipt
-intake before a reviewed committed arc execution release.
+One issued followup of five; original pair/attempts retained. Fresh different
+reviewer executed after published reviewed checkpointb27e6fa3 and accepted actual
+coupling11/HTTP14/provider4+4/header15/union30/whole185files480/19existing exclusions/
+normal formats and six publicHTML+sixEPUB payloads. Product execution yielded;
+CDC now assembles actual close/retro/receivers for final independent R07 review.
 Canonical foreign
 work stays untouched; no new tree solely for its name or inferred writer pause.
 
@@ -158,6 +160,11 @@ only the stated per-slice source/Book/planning delivery and existing pipeline
 effects, with no language registry release.
 
 ## Version history
+
+- 2026-12-17 v1.11: all30 child rows delivered with actual receipts; fresh
+  DIFFERENT independent current coupled/source/Book/normal/public proof accepts
+  R04; bounded receiving handoff ready. Arc6/7, final actual close/retro/planning
+  receipt assessment still required; whole Project12 remains separate.
 
 - 2026-12-17 v1.7: S03 complete initial source-grounded assignment on accepted
   delivered22c/a1, selected fresh CC intake-only before reviewed release.
