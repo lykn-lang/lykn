@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -18,6 +18,15 @@ remains the only source home. No new worktree, push, integration, rebase, remote
 CI, dependency/tool repin, other arc or Arc04 execution.
 
 ## Current assignment and staged delivery
+
+Production source8edc648f/treea2c16768 now has independently reviewed confirmation/
+timeout/error/finally source and normal emission; no code return requested.
+[The queue/resource fixture assignment](cc-prompt-iteration02.md) is current:
+eight new sync-prefixed files, seven finite profiles, actual backend protocol
+before root-only upstream-first native work. Core stays frozen. All eight rows
+remain OPEN, zero actual returns used. [Author](artifacts/phaseb-production-author.md)
+and [CRC](artifacts/phaseb-production-crc.md) retain precise source-level strength;
+no native/package/final-full-gate result is inherited from them.
 
 Phase A source a337eede/tree414860ec is independently reviewed with an actual
 seven-unit reproduction, no requested code return and no RF closure. The current
@@ -140,7 +149,8 @@ three PhaseA source paths in the prompt; CRC owns only separate scratch review.
 | Date | Prompt | Disposition |
 | --- | --- | --- |
 |2026-12-18|[cc-prompt.md](cc-prompt.md)|Phase A source a337eede independently reviewed; seven actual factory units reproduced; all eight rows OPEN, zero returns.|
-|2026-12-18|[cc-prompt-iteration01.md](cc-prompt-iteration01.md)|Active planned Phase B production continuation, runtime only. Not a review return or budget reset; native/package/full-close duties stay open.|
+|2026-12-18|[cc-prompt-iteration01.md](cc-prompt-iteration01.md)|Production8edc648f source/emission independently reviewed with addendum01; no code return or RF closure. Native/package/full-close duties stay open.|
+|2026-12-18|[cc-prompt-iteration02.md](cc-prompt-iteration02.md)|Production8edc648f independently reviewed; active first native fixture batch, eight new paths only, core frozen. All rows OPEN, zero returns.|
 
 ## Author readiness
 
@@ -153,6 +163,10 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.2 — Retain independently reviewed production continuation and
+  open the finite queue/resource fixture batch. Actual listener removal is a DOM
+  witness; retained/cleared listener arrays remain mode-qualified S05 state.
 
 - 2026-12-18 v1.1 — Retain independently reviewed Phase A code/component scope
   and precise raw-gate limitations; dispatch the planned one-path production

@@ -2,9 +2,16 @@
 
 2026-12-18. Source base d61f63ef/tree50acf7c2, S03 close planningb1a8b758.
 Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
-GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration01.md,
-the planned Phase B production continuation after independently reviewed Phase A.
+GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration02.md,
+the first native fixture batch after independently reviewed production8edc648f.
 All rows OPEN. Five actual returns across the entire slice; no phase/context reset.
+
+Production source/emission review requests no code return. Seven queue/resource
+profiles and actual backend protocol are assigned; core remains frozen and no
+browser result is claimed. Listener-array clearing versus retained upstream entries
+is an explicit S05 lifecycle gap; actual DOM removal and active ordinary-reuse
+identity/count are the S04 oracles. Timeout Boolean/object/guest API breadth and
+unmatched-selector warnings remain the recorded S09 boundaries.
 
 [Phase A checkpoint](artifacts/phasea-checkpoint.md): source a337eede/tree414860ec,
 independent actual seven-unit reproduction passes with successful exit0; no code
