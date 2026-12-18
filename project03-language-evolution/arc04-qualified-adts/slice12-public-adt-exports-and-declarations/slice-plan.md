@@ -86,6 +86,14 @@ All five rows in the [ledger](ledger.md) are verified.
 See the [closing report](closing-report.md) and
 [independent verification](cdc-verification.md).
 
+## Private verification
+
+The [verification receipt](artifacts/s12-verification.md) records the
+accepted private implementation at compiler `e1fc54a0` and Book
+`2b583dd`. PE-01 through PE-04 pass. PE-05 retains the official browser
+cap at 81,920 gzip bytes against 85,902 measured. Promotion remains
+held.
+
 ## Version history
 
 - 2026-12-17 v1.7. Close Slice 12 after verifying the exact release,
