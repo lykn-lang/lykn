@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.5"
+version: "2.6"
 ---
 
 # Finite extension and response host
@@ -30,8 +30,30 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
+The corrected [iteration08 source review](artifacts/response-iteration08-crc-review.md)
+is ready at source8a9126a62034cfd6aa81215bec5a78d1c769ce97 /
+treecf2345c1babeedeaf77d83dc0b9e35d9bbcee844. Exactly the two permitted
+files changed; all six repairs are present, ordinary hostc48f39f7 is parsed and
+the other seven normal emissions are unchanged. No B protocol/native result
+is inherited from this source verdict. The owned26-file root's
+[relative manifest](artifacts/response-b-live-root01.sha256) fixes the real
+next protocol/guard inputs; all26 entries passed before launch.
+
+Root explicitly accepted one negative-only diagnostic limitation under standing
+authority: the forbidden public hook increments its counter then logs a native
+Element through JSON, contrary to the scalar-only recipe. Any invocation/log
+error fails or blocks the helper; it cannot establish an accepted identity.
+Every accepted mode still requires actual public-hook count0, no forbidden-hook
+record and no unexpected console error. No accepted observation uses serialized
+Element/context data. This disposition is not a gate failure and authorizes no
+source change, sixth pass or relaxed behavior. CRC preserves it in the review.
+CDC's fresh protocol-only PID24927/session66228 is running from the exact owned
+root with isolated config and external lock/output paths; CRC owns the one
+actual protocol run and captures. IAB release still requires a separate fresh
+mode process and independent known-asset/all-zero guard. All8 RFs remain OPEN.
+
 Current B implementation is [iteration08](cc-prompt-iteration08.md), the fifth
-and last actual review return, on clean sourceace31ab78589246b208343e46d7c0e87294dc74b.
+and last actual review return, correcting sourceace31ab78589246b208343e46d7c0e87294dc74b.
 The [complete frozen review](artifacts/response-freeze01-crc-review.md) and
 [public/header addendum](artifacts/response-freeze01-crc-addendum-public-header.md)
 confirm four source/oracle blockers plus two missing assigned witnesses. Only
@@ -496,6 +518,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.6 — Record corrected two-file source readiness, exact26-file
+  upcoming protocol/guard inputs and root's explicit negative-only diagnostic
+  disposition. No B protocol/native pass or RF closure is inferred.
 
 - 2026-12-18 v2.5 — Preserve first complete B freeze and independent source/oracle
   return plus static inventory clearance; issue one consolidated fifth/last
