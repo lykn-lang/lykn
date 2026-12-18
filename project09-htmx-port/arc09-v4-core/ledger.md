@@ -1,5 +1,10 @@
 # Arc09 v4 core composition ledger
 
+**Current assignment, 2026-12-17:** [approved exact S2 patch execution](slice02-request-configuration-and-forms/cc-prompt-iteration08.md)
+and full upstream-first IAB matrix are active. Source/output/live proof and
+independent S2 acceptance remain due; all8 S2/all10 composition rows stay open.
+No adjustment, retry, other arc, integration or publication is implied.
+
 **Current gate, 2026-12-17:** [complete44-case proposal review is ready for Operator approval](slice02-request-configuration-and-forms/artifacts/fixture-audit07-approval.md).
 No source patch is applied, source c1fd1b50 is unchanged and all8 S2/all10
 composition rows remain open. Scratch compilation is static evidence only;

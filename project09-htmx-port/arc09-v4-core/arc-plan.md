@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.9"
+version: "1.10"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,12 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current assignment, 2026-12-17:** Operator explicitly approved [the exact audited S2 fixture patch and full matrix](slice02-request-configuration-and-forms/cc-prompt-iteration08.md).
+Only the approved main/observer bytes may be applied; affected checks and fresh
+independent live guards precede root IAB. Continuous Arc09 resumes upon S2
+independent acceptance, with the same roles and no other arc/integration/push.
+All rows remain open at dispatch; no patch adjustment or retry is authorized.
 
 **Current gate, 2026-12-17:** [the requested S2 audit and consolidated proposal are independently reviewed](slice02-request-configuration-and-forms/artifacts/fixture-audit07-approval.md)
 and await Operator approval before application/rerun. All44 cases have explicit
@@ -173,6 +179,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.10 — Operator approves exact S2 patch a01723cb application,
+  affected real checks and full upstream-first IAB matrix; continued Arc09
+  remains conditional on independent S2 acceptance. Preserve all history and
+  exact scope without adjustment/retry/integration authority.
 
 - 2026-12-17 v1.9 — S2 static44-case audit and consolidated fixture patch
   are reviewable and independently checked, with source unchanged and explicit

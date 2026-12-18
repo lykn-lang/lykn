@@ -3,10 +3,22 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.16"
+version: "1.17"
 ---
 
 # Request configuration and forms
+
+## Current assignment — apply exact approved patch and full matrix
+
+2026-12-17: Operator explicitly approved patch SHA
+a01723cbad0e854e17582b6069367b67ceca71219f552fa538ea840e2c327d60
+from planning9b865be8. [Iteration08](cc-prompt-iteration08.md) authorizes only
+those two fixture files on freshly checked clean c1fd1b50, real affected
+checks/build/parse/served proof, full upstream-first IAB matrix and continuous
+Arc09 after independent S2 acceptance. Existing explicit Sol/Luna roles remain;
+root alone uses IAB. No patch adjustments, new fixes/retries, push/rebase/merge
+or other-arc work is authorized. Every prior prompt/failure and5+1 history stays
+visible; this is a new exact exception, not a reset. All eight RFs remain open.
 
 ## Current gate — reviewed fixture proposal awaits approval
 
@@ -563,6 +575,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.17 — Operator approves exact audited two-file patch a01723cb
+  and full upstream-first matrix. Issue iteration08 with explicit output pins,
+  retained unchanged gate scope, fresh root04 and independent live guard;
+  no adjustment/retry authority or acceptance inferred from dispatch.
 
 - 2026-12-17 v1.16 — Record complete44-case audit and independently reviewed
   two-file scratch patch held for Operator approval. Preserve the scratch

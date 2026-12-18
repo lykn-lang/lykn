@@ -1,5 +1,11 @@
 # Slice02 request configuration and forms ledger
 
+**Current assignment, 2026-12-17:** [exact application is Operator-approved](cc-prompt-iteration08.md).
+Apply only reviewed patch a01723cb to source c1fd1b50, validate affected fixture
+outputs/served state independently, then full root-operated upstream-first
+matrix. No adjustment, retry or silent cap reset; unchanged product gates keep
+their original identities. All eight RFs stay open until exact acceptance.
+
 **Current gate, 2026-12-17:** [audit/proposal deliverable is ready for approval](artifacts/fixture-audit07-approval.md).
 All44 actions/profiles are individually accounted for; the exact fixture-only
 diff and normal scratch emission passed independent source review. No source
