@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.42"
+version: "0.43"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -17,6 +17,12 @@ after S14's published promotion. The bounded scope covers await's
 operand and enclosing expression precedence with concrete native
 and public runtime witnesses. Existing CI-04 through CI-09
 obligations retain their prior scope and status.
+
+S27 is independently accepted on its task branch at
+[`be18fd34`](slice27-native-await-precedence/closing-report.md).
+All three AP criteria have been reproduced, including the
+unaltered original S14 witness. The separate public scoped-let
+async finding remains in the project backlog.
 
 ## S26 compiler and Book promoted — 2026-12-15
 

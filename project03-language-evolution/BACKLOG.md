@@ -37,6 +37,24 @@ after the S14 promotion and green CI. The repair includes the
 immediate operand and enclosing expression precedence cases
 reproduced on `16b2ff53`.
 
+S27 is independently accepted at task commit `be18fd34`.
+The [closing report](arc01-compiler-semantic-integrity/slice27-native-await-precedence/closing-report.md)
+records the repair and unchanged original S14 replay. Release
+integration of this task remains pending.
+
+### Await inside scoped let on the public Source routes — 2026-12-17
+
+Arc01 S27's independent preparation isolated a seven-line Source
+on release `16b2ff53`. An async typed function evaluates a scoped
+`let` statement with an awaited local initializer of 7 and adds
+its local value of 1 to a result cell. Native checked/stripped and
+native kernel JSON writer checked/stripped each print 8 and exit 0.
+Public and browser emit await inside a synchronous IIFE and exit
+1 with a syntax error. Exact Source, generated JavaScript and
+all six route receipts are in the [S27 evidence](arc01-compiler-semantic-integrity/slice27-native-await-precedence/closing-report.md#separate-scoped-let-finding).
+This finding concerns the [scoped-let lowering contract](arc07-scoped-let/artifacts/scoped-let-design.md).
+Repair scope and release placement remain open.
+
 ### Structural usefulness warning scoped — 2026-12-14
 
 [Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)

@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice27-native-await-precedence
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 planned-release: unassigned
 ---
 
@@ -38,3 +38,11 @@ retains its existing value-lowering contract.
 define the bounded endpoint. This unit closes after independent
 validation of a task commit. Release publication of the repair
 requires its own integration decision.
+
+Sol 6.1 High independently accepted
+`be18fd3427eb476ef2dc6e8fcb2fd93e3353c8cc`.
+AP-01 through AP-03 are done. The
+[closing report](closing-report.md), [verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md) record the exact replays,
+tests, and released scoped-let finding. The accepted commit is
+published on the task branch.
