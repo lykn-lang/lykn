@@ -127,6 +127,17 @@ and mislabeled wrong-probe negative are explicitly qualified in the review.
 Runtime/package/finite/S2 proof remains by unchanged input identity. All8 rows
 remain OPEN; no refinement-count reset or source/integration expansion.
 
+Current B authoring is [iteration05](cc-prompt-iteration05.md), a disjoint
+continuation of the original controls, not return4. The
+[A boundary/ownership record](artifacts/iteration05-a-boundary-and-ownership.md)
+pins corrected source8b75483d and hostf07b92d0, independent static coherence,
+actual parser/build reconciliation, and still-pending A fresh guard/native proof.
+Root approved fresh explicit Luna/high B authoring while that guard catches up.
+A remains with its existing owner; B may change only response-* and the two
+named docs, with separate port8141. No runtime/shared fixture changes or IAB
+authority transfers. Actual B context follows dispatch. All8 RFs remain OPEN;
+actual correction count remains3/5 and final-tree full make check stays owed.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
