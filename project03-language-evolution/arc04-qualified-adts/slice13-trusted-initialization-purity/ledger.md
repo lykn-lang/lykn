@@ -27,3 +27,11 @@ finalizes complete conservative application generations and leaves the
 ordinary build and staging paths available under their existing policy.
 TI-04 retains the later emitter and package composition proof. TI-01,
 TI-02, TI-03 and TI-05 remain open.
+
+2026-12-18 checkpoint. The independently verified
+[native initializer writer](artifacts/native-initializer-provenance.md)
+emits two authenticated hints per eligible owner in the isolated native
+runtime build. The placement, forgery and runtime controls passed and
+`make check` passed on the identical accepted source tree. TI-01 through
+TI-05 remain open. Actual bundle removal and host-support composition
+remain ahead of the final Book lesson.

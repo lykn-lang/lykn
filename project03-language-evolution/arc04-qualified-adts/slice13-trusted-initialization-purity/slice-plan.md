@@ -96,10 +96,12 @@ native application output tree, and stable standard intrinsics
 as an explicit build premise. See the
 [approved policy](artifacts/stable-host-build-proposal.md).
 The [first native increment](cc-prompt-iteration01.md) establishes
-output ownership and successful generation publication. This
-increment emits conservative JavaScript in both output trees.
-Writer provenance and optimization proceed through subsequent
-gates. Promotion is held.
+output ownership and successful generation publication.
+The [second native increment](cc-prompt-iteration02.md) emits
+authenticated owner allocation and namespace IIFE hints. Its
+[placement and forgery receipt](artifacts/native-initializer-provenance.md)
+records independent acceptance of that gate. Actual application
+bundle removal is a subsequent gate. Promotion is held.
 
 ## Sequence after approval
 
@@ -177,6 +179,9 @@ The reserved compiler task branch is
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-18 v1.3. Record the independently verified native provenance
+  and hint placement checkpoint.
 
 - 2026-12-18 v1.2. Approve the stable-host flag and isolated native
   application generations. Open the output ownership increment.
