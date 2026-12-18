@@ -152,6 +152,24 @@ old process exit/cause is unavailable. Persistent CDC now operates8140 on exact
 same root02 bytes after all27 hashes matched. A source owner is unchanged;
 root still alone owns IAB and a new independent process guard remains required.
 
+Current A authoring is [iteration07](cc-prompt-iteration07.md), actual return4/5;
+B continues06. [Independent review](artifacts/controls-a-candidate-cancel-crc-review.md)
+confirms the fixture's own four disabled-property writes contaminate settled
+cancellation measurement. Candidate core had already restored true; its first
+test listener then disabled the button, producing false after752.7ms. No later
+candidate action ran and raw server remained zero. Both upstream A tranches
+passed; [ESM reconciliation](artifacts/controls-a-upstream-esm-crc-reconciliation.md)
+and [freeze02 archive](artifacts/controls-a-freeze02-evidence.tar.gz), SHA256
+f7e3c094df9bbbe7f4a450c68b02648fd800cd213508aeae47b45b3cbe8067c8,
+preserve source, mode guards, literal browser traces, raw HTTP and process stops.
+Fresh upstream cancellation pairs only, then full candidate A in both forms,
+are required after the passive-observer fix. Runtime/package/S2 proof is not
+replayed; old upstream noncancel evidence needs bounded source-impact review.
+Real external listener order remains qualified: absent-Promise await OPEN S04/S10,
+initialization scheduling OPEN S09/S10, causality not isolated. The selected
+S3 invariants remain required; no timing parity, row closure or cap reset.
+B's `completed` label is fixture-defined, not native-assigned; test unchanged.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |

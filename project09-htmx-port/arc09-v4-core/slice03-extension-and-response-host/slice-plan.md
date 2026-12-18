@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.1"
+version: "2.2"
 ---
 
 # Finite extension and response host
@@ -30,13 +30,13 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
-[cc-prompt-iteration06.md](cc-prompt-iteration06.md) is the current B authoring
-directive: one pre-implementation oracle correction to the disjoint
-[iteration05](cc-prompt-iteration05.md) continuation, not a fourth return.
-The actual count stays3/5. A's [iteration04](cc-prompt-iteration04.md) corrected
-source is independently coherent; fresh guard and native verification continue
-under its existing owner. No A browser action had run when this B opening issued.
-Its predecessors [iteration05](cc-prompt-iteration05.md), [iteration04](cc-prompt-iteration04.md),
+[cc-prompt-iteration07.md](cc-prompt-iteration07.md) is current A authoring,
+actual software return4/5: remove four test writes to the measured cancellation
+control property. B continues [iteration06](cc-prompt-iteration06.md) separately.
+A source8b75483d passed both upstream full tranches, then candidate ESM stopped
+after its first cancellation because the fixture re-disabled an already-restored
+button. No product restoration failure is inferred. All8 rows remain open.
+Its predecessors [iteration06](cc-prompt-iteration06.md), [iteration05](cc-prompt-iteration05.md), [iteration04](cc-prompt-iteration04.md),
 [iteration03](cc-prompt-iteration03.md), [iteration02](cc-prompt-iteration02.md),
 [iteration01](cc-prompt-iteration01.md) and [cc-prompt.md](cc-prompt.md)
 remain unchanged, as do S2's prompts.
@@ -55,6 +55,7 @@ or an extension init callback. Do not start any later slice before this closes.
 | 2026-12-18 | [cc-prompt-iteration04.md](cc-prompt-iteration04.md) | cc-prompt-iteration03.md | Active third genuine return: invoke cleanup-first task, require captured identities plus accepted first-seen ACK before cleanup, and handle the same observer's async failures. Only controls-host.lykn may change; all8 RFs remain open. |
 | 2026-12-18 | [cc-prompt-iteration05.md](cc-prompt-iteration05.md) | cc-prompt-iteration04.md | Active disjoint B continuation: new response-* registry/helper/header/status/custom controls and final docs; A source is frozen while its separate guard/native evidence proceeds. Not another corrective return; count remains3/5. |
 | 2026-12-18 | [cc-prompt-iteration06.md](cc-prompt-iteration06.md) | cc-prompt-iteration05.md | Correct CDC's detached-target oracle before that case was authored: headers apply before final connection check, so the detached guard has no retarget header. All other05 obligations remain. No new executed software pass; count3/5. Record persistent CDC ownership of8140 after pre-HTML transport outage. |
+| 2026-12-18 | [cc-prompt-iteration07.md](cc-prompt-iteration07.md) | cc-prompt-iteration06.md | Actual return4/5 to A: remove four cancellation-success/property writes that contaminate restoration measurement. Fresh upstream cancellation pairs only, then complete candidate ESM/classic A. B06 continues; no runtime/package/S2 changes or cap reset. |
 
 [A boundary and ownership](artifacts/iteration05-a-boundary-and-ownership.md)
 records source8b75483d/treeb05614c1, exact corrected source/emission and static
@@ -63,7 +64,8 @@ A native acceptance. Root approved starting a fresh explicit Luna/high B CC now
 while the live guard catches up. Actual fresh B context is
 `/root/htmx_v4_cdc/v4_a09_s03_b_cc`, explicitly spawned gpt-6-luna/high with
 fork_turns none after opening b5f5e44d; the
-existing A CC owns controls-* and port8140, B owns only new response-* and the
+existing A CC owns controls-*; persistent CDC operates8140 after the recorded
+transport outage, while B owns only new response-* and the
 two named docs with separate port8141. CRC remains independent/no-fix; root owns
 IAB and CDC serializes browser release. No shared source writes, source/runtime
 expansion, extra review pass or proof waiver. All8 RFs stay OPEN.
@@ -295,6 +297,38 @@ actual correction-return count.
 
 ## Scope and method ownership
 
+[Candidate cancellation review](artifacts/controls-a-candidate-cancel-crc-review.md)
+returns only four A test-property writes. In the actual stopped candidate trace,
+core finally/restored was true before the fixture click listener disabled the
+control; after752.7ms its own restoration predicate became false. Only that
+first candidate action ran, with zero server ingress. Both upstream whole
+tranches passed on source8b; [ESM reconciliation](artifacts/controls-a-upstream-esm-crc-reconciliation.md)
+separates literal primary from raw HTTP and records the real canceled-stream
+branch (closed=false), not protocol EOF. [Freeze02 archive](artifacts/controls-a-freeze02-evidence.tar.gz),
+SHA256 f7e3c094df9bbbe7f4a450c68b02648fd800cd213508aeae47b45b3cbe8067c8,
+preserves exact nine-file source/27-file root, gates, both upstream native/raw,
+candidate stop and initial transport loss. All three CDC-owned native processes
+were stopped130 with8140 free; the original child exit/cause is unavailable.
+
+The external listener order difference is retained. Upstream unconditionally
+awaits optional extensionPromise while candidate awaits only when present;
+non-loading initialization is scheduled upstream but synchronous in candidate.
+Neither was isolated as the observed order's cause. The selected RF02/RF04
+finite ownership/cancellation invariants are preserved; absent-Promise yield
+is an OPEN S04/S10 handoff, initialization scheduling OPEN S09/S10. No exact
+timing parity is claimed and no runtime fix is authorized by this fixture return.
+Fresh upstream cancellation pairs recalibrate the passive observer; prior
+upstream abort/reject/cleanup is retained only through CRC's bounded delta
+review, not whole-host byte identity. Candidate full A remains unrun/incomplete.
+
+Informational B erratum: `completed` in05/06 is a deliberate fixture-defined
+non-issuing sentinel, not a native runtime-assigned lifecycle value. The same
+test/guard remains; issued wording stays preserved and B corrected its intake.
+Author readiness: CRC compared exact source/emission and all three primaries,
+mapped the passive-observer repair and timing owners; CDC verified raw zero
+state, source writes, retained proof boundaries, model/port ownership and the
+minimal replay. Actual return4/5 is issued, all8 RFs still OPEN.
+
 The [A freeze01 review](artifacts/controls-a-freeze01-crc-review.md) independently
 returns source ac5bc7d85509976d24ddab8225b6de697f2c6fc0 / tree
 740a123b62d5a407981532ad0e172aa7dbf71eac. Its cleanup-first async function is
@@ -414,6 +448,11 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.2 — Preserve two actual upstream A successes and the first
+  candidate observer failure, issue four-write-only return4/5 with proportionate
+  replay, and carry both unresolved scheduling differences to named owners.
+  Record the B fixture-sentinel label correction without changing its test.
 
 - 2026-12-18 v2.1 — Preserve and correct the CDC's wrong pre-implementation
   detached-target oracle from B intake source evidence, with no software pass
