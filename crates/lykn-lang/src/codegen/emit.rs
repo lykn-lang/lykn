@@ -360,7 +360,7 @@ fn emit_list(w: &mut JsWriter, values: &[SExpr], parent_prec: u8) -> Result<(), 
         "function" => emit_function(w, args)?,
         "function*" => emit_function_star(w, args)?,
         "async" => emit_async(w, args)?,
-        "await" => emit_await(w, args)?,
+        "await" => emit_await(w, args, parent_prec)?,
         "yield" => emit_yield(w, args)?,
         "yield*" => emit_yield_star(w, args)?,
         "return" => emit_return(w, args)?,
@@ -751,10 +751,55 @@ fn emit_async(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     Ok(())
 }
 
-fn emit_await(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
+fn emit_await(w: &mut JsWriter, args: &[SExpr], parent_prec: u8) -> Result<(), LyknError> {
+    // Await is a unary expression. Exponentiation and member/constructor
+    // contexts require grouping the entire expression.
+    let unary_prec = 16;
+    let grouped = parent_prec >= unary_prec;
+    if grouped {
+        w.write("(");
+    }
     w.write("await ");
     if let Some(expr) = args.first() {
-        emit_expr(w, expr, 0)?;
+        // These writers do not consume parent precedence themselves.
+        let low_form = expr
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::as_form_head)
+            .is_some_and(|head| {
+                matches!(
+                    head,
+                    "=" | "+="
+                        | "-="
+                        | "*="
+                        | "/="
+                        | "%="
+                        | "**="
+                        | "<<="
+                        | ">>="
+                        | ">>>="
+                        | "&="
+                        | "|="
+                        | "^="
+                        | "&&="
+                        | "||="
+                        | "??="
+                        | "=>"
+                        | "async"
+                        | "yield"
+                        | "yield*"
+                )
+            });
+        if low_form {
+            w.write("(");
+            emit_expr(w, expr, 0)?;
+            w.write(")");
+        } else {
+            emit_expr(w, expr, unary_prec)?;
+        }
+    }
+    if grouped {
+        w.write(")");
     }
     Ok(())
 }
@@ -1215,7 +1260,7 @@ fn emit_new(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     // (new Thing a b)
     w.write("new ");
     if let Some(constructor) = args.first() {
-        emit_expr(w, constructor, 0)?;
+        emit_expr(w, constructor, 20)?;
         emit_call_args(w, &args[1..])?;
     }
     Ok(())
@@ -2436,6 +2481,86 @@ mod tests {
     fn test_new() {
         let expr = list(vec![atom("new"), atom("Thing"), atom("a"), atom("b")]);
         assert_eq!(emit_to_string(&expr), "new Thing(a, b)");
+    }
+
+    #[test]
+    fn await_groups_operands_and_tighter_consumers() {
+        let awaited = |operand| list(vec![atom("await"), operand]);
+        let call = list(vec![atom("fetch"), atom("url")]);
+        assert_eq!(emit_to_string(&awaited(call)), "await fetch(url)");
+        let conditional = list(vec![atom("?"), atom("test"), atom("left"), atom("right")]);
+        assert_eq!(
+            emit_to_string(&awaited(conditional)),
+            "await (test ? left : right)"
+        );
+        let power = list(vec![atom("**"), num(2.0), num(3.0)]);
+        assert_eq!(emit_to_string(&awaited(power)), "await (2 ** 3)");
+        assert_eq!(
+            emit_to_string(&list(vec![atom("**"), awaited(atom("base")), num(2.0)])),
+            "(await base) ** 2"
+        );
+        assert_eq!(
+            emit_to_string(&list(vec![atom("**"), num(2.0), awaited(atom("exponent"))])),
+            "2 ** (await exponent)"
+        );
+        assert_eq!(
+            emit_to_string(&list(vec![
+                atom("get"),
+                awaited(atom("object")),
+                str_lit("value")
+            ])),
+            "(await object)[\"value\"]"
+        );
+        assert_eq!(
+            emit_to_string(&list(vec![
+                atom("new"),
+                awaited(atom("constructor")),
+                num(0.0)
+            ])),
+            "new (await constructor)(0)"
+        );
+        assert_eq!(
+            emit_to_string(&list(vec![
+                atom("."),
+                awaited(atom("object")),
+                atom("method")
+            ])),
+            "(await object).method()"
+        );
+    }
+
+    #[test]
+    fn await_groups_low_forms_using_semantic_heads() {
+        let awaited = |operand| list(vec![atom("await"), operand]);
+        for (operand, expected) in [
+            (
+                list(vec![atom("="), atom("x"), atom("value")]),
+                "await (x = value)",
+            ),
+            (
+                list(vec![atom("??="), atom("x"), atom("value")]),
+                "await (x ??= value)",
+            ),
+            (
+                list(vec![atom("=>"), list(vec![atom("x")]), atom("x")]),
+                "await (x => x)",
+            ),
+            (
+                list(vec![atom("yield"), atom("value")]),
+                "await (yield value)",
+            ),
+            (
+                list(vec![atom("yield*"), atom("values")]),
+                "await (yield* values)",
+            ),
+        ] {
+            assert_eq!(emit_to_string(&awaited(operand)), expected);
+        }
+        let bound = atom("async").with_name_res(crate::ast::sexpr::NameRes::BindingRef);
+        assert_eq!(
+            emit_to_string(&awaited(list(vec![bound, atom("value")]))),
+            "await async(value)"
+        );
     }
 
     #[test]

@@ -1,0 +1,8 @@
+(bind target (obj :value null))
+(bind assigned (await (kernel:= target:value (Promise:resolve 5))))
+(bind callback (await (fn (:number n) (+ n 1))))
+(bind async-callback (await (async (fn (:number n) (+ n 2)))))
+(bind pending (Promise:resolve 12))
+(bind compound (await (kernel:??= target:other pending)))
+(console:log (JSON:stringify (array assigned (await target:value) (callback 6)
+  (await (async-callback 6)) compound (= target:other pending))))

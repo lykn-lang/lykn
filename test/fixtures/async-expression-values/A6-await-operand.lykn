@@ -1,0 +1,16 @@
+(bind a (await (? true (Promise:resolve "left") (Promise:resolve "right"))))
+(bind b (await (? false (Promise:resolve "left") (Promise:resolve "right"))))
+(bind c (await (or false (Promise:resolve 3))))
+(bind d (await (and true (Promise:resolve 4))))
+(bind e (await (?? null (Promise:resolve 5))))
+(bind trace (array))
+(func mark :args (:string label :any value) :returns :any :body
+  (trace:push label) value)
+(bind fault (new Error "selected rejection"))
+(bind caught (cell false))
+(try
+  (await (? true (mark "selected" (Promise:reject fault))
+                 (mark "untaken" (Promise:resolve 0))))
+  (catch error (reset! caught (= error fault))))
+(bind plain (await (Promise:resolve 10)))
+(console:log (JSON:stringify (array (array a b c d e) trace (express caught) plain)))

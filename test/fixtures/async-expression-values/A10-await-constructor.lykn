@@ -1,0 +1,3 @@
+(bind constructor (Promise:resolve Date))
+(bind instance (new (await constructor) 0))
+(console:log (instance:get-time))

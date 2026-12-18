@@ -30,6 +30,30 @@ const FIXTURES: &[Fixture] = &[
         name: "E5-effects-errors.lykn",
         expected_json: r#"{"trace":["selected","await-selected"],"selectedMessage":"selected boom","rejectionMessage":"await rejected","outer":"outer","scoped":"inner","asyncValueMessage":"value boom"}"#,
     },
+    Fixture {
+        name: "A6-await-operand.lykn",
+        expected_json: r#"[["left","right",3,4,5],["selected"],true,10]"#,
+    },
+    Fixture {
+        name: "A7-await-consumer.lykn",
+        expected_json: r#"[41,"1-2",9]"#,
+    },
+    Fixture {
+        name: "A8-await-power.lykn",
+        expected_json: "[8,9,16]",
+    },
+    Fixture {
+        name: "A9-await-low-operand.lykn",
+        expected_json: "[5,5,7,8,12,true]",
+    },
+    Fixture {
+        name: "A10-await-constructor.lykn",
+        expected_json: "0",
+    },
+    Fixture {
+        name: "A11-await-yield.lykn",
+        expected_json: r#"[{"value":"ready","done":false},{"value":7,"done":false},{"value":"delegate","done":false},{"value":11,"done":false}]"#,
+    },
 ];
 
 fn fixture_path(name: &str) -> PathBuf {

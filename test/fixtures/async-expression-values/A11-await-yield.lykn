@@ -1,0 +1,22 @@
+(async (genfunc exchange
+  :args ()
+  :body
+  (bind resumed (await (yield "ready")))
+  (yield resumed)))
+(bind iterator (exchange))
+(bind first (await (iterator:next)))
+(bind second (await (iterator:next (Promise:resolve 7))))
+(async (genfunc delegate
+  :args ()
+  :body
+  (yield "delegate")
+  (return 11)))
+(async (genfunc exchange-star
+  :args ()
+  :body
+  (bind resumed (await (yield* (delegate))))
+  (yield resumed)))
+(bind delegated (exchange-star))
+(bind third (await (delegated:next)))
+(bind fourth (await (delegated:next)))
+(console:log (JSON:stringify (array first second third fourth)))

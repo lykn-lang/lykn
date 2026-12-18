@@ -1,0 +1,4 @@
+(bind operand (await (** 2 3)))
+(bind base (** (await (Promise:resolve 3)) 2))
+(bind exponent (** 2 (await (Promise:resolve 4))))
+(console:log (JSON:stringify (array operand base exponent)))

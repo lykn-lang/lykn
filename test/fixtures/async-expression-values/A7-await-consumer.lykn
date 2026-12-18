@@ -1,0 +1,4 @@
+(bind result (get (await (Promise:resolve (obj :value 41))) "value"))
+(bind joined ((get (await (Promise:resolve (array 1 2))) "join") "-"))
+(bind callback ((await (Promise:resolve (fn (:number n) (+ n 1)))) 8))
+(console:log (JSON:stringify (array result joined callback)))

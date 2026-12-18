@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert";
 import { lykn } from "../../packages/lang/mod.js";
+import { compileLykn as browserCompileLykn } from "../../packages/browser/compiler.js";
 
 const FIXTURES = [
   {
@@ -46,6 +47,49 @@ const FIXTURES = [
     },
   },
 ];
+
+const AWAIT_FIXTURES = [
+  { name: "A6-await-operand.lykn", expected: [["left", "right", 3, 4, 5], ["selected"], true, 10] },
+  { name: "A7-await-consumer.lykn", expected: [41, "1-2", 9] },
+  { name: "A8-await-power.lykn", expected: [8, 9, 16] },
+  { name: "A9-await-low-operand.lykn", expected: [5, 5, 7, 8, 12, true] },
+  { name: "A10-await-constructor.lykn", expected: 0 },
+  { name: "A11-await-yield.lykn", expected: [
+    { value: "ready", done: false }, { value: 7, done: false },
+    { value: "delegate", done: false }, { value: 11, done: false },
+  ] },
+];
+
+Deno.test("await preserves operand and consumer precedence", async (t) => {
+  assertEquals(AWAIT_FIXTURES.length, 6, "frozen await fixture denominator");
+  for (const fixture of AWAIT_FIXTURES) {
+    await t.step(fixture.name, async () => {
+      const source = await Deno.readTextFile(
+        `${Deno.cwd()}/test/fixtures/async-expression-values/${fixture.name}`,
+      );
+      const directory = await Deno.makeTempDir({ prefix: "lykn-await-precedence-" });
+      try {
+        for (const [name, compiler] of [["public", lykn], ["browser", browserCompileLykn]]) {
+          const path = `${directory}/${name}.mjs`;
+          const generated = compiler(source);
+          await Deno.writeTextFile(path, generated);
+          const result = await new Deno.Command(Deno.execPath(), {
+            args: ["run", "--no-config", "--cached-only", "--no-npm", "--no-remote",
+              "--deny-net", "--no-prompt", path],
+            cwd: directory, stdout: "piped", stderr: "piped",
+          }).output();
+          const stdout = new TextDecoder().decode(result.stdout);
+          const stderr = new TextDecoder().decode(result.stderr);
+          assertEquals(result.code, 0, `${name} ${fixture.name}: ${stderr}\n${generated}`);
+          assertEquals(stderr, "");
+          assertEquals(JSON.parse(stdout), fixture.expected, `${name} ${fixture.name}`);
+        }
+      } finally {
+        await Deno.remove(directory, { recursive: true });
+      }
+    });
+  }
+});
 
 Deno.test("public JS compiler preserves async expression values", async (t) => {
   assertEquals(FIXTURES.length, 5, "frozen fixture denominator");
