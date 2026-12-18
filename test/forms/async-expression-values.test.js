@@ -60,14 +60,30 @@ const AWAIT_FIXTURES = [
   ] },
 ];
 
-Deno.test("await preserves operand and consumer precedence", async (t) => {
-  assertEquals(AWAIT_FIXTURES.length, 6, "frozen await fixture denominator");
-  for (const fixture of AWAIT_FIXTURES) {
+const LET_FIXTURES = [
+  { name: "L1-let-statement.lykn", expected: 8 },
+  { name: "L2-let-value.lykn", expected: 9 },
+  { name: "L3-let-promise-tail.lykn", expected: [true, 9] },
+  { name: "L4-let-statement-nested.lykn", expected: [6, [4, 7]] },
+  { name: "L5-let-early-return.lykn", expected: 9 },
+  { name: "L6-let-typed-tail.lykn", expected: 8 },
+  { name: "L7-let-default.lykn", expected: 9 },
+  { name: "L8-let-deferred.lykn", expected: ["function", 7, ["before-await"]] },
+  { name: "L9-let-sync-typed.lykn", expected: 8 },
+  { name: "L10-let-statement-return.lykn", expected: 9 },
+  { name: "L11-let-effects.lykn", expected: [true, 9, "function", 3, true,
+    ["init", "after-call", "body", "after"]] },
+  { name: "L12-let-value-slots.lykn", expected: [7, 9] },
+  { name: "L13-let-statement-guards.lykn", expected: 2 },
+];
+
+async function assertSourceRouteFixtures(t, fixtures) {
+  for (const fixture of fixtures) {
     await t.step(fixture.name, async () => {
       const source = await Deno.readTextFile(
         `${Deno.cwd()}/test/fixtures/async-expression-values/${fixture.name}`,
       );
-      const directory = await Deno.makeTempDir({ prefix: "lykn-await-precedence-" });
+      const directory = await Deno.makeTempDir({ prefix: "lykn-async-values-" });
       try {
         for (const [name, compiler] of [["public", lykn], ["browser", browserCompileLykn]]) {
           const path = `${directory}/${name}.mjs`;
@@ -89,6 +105,16 @@ Deno.test("await preserves operand and consumer precedence", async (t) => {
       }
     });
   }
+}
+
+Deno.test("await preserves operand and consumer precedence", async (t) => {
+  assertEquals(AWAIT_FIXTURES.length, 6, "frozen await fixture denominator");
+  await assertSourceRouteFixtures(t, AWAIT_FIXTURES);
+});
+
+Deno.test("scoped let preserves suspension and completion values", async (t) => {
+  assertEquals(LET_FIXTURES.length, 13, "frozen scoped-let fixture denominator");
+  await assertSourceRouteFixtures(t, LET_FIXTURES);
 });
 
 Deno.test("public JS compiler preserves async expression values", async (t) => {

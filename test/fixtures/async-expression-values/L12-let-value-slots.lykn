@@ -1,0 +1,4 @@
+(class Example () (field value (let (x 6) (+ x 1))))
+(bind instance (new Example))
+(bind date (new Date (let (x (await (Promise:resolve 8))) (+ x 1))))
+(console:log (JSON:stringify (array instance:value (date:get-time))))

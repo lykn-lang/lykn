@@ -1,0 +1,11 @@
+(async (func count :args () :returns :number
+  :post (= ~ 2)
+  :body
+  (bind total (cell 0))
+  (for (kernel:let index 0) (< index 4) (kernel:+= index 1)
+    (let (value (await (Promise:resolve index)))
+      (if (= value 1) (continue))
+      (if (= value 3) (break))
+      (reset! total (+ (express total) value))))
+  (express total)))
+(console:log (await (count)))

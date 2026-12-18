@@ -2788,9 +2788,9 @@ fn emit_direct_tail(
             }
         }
         "let" => match crate::classifier::classify_expr(expr) {
-            Ok(SurfaceForm::Let { bindings, body, .. }) => {
-                emit_direct_let_tail(&bindings, &body, destination, ctx, registry)
-            }
+            Ok(SurfaceForm::Let { bindings, body, .. }) => DirectTailResult::Statements(
+                emit_direct_let_region(&bindings, &body, destination, ctx, registry),
+            ),
             _ => emit_direct_value_tail(expr, destination, ctx, registry),
         },
         "try" if matches!(destination, DirectDestination::Return) => {
@@ -2915,13 +2915,13 @@ fn emit_direct_tail(
     }
 }
 
-fn emit_direct_let_tail(
+fn emit_direct_let_region(
     bindings: &[BindBinding],
     body: &[SExpr],
     destination: &DirectDestination,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
-) -> DirectTailResult {
+) -> Vec<SExpr> {
     validate_let_literal_types(bindings, ctx);
     let mut region = vec![list(
         std::iter::once(atom("block"))
@@ -2955,7 +2955,7 @@ fn emit_direct_let_tail(
         stage.push(list(nested));
         region = vec![list(std::iter::once(atom("block")).chain(stage).collect())];
     }
-    DirectTailResult::Statements(region)
+    region
 }
 
 fn emit_direct_if_let(
@@ -3549,22 +3549,29 @@ fn emit_let(
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
 ) -> Vec<SExpr> {
+    if ctx.expr_context != ExprContext::Statement {
+        let region =
+            emit_direct_let_region(bindings, body, &DirectDestination::Return, ctx, registry);
+        let is_async = any_current_await(&region);
+        let mut block = vec![atom("block")];
+        if is_async {
+            block.extend(region.iter().map(box_current_scope_returns));
+            block.push(list(vec![
+                atom("return"),
+                list(vec![atom("array"), atom("undefined")]),
+            ]));
+        } else {
+            block.extend(region);
+        }
+        let arrow = vec![atom("=>"), list(vec![]), list(block)];
+        return vec![if is_async {
+            unbox_awaited_value(wrap_iife_async(arrow), ctx)
+        } else {
+            list(vec![list(arrow)])
+        }];
+    }
     validate_let_literal_types(bindings, ctx);
-    let expression = ctx.expr_context != ExprContext::Statement;
-    let saved_context = ctx.expr_context;
-    ctx.expr_context = if expression {
-        ExprContext::Value
-    } else {
-        ExprContext::Statement
-    };
-
-    let mut region = if expression {
-        let value = emit_do(body, ctx, registry);
-        vec![list(vec![atom("return"), value])]
-    } else {
-        vec![emit_do(body, ctx, registry)]
-    };
-    region = vec![list(std::iter::once(atom("block")).chain(region).collect())];
+    let mut region = vec![list(vec![atom("block"), emit_do(body, ctx, registry)])];
 
     for binding in bindings.iter().rev() {
         let temporary = SExpr::atom(ctx.gensym.next("let_init"), binding.span);
@@ -3587,15 +3594,7 @@ fn emit_let(
         ])];
     }
 
-    ctx.expr_context = saved_context;
-    if expression {
-        let mut block = vec![atom("block")];
-        block.extend(region);
-        let arrow = list(vec![atom("=>"), list(vec![]), list(block)]);
-        vec![list(vec![arrow])]
-    } else {
-        region
-    }
+    region
 }
 
 /// Check typed scoped-let literals before staging replaces them with temps.
@@ -8076,7 +8075,12 @@ fn emit_class_member_form(
                 prefix.iter().map(|e| emit_expr(e, ctx, registry)).collect();
 
             if let Some(init_expr) = init {
-                member_items.push(emit_expr(init_expr, ctx, registry));
+                member_items.push(emit_in_context(
+                    init_expr,
+                    ExprContext::Value,
+                    ctx,
+                    registry,
+                ));
             }
 
             let mut result = list(member_items);

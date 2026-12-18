@@ -1,0 +1,20 @@
+(bind trace (array))
+(bind pending (Promise:resolve 9))
+(bind fault (new Error "selected rejection"))
+(async (func selected :args () :returns :array :body
+  (bind result (array
+    (let (started (trace:push "init") first (await (Promise:resolve 7))
+          callback (async (fn () (await (Promise:resolve first)))))
+      (trace:push "body")
+      (if (= first 7) pending (Promise:resolve 0)))
+    (let (callback (async (fn () (await (Promise:resolve 3))))) callback)))
+  (trace:push "after")
+  (bind rejected (cell false))
+  (try
+    (let (value (await (Promise:reject fault))) value)
+    (catch error (reset! rejected (= error fault))))
+  (array (= (get result 0) pending) (await (get result 0))
+    (js:typeof (get result 1)) (await ((get result 1))) (express rejected) trace)))
+(bind result (selected))
+(trace:push "after-call")
+(console:log (JSON:stringify (await result)))

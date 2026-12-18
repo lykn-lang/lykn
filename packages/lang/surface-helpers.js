@@ -13,7 +13,7 @@ import {
 } from "./expander-core.js";
 import { formHead, toJsIdentifier } from "./compiler.js";
 import { decodeIdentifierEscapes } from "./identifier.js";
-import { markKernel } from "./kernel-mark.js";
+import { isKernel, markKernel } from "./kernel-mark.js";
 import { markHostReference } from "./compiler-private-atoms.js";
 import { classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
 import { isDeclarationPosition, projectWriterBindings } from "./binding-projection.js";
@@ -1119,6 +1119,8 @@ export function isStatementOnlyForm(expr) {
   const head = expr.values[0];
   if (!head || head.type !== "atom") return false;
   const name = head.value;
+  if (formHead(head) === "let" && !isKernel(expr) && expr.values.length >= 3 &&
+      expr.values[1]?.type === "list") return false;
   if (name === "if") return expr.values.length < 4;
   return STATEMENT_ONLY_HEADS.includes(name);
 }

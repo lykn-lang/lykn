@@ -1,0 +1,6 @@
+(bind trace (array))
+(async (func probe :args () :returns :array :body
+  (bind result (array (let (x 7) (async (fn () (await (Promise:resolve x)))))))
+  (trace:push "before-await")
+  (array (js:typeof (get result 0)) (await ((get result 0))) trace)))
+(console:log (JSON:stringify (await (probe))))

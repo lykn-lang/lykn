@@ -1,0 +1,5 @@
+(async (func selected :args () :returns :number :body
+  (let (value (await (Promise:resolve 8)))
+    (return (+ value 1)))
+  99))
+(console:log (await (selected)))

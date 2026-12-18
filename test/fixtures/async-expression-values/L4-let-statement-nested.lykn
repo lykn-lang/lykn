@@ -1,0 +1,11 @@
+(bind events (array))
+(async (func observed :args () :returns :number :body
+  (bind result (cell 0))
+  (if true
+    (let (first (await (Promise:resolve 4))
+          second (+ first 2))
+      (events:push first)
+      (reset! result (await (Promise:resolve second)))))
+  (events:push 7)
+  (express result)))
+(console:log (JSON:stringify (array (await (observed)) events)))

@@ -1,0 +1,3 @@
+(async (func selected :args () :returns :number :body
+  (let (value (await (Promise:resolve 7))) (+ value 1))))
+(console:log (await (selected)))
