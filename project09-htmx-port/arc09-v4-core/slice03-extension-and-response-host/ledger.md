@@ -203,6 +203,18 @@ immutable serve-root operation and CRC one real protocol capture before fresh
 root-only IAB modes. Full crosswalk/docs/exact-final-tree make check remain
 owed. All8 rows stay OPEN; no sixth pass, runtime fix or criterion waiver.
 
+Corrected source8a9126a6/treecf2345c1 is [source-ready](artifacts/response-iteration08-crc-review.md):
+six repairs present, seven unchanged emissions, native esbuild parse0 and no
+non-browser undefined identifier observed in the scoped diagnostic. Deno's14
+unused findings remain disclosed. The [26-file manifest](artifacts/response-b-live-root01.sha256)
+fixes the upcoming independent protocol/guard inputs. Root accepted the
+negative-only forbidden-hook Element logging as a bounded diagnostic limitation:
+counter increments before log, any invocation/error blocks success; every mode
+must show hook count0, no forbidden record and no unexpected console error.
+No accepted identity uses serialized DOM/context. No further source change or
+sixth pass is authorized. Actual protocol and then separate fresh native guards
+remain pending; all8 RF rows stay OPEN.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
