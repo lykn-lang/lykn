@@ -2,10 +2,23 @@ import { assertEquals, assertThrows, assertStringIncludes } from "jsr:@std/asser
 import { read } from "lang/reader.js";
 import { compile } from "lang/compiler.js";
 import { expand } from "lang/expander.js";
+import { lykn } from "../../packages/lang/mod.js";
+import { compileLykn as browserCompileLykn } from "../../packages/browser/compiler.js";
 
 function compileSource(source) {
   return compile(expand(read(source)));
 }
+
+Deno.test("scoped let values and explicit kernel declarations retain their roles", () => {
+  const rawTail = "(func raw-tail :args () :returns :number :body (kernel:let value 3))";
+  const rawStatement = "(func raw-statement :args () :returns :number :body (kernel:let value 3) 4)";
+  const scopedTail = "(func scoped-tail :args () :returns :number :body (let (value 3) (+ value 1)))";
+  for (const compiler of [lykn, browserCompileLykn]) {
+    assertThrows(() => compiler(rawTail), Error, "statement-only form");
+    assertEquals(compiler(rawStatement).includes("let value = 3"), true);
+    assertEquals(compiler(scopedTail).includes("value + 1"), true);
+  }
+});
 
 async function execute(source) {
   const directory = await Deno.makeTempDir({ prefix: "lykn-scoped-let-" });
