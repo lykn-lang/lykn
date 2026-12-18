@@ -1,4 +1,23 @@
-# S01 proposed close
+# S01 paired delivery — actual planning receipt pending
+
+CDC independently accepted P01–P09 at source6564824fe0a4b95b9efd1928c74c54e3e1f42cc0
+and Bookc34ff525eae2c8587eefb2ec2a1fa5678fe0154a. Both reached their authorized
+remote targets by FF-only normal pushes; exact source50190562750(all6jobs) and
+Book50190585695(build/Pages/latest EPUB) succeeded. Actual two public HTML files
+match CDC output; immutable EPUB898522896 digest/CRC and both changed payloads
+match the independently inspected content. Fresh integrated own-bin/five packages,
+four actual provider tests plus frozen replay/lock0, real public local dispatch,
+context/denial/recovery passed. See [independent verification](cdc-verification.md)
+for precise pins/commands/denominators/limits and [retrospective](cdc-retrospective.md).
+
+P10 remains open until this complete reviewed close/retro/delivery state is
+normal-pushed and actually read back. S02 is not yet dispatched. Actual source
+implementation/pin/program/config/grant policy is unchanged; only verified
+provider testing/lock teaching ships. Both initial/follow-up histories and old
+fullcheck pin are retained; two issued follow-ups used2/5, one wording repair.
+No whole-arc/project, package-publication or human-edition acceptance follows.
+
+## Preserved CC proposed handoff at stable yield
 
 CC proposes the corrected clean pair for independent CDC review. Detailed commands, attempts, identities and limits are in [cc-evidence](artifacts/cc-evidence.md). CDC owns independent acceptance and remote delivery.
 

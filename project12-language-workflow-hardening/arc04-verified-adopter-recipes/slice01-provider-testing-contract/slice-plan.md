@@ -1,6 +1,6 @@
 # S01 — Verify and teach the generated provider testing contract
 
-Status: technical8/10 accepted, paired remote delivery/formal close pending. Version1.3,2026-12-17.
+Status:9/10 accepted with paired remote delivery; actual planning receipt pending. Version1.4,2026-12-17.
 Owns D-2612-PTST/DX08 and Arc04R01; [arc](../arc-plan.md), [ledger](ledger.md).
 
 ## Outcome, inputs and authority

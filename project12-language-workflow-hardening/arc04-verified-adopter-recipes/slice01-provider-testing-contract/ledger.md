@@ -1,6 +1,6 @@
 # S01 provider testing acceptance ledger
 
-P01–P08 independently accepted; P09/P10 delivery and formal close remain open.
+P01–P09 independently accepted and paired products published; P10 actual planning receipt remains open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -12,5 +12,5 @@ P01–P08 independently accepted; P09/P10 delivery and formal close remain open.
 | P06 | Required source gates pass with honest populations | make check, focused provider, publishing, own five packages/citations; strict PATH and two npm bodies visibly UNRUN | correctness-grade | Source contract | done | Reviewed cc01 fullcheck0/1776+98steps/490docs at6b; cc02 current publishing/fresh/dist/cite0; independent focused/dist/cite0 | Numbered02 applicability confirmed by actual prose-only diff; current native data independently proved; two npm bodies UNRUN |
 | P07 | Both paired Book lessons compile and actual commands execute | Two named changed paths nonzero selected lisp fences, immediate harness snapshot, real provider commands separate | correctness-grade | Duncan paired Book | done | CDC1+7=8/8/0skip; immediate actual snapshot; real provider separate4/4 | No implicit fixture/grant/config injection |
 | P08 | Current normal HTML/EPUB/context/navigation are independently inspected | Tools, FOUR otheractor absence checks/new literal paths, actual CRC/prose/programs/links/nav | correctness-grade | Book contract | done | cdc-verification.md; tools15/normalformats0/446CRC/context actual href/nav/spine | No .md/fragment inference/human edition waiver |
-| P09 | Paired products reach authorized exact usable remote endpoint | Fresh refs/recovery/revalidation, FF-only release0.6/Bookmain normal pushes, all CI/Pages/latest/public bytes/digest and integrated fresh own-bin/five-packages/provider route | correctness-grade | Standing cadence | open | — | Local candidate acceptance is not delivery |
+| P09 | Paired products reach authorized exact usable remote endpoint | Fresh refs/recovery/revalidation, FF-only release0.6/Bookmain normal pushes, all CI/Pages/latest/public bytes/digest and integrated fresh own-bin/five-packages/provider route | correctness-grade | Standing cadence | done | cdc-verification.md actual source656/Bookc34; CI50190562750/50190585695SUCCESS; publicHTML2cmp0/EPUB898522896digest+CRC+2payloadcmp0; actual integrated ownhost/provider/dispatch/denial/recovery | Main7f7 unchanged, no registry/tag; no rebase/drift |
 | P10 | Complete reviewed close/retro/bubble-up planning is published | All-row walk/sourceBook pins/receivers/retrospective, safe planning sync/normal push/actual readback before S02 | correctness-grade | Autonomous contract | open | — | Preserve foreign canonical work |

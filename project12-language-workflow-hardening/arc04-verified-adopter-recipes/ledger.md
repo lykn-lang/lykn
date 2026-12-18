@@ -1,8 +1,9 @@
 # Arc04 acceptance ledger
 
-Active detailing under explicit whole-Arc04 authority; all7 rows open. Original
-five criteria retained; R06/R07 state standing delivery/independent publication.
-No first slice or product change is yet issued.
+Active execution under explicit whole-Arc04 authority; S01 has9/10 child rows
+accepted and paired products published, planning receipt pending. All7 arc rows
+remain open until their actual endpoints. Original five criteria retained;
+R06/R07 state standing delivery/independent publication.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

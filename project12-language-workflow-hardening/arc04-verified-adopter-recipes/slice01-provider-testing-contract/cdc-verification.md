@@ -1,6 +1,6 @@
 # CDC verification — S01 provider compatibility and lock lesson
 
-Technical P01–P08 accepted; P09/P10 delivery open. CDC gpt-6.1-sol/high independently reviews CC
+P01–P09 accepted; P10 actual planning receipt remains. CDC gpt-6.1-sol/high independently reviews CC
 gpt-6-luna/high source6564824fe0a4b95b9efd1928c74c54e3e1f42cc0 and
 Bookc34ff525eae2c8587eefb2ec2a1fa5678fe0154a. Author yielded both clean;
 CDC exclusively owns product execution now. Exact attempts/read-first releases
@@ -56,10 +56,40 @@ no equality to timestamped author/release EPUB bytes is presumed. Known Mermaid
 acceptance is claimed. Both actual current product prose and rendered contexts
 were independently inspected; no remaining technical finding.
 
-## Outstanding endpoint
+## Actual paired delivery and integrated endpoint
 
-P09 actual remote/CI/public/integrated and
-P10 complete close/retro/planning receipt remain. No next slice is dispatched.
-Fresh refs checked during author render: main7f7 unchanged, release4bd,
-Bookmain51ae, planning22422; refresh again before actual integration as needed.
-Foreign shared canonical planning remains untouched.
+Fresh pre-integration refs and both clean target homes confirmed release4bd and
+Bookmain51ae, both candidates exactly2ahead/0behind. FF-only/no rebase or merge
+commit. Actual normal pushes/readbacks give release6564824f and Bookmainc34ff52;
+langmain7f7 remains unchanged. Native raw receipts:
+[source50190562750](https://github.com/lykn-lang/lykn/actions/runs/50190562750)
+exact656, all six jobs SUCCESS, and
+[Book50190585695](https://github.com/cnbbooks/lykn/actions/runs/50190585695)
+exactc34, build/rolling latest EPUB/Pages deploy SUCCESS; no retry.
+
+Actual public Pages two changed HTML files each nativecmp0 to CDC normal output.
+Downloaded ONLY immutable asset898522896,143734126bytes, whose actual SHA
+c910d42450b2d1a82d963548e7e93bbaa43378b84bb61dce8eb5bffde00008d3
+matches the provider-published digest. CRC0; both actual changed EPUB chapter
+payloads nativecmp0 to independently inspected chapters, including the .html
+link/destination. Raw run/release metadata and public bytes are in BOOK/target/
+p12-a04/s01/cdc01/public01. No duplicate Pages/archive download or whole-EPUB
+equality assumption; no language registry/tag release.
+
+Integrated release home independently make fresh-artifacts0/five packages and
+dist0 under new EMPTY integrated01 XDG, only warm Deno registry copied; strict
+npm/node absence1/empty. Actual own-bin/release fbb9 matches the recorded current
+artifact (observed equality, not inferred from version). Fresh real provider
+create/build/test/dist0, four names4/4, frozen4/4/provider-lockcmp0; current three
+embedded files cmp0. Native-generated corrected README saved/read. Whole staged
+copy and existing public consumer live outside source ancestry; actual integrated
+release artifact links/dispatches Ada0, inspect raw tail/context correctly names
+that integrated executable, omitted read fails1, restored exact grant recovers0.
+Original generated source is retained in this manual integrated control; source
+removal/complete denial matrix is separately proved by the actual exact Rust
+route above. Do not combine these into an unperformed control. Integrated logs:
+/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p12-a04/s01/integrated01.
+Both integrated target tracked/index states remain clean.
+
+P10 complete close/retro/planning publication/readback remains before S02.
+Foreign shared canonical planning has not been mutated or adopted.
