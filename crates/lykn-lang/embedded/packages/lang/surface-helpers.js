@@ -1119,6 +1119,7 @@ export function isStatementOnlyForm(expr) {
   const head = expr.values[0];
   if (!head || head.type !== "atom") return false;
   const name = head.value;
+  if (formHead(head) === "kernel:let") return true;
   if (formHead(head) === "let" && !isKernel(expr) && expr.values.length >= 3 &&
       expr.values[1]?.type === "list") return false;
   if (name === "if") return expr.values.length < 4;
