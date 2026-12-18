@@ -6,6 +6,15 @@ CDC owns this ledger; fresh explicit Luna/high CC/CRC roles are recorded at
 dispatch. Root alone owns IAB. All8 rows OPEN; no host or Arc04 entrance claim
 is inherited from S2. Runtime, fixture, static and native claims stay distinct.
 
+Dispatch: initial [cc-prompt.md](cc-prompt.md) committed at
+7194fae6f4466390669be647327ce3c337cf5d65; active CC
+`/root/htmx_v4_cdc/v4_a09_s03_cc`, independent CRC
+`/root/htmx_v4_cdc/v4_a09_s03_crc`. Both are fresh worker contexts explicitly
+spawned gpt-6-luna/high with no inherited turns under the standing selection;
+both reported clean9145/tree9906 intake before source edits. CDC remains the
+requested Sol6.1/high coordinator; root alone owns IAB. No source result or
+native readiness is implied by dispatch. All8 RFs remain open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
