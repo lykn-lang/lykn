@@ -188,6 +188,21 @@ This supports parts of RF02/RF04/RF05/RF07 only; no row closes. B's initial
 draft completion and full RF06/docs/final make check remain required. Four of
 five actual correction returns used; scheduling handoffs remain OPEN.
 
+Current B [iteration08](cc-prompt-iteration08.md) is the fifth/last actual
+review return. First complete sourceace31ab/tree9fb42d adds nine B inputs/eight
+compiled modules; the [full review](artifacts/response-freeze01-crc-review.md)
+and [public/header addendum](artifacts/response-freeze01-crc-addendum-public-header.md)
+block release for four concrete defects and two assigned evidence gaps. Only
+the HTML and host observer may change. The [preserved freeze](artifacts/response-b-freeze01-evidence.tar.gz)
+has SHA256 fb4ae3c420ca8da9890ccb1ad7c67dcf816cec4b6dd6037dea83cb7c53456eed;
+partial premature-exit0 and author-reported full protocol outcomes remain
+distinct, with no invented raw output. CRC has [static intake clearance](artifacts/response-b-static-intake-crc-addendum.md)
+for exact238/11 paths and unchanged128/23/15+15 owner populations only. No B
+native action/asset guard ran;8141 is stopped/free. CDC will own corrected
+immutable serve-root operation and CRC one real protocol capture before fresh
+root-only IAB modes. Full crosswalk/docs/exact-final-tree make check remain
+owed. All8 rows stay OPEN; no sixth pass, runtime fix or criterion waiver.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
