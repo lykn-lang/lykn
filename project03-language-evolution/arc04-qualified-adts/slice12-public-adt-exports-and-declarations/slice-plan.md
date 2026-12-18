@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice12-public-adt-exports-and-declarations
 status: active
-version: "1.4"
+version: "1.5"
 depends-on: [slice11-local-qualified-nominal-activation]
 ---
 
@@ -68,7 +68,15 @@ accepted private implementation at compiler `e1fc54a0` and Book
 cap at 81,920 gzip bytes against 85,902 measured. Promotion remains
 held.
 
+The [retained-dependency audit and proposal](artifacts/browser-retained-dependency-audit.md)
+reproduce the failing gate and identify shared Source compiler growth.
+The real-browser fixture and inspection-only experiment are proposed.
+Compiler changes await operator approval.
+
 ## Version history
+
+- 2026-12-17 v1.5. Record the retained-dependency measurements and the
+  bounded experiment proposal. PE-05 and promotion remain open.
 
 - 2026-12-17 v1.4. Record the independently verified private compiler,
   real package consumers and paired Book. Keep the browser criterion

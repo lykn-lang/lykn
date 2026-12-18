@@ -13,3 +13,7 @@ compiler, executable and Book and records the independently checked
 producer, declaration and package behavior. PE-05 retains the official
 81,920-byte cap. The measured 85,902 gzip bytes keep that criterion
 and promotion open even though the canonical compiler gate passed.
+
+The [retained-dependency audit](artifacts/browser-retained-dependency-audit.md)
+reproduces the size and proposes a controlled experiment. The experiment
+awaits approval. PE-05 remains open.
