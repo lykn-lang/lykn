@@ -247,6 +247,14 @@ ordered accepted ACKs each. All8 RFs remain OPEN pending whole criteria/docs/
 crosswalk/final exact-tree make check and independent verdict. If accepted,
 close locally and advance Arc09; no push/integration/Arc04.
 
+The exact two-read source is now b6d0111c/tree20585a4f, focused source gates/
+compile/build/parser0, normalhost5245a15c and other7 modules unchanged. Independent
+native/applicability proof remains pending, all8 RFs OPEN. Current CC
+[iteration10](cc-prompt-iteration10.md) is original05 docs/crosswalk completion
+only, disjoint from immutable root02 native testing; provisional facts remain
+pending, final docs commit awaits actual results, final full check owned by CDC.
+No further source repair or cap reset is implied.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |

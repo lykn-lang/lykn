@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.8"
+version: "2.9"
 ---
 
 # Finite extension and response host
@@ -30,12 +30,31 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
+Two-read source is committed b6d0111ccdcfc86c64564385552cc2e9f9bc8011,
+tree20585a4f4eb84f846f61036619938bc663c32f2e; source check/lint/compile/build
+and pinned parser exit0. Only two approved substitutions changed, normal host
+5245a15c8565606c2d1a09fa2ceb1def9ee42d69d0ef2f12751f4497c8d99ae4;
+seven other response modules unchanged. Independent applicability/native guards
+and full four modes remain pending; no RF closes. Immutable root02 has only
+that host replaced,26-file manifest
+71d30e6669f318dda48a8acfd7602ef322e7fb4bb646c2492ca0da204582f106.
+
+Current CC continuation [iteration10](cc-prompt-iteration10.md) completes ORIGINAL
+two-doc and lossless owner/evidence-crosswalk obligations while immutable native
+proof proceeds, with no additional fixture/runtime repair. Provisional docs may
+occupy only README/UPSTREAM, must keep pending facts explicit, and cannot be
+committed finally until actual mode evidence is supplied. CDC read both complete
+current docs, guide11 and original05 row contract; strict return meanings,
+finite-vs-persistent distinction and exact denominators drive this scoped route.
+CDC owns final full make check after docs freeze; no duplicate package/protocol
+or unaffected finite/A/S2 runs. Five returns plus one approved round stay recorded.
+
 Operator explicitly approved ONE post-limit two-read fixture correction and
 the full upstream-first response matrix, then independently accepted Slice03
 close and continuous Arc09: “Fix just those two fixture reads, then rerun the
 full response matrix upstream-first in-app. If independent review passes, close
 Slice03 and keep truckin’ through Arc09 in the same Autonomous Mode!”
-Current assignment is [iteration09](cc-prompt-iteration09.md), predecessor08;
+The source correction assignment is [iteration09](cc-prompt-iteration09.md), predecessor08;
 five spent actual returns remain recorded, with this additional round explicitly
 authorized rather than reset. Same requested Sol6.1/high CDC and distinct existing
 explicit GPT-6 Luna/high B CC/CRC. Immediate source change is exactly removal
@@ -174,6 +193,7 @@ or an extension init callback. Do not start any later slice before this closes.
 | 2026-12-18 | [cc-prompt-iteration07.md](cc-prompt-iteration07.md) | cc-prompt-iteration06.md | Actual return4/5 to A: remove four cancellation-success/property writes that contaminate restoration measurement. Fresh upstream cancellation pairs only, then complete candidate ESM/classic A. B06 continues; no runtime/package/S2 changes or cap reset. |
 | 2026-12-18 | [cc-prompt-iteration08.md](cc-prompt-iteration08.md) | cc-prompt-iteration07.md; B06 | Fifth/last actual return: correct the two-file B consumer/oracle defects and missing assigned public/header witnesses from the first complete ace31ab freeze. Retain all current cases and backend semantics, use one independently captured real protocol and fresh root-only IAB after immutable guard; no B native evidence yet or cap reset. |
 | 2026-12-18 | [cc-prompt-iteration09.md](cc-prompt-iteration09.md) | cc-prompt-iteration08.md | Active ONE explicit Operator-approved post-limit round: remove only two saved-string express wrappers, retain full matrix/ACKs and unchanged backend proof by identity; root fresh upstream-first IAB. Five prior actual returns and stopped evidence remain. Close/advance only after complete independent acceptance. |
+| 2026-12-18 | [cc-prompt-iteration10.md](cc-prompt-iteration10.md) | cc-prompt-iteration09.md; original05 | Active original docs/crosswalk completion, disjoint from immutable native proof; exactly README/UPSTREAM provisional until actual results, full case/ref/config/API ownership in scratch. No new fixture correction or extra post-limit allowance. |
 
 [A boundary and ownership](artifacts/iteration05-a-boundary-and-ownership.md)
 records source8b75483d/treeb05614c1, exact corrected source/emission and static
@@ -566,6 +586,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.9 — Record exact two-read source/output freeze and continue
+  original docs/crosswalk in disjoint owned paths during immutable native proof.
+  No extra repair, acceptance or unaffected gate replay.
 
 - 2026-12-18 v2.8 — Record explicit Operator post-limit approval and issue09
   for exactly two string-read corrections, unchanged backend applicability,
