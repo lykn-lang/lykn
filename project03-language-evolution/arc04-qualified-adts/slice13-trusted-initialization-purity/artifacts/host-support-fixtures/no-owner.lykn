@@ -1,0 +1,4 @@
+(exports alive)
+(console:log "source-evaluated")
+(bind alive "alive")
+(bind Object "lexically shadowed")

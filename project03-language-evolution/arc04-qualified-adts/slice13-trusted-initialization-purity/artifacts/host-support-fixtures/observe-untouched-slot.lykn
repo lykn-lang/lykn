@@ -1,0 +1,20 @@
+(bind host Array)
+(bind define-property Object:define-property)
+(bind original (Object:get-own-property-descriptor host "isArray"))
+(bind failure (new Error "observed unrequested Array.isArray"))
+(bind instrument (= (get Deno:args 1) "throwing"))
+(if instrument
+  (define-property host "isArray"
+    (obj :configurable true
+         :get (fn () (console:log "eager Array.isArray") (throw failure))))
+  null)
+(console:log "start-import")
+(try
+  (bind observed (await (dynamic-import (get Deno:args 0))))
+  (console:log "import-result" observed:alive)
+  (catch caught
+    (if (=== caught failure)
+      (console:log "caught-same-error")
+      (throw caught)))
+  (finally
+    (if instrument (define-property host "isArray" original) null)))

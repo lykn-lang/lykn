@@ -1,0 +1,9 @@
+(import "npm:esbuild@^0.27" ((alias build build-bundles) stop version))
+(bind result
+  (await (build-bundles
+    (obj :entry-points #a("alias.mjs" "shadow.mjs" "no-owner.mjs")
+         :outdir "bundled" :out-extension (Object:from-entries (array (array ".js" ".mjs")))
+         :bundle true :format "esm" :tree-shaking true :metafile true))))
+(Deno:write-text-file-sync "eager-bundle-graph.json" (JSON:stringify result:metafile))
+(console:log "esbuild" version)
+(stop)

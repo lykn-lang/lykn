@@ -1,0 +1,36 @@
+(bind host Object)
+(bind define-property Object:define-property)
+(bind freeze-descriptor (Object:get-own-property-descriptor host "freeze"))
+(bind properties-descriptor (Object:get-own-property-descriptor host "defineProperties"))
+(bind freeze (get freeze-descriptor "value"))
+(bind define-properties (get properties-descriptor "value"))
+(bind instrument (= (get Deno:args 1) "observe"))
+
+(if instrument
+  (block
+    (define-property host "freeze"
+      (obj :configurable true
+           :get (fn ()
+                  (console:log "host:get freeze")
+                  (fn (:any value)
+                    (console:log "host:call freeze")
+                    (freeze value)))))
+    (define-property host "defineProperties"
+      (obj :configurable true
+           :get (fn ()
+                  (console:log "host:get defineProperties")
+                  (fn (:any target :any descriptors)
+                    (console:log "host:call defineProperties")
+                    (define-properties target descriptors))))))
+  null)
+
+(console:log "start-import")
+(try
+  (await (dynamic-import (get Deno:args 0)))
+  (console:log "import-completed")
+  (finally
+    (if instrument
+      (block
+        (define-property host "freeze" freeze-descriptor)
+        (define-property host "defineProperties" properties-descriptor))
+      null)))

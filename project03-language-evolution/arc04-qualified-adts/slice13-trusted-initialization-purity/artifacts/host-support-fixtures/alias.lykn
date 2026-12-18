@@ -1,0 +1,4 @@
+(type Spare UnusedZero)
+(exports (type Spare) alive)
+(console:log "source-evaluated")
+(bind alive "alive")
