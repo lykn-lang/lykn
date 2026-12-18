@@ -1,5 +1,14 @@
 # Arc09 v4 core composition ledger
 
+**Current gate, 2026-12-17:** [S2 iteration08 stopped on the full cumulative receipt bound](slice02-request-configuration-and-forms/artifacts/iteration08-stopped-handoff.md).
+Source30628452 and fresh affected fixture/served proof are retained. Upstream
+ESM rows1–40 passed (30 applications/completions,38 accepted ACKs,31 finally);
+row41 failed on152364-byte receipt consumption before the retained-node click.
+All8 S2/all10 composition rows stay open. Prior44-row audit missed this size
+interaction; independent diagnosis and bounded compact-count proposal are
+preserved without implementation authority. Server stopped, source clean;
+no profile/other mode, repair/retry, S03, publication or integration follows.
+
 **Current assignment, 2026-12-17:** [approved exact S2 patch execution](slice02-request-configuration-and-forms/cc-prompt-iteration08.md)
 and full upstream-first IAB matrix are active. Source/output/live proof and
 independent S2 acceptance remain due; all8 S2/all10 composition rows stay open.
