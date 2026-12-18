@@ -204,12 +204,7 @@
       :attempts health:attempts :restored restored))
     (if valid
       (do
-        (reset! cancellation-attempt-baseline health:attempts)
-        (if (not (express task-failed-state))
-          (do
-            (if (= source-id "cancel-false") (set! cancel-false-button:disabled false) null)
-            (if (= source-id "cancel-detail") (set! cancel-detail-button:disabled false) null))
-          null))
+        (reset! cancellation-attempt-baseline health:attempts))
       (throw (new Error (template "cancellation invariant failed for " source-id))))
     null))
 
@@ -602,14 +597,12 @@
     (swap! cleanup-native-click-count (fn (:number count) (+ count 1)))))
   (cancel-false:addEventListener "click" (fn ()
     (swap! action-observer-count (fn (:number count) (+ count 1)))
-    (set! cancel-false-button:disabled true)
     (bind started (globalThis:performance:now))
     (record "native-cancel-click" (obj :source cancel-false:id :count (express action-observer-count)))
     (watch-task "cancel-false-verification" (fn ()
       (verify-cancellation cancel-false:id started)))))
   (cancel-detail:addEventListener "click" (fn ()
     (swap! action-observer-count (fn (:number count) (+ count 1)))
-    (set! cancel-detail-button:disabled true)
     (bind started (globalThis:performance:now))
     (record "native-cancel-click" (obj :source cancel-detail:id :count (express action-observer-count)))
     (watch-task "cancel-detail-verification" (fn ()
