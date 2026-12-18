@@ -88,6 +88,19 @@ promise rejection paths while runtime and finite bytes remain frozen. Required
 candidate S2 regressions may run in parallel by exact input applicability; the
 final-tree full gate remains pending. All eight rows OPEN, two returns used.
 
+Interim source af8012d6 now records the unchanged frozen S3 increment. Required
+S2 candidate 44×2 regressions independently pass on its exact current package:
+[review](artifacts/s2-candidate-regression-crc-reconciliation.md),
+[root primary](artifacts/s2-regression-iab-primary.md),
+[archive](artifacts/s2-candidate-regression-evidence.tar.gz), SHA256
+2fe0c20fe3c12fc6ab6250ade6db207ac9b7db4a584c54d9cd3e553008030dea.
+Both modes' default/final full+compact cutoffs, profile ordering and stopped
+processes are preserved. The [static RF06 review](artifacts/s03-rf06-owner-census-consistency-crc.md)
+checks counts/owners only; final crosswalk and remaining native controls stay owed.
+[Initial control clarifications](artifacts/iteration03-control-oracle-clarifications.md)
+make connected stale-listener and actual rejection observations discriminating.
+No complete RF closes; actual review-return count stays2/5.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
