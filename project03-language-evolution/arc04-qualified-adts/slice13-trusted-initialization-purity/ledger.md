@@ -1,0 +1,15 @@
+# Trusted ADT initialization purity ledger
+
+| ID | Criterion | Required evidence | Status |
+| --- | --- | --- | --- |
+| TI-01 | Authenticated provenance starts at an exact compiler-owned declaration and covers its complete initialization payload. | Negative controls across Source, macro output, raw kernel, formatted/reparsed syntax, plain JSON, and clone/transplant through genuine API entry points. Independently trace native and Public reconstruction and actual writer boundaries. | Open |
+| TI-02 | Hints affect only the proven initialization and necessary host-support graph. | Validate actual emitted hint placement and real esbuild consumer output and runtime. Exercise unshadowed captures, shadowed data-module support, shared live support and a genuine side-effect import. Prove unused owned output and exclusive support are absent while retained owners and support continue to work. Document actual host assumptions. | Open |
+| TI-03 | Runtime effects and nominal contracts remain correct. | Native checked/stripped, Public, actual browser IIFE compile-to-ESM, cold embedded, and maintained JSON writer execution. Evaluate call/argument/guard effects, TDZ, getter and throwing cases, descriptors, fresh tokens, exact case and ABI identity. Preserve behavior of plain public IR even when the optimized route emits a hint. | Open |
+| TI-04 | Real release and package routes compose. | Canonical mirror equality, actual build/dist and JS/strict TS direct and installed root/subpath consumers, `make check`, pinned official browser size check under 90 KiB, independent verification and explicit Arc04/Arc06 handoff. | Open |
+| TI-05 | The paired Book teaches the supported behavior. | Chapter 33 §4 worked example linked from Chapter 16 §6. Execute exact fences and producer/consumer with retained effects, verify rendered HTML/EPUB, and verify the text identifies the real production route and its limits. | Open |
+
+LC-06 is the proof obligation for trusted initialization and its feature-local
+support. LC-07 remains the wider end-to-end composition obligation. The
+[release preflight](artifacts/release-preflight.md) provides baseline
+observations. Neither those observations nor an isolated hint can close
+any row.
