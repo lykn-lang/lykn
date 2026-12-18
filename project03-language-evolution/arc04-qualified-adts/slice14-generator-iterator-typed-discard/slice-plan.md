@@ -45,3 +45,7 @@ GD-03. The [delivery record](artifacts/generator-iterator-typed-discard-delivery
 contains the validation details, replay and the separate native await
 finding. The [retrospective](cdc-retrospective.md) records the
 authoring corrections and independent review.
+
+The [release promotion receipt](artifacts/promotion-receipt.md)
+records patch-equivalent `16b2ff53` on `release/0.6.x`, independent
+actual-release checks and all six successful hosted CI jobs.

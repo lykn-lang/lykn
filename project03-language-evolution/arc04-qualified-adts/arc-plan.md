@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.20"
+version: "2.21"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -33,6 +33,11 @@ generator iterator path. Independent validation accepted
 [`2872d6a5`](slice14-generator-iterator-typed-discard/artifacts/generator-iterator-typed-discard-delivery.md)
 and closed that specific TB-02 residual on its task branch. The
 original S10 close and S11 activation handoff remain authoritative.
+
+S14 was subsequently published at
+[`16b2ff53`](slice14-generator-iterator-typed-discard/artifacts/promotion-receipt.md)
+after the patch-equivalent rebase, independent release checks and
+green hosted CI.
 
 2026-12-15. [S10 contextual void admission](slice10-typed-boundary-prerequisites/artifacts/release-void-promotion.md)
 is published at release `c12e0da7` and Book `28d1e050`. TB-03 is done.

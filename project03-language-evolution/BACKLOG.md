@@ -32,6 +32,11 @@ repair should start from this minimized reproduction and verify operand
 and enclosing expression precedence together. Release placement and
 implementation remain open.
 
+Duncan opened [Arc01 S27](arc01-compiler-semantic-integrity/slice27-native-await-precedence/slice-plan.md)
+after the S14 promotion and green CI. The repair includes the
+immediate operand and enclosing expression precedence cases
+reproduced on `16b2ff53`.
+
 ### Structural usefulness warning scoped — 2026-12-14
 
 [Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)

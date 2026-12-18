@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.41"
+version: "0.42"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,14 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S27 native await precedence — 2026-12-17
+
+Duncan authorized the [native writer repair](slice27-native-await-precedence/slice-plan.md)
+after S14's published promotion. The bounded scope covers await's
+operand and enclosing expression precedence with concrete native
+and public runtime witnesses. Existing CI-04 through CI-09
+obligations retain their prior scope and status.
 
 ## S26 compiler and Book promoted — 2026-12-15
 
