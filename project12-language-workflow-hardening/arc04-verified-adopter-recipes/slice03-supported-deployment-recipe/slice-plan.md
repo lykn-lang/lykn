@@ -86,6 +86,12 @@ final acceptance. No force/merge commit/tag/registry/unrelated propagation.
 
 ## Assignment history
 
+- 2026-12-17 numbered01: CDC early review e407/8e1 found Book31 generic
+  built browser-app entry/rename commands unexecuted and not the complete
+  Book38 fixture. Bounded Book31-only same whole-site copy/prerequisite correction,
+  source e407 fullcheck0 retained at exact source; fresh corrected Book/commands/
+  formats required after reviewed checkpoint. Issued followups1/5.
+
 Actual full manifest/data/source-cited contract reviewed against inspected CLI/
 Book/readiness; independent exact clean HEAD/status/index confirmed before
 committed release in cc-evidence.md. D01done, no technical acceptance or new
