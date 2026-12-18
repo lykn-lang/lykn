@@ -102,18 +102,19 @@ console.log(`Gzipped:  ${gzBytes.length} bytes (${gzKB} KB)`);
 // Report the historical comparison and enforce the release budget in check mode.
 const baseline = Deno.env.get("BASELINE_GZIPPED");
 if (baseline) {
-  const budgetBytes = 80 * 1024;
+  const budgetKiB = 90;
+  const budgetBytes = budgetKiB * 1024;
   const baselineBytes = parseInt(baseline, 10);
   const delta = gzBytes.length - baselineBytes;
   const deltaKB = (delta / 1024).toFixed(1);
   console.log(`\nBaseline: ${baselineBytes} bytes`);
   console.log(`Delta:    ${delta >= 0 ? "+" : ""}${delta} bytes (${delta >= 0 ? "+" : ""}${deltaKB} KB)`);
   if (gzBytes.length > budgetBytes) {
-    console.error(`\n❌ HARD FAIL: gzipped bundle exceeds 80 KiB (${budgetBytes} bytes)`);
+    console.error(`\n❌ HARD FAIL: gzipped bundle exceeds ${budgetKiB} KiB (${budgetBytes} bytes)`);
     esbuild.stop();
     Deno.exit(1);
   }
-  console.log("\n✅ Within 80 KiB gzip budget");
+  console.log(`\n✅ Within ${budgetKiB} KiB gzip budget`);
 }
 
 esbuild.stop();

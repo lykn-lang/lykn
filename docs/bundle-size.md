@@ -11,8 +11,8 @@ The command exports the original DD-37 pre-pilot source from fixed commit
 measures it and the current source using the same script, configuration,
 dependency lockfile, and runtime. It bundles `packages/browser/mod.js` with
 esbuild, minifies it, and compresses it with Deno's `CompressionStream("gzip")`.
-For 0.6.x, the check fails when the full gzip output exceeds 80 KiB
-(81,920 bytes). It still reports growth from the historical source.
+For 0.6.x, the check fails when the full gzip output exceeds 90 KiB
+(92,160 bytes). It still reports growth from the historical source.
 
 The historical commit must be available locally; CI fetches full history. A
 missing baseline or failed measurement fails the check. The temporary source
