@@ -74,6 +74,20 @@ forms, remaining helper/registry/header/status/custom/cancellation/rejection
 cells, final-tree full gate and S2 regressions remain required. All eight RFs
 remain OPEN; two actual correction returns have been used.
 
+Current execution continues in [iteration03](cc-prompt-iteration03.md): remaining
+initial controls, not a third review return. Both candidate finite modes now pass
+with [ESM](artifacts/candidate04-esm-crc-reconciliation.md) and
+[classic](artifacts/candidate04-classic-crc-reconciliation.md) independent
+reconciliation, actual raw/primary records and stopped processes. Real package
+name/exports resolution is separately verified in the
+[workspace addendum](artifacts/candidate-package04-workspace-resolution-crc-addendum.md);
+the earlier direct-file alias and no-lock diagnostic retain their limits.
+No complete RF closes from these finite-only results. Separate new fixture files
+now cover the remaining registry/helpers/events/status/custom/cleanup/cancel/
+promise rejection paths while runtime and finite bytes remain frozen. Required
+candidate S2 regressions may run in parallel by exact input applicability; the
+final-tree full gate remains pending. All eight rows OPEN, two returns used.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
