@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.10"
+version: "1.11"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,16 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current gate, 2026-12-17:** [S2 iteration08 stopped before its retained-node click](slice02-request-configuration-and-forms/artifacts/iteration08-stopped-handoff.md).
+Exact source30628452 is clean. Fresh affected fixture gates and independent
+served guard preceded upstream ESM rows1–40 (30 applications/completions,
+38 accepted ACKs,31 finally). Row41's first full-ledger read exceeded the64KiB
+bound at152364 bytes. This fixture size interaction was missed by the44-row
+audit; it is not a product cleanup failure. All8 S2/all10 composition rows
+remain open, no profiles/other modes ran, and the server is stopped. A precise
+compact-count proposal is preserved for separate approval; no retry/repair/S03.
+Historical assignments and gate states below remain as originally recorded.
 
 **Current assignment, 2026-12-17:** Operator explicitly approved [the exact audited S2 fixture patch and full matrix](slice02-request-configuration-and-forms/cc-prompt-iteration08.md).
 Only the approved main/observer bytes may be applied; affected checks and fresh

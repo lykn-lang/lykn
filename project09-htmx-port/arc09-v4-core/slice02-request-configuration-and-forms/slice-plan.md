@@ -3,10 +3,24 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.17"
+version: "1.18"
 ---
 
 # Request configuration and forms
+
+## Current gate — cumulative receipt bound blocks row41
+
+2026-12-17: [iteration08 stopped handoff](artifacts/iteration08-stopped-handoff.md)
+preserves exact source30628452, fresh fixture checks/build/parse, independent
+served guard and the actual upstream ESM rows1–40 result:30 application entries
+and completions,38 accepted ACKs,31 finally witnesses. Row41 failed on its
+initial152364-byte receipt read through the unchanged65536-byte bound, BEFORE
+the retained-node click or ACK. No profile or other mode ran. This is a fixture
+producer/consumer size interaction missed by the prior44-row audit, not a
+detached cleanup product failure. All eight RFs remain open. Server is stopped,
+source clean; only the precise compact-count prospective plan is prepared.
+No repair, retry, test/server/browser/S03 or cap reset follows without approval.
+Earlier assignments/gates below retain their historical state.
 
 ## Current assignment — apply exact approved patch and full matrix
 

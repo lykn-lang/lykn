@@ -1,5 +1,17 @@
 # Slice02 request configuration and forms ledger
 
+**Current gate, 2026-12-17:** [iteration08 is stopped at row41's first receipt read](artifacts/iteration08-stopped-handoff.md).
+The exact approved patch landed at clean source30628452; affected fixture
+checks/build/parse and independent intended-asset/zero-baseline guard passed.
+Root's upstream ESM rows1–40 produced30 applications/completions,38 accepted
+ACKs and31 finally witnesses. The152364-byte cumulative receipt exceeded the
+unchanged65536-byte reader cap BEFORE retained-source click/row41 ACK. No
+profile or other mode ran. [Independent diagnosis](artifacts/iteration08-ledger-bound-finding-crc.md)
+confirms the same shared-helper exposure for prospective prefix checks. Our
+44-row audit missed cumulative producer/consumer growth. All eight RFs stay
+open; stopped server/source and original failure/guard evidence are retained.
+Compact same-global-counter view is a proposal only; no edit, retry or S03.
+
 **Current assignment, 2026-12-17:** [exact application is Operator-approved](cc-prompt-iteration08.md).
 Apply only reviewed patch a01723cb to source c1fd1b50, validate affected fixture
 outputs/served state independently, then full root-operated upstream-first
