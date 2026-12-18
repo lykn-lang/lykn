@@ -172,17 +172,22 @@ low-level command reference. For normal multi-file projects, use `lykn build`.
 It preserves module specifiers exactly as written and does not build or resolve
 relative `.lykn`/`.lyk` dependencies; use a workspace package workflow for
 those imports. The documented relative `.js` convention remains supported.
-If you need a one-off debug loop, keep generated files under `target/lykn/`:
+For a small static deployment with explicit `.js` imports, compile each file
+to its corresponding path. Create the output parent first:
 
 ```sh
-# Compile all .lykn files
-for f in packages/myapp/**/*.lykn; do
-  out="target/lykn/build/myapp/${f#packages/myapp/}"
-  out="${out%.lykn}.js"
-  mkdir -p "$(dirname "$out")"
-  lykn compile "$f" -o "$out"
-done
+mkdir -p target/site/dist
+lykn compile packages/shortn-ui/api.lykn --strip-assertions -o target/site/dist/api.js
+lykn compile packages/shortn-ui/render.lykn --strip-assertions -o target/site/dist/render.js
+lykn compile packages/shortn-ui/app.lykn --strip-assertions -o target/site/dist/app.js
+cp index.html target/site/index.html
 ```
+
+The HTML is copied separately. Keep the generated modules beside their
+relative imports and copy the whole site layout to a fresh deployment
+destination. `lykn build` builds workspace packages and `lykn dist` stages
+package payloads. Neither command replaces this static-file layout. See the
+deployment recipe in the Book for a separate consumer and local preview.
 
 ---
 
