@@ -1,0 +1,4 @@
+(type Discarded SharedUnusedCase)
+(type Outcome Waiting (Accepted :number value))
+(exports (type Discarded) (type Outcome))
+(console:log "live-producer-effect")

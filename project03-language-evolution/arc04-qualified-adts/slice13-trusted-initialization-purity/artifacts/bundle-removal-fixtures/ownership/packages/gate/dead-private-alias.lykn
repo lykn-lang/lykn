@@ -1,0 +1,2 @@
+(import "./private-alias.lykn")
+(console:log "consumer-finished")

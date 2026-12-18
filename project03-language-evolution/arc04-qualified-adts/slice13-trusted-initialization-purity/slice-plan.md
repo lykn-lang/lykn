@@ -100,8 +100,10 @@ output ownership and successful generation publication.
 The [second native increment](cc-prompt-iteration02.md) emits
 authenticated owner allocation and namespace IIFE hints. Its
 [placement and forgery receipt](artifacts/native-initializer-provenance.md)
-records independent acceptance of that gate. Actual application
-bundle removal is a subsequent gate. Promotion is held.
+records independent acceptance of that gate. The
+[pinned esbuild gate](artifacts/native-bundle-removal-gate.md) measured
+partial removal. Public ABI projections and exclusive intrinsic captures
+remain. Top-level TDZ differs for this bundling route. Promotion is held.
 
 ## Sequence after approval
 
@@ -179,6 +181,9 @@ The reserved compiler task branch is
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-18 v1.4. Record the adverse pinned esbuild whole-graph check
+  and the ordinary/stable top-level TDZ comparison.
 
 - 2026-12-18 v1.3. Record the independently verified native provenance
   and hint placement checkpoint.

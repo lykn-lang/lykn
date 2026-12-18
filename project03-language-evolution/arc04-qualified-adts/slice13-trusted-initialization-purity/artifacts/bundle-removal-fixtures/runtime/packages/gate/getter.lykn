@@ -1,0 +1,30 @@
+(type Label (Text :number value :any audit))
+(bind selected (Label:Text 3 undefined))
+(bind effects (array))
+(bind sentinel (new Error "getter"))
+(Object:define-property selected "value"
+  (obj :configurable true :get (fn () (effects:push "field") 3)))
+(Object:define-property selected "audit"
+  (obj :configurable true :get (fn () (effects:push "unexpected") (throw sentinel))))
+
+(func produce :args () :returns :any
+  :body (effects:push "initializer") selected)
+(func checked-bind :args () :returns :any
+  :body
+  (bind :Label item (produce))
+  (effects:push "body"))
+(checked-bind)
+(console:log "bind" (effects:join ","))
+
+(set! effects:length 0)
+(func checked-return :args () :returns :Label :body (produce))
+(checked-return)
+(console:log "return" (effects:join ","))
+
+(set! effects:length 0)
+(Object:define-property selected "value"
+  (obj :configurable true :get (fn () (effects:push "throwing") (throw sentinel))))
+(try
+  (checked-return)
+  (console:log "passed" (effects:join ","))
+  (catch caught (console:log "caught" (=== caught sentinel) (effects:join ","))))

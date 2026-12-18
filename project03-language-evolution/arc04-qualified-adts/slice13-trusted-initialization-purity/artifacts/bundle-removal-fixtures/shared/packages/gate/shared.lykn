@@ -1,0 +1,5 @@
+(type HiddenSpare PrivateSharedDeadCase)
+(type Outcome Waiting (Accepted :number value))
+(exports (type Outcome))
+(func unused-activation :args () :body HiddenSpare:PrivateSharedDeadCase)
+(console:log "shared-producer-effect")
