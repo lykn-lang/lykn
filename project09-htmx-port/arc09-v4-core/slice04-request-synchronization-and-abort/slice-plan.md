@@ -158,6 +158,11 @@ source-only/closure/cell/async/lint disciplines apply; no compiler change assume
   and precise raw-gate limitations; dispatch the planned one-path production
   continuation with all rows open and explicit diagnostic/lifecycle owners.
 
+- 2026-12-18 companion correction — [active Phase B addendum](cc-prompt-iteration01-addendum01.md)
+  supersedes the issued synchronous-confirmation wording using the pinned fifth-
+  argument default. Literal await confirmation will discriminate actual async
+  execution; out-of-contract Boolean/object timeout parser inputs remain S09.
+
 - 2026-12-18 v1.0 — Open the existing Arc09 S04 after independently closed S03;
 stage real contained queue/resource implementation while preserving complete
 eight-row native/timeout/confirm/packaging close obligations and exact owners.
