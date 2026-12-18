@@ -1,0 +1,56 @@
+---
+project: project03-language-evolution
+arc: arc04-qualified-adts
+slice: slice12-public-adt-exports-and-declarations
+status: active
+version: "1.0"
+depends-on: [slice11-local-qualified-nominal-activation]
+---
+
+# Explicit public ADT exports and declaration staging
+
+2026-12-17. The Operator approved the explicit producer and bounded
+staging work in
+[the transition proposal](../slice11-local-qualified-nominal-activation/artifacts/legacy-to-v1-transition-proposal.md).
+Sol 6.1 High coordinates and independently verifies. Luna 6 High
+authors the implementation. Strictly no Python execution or authoring,
+including scratch, test edits and tooling. Promotion and default
+private activation are held. The authorized endpoint is private
+implementation, real consumers and paired Book verification.
+
+The source task branch is `codex/s12-public-adt-exports`. Baseline
+`972b49f2068d32a1d70376582dd60bb5bd279ef9` contains the exact ten
+Slice 11 source commits replayed privately on the current release
+`22c7a0707025fe97b8d7dc5dbedd6f54acf18da2`. The Book task starts
+from current main `a1c11e927de6c3411c1ceef66555f83dda399af7` on a
+separate private task branch. The previous Slice 11 source and Book
+branches remain available for their original handoff. Planning stays
+in its established worktree.
+
+## Outcome
+
+A top-level strict Source `(exports (type Outcome))` explicitly
+publishes one exact local type as the
+[S01 v1 namespace, token and per-case ESM bindings](../slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md#runtime-abi-and-precise-typescript-declarations).
+Native declaration output and staged package declarations describe
+the same nominal values. Existing bare and inline exports retain
+their supported behavior. Cross-module compile-time owner resolution,
+reexports and loader graphs retain their Arc06 owner.
+
+## Delivery and evidence
+
+[The implementation assignment](cc-prompt.md) separates native
+compiler/JS/DTS, Public/browser plus mirrors, package staging, and the
+paired Book. The real package matrix covers direct and installed
+consumers, root and subpath, legacy, repeated staging, and removed
+or replaced source. See [the ledger](ledger.md) for acceptance.
+
+The official browser cap stays at 81,920 gzip bytes and D11 carried
+84,789. Measure the exact new candidate with the official gate.
+A failing bundle budget leaves the promotion gate open. It does not
+authorize another optimization or change the approved export contract.
+
+## Version history
+
+- 2026-12-17 v1.0. Open the approved producer and declaration staging
+  implementation with the current private source and Book baselines.

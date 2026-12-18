@@ -1,5 +1,11 @@
 # Qualified ADTs arc ledger
 
+2026-12-17. [S12 opens](slice12-public-adt-exports-and-declarations/slice-plan.md)
+for the approved public owner export and declaration staging work.
+[S12 ledger](slice12-public-adt-exports-and-declarations/ledger.md)
+tracks the exact producer, real package consumers and paired Book.
+Promotion and default private activation remain held.
+
 2026-12-17. [S10 closes its bounded handoff](slice10-typed-boundary-prerequisites/closing-report.md)
 with compiler `538b90af` and Book `37cf4340` published and verified.
 [Promotion evidence](slice10-typed-boundary-prerequisites/artifacts/d28-promotion.md).

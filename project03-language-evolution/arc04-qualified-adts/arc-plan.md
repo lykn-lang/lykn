@@ -162,7 +162,9 @@ S10 has closed its bounded handoff. [S11 is scoped and preflighted](slice11-loca
 at the published compiler and Book pins. Its implementation entry gate
 requires the real migration census, exact nominal and selected-value
 witnesses, and the paired Book before activation. Size S12 and S13
-against actual source before opening each.
+against actual source before opening each. The Operator approved S12
+implementation for explicit public owner export, real staged declarations
+and paired Book lessons on the private branches. Promotion is held.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
@@ -170,7 +172,7 @@ against actual source before opening each.
 | [S09 public resolved owner/case unit](slice09-public-resolved-owner-case-unit/slice-plan.md) | Per-occurrence private requests and closed per-call owner/case facts through actual expansion and fragment/finalizer boundaries | LC-02/05, accepted B1/B2-LX, one existing macro expansion pass and per-call ownership |
 | [S10 typed-boundary prerequisites](slice10-typed-boundary-prerequisites/slice-plan.md) | Builtin guard parity and nested annotation value, projection and effect handling required by the nominal feature | LC-04/05; known symbol, bigint, promise and nested-selector gaps require explicit dispositions. Existing simple-multi default/rest scope carries forward. |
 | [S11 coherent local nominal activation](slice11-local-qualified-nominal-activation/slice-plan.md) | Qualified construction, nominal namespace/values, recursive qualified matching and required ADT guards agree across both compilers. Necessary corpus migration and paired Book land with it. | LC-02/03/04, S08/S09 facts, S10 prerequisites and relevant Arc05 native/public hygiene |
-| S12 declarations and local public consumers | Exact JS/TS type/value ABI, CLI/browser-compile/embedded/JSON behavior and real declaration consumers describe the same local feature | LC-05/07; S11 and actual supported consumer policies |
+| [S12 declarations and local public consumers](slice12-public-adt-exports-and-declarations/slice-plan.md) | Exact JS/TS type/value ABI, CLI/browser-compile/embedded/JSON behavior and real declaration consumers describe the same local feature | LC-05/07; S11 and actual supported consumer policies |
 | S13 trusted initialization purity | Private typed provenance through owned initialization/serialization/codegen, including necessary feature-local support; application effects remain visible | LC-06/07; reviewed producer/writer contract and S11/S12 consumers |
 
 Private semantic infrastructure may land before activation, without claiming
