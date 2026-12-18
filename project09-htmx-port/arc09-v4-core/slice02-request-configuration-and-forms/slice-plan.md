@@ -3,10 +3,24 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.19"
+version: "1.20"
 ---
 
 # Request configuration and forms
+
+## Current gate — default recovery passes; prefix second ACK absent
+
+2026-12-17: [iteration09 stopped handoff](artifacts/iteration09-stopped-handoff.md)
+records clean source20296532 and fresh affected source/build/emission/served
+proof. Upstream ESM all41 default actions passed (39 ACK/30 apps/31 finally),
+including actual row41 no-ingress ACK and152864-byte full versus75-byte compact
+same-count recovery. Prefix then passed request/swap/first ACK, but no required
+second ACK arrived (40 cumulative ACK/31 apps). Independent diagnosis confirms
+the post-swap callback tests transient ctx source ID instead of saved stable
+case ID. No retained prefix source click/product cleanup failure is shown.
+Server stopped/source clean; all8 RF/all10 VC remain open. Minimum prospective
+one-operand fixture correction needs separate approval; no retry/S03/reset.
+Earlier assignments/gates below retain their historical state.
 
 ## Current assignment — approved compact-count repair
 
@@ -606,6 +620,9 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.20 — Preserve iteration09 default count recovery pass and
+  actual prefix missing-second-ACK stop, independent cause and no-fix handoff.
 
 - 2026-12-17 v1.19 — Issue approved iteration09 compact-count fixture repair
   and full matrix under existing explicit roles, preserving all cap exceptions.
