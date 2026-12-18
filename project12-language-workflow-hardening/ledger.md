@@ -2,8 +2,11 @@
 
 Active Arc04 cutoff: S01/S02 closed20/20 at delivered656/c34 then22c/a1 with
 exact hosted/public/integrated and actual planning03e48014/58cb9450 receipts.
-R01/R02done; S03 has retained656 author readiness
-only, no issued prompt. P12-04 and all separate projectwide criteria remain open.
+R01/R02done. S03 initial86af4bbe and actual reviewed read-first release60b6f0e4
+are published; sourcee407/Book8e1 remain an unaccepted candidate. Numbered01
+Book31-only whole-site copy coherence correction was read before its reviewed
+release099b552a, with source e407 fullcheck retained and fresh Book proof due.
+P12-04 and all separate projectwide criteria remain open.
 The following Arc01–03 cutoff observations are historical.
 
 Historical Arc03 cutoff: all40 child rows and all8 arc rows done. Fresh independent

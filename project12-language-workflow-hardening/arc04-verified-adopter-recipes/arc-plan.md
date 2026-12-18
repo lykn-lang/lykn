@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active; S01/S02 closed20/20 child rows, S03 full read-first reviewed/phase2 released on committed checkpoint communication, assembled close pending. Version1.8. [Project plan](../project-plan.md),
+Status: active; S01/S02 closed20/20 child rows, S03 numbered01 Book31-only correction released after actual reviewed read-first checkpoint099b552a, assembled close pending. Version1.9. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
@@ -15,8 +15,13 @@ project's active authority. Opening clean source4bd75e45/Book51ae10d9 and
 planningd1af01e9 equalled fresh remote targets at opening; no product drift/rebase.
 S01's actual readbacks preceded edits; its accepted656/c34 pair is now integrated,
 normally pushed, hosted/public/integrated verified and planning receipt published.
-CDC again owns product execution after S02's stable yield/delivery, until S03's
-later reviewed read-first release.
+S03's selected CC currently owns product execution after actual reviewed
+initial60b6f0e4 and focused numbered01 release099b552a. Source e407 fullcheck0
+remains exact unchanged-source proof; candidate e407/8e1 is not independently
+accepted. Book31's unexecuted generic entry rename is being replaced with the
+complete Chapter38 producer prerequisite and same whole-site copy commands.
+Fresh cc02 Book command/fence/format evidence is required; original attempts
+remain retained. One issued followup of five.
 Canonical foreign
 work stays untouched; no new tree solely for its name or inferred writer pause.
 
