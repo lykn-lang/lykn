@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.13"
+version: "1.14"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,12 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current assignment, 2026-12-17:** [Operator approved exact S2 iteration10](slice02-request-configuration-and-forms/cc-prompt-iteration10.md).
+One stable-ID predicate in the fixture observer, retained barrier/control/count/
+cap/ACK semantics, fresh affected proof and independent root06 guard precede
+the complete four-mode IAB matrix. All8 S2/all10 VC stay open. Continuous Arc09
+remains conditional on independent S2 acceptance; no broader fix or publication.
 
 **Current gate, 2026-12-17:** [S2 iteration09 default recovery passed, prefix continuation blocked](slice02-request-configuration-and-forms/artifacts/iteration09-stopped-handoff.md).
 Exact clean source20296532 and affected independent proof are retained. Upstream
@@ -203,6 +209,9 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.14 — Operator approves exact S2 stable-ID continuation
+  correction/full matrix, preserving every earlier failure and acceptance gate.
 
 - 2026-12-17 v1.13 — Record S2 default recovery success and new prefix
   continuation identity blocker with preserved evidence and no-fix proposal.

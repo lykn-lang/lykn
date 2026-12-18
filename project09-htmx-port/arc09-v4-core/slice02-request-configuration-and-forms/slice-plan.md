@@ -3,10 +3,26 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.20"
+version: "1.21"
 ---
 
 # Request configuration and forms
+
+## Current assignment — exact approved stable-ID continuation
+
+2026-12-17: Operator approved [iteration10](cc-prompt-iteration10.md), successor
+to returned09: ONLY the accepted-first prefix condition changes source-id to
+snapshot:sourceId in observer.lykn at clean20296532. Existing explicit Sol/Luna
+roles/root IAB remain. Preserve original control/barrier/count/cap/click/delta/
+ACKs and all evidence; fresh affected build/output and independent root06 guard
+precede all four full modes. Continuous Arc09 follows only independent S2
+acceptance. All rows remain open, no broader repair/retry or cap reset.
+
+Author readiness:09 source/official-dist/raw/emitted diagnosis independently
+confirmed the exact one operand; current source preimage/line/status rechecked.
+The shared count recovery remains proven but all profiles/modes still require
+the unchanged actual matrix. New root06 replaces only one generated observer;
+26 frozen files and unaffected gates retain exact input identities.
 
 ## Current gate — default recovery passes; prefix second ACK absent
 
@@ -620,6 +636,9 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.21 — Issue explicit Operator-approved one-line iteration10
+  continuation correction with proportional gates and complete native matrix.
 
 - 2026-12-17 v1.20 — Preserve iteration09 default count recovery pass and
   actual prefix missing-second-ACK stop, independent cause and no-fix handoff.

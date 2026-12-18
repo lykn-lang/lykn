@@ -1,5 +1,12 @@
 # Slice02 request configuration and forms ledger
 
+**Current assignment, 2026-12-17:** [iteration10's exact predicate is approved](cc-prompt-iteration10.md).
+Only observer accepted-first prefix gate uses the saved snapshot.sourceId;
+unchanged original control/count/limit/click/ACK semantics and all past failures
+remain. Fresh affected proof/root06 independent guard and full upstream-first
+IAB matrix follow; all8 RF rows stay open until independent acceptance. No
+broader fix/retry, silent reset, integration/publication or other arc.
+
 **Current gate, 2026-12-17:** [iteration09 stopped after default recovery passed](artifacts/iteration09-stopped-handoff.md).
 Source20296532, fresh affected checks/build/parse and independent live guard are
 retained. Real upstream ESM all41 default actions passed:39 accepted ACKs/30
