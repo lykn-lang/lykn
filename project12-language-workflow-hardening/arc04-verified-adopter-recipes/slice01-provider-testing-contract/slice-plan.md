@@ -123,6 +123,12 @@ closing/verification/retro files at opening.
 
 ## Assignment history
 
+- 2026-12-17 iteration02: explicitly supersedes only01's redundant fullcheck
+  repeat after actual cc01 check0/490docs. Retain that proof at6b only when
+  later diff proves executable/config/fence identity; rebuild fresh embedded
+  README host and run all other current gates. Second numbered follow-up,
+  semantic refinement remains1/5; no silent waiver or retrospective relabeling.
+
 - 2026-12-17 iteration01: early CDC read-only review of6b53630b/3175d64 found
   acquisition/evaluator frozen-lock wording conflated in generated README and
   Book30. Initial assignment retained; numbered follow-up requires cited
@@ -134,5 +140,6 @@ closing/verification/retro files at opening.
   release is in artifacts/cc-evidence.md; P01done, nine technical/delivery rows
   remain open. Initial assignment unchanged; refinements0/5.
 
-- 2026-12-17 initial cc-prompt.md: first complete assignment, intake-only until
-  CDC's committed reviewed release. Current assignment. Refinements0/5.
+- 2026-12-17 initial cc-prompt.md: first complete assignment, originally intake-only
+  until CDC's committed reviewed release. Initial authority retained; current
+  numbered01+02 apply as recorded above. Initial refinements0/5.
