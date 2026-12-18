@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice28-scoped-let-await
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: unassigned
 ---
 
@@ -52,3 +52,10 @@ scoped-let guard and loop bodies. The
 [iteration01 assignment](cc-prompt-iteration01.md) adds the
 bounded classifier correction to LA-01. The original prompt
 and focused producer evidence remain preserved.
+
+The independent raw-kernel typed-tail negative exposed public
+emission of a declaration in a value slot on the released
+baseline. [Iteration02](cc-prompt-iteration02.md) corrects this
+other half of the scoped-let statement/value distinction.
+The earlier candidate and canonical observations retain their
+original pin.
