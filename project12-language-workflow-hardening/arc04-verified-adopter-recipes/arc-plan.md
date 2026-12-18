@@ -1,6 +1,6 @@
 # Arc04 — Verified adopter recipes
 
-Status: active; S01 closed10/10, S02 next/unissued, S03 and assembled close pending. Version1.3. [Project plan](../project-plan.md),
+Status: active; S01 closed10/10, S02 issued intake-only, S03 and assembled close pending. Version1.4. [Project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical roadmap source: `release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`,
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. Book: separate repository at
@@ -41,7 +41,8 @@ two Book lessons at656/c34. Independent real provider4/4/frozen4/4/lockcmp0,
 consumed immutable macro identity, complete local route1/1 and current Book8/8,
 normal formats, exact CI/public/integrated and actual planning receipt support
 this bounded compatibility result. Initial assignment and numbered01/02 preserve
-one lock-wording repair; two issued followups used2/5. S02 remains unissued.
+one lock-wording repair; two issued followups used2/5. S02's separate complete
+initial assignment is now issued intake-only on the delivered656/c34 baseline.
 
 S02 retains intended keyword camel conversion and correct Chapter38 Headers
 pairs. Current Chapter37 cors object is misleading but unused by its literal
@@ -133,6 +134,10 @@ only the stated per-slice source/Book/planning delivery and existing pipeline
 effects, with no language registry release.
 
 ## Version history
+
+- 2026-12-17 v1.4: S02 complete source-grounded initial assignment on accepted
+  delivered656/c34, actual15control readiness and existing P07 warning receiver;
+  selected CC intake-only before reviewed pre-edit release.
 
 - 2026-12-17 v1.3: S01 actual10/10 delivery/CI/publication/planning receipt;
   R01done, six arc rows remain, S02 next. No whole-project acceptance.

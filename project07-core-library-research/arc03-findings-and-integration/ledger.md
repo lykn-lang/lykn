@@ -19,6 +19,16 @@ stays open under A3-04 with the unchanged explicit re-entry trigger above.
 The earlier pending-after-proof phrase records the original receiving cutoff.
 See [P12 independent arc proof](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/cdc-verification.md).
 
+2026-12-17 additional direct structural witness under this existing A3-04/
+UNUS-IF-01 boundary: P12 Arc04S02 [complete header verifier](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice02-literal-http-headers/artifacts/readiness01/header-contract.lykn)
+declares payload28:1, genuinely reads its receiver fields only inside top-level
+if conditions, and warns unused at current6564824f while all15 actual Headers/
+Response controls pass. [Actual log](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/slice02-literal-http-headers/artifacts/readiness01/headers02.log).
+Arc04's source delta is prose-only; this records inherited structural-reference
+evidence without diagnosing an identical internal cause or opening a new audit.
+Same explicit re-entry/real-use preservation applies. Do not underscore/suppress
+the binding; no Header/runtime/compiler repair or wider UNUS closure follows.
+
 ## Dated receiving queue — 2026-12-17
 
 Distinct retained shape under existing A3-04/D-2609-UNUS; no new warning audit,
