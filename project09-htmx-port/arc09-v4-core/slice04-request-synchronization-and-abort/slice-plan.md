@@ -1,0 +1,142 @@
+---
+project: project09-htmx-port
+arc: arc09-v4-core
+slice: slice04-request-synchronization-and-abort
+status: active
+version: "1.0"
+---
+
+# Request synchronization, cancellation and resource ownership
+
+2026-12-18. S03 closed locally at planningb1a8b758, independently accepted
+source d61f63ef42395536b3d1088ef1c64dc9986b82ee/tree50acf7c228552fad5192674a30147a9758f8254c.
+Operator's whole-Arc09 Autonomous authority continues: requested Sol6.1/high CDC,
+explicit GPT-6 Luna/high implementation and distinct GPT-6 Luna/high no-fix CRC.
+CDC owns canonical planning; root exclusively operates IAB. Dedicated existing
+app worktree project09-arc09-core/0.6.x, branch codex/project09-arc09-core,
+remains the only source home. No new worktree, push, integration, rebase, remote
+CI, dependency/tool repin, other arc or Arc04 execution.
+
+## Current assignment and staged delivery
+
+Initial [cc-prompt.md](cc-prompt.md) is a contained PhaseA: actual private
+RequestQueue component, source admission/continuation, late acquired shared
+indicator/control resources and literal abort-listener ownership, with real
+pure-component tests. It is not the whole slice or a permission to close rows
+from source presence. Five actual review-return refinements maximum across
+ALL phases, no reset by prompt/context/tranche. Self-checks and actual returned
+candidates stay distinct. Subsequent numbered prompts preserve these bounds.
+
+PhaseB still owns confirmation and exact timeout/error semantics, all real
+browser/protocol fixtures, packaging/regressions and final full gate. CDC will
+issue its concrete native operations before affected execution; root's staged
+opening authority allows PhaseA implementation now while that fixture work is
+planned. No fake interface or placeholder method may simulate an unimplemented
+phase. All8 acceptance rows start OPEN and must close together under independent
+review before S05 or Arc09 composition can be claimed.
+
+## Fixed source contract and ownership
+
+Pin unchanged upstream b3ad39a947fe6ee48dd5e9958959e24964dac430 and accepted
+compiler ea355b05/Deno2.9.6 b3ac3bd2/esbuild58d14435. The runtime source is the
+behavior authority. The hx-sync reference says drop-default, but actual
+determineSyncStrategy returns queue-first; implement the actual queue-first
+contract and preserve the documentation mismatch.
+
+The actual queue returns run/queued/dropped; first admission and replacement
+return run without invoking that run callback. Queue-all keeps all, last
+replaces the waiter, default first keeps one, drop/abort reject as source; any
+non-abort strategy displaces an abortable current request. Replace clears pending
+work. continue compares exact abort-owner function identity before freeing or
+dequeueing. A stale predecessor must not unlock its replacement. Independent
+rc/dc counts live in node._htmx_state; cleanup of one owner must not restore
+shared resources still held by another. Queue selection uses the existing
+extended selector/attribute collector with thisAttr hx-sync, including inherited
+this; do not use hx-target's owner argument or rewrite shared selector grammar.
+
+Acquire selectors against the live source only after admission and, in PhaseB,
+confirmation. Initialize actual ctx arrays if nullish, then push acquired nodes.
+Queued/dropped contexts get no new timer, acquisition, before-request or finally.
+Literal htmx:abort stays literal under a different metaCharacter, is registered
+once and retained in the real cleanup listener list. Keep pinned marker semantics:
+actual listener removal and retained abortInitialized flag are different facts.
+Reprocess/force behavior remains S05; no silent lifecycle fix or generic reinit
+claim. Same-node ordinary request reuse must retain one actual recorded listener;
+active cleanup must remove it without aborting another node's queue owner.
+
+Current S3 timeout shape must be resnapshotted: request.timeout is preseeded,
+ctx.requestTimeout is now an actual exposed handle. PhaseB removes preseed to
+match source, delays initialization until admission/confirmation, uses actual
+parseInterval only for explicit non-null timeout, reads config default late and
+passes it to native setTimeout with source truthiness. No-timer handle property
+is absent; live handle persists as the same value after clear. Keep native actual
+abort reasons/error objects, unconditional optional extensionPromise await and
+finally-before-restoration order; do not invent exact timing or TCP outcomes.
+
+Full trigger grammar/hx-on/onTrigger S05, full swap/config/style S06, morph S07,
+navigation/keep-indicator action ownership S08, complete public API/types/security
+S09, assembled validation S10 and persistent SSE Arc04 retain their owners.
+Native confirm accepts/dismisses and actual confirm detail issue/drop callbacks
+are PhaseB obligations; IAB documents getJsDialog but actual availability still
+needs real observation. Never substitute a fake confirm or external browser.
+
+## Verification and native boundary
+
+Use real actual unit tests of the production queue factory with native callback
+functions; these are owned pure-component behavior, not an external host mock.
+No fake Fetch/DOM/CLI/service/clock, second behavior implementation, handwritten
+JS/Python/Ruby/Fennel/jq/shell-program helper, generated edit or test suppression.
+All authored orchestration/validator/fixture/evidence logic is surface Lykn.
+Every changed Lykn path, INCLUDING lib, gets actual focused check+lint with
+warnings fatal. Make's corpus lint scans packages/examples/test, not lib.
+Inspect normal output binding types/cell unboxing, complete lexical/call/async
+chains, not just parsing; use actual source guides before authoring.
+
+The full native matrix will cover real source/calibrated shared queues,
+replacement/late response, separate overlapping resource owners, literal abort
+and listener cleanup, held confirm approve/drop/native dialogs, explicit/default/
+invalid/cleared timers, real Fetch failures and preserved S03 response ownership.
+Ordinary fixture buttons/proven ACK stages advance held requests; no server timer
+may be the acceptance oracle while waiting for operator handoff. Keep bounded
+per-case count/live views and complete full archives separate (64KiB read limit
+stays), exact run/nonce/method/header/arrival/stage/ordinal/deadline ACK validation,
+all unknown nonstatic attempts visible, terminal cleanup and no false success.
+One fresh immutable process per mode, upstream ESM/classic before candidate
+ESM/classic; root sole IAB. Syntax goal proof is separate from served hashes.
+
+Retain prior evidence only through precise source/input applicability, never
+infer request regressions passed after new core code. Actual build/dist and real
+workspace package-name cold import/exports plus true IIFE recipe remain required;
+no direct-alias/no-lock diagnostic as acceptance. Final exact-tree make check
+once after source/docs freeze, with all failures/warnings/skips preserved. No
+double docs tests. Retrospective, CC close, distinct CRC and arc bubble-up required.
+
+Static initial projection is101 lexical declarations in six exact files:
+unit/__getRequestQueue.js35, unit/__issueRequest.js23,
+unit/__disableEnableElements.js17, attributes/hx-confirm.js14, hx-disable.js7,
+hx-indicator.js5. Query exact Arc01 census rows; mixed issueRequest/style/navigation
+rows retain primary later owners. hx-trigger polling/shared variants remain S05/
+S10 cross-references, HCON S2, public timeout() API S09. No101-test execution claim,
+no disappearance of1846/88/128/23/internal15/public15 or S2case234/shared guards.
+
+## Assignment history
+
+| Date | Prompt | Disposition |
+| --- | --- | --- |
+|2026-12-18|[cc-prompt.md](cc-prompt.md)|Active PhaseA contained implementation; all8 rows OPEN, zero actual returns used.|
+
+## Author readiness
+
+CDC inspected pinned RequestQueue90–128, request545–639, timer679–704,
+literal abort2007–2017, resource1758–1806, create-context375–417, hx-sync docs and
+the actual S3 issue/create/selector functions and Make lint recipe. Concrete
+source-driven choices above resolve core policy; PhaseB fixture operations are
+explicitly unissued and cannot be used as proof early. Root confirmed actual
+IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
+source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
+
+## Version history
+
+- 2026-12-18 v1.0 — Open the existing Arc09 S04 after independently closed S03;
+stage real contained queue/resource implementation while preserving complete
+eight-row native/timeout/confirm/packaging close obligations and exact owners.
