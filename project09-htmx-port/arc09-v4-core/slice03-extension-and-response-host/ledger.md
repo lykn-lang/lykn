@@ -141,6 +141,17 @@ b5f5e44d3009d1e421d68fdff82f31a660f14a28. Distinct independent CRC remains
 `/root/htmx_v4_cdc/v4_a09_s03_crc`. All8 RFs remain OPEN;
 actual correction count remains3/5 and final-tree full make check stays owed.
 
+Current B directive is [iteration06](cc-prompt-iteration06.md), preserving05
+and correcting CDC's wrong detached-original-target/no-header-rescue oracle
+before that case was authored. Exact upstream applies header overrides before
+checking final target connectivity. The unchanged status-completed guard keeps
+its conflicting headers; the detached-target guard has none. No product defect,
+new control or additional executed refinement is claimed; count remains3/5.
+A first navigation failed before HTML/actions because the old listener vanished;
+old process exit/cause is unavailable. Persistent CDC now operates8140 on exact
+same root02 bytes after all27 hashes matched. A source owner is unchanged;
+root still alone owns IAB and a new independent process guard remains required.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
