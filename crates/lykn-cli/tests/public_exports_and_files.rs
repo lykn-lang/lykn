@@ -157,14 +157,14 @@ fn graph(fixture: &Fixture) {
         Some(json!({".":"./entry.lykn", "./helper":"./nested/helper.lyk"})),
         "runtime",
     );
-    fixture.write("producer/packages/demo/entry.lykn", "(import \"./private.lykn\" (secret))\n(import \"./nested/helper.lyk\" (helper))\n(exports answer)\n(bind answer (+ secret helper))\n");
+    fixture.write("producer/packages/demo/entry.lykn", "(export (type Outcome (Accepted :number count) Rejected))\n(import \"./private.lykn\" (secret))\n(import \"./nested/helper.lyk\" (helper))\n(exports answer)\n(bind :number answer (+ secret helper))\n");
     fixture.write(
         "producer/packages/demo/private.lykn",
-        "(exports secret)\n(bind secret 35)\n",
+        "(exports secret)\n(bind :number secret 35)\n",
     );
     fixture.write(
         "producer/packages/demo/nested/helper.lyk",
-        "(exports helper)\n(bind helper 7)\n",
+        "(exports helper)\n(bind :number helper 7)\n",
     );
 }
 
@@ -193,12 +193,32 @@ fn literal_payload_resolves_public_paths_and_keeps_private_bytes_private() {
     let expected = json!([
         "LICENSE",
         "README.md",
+        "entry.d.ts",
         "entry.js",
+        "nested/helper.d.ts",
         "nested/helper.js",
+        "private.d.ts",
         "private.js",
         "unrelated.js"
     ]);
     assert_eq!(npm["files"], expected);
+    for relative in ["entry.d.ts", "nested/helper.d.ts", "private.d.ts"] {
+        assert_eq!(
+            fs::read(
+                fixture
+                    .root
+                    .join("producer/target/lykn/build/demo")
+                    .join(relative)
+            )
+            .unwrap(),
+            fs::read(fixture.stage().join(relative)).unwrap(),
+            "current compiler declaration {relative} is preserved"
+        );
+    }
+    assert_eq!(
+        fs::read_to_string(fixture.stage().join("unrelated.d.ts")).unwrap(),
+        "export * from \"./unrelated.js\";\n"
+    );
     assert!(!fixture.stage().join("mod.js").exists());
     fixture.write("consumer/project.json", r#"{"nodeModulesDir":"manual"}"#);
     fixture.write(
@@ -234,8 +254,11 @@ fn literal_payload_resolves_public_paths_and_keeps_private_bytes_private() {
     for relative in [
         "LICENSE",
         "README.md",
+        "entry.d.ts",
         "entry.js",
+        "nested/helper.d.ts",
         "nested/helper.js",
+        "private.d.ts",
         "private.js",
         "unrelated.js",
         "package.json",
@@ -262,6 +285,35 @@ fn literal_payload_resolves_public_paths_and_keeps_private_bytes_private() {
         ))
         .trim(),
         "7"
+    );
+    fixture.write(
+        "consumer/types.ts",
+        "import { answer } from \"@fixture/demo\";\nimport { helper } from \"@fixture/demo/helper\";\nimport type { Outcome } from \"@fixture/demo\";\nconst total: number = answer + helper;\nconst accepted: Outcome = { tag: \"Accepted\", count: 3 };\nvoid total;\nvoid accepted;\n",
+    );
+    let type_check = Command::new("deno")
+        .args(["check", "--config", "project.json", "types.ts"])
+        .current_dir(&consumer)
+        .env("DENO_NO_UPDATE_CHECK", "1")
+        .output()
+        .unwrap();
+    assert!(
+        type_check.status.success(),
+        "strict staged root/subpath type consumer failed: {}",
+        String::from_utf8_lossy(&type_check.stderr)
+    );
+    fixture.write(
+        "consumer/bad-types.ts",
+        "import { answer } from \"@fixture/demo\";\nconst wrong: string = answer;\nvoid wrong;\n",
+    );
+    let negative_type_check = Command::new("deno")
+        .args(["check", "--config", "project.json", "bad-types.ts"])
+        .current_dir(&consumer)
+        .env("DENO_NO_UPDATE_CHECK", "1")
+        .output()
+        .unwrap();
+    assert!(
+        !negative_type_check.status.success(),
+        "wrong staged type assignment unexpectedly passed"
     );
     failure(
         deno(
@@ -326,6 +378,88 @@ fn literal_payload_resolves_public_paths_and_keeps_private_bytes_private() {
         "target absent from literal files",
     );
     assert!(!rejected.exists());
+}
+
+#[test]
+fn dist_pairs_only_current_generated_declarations_and_respects_emit_dts() {
+    let fixture = Fixture::new();
+    fixture.config(None, "runtime");
+    fixture.write(
+        "producer/packages/demo/mod.lykn",
+        "(exports answer)\n(bind answer 42)\n",
+    );
+    success(fixture.cli(&["build"]));
+    let build_dts = fixture
+        .root
+        .join("producer/target/lykn/build/demo/mod.d.ts");
+    let expected_dts = fs::read(&build_dts).unwrap();
+    let first_build_modified = fs::metadata(&build_dts).unwrap().modified().unwrap();
+    success(fixture.dist());
+    assert_eq!(
+        fs::read(fixture.stage().join("mod.d.ts")).unwrap(),
+        expected_dts
+    );
+    assert!(
+        fixture.metadata("package.json")["files"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("mod.d.ts"))
+    );
+
+    let first_dist = fs::read(fixture.stage().join("mod.d.ts")).unwrap();
+    success(fixture.dist());
+    assert_eq!(
+        fs::read(fixture.stage().join("mod.d.ts")).unwrap(),
+        first_dist
+    );
+    assert_eq!(
+        fs::metadata(&build_dts).unwrap().modified().unwrap(),
+        first_build_modified,
+        "unchanged declarations retain their build timestamp"
+    );
+
+    fs::remove_file(fixture.root.join("producer/packages/demo/mod.lykn")).unwrap();
+    fixture.write(
+        "producer/packages/demo/mod.js",
+        "export const answer = 42;\n",
+    );
+    success(fixture.dist());
+    assert_eq!(
+        fs::read_to_string(fixture.stage().join("mod.d.ts")).unwrap(),
+        "export * from \"./mod.js\";\n"
+    );
+    assert!(
+        !fixture.metadata("package.json")["files"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("mod.d.ts"))
+    );
+
+    fs::remove_file(fixture.root.join("producer/packages/demo/mod.js")).unwrap();
+    fixture.write(
+        "producer/packages/demo/mod.lykn",
+        "(exports answer)\n(bind answer 42)\n",
+    );
+    fixture.write(
+        "producer/packages/demo/deno.json",
+        r#"{"name":"@fixture/demo","version":"0.0.1","lykn":{"kind":"runtime","emitDts":false}}"#,
+    );
+    success(fixture.cli(&["build"]));
+    assert!(
+        !build_dts.exists(),
+        "emitDts=false removes stale build declaration"
+    );
+    success(fixture.dist());
+    assert_eq!(
+        fs::read_to_string(fixture.stage().join("mod.d.ts")).unwrap(),
+        "export * from \"./mod.js\";\n"
+    );
+    assert!(
+        !fixture.metadata("package.json")["files"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("mod.d.ts"))
+    );
 }
 
 #[test]

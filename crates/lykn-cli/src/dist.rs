@@ -1796,7 +1796,7 @@ fn stage_runtime(
     };
 
     let emit_dts = pkg_config.lykn.emit_dts.unwrap_or(true);
-    compile_lykn_sources(&pkg_path, &build_dir, emit_dts, nested_members)?;
+    let generated_outputs = compile_lykn_sources(&pkg_path, &build_dir, emit_dts, nested_members)?;
     copy_js_to_build(&pkg_path, &build_dir, nested_members)?;
     if let Some((_, assets)) = &plugin_payload {
         copy_plugin_assets(&pkg_path, &build_dir, pkg_config, assets)?;
@@ -1818,7 +1818,9 @@ fn stage_runtime(
     if let Some((exports, assets)) = &plugin_payload {
         verify_plugin_outputs(&dist_dir, pkg_config, exports, assets)?;
     }
-    generate_dts_stubs(&dist_dir)?;
+    let generated_declarations =
+        copy_generated_dts(&build_dir, &dist_dir, &generated_outputs, emit_dts)?;
+    generate_runtime_dts_stubs(&dist_dir)?;
     copy_root_files(project_root, &dist_dir);
     let public_exports = if let Some((exports, _)) = &plugin_payload {
         PublicExports::from_targets(exports, false)
@@ -1845,6 +1847,7 @@ fn stage_runtime(
         &dist_dir,
         pkg_config,
         &current_outputs,
+        &generated_declarations,
         assets,
         false,
         plugin_payload.is_some(),
@@ -1892,7 +1895,15 @@ fn stage_macro_module(
     };
     let mut outputs = package_js_outputs(&pkg_path, nested_members)?;
     outputs.insert(PathBuf::from("mod.js"));
-    let files = admitted_files(&dist_dir, pkg_config, &outputs, &[], true, false)?;
+    let files = admitted_files(
+        &dist_dir,
+        pkg_config,
+        &outputs,
+        &HashSet::new(),
+        &[],
+        true,
+        false,
+    )?;
     verify_public_files(&dist_dir, pkg_config, &public_exports, &files)?;
     write_package_json(&dist_dir, pkg_config, None, &public_exports, &files)?;
     write_build_stamp(&dist_dir)?;
@@ -2089,7 +2100,7 @@ fn compile_lykn_sources(
     build_dir: &Path,
     emit_dts: bool,
     nested_members: &[NestedWorkspaceMember],
-) -> Result<(), DistError> {
+) -> Result<HashSet<PathBuf>, DistError> {
     for member in nested_members {
         let nested_output = build_dir.join(&member.relative);
         if nested_output.exists() {
@@ -2110,6 +2121,15 @@ fn compile_lykn_sources(
         }
     };
     let sources = std::sync::Arc::new(sources);
+    let generated_outputs = sources
+        .iter()
+        .map(|path| {
+            let relative = path.strip_prefix(pkg_path).unwrap_or(path);
+            let mut output = relative.to_path_buf();
+            output.set_extension("js");
+            output
+        })
+        .collect::<HashSet<_>>();
     let imports: Option<std::collections::HashMap<String, String>> =
         config::read_project_config_optional().map(|c| c.imports.into_iter().collect());
 
@@ -2224,23 +2244,73 @@ fn compile_lykn_sources(
                 .unwrap_or(true);
             if needs_compile || output_changed {
                 write_text(&js_path, &js)?;
+            }
 
-                if emit_dts {
-                    let file_str = path.display().to_string();
-                    let (dts_content, dts_warnings) =
-                        lykn_lang::emitter::dts::emit_dts_module(&unit, &file_str);
-                    for w in &dts_warnings {
-                        eprintln!("{w}");
-                    }
-                    if !dts_content.is_empty() {
-                        let dts_path = js_path.with_extension("d.ts");
-                        write_text(&dts_path, &dts_content)?;
-                    }
+            if emit_dts {
+                let file_str = path.display().to_string();
+                let (dts_content, dts_warnings) =
+                    lykn_lang::emitter::dts::emit_dts_module(&unit, &file_str);
+                for w in &dts_warnings {
+                    eprintln!("{w}");
                 }
+                if !dts_content.is_empty() {
+                    write_generated_dts(&js_path, &dts_content)?;
+                } else {
+                    remove_generated_dts(&js_path)?;
+                }
+            } else {
+                remove_generated_dts(&js_path)?;
             }
         }
     }
-    Ok(())
+    Ok(generated_outputs)
+}
+
+/// Remove a compiler-owned declaration paired with a Lykn output.
+fn remove_generated_dts(js_path: &Path) -> Result<(), DistError> {
+    let dts_path = js_path.with_extension("d.ts");
+    match fs::remove_file(&dts_path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(source) => Err(DistError::Io {
+            path: dts_path,
+            source,
+        }),
+    }
+}
+
+/// Refresh one compiler-owned declaration without following stale symlinks.
+fn write_generated_dts(js_path: &Path, contents: &str) -> Result<(), DistError> {
+    let dts_path = js_path.with_extension("d.ts");
+    match fs::symlink_metadata(&dts_path) {
+        Ok(metadata) if metadata.file_type().is_symlink() => {
+            fs::remove_file(&dts_path).map_err(|source| DistError::Io {
+                path: dts_path.clone(),
+                source,
+            })?;
+        }
+        Ok(metadata) if !metadata.file_type().is_file() => {
+            return Err(DistError::Io {
+                path: dts_path.clone(),
+                source: std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "compiler declaration path is not a regular file",
+                ),
+            });
+        }
+        Ok(_) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(source) => {
+            return Err(DistError::Io {
+                path: dts_path,
+                source,
+            });
+        }
+    }
+    if fs::read_to_string(&dts_path).is_ok_and(|existing| existing == contents) {
+        return Ok(());
+    }
+    write_text(&dts_path, contents)
 }
 
 /// Copy handwritten `.js` files from the package directory into `build_dir`.
@@ -2339,6 +2409,44 @@ fn copy_js_files(
     Ok(())
 }
 
+/// Copy declarations freshly generated for current, package-owned Lykn outputs.
+fn copy_generated_dts(
+    build_dir: &Path,
+    dist_dir: &Path,
+    generated_outputs: &HashSet<PathBuf>,
+    emit_dts: bool,
+) -> Result<HashSet<PathBuf>, DistError> {
+    let mut declarations = HashSet::new();
+    if !emit_dts {
+        return Ok(declarations);
+    }
+    for output in generated_outputs {
+        let mut declaration = output.clone();
+        declaration.set_extension("d.ts");
+        let source = build_dir.join(&declaration);
+        if !fs::symlink_metadata(&source).is_ok_and(|metadata| metadata.file_type().is_file()) {
+            continue;
+        }
+        let target = dist_dir.join(&declaration);
+        if target.exists() {
+            // Preserve an already staged declaration or package-owned asset.
+            continue;
+        }
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent).map_err(|source| DistError::Io {
+                path: parent.to_path_buf(),
+                source,
+            })?;
+        }
+        fs::copy(&source, &target).map_err(|source_error| DistError::Io {
+            path: source,
+            source: source_error,
+        })?;
+        declarations.insert(declaration);
+    }
+    Ok(declarations)
+}
+
 /// Copy compiled `.js` files from the build directory into the dist directory.
 fn copy_js_to_dist_from_build(
     build_dir: &Path,
@@ -2413,6 +2521,21 @@ fn generate_dts_stubs(dist_dir: &Path) -> Result<(), DistError> {
                 &path.with_file_name(&dts_name),
                 &format!("export * from \"./{js_name}\";\n"),
             )?;
+        }
+    }
+    Ok(())
+}
+
+/// Add inference stubs for runtime JS outputs that lack an admitted companion.
+fn generate_runtime_dts_stubs(dist_dir: &Path) -> Result<(), DistError> {
+    for path in package_files(dist_dir, |p| p.extension().is_some_and(|e| e == "js"))? {
+        if let Some(stem) = path.file_stem() {
+            let dts_name = format!("{}.d.ts", stem.to_string_lossy());
+            let js_name = path.file_name().unwrap().to_string_lossy();
+            let declaration = path.with_file_name(&dts_name);
+            if !declaration.exists() {
+                write_text(&declaration, &format!("export * from \"./{js_name}\";\n"))?;
+            }
         }
     }
     Ok(())
@@ -2608,6 +2731,7 @@ fn admitted_files(
     dist: &Path,
     pkg: &PackageConfig,
     outputs: &HashSet<PathBuf>,
+    generated_declarations: &HashSet<PathBuf>,
     assets: &[PathBuf],
     macro_module: bool,
     plugin: bool,
@@ -2645,6 +2769,15 @@ fn admitted_files(
         // Macro source modules need not have been compiled into JavaScript.
         if !macro_module || dist.join(output).is_file() {
             admit(output)?;
+            if !macro_module {
+                let mut declaration = output.clone();
+                declaration.set_extension("d.ts");
+                if generated_declarations.contains(&declaration)
+                    && dist.join(&declaration).is_file()
+                {
+                    admit(&declaration)?;
+                }
+            }
         }
     }
     if macro_module {
