@@ -11,7 +11,7 @@ was1/empty. No new source/Book product edits or helpers in another language.
 
 ## Actual commands and oracles
 
-From producer, genuine project.json{} and precreated target/site/dist/debug:
+From producer, genuine project.json{} and precreated target/site/dist and target/debug:
 
 ```sh
 lykn compile --strip-assertions packages/shortn-ui/ -o target/site/dist/
