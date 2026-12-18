@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Finite extension and response host
@@ -29,9 +29,10 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
-[cc-prompt-iteration01.md](cc-prompt-iteration01.md) is the current assignment:
-the first consolidated runtime review-return correction, issued 2026-12-18.
-Its predecessor [cc-prompt.md](cc-prompt.md) remains unchanged, as do S2's prompts.
+[cc-prompt-iteration02.md](cc-prompt-iteration02.md) is the current assignment:
+the second actual review-return correction, issued 2026-12-18, restricted to two
+finite-fixture inputs. Its predecessors [iteration01](cc-prompt-iteration01.md)
+and [cc-prompt.md](cc-prompt.md) remain unchanged, as do S2's prompts.
 Implement the eight open rows in [ledger.md](ledger.md), then independent review,
 actual native proof, close/bubble-up/retrospective. Do not stop at source presence
 or an extension init callback. Do not start any later slice before this closes.
@@ -41,7 +42,8 @@ or an extension init callback. Do not start any later slice before this closes.
 | Issued | Prompt | Predecessor | Reason / disposition |
 | --- | --- | --- | --- |
 | 2026-12-18 | [cc-prompt.md](cc-prompt.md) | none | Initial implementation; frozen runtime returned for four confirmed source/emission corrections. Other initial fixture/gate obligations carry forward, none accepted by source presence. |
-| 2026-12-18 | [cc-prompt-iteration01.md](cc-prompt-iteration01.md) | cc-prompt.md | Active: no-response finally guard, shared selector normalization, optional swap source and reserved-style dispatch. First actual review return of five; no reset. |
+| 2026-12-18 | [cc-prompt-iteration01.md](cc-prompt-iteration01.md) | cc-prompt.md | Runtime repairs independently clear at freeze02; full slice remains open. Superseded for current execution by iteration02; first actual return of five retained. |
+| 2026-12-18 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | cc-prompt-iteration01.md | Active: numeric500 meta config and actual public hx:release DOM witness in the same finite action. Second actual return of five; only index.html and activate-host.lykn may change in this return. |
 
 The independent [freeze01 review](artifacts/runtime-freeze01-crc-review.md)
 identifies those four defects against source8a807493/emittedf1d91418. It also
@@ -88,6 +90,29 @@ protocol/page/known-asset checks, exact internal-versus-public event names and
 observed held/restored ACK barriers. Actual timer-window evidence is required
 before RF04 closes; handle presence alone cannot discharge it. No packaging or
 archival work holds an otherwise valid native release.
+
+The first complete upstream finite-only freeze03 was independently reviewed in
+[this report](artifacts/finite-observer-freeze03-crc-review.md). Two confirmed
+fixture defects require iteration02: string `"500ms"` is not the numeric default
+passed to upstream's native timer, and a generic SSE after-message observation
+does not prove the public `hx:release` DOM dispatch/detail. Root approved numeric
+500 plus the actual named-event witness in the same action, with actual raw
+config type/value, browser timer handle and elapsed/no-abort/held state. The
+release ACK must consume that witness and the existing one-finally/settled-control
+observations. No product runtime or unrelated gate is changed or rerun.
+
+The [freeze03 archive](artifacts/finite-freeze03-evidence.tar.gz), SHA256
+b109075e4ea59106883f3acecb626c89482bf3f22192faf3ed89162221534277,
+preserves exact source/emission/serve-root/assets, protocol05 and HTTP captures,
+execution f502679e, and parked-process history. Parked session15643/PID95558
+stopped130 before any HTTP or browser interaction; port was verified free and
+freeze03 stayed immutable. There is no IAB result. Unsafe no-response observer
+and accepted-only ingress accounting remain explicit limitations for later
+disabled cancellation/rejection cells. Candidate package/forms remain pending.
+Author readiness: CRC completed the whole finite-positive source/emission review;
+CDC verified the numeric setup cause and same-action public-event discriminator,
+retained scope/known limits and clarified actual CC-server/root-IAB ownership.
+All8 rows remain open; actual charged return count is2 of5.
 
 CDC inspected the current runtime request/attribute/swap/cleanup functions and
 pinned upstream host/response/finite-consumer code. Consequential choices:
@@ -189,6 +214,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.4 — Issue the consolidated two-path finite-fixture return02,
+  preserve complete freeze03 and stopped parked process, retain prior proof
+  applicability and all8 pending criteria without unrelated reruns.
 
 - 2026-12-18 v1.3 — Retain independently cleared runtime correction and real
   backend proof, authorize the already permitted finite-first immutable batch,
