@@ -58,7 +58,9 @@ or an extension init callback. Do not start any later slice before this closes.
 records source8b75483d/treeb05614c1, exact corrected source/emission and static
 CRC/gate reconciliation, qualified metadata-only commit correction, and pending
 A native acceptance. Root approved starting a fresh explicit Luna/high B CC now
-while the live guard catches up. Its actual context ID follows dispatch; the
+while the live guard catches up. Actual fresh B context is
+`/root/htmx_v4_cdc/v4_a09_s03_b_cc`, explicitly spawned gpt-6-luna/high with
+fork_turns none after opening b5f5e44d; the
 existing A CC owns controls-* and port8140, B owns only new response-* and the
 two named docs with separate port8141. CRC remains independent/no-fix; root owns
 IAB and CDC serializes browser release. No shared source writes, source/runtime
