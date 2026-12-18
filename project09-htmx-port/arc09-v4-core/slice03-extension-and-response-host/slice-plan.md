@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Finite extension and response host
@@ -29,11 +29,33 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
-[cc-prompt.md](cc-prompt.md) is the initial implementation assignment, issued
-2026-12-18, no predecessor in S03. S2's prompts remain historical and unchanged.
+[cc-prompt-iteration01.md](cc-prompt-iteration01.md) is the current assignment:
+the first consolidated runtime review-return correction, issued 2026-12-18.
+Its predecessor [cc-prompt.md](cc-prompt.md) remains unchanged, as do S2's prompts.
 Implement the eight open rows in [ledger.md](ledger.md), then independent review,
 actual native proof, close/bubble-up/retrospective. Do not stop at source presence
 or an extension init callback. Do not start any later slice before this closes.
+
+### Assignment history
+
+| Issued | Prompt | Predecessor | Reason / disposition |
+| --- | --- | --- | --- |
+| 2026-12-18 | [cc-prompt.md](cc-prompt.md) | none | Initial implementation; frozen runtime returned for four confirmed source/emission corrections. Other initial fixture/gate obligations carry forward, none accepted by source presence. |
+| 2026-12-18 | [cc-prompt-iteration01.md](cc-prompt-iteration01.md) | cc-prompt.md | Active: no-response finally guard, shared selector normalization, optional swap source and reserved-style dispatch. First actual review return of five; no reset. |
+
+The independent [freeze01 review](artifacts/runtime-freeze01-crc-review.md)
+identifies those four defects against source8a807493/emittedf1d91418. It also
+preserves and withdraws the reviewer's mistaken missing-extensions-default
+allegation: the exact frozen default already exists, so no such fix is assigned.
+[Frozen source, emission and check/compile logs](artifacts/runtime-freeze01.tar.gz)
+are retained (SHA256 fea7b83720ac6be9b4d1598e6069cad8513dd33dd56f951444e41bc8373faa89).
+No native or row acceptance is implied. The return reuses existing production
+helpers and the approved finite scope; it does not implement S06 styles or the
+remaining public API. Binding real held-before-headers abort and after-headers
+extensionPromise rejection are distinct lifecycle discriminators. Author readiness:
+CRC completed the exact frozen source/emission comparison and executable repair
+recipe; CDC checked causes, scope, false observation, real oracles and the final
+prompt before issue. All8 rows stay open.
 
 CDC inspected the current runtime request/attribute/swap/cleanup functions and
 pinned upstream host/response/finite-consumer code. Consequential choices:
@@ -135,6 +157,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.2 — Issue the first consolidated runtime review return, preserve
+  exact failed frozen inputs/review and corrected reviewer allegation, retain
+  all8 open rows and the complete initial native/gate obligations.
 
 - 2026-12-18 v1.1 — Record actual distinct explicitly selected contributor
   contexts after opening commit; both confirmed clean source9145 intake before
