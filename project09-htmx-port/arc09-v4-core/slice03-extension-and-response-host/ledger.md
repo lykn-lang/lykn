@@ -135,7 +135,10 @@ actual parser/build reconciliation, and still-pending A fresh guard/native proof
 Root approved fresh explicit Luna/high B authoring while that guard catches up.
 A remains with its existing owner; B may change only response-* and the two
 named docs, with separate port8141. No runtime/shared fixture changes or IAB
-authority transfers. Actual B context follows dispatch. All8 RFs remain OPEN;
+authority transfers. Actual B context is `/root/htmx_v4_cdc/v4_a09_s03_b_cc`,
+fresh explicitly spawned gpt-6-luna/high, fork_turns none, after opening
+b5f5e44d3009d1e421d68fdff82f31a660f14a28. Distinct independent CRC remains
+`/root/htmx_v4_cdc/v4_a09_s03_crc`. All8 RFs remain OPEN;
 actual correction count remains3/5 and final-tree full make check stays owed.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
