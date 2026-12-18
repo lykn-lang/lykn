@@ -60,7 +60,7 @@ pub struct AtomData {
     qualified_pattern: Option<QualifiedPatternId>,
     /// Private authority minted by the strict Source emitter for the two ADT
     /// initializer operations eligible for native stable-host hints.
-    native_initializer: Option<NativeInitializerMark>,
+    native_initializer: Option<Box<NativeInitializerMark>>,
 }
 
 /// Roles in the compiler-owned native initializer proof. These are never
@@ -396,13 +396,13 @@ impl SExpr {
 
     pub(crate) fn mark_native_initializer(&mut self, mark: NativeInitializerMark) {
         if let SExpr::Atom(atom) = self {
-            atom.native_initializer = Some(mark);
+            atom.native_initializer = Some(Box::new(mark));
         }
     }
 
     pub(crate) fn native_initializer_mark(&self) -> Option<NativeInitializerMark> {
         match self {
-            SExpr::Atom(atom) => atom.native_initializer,
+            SExpr::Atom(atom) => atom.native_initializer.as_deref().copied(),
             _ => None,
         }
     }
