@@ -1,0 +1,238 @@
+test/tests/unit/trigger.js:3:    it('triggers event on element', function () {
+test/tests/unit/trigger.js:11:    it('passes detail object', function () {
+test/tests/unit/trigger.js:19:    it('bubbles by default', function () {
+test/tests/unit/trigger.js:28:    it('can disable bubbling', function () {
+test/tests/unit/trigger.js:37:    it('returns true when not cancelled', function () {
+test/tests/unit/trigger.js:43:    it('returns false when event prevented', function () {
+test/tests/unit/trigger.js:50:    it('works with selector string', function () {
+test/tests/unit/trigger.js:58:    it('triggers on document when element not connected', function () {
+test/tests/unit/__handleTriggerHeader.js:11:    it('triggers single event from simple string', function () {
+test/tests/unit/__handleTriggerHeader.js:21:    it('triggers multiple events from comma-separated string', function () {
+test/tests/unit/__handleTriggerHeader.js:38:    it('trims whitespace from event names', function () {
+test/tests/unit/__handleTriggerHeader.js:48:    it('triggers event with detail from JSON object', function () {
+test/tests/unit/__handleTriggerHeader.js:60:    it('triggers event with simple value from JSON object', function () {
+test/tests/unit/__handleTriggerHeader.js:71:    it('triggers multiple events from JSON object', function () {
+test/tests/unit/__handleTriggerHeader.js:85:    it('uses custom target from JSON detail', function () {
+test/tests/unit/__handleTriggerHeader.js:97:    it('silently skips if target not found', function () {
+test/tests/unit/__handleTriggerHeader.js:108:    it('uses document.body if element is not connected', function () {
+test/tests/unit/__handleTriggerHeader.js:122:    it('passes through object detail as-is when it is an object', function () {
+test/tests/unit/__handleTriggerHeader.js:134:    it('wraps non-object detail in value property', function () {
+test/tests/unit/__handleTriggerHeader.js:144:    it('works with hx-on listeners using from:body', function () {
+test/tests/unit/__handleTriggerHeader.js:159:    it('exposes scalar event detail as value in hx-on handlers', function () {
+test/tests/unit/__handleTriggerHeader.js:174:    it('exposes nested event detail properties in hx-on handlers', function () {
+test/tests/unit/__handleTriggerHeader.js:190:    it('fires multiple events with independent detail values for hx-on handlers', function () {
+test/tests/unit/__handleTriggerHeader.js:206:    it('dispatches targeted events to the selected element', function () {
+test/tests/unit/process.js:11:    it('initializes element with hx-get', function () {
+test/tests/unit/process.js:17:    it('initializes descendant elements', function () {
+test/tests/unit/process.js:24:    it('initializes boosted elements', function () {
+test/tests/unit/process.js:30:    it('processes hx-on attributes', function () {
+test/tests/unit/process.js:37:    it('ignores elements with hx-ignore', function () {
+test/tests/unit/process.js:44:    it('ignores descendants of hx-ignore', function () {
+test/tests/unit/process.js:51:    it('processes element itself if it matches', function () {
+test/tests/unit/process.js:57:    it('triggers htmx:before:process event', function () {
+test/tests/unit/process.js:65:    it('triggers htmx:after:process event', function () {
+test/tests/unit/process.js:73:    it('ignores hx-on: attributes under hx-ignore', function () {
+test/tests/unit/process.js:81:    it('hx-on:htmx:after:init fires during process', function () {
+test/tests/unit/process.js:87:    it('processes elements inside a ShadowRoot', function () {
+test/tests/unit/process.js:96:    it('skips processing if htmx:before:process is cancelled', function () {
+test/tests/unit/process.js:105:    it('hx-trigger="load" does not re-fire on re-process', function () {
+test/tests/unit/process.js:115:    it('process(elt, true) picks up a changed hx-trigger value', async function () {
+test/tests/unit/process.js:137:    it('process(parent, true) reprocesses descendants with mutated hx-on', function () {
+test/tests/unit/process.js:149:    it('process(elt, true) unwires a removed hx-on attribute', function () {
+test/tests/unit/process.js:160:    it('process(elt, true) mid-request keeps the indicator wired to the running request', async function () {
+test/tests/unit/process.js:170:    it('cleanup fires before:cleanup and after:cleanup exactly once per element', async function () {
+test/tests/unit/process.js:179:    it('cleanup fires exactly once per element in nested tree (no double-fire)', async function () {
+test/tests/unit/process.js:204:    it('initialize() processes document.body', function() {
+test/tests/unit/process.js:212:    it('initialize() is idempotent - calling twice does not double-register history listeners', function() {
+test/tests/unit/__extractHxHeaders.js:11:    it('extracts HX headers from response', function () {
+test/tests/unit/__extractHxHeaders.js:31:    it('converts header names to lowercase and removes hyphens', function () {
+test/tests/unit/__extractHxHeaders.js:51:    it('handles empty headers', function () {
+test/tests/unit/__extractHxHeaders.js:65:    it('only extracts headers that start with HX-', function () {
+test/tests/unit/__extractHxHeaders.js:87:    it('handles case-insensitive HX- prefix', function () {
+test/tests/unit/__extractHxHeaders.js:107:    it('overwrites existing ctx.hx object', function () {
+test/tests/unit/__trigger.js:11:    it('triggers event on element', function () {
+test/tests/unit/__trigger.js:19:    it('passes detail object', function () {
+test/tests/unit/__trigger.js:27:    it('bubbles by default', function () {
+test/tests/unit/__trigger.js:36:    it('can disable bubbling', function () {
+test/tests/unit/__trigger.js:45:    it('returns true when not cancelled', function () {
+test/tests/unit/__trigger.js:51:    it('returns false when event prevented', function () {
+test/tests/unit/__trigger.js:58:    it('works with selector string', function () {
+test/tests/unit/__trigger.js:66:    it('handles colon in event name', function () {
+test/tests/unit/__trigger.js:74:    it('adjusts meta character when configured', function () {
+test/tests/unit/__trigger.js:85:    it('handles empty detail object by default', function () {
+test/tests/unit/__trigger.js:93:    it('works with document element', function () {
+test/tests/unit/__trigger.js:101:    it('preserves detail properties', function () {
+test/tests/unit/__trigger.js:116:    it('event is composed', function () {
+test/tests/unit/__trigger.js:132:    it('event is cancelable', function () {
+test/tests/unit/parseInterval.js:3:    it('parses milliseconds', function () {
+test/tests/unit/parseInterval.js:9:    it('parses seconds', function () {
+test/tests/unit/parseInterval.js:15:    it('parses minutes', function () {
+test/tests/unit/parseInterval.js:21:    it('parses decimal values', function () {
+test/tests/unit/parseInterval.js:27:    it('defaults to milliseconds when no unit specified', function () {
+test/tests/unit/parseInterval.js:33:    it('handles decimal without unit', function () {
+test/tests/unit/parseInterval.js:38:    it('returns undefined for invalid input', function () {
+test/tests/unit/parseInterval.js:44:    it('returns undefined for null', function () {
+test/tests/unit/parseInterval.js:48:    it('returns undefined for undefined', function () {
+test/tests/unit/parseInterval.js:52:    it('returns undefined for invalid unit', function () {
+test/tests/unit/parseInterval.js:57:    it('returns undefined for negative values', function () {
+test/tests/unit/parseInterval.js:62:    it('handles zero', function () {
+test/tests/unit/parseInterval.js:68:    it('handles very large numbers', function () {
+test/tests/unit/parseInterval.js:73:    it('returns undefined for strings with spaces', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:17:    it('returns false when no headers to handle', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:28:    it('returns false when only hx-trigger is present', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:43:    it('keeps commas in plain HX-Location paths', function() {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:60:    it('parses an HCON HX-Location value', function() {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:77:    it('honors HX-Location replace without pushing', async function() {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:126:    it('calls location.reload() on HX-Refresh: true', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:141:    it('does not reload on HX-Refresh: false', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:157:    it('sets location.href on HX-Redirect', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:176:    it('calls ajax on HX-Location with simple path', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:203:    it('calls ajax on HX-Location with JSON config', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:231:    it('calls ajax on HX-Location with HCON config', function () {
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:258:    it('respects push:false in HX-Location', function () {
+test/tests/unit/__handleStatusCodes.js:11:    it('sets swap to none for 204 status', function () {
+test/tests/unit/__handleStatusCodes.js:26:    it('sets swap to none for 304 status', function () {
+test/tests/unit/__handleStatusCodes.js:41:    it('does not change swap for 200 status', function () {
+test/tests/unit/__handleStatusCodes.js:56:    it('applies hx-status:404 override', function () {
+test/tests/unit/__handleStatusCodes.js:71:    it('applies hx-status:4xx pattern match', function () {
+test/tests/unit/__handleStatusCodes.js:86:    it('applies hx-status:5xx pattern match', function () {
+test/tests/unit/__handleStatusCodes.js:101:    it('prefers exact match over pattern match', function () {
+test/tests/unit/__handleStatusCodes.js:116:    it('parses target modifier in hx-status value', function () {
+test/tests/unit/__handleStatusCodes.js:135:    it('can set multiple ctx properties with hx-status', function () {
+test/tests/unit/__handleStatusCodes.js:154:    it('hx-status can override any ctx property', function () {
+test/tests/unit/swap.js:4:    it('prepend normalizes to afterbegin', function () {
+test/tests/unit/swap.js:8:    it('append normalizes to beforeend', function () {
+test/tests/unit/swap.js:12:    it('before normalizes to beforebegin', function () {
+test/tests/unit/swap.js:16:    it('after normalizes to afterend', function () {
+test/tests/unit/swap.js:20:    it('new terminology works with modifiers', function () {
+test/tests/unit/swap.js:28:    it('swaps in plain content properly', async function () {
+test/tests/unit/swap.js:33:    it('swaps in html content properly', async function () {
+test/tests/unit/swap.js:40:    it('initializes htmx content properly', async function () {
+test/tests/unit/swap.js:48:    it('swaps in plain content properly w/outerHTML', async function () {
+test/tests/unit/swap.js:54:    it('swaps in html content properly w/outerHTML', async function () {
+test/tests/unit/swap.js:62:    it('replaces target element w/outerHTML', async function () {
+test/tests/unit/swap.js:71:    it('inserts before target w/beforebegin', async function () {
+test/tests/unit/swap.js:80:    it('inserts plain text before target w/beforebegin', async function () {
+test/tests/unit/swap.js:87:    it('prepends content inside target w/afterbegin', async function () {
+test/tests/unit/swap.js:95:    it('prepends plain text inside target w/afterbegin', async function () {
+test/tests/unit/swap.js:101:    it('appends content inside target w/beforeend', async function () {
+test/tests/unit/swap.js:109:    it('appends plain text inside target w/beforeend', async function () {
+test/tests/unit/swap.js:116:    it('inserts after target w/afterend', async function () {
+test/tests/unit/swap.js:125:    it('inserts plain text after target w/afterend', async function () {
+test/tests/unit/swap.js:132:    it('executes script w/innerHTML', async function () {
+test/tests/unit/swap.js:139:    it('executes script w/outerHTML', async function () {
+test/tests/unit/swap.js:147:    it('executes script w/beforebegin', async function () {
+test/tests/unit/swap.js:155:    it('executes script w/afterbegin', async function () {
+test/tests/unit/swap.js:163:    it('executes script w/beforeend', async function () {
+test/tests/unit/swap.js:171:    it('executes script w/afterend', async function () {
+test/tests/unit/swap.js:179:    it('swaps oob content', async function () {
+test/tests/unit/swap.js:186:    it('swaps oob with outerHTML', async function () {
+test/tests/unit/swap.js:192:    it('swaps oob with innerHTML', async function () {
+test/tests/unit/swap.js:199:    it('swaps partial with default target', async function () {
+test/tests/unit/swap.js:204:    it('swaps partial with custom target', async function () {
+test/tests/unit/swap.js:210:    it('swaps partial with custom swap style', async function () {
+test/tests/unit/swap.js:216:    it('executes script in oob swap', async function () {
+test/tests/unit/swap.js:224:    it('executes script in partial', async function () {
+test/tests/unit/swap.js:231:    it('executes script when wrapped in html tag', async function () {
+test/tests/unit/swap.js:238:    it('executes script when wrapped in body tag', async function () {
+test/tests/unit/swap.js:245:    it('replaces attributes when swapping element with same id', async function () {
+test/tests/unit/swap.js:253:    it('CSS transitions do not reset radio checked state', async function () {
+test/tests/unit/swap.js:273:    it('triggers CSS transitions during swap', async function () {
+test/tests/unit/swap.js:285:    it('triggers htmx:before:swap event', async function () {
+test/tests/unit/swap.js:294:    it('triggers htmx:after:swap event', async function () {
+test/tests/unit/swap.js:303:    it('triggers htmx:after:settle event', async function () {
+test/tests/unit/swap.js:312:    it('bubbles settle events up from replacement element after outerHTML swap', async function () {
+test/tests/unit/swap.js:326:    it('bubbles settle events after outerHTML swap when target has no previous sibling', async function () {
+test/tests/unit/swap.js:337:    it('bubbles settle events when outerHTML replacement content starts with a text node', async function () {
+test/tests/unit/swap.js:348:    it('bubbles settle events when outerHTML target comes after a text node', async function () {
+test/tests/unit/swap.js:360:    it('bubbles settle events when outerHTML swap empties the parent (empty fragment, sole child)', async function () {
+test/tests/unit/swap.js:372:    it('bubbles settle events when target follows a text node AND replacement starts with a text node', async function () {
+test/tests/unit/swap.js:383:    it('triggers view transition events with transition:true', async function () {
+test/tests/unit/swap.js:403:    it('does not update history when htmx:before:swap is cancelled', async function () {
+test/tests/unit/swap.js:420:    it('does not fire htmx:after:swap when htmx:before:swap is cancelled', async function () {
+test/tests/unit/swap.js:432:    it('does not update title when htmx:before:swap is cancelled', async function () {
+test/tests/unit/swap.js:443:    it('does not set title when swap is none', async function () {
+test/tests/unit/swap.js:449:    it('does not set title when hx-swap=none on element', async function () {
+test/tests/unit/swap.js:460:    it('does not set title for 204 no-swap status code response', async function () {
+test/tests/unit/swap.js:471:    it('sets document title from response', async function () {
+test/tests/unit/swap.js:478:    it('ignores title when ignoreTitle:true modifier is set', async function () {
+test/tests/unit/swap.js:484:    it('ignores title when ignoreTitle:true is set on a partial hx-swap', async function () {
+test/tests/unit/swap.js:491:    it('ignores title when ignoreTitle:true is set via hx-reswap (ctx.swap)', async function () {
+test/tests/unit/swap.js:497:    it('sets title from fragment without html/body tags', async function () {
+test/tests/unit/swap.js:504:    it('does not set title when response has no title tag', async function () {
+test/tests/unit/swap.js:510:    it('sets title with oob swap', async function () {
+test/tests/unit/swap.js:518:    it('sets title with partial swap', async function () {
+test/tests/unit/swap.js:526:    it('swaps partial from full html document response', async function () {
+test/tests/unit/swap.js:532:    it('does not blank target when full html document response contains only hx-partial', async function () {
+test/tests/unit/swap.js:539:    it('sets title from full html document response with only hx-partial', async function () {
+test/tests/unit/swap.js:547:    it('sets title from body tag response', async function () {
+test/tests/unit/swap.js:554:    it('decodes HTML entities in title', async function () {
+test/tests/unit/swap.js:561:    it('does not swap title tag into page content', async function () {
+test/tests/unit/swap.js:567:    it('supports autofocus', async function () {
+test/tests/unit/swap.js:573:    it('swaps both main target and partial target when both are present', async function () {
+test/tests/unit/swap.js:583:    it('swaps only partial target when response contains only partial', async function () {
+test/tests/unit/swap.js:593:    it('does not swap main target when partial target is not found', async function () {
+test/tests/unit/swap.js:602:    it('does not swap main target when only whitespace and partial present', async function () {
+test/tests/unit/swap.js:612:    it('swaps both targets when empty element and partial present', async function () {
+test/tests/unit/swap.js:622:    it('swaps both targets when plain text and partial present', async function () {
+test/tests/unit/swap.js:632:    it('restores focus after innerHTML swap when element has same id', async function () {
+test/tests/unit/swap.js:645:    it('focusScroll:true scrolls the restored focused element into view', async function () {
+test/tests/unit/swap.js:669:    it('restores focus after outerHTML swap when element has same id', async function () {
+test/tests/unit/swap.js:682:    it('does not restore focus when focused element has no id', async function () {
+test/tests/unit/swap.js:692:    it('does not restore focus when new content lacks matching id', async function () {
+test/tests/unit/swap.js:702:    it('does not restore focus for morph swaps', async function () {
+test/tests/unit/swap.js:714:    it('__insertContent accepts string swapSpec', async function () {
+test/tests/unit/swap.js:722:    it('outerSync cleans up powered children before replacing them', async function() {
+test/tests/unit/swap.js:740:    it('outerSync adds hx-get to root element and initializes it', async function () {
+test/tests/unit/swap.js:759:    it('outerSync removes hx-get from root element and old handler no longer fires', async function () {
+test/tests/unit/swap.js:787:    it('outerSync changes hx-trigger on root element and new trigger fires', async function () {
+test/tests/unit/swap.js:817:    it('hx-partial hx-target resolves closest relative to sourceElement', async function () {
+test/tests/unit/swap.js:827:    it('swaps partial to all elements matching a class selector', async function () {
+test/tests/unit/swap.js:833:    it('swapEmpty:false prevents main swap when response is only oob', async function () {
+test/tests/unit/swap.js:840:    it('swapEmpty:false prevents main swap when response is only partials', async function () {
+test/tests/unit/swap.js:847:    it('swapEmpty:true forces main swap even on empty response with partials', async function () {
+test/tests/unit/swap.js:854:    it('swapEmpty:false still swaps main target when response has real content alongside oob', async function () {
+test/tests/unit/swap.js:861:    it('by default (allowEmptySwapAfterOOB:false), oob-only response prevents main swap', async function () {
+test/tests/unit/swap.js:874:    it('allowEmptySwapAfterOOB:true allows empty main swap after oob extraction', async function () {
+test/tests/unit/swap.js:887:    it('partials always prevent empty main swap regardless of allowEmptySwapAfterOOB', async function () {
+test/tests/unit/swap.js:900:    it('swapEmpty modifier overrides allowEmptySwapAfterOOB config', async function () {
+test/tests/unit/swap.js:913:    it('restores focus to textarea after innerHTML swap', async function () {
+test/tests/unit/swap.js:927:    it('cleans up htmx-powered descendants on textContent swap', async function() {
+test/tests/unit/swap.js:951:    it('handles web component that throws on focus during restoration', async function() {
+test/tests/unit/swap.js:970:    it('swap works with transition:true when startViewTransition is unavailable', async function() {
+test/tests/unit/swap.js:987:    it('catches error when view transition is aborted', async function() {
+test/tests/unit/swap.js:1005:    it('uses array result from extension handle_swap', async function() {
+test/tests/unit/bootstrap.js:2:    it("Test that fragment parsing works as expected", function() {
+test/tests/unit/bootstrap.js:15:    it("__makeFragment handles multiple partials", function() {
+test/tests/unit/bootstrap.js:27:    it("__makeFragment extracts title from HTML", function() {
+test/tests/unit/bootstrap.js:34:    it("__makeFragment handles body tag response", function() {
+test/tests/unit/bootstrap.js:41:    it("__makeFragment handles fragment response", function() {
+test/tests/unit/bootstrap.js:49:    it("__attributeValue returns direct attribute value", function() {
+test/tests/unit/bootstrap.js:55:    it("__attributeValue returns inherited attribute from element", function() {
+test/tests/unit/bootstrap.js:61:    it("__attributeValue prefers direct attribute over inherited", function() {
+test/tests/unit/bootstrap.js:67:    it("__attributeValue finds inherited attribute on parent", function() {
+test/tests/unit/bootstrap.js:74:    it("__attributeValue returns default when attribute not found", function() {
+test/tests/unit/bootstrap.js:80:    it("__parseTriggerSpecs parses simple event", function() {
+test/tests/unit/bootstrap.js:87:    it("__parseTriggerSpecs parses event with option", function() {
+test/tests/unit/bootstrap.js:95:    it("__parseTriggerSpecs parses event with multiple options", function() {
+test/tests/unit/bootstrap.js:104:    it("__parseTriggerSpecs parses event with boolean opts", function() {
+test/tests/unit/bootstrap.js:113:    it("__parseTriggerSpecs parses event with options and boolean opts", function() {
+test/tests/unit/bootstrap.js:123:    it("__parseTriggerSpecs parses multiple events", function() {
+test/tests/unit/bootstrap.js:131:    it("__parseTriggerSpecs parses multiple events with options", function() {
+test/tests/unit/bootstrap.js:141:    it("__parseTriggerSpecs parses event filter", function() {
+test/tests/unit/bootstrap.js:148:    it("__parseTriggerSpecs parses event filter with spaces", function() {
+test/tests/unit/bootstrap.js:155:    it("__parseTriggerSpecs parses event with from option", function() {
+test/tests/unit/bootstrap.js:163:    it("__parseTriggerSpecs throws on unterminated filter", function() {
+test/tests/unit/bootstrap.js:169:    it("__parseTriggerSpecs handles complex real-world spec", function() {
+test/tests/unit/bootstrap.js:179:    it("__parseTriggerSpecs handles complex real-world spec w string and preserves spaces in string", function() {
+test/tests/unit/bootstrap.js:189:    it("public API surface remains stable", function() {
+test/tests/unit/bootstrap.js:232:    it('indicatorStyleSheet is set after construction when includeIndicatorCSS is true', function() {
+test/tests/unit/bootstrap.js:237:    it('__initRequestIndicatorCss does not throw when CSSStyleSheet is unavailable', function() {
+test/tests/unit/bootstrap.js:247:    it('constructor uses setTimeout when document is already loaded', async function() {
+test/tests/unit/__attributeValue.js:3:    it(':append modifier appends to inherited value', function () {
+test/tests/unit/__attributeValue.js:14:    it(':append modifier works without inherited value', function () {
+test/tests/unit/__attributeValue.js:20:    it(':append modifier works with multiple inheritance levels', function () {
+test/tests/unit/__attributeValue.js:33:    it(':inherited still works normally', function () {
+test/tests/unit/__attributeValue.js:44:    it('direct attribute takes precedence over :append', function () {
+test/tests/unit/__attributeValue.js:55:    it(':inherited:append modifier works', function () {
+test/tests/unit/__attributeValue.js:68:    it(':inherited:append can be inherited by descendants', function () {

@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.16"
+version: "1.17"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,14 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current gate, 2026-12-18:** [S03 open handoff](slice03-extension-and-response-host/artifacts/iteration10-open-handoff.md)
+preserves all four B native modes passed (68actions/60HTTP/180 ordered ACKs),
+but exact final-tree make check at source d0fc91e2 failed at source lint before
+tests. Two redundant server bindings have an independent proposal only; no
+additional repair is authorized after five returns+one approved round. All8
+S03/all10 VC rows remain OPEN, source clean/servers stopped; no S04/Arc04,
+publication or integration. Native/protocol retention remains explicitly scoped.
 
 **Current assignment, 2026-12-18:** [S03 finite extension/response host](slice03-extension-and-response-host/cc-prompt.md)
 opens after committed S2 close40d9e88c. Root approved four real live init API

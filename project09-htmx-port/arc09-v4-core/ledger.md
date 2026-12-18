@@ -1,5 +1,14 @@
 # Arc09 v4 core composition ledger
 
+**Current gate, 2026-12-18:** [S03 open checkpoint](slice03-extension-and-response-host/artifacts/iteration10-open-handoff.md)
+records full B upstream/candidate ESM/classic pass at68native actions/60HTTP
+cases/180acceptedACKs, final docs source d0fc91e2 and failed required makecheck
+(two source shadow warnings; tests unrun). All8S03/all10VC rows remain OPEN.
+Minimal two-bind fixture proposal is independently reviewed, not applied or
+authorized; five returns+one approved round preserved. Source clean/all owned
+servers stopped, no S04/Arc04 or publication/integration. Do not infer whole
+family acceptance or fresh execution from retained static applicability.
+
 **Current execution, 2026-12-18:** [S03 initial prompt](slice03-extension-and-response-host/cc-prompt.md)
 opens after local S2 close40d9e88c on source9145. All8 S03/all10 composition rows
 remain OPEN. Real finite host/original-consumer cut has explicit15-field owners,

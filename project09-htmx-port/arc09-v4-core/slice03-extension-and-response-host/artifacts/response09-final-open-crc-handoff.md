@@ -1,0 +1,17 @@
+# S03 final open-evidence handoff (CRC)
+
+Date: 2026-12-18. Read-only record; no source edit, replay, browser/server action, or gate rerun.
+
+## Four-mode B evidence method and limits
+
+The underlying inputs are the four retained root operator notes plus each mode's `final-health.json` and `final-receipts.json`, as listed in `response09-four-mode-independent-crc-reconciliation.md` (report SHA256 `84c4217be833b8d9d2ec93d42a7926abdf7712c3042641a8d131ff0f3878286f`). My prior review was a bounded direct human read-through of the saved raw JSON and root notes, comparing per-mode rows, request/arrival sequences, fields, and ACK stage order. The command transcript or a machine-readable projection recipe for that inspection was not retained. Therefore the ACK projection fingerprint and per-file 30 duplicated field counts in that report are reviewer-recorded comparisons, not a reproducible verifier receipt; I do not claim an independently rerunnable extraction command. No Python, JavaScript/Node, jq, or shell JSON-processing helper was used or authored for this review. Preserve the primary raw files and treat root's IAB notes separately from raw HTTP evidence.
+
+## Crosswalk disposition
+
+The provisional crosswalk SHA `f25a09efdd0607f5cc004b7ee7836ad9c4996f2daaf92012e3890edfe9d934fd` preserves distinct 238 declaration, 1,846 lexical declaration, 88 configured runner, 128 reference, 23 config, internal 15, and public 15 populations; it keeps upstream declarations unrun, the S2 356-owner union and shared/hostile unrun owners, 304 unrun, and all eight RFs OPEN. Its RF01/RF04 wording should distinguish completed root-observed four-mode outcomes from still-pending independent whole-RF review/canonical disposition. The exact make-check logs end with `make: *** [lint] Error 1`; test stages did not run. `test/surface/*.lykn: ok` lines are lint/source-pass output. Reviewer note: `iteration10-crosswalk-crc-disposition.md`, SHA `fd695f555a5b9dee3034f226b90f75cba831c45eba98f52bc5882ef3374df123`.
+
+## Final gate failure and minimal prospective repair
+
+At exact source HEAD `d0fc91e26bccb57dc633d8caab341cd01812b205` / tree `11c293975bb440ac773114d7e4e4ae82dbe296bb`, `make check` exited 2 at lint. Retained raw stdout/stderr SHA256 are `a2786ff6650e5880160889554c42360c8254c746c36667dfc4a740f728159f72` and `3ac0c78befc6ffe674c154aee49f3bba1acb46a55d28c7b42338032714eb4049`. `response-server.lykn:360–361` redeclares `page-url` and `nonce` already bound in the same handler from the identical `entry:hxCurrentUrl`; the branch is synchronous, with no intervening mutation/await. Proposed minimal repair, not applied: delete only the two inner redundant bindings and keep the map's `:nonce nonce` using the outer value. Full source/emission diagnosis: `response09-server-shadow-lint-diagnosis.md`, SHA `b3d3d81b93bf9c6d9ad1110ed330c1d18349bad3e9232eb8729a813479407a2c`.
+
+If authorized and applied, required gates are focused Lykn check/lint/compile/build, inspect the emitted handler and exact two-line delta, then one exact-final-tree `make check`. The prior protocol/native evidence is statically applicable because the same nonce is stored and no status, response, event, DOM, or ACK semantics change; it remains prior evidence, not a rerun or gate pass. No 304 native evidence is claimed. All eight S03 RFs remain OPEN pending corrected source, final gate success, crosswalk canonicalization, and independent whole-slice close.
