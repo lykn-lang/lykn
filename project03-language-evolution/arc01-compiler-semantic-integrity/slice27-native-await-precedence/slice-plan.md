@@ -46,3 +46,7 @@ AP-01 through AP-03 are done. The
 and [retrospective](cdc-retrospective.md) record the exact replays,
 tests, and released scoped-let finding. The accepted commit is
 published on the task branch.
+
+The [promotion receipt](artifacts/promotion-receipt.md) records
+the exact direct fast-forward to `be18fd34` on `release/0.6.x`,
+the independent release gate and all six successful hosted CI jobs.

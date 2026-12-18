@@ -42,6 +42,10 @@ The [closing report](arc01-compiler-semantic-integrity/slice27-native-await-prec
 records the repair and unchanged original S14 replay. Release
 integration of this task remains pending.
 
+The [S27 promotion](arc01-compiler-semantic-integrity/slice27-native-await-precedence/artifacts/promotion-receipt.md)
+is now live on `release/0.6.x` at exact `be18fd34`, with
+independent release validation and all six hosted CI jobs green.
+
 ### Await inside scoped let on the public Source routes — 2026-12-17
 
 Arc01 S27's independent preparation isolated a seven-line Source
@@ -54,6 +58,11 @@ Public and browser emit await inside a synchronous IIFE and exit
 all six route receipts are in the [S27 evidence](arc01-compiler-semantic-integrity/slice27-native-await-precedence/closing-report.md#separate-scoped-let-finding).
 This finding concerns the [scoped-let lowering contract](arc07-scoped-let/artifacts/scoped-let-design.md).
 Repair scope and release placement remain open.
+
+Duncan opened [Arc01 S28](arc01-compiler-semantic-integrity/slice28-scoped-let-await/slice-plan.md)
+after green S27 CI. The current baseline confirms related
+native/public value and typed-tail failures within the existing
+scoped-let completion contract.
 
 ### Structural usefulness warning scoped — 2026-12-14
 

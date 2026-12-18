@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.43"
+version: "0.44"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,16 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S28 scoped let await completion — 2026-12-17
+
+The [S27 promotion receipt](slice27-native-await-precedence/artifacts/promotion-receipt.md)
+records exact release `be18fd34` and green hosted CI. Duncan
+authorized [S28](slice28-scoped-let-await/slice-plan.md) to correct
+scoped-let statement/value await completion under Arc07's existing
+lexical contract. The released value and typed-tail witnesses
+extend the original statement reproduction. This is a bounded
+compiler repair, with prior Book and arc dispositions preserved.
 
 ## S27 native await precedence — 2026-12-17
 
