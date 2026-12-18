@@ -482,7 +482,7 @@
           (not completed-sentinel:isConnected)
           (!= (document:getElementById "completed-sentinel") completed-sentinel)
           (!= saved-target:textContent "completed-original")
-          (!= completed-sentinel:textContent (express completed-sentinel-text))
+          (!= completed-sentinel:textContent completed-sentinel-text)
           (not (express completed-trigger-detail)))
             (throw (new Error "completed-status guard changed context/DOM or lost its independent trigger")) null))
         null)
@@ -492,7 +492,7 @@
           (if (or (!= ctx:response:raw:status 200) (!= ctx:status "issuing")
             (!= ctx:target detached-target) detached-target:isConnected
             (!= detached-target:textContent (express detached-original-text))
-            (!= detached-sentinel:textContent (express detached-sentinel-text))
+            (!= detached-sentinel:textContent detached-sentinel-text)
             (swap-counts:has action) (finally-swap-counts:has action)
             (not (express detached-trigger-detail)))
             (throw (new Error "detached-target guard lost identity/text, swapped, or missed its independent trigger")) null))
