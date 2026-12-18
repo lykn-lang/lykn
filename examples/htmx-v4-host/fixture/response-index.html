@@ -52,9 +52,9 @@
     <div id="reserved-container"><div id="reserved-target">reserved-original</div></div>
     <button id="status-reserved" type="button" hx-get="/response/status-reserved?runId=__RUN_ID__" hx-target="#reserved-target" hx-swap="outerHTML" disabled>Reserved built in style</button>
     <button id="status-raw-trigger" type="button" hx-get="/response/status-raw-trigger?runId=__RUN_ID__" hx-target="#raw-trigger-target" hx-swap="innerHTML" disabled>Raw HX-Trigger</button>
-    <span id="raw-trigger-target">raw-trigger-original</span>
+    <div id="raw-trigger-target">raw-trigger-original</div>
     <button id="status-comma-trigger" type="button" hx-get="/response/status-comma-trigger?runId=__RUN_ID__" hx-target="#comma-trigger-target" hx-swap="innerHTML" disabled>Comma HX-Trigger</button>
-    <span id="comma-trigger-target">comma-trigger-original</span>
+    <div id="comma-trigger-target">comma-trigger-original</div>
     <div id="completed-original">completed-original</div>
     <div id="completed-sentinel">completed-sentinel-original</div>
     <button id="completed-action" type="button" hx-get="/response/completed?runId=__RUN_ID__" hx-target="#completed-original" hx-select=".completed-content" hx-swap="innerHTML" disabled>Completed status guard</button>
