@@ -39,6 +39,7 @@
   (bind api-reference (cell null))
   (bind tail-api-reference (cell null))
   (bind tail-count (cell 0))
+  (bind task-failed-state (cell false))
   (bind finally-counts (new Map))
   (bind finally-source-counts (new Map))
   (bind tail-counts-before (new Map))
@@ -54,6 +55,40 @@
     (records:push item)
     (set! trace-element:textContent
       (template trace-element:textContent (JSON:stringify item) "\n")))
+
+  (func task-failure
+    :args (:string task-name :any failure)
+    :returns :void
+    :body
+    (bind failure-value failure)
+    (bind failure-name (if failure-value
+      (if failure-value:name failure-value:name "unknown") "unknown"))
+    (bind failure-message (if failure-value
+      (if failure-value:message failure-value:message (String failure-value)) "unknown"))
+    (reset! task-failed-state true)
+    (set! terminal-status:textContent (template "FAILED: " task-name ": " failure-message))
+    (set! cancel-false-button:disabled true)
+    (set! cancel-detail-button:disabled true)
+    (set! abort-submit-button:disabled true)
+    (set! reject-submit-button:disabled true)
+    (set! cleanup-source:disabled true)
+    (set! abort-action-button:disabled true)
+    (set! reject-action-button:disabled true)
+    (set! cleanup-action-button:disabled true)
+    (record "async-task-failed" (obj :task task-name :name failure-name :message failure-message))
+    null)
+
+  (func watch-task
+    :args (:string task-name :any start-task)
+    :returns :void
+    :body
+    (try
+      (bind task (start-task))
+      (if task
+        (-> task (:catch (fn (:any failure) (task-failure task-name failure))))
+        null)
+      (catch failure (task-failure task-name failure)))
+    null)
 
   (func internal-event
     :args (:string name)
@@ -170,8 +205,11 @@
     (if valid
       (do
         (reset! cancellation-attempt-baseline health:attempts)
-        (if (= source-id "cancel-false") (set! cancel-false-button:disabled false) null)
-        (if (= source-id "cancel-detail") (set! cancel-detail-button:disabled false) null))
+        (if (not (express task-failed-state))
+          (do
+            (if (= source-id "cancel-false") (set! cancel-false-button:disabled false) null)
+            (if (= source-id "cancel-detail") (set! cancel-detail-button:disabled false) null))
+          null))
       (throw (new Error (template "cancellation invariant failed for " source-id))))
     null))
 
@@ -191,8 +229,8 @@
       (and state state:firstSent)))
     (if ready
       (do
-        (if (= case-id "pre-header") (set! abort-action-button:disabled false) null)
-        (if (= case-id "cleanup") (set! cleanup-action-button:disabled false) null)
+        (if (and (= case-id "pre-header") (not (express task-failed-state)))
+          (set! abort-action-button:disabled false) null)
         (record "server-held-state-observed" (obj :case case-id :field state-field
           :ready ready :elapsedMs (- (globalThis:performance:now) started))))
       (if (> (- (globalThis:performance:now) started) 5000)
@@ -201,6 +239,37 @@
           (await (new Promise (fn (:any resolve)
             (globalThis:setTimeout resolve 50))))
           (await (wait-for-control-state case-id state-field started)))))
+    null))
+
+  (async (func handle-cleanup-first
+    :args (:any source :any detail)
+    :returns :void
+    :body
+    (bind started (request-start-times:get detail:connection:url))
+    (await (wait-for-control-state "cleanup" "firstSent" started))
+    (bind original-state source:_htmx)
+    (bind actual-connection detail:connection)
+    (bind same-state (and (= source cleanup-source) original-state actual-connection
+      (= source:_htmx original-state)
+      (= source:_htmx:sse actual-connection)))
+    (if (not same-state)
+      (throw (new Error "cleanup source or SSE connection identity changed before first-seen ACK")) null)
+    (reset! cleanup-original-state original-state)
+    (reset! cleanup-connection actual-connection)
+    (record "cleanup-connection-captured" (obj
+      :sameOriginalState (= source:_htmx (express cleanup-original-state))
+      :samePublicConnection (= source:_htmx:sse actual-connection)
+      :connected source:isConnected))
+    (bind first-ack (await (post-control-stage "cleanup" "cleanup-first-seen")))
+    (bind accepted (and first-ack:accepted
+      (= first-ack:runId run-id) (= first-ack:case "cleanup")
+      (= first-ack:stage "cleanup-first-seen")))
+    (record "cleanup-first-seen-verified" (obj :accepted accepted
+      :runId first-ack:runId :case first-ack:case :stage first-ack:stage))
+    (if (not accepted)
+      (throw (new Error "cleanup-first-seen ACK did not match the active run and stage")) null)
+    (if (not (express task-failed-state))
+      (set! cleanup-action-button:disabled false) null)
     null))
 
   (func extension-object
@@ -248,13 +317,15 @@
                       (reset! abort-error error)
                       (record "real-fetch-rejected" (obj :name error:name :message error:message))
                       (throw error))))))
-                (wait-for-control-state "pre-header" "heldBeforeHeaders"
-                  (request-start-times:get ctx:request:action))
+                (watch-task "wait-pre-header-state" (fn ()
+                  (wait-for-control-state "pre-header" "heldBeforeHeaders"
+                    (request-start-times:get ctx:request:action))))
                 true)
               (if (= element:id "cleanup-source")
                 (do
-                  (wait-for-control-state "cleanup" "firstSent"
-                    (request-start-times:get ctx:request:action))
+                  (watch-task "wait-cleanup-first-state" (fn ()
+                    (wait-for-control-state "cleanup" "firstSent"
+                      (request-start-times:get ctx:request:action))))
                   true)
                 true)))))
       :htmx_before_response (fn (:any element :any detail)
@@ -271,7 +342,8 @@
             (set! ctx:extensionPromise (new Promise (fn (:any resolve :any reject)
               (reset! reject-function reject))))
             (reset! reject-created true)
-            (set! reject-action-button:disabled false)
+            (if (not (express task-failed-state))
+              (set! reject-action-button:disabled false) null)
             false)
           true))
       :htmx_after_request (fn (:any element :any detail)
@@ -310,15 +382,8 @@
         (record "sse-message" (obj :source element:id :data message:data
           :event message:event :connected element:isConnected))
         (if (= message:data "cleanup-first")
-          (async (fn ()
-            (await (wait-for-control-state "cleanup" "firstSent"
-              (request-start-times:get detail:connection:url)))
-            (reset! cleanup-original-state cleanup-source:_htmx)
-            (reset! cleanup-connection detail:connection)
-            (record "cleanup-connection-captured" (obj
-              :samePublicStateReference (= cleanup-source:_htmx:sse detail:connection)))
-            (await (post-control-stage "cleanup" "cleanup-first-seen"))
-            (set! cleanup-action-button:disabled false)))
+          (watch-task "cleanup-first-seen" (fn ()
+            (handle-cleanup-first element detail)))
           null)
         true)
       :htmx_sse_close (fn (:any element :any detail)
@@ -343,8 +408,11 @@
   (func enable-cancel-controls
     :returns :void
     :body
-    (set! cancel-false-button:disabled false)
-    (set! cancel-detail-button:disabled false))
+    (if (not (express task-failed-state))
+      (do
+        (set! cancel-false-button:disabled false)
+        (set! cancel-detail-button:disabled false))
+      null))
 
   (func install-sse
     :returns :void
@@ -355,9 +423,12 @@
       (record "sse-vendor-loaded" (obj :src script:src :version htmx:version))
       (htmx:process document:body)
       (enable-cancel-controls)
-      (set! abort-submit-button:disabled false)
-      (set! reject-submit-button:disabled false)
-      (set! cleanup-source:disabled false)
+      (if (not (express task-failed-state))
+        (do
+          (set! abort-submit-button:disabled false)
+          (set! reject-submit-button:disabled false)
+          (set! cleanup-source:disabled false))
+        null)
       (set! runtime-status:textContent (template "ready: " mode " / " htmx:version))))
     (script:addEventListener "error" (fn ()
       (set! runtime-status:textContent "FAILED: original hx-sse.js did not load")))
@@ -399,12 +470,42 @@
       :noLateRequest no-late-request))
     (if (and (= (- click-after click-before) 1) no-late-request)
       (do
+        (bind target-before (document:getElementById "cleanup-target"))
+        (bind target-text-before target-before:textContent)
         (bind late-ack (await (post-control-stage "cleanup" "cleanup-done")))
+        (bind late-ack-valid (and late-ack:accepted
+          (= late-ack:runId run-id) (= late-ack:case "cleanup")
+          (= late-ack:stage "cleanup-done") late-ack:lateAttempted))
         (record "cleanup-late-attempt-readback" (obj
           :attempted late-ack:lateAttempted :succeeded late-ack:lateWriteSucceeded
-          :error late-ack:lateWriteError))
-        (await (post-control-stage "cleanup" "cleanup-retire"))
-        (set! terminal-status:textContent "cleanup controls retired"))
+          :error late-ack:lateWriteError :accepted late-ack-valid
+          :runId late-ack:runId :case late-ack:case :stage late-ack:stage))
+        (if (not late-ack-valid)
+          (throw (new Error "cleanup-done did not report its correlated real late attempt")) null)
+        (bind late-window-start (globalThis:performance:now))
+        (await (new Promise (fn (:any resolve)
+          (globalThis:setTimeout resolve 500))))
+        (bind target-after (document:getElementById "cleanup-target"))
+        (bind target-text-after target-after:textContent)
+        (bind same-target-node (= target-before target-after))
+        (bind same-target-text (= target-text-before target-text-after))
+        (bind late-window-elapsed (- (globalThis:performance:now) late-window-start))
+        (bind target-valid (and late-ack-valid same-target-node same-target-text
+          (>= late-window-elapsed 500)))
+        (record "cleanup-surviving-target-window" (obj
+          :beforeText target-text-before :afterText target-text-after
+          :sameNode same-target-node :sameText same-target-text
+          :lateAttempted late-ack:lateAttempted :lateWriteSucceeded late-ack:lateWriteSucceeded
+          :lateWriteError late-ack:lateWriteError :elapsedMs late-window-elapsed
+          :valid target-valid))
+        (if (not target-valid)
+          (throw (new Error "cleanup late-write target changed identity or text in the bounded window")) null)
+        (bind retire-ack (await (post-control-stage "cleanup" "cleanup-retire")))
+        (if (and retire-ack:accepted (= retire-ack:runId run-id)
+          (= retire-ack:case "cleanup") (= retire-ack:stage "cleanup-retire"))
+        (if (not (express task-failed-state))
+          (set! terminal-status:textContent "cleanup controls retired") null)
+          (throw (new Error "cleanup-retire ACK did not match the active run and stage"))))
       (throw (new Error "reattached cleanup source click was not uniquely observed with zero application delta")))
     null))
 
@@ -433,41 +534,51 @@
     (if abort-valid
       (do
         (await (post-control-stage "pre-header" "abort-retired"))
-        (set! terminal-status:textContent "pre-header request aborted and retired"))
+        (if (not (express task-failed-state))
+          (set! terminal-status:textContent "pre-header request aborted and retired") null))
       (throw (new Error "pre-header abort evidence did not match the held real request")))
+    null))
+
+  (async (func observe-finally-event
+    :args (:any event :any ctx)
+    :returns :void
+    :body
+    (bind source ctx:sourceElement)
+    (bind kind (source-kind source))
+    (bind restored (all-disabled-settled? source))
+    (bind raw (if ctx:response ctx:response:raw null))
+    (bind request-count (finally-counts:get ctx:request:action))
+    (bind cleanup-valid (and (= kind "cleanup") (not source:isConnected)
+      restored (= request-count 1) (= (express cleanup-finally-count) 1)
+      (= (express cleanup-close-count) 1) (= source:_htmx (express cleanup-original-state))
+      (not (source:hasAttribute "data-htmx-powered"))
+      (not (Object:hasOwn source:_htmx "sse"))
+      (= event:target document)))
+    (record "finally-restored" (obj :source source:id :kind kind
+      :connected source:isConnected :poweredMarkerPresent (source:hasAttribute "data-htmx-powered")
+      :sameHtmx (= source:_htmx (if (= source:id "cleanup-source")
+        (express cleanup-original-state) source:_htmx))
+      :sseDeleted (if (= kind "cleanup") (not (Object:hasOwn source:_htmx "sse")) null)
+      :documentFallback (= event:target document)
+      :finallyCount (if (= kind "cleanup") (express cleanup-finally-count) null)
+      :requestFinallyCount request-count
+      :rawSame (if raw (= raw (raws:get ctx:request:action)) false)
+      :rejectTargetUnchanged (if (= kind "after-header")
+        (= reject-target:textContent (express reject-target-original)) null)
+      :restored restored :cleanupValid cleanup-valid))
+    (if cleanup-valid
+      (await (complete-cleanup source ctx))
+      (if (and (= kind "cleanup") (not cleanup-valid))
+        (throw (new Error "cleanup final restoration/connection/dispatch witness failed")) null))
+    (if (= kind "pre-header") (await (complete-abort ctx request-count restored)) null)
     null))
 
   (document:addEventListener (internal-event "htmx:finally:request")
     (fn (:any event)
       (bind ctx event:detail:ctx)
-      (globalThis:queueMicrotask (async (fn ()
-        (bind source ctx:sourceElement)
-        (bind kind (source-kind source))
-        (bind restored (all-disabled-settled? source))
-        (bind raw (if ctx:response ctx:response:raw null))
-        (bind request-count (finally-counts:get ctx:request:action))
-        (bind cleanup-valid (and (= kind "cleanup") (not source:isConnected)
-          restored (= request-count 1) (= (express cleanup-finally-count) 1)
-          (= (express cleanup-close-count) 1) (= source:_htmx (express cleanup-original-state))
-          (not (source:hasAttribute "data-htmx-powered"))
-          (not (Object:hasOwn source:_htmx "sse"))
-          (= event:target document)))
-        (record "finally-restored" (obj :source source:id :kind kind
-          :connected source:isConnected :poweredMarkerPresent (source:hasAttribute "data-htmx-powered")
-          :sameHtmx (= source:_htmx (if (= source:id "cleanup-source")
-            (express cleanup-original-state) source:_htmx))
-          :sseDeleted (if (= kind "cleanup") (not (Object:hasOwn source:_htmx "sse")) null)
-          :documentFallback (= event:target document)
-          :finallyCount (if (= kind "cleanup") (express cleanup-finally-count) null)
-          :requestFinallyCount request-count
-          :rawSame (if raw (= raw (raws:get ctx:request:action)) false)
-          :rejectTargetUnchanged (if (= kind "after-header")
-            (= reject-target:textContent (express reject-target-original)) null)
-          :restored restored :cleanupValid cleanup-valid))
-        (if cleanup-valid (complete-cleanup source ctx) null)
-        (if (and (= kind "cleanup") (not cleanup-valid))
-          (throw (new Error "cleanup final restoration/connection/dispatch witness failed")) null)
-        (if (= kind "pre-header") (complete-abort ctx request-count restored) null))))))
+      (globalThis:queueMicrotask (fn ()
+        (watch-task "finally-observer" (fn ()
+          (observe-finally-event event ctx)))))))
 
   (document:addEventListener (internal-event "htmx:before:response")
     (fn (:any event)
@@ -494,44 +605,53 @@
     (set! cancel-false-button:disabled true)
     (bind started (globalThis:performance:now))
     (record "native-cancel-click" (obj :source cancel-false:id :count (express action-observer-count)))
-    (verify-cancellation cancel-false:id started)))
+    (watch-task "cancel-false-verification" (fn ()
+      (verify-cancellation cancel-false:id started)))))
   (cancel-detail:addEventListener "click" (fn ()
     (swap! action-observer-count (fn (:number count) (+ count 1)))
     (set! cancel-detail-button:disabled true)
     (bind started (globalThis:performance:now))
     (record "native-cancel-click" (obj :source cancel-detail:id :count (express action-observer-count)))
-    (verify-cancellation cancel-detail:id started)))
+    (watch-task "cancel-detail-verification" (fn ()
+      (verify-cancellation cancel-detail:id started)))))
 
   (bind abort-action (document:getElementById "abort-action"))
   (abort-action:addEventListener "click" (fn ()
     (bind ctx (express abort-context))
-    (if ctx (ctx:request:abort) null)
-    (set! abort-action:disabled true)
-    (record "abort-action-called" (obj :hasContext (if ctx true false)
-      :signalAborted (if ctx ctx:request:signal:aborted null)))))
+    (try
+      (if ctx (ctx:request:abort) null)
+      (set! abort-action:disabled true)
+      (record "abort-action-called" (obj :hasContext (if ctx true false)
+        :signalAborted (if ctx ctx:request:signal:aborted null)))
+      (catch failure (task-failure "abort-action" failure)))))
 
   (bind reject-action reject-action-button)
   (reject-action:addEventListener "click" (fn ()
-    (set! reject-action:disabled true)
-    (reset! reject-action-called true)
-    (if (express reject-function)
-      ((express reject-function) (new Error "operator-rejected-extension-ownership")) null)
-    (bind reject-ctx (express reject-context))
-    (bind reject-response (express reject-raw))
-    (bind reject-action-url reject-ctx:request:action)
-    (record "extension-promise-rejected" (obj
-      :created (express reject-created)
-      :sameRaw (= reject-response (raws:get reject-action-url))
-      :bodyUsed reject-response:bodyUsed))))
+    (try
+      (set! reject-action:disabled true)
+      (reset! reject-action-called true)
+      (if (express reject-function)
+        ((express reject-function) (new Error "operator-rejected-extension-ownership")) null)
+      (bind reject-ctx (express reject-context))
+      (bind reject-response (express reject-raw))
+      (bind reject-action-url reject-ctx:request:action)
+      (record "extension-promise-rejected" (obj
+        :created (express reject-created)
+        :sameRaw (= reject-response (raws:get reject-action-url))
+        :bodyUsed reject-response:bodyUsed))
+      (catch failure (task-failure "reject-action" failure)))))
 
   (bind cleanup-action (document:getElementById "cleanup-action"))
   (cleanup-action:addEventListener "click" (fn ()
-    (if (and cleanup-source:isConnected cleanup-source:_htmx)
-      (htmx:swap (obj :target (document:getElementById "cleanup-region")
-        :text "<p>swap removed cleanup source</p>" :swap "innerHTML")) null)
-    (set! cleanup-action:disabled true)
-    (record "cleanup-swap-requested" (obj :source cleanup-source:id
-      :connected cleanup-source:isConnected :hasHtmx (if cleanup-source:_htmx true false)))))
+    (try
+      (if (and cleanup-source:isConnected cleanup-source:_htmx)
+        (watch-task "cleanup-public-swap" (fn ()
+          (htmx:swap (obj :target (document:getElementById "cleanup-region")
+            :text "<p>swap removed cleanup source</p>" :swap "innerHTML")))) null)
+      (set! cleanup-action:disabled true)
+      (record "cleanup-swap-requested" (obj :source cleanup-source:id
+        :connected cleanup-source:isConnected :hasHtmx (if cleanup-source:_htmx true false)))
+      (catch failure (task-failure "cleanup-public-swap" failure)))))
 
   (if (not htmx) (throw (new Error "runtime object is unavailable")) null)
   (install-sse)
