@@ -13,3 +13,9 @@ support. LC-07 remains the wider end-to-end composition obligation. The
 [release preflight](artifacts/release-preflight.md) provides baseline
 observations. Neither those observations nor an isolated hint can close
 any row.
+
+2026-12-18 checkpoint. The [host-support proof](artifacts/host-support-proof.md)
+reproduced eager host effects for both capture paths. TI-02 remains open
+pending the host-boundary decision. The independent current-release
+Book checkpoint is recorded there too. TI-05 retains the final
+implementation and publication-route verification.

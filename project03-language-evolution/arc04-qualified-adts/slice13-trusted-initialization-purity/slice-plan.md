@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice13-trusted-initialization-purity
 status: active
-version: "1.0"
+version: "1.1"
 depends-on: [slice12-public-adt-exports-and-declarations]
 ---
 
@@ -74,6 +74,20 @@ consumer bundle is a separate measurement.
    Escalate a required host-contract change instead of silently extending
    the trust claim. This includes the fixed data module used when roots
    are lexically shadowed.
+
+## Host-support checkpoint
+
+The [host-support proof](artifacts/host-support-proof.md) establishes
+observable eager external host reads and calls under protected-host
+v2. This blocks unconditional removal of the current initialization
+and support graph. Retain those effects under v2. A proposal for an
+additional trusted-host premise or mechanism needs an explicit
+operator decision before either compiler changes.
+
+The paired current-release Book lesson and cross-link passed
+independent verification on private commit `6f62fa6f`. That checkpoint
+explains emitted initialization and preserved application effects.
+The final TI-05 gate remains tied to what can actually ship in S13.
 
 ## Sequence after approval
 
@@ -150,6 +164,10 @@ The reserved compiler task branch is
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-18 v1.1. Record the adverse host-support proof and the
+  verified paired Book checkpoint. Hold compiler work for an operator
+  decision on the host contract.
 
 - 2026-12-18 v1.0. Record the approved design direction and open
   the host-support proof and paired Book work. Keep promotion held.

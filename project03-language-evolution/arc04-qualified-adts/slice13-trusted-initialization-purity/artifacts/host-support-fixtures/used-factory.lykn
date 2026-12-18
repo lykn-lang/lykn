@@ -1,0 +1,10 @@
+(type Spare UniqueUnusedCase)
+(type Outcome Empty (Accepted :number value))
+(exports (type Spare) (type Outcome) ready)
+
+(func announce :args () :returns :number
+  :body (console:log "argument-effect") 7)
+
+(console:log "module-effect")
+(bind ignored (Outcome:Accepted (announce)))
+(bind ready "consumer-result")
