@@ -19,6 +19,7 @@ use lexical_owners::FunctionLocator;
 use lexical_owners::{FieldLocator, LexicalOwners, ModuleBindingLocator, OwnerFacts};
 use local_types::LocalTypes;
 use scope::ScopeTracker;
+use std::collections::HashMap;
 use std::fmt;
 pub(crate) use type_names::BuiltinDtsType;
 use type_registry::TypeRegistry;
@@ -56,6 +57,7 @@ pub struct AnalyzedUnit {
     forms: Vec<SurfaceForm>,
     type_registry: TypeRegistry,
     local_types: LocalTypes,
+    public_type_names: HashMap<String, String>,
     lexical_owners: OwnerFacts,
     diagnostics: Vec<Diagnostic>,
 }
@@ -89,6 +91,12 @@ impl AnalyzedUnit {
 
     pub(crate) fn public_local_type_at(&self, source_ordinal: usize) -> bool {
         self.local_types.is_public_export_at(source_ordinal)
+    }
+
+    /// Returns the emitted TypeScript name for an explicitly exported local
+    /// type owner, when `name` resolves to that exact source declaration.
+    pub(crate) fn public_type_name(&self, name: &str) -> Option<&str> {
+        self.public_type_names.get(name).map(String::as_str)
     }
 
     pub(crate) fn root_export_is_local_case(&self, source_ordinal: usize, name: &str) -> bool {
@@ -317,10 +325,24 @@ fn analyze_inner(
         });
     }
 
+    let public_type_names = (0..forms.len())
+        .filter(|ordinal| collected.local_types.is_public_export_at(*ordinal))
+        .filter_map(|ordinal| {
+            let declaration = collected
+                .local_types
+                .declaration_at_forms(&forms, ordinal)?;
+            Some((
+                declaration.name.to_string(),
+                crate::codegen::names::to_js_identifier(declaration.name),
+            ))
+        })
+        .collect();
+
     Ok(AnalyzedUnit {
         forms,
         type_registry: collected.registry,
         local_types: collected.local_types,
+        public_type_names,
         lexical_owners: collected.lexical_owners.finish(),
         diagnostics: collected.diagnostics,
     })

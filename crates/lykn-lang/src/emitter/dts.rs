@@ -20,6 +20,10 @@ pub fn lykn_type_to_ts(ann: &TypeAnnotation, _registry: &TypeRegistry) -> String
     field_type_to_ts(ann, None)
 }
 
+fn public_capture_name<'a>(unit: &'a AnalyzedUnit, captured: Option<&'a str>) -> Option<&'a str> {
+    captured.map(|name| unit.public_type_name(name).unwrap_or(name))
+}
+
 fn field_type_to_ts(ann: &TypeAnnotation, captured_owner: Option<&str>) -> String {
     BuiltinDtsType::parse(&ann.name).map_or_else(
         || captured_owner.unwrap_or(&ann.name).to_string(),
@@ -312,6 +316,7 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     let mut warnings = Vec::new();
     let named_exports = named_export_set(forms);
     let public_brand = public_brand_key_name(forms);
+    let public_variant_aliases = public_variant_aliases(unit, forms);
     let mut emitted_public_brand = false;
 
     for (source_ordinal, form) in forms.iter().enumerate() {
@@ -321,12 +326,19 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                     declaration.name,
                     declaration.constructors,
                     &public_brand,
+                    public_variant_aliases
+                        .get(&source_ordinal)
+                        .map(Vec::as_slice)
+                        .unwrap_or(&[]),
                     !emitted_public_brand,
                     |constructor_index, field_index| {
-                        unit.captured_field_type_name(
-                            source_ordinal,
-                            constructor_index,
-                            field_index,
+                        public_capture_name(
+                            unit,
+                            unit.captured_field_type_name(
+                                source_ordinal,
+                                constructor_index,
+                                field_index,
+                            ),
                         )
                     },
                 ));
@@ -338,7 +350,14 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                 declaration.constructors,
                 declaration.inline_export,
                 |constructor_index, field_index| {
-                    unit.captured_field_type_name(source_ordinal, constructor_index, field_index)
+                    public_capture_name(
+                        unit,
+                        unit.captured_field_type_name(
+                            source_ordinal,
+                            constructor_index,
+                            field_index,
+                        ),
+                    )
                 },
             ));
             for (constructor_index, constructor) in declaration.constructors.iter().enumerate() {
@@ -351,10 +370,13 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         constructor,
                         true,
                         |field_index| {
-                            unit.captured_field_type_name(
-                                source_ordinal,
-                                constructor_index,
-                                field_index,
+                            public_capture_name(
+                                unit,
+                                unit.captured_field_type_name(
+                                    source_ordinal,
+                                    constructor_index,
+                                    field_index,
+                                ),
                             )
                         },
                     ));
@@ -372,7 +394,12 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         true,
                         file_path,
                         &mut warnings,
-                        |annotation| unit.captured_function_type_name(source_ordinal, annotation),
+                        |annotation| {
+                            public_capture_name(
+                                unit,
+                                unit.captured_function_type_name(source_ordinal, annotation),
+                            )
+                        },
                     ));
                 }
                 SurfaceForm::Bind {
@@ -387,7 +414,10 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         value,
                         true,
                         None,
-                        unit.captured_module_binding_type_name(source_ordinal, 0),
+                        public_capture_name(
+                            unit,
+                            unit.captured_module_binding_type_name(source_ordinal, 0),
+                        ),
                     ));
                 }
                 SurfaceForm::BindGroup { bindings, .. } => {
@@ -398,7 +428,10 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                             &binding.value,
                             true,
                             None,
-                            unit.captured_module_binding_type_name(source_ordinal, pair),
+                            public_capture_name(
+                                unit,
+                                unit.captured_module_binding_type_name(source_ordinal, pair),
+                            ),
                         ));
                     }
                 }
@@ -411,7 +444,12 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                     true,
                     file_path,
                     &mut warnings,
-                    |annotation| unit.captured_function_type_name(source_ordinal, annotation),
+                    |annotation| {
+                        public_capture_name(
+                            unit,
+                            unit.captured_function_type_name(source_ordinal, annotation),
+                        )
+                    },
                 ));
             }
             SurfaceForm::Bind {
@@ -426,7 +464,10 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                     value,
                     true,
                     Some(&named_exports),
-                    unit.captured_module_binding_type_name(source_ordinal, 0),
+                    public_capture_name(
+                        unit,
+                        unit.captured_module_binding_type_name(source_ordinal, 0),
+                    ),
                 ));
             }
             SurfaceForm::BindGroup { bindings, .. } => {
@@ -437,7 +478,10 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         &binding.value,
                         true,
                         Some(&named_exports),
-                        unit.captured_module_binding_type_name(source_ordinal, pair),
+                        public_capture_name(
+                            unit,
+                            unit.captured_module_binding_type_name(source_ordinal, pair),
+                        ),
                     ));
                 }
             }
@@ -456,6 +500,7 @@ fn emit_public_local_type_dts<'a>(
     name: &str,
     constructors: &[Constructor],
     brand: &str,
+    variant_aliases: &[String],
     declare_brand: bool,
     mut captured_field: impl FnMut(usize, usize) -> Option<&'a str>,
 ) -> String {
@@ -470,13 +515,19 @@ fn emit_public_local_type_dts<'a>(
         .iter()
         .enumerate()
         .map(|(constructor_index, constructor)| {
-            public_variant_type(
-                &brand,
+            let variant = public_variant_type(
+                brand,
                 &token,
                 constructor,
                 constructor_index,
                 &mut captured_field,
-            )
+            );
+            let alias = variant_aliases
+                .get(constructor_index)
+                .cloned()
+                .unwrap_or_else(|| format!("__lykn_adt_v1_variant_{owner}_{constructor_index}"));
+            out.push_str(&format!("type {alias} = {variant};\n"));
+            alias
         })
         .collect::<Vec<_>>();
     if variants.is_empty() {
@@ -492,13 +543,10 @@ fn emit_public_local_type_dts<'a>(
     for (constructor_index, constructor) in constructors.iter().enumerate() {
         let case = to_js_identifier(&constructor.name);
         let abi_name = format!("__lykn_adt_v1_case_{owner}_{case}");
-        let variant = public_variant_type(
-            &brand,
-            &token,
-            constructor,
-            constructor_index,
-            &mut captured_field,
-        );
+        let variant = variants
+            .get(constructor_index)
+            .map(String::as_str)
+            .unwrap_or("never");
         if constructor.fields.is_empty() {
             out.push_str(&format!("export declare const {abi_name}: {variant};\n"));
         } else {
@@ -532,10 +580,7 @@ fn emit_public_local_type_dts<'a>(
 }
 
 fn public_brand_key_name(forms: &[SurfaceForm]) -> String {
-    let mut reserved = std::collections::HashSet::new();
-    for form in forms {
-        collect_dts_module_names(form, &mut reserved);
-    }
+    let reserved = dts_module_names(forms);
     let base = "__lykn_adt_v1_brand";
     if !reserved.contains(base) {
         return base.to_string();
@@ -544,6 +589,50 @@ fn public_brand_key_name(forms: &[SurfaceForm]) -> String {
         .map(|suffix| format!("{base}_{suffix}"))
         .find(|candidate| !reserved.contains(candidate))
         .unwrap_or_else(|| format!("{base}_fallback"))
+}
+
+fn dts_module_names(forms: &[SurfaceForm]) -> HashSet<String> {
+    let mut names = HashSet::new();
+    for form in forms {
+        collect_dts_module_names(form, &mut names);
+    }
+    names
+}
+
+fn public_variant_aliases(
+    unit: &AnalyzedUnit,
+    forms: &[SurfaceForm],
+) -> std::collections::HashMap<usize, Vec<String>> {
+    let mut reserved = dts_module_names(forms);
+    let mut aliases = std::collections::HashMap::new();
+    for (source_ordinal, _) in forms.iter().enumerate() {
+        if !unit.public_local_type_at(source_ordinal) {
+            continue;
+        }
+        let Some(declaration) = unit.declared_type_at(source_ordinal) else {
+            continue;
+        };
+        let owner = to_js_identifier(declaration.name);
+        let mut owner_aliases = Vec::with_capacity(declaration.constructors.len());
+        for constructor in declaration.constructors {
+            let case = to_js_identifier(&constructor.name);
+            let base = format!("__lykn_adt_v1_variant_{owner}_{case}");
+            let alias = (0..)
+                .map(|suffix| {
+                    if suffix == 0 {
+                        base.clone()
+                    } else {
+                        format!("{base}_{suffix}")
+                    }
+                })
+                .find(|candidate| !reserved.contains(&dts_emitted_name_key(candidate)))
+                .unwrap_or_else(|| format!("{base}_fallback"));
+            reserved.insert(dts_emitted_name_key(&alias));
+            owner_aliases.push(alias);
+        }
+        aliases.insert(source_ordinal, owner_aliases);
+    }
+    aliases
 }
 
 fn collect_dts_module_names(form: &SurfaceForm, names: &mut HashSet<String>) {

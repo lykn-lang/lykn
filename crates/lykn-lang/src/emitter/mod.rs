@@ -455,6 +455,50 @@ mod tests {
     }
 
     #[test]
+    fn public_case_type_aliases_are_outside_constructor_parameter_scopes() {
+        let unit = strict_unit(
+            "(type Capture (Made :number __lykn_adt_v1_brand :number __lykn_adt_v1_owner_Capture))\n\
+             (exports (type Capture))",
+        );
+        let declarations = crate::emitter::dts::emit_dts_module(&unit, "capture.lykn").0;
+        assert!(
+            declarations.contains("type __lykn_adt_v1_variant_Capture_Made = {"),
+            "{declarations}"
+        );
+        assert!(
+            declarations
+                .contains("readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Capture"),
+            "{declarations}"
+        );
+        assert!(declarations.contains("__lykn_adt_v1_brand: number, __lykn_adt_v1_owner_Capture: number): __lykn_adt_v1_variant_Capture_Made"), "{declarations}");
+    }
+
+    #[test]
+    fn public_owner_captures_use_emitted_names_at_type_boundaries() {
+        let unit = strict_unit(
+            "(type item-type (Item :number value))\n\
+             (type Envelope (Wrap :item-type item))\n\
+             (func bounce :args (:item-type value) :returns :item-type :body value)\n\
+             (bind :item-type saved (Item 3))\n\
+             (exports (type item-type) (type Envelope) bounce saved)",
+        );
+        let declarations = crate::emitter::dts::emit_dts_module(&unit, "owners.lykn").0;
+        assert!(
+            declarations.contains("[\"item\"]: itemType"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export function bounce(value: itemType): itemType;"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export const saved: itemType;"),
+            "{declarations}"
+        );
+        assert!(!declarations.contains(": item-type"), "{declarations}");
+    }
+
+    #[test]
     fn test_emit_empty_input() {
         let result = emit(&analyzed(Vec::new()), false).unwrap();
         assert!(result.is_empty());
