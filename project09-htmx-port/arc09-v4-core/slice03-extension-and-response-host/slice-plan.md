@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.8"
+version: "1.9"
 ---
 
 # Finite extension and response host
@@ -29,10 +29,10 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
-[cc-prompt-iteration03.md](cc-prompt-iteration03.md) is the current assignment:
-continuation of the original still-open controls after four finite calibrations,
-not a third review return. The actual correction count remains two of five.
-Its predecessors [iteration02](cc-prompt-iteration02.md),
+[cc-prompt-iteration04.md](cc-prompt-iteration04.md) is the current assignment:
+the third genuine review return of five, scoped to one A observer source file.
+It follows the independently reviewed initial A freeze; no A browser action ran.
+Its predecessors [iteration03](cc-prompt-iteration03.md), [iteration02](cc-prompt-iteration02.md),
 [iteration01](cc-prompt-iteration01.md) and [cc-prompt.md](cc-prompt.md)
 remain unchanged, as do S2's prompts.
 Implement the eight open rows in [ledger.md](ledger.md), then independent review,
@@ -46,7 +46,8 @@ or an extension init callback. Do not start any later slice before this closes.
 | 2026-12-18 | [cc-prompt.md](cc-prompt.md) | none | Initial implementation; frozen runtime returned for four confirmed source/emission corrections. Other initial fixture/gate obligations carry forward, none accepted by source presence. |
 | 2026-12-18 | [cc-prompt-iteration01.md](cc-prompt-iteration01.md) | cc-prompt.md | Runtime repairs independently clear at freeze02; full slice remains open. Superseded for current execution by iteration02; first actual return of five retained. |
 | 2026-12-18 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | cc-prompt-iteration01.md | Numeric500 and actual public hx:release DOM witness independently clear; four finite modes pass. Second actual return of five; the two corrected inputs are preserved. |
-| 2026-12-18 | [cc-prompt-iteration03.md](cc-prompt-iteration03.md) | cc-prompt-iteration02.md | Active continuation of remaining initial registry/helper/header/status/custom/cleanup obligations, separate new fixture controls with runtime and accepted finite bytes frozen. Not a new correction return. |
+| 2026-12-18 | [cc-prompt-iteration03.md](cc-prompt-iteration03.md) | cc-prompt-iteration02.md | Continuation of remaining initial controls; first A freeze returned for iteration04, B remains owed. Separate fixture controls preserve runtime and accepted finite bytes. Not itself a correction return. |
+| 2026-12-18 | [cc-prompt-iteration04.md](cc-prompt-iteration04.md) | cc-prompt-iteration03.md | Active third genuine return: invoke cleanup-first task, require captured identities plus accepted first-seen ACK before cleanup, and handle the same observer's async failures. Only controls-host.lykn may change; all8 RFs remain open. |
 
 The independent [freeze01 review](artifacts/runtime-freeze01-crc-review.md)
 identifies those four defects against source8a807493/emittedf1d91418. It also
@@ -275,6 +276,37 @@ actual correction-return count.
 
 ## Scope and method ownership
 
+The [A freeze01 review](artifacts/controls-a-freeze01-crc-review.md) independently
+returns source ac5bc7d85509976d24ddab8225b6de697f2c6fc0 / tree
+740a123b62d5a407981532ad0e172aa7dbf71eac. Its cleanup-first async function is
+constructed but never invoked; a separate firstSent poll enables cleanup before
+the required ACK. The source/connection captures therefore remain null and the
+cleanup finally/late-attempt/retire chain cannot succeed. Same-file async task
+failures need explicit visible failure handling, including public async swap.
+This is a fixture source/emission blocker caught before IAB, not a native
+product mismatch. The original one-file pair and stopped served root are retained
+in [freeze01 evidence](artifacts/controls-a-freeze01-evidence.tar.gz), SHA256
+337b4cdb538af3820840fec16263ceacde5902672191fc44b49a8dd0767f40bf.
+Owner stopped PID69616/session45966 with exit130; port8140 free and pre/post
+inventories equal. The historical GET-only asset/zero guard does not clear the
+corrected host; a fresh frozen pair and independent guard precede four A modes.
+
+The unchanged real server protocol remains applicable. Independent surface-Lykn
+inspection of its exact raw JSON verifies 6 application attempts/6 arrivals,
+10 control attempts, 3 states and 4 ordered ACKs, with actual missing-ACK
+TypeError after5003.519375ms. The original checker enforces weaker positive-total
+predicates; the exact counts come from retained raw and the independent reader.
+Its misleading wrong-current-URL label actually exercised a wrong-probe header
+with a valid current URL. That satisfies the issued wrong-header negative;
+bad-current-URL rejection is unrun. Review and archive preserve that limitation.
+No unrelated protocol/package/finite/S2 replay is required by this one-file fix.
+Author readiness: CRC supplied the source-grounded callback/gate/failure recipe;
+CDC checked the actual uninvoked normal JS, async swap contract, proof retention,
+native order and pre-retirement-vs-final state distinction. Actual return3/5
+is now issued; all RFs stay OPEN. After a corrected A handoff clears, a fresh
+same-model B writer may own separate response-* files; existing A owner retains
+actual A fixes and server lifecycle, with no overlapping writes or cap reset.
+
 Deliver `htmx.registerExtension`, real hook registry/dispatch and finite response
 host on the actual staged object. Add live `htmx.trigger`, `htmx.swap(ctx)` and
 `htmx.parseInterval` required by the original consumer. Keep current named/root
@@ -363,6 +395,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.9 — Preserve the first A source/emission and real protocol/zero
+  guard, record the pre-IAB callback/gate blocker, and issue one-file actual
+  review return3/5 with unchanged runtime and retained finite/S2/package proof.
 
 - 2026-12-18 v1.8 — Preserve the JSON-inspection method incident and replace only
   that inspection with actual Lykn over frozen receipts; correct the 418 field
