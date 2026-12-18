@@ -1800,7 +1800,8 @@ fn stage_runtime(
     };
 
     let emit_dts = pkg_config.lykn.emit_dts.unwrap_or(true);
-    let generated_outputs = compile_lykn_sources(&pkg_path, &build_dir, emit_dts, nested_members)?;
+    let generated_outputs =
+        compile_lykn_sources(&pkg_path, &build_dir, emit_dts, nested_members, false)?;
     copy_js_to_build(&pkg_path, &build_dir, nested_members)?;
     if let Some((_, assets)) = &plugin_payload {
         copy_plugin_assets(&pkg_path, &build_dir, pkg_config, assets)?;
@@ -2104,6 +2105,7 @@ fn compile_lykn_sources(
     build_dir: &Path,
     emit_dts: bool,
     nested_members: &[NestedWorkspaceMember],
+    stable_host_hints: bool,
 ) -> Result<HashSet<PathBuf>, DistError> {
     for member in nested_members {
         let nested_output = build_dir.join(&member.relative);
@@ -2204,11 +2206,6 @@ fn compile_lykn_sources(
                     source: std::io::Error::new(std::io::ErrorKind::InvalidData, msg),
                 }
             })?;
-            let kernel =
-                lykn_lang::emitter::emit(&unit, false).map_err(|source| DistError::Language {
-                    path: path.clone(),
-                    source,
-                })?;
             let importer = path.clone();
             let package_path = pkg_path.to_path_buf();
             let source_inventory = std::sync::Arc::clone(&sources);
@@ -2233,7 +2230,19 @@ fn compile_lykn_sources(
                         )),
                     }
                 });
-            let js = match lykn_lang::codegen::emit_module_js_with_resolver(&kernel, resolver) {
+            let native_stable_runtime = stable_host_hints && !is_lyk;
+            let js_result = if native_stable_runtime {
+                lykn_lang::emitter::emit_stable_host_module_js(&unit, resolver)
+            } else {
+                let kernel = lykn_lang::emitter::emit(&unit, false).map_err(|source| {
+                    DistError::Language {
+                        path: path.clone(),
+                        source,
+                    }
+                })?;
+                lykn_lang::codegen::emit_module_js_with_resolver(&kernel, resolver)
+            };
+            let js = match js_result {
                 Ok(js) => js,
                 Err(source) => {
                     let _ = fs::remove_dir_all(build_dir);
@@ -2926,7 +2935,7 @@ fn write_dist_project_json(
 /// `.js` files into the build directory. This is the local-dev compile-all
 /// step that makes `lykn test` and `lykn run` work after a fresh clone.
 pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
-    build_project_to(project_root, &project_root.join("target/lykn/build"))
+    build_project_to(project_root, &project_root.join("target/lykn/build"), false)
 }
 
 /// Build an application into a fresh, isolated stable-host generation.
@@ -2968,11 +2977,11 @@ pub fn build_stable_host_application(
         source,
     })?;
 
-    let built = build_project_to(&canonical_root, &packages_root)?;
+    let built = build_project_to(&canonical_root, &packages_root, true)?;
     let receipt = serde_json::json!({
         "mode": "stable-host-v1",
         "compilerVersion": env!("CARGO_PKG_VERSION"),
-        "emission": "conservative"
+        "emission": "native-adt-initializer-pure-v1"
     });
     let receipt_path = staging.path().join("build.json");
     let receipt_text = serde_json::to_string_pretty(&receipt)?;
@@ -3015,6 +3024,7 @@ pub fn build_stable_host_application(
 fn build_project_to(
     project_root: &Path,
     build_root: &Path,
+    stable_host_hints: bool,
 ) -> Result<Vec<BuiltPackage>, DistError> {
     let project_config = config::read_project_config(&project_root.join("project.json"))?;
     let packages = workspace_packages(project_root, &project_config)?;
@@ -3030,7 +3040,13 @@ fn build_project_to(
         let build_dir = build_root.join(&package.short_name);
 
         let emit_dts = package.config.lykn.emit_dts.unwrap_or(true);
-        compile_lykn_sources(&package.source, &build_dir, emit_dts, &nested_members)?;
+        compile_lykn_sources(
+            &package.source,
+            &build_dir,
+            emit_dts,
+            &nested_members,
+            stable_host_hints && package.config.lykn.kind == PackageKind::Runtime,
+        )?;
         copy_js_to_build(&package.source, &build_dir, &nested_members)?;
         if let Some((_, assets)) = &plugin_payload {
             copy_plugin_assets(&package.source, &build_dir, &package.config, assets)?;
@@ -3449,6 +3465,95 @@ mod tests {
         fs::write(root.join("LICENSE"), "Apache-2.0\n").unwrap();
 
         tmp
+    }
+
+    #[test]
+    fn stable_host_application_compiles_macro_adts_and_preserves_real_deno_trace() {
+        let tmp = tempfile::tempdir().expect("create application root");
+        let root = tmp.path();
+        let app = root.join("packages/app");
+        fs::create_dir_all(&app).expect("create runtime package");
+        fs::write(
+            root.join("project.json"),
+            r#"{ "workspace": ["./packages/app"], "imports": {} }"#,
+        )
+        .expect("write workspace config");
+        fs::write(
+            app.join("deno.json"),
+            r#"{
+                "name": "@fixture/app",
+                "version": "0.1.0",
+                "exports": "./consumer.lykn",
+                "lykn": { "kind": "runtime" }
+            }"#,
+        )
+        .expect("write runtime package config");
+        fs::write(
+            app.join("provider.lykn"),
+            "(macro declare-owner () `(type MacroOwner None Some))\n\
+             (macro emit-lookalike () `(bind fake-call ((=> () 17))))\n\
+             (declare-owner)\n\
+             (emit-lookalike)\n\
+             (exports (type MacroOwner) (type Payload))\n\
+             (type Payload (Payload :string value))\n\
+             (bind provider-effect (console:log \"provider-effect\"))\n",
+        )
+        .expect("write macro-producing provider source");
+        fs::write(
+            app.join("consumer.lykn"),
+            "(import \"./provider.js\" (MacroOwner Payload))\n\
+             (bind before-call (console:log \"before-call\"))\n\
+             (bind payload (Payload:Payload (do (console:log \"argument-once\") \"payload\")))\n\
+             (bind after-call (console:log \"after-call\"))\n\
+             (console:log (= MacroOwner:None MacroOwner:None))\n\
+             (console:log payload:value)\n",
+        )
+        .expect("write consumer source");
+
+        let (_, generation) = build_stable_host_application(root).expect("stable build succeeds");
+        let package_output = generation.join("packages/app");
+        let provider = fs::read_to_string(package_output.join("provider.js"))
+            .expect("read generated provider");
+        let consumer = fs::read_to_string(package_output.join("consumer.js"))
+            .expect("read generated consumer");
+        assert_eq!(provider.matches("/* @__PURE__ */").count(), 4, "{provider}");
+        assert_eq!(consumer.matches("/* @__PURE__ */").count(), 0, "{consumer}");
+        assert!(
+            provider.contains("const MacroOwner = /* @__PURE__ */ (() =>"),
+            "{provider}"
+        );
+        assert!(
+            provider.contains("const Payload = /* @__PURE__ */ (() =>"),
+            "{provider}"
+        );
+        assert!(provider.contains("fakeCall = (() => 17)()"), "{provider}");
+        assert!(
+            provider
+                .matches(" = /* @__PURE__ */ lyknIntrinsicSymbol")
+                .count()
+                == 2,
+            "both owner-token allocations are hinted: {provider}"
+        );
+        let receipt: serde_json::Value = serde_json::from_slice(
+            &fs::read(generation.join("build.json")).expect("read stable build receipt"),
+        )
+        .expect("receipt JSON parses");
+        assert_eq!(receipt["emission"], "native-adt-initializer-pure-v1");
+
+        let output = std::process::Command::new("deno")
+            .args(["run", "consumer.js"])
+            .current_dir(&package_output)
+            .output()
+            .expect("run generated ESM in genuine Deno");
+        assert!(
+            output.status.success(),
+            "Deno failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "provider-effect\nbefore-call\nargument-once\nafter-call\ntrue\npayload\n"
+        );
     }
 
     #[test]

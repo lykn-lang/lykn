@@ -58,6 +58,23 @@ pub struct AtomData {
     /// after macro expansion. Clones preserve the occurrence through nested
     /// classification and emission.
     qualified_pattern: Option<QualifiedPatternId>,
+    /// Private authority minted by the strict Source emitter for the two ADT
+    /// initializer operations eligible for native stable-host hints.
+    native_initializer: Option<NativeInitializerMark>,
+}
+
+/// Roles in the compiler-owned native initializer proof. These are never
+/// parsed, serialized, or exposed through the ordinary kernel APIs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NativeInitializerRole {
+    OwnerTokenAllocation,
+    NamespaceIife,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct NativeInitializerMark {
+    pub(crate) source_ordinal: usize,
+    pub(crate) role: NativeInitializerRole,
 }
 
 /// Identity for one qualified pattern occurrence in one expanded source unit.
@@ -298,6 +315,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: false,
             qualified_pattern: None,
+            native_initializer: None,
         })
     }
 
@@ -312,6 +330,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: true,
             qualified_pattern: None,
+            native_initializer: None,
         })
     }
 
@@ -327,6 +346,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: false,
             qualified_pattern: None,
+            native_initializer: None,
         })
     }
 
@@ -342,6 +362,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: false,
             qualified_pattern: None,
+            native_initializer: None,
         })
     }
 
@@ -369,6 +390,19 @@ impl SExpr {
     pub(crate) fn qualified_pattern_id(&self) -> Option<QualifiedPatternId> {
         match self {
             SExpr::Atom(atom) => atom.qualified_pattern,
+            _ => None,
+        }
+    }
+
+    pub(crate) fn mark_native_initializer(&mut self, mark: NativeInitializerMark) {
+        if let SExpr::Atom(atom) = self {
+            atom.native_initializer = Some(mark);
+        }
+    }
+
+    pub(crate) fn native_initializer_mark(&self) -> Option<NativeInitializerMark> {
+        match self {
+            SExpr::Atom(atom) => atom.native_initializer,
             _ => None,
         }
     }

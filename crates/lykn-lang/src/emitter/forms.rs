@@ -1,5 +1,7 @@
 use crate::analysis::type_registry::TypeRegistry;
-use crate::ast::sexpr::{CompletionValueId, HostReference, NameRes, SExpr};
+use crate::ast::sexpr::{
+    CompletionValueId, HostReference, NameRes, NativeInitializerMark, NativeInitializerRole, SExpr,
+};
 use crate::ast::surface::{
     ArrayParamElement, BindBinding, ClassMemberForm, CondClause, Constructor, DestructuredField,
     FuncClause, GenfuncClause, MatchClause, ParamShape, Pattern, SurfaceForm, ThreadingStep,
@@ -4154,14 +4156,11 @@ fn emit_active_local_type(
     let brand_key = atom(&ctx.gensym.next("adt_brand_key"));
     let mut initializer = Vec::new();
     if !linked_owner_token {
-        initializer.push(list(vec![
-            atom("const"),
-            owner_token.clone(),
-            list(vec![SExpr::host_reference_atom(
-                HostReference::Symbol,
-                Span::default(),
-            )]),
-        ]));
+        let allocation = list(vec![SExpr::host_reference_atom(
+            HostReference::Symbol,
+            Span::default(),
+        )]);
+        initializer.push(list(vec![atom("const"), owner_token.clone(), allocation]));
     }
     initializer.push(list(vec![
         atom("const"),
@@ -4285,17 +4284,28 @@ fn emit_active_local_type(
     );
     let mut emitted = Vec::new();
     if linked_owner_token {
-        emitted.push(list(vec![
-            atom("const"),
-            owner_token,
-            list(vec![SExpr::host_reference_atom(
-                HostReference::Symbol,
-                Span::default(),
-            )]),
-        ]));
+        let allocation = list(vec![SExpr::host_reference_atom(
+            HostReference::Symbol,
+            Span::default(),
+        )]);
+        let mut declaration_head = atom("const");
+        if let Some(source_ordinal) = ctx.native_initializer_source_ordinal {
+            declaration_head.mark_native_initializer(NativeInitializerMark {
+                source_ordinal,
+                role: NativeInitializerRole::OwnerTokenAllocation,
+            });
+        }
+        emitted.push(list(vec![declaration_head, owner_token, allocation]));
+    }
+    let mut declaration_head = atom("const");
+    if let Some(source_ordinal) = ctx.native_initializer_source_ordinal {
+        declaration_head.mark_native_initializer(NativeInitializerMark {
+            source_ordinal,
+            role: NativeInitializerRole::NamespaceIife,
+        });
     }
     emitted.push(list(vec![
-        atom("const"),
+        declaration_head,
         atom(name),
         list(vec![initializer_function]),
     ]));

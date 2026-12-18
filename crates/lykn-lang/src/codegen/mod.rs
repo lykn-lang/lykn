@@ -32,8 +32,9 @@ pub mod icu;
 pub mod names;
 pub mod precedence;
 
-use crate::ast::sexpr::SExpr;
+use crate::ast::sexpr::{NativeInitializerRole, SExpr};
 use crate::error::LyknError;
+use std::collections::HashSet;
 
 use emit::emit_statement;
 use format::{JsWriter, ModuleSpecifierResolver};
@@ -47,7 +48,7 @@ use format::{JsWriter, ModuleSpecifierResolver};
 /// identifier unchanged. Generated schema fields and other IR consumers rely
 /// on this boundary.
 pub fn emit_module_js(forms: &[SExpr]) -> Result<String, LyknError> {
-    emit_module_js_inner(forms, &[], None)
+    emit_module_js_inner(forms, &[], None, false)
 }
 
 /// Emit a module while resolving literal runtime module specifiers at their
@@ -56,7 +57,16 @@ pub fn emit_module_js_with_resolver(
     forms: &[SExpr],
     resolver: ModuleSpecifierResolver,
 ) -> Result<String, LyknError> {
-    emit_module_js_inner(forms, &[], Some(resolver))
+    emit_module_js_inner(forms, &[], Some(resolver), false)
+}
+
+pub(crate) fn emit_module_js_with_native_initializer_hints(
+    forms: &[SExpr],
+    resolver: ModuleSpecifierResolver,
+    expected_initializers: &[usize],
+) -> Result<String, LyknError> {
+    validate_native_initializer_provenance(forms, expected_initializers)?;
+    emit_module_js_inner(forms, &[], Some(resolver), true)
 }
 
 #[cfg(test)]
@@ -64,13 +74,14 @@ pub(crate) fn emit_module_with_invocations(
     forms: &[SExpr],
     requests: &[host_invocation::InvocationRequest<'_>],
 ) -> Result<String, LyknError> {
-    emit_module_js_inner(forms, requests, None)
+    emit_module_js_inner(forms, requests, None, false)
 }
 
 fn emit_module_js_inner(
     forms: &[SExpr],
     requests: &[host_invocation::InvocationRequest<'_>],
     module_specifier_resolver: Option<ModuleSpecifierResolver>,
+    native_initializer_hints: bool,
 ) -> Result<String, LyknError> {
     if let Some(diagnostic) =
         crate::protected_host::validate_program(forms, crate::protected_host::InputDialect::Kernel)
@@ -93,6 +104,9 @@ fn emit_module_js_inner(
     );
     if let Some(resolver) = module_specifier_resolver {
         w = w.with_module_specifier_resolver(resolver);
+    }
+    if native_initializer_hints {
+        w = w.with_native_initializer_hints();
     }
     let directives = forms
         .iter()
@@ -127,6 +141,105 @@ fn emit_module_js_inner(
         ));
     }
     Ok(w.finish())
+}
+
+fn validate_native_initializer_provenance(
+    forms: &[SExpr],
+    expected: &[usize],
+) -> Result<(), LyknError> {
+    fn invalid() -> LyknError {
+        LyknError::Codegen(crate::diagnostics::Diagnostic {
+            severity: crate::diagnostics::Severity::Error,
+            message: "native initializer provenance was lost, duplicated, or has an invalid shape"
+                .to_owned(),
+            span: crate::reader::source_loc::Span::default(),
+            suggestion: None,
+        })
+    }
+
+    fn count_marks(node: &SExpr) -> usize {
+        let own = usize::from(node.native_initializer_mark().is_some());
+        own + match node {
+            SExpr::List { values, .. } => values.iter().map(count_marks).sum(),
+            SExpr::Cons { car, cdr, .. } => count_marks(car) + count_marks(cdr),
+            _ => 0,
+        }
+    }
+
+    let expected_ordinals = expected.iter().copied().collect::<HashSet<_>>();
+    if expected_ordinals.len() != expected.len() {
+        return Err(invalid());
+    }
+    let mut owners = HashSet::new();
+    let mut namespaces = HashSet::new();
+    for form in forms {
+        let Some(values) = form.as_list() else {
+            if count_marks(form) != 0 {
+                return Err(invalid());
+            }
+            continue;
+        };
+        let marker = values.first().and_then(SExpr::native_initializer_mark);
+        let marks = count_marks(form);
+        let Some(marker) = marker else {
+            if marks != 0 {
+                return Err(invalid());
+            }
+            continue;
+        };
+        if marks != 1 || values.len() != 3 || values[0].as_form_head() != Some("const") {
+            return Err(invalid());
+        }
+        if !values[1].is_atom() {
+            return Err(invalid());
+        }
+        let Some(initializer) = values[2].as_list() else {
+            return Err(invalid());
+        };
+        match marker.role {
+            NativeInitializerRole::OwnerTokenAllocation => {
+                if initializer.len() != 1 || initializer[0].as_atom().is_none() {
+                    return Err(invalid());
+                }
+                if !expected_ordinals.contains(&marker.source_ordinal)
+                    || !owners.insert(marker.source_ordinal)
+                {
+                    return Err(invalid());
+                }
+            }
+            NativeInitializerRole::NamespaceIife => {
+                if initializer.len() != 1 {
+                    return Err(invalid());
+                }
+                let Some(arrow) = initializer[0].as_list() else {
+                    return Err(invalid());
+                };
+                if arrow.first().and_then(SExpr::as_form_head) != Some("=>")
+                    || !arrow
+                        .get(1)
+                        .and_then(SExpr::as_list)
+                        .is_some_and(|params| params.is_empty())
+                    || arrow
+                        .last()
+                        .and_then(SExpr::as_list)
+                        .and_then(|tail| tail.first())
+                        .and_then(SExpr::as_form_head)
+                        != Some("return")
+                {
+                    return Err(invalid());
+                }
+                if !expected_ordinals.contains(&marker.source_ordinal)
+                    || !namespaces.insert(marker.source_ordinal)
+                {
+                    return Err(invalid());
+                }
+            }
+        }
+    }
+    if owners != expected_ordinals || namespaces != expected_ordinals {
+        return Err(invalid());
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -173,6 +286,76 @@ mod tests {
             values: items,
             span: s(),
         }
+    }
+
+    fn marked_initializer(
+        source_ordinal: usize,
+        role: NativeInitializerRole,
+        initializer: SExpr,
+    ) -> SExpr {
+        let mut declaration = atom("const");
+        declaration.mark_native_initializer(crate::ast::sexpr::NativeInitializerMark {
+            source_ordinal,
+            role,
+        });
+        list(vec![declaration, atom("owner"), initializer])
+    }
+
+    #[test]
+    fn native_initializer_writer_rejects_lost_duplicate_and_malformed_roles() {
+        use NativeInitializerRole::{NamespaceIife, OwnerTokenAllocation};
+
+        let owner = marked_initializer(
+            4,
+            OwnerTokenAllocation,
+            list(vec![atom("lyknIntrinsicSymbol0")]),
+        );
+        let initializer = marked_initializer(
+            4,
+            NamespaceIife,
+            list(vec![list(vec![
+                atom("=>"),
+                list(vec![]),
+                list(vec![atom("return"), list(vec![atom("object")])]),
+            ])]),
+        );
+        assert!(
+            validate_native_initializer_provenance(&[owner.clone(), initializer.clone()], &[4])
+                .is_ok()
+        );
+
+        assert!(validate_native_initializer_provenance(&[owner.clone()], &[4]).is_err());
+        let duplicate = marked_initializer(
+            4,
+            OwnerTokenAllocation,
+            list(vec![atom("lyknIntrinsicSymbol0")]),
+        );
+        let other = marked_initializer(
+            5,
+            NamespaceIife,
+            list(vec![list(vec![
+                atom("=>"),
+                list(vec![]),
+                list(vec![atom("return"), list(vec![atom("object")])]),
+            ])]),
+        );
+        assert!(
+            validate_native_initializer_provenance(
+                &[owner.clone(), duplicate, initializer.clone(), other],
+                &[4, 5]
+            )
+            .is_err()
+        );
+        let malformed = marked_initializer(
+            4,
+            NamespaceIife,
+            list(vec![list(vec![
+                atom("=>"),
+                list(vec![]),
+                atom("not-an-iife"),
+            ])]),
+        );
+        assert!(validate_native_initializer_provenance(&[owner, malformed], &[4]).is_err());
     }
 
     #[test]
