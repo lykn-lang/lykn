@@ -1,6 +1,6 @@
 # S02 literal Headers acceptance ledger
 
-H01–H08 independently accepted; H09/H10 delivery and formal planning receipt open.
+H01–H09 independently accepted and products published; H10 actual planning receipt open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -12,5 +12,5 @@ H01–H08 independently accepted; H09/H10 delivery and formal planning receipt o
 | H06 | Both changed Book fence populations pass | Actual native --docs --fence lisp, nonzero per file, immediate snapshot, explicit exclusions | correctness-grade | Paired Book | done | CDC3+3=6passed0failed/2existing fragments, immediate actual snapshot | Compile counts separate from15runtime controls |
 | H07 | Actual scoped helper/ownership evidence is retained | Lykn-only extractor/driver, genuine config, all attempts, current native/materialized identity; warning receiver | serious | Evidence contract | done | Typed CDC extractor/scoped files, genuine{}, current real TestCompiler16/16 then3sourcecmp0; exact P07 witness retained | Premature missing-file comparisons/author first-env unknown retained; no generated repair/suppression |
 | H08 | Normal HTML/EPUB/context/navigation pass independently | Tools/new literal output+log/FOUR immediate OTHERactor checks; actual CRC/prose/code/hrefs/nav | correctness-grade | Book contract | done | CDC tools15/formats0/CRC446, complete prose/programs/actual anchors/prev-next/nav/spine | Four root absence checks preceded exact new paths; no human edition waiver |
-| H09 | Exact paired remote/integrated/hosted/public endpoint is usable | Fresh refs/revalidate/FF-normal pushes, exact CI/Pages/latest/digest/payloads, integrated ownbin/fivepackages/actual15controls | correctness-grade | Standing cadence | open | — | Main unchanged/no registry/tag |
+| H09 | Exact paired remote/integrated/hosted/public endpoint is usable | Fresh refs/revalidate/FF-normal pushes, exact CI/Pages/latest/digest/payloads, integrated ownbin/fivepackages/actual15controls | correctness-grade | Standing cadence | done | cdc-verification.md exact22c/a1; CI50197323930/50197344233SUCCESS, publicHTML2cmp0/asset898668941digest+CRC+2payloadcmp0, integrated15/16/5/current3sourcecmp0 | Main7f7 unchanged/no registry/tag; no drift/rebase |
 | H10 | Close/retro/receivers/bubbleup and actual planning receipt precede S03 | All-row independent walk, normal planning sync/push/readback | correctness-grade | Autonomous contract | open | — | Shared canonical/foreign work preserved |

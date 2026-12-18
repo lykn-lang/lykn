@@ -1,6 +1,6 @@
 # CDC S02 independent verification
 
-Technical H01–H08 accepted, H09/H10 delivery open. Source22c7a0707025fe97b8d7dc5dbedd6f54acf18da2
+H01–H09 accepted/delivered, H10 actual planning receipt open. Source22c7a0707025fe97b8d7dc5dbedd6f54acf18da2
 and Booka1c11e927de6c3411c1ceef66555f83dda399af7 clean at author yield. CDC
 gpt-6.1-sol/high independently reviewed CC gpt-6-luna/high implementation and
 actual prose/source/outputs; no product change by reviewer. Exact three paths,
@@ -51,5 +51,29 @@ nav/toc/spine plus six actual chapter entries verified. CRC0/446entries, known
 Mermaid build-version warning retained. No new EPUB fragment link or implied
 browser/e-reader visual, complete CORS-policy or human-edition acceptance.
 
-Fresh refs/FF-normal source+Book push, exact hosted/public/integrated evidence
-and complete planning close/retro/receipt remain before S03.
+## Actual usable delivery
+
+Fresh live main/release/planning/Bookmain refs showed no drift. Both clean target
+homes FF-only from656/c34 to exact22c/a1c11, normal pushes/readbacks confirmed;
+langmain7f7 unchanged. No rebase/conflict/merge commit/force/registry/tag release.
+Exact [source50197323930](https://github.com/lykn-lang/lykn/actions/runs/50197323930)
+all6SUCCESS; exact [Book50197344233](https://github.com/cnbbooks/lykn/actions/runs/50197344233)
+build/rolling latest EPUB/Pages SUCCESS, no retry. Raw native provider receipts
+are in cdc01/source-run02.json/source-jobs01.log and Bookcdc01/public01.
+
+Actual public two HTML files each nativecmp0 to CDC normal outputs. Downloaded
+only immutable EPUB asset898668941,143734464bytes; actual SHA
+23a0092554491a45ed7d2979801452e25a2f29187147a3f51862b04a74c977a3
+matches raw publisher digest, CRC0 and both actual changed payloads nativecmp0
+to independently inspected chapters. No duplicate archive download or assumption
+that whole timestamped local/public EPUB bytes match.
+
+Integrated release actual fresh-artifacts/fivepackages/dist0, own-bin/release
+observed fbb9e79f0b2dff7cca0fa64ed3971e7cbdb84a51701a5d67ecfca0386e412d03.
+New EMPTY integrated01 XDG, only warm registry copied, npm/node absence1/empty.
+Actual integrated release helper15/15 grant-free and genuine config{}; its
+extracted Book input full-page cmp0 to actual Bookmain. Existing keyword16/16
+uses real TestCompiler, then all3CURRENT source embeddedcmp0. Warning retained.
+Logs /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p12-a04/s02/integrated01.
+Both integrated targets remain clean. H10 actual planning close/retro/readback
+remains before S03; shared canonical planning has not been mutated/adopted.

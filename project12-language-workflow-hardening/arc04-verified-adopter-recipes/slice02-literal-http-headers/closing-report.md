@@ -1,4 +1,17 @@
-# S02 CC proposed handoff — literal HTTP header names
+# S02 paired delivery — actual planning receipt pending
+
+CDC independently accepted H01–H09 and delivered exact source22c7a070/Booka1c11e92
+by FF-only normal pushes. Source50197323930 all6 and Book50197344233
+build/Pages/latest succeeded. Actual two public HTML comparisons0, immutable
+EPUB898668941 digest/CRC/two changed payloads match inspected content. Fresh
+integrated own host/five packages, exact Book-helper15 and keyword16 plus current
+embedded byte comparisons0. Detailed actual proof/limits in
+[verification](cdc-verification.md), process in [retrospective](cdc-retrospective.md).
+H10 remains for normal publication/actual readback of this reviewed complete
+delivery/close/retro checkpoint. S03 is not yet dispatched. No compiler keyword
+semantic change, old-live-server failure or complete CORS-policy claim.
+
+## Preserved CC proposed handoff at stable yield
 
 The clean paired candidates are SOURCE 22c7a0707025fe97b8d7dc5dbedd6f54acf18da2 and BOOK a1c11e927de6c3411c1ceef66555f83dda399af7. Both are committed with required trailers. Only the assigned guide01 ID-27 and Book chapter12/chapter37 changed. Chapter38 remains unchanged. Detailed commands, attempts, identities, counts and limits are in [CC evidence](artifacts/cc-evidence.md).
 
