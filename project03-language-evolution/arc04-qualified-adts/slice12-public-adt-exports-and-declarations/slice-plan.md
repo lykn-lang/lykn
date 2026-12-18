@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice12-public-adt-exports-and-declarations
 status: active
-version: "1.3"
+version: "1.4"
 depends-on: [slice11-local-qualified-nominal-activation]
 ---
 
@@ -60,7 +60,19 @@ The official browser cap stays at 81,920 gzip bytes and D11 carried
 A failing bundle budget leaves the promotion gate open. It does not
 authorize another optimization or change the approved export contract.
 
+## Private verification
+
+The [verification receipt](artifacts/s12-verification.md) records the
+accepted private implementation at compiler `e1fc54a0` and Book
+`2b583dd`. PE-01 through PE-04 pass. PE-05 retains the official browser
+cap at 81,920 gzip bytes against 85,902 measured. Promotion remains
+held.
+
 ## Version history
+
+- 2026-12-17 v1.4. Record the independently verified private compiler,
+  real package consumers and paired Book. Keep the browser criterion
+  and promotion open.
 
 - 2026-12-17 v1.3. Capture the strict TypeScript failure for resolved
   public types whose source names require JS conversion.

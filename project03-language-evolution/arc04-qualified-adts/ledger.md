@@ -1,5 +1,11 @@
 # Qualified ADTs arc ledger
 
+2026-12-17. [S12 private verification](slice12-public-adt-exports-and-declarations/artifacts/s12-verification.md)
+records accepted explicit producer and real declaration staging at
+compiler `e1fc54a0` and Book `2b583dd`. The official browser size gate
+remains over cap. S11 default activation, S13 and Arc06 retain their
+separate acceptance work. Promotion is held.
+
 2026-12-17. [S12 opens](slice12-public-adt-exports-and-declarations/slice-plan.md)
 for the approved public owner export and declaration staging work.
 [S12 ledger](slice12-public-adt-exports-and-declarations/ledger.md)
