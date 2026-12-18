@@ -804,12 +804,23 @@
     :body
       (bind response
         (await
-          (fetch (template "/receipts?runId=" run-id)
+          (fetch (template "/receipts?view=count&runId=" run-id)
             (obj :signal (AbortSignal:timeout 5000)))))
       (if (!= response:status 200)
-        (throw (new Error (template "receipts status " response:status)))
+        (throw (new Error (template "receipts count status " response:status)))
         null)
-      (await (bounded-json-body response "receipts-response"))))
+      (bind receipt
+        (await (bounded-json-body response "receipts-count-response")))
+      (if (not receipt)
+        (throw (new Error "receipts count response is null"))
+        null)
+      (bind count receipt:applicationEntryCount)
+      (if (and (= receipt:runId run-id)
+               (Number:isSafeInteger count)
+               (>= count 0))
+        null
+        (throw (new Error "receipts count response is invalid")))
+      receipt))
 
 (async
   (func verify-detached-source

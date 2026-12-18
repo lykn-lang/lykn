@@ -457,12 +457,22 @@
   :returns :object
   :body
     (bind run-id (url:searchParams:get "runId"))
-    (send-json
-      (obj :runId run-id :applicationEntryCount (express application-entry-count)
-        :runState (if run-id (run-states:get run-id) null)
-        :entries application-entries :completions application-completions
-        :acks observer-acks :heldPartialReceipts partial-body-receipts)
-      200))
+    (bind view (url:searchParams:get "view"))
+    (if (= view "count")
+      (if (or (not run-id) (= run-id ""))
+        (send-json (obj :error "runId is required") 400)
+        (if (not (run-states:has run-id))
+          (send-json (obj :error "unknown runId") 404)
+          (send-json
+            (obj :runId run-id
+              :applicationEntryCount (express application-entry-count))
+            200)))
+      (send-json
+        (obj :runId run-id :applicationEntryCount (express application-entry-count)
+          :runState (if run-id (run-states:get run-id) null)
+          :entries application-entries :completions application-completions
+          :acks observer-acks :heldPartialReceipts partial-body-receipts)
+        200)))
 
 (async
   (func held-partial-response
