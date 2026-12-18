@@ -15,6 +15,20 @@ both reported clean9145/tree9906 intake before source edits. CDC remains the
 requested Sol6.1/high coordinator; root alone owns IAB. No source result or
 native readiness is implied by dispatch. All8 RFs remain open.
 
+Current assignment is [cc-prompt-iteration01.md](cc-prompt-iteration01.md), the
+first actual review return (of five), replacing the initial assignment for
+execution without editing it. The [independent frozen-runtime review](artifacts/runtime-freeze01-crc-review.md)
+confirms four source/emission defects: absent-header finally guard, public/header
+selector normalization, optional public-swap source, and reserved-style dispatch.
+It withdraws a fifth allegation after checking the exact config default. No
+native row is accepted; all eight criteria and the initial fixture/package/native
+obligations carry forward. The [original pair and compiler logs](artifacts/runtime-freeze01.tar.gz)
+have SHA256 fea7b83720ac6be9b4d1598e6069cad8513dd33dd56f951444e41bc8373faa89.
+Actual pinned check/compile exited0 (CC attestation with raw logs, 15 unused-binding
+warnings); focused tests later passed2/2 after a real build. These are not host
+runtime acceptance. Earlier default-path EPERM raw output was not retained;
+its observed failed-write effect is disclosed, not reconstructed.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
