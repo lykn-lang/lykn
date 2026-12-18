@@ -1,5 +1,12 @@
 # Slice02 request configuration and forms ledger
 
+**Current assignment, 2026-12-17:** [Operator approved iteration09](cc-prompt-iteration09.md).
+Only two fixture files add existing-run compact same-global-count view and its
+validated shared-reader use. Preserve65536-byte cap/fullarchive/click/timing/
+orderedACKs and all earlier evidence. Fresh affected gates/independent guard,
+then full root-IAB matrix; all8 RF rows stay open until independent acceptance.
+No reset, broader repair, integration or publication. Stopped08 below is history.
+
 **Current gate, 2026-12-17:** [iteration08 is stopped at row41's first receipt read](artifacts/iteration08-stopped-handoff.md).
 The exact approved patch landed at clean source30628452; affected fixture
 checks/build/parse and independent intended-asset/zero-baseline guard passed.

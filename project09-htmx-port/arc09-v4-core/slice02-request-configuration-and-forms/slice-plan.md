@@ -3,10 +3,27 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.18"
+version: "1.19"
 ---
 
 # Request configuration and forms
+
+## Current assignment — approved compact-count repair
+
+2026-12-17: Operator approved [iteration09](cc-prompt-iteration09.md), successor
+to stopped08, in the same Sol6.1/high CDC and distinct Luna6/high CC/CRC contexts.
+Only fixture main/observer at clean30628452 may add the reviewed opt-in count
+view/shared-reader validation. Preserve cap/full archive/counter/click/ACK
+semantics; all RFs remain open. Fresh affected build/emission/wire/independent
+guard precede full upstream-first root IAB, then continuous Arc09 if independently
+accepted. No broader repair/retry/publication/integration. Actual five passes
+and explicit HTML/08/09 exceptions remain visible; no reset.
+
+Author readiness: actual producer/map/global cell and consumer/click/barrier
+were inspected at30628452. Existing-state validation, explicit200/echo/safe-integer
+failure policy and >64KiB-full/small-count native discriminator are resolved in09.
+Guides support exact source ownership, whole-chain emitted review and independent
+real-substrate proof; unaffected gates retain original qualified identities.
 
 ## Current gate — cumulative receipt bound blocks row41
 
@@ -589,6 +606,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.19 — Issue approved iteration09 compact-count fixture repair
+  and full matrix under existing explicit roles, preserving all cap exceptions.
+- 2026-12-17 v1.18 — Preserve actual iteration08 pre-click receipt-size stop,
+  independent diagnosis, missed audit interaction and prospective-only recovery.
 
 - 2026-12-17 v1.17 — Operator approves exact audited two-file patch a01723cb
   and full upstream-first matrix. Issue iteration08 with explicit output pins,
