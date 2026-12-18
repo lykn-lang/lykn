@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice12-public-adt-exports-and-declarations
 status: active
-version: "1.2"
+version: "1.3"
 depends-on: [slice11-local-qualified-nominal-activation]
 ---
 
@@ -52,6 +52,8 @@ uses the emitted identity rules and reruns both native and Public routes.
 The first composed gate exposed factory declaration scope capture.
 [Correction 02](cc-prompt-iteration02.md) preserves the public
 case type in the presence of a same-named constructor field.
+[Correction 03](cc-prompt-iteration03.md) aligns captured references
+with the emitted public type spelling.
 
 The official browser cap stays at 81,920 gzip bytes and D11 carried
 84,789. Measure the exact new candidate with the official gate.
@@ -59,6 +61,9 @@ A failing bundle budget leaves the promotion gate open. It does not
 authorize another optimization or change the approved export contract.
 
 ## Version history
+
+- 2026-12-17 v1.3. Capture the strict TypeScript failure for resolved
+  public types whose source names require JS conversion.
 
 - 2026-12-17 v1.2. Record the real constructor declaration shadowing
   failure and issue the focused native declaration correction.
