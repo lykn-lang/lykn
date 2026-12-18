@@ -170,6 +170,23 @@ initialization scheduling OPEN S09/S10, causality not isolated. The selected
 S3 invariants remain required; no timing parity, row closure or cap reset.
 B's `completed` label is fixture-defined, not native-assigned; test unchanged.
 
+The bounded [host18 A final CRC receipt](artifacts/controls-a-host18-final-crc-receipt.md)
+now reconciles the fresh upstream cancellation pairs and both full candidate A
+formats at source34188f6. Each candidate has exactly3 attempts/3 arrivals/4
+control attempts/2 states/4 ordered ACKs; aborted pre-header and unread rejected
+ownership, real original-vendor cleanup/detached fallback/reattached click and
+late canceled-stream write are distinct observed witnesses. Earlier upstream
+noncancel sections retain only scoped source-impact applicability. The
+[archive](artifacts/controls-a-host18-evidence.tar.gz), SHA256
+1d4b1137b5766432864acb2756a865da6a0c65a3d42cfbaabf1c656b86859f3e,
+preserves the corrected source, real roots and raw/primary/gate/process records.
+Wrong/stale trace-copy siblings are excluded from native evidence; a missing
+archive directory caused read-only curl23 before successful terminal capture,
+with no browser replay. All four processes stopped130, port free,27 hashes pass.
+This supports parts of RF02/RF04/RF05/RF07 only; no row closes. B's initial
+draft completion and full RF06/docs/final make check remain required. Four of
+five actual correction returns used; scheduling handoffs remain OPEN.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |

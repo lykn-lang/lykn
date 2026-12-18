@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.2"
+version: "2.3"
 ---
 
 # Finite extension and response host
@@ -30,7 +30,23 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
-[cc-prompt-iteration07.md](cc-prompt-iteration07.md) is current A authoring,
+The bounded A tranche now independently reconciles at source
+34188f6648e46e8a0dc637eec4585d187b1be29c: [final A receipt](artifacts/controls-a-host18-final-crc-receipt.md).
+Fresh upstream ESM/classic cancellation pairs replace only the affected earlier
+pair evidence; both full candidate formats pass. Earlier upstream noncancel
+evidence is retained only by the review's bounded source-impact argument.
+The [host18 archive](artifacts/controls-a-host18-evidence.tar.gz), SHA256
+1d4b1137b5766432864acb2756a865da6a0c65a3d42cfbaabf1c656b86859f3e,
+preserves exact source/root/gates, correct literal primaries, separate terminal
+HTTP views and process records for reproducibility after temporary roots expire.
+All processes stopped130, port8140 is free, all27 root hashes remain unchanged.
+This is partial criterion evidence: all8 RFs remain OPEN and count stays4/5.
+B continues06; initial-draft protocol/ACK/status/helper/readiness gaps were
+returned within its initial preparation, with no independent freeze or native
+release. Final B controls, RF06 crosswalk, two docs and exact-final-tree full
+make check remain owed. No S04, S09 or persistent Arc04 prerequisite closes.
+
+[cc-prompt-iteration07.md](cc-prompt-iteration07.md) was the last A authoring,
 actual software return4/5: remove four test writes to the measured cancellation
 control property. B continues [iteration06](cc-prompt-iteration06.md) separately.
 A source8b75483d passed both upstream full tranches, then candidate ESM stopped
@@ -448,6 +464,11 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.3 — Preserve independently reconciled bounded A native evidence:
+  fresh affected upstream cancellation pairs, both full candidate formats,
+  scoped retention of prior noncancel proof, exact stopped roots and known
+  transfer incidents. B and all8 RFs remain open; no new pass or scope change.
 
 - 2026-12-18 v2.2 — Preserve two actual upstream A successes and the first
   candidate observer failure, issue four-write-only return4/5 with proportionate
