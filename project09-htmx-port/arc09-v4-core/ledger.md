@@ -1,5 +1,11 @@
 # Arc09 v4 core composition ledger
 
+**Current assignment, 2026-12-17:** [S2 iteration10 exact correction is approved](slice02-request-configuration-and-forms/cc-prompt-iteration10.md).
+Only the fixture prefix predicate changes to stable case identity after accepted
+first ACK. Fresh affected gates and independent root06/zero guard precede full
+upstream-first native matrix. All8 S2/all10 VC stay open; no broader repair,
+reset, integration/publication or next-arc work; continuous Arc09 after S2 pass.
+
 **Current gate, 2026-12-17:** [S2 iteration09 is returned at prefix continuation](slice02-request-configuration-and-forms/artifacts/iteration09-stopped-handoff.md).
 All41 upstream ESM defaults passed at source20296532, including actual row41
 and bounded count recovery; prefix first ACK passed but required second ACK
