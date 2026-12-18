@@ -58,3 +58,49 @@ unchanged initiale0e6c60e: CC exclusively owns paired product edits/indexes/
 builds/outputs until stable yield, CDC owns planning Git and independent review.
 H01done, other nine gates remain. Follow-ups0/5. Actual renderer still requires
 its separate FOUR immediate OTHERactor checks/release; no technical acceptance.
+
+## Phase 2 actual candidate and verification
+
+CDC released phase 2 at committed db685f63. CC self-reviewed the three product diffs before gates. SOURCE 22c7a0707025fe97b8d7dc5dbedd6f54acf18da2 on codex/p12-a03-source changes only docs/guides/01-core-idioms.md ID-27. BOOK a1c11e927de6c3411c1ceef66555f83dda399af7 on codex/p12-a03-book changes only src/part3/chapter12/3-keywords-as-keys.md and src/part8/chapter37/5-routes.md. Both commits have the Codex and Billo AI trailers. Native diff --check passed and Chapter38 has no diff. The helper's previous cors object was unused by its literal setter; no old live-server failure is claimed. Keyword camel conversion remains intentional. Literal pairs carry all four prescribed names and values, and the typed helper retains status and JSON behavior.
+
+### Environment and helper attempts
+
+Evidence below lives in SOURCE target/p12-a04/s02/cc01 and BOOK target/p12-a04/s02/cc01 unless stated otherwise. Fixture /private/tmp/lykn-p12-a04-s02-cc01 is separately owned. The strict PATH was /private/tmp/lykn-p12-a03-source/bin:/private/tmp/lykn-music-theory-toolchain-99a09c7f/runtime:/Users/oubiwann/.cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin. Native which npm node returned 1 with empty output. XDG_CACHE_HOME was the SOURCE evidence directory's xdg-cache, initially empty; DENO_DIR was its deno-cache, initially populated only with the prior npm and remote registry cache directories. No local npm or Node executable was invoked.
+
+Initial extract01.log/header-runtime01.log record extraction and 15 successful controls. Their command environment was not independently recorded, so the strict-env proof is attempt02. Macro-free `lykn run` does not materialize embedded packages, and the empty XDG directory alone did not establish an environment omission. Attempt02 explicitly exported the literal PATH, XDG_CACHE_HOME and DENO_DIR and ran the scoped typed Lykn extractor and exact resulting driver. Both exited 0. extract02.log/header-runtime02.log retain the results. No runtime grants were used. The real unused binding warning at 28:1 for payload remains routed to existing P07 A3-04/UNUS-IF-01. The program reads payload in the two top-level conditions. No warning suppression or broader repair was made.
+
+The extractor selects the unique JSON Response Helper heading and complete lisp fence, rejects missing/ambiguous sections and fences, and appends the separate complete Lykn driver without modifying the helper. Attempt02 fixture files are in the fixture's attempt02 directory. Preserved extract01.lykn SHA256 bf1415f3c4f2463224de8a167edf8e65bde03accf8829a9af1cac434cb9a9455; extract02.lykn dd1917c317978d6e11e6a19240e163182892749869a0ddfffd0f1f0ca34468b7; driver.lykn eeb4c054a08024c7c84359651ce5352107020c9156583a84e568e3e7ff08c802; actual-helper-driver.lykn 8e2245dc2ef0ea9393a37be9f36d5b91a5261a2f2b97cafa33ca0de1bff45fd6; genuine empty project.json {} ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356. The 15 controls cover 4 actual Response header values, status201, 2 JSON fields, 4 camel names from separate keyword Headers and absence of all 4 hyphenated names there. Header matching ignores case. No browser-wide CORS behavior is claimed.
+
+### Source and fence gates
+
+Serial explicit strict-env make check exited 0 (check01.log), including 1776 suite tests/98 steps and 491 documentation tests. The new source fence is included in the complete docs population. make test-publishing exited 0 (publishing01.log). Own bin/lykn dist exited 0 and staged lang, browser, testing, htmx, consl (dist01.log). Committed make check-cited-paths exited 0 for 64 documents with 601 historical citations accepted (citations01.log).
+
+The exact filtered cargo tests each returned 0 with explicit SKIP: npm not found on PATH, so both npm bodies remain UNRUN. npm_dry_run_produces_expected_file_list is recorded in npm-dry-run01.log and real_packages_dry_run_npm in npm-real01.log. Cargo's test summary does not establish npm pack behavior.
+
+The actual test gate materialized the owned embedded compiler. Native cmp against crates/lykn-lang/embedded/packages/lang/compiler.js, deno.json and deno.lock returned 0 for all three. Their SHA256 values are 76f96315e92fd9c48dafee5935a66bbb5ac97928b6acd91c29c7a2fecd954f4b, d5babd2afb670544d35588b81be6bcf44b945d680fa981ddbe9bc8f27added70 and 739f42d4212589d44d2d621943be66739b4ccd9747a3823699f2bdeeb29db728 respectively. Current bin/lykn SHA256 fbb9e79f0b2dff7cca0fa64ed3971e7cbdb84a51701a5d67ecfca0386e412d03, source project.json 6c87aae5329749ae2011dff30a0952f4766575b898e14ca56c406fc0ae2ad3fb and source deno.lock 89a16852b41ef458c283c0ec88d49f82b9a158f61f9c88df9d83692754afc8dc. Own macros directory was created by actual gates. Registry data was warm, own materialization and macros began cold.
+
+The exact normal `bin/lykn test --docs /private/tmp/lykn-p12-a03-book/src/part8/chapter37/5-routes.md --docs /private/tmp/lykn-p12-a03-book/src/part3/chapter12/3-keywords-as-keys.md --fence lisp` exited 0 (book-fences01.log). Chapter37 3 passed, Chapter12 3 passed with its 2 existing fragments excluded. The actual doctest directory was copied immediately to BOOK target/p12-a04/s02/cc01/book-doctest01. These six separately compiled fences are separate from the 15 helper runtime controls. The full-source intermediate harness was not archived.
+
+### Book gates and normal render
+
+Book tool versions mdbook 0.5.4, mdbook-epub 0.5.4, mdbook-mermaid 0.17.1. make test-build exited 0 with 15 protocol tests (test-build01.log). CDC performed four separate immediate other-actor native !-e/!-L checks for book01 and render01.log and explicitly released the exact normal command. make build-mdbook PUBLISH_CONTENT=target/p12-a04/s02/cc01/book01 exited 0 (render01.log). The Mermaid version warning is preserved. No default build, clean, Calibre or PDF was run.
+
+Actual HTML main content and both EPUB chapter entries were read in full. Both carry the intended prose and code, including literal header pairs, the keyword example and unchanged route handlers. HTML anchors json-response-helper and when-names-come-from-a-protocol resolve to their matching headings. HTML prev/next point to 4-codes/6-server and 2-get/4-this-super respectively; the target files exist. EPUB nav.xhtml and toc.ncx link the actual chapters, content.opf manifests them and spine order places each between the same neighbors. Neighbor entries exist. No fragment links were added to EPUB. unzip -tq passed the full archive. Local EPUB SHA256 6d563bb6599227dbdd513035719f8cf2f58c51a142e958bdc357587e244bdea6; HTML routes 728e392ec93a06b06039e3c9b85d8ace50024ef41011fe1be0d5ac377f26cdb6 and keywords c32a09e301ce5531d1429b01d302b266316ea0f905261fdcadf0e195466939bd. Source guide SHA256 2ef110169934b87b27a9a21c51689354add755aa96473bf7d87808036f98db34; Book routes cd75d51b7c87ca71b571cf2297d7bf72ec18e63ef7812acdfa82fbd9c3dbbaf0 and keywords 0dc804a94baca1d3ff031af8a2c1033e3f4465ccd3a600f25c61f841f8d0e421. Protected Chapter38 remains 3b5c3d40c5f0cd338d1a50ab18a72775a0bf651e16b7d8bcfa6eb31d54be3ad1.
+
+Both product worktrees and indexes are clean at the candidate commits. No follow-up was issued, 0/5. No remote action or independent acceptance is claimed. CDC owns fresh refs, integration, publication, hosted/public verification and final planning disposition.
+
+### Exact attempt02 permission clarification
+
+The actual tool invocation from /private/tmp/lykn-p12-a04-s02-cc01/attempt02 explicitly exported the strict PATH, XDG_CACHE_HOME and DENO_DIR recorded above. The extractor ran with these exact arguments.
+
+```sh
+/private/tmp/lykn-p12-a03-source/bin/lykn run --no-prompt --allow-read=/private/tmp/lykn-p12-a03-book/src/part8/chapter37/5-routes.md,/private/tmp/lykn-p12-a04-s02-cc01/attempt02/driver.lykn --allow-write=/private/tmp/lykn-p12-a04-s02-cc01/attempt02/actual-helper-driver.lykn extract.lykn
+```
+
+The extractor exited 0. Its read/write scopes authorize only the named files. The resulting pure header driver ran in the same directory with the same explicit environment as follows.
+
+```sh
+/private/tmp/lykn-p12-a03-source/bin/lykn run --no-prompt actual-helper-driver.lykn
+```
+
+The driver exited 0 with 15 controls and the retained payload warning. The earlier statement about no runtime grants applies only to this driver. The extractor used the scoped read/write grants shown above. Both results were logged separately in extract02.log and header-runtime02.log.

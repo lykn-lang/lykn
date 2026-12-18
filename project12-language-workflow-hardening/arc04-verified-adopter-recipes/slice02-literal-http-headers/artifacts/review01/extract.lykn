@@ -1,0 +1,29 @@
+(func extract-helper
+  :args (:string book-path :string driver-path :string output-path)
+  :returns :any
+  :body
+  (bind book (Deno:read-text-file-sync book-path))
+  (bind driver (Deno:read-text-file-sync driver-path))
+  (bind heading "\n### JSON Response Helper\n")
+  (bind start (book:index-of heading))
+  (if (or (< start 0) (not (= start (book:last-index-of heading))))
+    (throw (new Error "Missing or ambiguous helper heading")))
+  (bind section-start (+ start heading:length))
+  (bind section-end (book:index-of "\n### " section-start))
+  (if (< section-end 0) (throw (new Error "Missing following section")))
+  (bind section (book:slice section-start section-end))
+  (bind opener "\n```lisp\n")
+  (bind fence-start (section:index-of opener))
+  (if (< fence-start 0) (throw (new Error "Missing lisp fence")))
+  (bind body-start (+ fence-start opener:length))
+  (bind body-end (section:index-of "\n```\n" body-start))
+  (if (< body-end 0) (throw (new Error "Missing closing fence")))
+  (if (not (= (section:index-of "\n```" (+ body-end 4)) -1))
+    (throw (new Error "Ambiguous additional fence")))
+  (bind helper (section:slice body-start (+ body-end 1)))
+  (Deno:write-text-file-sync output-path (template helper "\n" driver)))
+
+(extract-helper
+  "/private/tmp/lykn-p12-a03-book/src/part8/chapter37/5-routes.md"
+  "/private/tmp/lykn-p12-a04-s02-cdc01/driver.lykn"
+  "/private/tmp/lykn-p12-a04-s02-cdc01/actual-helper-driver.lykn")

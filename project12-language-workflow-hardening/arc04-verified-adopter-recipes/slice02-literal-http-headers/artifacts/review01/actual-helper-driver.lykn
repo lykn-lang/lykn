@@ -1,0 +1,45 @@
+(func json-response
+  :args (:any data :number status)
+  :returns :object
+  :body
+  (bind headers (new Headers #a(
+    #a("Content-Type" "application/json")
+    #a("Access-Control-Allow-Origin" "*")
+    #a("Access-Control-Allow-Methods" "GET, POST, OPTIONS")
+    #a("Access-Control-Allow-Headers" "Content-Type"))))
+  (new Response (JSON:stringify data) (obj :status status :headers headers)))
+
+;; Independent controls appended after the exact Book helper.
+(func assert-header
+  :args (:any headers :string name :string expected)
+  :returns :any
+  :body
+  (bind actual (headers:get name))
+  (if (not (= actual expected))
+    (throw (new Error (template "Wrong header " name ": " actual))))
+  true)
+
+(bind response (json-response (obj :ok true :count 7) 201))
+(assert-header response:headers "Content-Type" "application/json")
+(assert-header response:headers "Access-Control-Allow-Origin" "*")
+(assert-header response:headers "Access-Control-Allow-Methods" "GET, POST, OPTIONS")
+(assert-header response:headers "Access-Control-Allow-Headers" "Content-Type")
+(if (not (= response:status 201)) (throw (new Error "Wrong status")))
+(bind payload (await (response:json)))
+(if (not (= payload:ok true)) (throw (new Error "Wrong JSON ok")))
+(if (not (= payload:count 7)) (throw (new Error "Wrong JSON count")))
+
+(bind keyword-headers (new Headers (obj
+  :content-type "application/json"
+  :access-control-allow-origin "*"
+  :access-control-allow-methods "GET, POST, OPTIONS"
+  :access-control-allow-headers "Content-Type")))
+(assert-header keyword-headers "contentType" "application/json")
+(assert-header keyword-headers "accessControlAllowOrigin" "*")
+(assert-header keyword-headers "accessControlAllowMethods" "GET, POST, OPTIONS")
+(assert-header keyword-headers "accessControlAllowHeaders" "Content-Type")
+(if (keyword-headers:has "Content-Type") (throw (new Error "Keyword invented Content-Type")))
+(if (keyword-headers:has "Access-Control-Allow-Origin") (throw (new Error "Keyword invented allow-origin")))
+(if (keyword-headers:has "Access-Control-Allow-Methods") (throw (new Error "Keyword invented allow-methods")))
+(if (keyword-headers:has "Access-Control-Allow-Headers") (throw (new Error "Keyword invented allow-headers")))
+(console:log "PASS literal Headers 15 controls")

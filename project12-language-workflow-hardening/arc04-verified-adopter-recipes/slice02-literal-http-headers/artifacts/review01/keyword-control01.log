@@ -1,0 +1,22 @@
+  test/forms/colon-syntax_test.lykn -> target/lykn/test/test/forms/colon-syntax_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+running 16 tests from ./target/lykn/test/test/forms/colon-syntax_test.js
+colon: simple member access ... ok (1ms)
+colon: method call ... ok (211µs)
+colon: three-segment chain ... ok (145µs)
+colon: this member access ... ok (91µs)
+colon: this with camelCase ... ok (100µs)
+colon: super member access ... ok (100µs)
+colon: camelCase each segment independently ... ok (101µs)
+colon: Math:PI no camelCase effect ... ok (61µs)
+colon: bare this ... ok (99µs)
+colon: bare super ... ok (47µs)
+colon: keyword compiles to string literal ... ok (63µs)
+colon: keyword with kebab-case compiles to camelCase string ... ok (33µs)
+colon: trailing colon throws ... ok (220µs)
+colon: numeric segment throws ... ok (232µs)
+colon: consecutive colons throws ... ok (74µs)
+colon: bare colon throws ... ok (73µs)
+
+ok | 16 passed | 0 failed (5ms)
+

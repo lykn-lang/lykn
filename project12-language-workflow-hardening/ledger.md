@@ -1,6 +1,13 @@
 # Project12 acceptance ledger
 
-Current Arc03 cutoff: all40 child rows and all8 arc rows done. Fresh independent
+Active Arc04 cutoff: S01 closed10/10 at delivered656/c34 with exact hosted,
+public/integrated and actual planning03e48014 receipt. S02 is implementing on
+its reviewed read-first checkpointdb685f63; candidate22c7/a1c11 now has8/10
+independent technical rows accepted, paired delivery pending. S03 has retained656 author readiness
+only, no issued prompt. P12-04 and all separate projectwide criteria remain open.
+The following Arc01–03 cutoff observations are historical.
+
+Historical Arc03 cutoff: all40 child rows and all8 arc rows done. Fresh independent
 assembled graph/public/native35/Book21+472/normal-context proof passes at4bd/51ae.
 Final actual close/retrospective/planning receipt review ACCEPTS published
 e11198fd and reviewed metadata66380988; S08/P12-03 done. Earlier intermediate
