@@ -9,6 +9,7 @@
     :defaultTimeout 60000
     :defaultSwap "innerHTML"
     :mode "same-origin"
+    :extensions ""
     :metaCharacter null
     :noSwap #a(204 304)
     :requestClass "htmx-request"
@@ -17,6 +18,9 @@
     :settlingClass "htmx-settling"))
 (bind processed (new WeakMap))
 (bind initialized (cell false))
+(bind registered-extensions (new Set))
+(bind extension-methods (new Map))
+(bind approved-extensions (cell ""))
 (bind async-function-shape (async (fn () null)))
 (bind async-function-prototype (Object:getPrototypeOf async-function-shape))
 (bind async-function-constructor async-function-prototype:constructor)
@@ -101,8 +105,29 @@
           (do
             (bind parent (find-attribute-parent element name enabled))
             (if parent
-              (attribute-value parent name config:implicitInheritance collector)
+              (do
+                (bind inherited (attribute-value parent name config:implicitInheritance collector))
+                (if (and (not collector) enabled inherited)
+                  (trigger-extensions element "htmx:after:implicitInheritance"
+                    (obj :elt element :name name :parent parent)))
+                inherited)
               null)))))))
+
+(func attribute-value-api
+  :args (:any element :string name :any default-value :any collector :any allow-inheritance)
+  :returns :any
+  :body
+  (bind enabled (if (= allow-inheritance undefined) config:implicitInheritance allow-inheritance))
+  (bind collected (cell false))
+  (bind result (attribute-value element name enabled
+    (if collector
+      (fn (:any value :any owner)
+        (reset! collected true)
+        (collector value owner))
+      null)))
+  (if (express collected)
+    result
+    (if (= result null) default-value result)))
 
 (func inherited-attr
   :args (:any element :string name :boolean enabled)
@@ -149,13 +174,102 @@
 
 
 (func trigger-event
-  :args (:any target :string name :any detail)
+  :args (:any target :string name :any detail :any bubbles)
   :returns :boolean
   :body
-  (bind recipient (if (and target target:isConnected) target document))
-  (bind event (new CustomEvent (maybe-adjust-meta-character name)
-    (obj :detail detail :bubbles true :cancelable true :composed true)))
-  (recipient:dispatchEvent event))
+  (bind normalized-target (if (= (typeof target) "string")
+    (get (find-all-ext document target null) 0)
+    target))
+  (bind actual-detail (if (= detail undefined) (obj) detail))
+  (if (not (trigger-extensions normalized-target name actual-detail))
+    false
+    (public-trigger normalized-target (maybe-adjust-meta-character name) actual-detail
+      (if (= bubbles undefined) true bubbles))))
+
+(func public-trigger
+  :args (:any target :string name :any detail :any bubbles)
+  :returns :boolean
+  :body
+  (bind actual-detail (if (= detail undefined) (obj) detail))
+  (if (and actual-detail actual-detail:cancelled)
+    false
+    (do
+      (bind normalized-target (if (= (typeof target) "string")
+        (get (find-all-ext document target null) 0)
+        target))
+      (bind recipient (if (and normalized-target normalized-target:isConnected) normalized-target document))
+      (bind event (new CustomEvent name
+        (obj :detail actual-detail :bubbles (if (= bubbles undefined) true bubbles)
+          :cancelable true :composed true)))
+      (recipient:dispatchEvent event))))
+
+(func trigger-extensions
+  :args (:any element :string name :any detail)
+  :returns :boolean
+  :body
+  (bind method-name (name:replace (new RegExp ":" "g") "_"))
+  (bind methods (extension-methods:get method-name))
+  (if methods
+    (do
+      (set! detail:cancelled false)
+      (for-of method methods
+        (if (or (= (method element detail) false) detail:cancelled)
+          (do
+            (set! detail:cancelled true)
+            (return false))))
+      true)
+    true))
+
+(func register-extension
+  :args (:string name :any extension)
+  :returns :any
+  :body
+  (bind approved (express approved-extensions))
+  (if (and approved (!= approved ""))
+    (do
+      (bind allowed-names (approved:split (new RegExp ",\\s*")))
+      (if (not (allowed-names:includes name)) (return false))))
+  (if (registered-extensions:has name) (return false))
+  (registered-extensions:add name)
+  (if extension:init (extension:init internal-api))
+  (for-of pair (Object:entries extension)
+    (do
+      (bind key (get pair 0))
+      (bind value (get pair 1))
+      (bind methods (extension-methods:get key))
+      (if methods
+        (methods:push value)
+        (extension-methods:set key #a(value)))))
+  undefined)
+
+(func htmx-prop
+  :args (:any element)
+  :returns :any
+  :body
+  (if (not element:_htmx)
+    (do
+      (set! element:_htmx (obj :listeners #a() :triggerSpecs #a()))
+      (element:setAttribute "data-htmx-powered" "true")))
+  element:_htmx)
+
+(func parse-interval
+  :args (:any value)
+  :returns :any
+  :body
+  (if (= (typeof value) "number")
+    value
+    (if (= (typeof value) "string")
+      (do
+        (bind match (value:match (new RegExp "^([\\d.]+)(ms|s|m)?$")))
+        (if (not match)
+          undefined
+          (do
+            (bind amount (Number:parseFloat (get match 1)))
+            (bind unit (get match 2))
+            (if (Number:isNaN amount)
+              undefined
+              (* amount (if (= unit "s") 1000 (if (= unit "m") 60000 1)))))))
+      undefined)))
 
 (func set-header
   :args (:any headers :string name :string value)
@@ -181,6 +295,41 @@
             (obj :value value :enumerable true :configurable true :writable true))))))
   normalized)
 
+(func handle-status-codes
+  :args (:any ctx)
+  :returns :void
+  :body
+  (bind status (String ctx:response:raw:status))
+  (bind patterns #a(status (template (status:slice 0 2) "x") (template (status:slice 0 1) "xx")))
+  (bind no-swap-values (Array:from (config:noSwap:map (fn (:any value) (String value)))))
+  (for-of pattern patterns
+    (do
+      (if (no-swap-values:includes pattern)
+        (do (set! ctx:swap "none") (return null)))
+      (bind override (inherited-attr ctx:sourceElement (template "hx-status:" pattern) config:implicitInheritance))
+      (if override (do (hcon-merge override ctx) (return null)))))
+  null)
+
+(func handle-trigger-header
+  :args (:string value :any element)
+  :returns :void
+  :body
+  (if (value:startsWith "{")
+    (do
+      (bind triggers (hcon-parse value))
+      (for-of pair (Object:entries triggers)
+        (do
+          (bind name (get pair 0))
+          (bind detail (get pair 1))
+          (bind target (if (and detail detail:target)
+            (get (find-all-ext document detail:target null) 0)
+            element))
+          (public-trigger target name
+            (if (= (typeof detail) "object") detail (obj :value detail))
+            true))))
+    (for-of name (value:split ",")
+      (public-trigger element (name:trim) (obj) true))))
+
 (func parse-timeout
   :args (:any value)
   :returns :any
@@ -189,7 +338,8 @@
     value
     (if (= (typeof value) "string")
       (do
-        (bind text (value:trim:toLowerCase))
+        (bind trimmed (value:trim))
+        (bind text (trimmed:toLowerCase))
         (bind amount (Number:parseFloat text))
         (if (Number:isNaN amount)
           null
@@ -446,11 +596,12 @@
   :args (:any ctx :any fragment)
   :returns :any
   :body
+  (bind swap-spec (parse-swap-spec ctx:swap))
   (obj
     :type "main"
     :fragment fragment
-    :target ctx:target
-    :swapSpec (obj :style ctx:swap)
+    :target (?? ctx:target document:body)
+    :swapSpec swap-spec
     :sourceElement ctx:sourceElement
     :transition false))
 
@@ -460,8 +611,51 @@
   :body
   (if target (target:classList:remove config:swappingClass) null))
 
-(async (func swap-response
+(func parse-swap-spec
+  :args (:any swap-string)
+  :returns :any
+  :body
+  (bind text (if swap-string (swap-string:trim) ""))
+  (bind style (cell config:defaultSwap))
+  (bind rest (cell text))
+  (bind modifier-prefix-pattern (new RegExp "^\\S*:"))
+  (if (and (!= text "") (not (modifier-prefix-pattern:test text)))
+    (do
+      (bind parts (text:split (new RegExp "\\s+")))
+      (reset! style (get parts 0))
+      (bind actual-style (express style))
+      (bind style-length actual-style:length)
+      (bind remainder (text:slice style-length))
+      (reset! rest (remainder:trim))))
+  (bind spec (if (= (express rest) "") (obj) (hcon-parse (express rest))))
+  (if (not (Reflect:has spec "style")) (set! spec:style (express style)))
+  (set! spec:style (normalize-swap-style spec:style))
+  spec)
+
+(func normalize-swap-style
+  :args (:string style)
+  :returns :string
+  :body
+  (if (= style "before")
+    "beforebegin"
+    (if (= style "after")
+      "afterend"
+      (if (= style "prepend")
+        "afterbegin"
+        (if (= style "append") "beforeend" style)))))
+
+(func known-swap-style?
+  :args (:string style)
+  :returns :boolean
+  :body
+  (bind styles #a(
+    "innerHTML" "none" "delete" "textContent" "outerHTML" "outerSync"
+    "innerMorph" "outerMorph" "beforebegin" "afterbegin" "beforeend" "afterend"))
+  (styles:includes style))
+
+(async (func swap
   :args (:any ctx)
+  :returns :any
   :body
   (bind template-node (document:createElement "template"))
   (set! template-node:innerHTML ctx:text)
@@ -482,35 +676,78 @@
         (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
         (do
         (bind task (get tasks 0))
-        (bind target task:target)
+        (bind target (if (= (typeof task:target) "string")
+          (target-for ctx:sourceElement task:target)
+          task:target))
+        (set! task:target target)
         (reset! swap-target target)
         (bind style (?? task:swapSpec:style config:defaultSwap))
-        (if (not target:isConnected)
+        (bind empty-data (and (= actual-fragment:childElementCount 0)
+          (= (actual-fragment:textContent:trim) "")))
+        (if (or (not target) (not target:isConnected))
           null
-        (if (or (config:noSwap:includes ctx:response:status) (= style "none"))
+        (if (or (= style "none") (and empty-data (= task:swapSpec:swapEmpty false)))
           (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
           (if (= style "innerHTML")
             (do
               (target:classList:add config:swappingClass)
-              (bind children (Array:from target:children))
-              (for-of child children (cleanup child))
-              (Reflect:apply target:replaceChildren target (Array:from task:fragment:childNodes))
-              (bind new-content (Array:from target:childNodes))
-              (bind settle-detail (obj :task task :newContent new-content :settleTasks #a()))
-              (target:classList:remove config:swappingClass)
-              (trigger-event target "htmx:before:settle" settle-detail)
-              (for-of child new-content
-                (if child:classList (child:classList:add config:addedClass)))
-              (await (new Promise (fn (:any resolve)
-                (globalThis:setTimeout resolve config:defaultSettleDelay))))
-              (trigger-event target "htmx:after:settle" settle-detail)
-              (for-of child new-content
-                (if child:classList
-                  (do (child:classList:remove config:addedClass) (process child))))
-              (if (and (not ctx:sourceElement:isConnected) target:isConnected)
-                (set! ctx:sourceElement target))
-              (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx)))
-            (throw (new Error (template "Unsupported v4 swap style: " style))))))))
+              (try
+                (bind children (Array:from target:children))
+                (for-of child children (cleanup child))
+                (Reflect:apply target:replaceChildren target (Array:from task:fragment:childNodes))
+                (bind new-content (Array:from target:childNodes))
+                (bind settle-detail (obj :task task :newContent new-content :settleTasks #a()))
+                (trigger-event target "htmx:before:settle" settle-detail)
+                (for-of child new-content
+                  (if child:classList (child:classList:add config:addedClass)))
+                (await (new Promise (fn (:any resolve)
+                  (globalThis:setTimeout resolve config:defaultSettleDelay))))
+                (trigger-event target "htmx:after:settle" settle-detail)
+                (for-of child new-content
+                  (if child:classList
+                    (do (child:classList:remove config:addedClass) (process child))))
+                (if (and target:isConnected
+                    (or (= ctx:sourceElement undefined)
+                      (or (= ctx:sourceElement null)
+                        (not ctx:sourceElement:isConnected))))
+                  (set! ctx:sourceElement target))
+                (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
+                (finally (remove-swapping-class target))))
+            (do
+              (bind methods (extension-methods:get "handle_swap"))
+              (bind handled (cell false))
+              (bind new-content (cell (Array:from task:fragment:childNodes)))
+              (target:classList:add config:swappingClass)
+              (try
+                (if (known-swap-style? style)
+                  (throw (new Error (template "Unsupported built-in swap style: " style))))
+                (for-of method (if methods methods #a())
+                  (if (not (express handled))
+                    (do
+                      (bind result (method style target task:fragment task:swapSpec))
+                      (if result
+                        (do
+                          (reset! handled true)
+                          (if (Array:isArray result) (reset! new-content result)))))))
+                (if (not (express handled))
+                  (throw (new Error (template "Unknown swap style: " style))))
+                (bind settle-detail (obj :task task :newContent (express new-content) :settleTasks #a()))
+                (trigger-event target "htmx:before:settle" settle-detail)
+                (for-of child (express new-content)
+                  (if child:classList (child:classList:add config:addedClass)))
+                (await (new Promise (fn (:any resolve)
+                  (globalThis:setTimeout resolve config:defaultSettleDelay))))
+                (trigger-event target "htmx:after:settle" settle-detail)
+                (for-of child (express new-content)
+                  (if child:classList
+                    (do (child:classList:remove config:addedClass) (process child))))
+                (if (and target:isConnected
+                    (or (= ctx:sourceElement undefined)
+                      (or (= ctx:sourceElement null)
+                        (not ctx:sourceElement:isConnected))))
+                  (set! ctx:sourceElement target))
+                (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
+                (finally (remove-swapping-class target)))))))))
       null)
     (finally
       (remove-swapping-class (express swap-target))
@@ -521,10 +758,16 @@
   :returns :void
   :body
   (bind record (processed:get element))
-  (if record
+  (if element:_htmx
     (do
-      (element:removeEventListener record:event record:listener)
-      (processed:delete element)))
+      (trigger-event element "htmx:before:cleanup" (obj))
+      (for-of listener-info (Array:from element:_htmx:listeners)
+        (listener-info:fromElt:removeEventListener listener-info:eventName listener-info:handler))
+      (set! element:_htmx:listeners #a())
+      (set! element:_htmx:triggerSpecs #a())
+      (element:removeAttribute "data-htmx-powered")
+      (trigger-event element "htmx:after:cleanup" (obj))))
+  (if record (processed:delete element))
   (for-of child (Array:from element:children) (cleanup child)))
 
 (func select-disabled-elements
@@ -566,6 +809,7 @@
   (bind timeout-id (if (> timeout-value 0)
     (globalThis:setTimeout (fn () (ctx:request:abort "timeout")) timeout-value)
     null))
+  (set! ctx:requestTimeout timeout-id)
   (for-of element ctx:indicators (element:classList:add config:requestClass))
   (for-of element ctx:disabledElements (set! element:disabled true))
   (try
@@ -583,15 +827,23 @@
             (set! ctx:text (await (response:text)))
             (if (trigger-event source "htmx:after:request" (obj :ctx ctx))
               (do
-                (if (>= response:status 400)
+                (if (>= ctx:response:status 400)
                   (trigger-event source "htmx:response:error" (obj :ctx ctx)))
-                (if (and (= ctx:status "issuing") ctx:target:isConnected)
+                (if (= ctx:status "issuing")
                   (do
-                    (set! ctx:status "response received")
-                    (if (config:noSwap:includes response:status)
-                      (set! ctx:swap "none"))
-                    (await (swap-response ctx))
-                    (set! ctx:status "swapped"))
+                    (if ctx:hx:retarget (set! ctx:target ctx:hx:retarget))
+                    (if ctx:hx:reswap (set! ctx:swap ctx:hx:reswap))
+                    (if ctx:hx:reselect (set! ctx:select ctx:hx:reselect))
+                    (bind target-detached (and ctx:target
+                      (not (= (typeof ctx:target) "string"))
+                      (not ctx:target:isConnected)))
+                    (if (or (not ctx:target) target-detached)
+                      null
+                      (do
+                        (set! ctx:status "response received")
+                        (handle-status-codes ctx)
+                        (await (swap ctx))
+                        (set! ctx:status "swapped"))))
                   null))
               null))
       null)))
@@ -601,7 +853,10 @@
         (trigger-event source "htmx:error" (obj :ctx ctx :error error))
         null))
     (finally
-      (if timeout-id (globalThis:clearTimeout timeout-id))
+      (if ctx:extensionPromise
+        (await (ctx:extensionPromise:catch (fn (:any error) null))))
+      (if ctx:requestTimeout (globalThis:clearTimeout ctx:requestTimeout))
+      (if (and ctx:hx ctx:hx:trigger) (handle-trigger-header ctx:hx:trigger ctx:sourceElement))
       (trigger-event source "htmx:finally:request" (obj :ctx ctx))
       (for-of element ctx:indicators (element:classList:remove config:requestClass))
       (enable-elements ctx:disabledElements)))))
@@ -735,7 +990,9 @@
             (bind ctx (create-request-context element event))
             (if ctx (await (handle-trigger-event ctx)) null)
             (catch error (trigger-event element "htmx:error" (obj :error error)))))))
+        (bind prop (htmx-prop element))
         (element:addEventListener event-name listener)
+        (prop:listeners:push (obj :fromElt element :eventName event-name :handler listener))
         (processed:set element (obj :event event-name :listener listener)))))))
 
 (func process
@@ -745,8 +1002,11 @@
   (if root
     (if (= root:nodeType 1)
       (do
-        (process-element root)
-        (for-of element (Array:from (root:querySelectorAll "*")) (process-element element)))
+        (if (trigger-event root "htmx:before:process" (obj))
+          (do
+            (process-element root)
+            (for-of element (Array:from (root:querySelectorAll "*")) (process-element element))
+            (trigger-event root "htmx:after:process" (obj)))))
       (if (= root:nodeType 9)
         (process root:body)
         (if root:children
@@ -798,7 +1058,17 @@
 
 (bind hcon (obj :parse hcon-parse :split hcon-split :merge hcon-merge))
 (apply-startup-config)
+(reset! approved-extensions config:extensions)
+(bind internal-api (obj
+  :HCON hcon
+  :attributeValue attribute-value-api
+  :htmxProp htmx-prop
+  :triggerHtmxEvent trigger-event))
 (bind htmx (obj :version version :config config :process process :__HCON hcon
+  :registerExtension register-extension
+  :trigger public-trigger
+  :swap swap
+  :parseInterval parse-interval
   :__createRequestContext create-request-context
   :__handleTriggerEvent handle-trigger-event))
 (exports version config process htmx)

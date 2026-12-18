@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"extensions":"probe,sse","metaCharacter":"@","defaultTimeout":500}'>
+  <title>Lykn finite htmx v4 host</title>
+  <style>
+    body { font: 16px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; padding: 0 1rem; }
+    button { font: inherit; margin: .3rem; }
+    fieldset { margin: 1rem 0; padding: 1rem; }
+    pre { max-height: 28rem; overflow: auto; white-space: pre-wrap; }
+    .htmx-indicator { visibility: hidden; }
+    .htmx-request .htmx-indicator, .htmx-indicator.htmx-request { visibility: visible; }
+  </style>
+</head>
+<body data-mode="__MODE__" data-run-id="__RUN_ID__">
+  <h1>Finite htmx v4 extension host</h1>
+  <p>Mode <code id="mode">__MODE__</code>; run <code id="run-id">__RUN_ID__</code></p>
+  <p id="runtime-status" role="status" aria-live="polite">starting; controls disabled</p>
+  <p id="terminal-status" role="status" aria-live="polite">waiting for native actions</p>
+  <div id="indicator" class="htmx-indicator" aria-live="polite">request in progress</div>
+  <fieldset>
+    <legend>Finite real SSE takeover</legend>
+    <form id="stream-form" hx-post="/stream?runId=__RUN_ID__" hx-target="#stream-target" hx-indicator="#indicator" hx-disable="#stream-submit">
+      <input type="hidden" name="probe" value="finite-post">
+      <button id="stream-submit" type="submit" disabled>Start finite POST stream</button>
+    </form>
+    <button id="remove-source" type="button" hx-get="/remove?runId=__RUN_ID__" hx-target="#cleanup-region" disabled>Remove held source through real swap cleanup</button>
+    <div id="stream-target">first target unchanged</div>
+  <div id="header-target">header trigger target</div>
+    <div id="cleanup-region">
+      <form id="cleanup-source" hx-post="/cleanup-stream?runId=__RUN_ID__" hx-target="#cleanup-target" hx-disable="#cleanup-submit">
+        <input type="hidden" name="probe" value="held-cleanup">
+        <button id="cleanup-submit" type="submit" disabled>Start held stream for cleanup</button>
+      </form>
+    </div>
+    <div id="cleanup-target">cleanup target unchanged</div>
+  </fieldset>
+  <fieldset>
+    <legend>Hook cancellation controls</legend>
+    <button id="cancel-false" type="button" hx-post="/cancel-false?runId=__RUN_ID__" hx-disable="#cancel-false" hx-indicator="#indicator" disabled>Cancel from hook return false</button>
+    <button id="cancel-detail" type="button" hx-post="/cancel-detail?runId=__RUN_ID__" hx-disable="#cancel-detail" hx-indicator="#indicator" disabled>Cancel from detail.cancelled</button>
+  </fieldset>
+  <pre id="trace" aria-live="polite"></pre>
+  __CORE_SCRIPT__
+  <script type="module" src="__ENTRY_SCRIPT__"></script>
+</body>
+</html>

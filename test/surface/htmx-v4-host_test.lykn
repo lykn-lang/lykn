@@ -1,0 +1,29 @@
+(import-macros "testing" (test is-equal is-thrown))
+
+(import "htmx/v4-runtime.js" (htmx))
+
+(test
+  "v4 host exposes the finite init API and selected consumer methods"
+  (bind captured (cell null))
+  (bind extension (obj :init (fn (:any api) (reset! captured api))))
+  (is-equal (htmx:registerExtension "s03-finite-host-test" extension) undefined)
+  (bind api (express captured))
+  (is-equal (Object:keys api) #a("HCON" "attributeValue" "htmxProp" "triggerHtmxEvent"))
+  (is-equal (typeof api:HCON:parse) "function")
+  (is-equal (typeof api:attributeValue) "function")
+  (is-equal (typeof api:htmxProp) "function")
+  (is-equal (typeof api:triggerHtmxEvent) "function")
+  (is-equal (typeof htmx:trigger) "function")
+  (is-equal (typeof htmx:swap) "function")
+  (is-equal (typeof htmx:parseInterval) "function")
+  (is-equal (htmx:registerExtension "s03-finite-host-test" (obj)) false))
+
+(test
+  "v4 parseInterval preserves numeric values and recognizes source units"
+  (is-equal (htmx:parseInterval 17) 17)
+  (is-equal (htmx:parseInterval "17") 17)
+  (is-equal (htmx:parseInterval "17ms") 17)
+  (is-equal (htmx:parseInterval "2.5s") 2500)
+  (is-equal (htmx:parseInterval "1m") 60000)
+  (is-equal (htmx:parseInterval "nonsense") undefined)
+  (is-equal (htmx:parseInterval "1 s") undefined))

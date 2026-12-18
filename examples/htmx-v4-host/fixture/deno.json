@@ -1,0 +1,7 @@
+{
+  "name": "@lykn/htmx-v4-host",
+  "version": "0.0.0-dev",
+  "description": "Finite native htmx v4 extension and response host",
+  "exports": "./main.js",
+  "lykn": { "kind": "runtime" }
+}

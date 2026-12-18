@@ -1,0 +1,151 @@
+(bind port (Number (?? (get Deno.args 0) "8139")))
+(bind base (template "http://127.0.0.1:" port))
+
+(func require-condition
+  :args (:boolean condition :string label)
+  :returns :void
+  :body
+  (if (not condition) (throw (new Error (template "protocol check failed: " label))) null))
+
+(async (func read-receipts
+  :returns :any
+  :body
+  (bind response (await (fetch (template base "/receipts"))))
+  (if (!= response:status 200) (throw (new Error "receipt endpoint did not return 200")))
+  (await (response:json))))
+
+(func app-request-options
+  :args (:string body :string probe)
+  :returns :object
+  :body
+  (bind headers (new Headers))
+  (headers:set "Accept" "text/html, text/event-stream")
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "HX-Request" "true")
+  (headers:set "HX-Request-Type" "partial")
+  (headers:set "HX-Source" "form#stream-form")
+  (headers:set "HX-Target" "div#stream-target")
+  (headers:set "X-Host-Probe" probe)
+  (obj :method "POST" :headers headers :body body))
+
+(async (func post-gate
+  :args (:string run-id :string stage :string header)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "X-Gate" header)
+  (await (fetch (template base "/gate?runId=" run-id "&stage=" stage)
+    (obj :method "POST" :headers headers)))))
+
+(func has-frame-end?
+  :args (:string value)
+  :returns :boolean
+  :body
+  (value:includes "\n\n"))
+
+(async (func read-frame
+  :args (:any state)
+  :returns :string
+  :body
+  (bind decoder (new TextDecoder))
+  (bind buffered-before (cell (express state:buffer)))
+  (while (not (has-frame-end? (express buffered-before)))
+    (do
+      (bind item (await (state:reader:read)))
+      (if item:done (return (express state:buffer)))
+      (reset! state:buffer (template (express state:buffer) (decoder:decode item:value)))
+      (reset! buffered-before (express state:buffer))))
+  (bind buffered (express state:buffer))
+  (bind end-index (+ (buffered:indexOf "\n\n") 2))
+  (bind frame (buffered:slice 0 end-index))
+  (reset! state:buffer (buffered:slice end-index))
+  frame))
+
+(async (func protocol-check
+  :returns :void
+  :body
+  (bind health (await (fetch (template base "/health"))))
+  (require-condition (= health:status 200) "loopback server health")
+  (bind before (await (read-receipts)))
+  (bind positive (await (fetch (template base "/stream?runId=protocol")
+    (app-request-options "probe=finite-post" "probe-v4"))))
+  (require-condition (= positive:status 200) "positive literal POST status")
+  (bind positive-content-type (positive:headers:get "Content-Type"))
+  (require-condition (and positive-content-type
+    (positive-content-type:startsWith "text/event-stream"))
+    "positive stream content type")
+  (bind reader (obj :reader (positive:body:getReader) :buffer (cell "")))
+  (bind first-frame (await (read-frame reader)))
+  (require-condition (first-frame:includes "data: first\n\n") "first actual stream frame")
+  (bind accepted-first (await (post-gate "protocol" "first" "first")))
+  (require-condition (= accepted-first:status 200) "ordered first ACK")
+  (bind duplicate-first (await (post-gate "protocol" "first" "first")))
+  (require-condition (= duplicate-first:status 400) "duplicate first ACK rejected")
+  (bind out-of-order (await (post-gate "protocol" "second" "second")))
+  (require-condition (= out-of-order:status 400) "out-of-order second ACK rejected")
+  (bind wrong-gate-method (await (fetch (template base "/gate?runId=protocol&stage=release"))))
+  (require-condition (= wrong-gate-method:status 404) "wrong gate method rejected")
+  (bind wrong-gate-header (await (post-gate "protocol" "release" "wrong")))
+  (require-condition (= wrong-gate-header:status 400) "wrong gate header rejected")
+  (bind release-frame (await (read-frame reader)))
+  (require-condition (and (release-frame:includes "event: hx:release")
+      (release-frame:includes "data:\n") (release-frame:includes "id:\n"))
+    "actual release frame has empty data and id")
+  (bind accepted-release (await (post-gate "protocol" "release" "release")))
+  (require-condition (= accepted-release:status 200) "ordered release ACK")
+  (bind second-frame (await (read-frame reader)))
+  (require-condition (second-frame:includes "data: second\n\n") "second actual stream frame")
+  (bind accepted-second (await (post-gate "protocol" "second" "second")))
+  (require-condition (= accepted-second:status 200) "ordered second ACK")
+  (bind empty-frame (await (read-frame reader)))
+  (require-condition (= empty-frame "data:\n\n") "actual empty data frame")
+  (bind accepted-empty (await (post-gate "protocol" "empty" "empty")))
+  (require-condition (= accepted-empty:status 200) "ordered empty ACK")
+  (bind eof (await (reader:reader:read)))
+  (require-condition eof:done "stream reaches actual EOF only after final ACK")
+  (bind after-positive (await (read-receipts)))
+  (require-condition (= after-positive:ingress:length (+ before:ingress:length 1))
+    "one positive application ingress")
+  (bind positive-entry (get after-positive:ingress 0))
+  (require-condition (= positive-entry:path "/stream") "recorded literal route")
+  (require-condition (= positive-entry:method "POST") "recorded literal method")
+  (require-condition (= positive-entry:query "?runId=protocol") "recorded literal query")
+  (require-condition (= positive-entry:body "probe=finite-post") "recorded literal body")
+  (require-condition (= positive-entry:probe "probe-v4") "recorded extension header")
+  (bind invalid-body (await (fetch (template base "/stream?runId=protocol-invalid-body")
+    (app-request-options "probe=wrong" "probe-v4"))))
+  (require-condition (= invalid-body:status 422) "wrong body rejected")
+  (bind invalid-header (await (fetch (template base "/stream?runId=protocol-invalid-header")
+    (app-request-options "probe=finite-post" "wrong"))))
+  (require-condition (= invalid-header:status 422) "wrong header rejected")
+  (bind wrong-method (await (fetch (template base "/stream?runId=protocol")
+    (obj :method "GET"))))
+  (require-condition (= wrong-method:status 404) "wrong method does not enter application route")
+  (bind invalid-ack (await (post-gate "unknown-run" "first" "first")))
+  (require-condition (= invalid-ack:status 400) "unknown-run ACK rejected")
+  (bind after-invalid (await (read-receipts)))
+  (require-condition (= after-invalid:ingress:length after-positive:ingress:length)
+    "all negative request variants have zero application ingress")
+  (bind timeout-response (await (fetch (template base "/stream?runId=timeout")
+    (app-request-options "probe=finite-post" "probe-v4"))))
+  (require-condition (= timeout-response:status 200) "bounded missing-ACK stream starts")
+  (bind timeout-reader (obj :reader (timeout-response:body:getReader) :buffer (cell "")))
+  (bind timeout-first (await (read-frame timeout-reader)))
+  (require-condition (timeout-first:includes "data: first") "timeout control real first frame")
+  (bind timeout-rejected (cell false))
+  (try
+    (await (timeout-reader:reader:read))
+    (catch error (reset! timeout-rejected true)))
+  (require-condition (express timeout-rejected) "missing ACK rejects held stream")
+  (bind after-timeout (await (read-receipts)))
+  (bind timeout-state (after-timeout:streams:find (fn (:any state) (= state:id "timeout"))))
+  (require-condition (and timeout-state:timedOut timeout-state:failed (not timeout-state:closed))
+    "deadline retires failed stream without successful EOF")
+  (bind encoder (new TextEncoder))
+  (Deno:stdout:writeSync (encoder:encode (template
+    (JSON:stringify (obj :ok true :positiveIngress after-positive:ingress:length
+      :negativeDelta 0 :orderedStages #a("first" "release" "second" "empty")
+      :invalidAckStatus invalid-ack:status :timeout timeout-state)) "\n")))
+  null))
+
+(await (protocol-check))

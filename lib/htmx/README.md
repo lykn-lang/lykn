@@ -20,6 +20,16 @@ selected `innerHTML` and `none` swaps, including the default 204/304 no-swap
 behavior and ordinary error-status body swaps. `process(root)` avoids duplicate
 listeners and activates inserted nodes.
 
+The extension host is a finite four-field cut: `HCON`, `attributeValue`,
+`htmxProp`, and `triggerHtmxEvent`. It also exposes `registerExtension`,
+`trigger`, `swap`, and `parseInterval` on the actual `htmx` object for the
+selected consumer path. The upstream extension guide inventories fifteen API
+fields as available; this package currently implements four, with the other
+eleven deferred to their assigned owners. The selected response path supports
+`innerHTML`, `none`, and registered `handle_swap` callbacks. Other swap styles,
+full task scheduling, persistent SSE connection handling, and the wider
+extension API are not implemented here.
+
 The context and nested request object are live mutable objects. The request
 body is a native `FormData` during `htmx:config:request`, before GET/DELETE
 query encoding or URL-encoded body encoding. Request events use v4 names and

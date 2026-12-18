@@ -1,0 +1,317 @@
+(func activate-host
+  :args (:any selected-htmx :string selected-mode)
+  :returns :void
+  :body
+(bind mode selected-mode)
+(bind run-id (get (get (get document "body") "dataset") "runId"))
+(bind htmx selected-htmx)
+(bind runtime-status (document:getElementById "runtime-status"))
+(bind terminal-status (document:getElementById "terminal-status"))
+(bind trace-element (document:getElementById "trace"))
+(bind stream-form (document:getElementById "stream-form"))
+(bind records (array))
+(bind contexts (new Map))
+(bind responses (new Map))
+(bind start-times (new Map))
+(bind close-count (cell 0))
+(bind finally-count (cell 0))
+(bind release-seen (cell false))
+(bind release-witness-count (cell 0))
+(bind release-witness-valid (cell false))
+(bind release-witness-data (cell null))
+(bind release-witness-id (cell null))
+(bind release-witness-target-is-source (cell false))
+(bind stream-request-restored (cell false))
+(bind release-ack-sent (cell false))
+(bind stream-context (cell null))
+(bind api-reference (cell null))
+(bind stream-marker (template "/stream?runId=" run-id))
+
+(func configured-event-name
+  :args (:string canonical-name)
+  :returns :string
+  :body
+  (canonical-name:replaceAll ":" htmx:config:metaCharacter))
+
+(func record
+  :args (:string kind :any value)
+  :returns :void
+  :body
+  (bind item (obj :kind kind :value value))
+  (records:push item)
+  (set! trace-element:textContent
+    (template trace-element:textContent (JSON:stringify item) "\n")))
+
+(async (func post-gate
+  :args (:string stage)
+  :returns :void
+  :body
+  (bind headers (new Headers))
+  (headers:set "X-Gate" stage)
+  (bind response (await (fetch (template "/gate?runId=" run-id "&stage=" stage)
+    (obj :method "POST" :headers headers))))
+  (bind result (await (response:json)))
+  (if (or (not response:ok) (not result:ack))
+    (throw (new Error (template "server rejected gate: " stage))))
+  (record "gate-ack" (obj :stage stage :receipt result:receipt))
+  null))
+
+(func maybe-release-gate
+  :returns :void
+  :body
+(if (and (express release-seen) (express release-witness-valid)
+    (= (express release-witness-count) 1)
+    (express release-witness-target-is-source)
+    (= (express release-witness-data) "")
+    (= (express release-witness-id) "")
+    (express stream-request-restored)
+      (= (express finally-count) 1) (not (express release-ack-sent)))
+    (do
+      (reset! release-ack-sent true)
+      (record "release-gate-after-restoration" (obj
+        :finallyCount (express finally-count)
+        :requestRestored (express stream-request-restored)
+        :releaseWitnessCount (express release-witness-count)
+        :releaseTargetIsSource (express release-witness-target-is-source)
+        :releaseData (express release-witness-data)
+        :releaseId (express release-witness-id)))
+      (post-gate "release"))
+    null))
+
+(func enable-stream-control
+  :returns :void
+  :body
+  (bind control (document:getElementById "stream-submit"))
+  (if control (set! control:disabled false) null))
+
+(bind probe-extension
+  (obj
+    :init (fn (:any api)
+      (reset! api-reference api)
+      (record "init" (obj
+        :sameApi (= api (express api-reference))
+        :keys (Object:keys api)
+        :hasHcon (= (typeof api:HCON:parse) "function")
+        :hasAttributeValue (= (typeof api:attributeValue) "function")
+        :hasHtmxProp (= (typeof api:htmxProp) "function")
+        :hasTriggerHtmxEvent (= (typeof api:triggerHtmxEvent) "function"))))
+    :htmx_config_request (fn (:any element :any detail)
+      (bind ctx detail:ctx)
+      (contexts:set ctx:request:action ctx)
+      (if (ctx:request:action:includes stream-marker)
+        (reset! stream-context ctx)
+        null)
+      (Object:defineProperty ctx:request:headers "X-Host-Probe"
+        (obj :value "probe-v4" :enumerable true :configurable true :writable true))
+      (record "config-request" (obj
+        :source element:id :action ctx:request:action
+        :attribute (api-reference.value:attributeValue element "hx-post" null null undefined)))
+      true)
+    :htmx_before_request (fn (:any element :any detail)
+      (bind action detail:ctx:request:action)
+      (if (action:includes stream-marker)
+        (start-times:set action (globalThis:performance:now))
+        null)
+      (record "before-request" (obj :source element:id :action action
+        :method detail:ctx:request:method))
+      (if (action:includes "cancel-false")
+        false
+        (if (action:includes "cancel-detail")
+          (do (set! detail:cancelled true) true)
+          true)))
+    :htmx_before_response (fn (:any element :any detail)
+      (bind ctx detail:ctx)
+      (responses:set ctx:request:action ctx:response:raw)
+      (record "before-response" (obj
+        :source element:id :sameContext (= ctx (contexts:get ctx:request:action))
+        :sameRawResponse (= ctx:response:raw (responses:get ctx:request:action))
+        :bodyUsed ctx:response:raw:bodyUsed
+        :requestTimeout ctx:requestTimeout
+        :requestTimeoutType (typeof ctx:requestTimeout)
+        :status ctx:response:status))
+      true)
+    :htmx_after_request (fn (:any element :any detail)
+      (record "after-request" (obj :source element:id
+        :action detail:ctx:request:action))
+      true)
+    :htmx_finally_request (fn (:any element :any detail)
+      (swap! finally-count (fn (:number n) (+ n 1)))
+      (record "finally-request" (obj
+        :source element:id :action detail:ctx:request:action
+        :count (express finally-count)
+        :hasTimeout (if detail:ctx:requestTimeout true false)
+        :sameContext (= detail:ctx (contexts:get detail:ctx:request:action))
+        :sameRawResponse (= detail:ctx:response:raw
+          (responses:get detail:ctx:request:action))
+        :rawBodyUsed detail:ctx:response:raw:bodyUsed
+        :requestTimeout detail:ctx:requestTimeout
+        :requestTimeoutType (typeof detail:ctx:requestTimeout)))
+      true)
+    :htmx_before_cleanup (fn (:any element :any detail)
+      (record "before-cleanup" (obj :source element:id
+        :connected element:isConnected))
+      true)
+    :htmx_sse_after_message (fn (:any element :any detail)
+      (bind message detail:message)
+      (record "sse-after-message" (obj
+        :source element:id :data message:data :event message:event
+        :id message:id :connected element:isConnected
+        :target (get (document:getElementById "stream-target") "textContent")))
+      (if (= message:data "first")
+        (do
+          (bind button (document:getElementById "stream-submit"))
+          (bind indicator (document:getElementById "indicator"))
+          (record "first-held" (obj
+            :buttonDisabled button:disabled
+            :indicatorClass indicator:className
+            :finallyCount (express finally-count)))
+          (globalThis:setTimeout
+            (fn ()
+              (bind ctx (express stream-context))
+              (bind elapsed (- (globalThis:performance:now)
+                (start-times:get ctx:request:action)))
+              (bind holding-valid (and (>= elapsed 750)
+                (not ctx:request:signal:aborted) button:disabled
+                (indicator:classList:contains "htmx-request")
+                (= (express finally-count) 0)))
+              (record "first-held-after-timeout-window" (obj
+                :elapsedMs elapsed :timeoutMs 500
+                :signalAborted ctx:request:signal:aborted
+                :buttonDisabled button:disabled
+                :indicatorClass indicator:className
+                :finallyCount (express finally-count)
+                :holdingValid holding-valid))
+              (if (not holding-valid)
+                (throw (new Error "held stream did not preserve its 500ms timeout and active controls for 750ms")))
+              (post-gate "first"))
+            750))
+        null)
+      (if (= message:event "hx:release")
+        (do
+          (reset! release-seen true)
+          (record "release-observed" (obj :finallyCount (express finally-count)))
+          (maybe-release-gate))
+        null)
+      (if (= message:data "second") (post-gate "second") null)
+      (if (and (= message:data "") (= message:event "")) (post-gate "empty") null)
+      true)
+    :htmx_sse_close (fn (:any element :any detail)
+      (swap! close-count (fn (:number n) (+ n 1)))
+      (record "sse-close" (obj :source element:id
+        :reason detail:reason :count (express close-count)
+        :releaseWitnessCount (express release-witness-count)
+        :releaseWitnessValid (express release-witness-valid)
+        :releaseTargetIsSource (express release-witness-target-is-source)
+        :releaseData (express release-witness-data)
+        :releaseId (express release-witness-id)))
+      (set! terminal-status:textContent
+        (template "SSE closed: " detail:reason))
+      true)))
+
+(func install-vendor
+  :returns :void
+  :body
+  (bind script (document:createElement "script"))
+  (set! script:src "/upstream/hx-sse.js")
+  (script:addEventListener "load"
+    (fn ()
+      (record "vendor-loaded" (obj :src script:src :version htmx:version))
+      (htmx:process document:body)
+      (set! htmx:config:extensions "mutated-after-process")
+      (bind late-registration (htmx:registerExtension "late" (obj)))
+      (record "config-mutation-after-process" (obj
+        :extensions htmx:config:extensions
+        :lateRegistrationIsFalse (= late-registration false)))
+      (enable-stream-control)
+      (set! runtime-status:textContent
+        (template "ready: " mode " / htmx " htmx:version " / run " run-id))))
+  (script:addEventListener "error"
+    (fn () (set! runtime-status:textContent "FAILED: original hx-sse.js did not load")))
+  (document:head:appendChild script))
+
+(if (not htmx)
+  (throw (new Error "runtime object is unavailable")))
+(document:addEventListener "hx:release"
+  (fn (:any event)
+    (bind next-count (+ (express release-witness-count) 1))
+    (bind target-is-source (= event:target stream-form))
+    (bind data event:detail:data)
+    (bind id event:detail:id)
+    (reset! release-witness-count next-count)
+    (reset! release-witness-target-is-source target-is-source)
+    (reset! release-witness-data data)
+    (reset! release-witness-id id)
+    (bind valid (and (= next-count 1) target-is-source (= data "") (= id "")))
+    (reset! release-witness-valid valid)
+    (record "hx-release-dom" (obj :name event:type :targetId event:target:id
+      :targetIsOriginalForm target-is-source :data data :id id
+      :count next-count :valid valid))
+    (if valid
+      (maybe-release-gate)
+      (throw (new Error "hx:release DOM witness did not match one original empty release event")))))
+(document:addEventListener (configured-event-name "htmx:finally:request")
+  (fn (:any event)
+    (bind ctx event:detail:ctx)
+    (globalThis:queueMicrotask
+      (fn ()
+        (bind source ctx:sourceElement)
+        (bind button (source:querySelector "button"))
+        (bind indicator (document:getElementById "indicator"))
+        (bind stream-request (ctx:request:action:includes stream-marker))
+        (bind indicator-active (indicator:classList:contains "htmx-request"))
+        (bind restored (and button (not button:disabled)
+          (not indicator-active) (= (express finally-count) 1)))
+        (record "finally-restored" (obj :source source:id
+          :sourceDisabled source:disabled :sourceClass source:className
+          :childButtonDisabled (if button button:disabled null)
+          :indicatorClass indicator:className
+          :indicatorActive indicator-active :action ctx:request:action
+          :finallyCount (express finally-count) :restored restored))
+        (if stream-request
+          (if restored
+            (reset! stream-request-restored true)
+            (throw (new Error "request finally did not restore its control and indicator")))
+          null)
+        (maybe-release-gate)))))
+(document:addEventListener "host:header"
+  (fn (:any event)
+    (record "header-event" (obj :target event:target:id :detail event:detail))))
+(document:addEventListener (configured-event-name "htmx:before:response")
+  (fn (:any event)
+    (record "before-response-event" (obj
+      :source event:target:id
+      :bodyUsed event:detail:ctx:response:raw:bodyUsed))))
+(document:addEventListener (configured-event-name "htmx:after:request")
+  (fn (:any event)
+    (record "after-request-event" (obj :source event:target:id
+      :action event:detail:ctx:request:action))))
+(document:addEventListener (configured-event-name "htmx:response:error")
+  (fn (:any event)
+    (record "response-error" (obj :source event:target:id :status event:detail:ctx:response:status))))
+(document:addEventListener (configured-event-name "htmx:error")
+  (fn (:any event)
+    (record "request-error" (obj
+      :source event:target:id :name event:detail:error:name
+      :reason event:detail:ctx:request:signal:reason))))
+(globalThis:addEventListener "error"
+  (fn (:any event)
+    (record "window-error" (obj :message event:message
+      :filename event:filename :line event:lineno))))
+(globalThis:addEventListener "unhandledrejection"
+  (fn (:any event)
+    (record "unhandled-rejection" (obj
+      :name event:reason:name :message event:reason:message))))
+(bind registered (htmx:registerExtension "probe" probe-extension))
+(bind duplicate (htmx:registerExtension "probe" probe-extension))
+(record "registry" (obj :version htmx:version :success registered
+  :successIsUndefined (= registered undefined)
+  :duplicate duplicate :duplicateIsFalse (= duplicate false)
+  :configExtensions htmx:config:extensions
+  :defaultTimeout htmx:config:defaultTimeout
+  :defaultTimeoutType (typeof htmx:config:defaultTimeout)
+  :defaultTimeoutIs500 (= htmx:config:defaultTimeout 500)
+  :finiteApi (Object:keys (express api-reference))))
+(install-vendor)
+null)
+
+(exports activate-host)

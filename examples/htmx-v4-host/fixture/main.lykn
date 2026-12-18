@@ -1,0 +1,284 @@
+(bind port (Number (?? (get Deno.args 0) "8139")))
+(bind upstream-dist (?? (get Deno.args 1) ""))
+(bind upstream-sse (?? (get Deno.args 2) ""))
+(bind candidate-dist (?? (get Deno.args 3) ""))
+(bind candidate-classic (?? (get Deno.args 4) ""))
+(bind streams (new Map))
+(bind ingress (array))
+(bind arrivals (array))
+(bind receipts (array))
+(bind stream-sequence (cell 0))
+
+(func response
+  :args (:number status :string body :string content-type :any headers)
+  :returns :any
+  :body
+  (bind actual-headers (new Headers (?? headers (obj))))
+  (actual-headers:set "Content-Type" content-type)
+  (new Response body (obj :status status :headers actual-headers)))
+
+(func json-response
+  :args (:number status :any value)
+  :returns :any
+  :body
+  (response status (JSON:stringify value) "application/json; charset=utf-8" null))
+
+(async (func read-static
+  :args (:string path :string content-type)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" content-type)
+  (headers:set "Cache-Control" "no-store")
+  (new Response (await (Deno:readTextFile path))
+    (obj :status 200 :headers headers))))
+
+(func record-request
+  :args (:any request :any url :string path :string body)
+  :returns :any
+  :body
+  (bind item (obj :sequence arrivals:length :method request:method
+    :path path :query url:search :body body
+    :contentType (request:headers:get "Content-Type")
+    :accept (request:headers:get "Accept")
+    :hxRequest (request:headers:get "HX-Request")
+    :hxSource (request:headers:get "HX-Source")
+    :hxCurrentUrl (request:headers:get "HX-Current-URL")
+    :hxTarget (request:headers:get "HX-Target")
+    :hxRequestType (request:headers:get "HX-Request-Type")
+    :probe (request:headers:get "X-Host-Probe")))
+  (arrivals:push item)
+  item)
+
+(func stream-summaries
+  :returns :array
+  :body
+  (bind result (array))
+  (for-of pair streams
+    (do
+      (bind state (get pair 1))
+      (result:push (obj :id state:id :kind state:kind :stage state:stage
+        :nextStage state:nextStage :acked (Array:from state:acked)
+        :cancelled state:cancelled :closed state:closed
+        :timedOut state:timedOut :failed state:failed :errors state:errors))))
+  result)
+
+(func make-stream-state
+  :args (:string id :string kind :any request-record)
+  :returns :object
+  :body
+  (bind state (obj :id id :kind kind :request request-record
+    :stage 0 :nextStage "first" :acked (new Set) :waiters (new Map)
+    :rejectors (new Map) :cancelled false :closed false :timedOut false
+    :failed false :controller null :errors (array)))
+  (streams:set id state)
+  state)
+
+(async (func wait-for-stage
+  :args (:any state :string stage)
+  :returns :void
+  :body
+  (if (or (state:acked:has stage) state:cancelled)
+    null
+    (do
+      (bind timeout-id (cell null))
+      (await (new Promise (fn (:any resolve :any reject)
+        (state:waiters:set stage resolve)
+        (state:rejectors:set stage reject)
+        (reset! timeout-id (globalThis:setTimeout
+          (fn ()
+            (if (not (state:acked:has stage))
+              (do
+                (set! state:timedOut true)
+                (set! state:failed true)
+                (state:errors:push (template "missing-ack:" stage))
+                (reject (new Error (template "missing gate ACK: " stage))))
+              null))
+          5000)))))
+      (if (express timeout-id) (globalThis:clearTimeout (express timeout-id)) null)))))
+
+(func make-stream-response
+  :args (:any state)
+  :returns :any
+  :body
+  (bind source (obj
+    :start (fn (:any controller)
+      (set! state:controller controller)
+      null)
+    :pull (async (fn (:any controller)
+      (bind stage state:stage)
+      (set! state:stage (+ stage 1))
+      (bind send-frame (fn (:string frame)
+        (bind encoder (new TextEncoder))
+        (controller:enqueue (encoder:encode frame))))
+      (if state:cancelled
+        null
+        (if (= stage 0)
+          (if (= state:kind "cleanup")
+            (do (await (wait-for-stage state "remove")) null)
+            (send-frame "data: first\n\n"))
+          (if (= stage 1)
+            (do (await (wait-for-stage state "first"))
+              (if state:cancelled null (send-frame "event: hx:release\ndata:\nid:\n\n")))
+            (if (= stage 2)
+              (do (await (wait-for-stage state "release"))
+                (if state:cancelled null (send-frame "data: second\n\n")))
+              (if (= stage 3)
+                (do (await (wait-for-stage state "second"))
+                  (if state:cancelled null (send-frame "data:\n\n")))
+                (if (= stage 4)
+                  (do (await (wait-for-stage state "empty"))
+                    (if state:cancelled null
+                      (do (set! state:closed true) (controller:close))))
+                  null))))))))
+    :cancel (fn (:any reason)
+      (set! state:cancelled true)
+      (state:errors:push (template "stream-cancel:" reason))
+      (for-of pair state:waiters
+        (do
+          ((get pair 1) null)
+          (bind reject (state:rejectors:get (get pair 0)))
+          (if reject (reject (new Error "stream cancelled")) null)))
+      null)))
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "text/event-stream; charset=utf-8")
+  (headers:set "Cache-Control" "no-cache, no-transform")
+  (headers:set "HX-Trigger" "{\"host:header\":{\"value\":\"header\",\"target\":\"#header-target\"}}")
+  (new Response (new ReadableStream source)
+    (obj :status 200 :headers headers)))
+
+(async (func gate-request
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind id (url:searchParams:get "runId"))
+  (bind stage (url:searchParams:get "stage"))
+  (bind state (streams:get id))
+  (bind valid (and state (= state:kind "finite") (not state:cancelled)
+    (not state:failed) (= stage state:nextStage)
+    (or (= stage "first") (= stage "release") (= stage "second") (= stage "empty"))
+    (= request:method "POST")
+    (= (request:headers:get "X-Gate") stage)))
+  (if (not valid)
+    (json-response 400 (obj :ack false :reason "unknown-run-stage-or-header"))
+    (do
+      (state:acked:add stage)
+      (if (= stage "first")
+        (set! state:nextStage "release")
+        (if (= stage "release")
+          (set! state:nextStage "second")
+          (if (= stage "second")
+            (set! state:nextStage "empty")
+            (set! state:nextStage "done"))))
+      (bind resolver (state:waiters:get stage))
+      (if resolver (resolver null))
+      (state:waiters:delete stage)
+      (state:rejectors:delete stage)
+      (bind receipt (obj :runId id :stage stage :sequence receipts:length :accepted true))
+      (receipts:push receipt)
+      (json-response 200 (obj :ack true :receipt receipt))))))
+
+(async (func handle-request
+  :args (:any request)
+  :returns :any
+  :body
+  (bind url (new URL request:url))
+  (bind path url:pathname)
+  (if (and (= request:method "GET") (= path "/health"))
+    (return (json-response 200 (obj :ok true :streams streams:size :ingress ingress:length))))
+  (if (and (= request:method "GET") (= path "/receipts"))
+    (return (json-response 200 (obj :ingress ingress :arrivals arrivals
+      :receipts receipts :streams (stream-summaries)))))
+  (if (and (= request:method "GET") (= path "/"))
+    (do
+      (bind mode (?? (url:searchParams:get "mode") "candidate-esm"))
+      (bind run-id (?? (url:searchParams:get "runId") "native"))
+      (bind page (await (Deno:readTextFile "fixture/index.html")))
+      (bind core (if (= mode "upstream-classic")
+        "<script src=\"/upstream/htmx.js\"></script>"
+        (if (= mode "candidate-classic")
+          "<script src=\"/candidate/classic.js\"></script>"
+          "")))
+      (bind entry (if (= mode "upstream-esm")
+        "/assets/upstream-entry.js"
+        (if (= mode "candidate-esm") "/assets/candidate-entry.js" "/assets/classic-entry.js")))
+      (bind rendered-mode (page:replaceAll "__MODE__" mode))
+      (bind rendered-run (rendered-mode:replaceAll "__RUN_ID__" run-id))
+      (bind rendered-core (rendered-run:replaceAll "__CORE_SCRIPT__" core))
+      (bind rendered-entry (rendered-core:replaceAll "__ENTRY_SCRIPT__" entry))
+      (return (response 200 rendered-entry "text/html; charset=utf-8" null))))
+  (if (and (= request:method "GET") (= path "/assets/activate-host.js"))
+    (return (read-static "target/lykn/build/htmx-v4-host/activate-host.js" "text/javascript; charset=utf-8")))
+  (if (and (= request:method "GET") (= path "/assets/upstream-entry.js"))
+    (return (read-static "target/lykn/build/htmx-v4-host/upstream-esm-entry.js" "text/javascript; charset=utf-8")))
+  (if (and (= request:method "GET") (= path "/assets/candidate-entry.js"))
+    (return (read-static "target/lykn/build/htmx-v4-host/candidate-esm-entry.js" "text/javascript; charset=utf-8")))
+  (if (and (= request:method "GET") (= path "/assets/classic-entry.js"))
+    (return (read-static "target/lykn/build/htmx-v4-host/classic-entry.js" "text/javascript; charset=utf-8")))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.js"))
+    (return (read-static (template upstream-dist "/htmx.js") "text/javascript; charset=utf-8")))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.esm.js"))
+    (return (read-static (template upstream-dist "/htmx.esm.js") "text/javascript; charset=utf-8")))
+  (if (and (= request:method "GET") (= path "/upstream/hx-sse.js"))
+    (return (read-static upstream-sse "text/javascript; charset=utf-8")))
+  (if (and (= request:method "GET") (path:startsWith "/candidate/"))
+    (do
+      (bind name (path:slice 11))
+      (if (or (= name "mod.js") (= name "runtime.js") (= name "v4-runtime.js") (= name "v4-hcon.js"))
+        (return (read-static (template candidate-dist "/" name) "text/javascript; charset=utf-8"))
+        (if (= name "classic.js")
+          (return (read-static candidate-classic "text/javascript; charset=utf-8"))
+          (return (response 404 "not found" "text/plain; charset=utf-8" null))))))
+  (if (and (= request:method "POST") (= path "/gate"))
+    (return (await (gate-request request url))))
+  (if (and (= request:method "GET") (= path "/remove"))
+      (do
+        (bind state (streams:get (url:searchParams:get "runId")))
+        (if state
+          (do
+            (state:acked:add "remove")
+            (set! state:nextStage "removed")
+            (bind resolver (state:waiters:get "remove"))
+            (if resolver (resolver null)))
+          null)
+        (return (response 200 "<div id=\"cleanup-region\">source removed by response swap</div>" "text/html; charset=utf-8" null))))
+  (if (and (= request:method "POST") (or (= path "/stream") (= path "/cleanup-stream")))
+    (do
+      (bind body (await (request:text)))
+      (bind item (record-request request url path body))
+      (bind run-id (?? (url:searchParams:get "runId") ""))
+      (bind kind (if (= path "/stream") "finite" "cleanup"))
+      (bind accept-header (request:headers:get "Accept"))
+      (bind source-id (if (= kind "finite") "form#stream-form" "form#cleanup-source"))
+      (bind target-id (if (= kind "finite") "div#stream-target" "div#cleanup-target"))
+      (bind content-type (request:headers:get "Content-Type"))
+      (bind run-id-value (url:searchParams:get "runId"))
+      (bind valid (and (= (request:headers:get "HX-Request") "true")
+        (= (request:headers:get "HX-Request-Type") "partial")
+        (= (request:headers:get "HX-Source") source-id)
+        (= (request:headers:get "HX-Target") target-id)
+        (= (request:headers:get "X-Host-Probe") "probe-v4")
+        (and accept-header (accept-header:includes "text/event-stream"))
+        (and content-type (content-type:startsWith "application/x-www-form-urlencoded"))
+        (or (= run-id-value "native") (= run-id-value "protocol") (= run-id-value "timeout"))
+        (= body (if (= kind "finite") "probe=finite-post" "probe=held-cleanup"))))
+      (if (not valid)
+        (return (json-response 422 (obj :ack false :reason "request-oracle-mismatch" :actual item))))
+      (ingress:push item)
+      (swap! stream-sequence (fn (:number value) (+ value 1)))
+      (bind id run-id)
+      (bind state (make-stream-state id kind item))
+      (return (make-stream-response state))))
+  (if (= path "/cancel-false")
+    (do
+      (if (!= request:method "POST") (return (response 405 "method" "text/plain" null)))
+      (bind body (await (request:text)))
+      (return (json-response 409 (obj :ack false :reason "cancellation-reached-application" :body body)))))
+  (if (= path "/cancel-detail")
+    (do
+      (if (!= request:method "POST") (return (response 405 "method" "text/plain" null)))
+      (bind body (await (request:text)))
+      (return (json-response 409 (obj :ack false :reason "cancellation-reached-application" :body body)))))
+  (response 404 "not found" "text/plain; charset=utf-8" null)))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

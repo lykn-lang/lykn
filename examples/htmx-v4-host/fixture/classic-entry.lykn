@@ -1,0 +1,4 @@
+(import "/assets/activate-host.js" (activate-host))
+(if (not globalThis:htmx)
+  (throw (new Error "classic runtime did not install globalThis.htmx")))
+(activate-host globalThis:htmx (get (get (get document "body") "dataset") "mode"))
