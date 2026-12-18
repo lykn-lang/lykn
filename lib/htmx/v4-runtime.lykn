@@ -331,24 +331,6 @@
     (for-of name (value:split ",")
       (public-trigger element (name:trim) (obj) true))))
 
-(func parse-timeout
-  :args (:any value)
-  :returns :any
-  :body
-  (if (= (typeof value) "number")
-    value
-    (if (= (typeof value) "string")
-      (do
-        (bind trimmed (value:trim))
-        (bind text (trimmed:toLowerCase))
-        (bind amount (Number:parseFloat text))
-        (if (Number:isNaN amount)
-          null
-          (if (text:endsWith "ms") amount
-            (if (text:endsWith "s") (* amount 1000)
-              (if (text:endsWith "m") (* amount 60000) amount)))))
-      null)))
-
 (func query-values
   :args (:any form-data :any url)
   :returns :void
@@ -836,6 +818,29 @@
   (if (js:eq ctx:indicators null) (set! ctx:indicators #a()))
   (if (js:eq ctx:disabledElements null) (set! ctx:disabledElements #a()))
   (try
+    (if ctx:confirm
+      (do
+        (bind confirmed (await (new Promise (fn (:function resolve)
+          (bind detail (obj
+            :ctx ctx
+            :issueRequest (fn () (resolve true))
+            :dropRequest (fn () (resolve false))))
+          (if (trigger-event source "htmx:confirm" detail)
+            (do
+              (bind confirm-code (javascript-content ctx:confirm))
+              (resolve (if confirm-code
+                (execute-guest source (obj :ctx ctx) confirm-code true true)
+                (window:confirm ctx:confirm)))))))))
+        (if (not confirmed) (return null))))
+    (bind timeout-value (if (js:eq ctx:request:timeout null)
+      config:defaultTimeout
+      (parse-interval ctx:request:timeout)))
+    (if timeout-value
+      (set! ctx:requestTimeout (globalThis:setTimeout (fn ()
+        (bind request ctx:request)
+        (if (js:eq request null)
+          null
+          (if (js:eq request:abort null) null (request:abort "timeout")))) timeout-value)))
     (bind indicator-selector (inherited-attr source "hx-indicator" config:implicitInheritance))
     (bind disabled-selector (inherited-attr source "hx-disable" config:implicitInheritance))
     (bind indicator-elements (if indicator-selector
@@ -854,17 +859,6 @@
           (bind state (htmx-state element))
           (set! state:dc (+ (?? state:dc 0) 1))
           (set! element:disabled true))))
-    (bind timeout-value (if (!= ctx:request:timeout null)
-      (parse-timeout ctx:request:timeout)
-      config:defaultTimeout))
-    (bind timeout-id (if (> timeout-value 0)
-      (globalThis:setTimeout (fn ()
-        (bind request ctx:request)
-        (if (js:eq request null)
-          null
-          (if (js:eq request:abort null) null (request:abort "timeout")))) timeout-value)
-      null))
-    (set! ctx:requestTimeout timeout-id)
     (if (not ctx:fetch)
       (set! ctx:fetch (globalThis:fetch:bind globalThis)))
     (set-header ctx:request:headers "HX-Request-Type" (if (or (= ctx:target document:body) ctx:select) "full" "partial"))
@@ -900,14 +894,20 @@
               null))
       null)))
     (catch error
-      (set! ctx:status (template "error: " error))
-      (if (or (not (= error:name "AbortError")) (= ctx:request:signal:reason "timeout"))
+      (set! ctx:status (+ "error: " error))
+      (if (js:eq error null)
         (trigger-event source "htmx:error" (obj :ctx ctx :error error))
-        null))
+        (if (= error:name "AbortError")
+          (if (= ctx:request:signal:reason "timeout")
+            (trigger-event source "htmx:error" (obj :ctx ctx :error error))
+            null)
+          (trigger-event source "htmx:error" (obj :ctx ctx :error error)))))
     (finally
-      (if ctx:extensionPromise
-        (await (ctx:extensionPromise:catch (fn (:any error) null))))
-      (if ctx:requestTimeout (globalThis:clearTimeout ctx:requestTimeout))
+      (bind extension-result (if (js:eq ctx:extensionPromise null)
+        undefined
+        (ctx:extensionPromise:catch (fn (:any error) undefined))))
+      (await extension-result)
+      (globalThis:clearTimeout ctx:requestTimeout)
       (if (and ctx:hx ctx:hx:trigger) (handle-trigger-header ctx:hx:trigger ctx:sourceElement))
       (trigger-event source "htmx:finally:request" (obj :ctx ctx))
       (if (not ctx:keepIndicators)
@@ -961,7 +961,7 @@
       (set-header headers "Accept" "text/html")
       (bind request-options (obj
         :method initial-method :headers headers :credentials "same-origin"
-        :signal controller:signal :mode config:mode :timeout config:defaultTimeout
+        :signal controller:signal :mode config:mode
         :body null
         :validate (if (!= validate-attribute null)
           (= validate-attribute "true")
@@ -971,6 +971,7 @@
       (if target (set-header headers "HX-Target" (template (target:tagName:toLowerCase) (if target:id (template "#" (encodeURI target:id)) ""))))
       (bind ctx (obj
         :sourceElement element :sourceEvent event :status "created" :target target :select select
+        :confirm (inherited-attr element "hx-confirm" config:implicitInheritance)
         :swap (?? (inherited-attr element "hx-swap" config:implicitInheritance) config:defaultSwap)
         :fetch null :request (Object:assign request-options (obj :action action :anchor anchor :method initial-method))))
       (bind hx-config (inherited-attr element "hx-config" config:implicitInheritance))
