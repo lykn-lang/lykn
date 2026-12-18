@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Finite extension and response host
@@ -56,6 +56,38 @@ extensionPromise rejection are distinct lifecycle discriminators. Author readine
 CRC completed the exact frozen source/emission comparison and executable repair
 recipe; CDC checked causes, scope, false observation, real oracles and the final
 prompt before issue. All8 rows stay open.
+
+The [corrected runtime review](artifacts/runtime-freeze02-crc-review.md) clears
+those four repairs at sourcea445de4b/emitted4777917f, with check/compile0 and
+17 actual unused-binding warnings (not the packet's16). This is static/emission
+verification, not host acceptance. Root approved the initial prompt's immutable
+batch decomposition: complete the original finite consumer first; retain all
+other registry/helper/header/status/custom/cleanup controls as explicitly pending
+and disabled in that tranche. Runtime remains fixed during disjoint fixture work.
+
+The [finite backend review](artifacts/finite-backend01-crc-review.md) verifies
+the frozen server/checker predicates and actual protocol02 logs: one initial
+positive ingress, four ordered ACK stages, zero negative ingress delta, and a
+separate missing-ACK error path. Its timeout is configured5000ms; no measured
+five-second duration or separate raw-wire transcript is claimed. This fresh-zero
+backend proof does not establish asset reads, module linkage, DOM or timers.
+The [partial frontend review](artifacts/finite-observer01-preparation-crc-review.md)
+records remaining mode/token/order/control/timer gaps, repaired raw identity and
+correct activation export against its exact snapshot. It is initial preparation,
+not a complete browser-ready return or another charged refinement. The current
+actual returned count stays1; all8 rows remain open. This report corrects the
+earlier uncommitted draft's attribution/run-token wording (e55ffd89→6dcf1204).
+
+[Checkpoint evidence](artifacts/checkpoint02-evidence.tar.gz), SHA256
+04eb3bbd86a84e7e7a42824cad59eff70ef57fb74b988a2d40863062ba3f321a,
+retains both frozen runtime files/logs, finite backend/frontend snapshot, exact
+protocol execution/stop record, original upstream assets and tool preservation
+metadata. Later HTML/observer corrections are not evidence for that old snapshot.
+The first IAB release still requires one consolidated frozen frontend, real
+protocol/page/known-asset checks, exact internal-versus-public event names and
+observed held/restored ACK barriers. Actual timer-window evidence is required
+before RF04 closes; handle presence alone cannot discharge it. No packaging or
+archival work holds an otherwise valid native release.
 
 CDC inspected the current runtime request/attribute/swap/cleanup functions and
 pinned upstream host/response/finite-consumer code. Consequential choices:
@@ -157,6 +189,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.3 — Retain independently cleared runtime correction and real
+  backend proof, authorize the already permitted finite-first immutable batch,
+  preserve partial frontend findings/limits and keep all8 rows open.
 
 - 2026-12-18 v1.2 — Issue the first consolidated runtime review return, preserve
   exact failed frozen inputs/review and corrected reviewer allegation, retain

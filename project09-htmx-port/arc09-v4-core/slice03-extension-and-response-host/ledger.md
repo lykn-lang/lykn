@@ -29,6 +29,22 @@ warnings); focused tests later passed2/2 after a real build. These are not host
 runtime acceptance. Earlier default-path EPERM raw output was not retained;
 its observed failed-write effect is disclosed, not reconstructed.
 
+Checkpoint02: the [corrected runtime](artifacts/runtime-freeze02-crc-review.md)
+passes the four source/emission repairs (a445de4b/4777917f; actual17 warnings).
+The [finite backend](artifacts/finite-backend01-crc-review.md) has real HTTP
+protocol evidence on its exact old server/checker: initial positive ingress1,
+ordered first/release/second/empty ACKs, negative delta0 and separate bounded
+error retirement. Configured5000ms is not measured elapsed proof. The
+[partial frontend](artifacts/finite-observer01-preparation-crc-review.md) remains
+unready: later mode/token/ACK/control/timer corrections need their own exact
+review and native proof. This is initial fixture preparation, not a complete
+returned candidate; actual refinement count stays1. All8 rows remain OPEN.
+[Archive](artifacts/checkpoint02-evidence.tar.gz) SHA256
+04eb3bbd86a84e7e7a42824cad59eff70ef57fb74b988a2d40863062ba3f321a
+retains sources/emission/raw logs/actual argv and owner stop130/no-listener record.
+Finite-first decomposition does not waive pending registry, helper, header,
+status, custom-swap, cancellation/rejection or full package/S2-regression gates.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
