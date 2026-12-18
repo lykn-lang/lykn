@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.3"
+version: "2.4"
 ---
 
 # Finite extension and response host
@@ -31,7 +31,12 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 ## Current assignment and readiness
 
 The bounded A tranche now independently reconciles at source
-34188f6648e46e8a0dc637eec4585d187b1be29c: [final A receipt](artifacts/controls-a-host18-final-crc-receipt.md).
+34188f6648e46e8a0dc637eec4585d187b1be29c: [final A receipt](artifacts/controls-a-host18-final-crc-receipt.md),
+read with its [event-order correction](artifacts/controls-a-host18-final-crc-receipt-correction01.md).
+Only candidate ESM observed the external click after finally restoration;
+candidate classic's click preceded config like upstream. The original review
+overgeneralized across formats; its original bytes remain preserved. This is
+a factual review correction, not a fixture/runtime change or another pass.
 Fresh upstream ESM/classic cancellation pairs replace only the affected earlier
 pair evidence; both full candidate formats pass. Earlier upstream noncancel
 evidence is retained only by the review's bounded source-impact argument.
@@ -464,6 +469,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.4 — Preserve the original final A review and append its
+  correction: the observed post-finally external click order is ESM-only;
+  classic matched upstream. No source, outcome, scope or pass-count change.
 
 - 2026-12-18 v2.3 — Preserve independently reconciled bounded A native evidence:
   fresh affected upstream cancellation pairs, both full candidate formats,

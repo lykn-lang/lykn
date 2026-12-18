@@ -170,7 +170,8 @@ initialization scheduling OPEN S09/S10, causality not isolated. The selected
 S3 invariants remain required; no timing parity, row closure or cap reset.
 B's `completed` label is fixture-defined, not native-assigned; test unchanged.
 
-The bounded [host18 A final CRC receipt](artifacts/controls-a-host18-final-crc-receipt.md)
+The bounded [host18 A final CRC receipt](artifacts/controls-a-host18-final-crc-receipt.md),
+with its [event-order correction](artifacts/controls-a-host18-final-crc-receipt-correction01.md),
 now reconciles the fresh upstream cancellation pairs and both full candidate A
 formats at source34188f6. Each candidate has exactly3 attempts/3 arrivals/4
 control attempts/2 states/4 ordered ACKs; aborted pre-header and unread rejected
