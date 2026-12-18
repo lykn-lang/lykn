@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice13-trusted-initialization-purity
 status: active
-version: "1.1"
+version: "1.2"
 depends-on: [slice12-public-adt-exports-and-declarations]
 ---
 
@@ -89,6 +89,18 @@ independent verification on private commit `6f62fa6f`. That checkpoint
 explains emitted initialization and preserved application effects.
 The final TI-05 gate remains tied to what can actually ship in S13.
 
+## Approved stable-host build and first increment
+
+The operator approved `--with-stable-intrinsics`, a separate
+native application output tree, and stable standard intrinsics
+as an explicit build premise. See the
+[approved policy](artifacts/stable-host-build-proposal.md).
+The [first native increment](cc-prompt-iteration01.md) establishes
+output ownership and successful generation publication. This
+increment emits conservative JavaScript in both output trees.
+Writer provenance and optimization proceed through subsequent
+gates. Promotion is held.
+
 ## Sequence after approval
 
 1. **Freeze the proof and controls.** Repin the promoted pair if needed.
@@ -157,13 +169,17 @@ for a reader who knows Lykn and ESM and has never seen the private IR.
 
 The [ledger](ledger.md) defines exit conditions. The
 [first assignment](cc-prompt.md) bounds the host-support proof and
-paired Book work. Source implementation stays at the proof gate.
+paired Book work. Native implementation starts with the output
+isolation assignment referenced above.
 The reserved compiler task branch is
 `codex/s13-trusted-initialization-purity`. The paired Book branch is
 `codex/s13-adt-initialization-book`, from the exact Book main pin.
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-18 v1.2. Approve the stable-host flag and isolated native
+  application generations. Open the output ownership increment.
 
 - 2026-12-18 v1.1. Record the adverse host-support proof and the
   verified paired Book checkpoint. Hold compiler work for an operator
