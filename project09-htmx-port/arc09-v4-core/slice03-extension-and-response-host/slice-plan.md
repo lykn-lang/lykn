@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # Finite extension and response host
@@ -17,8 +17,10 @@ No source integration, publication, remote CI, other arc or Arc04 execution.
 
 CDC is `/root/htmx_v4_cdc`, requested Sol6.1/high. New distinct CC and CRC
 contexts use the already explicitly selected GPT-6 Luna/high, OpenAI provider;
-planned role names `v4_a09_s03_cc` / `v4_a09_s03_crc`, actual dispatch recorded in
-the ledger. Root exclusively operates IAB; CDC owns canonical planning. One CC
+actual contexts `/root/htmx_v4_cdc/v4_a09_s03_cc` and
+`/root/htmx_v4_cdc/v4_a09_s03_crc` were explicitly spawned with gpt-6-luna/high
+and fork_turns none after opening commit7194fae6. Dispatch is recorded in the
+ledger. Root exclusively operates IAB; CDC owns canonical planning. One CC
 owns source; CRC is no-fix/read-only. Source is the existing app worktree
 `project09-arc09-core/0.6.x`, branch `codex/project09-arc09-core`; no new worktree
 or compiler repin. Initial source is9145caea/tree9906f4ab, clean before dispatch.
@@ -133,6 +135,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.1 — Record actual distinct explicitly selected contributor
+  contexts after opening commit; both confirmed clean source9145 intake before
+  source edits, with no change to the initial prompt or bounded scope.
 
 - 2026-12-18 v1.0 — Open the approved bounded finite extension/response host
   after S2 close, with concrete methods, real original consumer, exact format/
