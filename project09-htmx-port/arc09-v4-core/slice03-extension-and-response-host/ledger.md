@@ -45,6 +45,19 @@ retains sources/emission/raw logs/actual argv and owner stop130/no-listener reco
 Finite-first decomposition does not waive pending registry, helper, header,
 status, custom-swap, cancellation/rejection or full package/S2-regression gates.
 
+Current assignment is now [iteration02](cc-prompt-iteration02.md), the second
+actual return of five. [Complete finite-positive review](artifacts/finite-observer-freeze03-crc-review.md)
+requires numeric500 default config and a real public `hx:release` DOM-detail
+witness consumed by the existing restored-state release gate. Exactly the two
+named fixture sources may change; runtime a445de4b and server/protocol inputs
+remain fixed. [Freeze03 evidence](artifacts/finite-freeze03-evidence.tar.gz)
+has SHA256 b109075e4ea59106883f3acecb626c89482bf3f22192faf3ed89162221534277.
+The parked server stopped130/portfree before any HTTP/browser. No IAB acceptance
+exists. Later no-response observer safety and attempted-arrival counter coverage
+are explicitly pending before disabled cancellation/rejection cells can run.
+Backend Accept membership and recorded-only current URL do not replace actual
+native exact-wire checks. All8 RFs remain OPEN; no cap reset or source-gate waiver.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
