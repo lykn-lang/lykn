@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "2.6"
+version: "2.7"
 ---
 
 # Finite extension and response host
@@ -29,6 +29,29 @@ Five actual review-return refinement passes maximum; no cap reset by staffing
 or filenames. Initial implementation/self-checks and actual returns stay distinct.
 
 ## Current assignment and readiness
+
+Execution is STOPPED after the fifth/last actual refinement. The first B
+upstream-ESM native mode passed registry/helper and11 complete HTTP controls
+(33 ordered accepted ACKs), then completed-action's fixture finally guard threw.
+Its actual response/JSON trigger and after-request ACK occurred; no finally or
+restored ACK followed. Terminal12 apps/12 arrivals and34/34 accepted control
+ACKs are preserved. No remaining B action/mode ran. Independent exhaustive
+review identifies two plain-string snapshots incorrectly unboxed as cells
+(completed observed, detached statically confirmed/unrun). Source8a9126a6 stays
+clean and unchanged. Both owned servers stopped130,8141free,26 hashes and exact
+path set unchanged. All8 RFs remain OPEN; no sixth pass, retry or Slice04 start.
+
+The [durable open handoff](artifacts/iteration08-stopped-handoff.md),
+[full CRC diagnosis/addendum](artifacts/response-iteration08-express-cell-crc.md),
+[operator primary](artifacts/response-iteration08-iab-stopped-operator.md) and
+[exact evidence archive](artifacts/response-iteration08-stopped-evidence.tar.gz)
+supersede the earlier source-readiness snapshot below. Separate real protocol
+exit0/strict negatives and the independent exact-asset/all-zero guard preceded
+IAB. The proposed two-read fixture correction requires an Operator decision;
+all owed final docs/crosswalk/full check and complete B modes remain pending.
+Earlier finite/A/S2 bounded evidence retains only its recorded applicability.
+
+### Historical source-ready checkpoint before native stop
 
 The corrected [iteration08 source review](artifacts/response-iteration08-crc-review.md)
 is ready at source8a9126a62034cfd6aa81215bec5a78d1c769ce97 /
