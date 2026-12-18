@@ -2,12 +2,22 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.18"
+version: "1.19"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
 
 # Complete htmx 4.0.2 core in surface Lykn
+
+**Current S04 opening, 2026-12-18:** [plan](slice04-request-synchronization-and-abort/slice-plan.md)
+and [executable prompt](slice04-request-synchronization-and-abort/cc-prompt.md)
+activate the existing synchronization/abort slice after local S03 closeb1a8b758.
+PhaseA implements the actual private queue, admission/resources and literal abort
+listener with production-component units; confirmation/timers/native matrix and
+final package/regression/full-check remain PhaseB. All8 S04/all10 VC rows OPEN;
+the five actual review-return budget spans both phases. Whole-Arc09 authority,
+approved distinct Luna/high roles and root-only IAB continue, no publication or
+integration. Older current-gate/assignment paragraphs below are historical.
 
 Deliver the frozen 4.0.2 core as an optional `lib/htmx` package through useful,
 staged, documented increments. The first increment replaces the historical
@@ -247,6 +257,9 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-18 v1.19 — Activate existing S04 in contained implementation stages,
+  retaining its full eight-row acceptance and unchanged whole-arc boundaries.
 
 - 2026-12-18 v1.18 — Roll up independently accepted finite S03 source/gate/
   native close and retrospective. No structural new slice; clarify existing

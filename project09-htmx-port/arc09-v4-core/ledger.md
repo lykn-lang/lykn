@@ -1,5 +1,13 @@
 # Arc09 v4 core composition ledger
 
+**Current S04 opening, 2026-12-18:** [initial prompt](slice04-request-synchronization-and-abort/cc-prompt.md)
+starts actual queue/admission/resource/literal-abort PhaseA on clean source
+d61f63ef after accepted S03 closeb1a8b758. [All8 S04 rows](slice04-request-synchronization-and-abort/ledger.md)
+and all10 VC rows remain OPEN; confirmation/timeout/native and final package/
+regression/full-check are explicit PhaseB, with no review-budget reset. Standing
+whole-Arc09 Autonomous authority continues; root-only IAB, no Arc04/push/integration.
+Earlier current gate/assignment paragraphs are retained historical checkpoints.
+
 **Accepted S03 local close, 2026-12-18:** [CRC](slice03-extension-and-response-host/crc-verification.md)
 accepts all8 bounded rows at source d61f63ef/tree50acf7c2 after exact-final-tree
 makecheck0 (1777combined/486docs,0failed,15docskippedblocks), complete four B
