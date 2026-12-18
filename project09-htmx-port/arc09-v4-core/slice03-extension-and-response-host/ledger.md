@@ -235,6 +235,18 @@ No further source edit/replay or S04 activation; proposed exact two-read fixture
 repair and dependent upstream-first matrix require Operator authority. Docs,
 full crosswalk and final exact-tree full make check stay owed. All8 rows OPEN.
 
+Operator now explicitly approved ONE post-limit two-read correction and full
+upstream-first response matrix in the same Autonomous Mode; current
+[iteration09](cc-prompt-iteration09.md) preserves08 and all historical failures.
+Five actual returns stay spent; no silent cap reset or further repair authority.
+Exactly two express wrappers on saved strings may be removed. Same requested
+Sol6.1/high CDC, existing distinct explicit Luna6/high B CC/CRC, root sole IAB.
+Unchanged backend proof requires exact independent applicability; fresh modes
+upstream ESM/classic then candidate ESM/classic require full17 actions and45
+ordered accepted ACKs each. All8 RFs remain OPEN pending whole criteria/docs/
+crosswalk/final exact-tree make check and independent verdict. If accepted,
+close locally and advance Arc09; no push/integration/Arc04.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
