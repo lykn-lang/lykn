@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.17"
+version: "1.18"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,19 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Accepted local S03 close, 2026-12-18:** [independent verification](slice03-extension-and-response-host/crc-verification.md)
+accepts all8 finite extension/response-host rows at source d61f63ef/tree50acf7c2.
+Fresh exact-tree makecheck passed1777combined tests/486docs blocks,0failed,
+15doc blocks skipped. Complete B modes passed68native actions/60HTTPcases/
+180ACKs; original finite/A/S2/package evidence retains precise applicability.
+See [close/bubble-up](slice03-extension-and-response-host/closing-report.md)
+and [retrospective](slice03-extension-and-response-host/cdc-retrospective.md).
+No new structural slice or resequencing: existing S04 receives actual current
+request/ctx timer resnapshot and absent-Promise scheduling; initialization stays
+S09/S10, unrun case234/shared selectors stay with S2/S10/S09 as recorded. All10
+composition rows remain OPEN. Continuous Arc09 permits S04 opening after this
+close, not Arc04, integration/publication or source propagation.
 
 **Current gate, 2026-12-18:** [S03 open handoff](slice03-extension-and-response-host/artifacts/iteration10-open-handoff.md)
 preserves all four B native modes passed (68actions/60HTTP/180 ordered ACKs),
@@ -210,7 +223,7 @@ paths, docs, staged-package checks and adequate real tests.
 | [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
 | [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Accepted bounded method/action/query, controls/validation/include/vals/encoding, HCON and inheritance/config/header increment | Accepted source9145caea: all8 rows; four44-action native modes, exact-source full gate, real Deno IIFE3114/root07. Case234 remains unrun S2 source-primary/S10 validation; full selector/core parity is not inherited. |
 | [03 Extension and response host](slice03-extension-and-response-host/slice-plan.md) | Real registration/hooks/response interception and finite takeover/release/swap/cleanup; exact original same-tree SSE finite consumer | Accepted01/02; four live init API fields and public trigger/swap/parseInterval, explicit15-field owners. No stubs; finite proof alone does NOT clear persistent hx-sse:connect/Arc04 entrance. S05/S09 trigger/API and full-host prerequisites remain; no Arc04 start. |
-| 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY; consume [S2 timeout-shape handoff](slice02-request-configuration-and-forms/artifacts/s04-timeout-shape-handoff01.md), including create-time pre-seeding versus upstream late initialization. |
+| 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY; retain [S2 historical timeout handoff](slice02-request-configuration-and-forms/artifacts/s04-timeout-shape-handoff01.md) and resnapshot [actual S3 request/ctx timer shape](slice03-extension-and-response-host/artifacts/iteration11-close-addendum.md): create-time timeout preseed remains, real ctx.requestTimeout is now exposed. Consume exact abort-owner identity, independent indicator/control counts and source-vs-doc queue-default mismatch without taking S05/S08 ownership. |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
 | 06 Swaps and settle | Full ordinary styles/options and task-list mutation, fragment/title/script processing, cleanup/insert activation, conditional CSS settle work/timing, delay/transition/focus/scroll/preservation | 01/03/05; V4-DOM-SWAP/EVENTS/SECURITY. Slice01 exercises a single task and does not establish timing parity; this owner retains the full obligations |
 | 07 Morph, OOB and partials | Morph families and retained identity, OOB/partial order and extension hooks | 06; V4-DOM-SWAP/EXT-HOST/LIVE-INVENTORY (core hooks only) |
@@ -234,6 +247,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-18 v1.18 — Roll up independently accepted finite S03 source/gate/
+  native close and retrospective. No structural new slice; clarify existing
+  S04 dependency with actual S3 timer exposure/preseed resnapshot and resource/
+  scheduling handoffs, retaining S09/S10/Arc04 ownership and all10 open VC rows.
 
 - 2026-12-18 v1.16 — Open approved bounded S03 after S2 close; make finite
   original-consumer scope and15-field ownership/persistent prerequisites explicit,
