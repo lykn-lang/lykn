@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice28-scoped-let-await
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 ---
 
@@ -45,3 +45,10 @@ the bounded compiler repair and validation. Prior Arc07
 contract and evidence remain authoritative. The endpoint is
 an independently accepted task commit, with release integration
 a separate decision.
+
+Before the first candidate pin, the independent baseline
+reproduced a native statement-role validator failure in valid
+scoped-let guard and loop bodies. The
+[iteration01 assignment](cc-prompt-iteration01.md) adds the
+bounded classifier correction to LA-01. The original prompt
+and focused producer evidence remain preserved.
