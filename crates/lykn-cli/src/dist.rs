@@ -2949,8 +2949,7 @@ pub fn build_stable_host_application(
         path: mode_root.clone(),
         message: message.to_owned(),
     };
-    validate_mapped_build_path(&canonical_root, mode_relative)
-        .map_err(|message| invalid_output(message))?;
+    validate_mapped_build_path(&canonical_root, mode_relative).map_err(&invalid_output)?;
     fs::create_dir_all(&mode_root).map_err(|source| DistError::Io {
         path: mode_root.clone(),
         source,
