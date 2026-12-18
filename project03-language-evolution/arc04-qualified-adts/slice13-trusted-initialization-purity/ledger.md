@@ -51,3 +51,12 @@ remain held.
 await operator approval. TI-02 and LC-06 retain the actual whole-graph gate.
 The [separate TDZ entry](../../../backlog/discoveries.md#d-2612-estz--esbuild-changes-the-top-level-forward-alias-tdz-error)
 records the TI-03 compatibility decision and its surviving proof obligation.
+
+2026-12-18 checkpoint. The independent
+[native public case projection gate](artifacts/native-public-case-projections.md)
+passed on private `320c27c0` with pinned esbuild 0.27.4. Unused public
+projection, case, namespace and owner token initialization disappear
+with the existing producer effects intact. Live ABI controls and
+`make check` passed. Residual exclusive host reads keep TI-02 and
+LC-06 open. The separate TDZ control reproduced its prior outcome.
+Promotion and the paired Book work remain held.
