@@ -87,6 +87,20 @@ impl AnalyzedUnit {
         self.local_types.is_active_at(source_ordinal)
     }
 
+    pub(crate) fn public_local_type_at(&self, source_ordinal: usize) -> bool {
+        self.local_types.is_public_export_at(source_ordinal)
+    }
+
+    pub(crate) fn root_export_is_local_case(&self, source_ordinal: usize, name: &str) -> bool {
+        let Some(owner) = self.local_types.owner_at(source_ordinal) else {
+            return false;
+        };
+        self.local_types
+            .case_for_owner(&owner, name, &self.forms)
+            .is_some()
+            && self.lexical_owners.root_binding(name).is_none()
+    }
+
     /// Returns active local type declarations in source declaration order.
     pub(crate) fn active_local_type_ordinals(&self) -> impl Iterator<Item = usize> + '_ {
         (0..self.forms.len()).filter(|ordinal| self.local_types.is_active_at(*ordinal))
@@ -356,6 +370,12 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
             &lexical_owners,
         ));
     }
+    diagnostics.extend(resolve_public_type_exports(
+        forms,
+        strict_source,
+        &mut local_types,
+        &lexical_owners,
+    ));
 
     // Preserve full owner metadata for activated declarations while omitting
     // their legacy flat constructor projection. All other lanes continue to
@@ -430,6 +450,189 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
         local_types,
         lexical_owners,
     }
+}
+
+fn resolve_public_type_exports(
+    forms: &[SurfaceForm],
+    strict_source: bool,
+    local_types: &mut LocalTypes,
+    lexical_owners: &LexicalOwners,
+) -> Vec<Diagnostic> {
+    let mut diagnostics = Vec::new();
+    let mut requested = std::collections::HashSet::new();
+    let mut selected = Vec::<(String, usize)>::new();
+    let mut selected_spans = std::collections::HashMap::<String, Span>::new();
+    for form in forms {
+        let SurfaceForm::Exports { type_names, .. } = form else {
+            continue;
+        };
+        for requested_name in type_names {
+            let Some(name) = requested_name.as_atom() else {
+                continue;
+            };
+            if !strict_source {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: "declared-type exports are supported only in top-level strict Source"
+                        .to_string(),
+                    span: requested_name.span(),
+                    suggestion: None,
+                });
+                continue;
+            }
+            if !requested.insert(name.to_string()) {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!("type owner '{name}' is requested for export more than once"),
+                    span: requested_name.span(),
+                    suggestion: None,
+                });
+                continue;
+            }
+            let owner = forms.iter().enumerate().find_map(|(ordinal, _)| {
+                let declaration = local_types.declaration_at_forms(forms, ordinal)?;
+                (declaration.name == name)
+                    .then(|| local_types.owner_at(ordinal))
+                    .flatten()
+            });
+            let Some(owner) = owner else {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!(
+                        "type export '{name}' must name an exact top-level local type declaration"
+                    ),
+                    span: requested_name.span(),
+                    suggestion: None,
+                });
+                continue;
+            };
+            let Some(ordinal) = local_types.owner_source_ordinal(&owner) else {
+                continue;
+            };
+            if local_types.owner_is_inline_export(&owner, forms) {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!(
+                        "type export '{name}' cannot be combined with its inline type export"
+                    ),
+                    span: requested_name.span(),
+                    suggestion: None,
+                });
+                continue;
+            }
+            local_types.mark_public_export(&owner);
+            selected.push((name.to_string(), ordinal));
+            selected_spans.insert(name.to_string(), requested_name.span());
+        }
+    }
+
+    let mut abi_names = std::collections::HashMap::<String, Span>::new();
+    for (owner_name, ordinal) in &selected {
+        let owner_key = crate::codegen::names::to_js_identifier(owner_name);
+        let Some(span) = selected_spans.get(owner_name).copied() else {
+            continue;
+        };
+        let mut names = vec![
+            owner_key.clone(),
+            format!("__lykn_adt_v1_owner_{owner_key}"),
+        ];
+        if let Some(declaration) = local_types.declaration_at_forms(forms, *ordinal) {
+            names.extend(declaration.constructors.iter().map(|case| {
+                format!(
+                    "__lykn_adt_v1_case_{owner_key}_{}",
+                    crate::codegen::names::to_js_identifier(&case.name)
+                )
+            }));
+        }
+        for emitted_name in names {
+            let physical_name = crate::codegen::names::emitted_identifier_key(&emitted_name);
+            if let Some(previous) = abi_names.insert(physical_name.clone(), span) {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!(
+                        "public type export produces duplicate physical binding '{physical_name}'"
+                    ),
+                    span,
+                    suggestion: Some(format!("the conflicting export request is at {previous}")),
+                });
+            }
+            if let Some((source_name, source_span)) =
+                lexical_owners
+                    .root_binding_names()
+                    .find(|(source_name, _)| {
+                        crate::codegen::names::emitted_identifier_key(
+                            &crate::codegen::names::to_js_identifier(source_name),
+                        ) == physical_name
+                    })
+            {
+                diagnostics.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!("public type export ABI binding '{physical_name}' collides with source binding '{source_name}'"),
+                    span: source_span,
+                    suggestion: Some("rename the source binding or type owner".to_string()),
+                });
+            }
+            for form in forms {
+                let SurfaceForm::Exports {
+                    names: bare_names, ..
+                } = form
+                else {
+                    continue;
+                };
+                if let Some(exported) = bare_names.iter().find(|exported| {
+                    exported.as_atom().is_some_and(|name| {
+                        crate::codegen::names::emitted_identifier_key(
+                            &crate::codegen::names::to_js_identifier(name),
+                        ) == physical_name
+                    })
+                }) {
+                    diagnostics.push(Diagnostic {
+                        severity: Severity::Error,
+                        message: format!("bare export '{}' collides with public type export ABI binding '{physical_name}'", exported.as_atom().unwrap_or_default()),
+                        span: exported.span(),
+                        suggestion: None,
+                    });
+                }
+            }
+        }
+    }
+
+    for form in forms {
+        let SurfaceForm::Exports { names, .. } = form else {
+            continue;
+        };
+        for exported in names {
+            let Some(export_name) = exported.as_atom() else {
+                continue;
+            };
+            // Existing root bindings retain precedence, including an
+            // independent ordinary binding or a surviving dormant case.
+            if lexical_owners.root_binding(export_name).is_some()
+                || local_types.has_inactive_case_provider(export_name, forms)
+            {
+                continue;
+            }
+            for (owner_name, ordinal) in &selected {
+                let Some(declaration) = local_types.declaration_at_forms(forms, *ordinal) else {
+                    continue;
+                };
+                if declaration
+                    .constructors
+                    .iter()
+                    .any(|case| case.name == export_name)
+                {
+                    diagnostics.push(Diagnostic {
+                        severity: Severity::Error,
+                        message: format!("legacy case export '{export_name}' cannot be combined with public type export '{owner_name}'"),
+                        span: exported.span(),
+                        suggestion: None,
+                    });
+                    break;
+                }
+            }
+        }
+    }
+    diagnostics
 }
 
 /// Reject a named legacy case export only when strict qualified use removes
@@ -1939,6 +2142,99 @@ mod tests {
         )
         .expect("strict source classifies");
         analyze_strict_source(forms)
+    }
+
+    #[test]
+    fn public_type_export_resolves_exact_local_owner_and_rejects_removed_case_exports() {
+        let selected =
+            analyze_strict_source_text("(exports (type Outcome))\n(type Outcome (Accepted))")
+                .expect("forward exact local type requests are valid");
+        assert!(selected.public_local_type_at(1));
+        assert!(selected.active_local_type_at(1));
+
+        let missing = analyze_strict_source_text("(exports (type Missing))")
+            .expect_err("missing owner is rejected before emission");
+        assert!(
+            missing
+                .to_string()
+                .contains("exact top-level local type declaration")
+        );
+
+        let repeated = analyze_strict_source_text(
+            "(type Outcome (Accepted))\n(exports (type Outcome))\n(exports (type Outcome))",
+        )
+        .expect_err("duplicate type requests across forms are rejected");
+        assert!(
+            repeated
+                .to_string()
+                .contains("requested for export more than once")
+        );
+
+        let mixed = analyze_strict_source_text(
+            "(type Outcome (Accepted))\n(exports (type Outcome))\n(exports Accepted)",
+        )
+        .expect_err("legacy case export is rejected across export forms");
+        assert!(
+            mixed
+                .to_string()
+                .contains("cannot be combined with public type export")
+        );
+
+        let ordinary_survivor = analyze_strict_source_text(
+            "(type Outcome (Accepted))\n(bind Accepted 42)\n(exports (type Outcome))\n(exports Accepted)",
+        );
+        assert!(
+            ordinary_survivor.is_ok(),
+            "independent ordinary root binding retains precedence"
+        );
+
+        let dormant_survivor = analyze_strict_source_text(
+            "(type Outcome (Accepted))\n(type Other (Accepted))\n(exports (type Outcome))\n(exports Accepted)",
+        );
+        assert!(
+            dormant_survivor.is_ok(),
+            "an unselected dormant owner retains its legacy case binding"
+        );
+
+        let abi_collision = analyze_strict_source_text(
+            "(type Outcome (Accepted))\n(bind __lykn_adt_v1_case_Outcome_Accepted 1)\n(exports (type Outcome))",
+        )
+        .expect_err("compiler ABI cannot collide with a source root binding");
+        assert!(
+            abi_collision
+                .to_string()
+                .contains("collides with source binding")
+        );
+
+        let escaped_abi_collision = analyze_strict_source_text(
+            r"(type Outcome (Accepted)) (bind \u005f_lykn_adt_v1_owner_Outcome 1) (exports (type Outcome))",
+        )
+        .expect_err("unicode-escaped source identifiers collide by emitted identity");
+        assert!(
+            escaped_abi_collision
+                .to_string()
+                .contains("collides with source binding")
+        );
+
+        let bare_owner_collision = analyze_strict_source_text(
+            "(type Outcome (Accepted))\n(bind Outcome 1)\n(exports (type Outcome) Outcome)",
+        )
+        .expect_err("bare owner value cannot duplicate the public namespace export");
+        assert!(
+            bare_owner_collision
+                .to_string()
+                .contains("bare export 'Outcome' collides")
+        );
+
+        let concatenation_collision = analyze_strict_source_text(
+            "(type A_B (C))\n(type A (B_C))\n(exports (type A_B) (type A))",
+        )
+        .expect_err("distinct source owners cannot produce the same physical ABI name");
+        assert!(
+            concatenation_collision
+                .to_string()
+                .contains("duplicate physical binding")
+        );
     }
 
     #[test]

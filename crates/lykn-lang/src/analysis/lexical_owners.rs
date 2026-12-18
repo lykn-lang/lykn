@@ -142,6 +142,7 @@ struct RootBindingFact {
 
 #[derive(Debug, Default)]
 pub(super) struct OwnerFacts {
+    root_bindings: HashMap<String, RootBindingFact>,
     fields: HashMap<FieldLocator, OwnerRef>,
     module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
     annotation_owners: HashMap<AnnotationOccurrenceId, OwnerRef>,
@@ -187,6 +188,12 @@ impl LexicalOwners {
     pub(super) fn root_binding(&self, name: &str) -> Option<(usize, Span, Option<&OwnerRef>)> {
         let fact = self.root_bindings.get(name)?;
         Some((fact.source_ordinal, fact.span, fact.alias_owner.as_ref()))
+    }
+
+    pub(super) fn root_binding_names(&self) -> impl Iterator<Item = (&str, Span)> {
+        self.root_bindings
+            .iter()
+            .map(|(name, fact)| (name.as_str(), fact.span))
     }
 
     pub(super) fn validate_qualified_calls(
@@ -2257,6 +2264,7 @@ impl LexicalOwners {
 
     pub(super) fn finish(self) -> OwnerFacts {
         OwnerFacts {
+            root_bindings: self.root_bindings,
             fields: self.fields,
             module_bindings: self.module_bindings,
             annotation_owners: self.annotation_owners,
@@ -2267,6 +2275,11 @@ impl LexicalOwners {
 }
 
 impl OwnerFacts {
+    pub(super) fn root_binding(&self, name: &str) -> Option<(usize, Span, Option<&OwnerRef>)> {
+        let fact = self.root_bindings.get(name)?;
+        Some((fact.source_ordinal, fact.span, fact.alias_owner.as_ref()))
+    }
+
     pub(super) fn annotation_owner(&self, occurrence: AnnotationOccurrenceId) -> Option<&OwnerRef> {
         self.annotation_owners.get(&occurrence)
     }

@@ -481,6 +481,7 @@ pub enum SurfaceForm {
     },
     Exports {
         names: Vec<SExpr>,
+        type_names: Vec<SExpr>,
         span: Span,
     },
     Class {

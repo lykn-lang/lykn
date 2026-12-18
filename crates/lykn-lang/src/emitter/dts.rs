@@ -311,9 +311,28 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     let mut out = String::new();
     let mut warnings = Vec::new();
     let named_exports = named_export_set(forms);
+    let public_brand = public_brand_key_name(forms);
+    let mut emitted_public_brand = false;
 
     for (source_ordinal, form) in forms.iter().enumerate() {
         if let Some(declaration) = unit.declared_type_at(source_ordinal) {
+            if unit.public_local_type_at(source_ordinal) {
+                out.push_str(&emit_public_local_type_dts(
+                    declaration.name,
+                    declaration.constructors,
+                    &public_brand,
+                    !emitted_public_brand,
+                    |constructor_index, field_index| {
+                        unit.captured_field_type_name(
+                            source_ordinal,
+                            constructor_index,
+                            field_index,
+                        )
+                    },
+                ));
+                emitted_public_brand = true;
+                continue;
+            }
             out.push_str(&emit_type_dts_with(
                 declaration.name,
                 declaration.constructors,
@@ -323,7 +342,10 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                 },
             ));
             for (constructor_index, constructor) in declaration.constructors.iter().enumerate() {
-                if declaration.inline_export || named_exports.contains(&constructor.name) {
+                if declaration.inline_export
+                    || (named_exports.contains(&constructor.name)
+                        && unit.root_export_is_local_case(source_ordinal, &constructor.name))
+                {
                     out.push_str(&emit_constructor_fn_dts_with(
                         declaration.name,
                         constructor,
@@ -428,6 +450,192 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     }
 
     (out, warnings)
+}
+
+fn emit_public_local_type_dts<'a>(
+    name: &str,
+    constructors: &[Constructor],
+    brand: &str,
+    declare_brand: bool,
+    mut captured_field: impl FnMut(usize, usize) -> Option<&'a str>,
+) -> String {
+    let owner = to_js_identifier(name);
+    let token = format!("__lykn_adt_v1_owner_{owner}");
+    let mut out = String::new();
+    if declare_brand {
+        out.push_str(&format!("declare const {brand}: unique symbol;\n"));
+    }
+    out.push_str(&format!("export declare const {token}: unique symbol;\n"));
+    let variants = constructors
+        .iter()
+        .enumerate()
+        .map(|(constructor_index, constructor)| {
+            public_variant_type(
+                &brand,
+                &token,
+                constructor,
+                constructor_index,
+                &mut captured_field,
+            )
+        })
+        .collect::<Vec<_>>();
+    if variants.is_empty() {
+        out.push_str(&format!("export type {owner} = never;\n"));
+    } else {
+        out.push_str(&format!(
+            "export type {owner} = {};\n",
+            variants.join(" | ")
+        ));
+    }
+
+    let mut namespace_members = Vec::with_capacity(constructors.len());
+    for (constructor_index, constructor) in constructors.iter().enumerate() {
+        let case = to_js_identifier(&constructor.name);
+        let abi_name = format!("__lykn_adt_v1_case_{owner}_{case}");
+        let variant = public_variant_type(
+            &brand,
+            &token,
+            constructor,
+            constructor_index,
+            &mut captured_field,
+        );
+        if constructor.fields.is_empty() {
+            out.push_str(&format!("export declare const {abi_name}: {variant};\n"));
+        } else {
+            let args = constructor
+                .fields
+                .iter()
+                .enumerate()
+                .map(|(field_index, field)| {
+                    let field_type = field_type_to_ts(
+                        &field.type_ann,
+                        captured_field(constructor_index, field_index),
+                    );
+                    format!("{}: {field_type}", to_js_identifier(&field.name))
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            out.push_str(&format!(
+                "export declare function {abi_name}({args}): {variant};\n"
+            ));
+        }
+        namespace_members.push(format!(
+            "readonly [{}]: typeof {abi_name}",
+            ts_string_literal(&case)
+        ));
+    }
+    out.push_str(&format!(
+        "export declare const {owner}: {{ {}; }};\n",
+        namespace_members.join("; ")
+    ));
+    out
+}
+
+fn public_brand_key_name(forms: &[SurfaceForm]) -> String {
+    let mut reserved = std::collections::HashSet::new();
+    for form in forms {
+        collect_dts_module_names(form, &mut reserved);
+    }
+    let base = "__lykn_adt_v1_brand";
+    if !reserved.contains(base) {
+        return base.to_string();
+    }
+    (1..)
+        .map(|suffix| format!("{base}_{suffix}"))
+        .find(|candidate| !reserved.contains(candidate))
+        .unwrap_or_else(|| format!("{base}_fallback"))
+}
+
+fn collect_dts_module_names(form: &SurfaceForm, names: &mut HashSet<String>) {
+    match form {
+        SurfaceForm::Bind { name, .. } => names.extend(
+            binding_names_in_pattern(name, BindingKind::Bind)
+                .into_iter()
+                .map(|site| dts_emitted_name_key(&site.name)),
+        ),
+        SurfaceForm::BindGroup { bindings, .. } => {
+            for binding in bindings {
+                names.extend(
+                    binding_names_in_pattern(&binding.name, BindingKind::Bind)
+                        .into_iter()
+                        .map(|site| dts_emitted_name_key(&site.name)),
+                );
+            }
+        }
+        SurfaceForm::Func { name, .. } | SurfaceForm::Genfunc { name, .. } => {
+            names.insert(dts_emitted_name_key(name));
+        }
+        SurfaceForm::Type {
+            name, constructors, ..
+        } => {
+            names.insert(dts_emitted_name_key(name));
+            names.extend(
+                constructors
+                    .iter()
+                    .map(|constructor| dts_emitted_name_key(&constructor.name)),
+            );
+        }
+        SurfaceForm::Exports {
+            names: exports,
+            type_names,
+            ..
+        } => {
+            names.extend(
+                exports
+                    .iter()
+                    .filter_map(SExpr::as_atom)
+                    .map(dts_emitted_name_key),
+            );
+            names.extend(
+                type_names
+                    .iter()
+                    .filter_map(SExpr::as_atom)
+                    .map(dts_emitted_name_key),
+            );
+        }
+        SurfaceForm::Export { inner, .. } | SurfaceForm::Async { inner, .. } => {
+            collect_dts_module_names(inner, names);
+        }
+        SurfaceForm::Class { name, .. } => {
+            if let Some(name) = name.as_atom() {
+                names.insert(dts_emitted_name_key(name));
+            }
+        }
+        _ => {}
+    }
+}
+
+fn dts_emitted_name_key(name: &str) -> String {
+    crate::codegen::names::emitted_identifier_key(&to_js_identifier(name))
+}
+
+fn public_variant_type<'a>(
+    brand: &str,
+    token: &str,
+    constructor: &Constructor,
+    constructor_index: usize,
+    captured_field: &mut impl FnMut(usize, usize) -> Option<&'a str>,
+) -> String {
+    let tag = to_js_identifier(&constructor.name);
+    let mut members = vec![
+        format!("readonly tag: {}", ts_string_literal(&tag)),
+        format!("readonly [{brand}]: typeof {token}"),
+    ];
+    for (field_index, field) in constructor.fields.iter().enumerate() {
+        let ty = field_type_to_ts(
+            &field.type_ann,
+            captured_field(constructor_index, field_index),
+        );
+        members.push(format!(
+            "[{}]: {ty}",
+            ts_string_literal(&to_js_identifier(&field.name))
+        ));
+    }
+    format!("{{ {} }}", members.join("; "))
+}
+
+fn ts_string_literal(value: &str) -> String {
+    serde_json::to_string(value).expect("string literal JSON encoding is infallible")
 }
 
 fn emit_bind_pattern_dts(
@@ -656,6 +864,24 @@ mod tests {
         assert!(!declarations.contains("direct: Alias"), "{declarations}");
         assert!(!declarations.contains("grouped: Alias"), "{declarations}");
         assert!(!declarations.contains("inline: Alias"), "{declarations}");
+    }
+
+    #[test]
+    fn ordinary_root_function_suppresses_same_named_adt_case_overload() {
+        let unit = analyzed(
+            "(type Label (Text :string value))\n\
+             (func Text :args (:string input) :returns :string :body input)\n\
+             (exports Text)",
+        );
+        let declarations = emit_dts_module(&unit, "mixed.lykn").0;
+        assert!(
+            declarations.contains("export function Text(input: string): string;"),
+            "{declarations}"
+        );
+        assert!(
+            !declarations.contains("function Text(value: string): Label"),
+            "{declarations}"
+        );
     }
 
     #[test]

@@ -214,7 +214,14 @@ pub(super) fn reserve_form_names(form: &SurfaceForm, names: &mut EmitterGensym) 
             reserve_form_names(inner, names);
             exprs(extra_args, names);
         }
-        Exports { names: exports, .. } => exprs(exports, names),
+        Exports {
+            names: exports,
+            type_names,
+            ..
+        } => {
+            exprs(exports, names);
+            exprs(type_names, names);
+        }
         Class {
             name,
             superclass,

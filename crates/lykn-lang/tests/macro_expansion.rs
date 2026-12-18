@@ -160,3 +160,41 @@ fn expand_simple_when_macro() {
         }
     }
 }
+
+#[test]
+fn expanded_macro_can_request_an_exact_public_local_type() {
+    if !deno_available() {
+        eprintln!("skipping expanded_macro_can_request_an_exact_public_local_type: deno not found");
+        return;
+    }
+
+    let source = r#"
+        (macro expose-outcome () `(exports (type Outcome)))
+        (expose-outcome)
+        (type Outcome (Accepted :number value) Rejected)
+    "#;
+    let parsed = reader::read(source).expect("macro Source reads");
+    let expanded = expander::expand(parsed, None, None).expect("real macro expansion succeeds");
+    let resolved = lykn_lang::resolver::resolve(&expanded);
+    let forms = lykn_lang::classifier::classify_with_options(
+        &resolved,
+        lykn_lang::classifier::ClassifierOptions {
+            strict: true,
+            kernel_only: false,
+        },
+    )
+    .expect("expanded strict Source classifies");
+    let unit = lykn_lang::analysis::analyze_strict_source(forms)
+        .expect("expanded exact type export resolves");
+    let kernel = lykn_lang::emitter::emit(&unit, false).expect("expanded public type export emits");
+    let javascript =
+        lykn_lang::codegen::emit_module_js(&kernel).expect("expanded public type JavaScript emits");
+    assert!(
+        javascript.contains("__lykn_adt_v1_owner_Outcome"),
+        "{javascript}"
+    );
+    assert!(
+        javascript.contains("__lykn_adt_v1_case_Outcome_Accepted"),
+        "{javascript}"
+    );
+}

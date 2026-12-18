@@ -436,6 +436,7 @@ fn emit_form_inner(
         } => emit_bind(name, type_ann.as_ref(), value, *span, ctx, registry),
         SurfaceForm::BindGroup { bindings, .. } => emit_bind_group(bindings, ctx, registry),
         SurfaceForm::Let { bindings, body, .. } => emit_let(bindings, body, ctx, registry),
+        SurfaceForm::Exports { names, .. } if names.is_empty() => Vec::new(),
         SurfaceForm::Exports { names, .. } => vec![emit_exports(names)],
         SurfaceForm::Obj { pairs, .. } => vec![emit_obj(pairs, ctx, registry)],
         SurfaceForm::Cell { value, .. } => vec![emit_cell(value, ctx, registry)],
@@ -543,7 +544,20 @@ fn emit_form_inner(
             name, constructors, ..
         } => {
             if ctx.active_local_type {
-                emit_active_local_type(name, constructors, ctx)
+                let mut emitted = emit_active_local_type(name, constructors, ctx);
+                if ctx.public_local_type {
+                    let owner = crate::codegen::names::to_js_identifier(name);
+                    let mut names = vec![SExpr::atom(name, Span::default())];
+                    names.push(atom(&format!("__lykn_adt_v1_owner_{owner}")));
+                    names.extend(constructors.iter().map(|constructor| {
+                        atom(&format!(
+                            "__lykn_adt_v1_case_{owner}_{}",
+                            crate::codegen::names::to_js_identifier(&constructor.name)
+                        ))
+                    }));
+                    emitted.push(emit_exports(&names));
+                }
+                emitted
             } else {
                 emit_type(constructors, ctx, registry)
             }
@@ -4125,11 +4139,17 @@ fn emit_active_local_type(
     constructors: &[Constructor],
     ctx: &mut EmitterContext,
 ) -> Vec<SExpr> {
-    let linked_owner_token = ctx.active_local_owner_token.is_some();
-    let owner_token_name = ctx
-        .active_local_owner_token
-        .clone()
-        .unwrap_or_else(|| ctx.gensym.next("adt_owner_token"));
+    let linked_owner_token = ctx.active_local_owner_token.is_some() || ctx.public_local_type;
+    let owner_token_name = if ctx.public_local_type {
+        format!(
+            "__lykn_adt_v1_owner_{}",
+            crate::codegen::names::to_js_identifier(name)
+        )
+    } else {
+        ctx.active_local_owner_token
+            .clone()
+            .unwrap_or_else(|| ctx.gensym.next("adt_owner_token"))
+    };
     let owner_token = atom(&owner_token_name);
     let brand_key = atom(&ctx.gensym.next("adt_brand_key"));
     let mut initializer = Vec::new();
@@ -4154,7 +4174,15 @@ fn emit_active_local_type(
     let mut namespace_properties = Vec::with_capacity(constructors.len());
 
     for constructor in constructors {
-        let case_binding = atom(&ctx.gensym.next("adt_case"));
+        let case_binding = atom(&if ctx.public_local_type {
+            format!(
+                "__lykn_adt_v1_case_{}_{}",
+                crate::codegen::names::to_js_identifier(name),
+                crate::codegen::names::to_js_identifier(&constructor.name)
+            )
+        } else {
+            ctx.gensym.next("adt_case")
+        });
         let tag = str_lit(&to_js_identifier(&constructor.name));
         let mut value_properties = vec![computed_property(
             str_lit("tag"),
@@ -4271,6 +4299,24 @@ fn emit_active_local_type(
         atom(name),
         list(vec![initializer_function]),
     ]));
+    if ctx.public_local_type {
+        for constructor in constructors {
+            let public_name = format!(
+                "__lykn_adt_v1_case_{}_{}",
+                crate::codegen::names::to_js_identifier(name),
+                crate::codegen::names::to_js_identifier(&constructor.name)
+            );
+            emitted.push(list(vec![
+                atom("const"),
+                atom(&public_name),
+                list(vec![
+                    atom("get"),
+                    atom(name),
+                    str_lit(&crate::codegen::names::to_js_identifier(&constructor.name)),
+                ]),
+            ]));
+        }
+    }
     emitted
 }
 
@@ -13918,6 +13964,7 @@ mod tests {
     fn test_emit_exports_names() {
         let form = SurfaceForm::Exports {
             names: vec![atom("normalize"), atom("valid-record?")],
+            type_names: vec![],
             span: s(),
         };
         let mut ctx = ctx();

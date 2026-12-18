@@ -72,6 +72,7 @@ pub(super) struct LocalTypes {
     declarations: HashMap<DeclarationId, LocalDeclaration>,
     by_ordinal: HashMap<usize, DeclarationId>,
     active_declarations: HashSet<DeclarationId>,
+    public_exports: HashSet<DeclarationId>,
 }
 
 impl Default for LocalTypes {
@@ -81,6 +82,7 @@ impl Default for LocalTypes {
             declarations: HashMap::new(),
             by_ordinal: HashMap::new(),
             active_declarations: HashSet::new(),
+            public_exports: HashSet::new(),
         }
     }
 }
@@ -271,6 +273,34 @@ impl LocalTypes {
             return false;
         }
         self.active_declarations.insert(owner.declaration.clone())
+    }
+
+    pub(super) fn mark_public_export(&mut self, owner: &OwnerRef) -> bool {
+        if !Arc::ptr_eq(&self.unit, &owner.unit)
+            || self
+                .declarations
+                .get(&owner.declaration)
+                .is_none_or(|declaration| declaration.owner != *owner)
+        {
+            return false;
+        }
+        self.public_exports.insert(owner.declaration.clone());
+        self.active_declarations.insert(owner.declaration.clone())
+    }
+
+    pub(super) fn is_public_export_at(&self, source_ordinal: usize) -> bool {
+        self.declaration_at(source_ordinal)
+            .is_some_and(|declaration| self.public_exports.contains(&declaration.owner.declaration))
+    }
+
+    pub(super) fn has_inactive_case_provider(&self, name: &str, forms: &[SurfaceForm]) -> bool {
+        self.declarations.iter().any(|(id, declaration)| {
+            !self.active_declarations.contains(id)
+                && declaration
+                    .constructor_refs
+                    .iter()
+                    .any(|case| self.case_name(case, forms) == Some(name))
+        })
     }
 
     pub(super) fn is_active_at(&self, source_ordinal: usize) -> bool {

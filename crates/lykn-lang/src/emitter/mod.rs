@@ -48,7 +48,19 @@ pub fn emit(
     }
     let mut owner_tokens = std::collections::HashMap::<usize, String>::new();
     for source_ordinal in unit.active_local_type_ordinals() {
-        owner_tokens.insert(source_ordinal, ctx.gensym.next("adt_owner_token"));
+        let token = if unit.public_local_type_at(source_ordinal) {
+            unit.declared_type_at(source_ordinal)
+                .map(|declaration| {
+                    format!(
+                        "__lykn_adt_v1_owner_{}",
+                        crate::codegen::names::to_js_identifier(declaration.name)
+                    )
+                })
+                .unwrap_or_else(|| ctx.gensym.next("adt_owner_token"))
+        } else {
+            ctx.gensym.next("adt_owner_token")
+        };
+        owner_tokens.insert(source_ordinal, token);
     }
     for (occurrence, source_ordinal) in unit.active_annotation_owners() {
         if owner_tokens.contains_key(&source_ordinal) {
@@ -111,6 +123,7 @@ pub fn emit(
     let mut result = Vec::new();
     for (source_ordinal, form) in forms.iter().enumerate() {
         ctx.active_local_type = unit.active_local_type_at(source_ordinal);
+        ctx.public_local_type = unit.public_local_type_at(source_ordinal);
         ctx.active_local_owner_token = owner_tokens.get(&source_ordinal).cloned();
         result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);
     }
@@ -330,6 +343,115 @@ mod tests {
 
     fn analyzed(forms: Vec<SurfaceForm>) -> AnalyzedUnit {
         analyze(forms).expect("emitter test forms analyze")
+    }
+
+    fn strict_unit(source: &str) -> AnalyzedUnit {
+        let parsed = crate::reader::read(source).expect("source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("strict source classifies");
+        crate::analysis::analyze_strict_source(forms).expect("strict source analyzes")
+    }
+
+    #[test]
+    fn explicit_type_export_selects_exact_owner_and_emits_v1_aliases() {
+        let unit = strict_unit("(exports (type Box))\n(type Box (Box :number value) Empty)");
+        let checked = emit(&unit, false).expect("checked kernel emits");
+        let stripped = emit(&unit, true).expect("stripped kernel emits");
+        let checked_js = crate::codegen::emit_module_js(&checked).expect("checked JS emits");
+        let stripped_js = crate::codegen::emit_module_js(&stripped).expect("stripped JS emits");
+        for output in [&checked_js, &stripped_js] {
+            assert!(output.contains("export {Box"), "{output}");
+            assert!(output.contains("__lykn_adt_v1_owner_Box"), "{output}");
+            assert!(output.contains("__lykn_adt_v1_case_Box_Box"), "{output}");
+            assert!(output.contains("__lykn_adt_v1_case_Box_Empty"), "{output}");
+        }
+        let declarations = crate::emitter::dts::emit_dts_module(&unit, "box.lykn").0;
+        assert!(declarations.contains("export type Box ="), "{declarations}");
+        assert!(
+            declarations.contains("readonly tag: \"Box\""),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Box"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("[\"value\"]: number"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export declare const __lykn_adt_v1_case_Box_Empty:"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export declare const Box: { readonly [\"Box\"]:"),
+            "{declarations}"
+        );
+    }
+
+    #[test]
+    fn public_dts_uses_one_hygienic_shared_brand_for_multiple_owners() {
+        let unit = strict_unit(
+            "(exports (type Readonly) (type Partner))\n\
+             (bind \\u005f_lykn_adt_v1_brand 0)\n\
+             (type Readonly (Read :string value))\n\
+             (type Partner (PartnerCase :number value))",
+        );
+        let declarations = crate::emitter::dts::emit_dts_module(&unit, "owners.lykn").0;
+        assert_eq!(
+            declarations.matches("unique symbol").count(),
+            3,
+            "one brand key plus the two owner tokens: {declarations}"
+        );
+        assert!(
+            declarations.contains("declare const __lykn_adt_v1_brand_1: unique symbol;"),
+            "{declarations}"
+        );
+        assert!(
+            declarations
+                .contains("readonly [__lykn_adt_v1_brand_1]: typeof __lykn_adt_v1_owner_Readonly"),
+            "{declarations}"
+        );
+        assert!(
+            declarations
+                .contains("readonly [__lykn_adt_v1_brand_1]: typeof __lykn_adt_v1_owner_Partner"),
+            "{declarations}"
+        );
+        assert!(
+            !declarations.contains("Readonly<"),
+            "global utility helper must not be captured: {declarations}"
+        );
+    }
+
+    #[test]
+    fn public_dts_quotes_unicode_escaped_runtime_case_and_field_keys() {
+        let unit =
+            strict_unit(r"(type Outcome (\u0041 :number \u0076alue)) (exports (type Outcome))");
+        let declarations = crate::emitter::dts::emit_dts_module(&unit, "escaped.lykn").0;
+        assert!(
+            declarations.contains(r#"readonly tag: "\\u0041""#),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains(r#"["\\u0076alue"]: number"#),
+            "{declarations}"
+        );
+        assert!(
+            declarations
+                .contains(r#"readonly ["\\u0041"]: typeof __lykn_adt_v1_case_Outcome_\u0041"#),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("__lykn_adt_v1_owner_Outcome"),
+            "{declarations}"
+        );
     }
 
     #[test]

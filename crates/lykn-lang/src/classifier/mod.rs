@@ -52,6 +52,10 @@ pub fn classify_with_options(
         }
     }
 
+    if opts.strict && !opts.kernel_only {
+        errors.extend(forms::nested_declared_type_export_diagnostics(&prepared));
+    }
+
     if errors.is_empty() {
         let dialect = if opts.kernel_only {
             crate::protected_host::InputDialect::Kernel

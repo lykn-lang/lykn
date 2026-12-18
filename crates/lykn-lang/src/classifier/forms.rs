@@ -413,12 +413,68 @@ pub fn validate_no_else_if_expressions(forms: &[SExpr]) -> Vec<Diagnostic> {
 pub fn validate_exports_declarations(forms: &[SExpr]) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     let declared = top_level_exportable_names(forms);
+    let declared_types = top_level_type_names(forms);
     let mut exported = HashMap::new();
+    let mut exported_types = HashMap::new();
 
     for form in forms {
-        validate_exports_form(form, true, &declared, &mut exported, &mut out);
+        validate_exports_form(
+            form,
+            true,
+            &declared,
+            &declared_types,
+            &mut exported,
+            &mut exported_types,
+            &mut out,
+        );
     }
     out
+}
+
+fn top_level_type_names(forms: &[SExpr]) -> HashSet<String> {
+    forms
+        .iter()
+        .filter_map(|form| {
+            let values = form.as_list()?;
+            (values.first().and_then(SExpr::as_form_head) == Some("type"))
+                .then(|| values.get(1).and_then(SExpr::as_atom).map(str::to_string))
+                .flatten()
+        })
+        .collect()
+}
+
+pub(crate) fn nested_declared_type_export_diagnostics(forms: &[SExpr]) -> Vec<Diagnostic> {
+    fn visit(expr: &SExpr, top_level: bool, out: &mut Vec<Diagnostic>) {
+        let SExpr::List { values, .. } = expr else {
+            if let SExpr::Cons { car, cdr, .. } = expr {
+                visit(car, false, out);
+                visit(cdr, false, out);
+            }
+            return;
+        };
+        if !top_level
+            && values.first().and_then(SExpr::as_form_head) == Some("exports")
+            && values.iter().skip(1).any(|item| {
+                item.as_list().is_some_and(|parts| {
+                    parts.first().and_then(SExpr::as_form_head) == Some("type")
+                })
+            })
+        {
+            out.push(err(
+                "declared-type exports are supported only at top level in strict Source",
+                expr.span(),
+            ));
+        }
+        for child in values {
+            visit(child, false, out);
+        }
+    }
+
+    let mut diagnostics = Vec::new();
+    for form in forms {
+        visit(form, true, &mut diagnostics);
+    }
+    diagnostics
 }
 
 fn top_level_exportable_names(forms: &[SExpr]) -> HashSet<String> {
@@ -466,7 +522,9 @@ fn validate_exports_form(
     expr: &SExpr,
     at_top_level: bool,
     declared: &HashSet<String>,
+    declared_types: &HashSet<String>,
     exported: &mut HashMap<String, Span>,
+    exported_types: &mut HashMap<String, Span>,
     out: &mut Vec<Diagnostic>,
 ) {
     match expr {
@@ -483,17 +541,49 @@ fn validate_exports_form(
                         ),
                     });
                 }
-                validate_exports_args(&values[1..], declared, exported, *span, out);
+                validate_exports_args(
+                    &values[1..],
+                    declared,
+                    declared_types,
+                    exported,
+                    exported_types,
+                    *span,
+                    out,
+                );
                 return;
             }
 
             for child in values {
-                validate_exports_form(child, false, declared, exported, out);
+                validate_exports_form(
+                    child,
+                    false,
+                    declared,
+                    declared_types,
+                    exported,
+                    exported_types,
+                    out,
+                );
             }
         }
         SExpr::Cons { car, cdr, .. } => {
-            validate_exports_form(car, false, declared, exported, out);
-            validate_exports_form(cdr, false, declared, exported, out);
+            validate_exports_form(
+                car,
+                false,
+                declared,
+                declared_types,
+                exported,
+                exported_types,
+                out,
+            );
+            validate_exports_form(
+                cdr,
+                false,
+                declared,
+                declared_types,
+                exported,
+                exported_types,
+                out,
+            );
         }
         _ => {}
     }
@@ -502,7 +592,9 @@ fn validate_exports_form(
 fn validate_exports_args(
     args: &[SExpr],
     declared: &HashSet<String>,
+    declared_types: &HashSet<String>,
     exported: &mut HashMap<String, Span>,
+    exported_types: &mut HashMap<String, Span>,
     span: Span,
     out: &mut Vec<Diagnostic>,
 ) {
@@ -518,6 +610,53 @@ fn validate_exports_args(
 
     let mut local_seen = HashSet::new();
     for arg in args {
+        if let SExpr::List { values, .. } = arg
+            && values.first().and_then(SExpr::as_form_head) == Some("type")
+        {
+            let Some((name, name_span)) = values.get(1).and_then(SExpr::atom_parts) else {
+                out.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: "type export expects exactly one owner name: (type Owner)".to_string(),
+                    span: arg.span(),
+                    suggestion: None,
+                });
+                continue;
+            };
+            if values.len() != 2 || name == "_" {
+                out.push(Diagnostic {
+                    severity: Severity::Error,
+                    message:
+                        "type export expects exactly one non-wildcard owner name: (type Owner)"
+                            .to_string(),
+                    span: arg.span(),
+                    suggestion: None,
+                });
+                continue;
+            }
+            let key = format!("type:{name}");
+            if !local_seen.insert(key) || exported_types.contains_key(name) {
+                out.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!("type owner '{name}' is requested for export more than once"),
+                    span: name_span,
+                    suggestion: None,
+                });
+                continue;
+            }
+            if !declared_types.contains(name) {
+                out.push(Diagnostic {
+                    severity: Severity::Error,
+                    message: format!(
+                        "type export '{name}' must name an exact top-level local type declaration"
+                    ),
+                    span: name_span,
+                    suggestion: None,
+                });
+                continue;
+            }
+            exported_types.insert(name.to_string(), name_span);
+            continue;
+        }
         let Some((name, name_span)) = arg.atom_parts() else {
             out.push(Diagnostic {
                 severity: Severity::Error,
@@ -536,7 +675,7 @@ fn validate_exports_args(
             });
             continue;
         }
-        if !local_seen.insert(name.to_string()) {
+        if !local_seen.insert(format!("value:{name}")) {
             out.push(Diagnostic {
                 severity: Severity::Error,
                 message: format!("exports lists '{name}' more than once"),
@@ -1688,10 +1827,19 @@ fn classify_exports(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnosti
 
     let mut seen = HashSet::new();
     let mut names = Vec::with_capacity(args.len());
+    let mut type_names = Vec::new();
     for arg in args {
-        let Some((name, name_span)) = arg.atom_parts() else {
+        let (name, name_span, is_type) = if let Some((name, name_span)) = arg.atom_parts() {
+            (name, name_span, false)
+        } else if let SExpr::List { values, .. } = arg
+            && values.len() == 2
+            && values.first().and_then(SExpr::as_form_head) == Some("type")
+            && let Some((name, name_span)) = values[1].atom_parts()
+        {
+            (name, name_span, true)
+        } else {
             return Err(err(
-                "exports expects atom names: (exports name ...)",
+                "exports expects names or a declared type request: (exports name ... (type Owner))",
                 arg.span(),
             ));
         };
@@ -1701,16 +1849,32 @@ fn classify_exports(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnosti
                 name_span,
             ));
         }
-        if !seen.insert(name.to_string()) {
+        let key = (is_type, name.to_string());
+        if !seen.insert(key) {
             return Err(err(
-                format!("exports lists '{name}' more than once"),
+                format!(
+                    "exports lists '{}' more than once",
+                    if is_type {
+                        format!("(type {name})")
+                    } else {
+                        name.to_string()
+                    }
+                ),
                 name_span,
             ));
         }
-        names.push(arg.clone());
+        if is_type {
+            type_names.push(SExpr::atom(name, name_span));
+        } else {
+            names.push(arg.clone());
+        }
     }
 
-    Ok(SurfaceForm::Exports { names, span })
+    Ok(SurfaceForm::Exports {
+        names,
+        type_names,
+        span,
+    })
 }
 
 fn classify_cond(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
@@ -4452,6 +4616,35 @@ mod tests {
         let result = form("exports", vec![atom("x"), atom("x")]);
         assert!(result.is_err());
         assert!(result.unwrap_err().message.contains("more than once"));
+    }
+
+    #[test]
+    fn test_classify_exports_keeps_declared_type_requests_structured() {
+        let source = crate::reader::read("(exports Outcome (type Label))").unwrap();
+        let form = classify_form(&source[0]).unwrap();
+        let SurfaceForm::Exports {
+            names, type_names, ..
+        } = form
+        else {
+            panic!("expected exports form");
+        };
+        assert_eq!(names.len(), 1);
+        assert_eq!(names[0].as_atom(), Some("Outcome"));
+        assert_eq!(type_names.len(), 1);
+        assert_eq!(type_names[0].as_atom(), Some("Label"));
+    }
+
+    #[test]
+    fn test_classify_exports_rejects_invalid_declared_type_request_shapes() {
+        for source in [
+            "(exports (type))",
+            "(exports (type Owner extra))",
+            "(exports (other Owner))",
+            "(exports (type :Owner))",
+        ] {
+            let parsed = crate::reader::read(source).expect("invalid request still reads");
+            assert!(classify_form(&parsed[0]).is_err(), "{source}");
+        }
     }
 
     #[test]
@@ -8318,6 +8511,32 @@ mod tests {
             diags[0]
                 .message
                 .contains("only allowed at module top level")
+        );
+
+        let forms = crate::reader::read("(exports (type Outcome))\n(type Outcome (Accepted))")
+            .expect("parse type export");
+        assert!(validate_exports_declarations(&forms).is_empty());
+
+        let forms = crate::reader::read(
+            "(type Outcome (Accepted))\n(exports (type Outcome))\n(exports (type Outcome))",
+        )
+        .expect("parse duplicate type export");
+        assert!(
+            validate_exports_declarations(&forms)
+                .iter()
+                .any(|diagnostic| diagnostic
+                    .message
+                    .contains("requested for export more than once"))
+        );
+
+        let nested = crate::reader::read(
+            "(func f :args () :returns :number :body (exports (type Outcome)))",
+        )
+        .expect("parse nested type export");
+        assert!(
+            nested_declared_type_export_diagnostics(&nested)
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("only at top level"))
         );
     }
 
