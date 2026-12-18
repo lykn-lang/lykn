@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.14"
+version: "1.15"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,16 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Accepted local S2 close, 2026-12-17:** [independent verification](slice02-request-configuration-and-forms/crc-verification.md)
+accepts all8 bounded rows at source9145caea. Four actual44-action modes and the
+exact-tree full check passed; candidate classic uses actual Deno IIFE3114/root07,
+with the failed9664 startup preserved. All10 composition rows remain open.
+No new slice/resequencing is needed: carry case234 UNRUN (S2 source-primary,
+S10 assembled validation), other shared-selector variants and the S04 timeout
+shape into their existing owners. The next opening is S03 under standing
+whole-arc authority; no source integration/publication or Arc04 activation.
+Historical assignments/gates below remain preserved.
 
 **Current assignment, 2026-12-17:** [Operator approved exact S2 iteration10](slice02-request-configuration-and-forms/cc-prompt-iteration10.md).
 One stable-ID predicate in the fixture observer, retained barrier/control/count/
@@ -183,15 +193,15 @@ paths, docs, staged-package checks and adequate real tests.
 | Slice | Useful delivered increment | Actual prerequisite / contract families |
 | --- | --- | --- |
 | [01 Fetch request and swap](slice01-fetch-request-and-swap/slice-plan.md) | Native HTML requests with live ctx, mutation, selected response, cancellation, default error swap and staged ESM/classic example | Accepted Arc01; starts V4-ATTR-VERBS/FORM-VALUES/REQUEST-CONTEXT/ATTR-INHERIT/EVENTS/HTTP-HEADERS-STATUS/DOM-SWAP/PACKAGE-FORMS without closing their full populations |
-| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Complete method/action/query, successful controls/validation/include/vals/encoding; HCON and explicit inheritance/config/header precedence | Source c1fd1b50 unchanged; complete44-case static audit and exact two-file proposal independently reviewed, held for Operator approval to apply/rerun. Applied history remains5+1. All8 rows open; native matrix pending. Accepted01; V4-HCON/ATTR-VERBS/FORM-VALUES/ATTR-INHERIT/CONFIG/SECURITY |
+| [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Accepted bounded method/action/query, controls/validation/include/vals/encoding, HCON and inheritance/config/header increment | Accepted source9145caea: all8 rows; four44-action native modes, exact-source full gate, real Deno IIFE3114/root07. Case234 remains unrun S2 source-primary/S10 validation; full selector/core parity is not inherited. |
 | 03 Extension and response host | Real registration/internal host, public request/response interception, async takeover/release/swap/cleanup; unmodified same-tree SSE as host consumer | 01/02; V4-EXT-HOST/REQUEST-CONTEXT/EVENTS/API/OTHER-EXT. Explicit accepted entrance handoff enables Arc04, but does not start it |
-| 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY |
+| 04 Request synchronization and abort | hx-sync strategies, queues, real cancellation/timeout/replacement/error and exactly-owned resources | 01–03; V4-REQUEST-CONTEXT/TRIGGERS/SECURITY; consume [S2 timeout-shape handoff](slice02-request-configuration-and-forms/artifacts/s04-timeout-shape-handoff01.md), including create-time pre-seeding versus upstream late initialization. |
 | 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
 | 06 Swaps and settle | Full ordinary styles/options and task-list mutation, fragment/title/script processing, cleanup/insert activation, conditional CSS settle work/timing, delay/transition/focus/scroll/preservation | 01/03/05; V4-DOM-SWAP/EVENTS/SECURITY. Slice01 exercises a single task and does not establish timing parity; this owner retains the full obligations |
 | 07 Morph, OOB and partials | Morph families and retained identity, OOB/partial order and extension hooks | 06; V4-DOM-SWAP/EXT-HOST/LIVE-INVENTORY (core hooks only) |
 | 08 History and navigation | Boost, push/replace/redirect/location, native Back/Forward refetch/restore and supersession | 04/06/07; V4-HISTORY/HTTP-HEADERS-STATUS/SECURITY |
 | 09 Complete public host | Remaining imperative API/config/default/security/logging behavior, concrete optional consl/ADT caller decisions, full declaration/reference and source-seam dispositions | Earlier implemented core families; V4-API/CONFIG/SECURITY/EXT-HOST/SOURCE-SEAMS, Arc07/08 only if actual caller requires |
-| 10 Assembled core parity | Full forward/reverse frozen core case/reference accounting, native discriminators for replaced mocks/private seams, assembled staged core example and independently reviewed composition | All core families; retain every skip/missing/platform disposition and explicit Arc04/05/10 owner |
+| 10 Assembled core parity | Full forward/reverse frozen core case/reference accounting, native discriminators for replaced mocks/private seams, assembled staged core example and independently reviewed composition | All core families; retain skips/missing/platform/cross-arc owners. Explicit S2 carryforward: __findAllExt.js:234 (include-this without thisAttr) UNRUN, S2 source-primary/S10 validation; other27 shared variants also unrun here;135/262 stay S09. Preserve exact5/28/2 split and case242 fallback versus detached-click distinction. |
 
 ## Acceptance and integration endpoint
 
@@ -209,6 +219,10 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.15 — Roll up S2's independent bounded close; update its actual
+  capability/status and explicit existing S04/S10 handoffs before S03. No new
+  slice/resequencing or core-composition acceptance is inferred.
 
 - 2026-12-17 v1.14 — Operator approves exact S2 stable-ID continuation
   correction/full matrix, preserving every earlier failure and acceptance gate.
