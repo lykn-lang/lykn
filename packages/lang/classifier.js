@@ -510,16 +510,28 @@ function parseExports(args) {
   }
   const seen = new Set();
   for (const arg of args) {
+    if (arg.type === "list" && arg.values?.[0]?.type === "atom" &&
+        arg.values[0].value === "type" && arg.values[0].binding !== "ref") {
+      if (arg.values.length !== 2 || arg.values[1]?.type !== "atom") {
+        throw new Error("exports type request expects one owner name: (exports (type Owner))");
+      }
+      const name = arg.values[1].value;
+      if (name === "_") throw new Error("exports cannot export the wildcard name '_'");
+      const key = `type:${name}`;
+      if (seen.has(key)) throw new Error(`exports requests type '${name}' more than once`);
+      seen.add(key);
+      continue;
+    }
     if (arg.type !== "atom") {
       throw new Error("exports expects atom names: (exports name ...)");
     }
     if (arg.value === "_") {
       throw new Error("exports cannot export the wildcard name '_'");
     }
-    if (seen.has(arg.value)) {
+    if (seen.has(`value:${arg.value}`)) {
       throw new Error(`exports lists '${arg.value}' more than once`);
     }
-    seen.add(arg.value);
+    seen.add(`value:${arg.value}`);
   }
   return args;
 }
@@ -945,7 +957,8 @@ export function emitSurfaceForm(node, h) {
         return Array.isArray(emitted) ? emitted : [emitted];
       });
     case "Exports":
-      return array(sym("export"), array(sym("names"), ...node.names));
+      return array(sym("export"), array(sym("names"),
+        ...node.names.filter((item) => item.type === "atom")));
     case "Cond":
       return emitCondChain(node.clauses, h);
     case "Eq": {

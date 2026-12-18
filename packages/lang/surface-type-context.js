@@ -3,7 +3,7 @@
  * Private per-expansion owner and case metadata for public surface types.
  */
 
-import { toJsIdentifier } from "./identifier.js";
+import { decodeIdentifierEscapes, toJsIdentifier } from "./identifier.js";
 import { clearCompilerPrivateAtom, compilerPrivateAtomInfo } from "./compiler-private-atoms.js";
 import { isKernel, markKernel } from "./kernel-mark.js";
 
@@ -19,6 +19,10 @@ const BUILTIN_TYPES = new Set([
   "symbol", "bigint", "promise", "void",
 ]);
 const NON_IDENTIFIER_OWNER_VALUES = new Set(["true", "false", "null", "this", "super"]);
+
+function emittedName(name) {
+  return decodeIdentifierEscapes(toJsIdentifier(name));
+}
 
 function isLexicalOwnerName(name) {
   return typeof name === "string" && name.length > 0 &&
@@ -46,6 +50,9 @@ export function createSurfaceTypeContext() {
   const outputOwnerBindings = new WeakMap();
   const emittedCaseOutputOwners = new WeakMap();
   const sourceExportOutputs = new WeakMap();
+  const publicTypeExportCandidates = [];
+  const publicTypeExportRequests = [];
+  const publicTypeExportOwners = new Set();
   const caseFieldOwners = new WeakMap();
   const caseFieldTypes = new WeakMap();
   const activeOwnerTokens = new WeakMap();
@@ -62,6 +69,7 @@ export function createSurfaceTypeContext() {
   const annotationChecksByPrefix = new Map();
   let sealed = false;
   let qualifiedPatternsEnabled = false;
+  let publicTypeExportsEnabled = false;
   const rootScope = Object.freeze(Object.create(null));
   scopeFacts.set(rootScope, { parent: null, entries: new Map() });
 
@@ -159,6 +167,11 @@ export function createSurfaceTypeContext() {
 
   return {
     rootScope,
+
+    enablePublicTypeExports() {
+      requireOpen();
+      publicTypeExportsEnabled = true;
+    },
 
     enableQualifiedPatterns() {
       requireOpen();
@@ -273,8 +286,22 @@ export function createSurfaceTypeContext() {
           candidate.values[1].values?.[0]?.type === "atom" &&
           candidate.values[1].values[0].value === "names");
         if (output) {
-          const entries = form.values.slice(1).filter((name) => name?.type === "atom")
-            .map((name) => ({ rawName: name.value, occurrence: name }));
+          const entries = form.values.slice(1).flatMap((item) => {
+            if (item?.type === "atom") {
+              return [{ kind: "value", rawName: item.value, occurrence: item }];
+            }
+            if (item?.type === "list" && item.values?.[0]?.type === "atom" &&
+                item.values[0].value === "type" && item.values[0].binding !== "ref" &&
+                item.values[1]?.type === "atom") {
+              if (!publicTypeExportsEnabled) {
+                throw new Error("explicit type exports require strict top-level Source compilation");
+              }
+              const entry = { kind: "type", rawName: item.values[1].value, occurrence: item.values[1] };
+              publicTypeExportCandidates.push(entry);
+              return [entry];
+            }
+            return [];
+          });
           sourceExportOutputs.set(output, entries);
         }
       }
@@ -344,6 +371,14 @@ export function createSurfaceTypeContext() {
           moduleBindingsByName.set(site.name, bindings);
         }
         for (const entry of sourceExportOutputs.get(output) ?? []) {
+          if (entry.kind === "type") {
+            entry.request = makeRequest(entry.rawName, rootScope, {
+              kind: "public-type-export",
+              occurrence: entry.occurrence,
+            });
+            publicTypeExportRequests.push(entry);
+          }
+          entry.output = output;
           moduleExports.push(entry);
         }
       }
@@ -709,10 +744,91 @@ export function createSurfaceTypeContext() {
         if (!fact || !["qualified-call", "qualified-value", "qualified-pattern"].includes(fact.metadata.kind)) continue;
         if (fact.ownerResolution && fact.caseResolution) active.add(fact.ownerResolution);
       }
+      if (publicTypeExportCandidates.length !== publicTypeExportRequests.length) {
+        const nested = publicTypeExportCandidates.find((candidate) =>
+          !publicTypeExportRequests.includes(candidate)
+        );
+        throw new Error(`explicit type export '${nested?.rawName ?? "<unknown>"}' must be a top-level Source form`);
+      }
+      for (const entry of publicTypeExportRequests) {
+        const fact = requestFacts.get(entry.request);
+        const owner = fact?.resolution;
+        if (!owner || !moduleOwners.has(owner)) {
+          throw new Error(`exports requests unknown local type '${entry.rawName}'`);
+        }
+        if (publicTypeExportOwners.has(owner)) {
+          throw new Error(`exports requests type '${entry.rawName}' more than once`);
+        }
+        if (exportedOwners.has(owner)) {
+          throw new Error(`explicit type export '${entry.rawName}' cannot be combined with an inline type export`);
+        }
+        publicTypeExportOwners.add(owner);
+        active.add(owner);
+      }
+      for (const exported of moduleExports) {
+        if (exported.kind !== "value") continue;
+        const exportedName = emittedName(exported.rawName);
+        const bindings = [...moduleBindingsByName].filter(([raw]) =>
+          emittedName(raw) === exportedName
+        ).flatMap(([, entries]) => entries);
+        const selectedCases = bindings.filter((binding) =>
+          binding.owner && publicTypeExportOwners.has(binding.owner)
+        );
+        const survivingBinding = bindings.some((binding) =>
+          !binding.owner || !publicTypeExportOwners.has(binding.owner)
+        );
+        if (selectedCases.length > 0 && !survivingBinding) {
+          const owner = selectedCases[0].owner;
+          throw new Error(`explicit type export '${ownerFacts.get(owner)?.rawName ?? "<unknown>"}' cannot be combined with flat case export '${exported.rawName}'`);
+        }
+      }
+      const emittedNameClaims = new Map();
+      for (const owner of publicTypeExportOwners) {
+        const ownerFact = ownerFacts.get(owner);
+        const normalizedOwner = toJsIdentifier(ownerFact.rawName);
+        const names = [
+          { name: ownerFact.rawName, role: "namespace" },
+          { name: `__lykn_adt_v1_owner_${normalizedOwner}`, role: "owner token" },
+          ...[...(ownerFact?.casesByRawName.values() ?? [])].map((handle) => ({
+            name: `__lykn_adt_v1_case_${normalizedOwner}_${caseFacts.get(handle).normalizedName}`,
+            role: "case",
+          })
+          ),
+        ];
+        for (const claim of names) {
+          const physicalName = emittedName(claim.name);
+          const previous = emittedNameClaims.get(physicalName);
+          if (previous) {
+            throw new Error(`explicit type exports collide at emitted name '${physicalName}'`);
+          }
+          emittedNameClaims.set(physicalName, { owner, ...claim });
+        }
+      }
+      for (const [physicalName, claim] of emittedNameClaims) {
+        const sourceConflict = [...moduleBindingsByName].some(([raw, bindings]) =>
+            emittedName(raw) === physicalName && bindings.some((binding) =>
+              !binding.owner || !publicTypeExportOwners.has(binding.owner)
+            )
+        );
+        const exported = moduleExports.find((entry) => entry.kind === "value" &&
+          emittedName(entry.rawName) === physicalName);
+        if (exported) {
+          const ownerName = ownerFacts.get(claim.owner)?.rawName ?? "<unknown>";
+          if (claim.role === "namespace") {
+            throw new Error(`explicit type export '${ownerName}' conflicts with public namespace export '${exported.rawName}'`);
+          }
+          throw new Error(`explicit type export '${ownerName}' conflicts with emitted name '${physicalName}'`);
+        }
+        if (sourceConflict) {
+          const ownerName = ownerFacts.get(claim.owner)?.rawName ?? "<unknown>";
+          throw new Error(`explicit type export '${ownerName}' conflicts with emitted name '${physicalName}'`);
+        }
+      }
       const replacements = new Map();
       const skipped = new Set();
       const replacedOwners = new Set(emissions.filter(({ owner }) =>
-        active.has(owner) && moduleOwners.has(owner) && !exportedOwners.has(owner)
+        active.has(owner) && moduleOwners.has(owner) &&
+          (publicTypeExportOwners.has(owner) || !exportedOwners.has(owner))
       ).map(({ owner }) => owner));
       const replacementNamespaceNames = new Set([...replacedOwners].map((owner) =>
         ownerFacts.get(owner)?.rawName
@@ -739,7 +855,8 @@ export function createSurfaceTypeContext() {
       }
       for (const emission of emissions) {
         const { owner, output, activeOutput } = emission;
-        if (!active.has(owner) || !moduleOwners.has(owner) || exportedOwners.has(owner)) continue;
+        if (!active.has(owner) || !moduleOwners.has(owner) ||
+            (exportedOwners.has(owner) && !publicTypeExportOwners.has(owner))) continue;
         const ownerFact = ownerFacts.get(owner);
         const indices = output.map((node) => forms.indexOf(node));
         if (indices.some((index) => index < 0)) {
@@ -752,7 +869,54 @@ export function createSurfaceTypeContext() {
         const activeResult = activeOutput();
         if (activeResult && !Array.isArray(activeResult) && activeResult.forms) {
           activeOwnerTokens.set(owner, activeResult.ownerToken);
-          replacements.set(start, activeResult.forms);
+          const ownerFact = ownerFacts.get(owner);
+          const replacementForms = [...activeResult.forms];
+          if (publicTypeExportOwners.has(owner)) {
+            const normalizedOwner = toJsIdentifier(ownerFact.rawName);
+            const apiNames = [
+              `__lykn_adt_v1_owner_${normalizedOwner}`,
+              ...[...(ownerFact?.casesByRawName.values() ?? [])].map((handle) =>
+                `__lykn_adt_v1_case_${normalizedOwner}_${caseFacts.get(handle).normalizedName}`
+              ),
+            ];
+            replacementForms.push(markKernel({
+              type: "list",
+              values: [{ type: "atom", value: "const" },
+                { type: "atom", value: apiNames[0] },
+                { type: "atom", value: activeResult.ownerToken }],
+            }));
+            for (const [index, handle] of [...(ownerFact?.casesByRawName.values() ?? [])].entries()) {
+              const caseFact = caseFacts.get(handle);
+              const memberRead = markKernel({
+                type: "list",
+                values: [{ type: "atom", value: "get" },
+                  { type: "atom", value: ownerFact.rawName },
+                  { type: "string", value: caseFact.normalizedName }],
+              });
+              replacementForms.push(markKernel({
+                type: "list",
+                values: [{ type: "atom", value: "const" },
+                  { type: "atom", value: apiNames[index + 1] }, memberRead],
+              }));
+            }
+            for (const entry of publicTypeExportRequests) {
+              if (requestFacts.get(entry.request)?.resolution !== owner) continue;
+              const names = entry.output?.values?.[1]?.values;
+              if (!Array.isArray(names)) continue;
+              for (const name of [ownerFact.rawName, ...apiNames]) {
+                names.push({
+                  type: "list",
+                  values: [
+                    { type: "atom", value: "alias" },
+                    { type: "atom", value: name },
+                    { type: "atom", value: name },
+                  ],
+                });
+              }
+              markKernel(entry.output);
+            }
+          }
+          replacements.set(start, replacementForms);
         } else {
           replacements.set(start, activeResult);
         }

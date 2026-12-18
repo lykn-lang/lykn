@@ -3050,7 +3050,10 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
   // `resolve_seq`), so a later `(array 987)` after `(bind array 0)` resolves to
   // the binding.
   const typeContext = createSurfaceTypeContext();
-  if (qualifiedCallValidation) typeContext.enableQualifiedPatterns();
+  if (qualifiedCallValidation) {
+    typeContext.enableQualifiedPatterns();
+    typeContext.enablePublicTypeExports();
+  }
   let env = createExpansionEnvironment(
     EMPTY_ENV,
     typeContext,
