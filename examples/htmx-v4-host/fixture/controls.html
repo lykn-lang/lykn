@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"extensions":"probe,probe-tail,sse","metaCharacter":"@","defaultTimeout":500}'>
+  <title>Lykn htmx v4 lifecycle controls</title>
+  <style>
+    body { font: 16px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 58rem; padding: 0 1rem; }
+    button { font: inherit; margin: .3rem; }
+    fieldset { margin: 1rem 0; padding: 1rem; }
+    pre { max-height: 32rem; overflow: auto; white-space: pre-wrap; }
+    .htmx-indicator { visibility: hidden; }
+    .htmx-request .htmx-indicator, .htmx-indicator.htmx-request { visibility: visible; }
+  </style>
+</head>
+<body data-mode="__MODE__" data-run-id="__RUN_ID__" data-nonce="__NONCE__">
+  <h1>Real htmx v4 lifecycle controls</h1>
+  <p>Mode <code id="mode">__MODE__</code>; run <code id="run-id">__RUN_ID__</code></p>
+  <p id="runtime-status" role="status" aria-live="polite">starting; controls disabled</p>
+  <p id="terminal-status" role="status" aria-live="polite">waiting for native actions</p>
+  <div id="indicator" class="htmx-indicator" aria-live="polite">request in progress</div>
+  <div id="controls-prestate" hidden></div>
+  <fieldset>
+    <legend>Before-request cancellation</legend>
+    <button id="cancel-false" type="button" hx-post="/controls/cancel-false?runId=__RUN_ID__&amp;case=cancel-false" hx-disable="#cancel-false" hx-indicator="#indicator" disabled>Cancel by returning false</button>
+    <button id="cancel-detail" type="button" hx-post="/controls/cancel-detail?runId=__RUN_ID__&amp;case=cancel-detail" hx-disable="#cancel-detail" hx-indicator="#indicator" disabled>Cancel by setting detail.cancelled</button>
+  </fieldset>
+  <fieldset>
+    <legend>Held request before response headers</legend>
+    <form id="abort-source" hx-post="/controls/abort?runId=__RUN_ID__&amp;case=pre-header" hx-config='{"timeout":"10s"}' hx-target="#abort-target" hx-disable="#abort-submit" hx-indicator="#indicator">
+      <input type="hidden" name="probe" value="abort">
+      <button id="abort-submit" type="submit" disabled>Start held request</button>
+    </form>
+    <button id="abort-action" type="button" disabled>Abort the held native request</button>
+    <div id="abort-target">No response received</div>
+  </fieldset>
+  <fieldset>
+    <legend>After-header extension ownership rejection</legend>
+    <form id="reject-source" hx-post="/controls/reject?runId=__RUN_ID__&amp;case=after-header" hx-config='{"timeout":"10s"}' hx-target="#reject-target" hx-disable="#reject-submit" hx-indicator="#indicator">
+      <input type="hidden" name="probe" value="reject">
+      <button id="reject-submit" type="submit" disabled>Start response ownership</button>
+    </form>
+    <button id="reject-action" type="button" disabled>Reject the owned extension promise</button>
+    <div id="reject-target">Response remains unconsumed</div>
+  </fieldset>
+  <fieldset>
+    <legend>Real SSE cleanup and stale-listener check</legend>
+    <div id="cleanup-region">
+      <button id="cleanup-source" type="button" hx-post="/controls/cleanup-stream?runId=__RUN_ID__&amp;case=cleanup" hx-target="#cleanup-target" hx-disable="#cleanup-source" hx-indicator="#indicator" disabled>Start held cleanup stream</button>
+    </div>
+    <button id="cleanup-action" type="button" disabled>Remove powered source by real swap</button>
+    <div id="cleanup-target">No stream message received</div>
+    <div id="cleanup-swap-target">Cleanup swap target</div>
+  </fieldset>
+  <pre id="trace" aria-live="polite"></pre>
+  <script src="/assets/controls-prelude.js"></script>
+  __CORE_SCRIPT__
+  <script type="module" src="__ENTRY_SCRIPT__"></script>
+</body>
+</html>

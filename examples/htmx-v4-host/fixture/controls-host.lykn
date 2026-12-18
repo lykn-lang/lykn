@@ -1,0 +1,540 @@
+(func activate-controls
+  :args (:any selected-htmx :string selected-mode)
+  :returns :void
+  :body
+  (bind htmx selected-htmx)
+  (bind mode selected-mode)
+  (bind run-id document:body:dataset:runId)
+  (bind trace-element (document:getElementById "trace"))
+  (bind runtime-status (document:getElementById "runtime-status"))
+  (bind terminal-status (document:getElementById "terminal-status"))
+  (bind cancel-false-button (document:getElementById "cancel-false"))
+  (bind cancel-detail-button (document:getElementById "cancel-detail"))
+  (bind abort-submit-button (document:getElementById "abort-submit"))
+  (bind reject-submit-button (document:getElementById "reject-submit"))
+  (bind reject-action-button (document:getElementById "reject-action"))
+  (bind cleanup-action-button (document:getElementById "cleanup-action"))
+  (bind abort-action-button (document:getElementById "abort-action"))
+  (bind records (array))
+  (bind contexts (new Map))
+  (bind contexts-by-source (new Map))
+  (bind raws (new Map))
+  (bind cleanup-source (document:getElementById "cleanup-source"))
+  (bind reject-target (document:getElementById "reject-target"))
+  (bind reject-target-original (cell reject-target:textContent))
+  (bind cleanup-original-state (cell null))
+  (bind cleanup-connection (cell null))
+  (bind cleanup-finally-count (cell 0))
+  (bind cleanup-close-count (cell 0))
+  (bind cleanup-native-click-count (cell 0))
+  (bind abort-context (cell null))
+  (bind reject-context (cell null))
+  (bind reject-function (cell null))
+  (bind reject-created (cell false))
+  (bind reject-action-called (cell false))
+  (bind reject-raw (cell null))
+  (bind abort-error (cell null))
+  (bind abort-held (cell false))
+  (bind action-observer-count (cell 0))
+  (bind api-reference (cell null))
+  (bind tail-api-reference (cell null))
+  (bind tail-count (cell 0))
+  (bind finally-counts (new Map))
+  (bind finally-source-counts (new Map))
+  (bind tail-counts-before (new Map))
+  (bind request-start-times (new Map))
+  (bind event-counts (new Map))
+  (bind cancellation-attempt-baseline (cell 0))
+
+  (func record
+    :args (:string name :any value)
+    :returns :void
+    :body
+    (bind item (obj :kind name :value value))
+    (records:push item)
+    (set! trace-element:textContent
+      (template trace-element:textContent (JSON:stringify item) "\n")))
+
+  (func internal-event
+    :args (:string name)
+    :returns :string
+    :body
+    (name:replaceAll ":" htmx:config:metaCharacter))
+
+  (func source-kind
+    :args (:any source)
+    :returns :string
+    :body
+    (if (= source:id "cancel-false") "cancel-false"
+      (if (= source:id "cancel-detail") "cancel-detail"
+        (if (= source:id "abort-source") "pre-header"
+          (if (= source:id "reject-source") "after-header"
+            (if (= source:id "cleanup-source") "cleanup" "other"))))))
+
+  (func all-disabled-settled?
+    :args (:any source)
+    :returns :boolean
+    :body
+    (bind control (if (= source:id "abort-source")
+      (document:getElementById "abort-submit")
+      (if (= source:id "reject-source") (document:getElementById "reject-submit") source)))
+    (bind indicator (document:getElementById "indicator"))
+    (and control (not control:disabled)
+      (not (indicator:classList:contains "htmx-request"))))
+
+  (func save-context
+    :args (:any detail)
+    :returns :void
+    :body
+    (bind ctx detail:ctx)
+    (contexts:set ctx:request:action ctx)
+    (contexts-by-source:set ctx:sourceElement:id ctx)
+    null)
+
+  (async (func post-control-stage
+    :args (:string case-id :string stage)
+    :returns :any
+    :body
+    (bind headers (new Headers))
+    (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+    (headers:set "X-Control-Gate" stage)
+    (bind response (await (globalThis:fetch
+      (template "/controls/ack?runId=" run-id "&case=" case-id "&stage=" stage)
+      (obj :method "POST" :headers headers :body (template "stage=" stage)
+        :signal (AbortSignal:timeout 6000)))))
+    (bind result (await (response:json)))
+    (if (and response:ok result:accepted)
+      (do (record "control-ack-accepted" result) result)
+      (do
+        (record "control-ack-rejected" (obj :status response:status :result result))
+        (throw (new Error (template "control ACK rejected: " stage)))))
+    ))
+
+  (async (func read-health
+    :returns :any
+    :body
+    (bind response (await (globalThis:fetch "/health"
+      (obj :signal (AbortSignal:timeout 1000)))))
+    (if (not response:ok) (throw (new Error "bounded health read returned non-200")) null)
+    (await (response:json))))
+
+  (async (func read-control-state
+    :args (:string case-id)
+    :returns :any
+    :body
+    (bind response (await (globalThis:fetch
+      (template "/controls/state?runId=" run-id "&case=" case-id)
+      (obj :signal (AbortSignal:timeout 1000)))))
+    (bind result (await (response:json)))
+    (if (or (not response:ok) (!= result:runId run-id) (!= result:case case-id))
+      (throw (new Error (template "control state read mismatch: " case-id))) null)
+    result))
+
+  (func bump-event
+    :args (:string name)
+    :returns :number
+    :body
+    (bind next (+ (?? (event-counts:get name) 0) 1))
+    (event-counts:set name next)
+    next)
+
+  (async (func verify-cancellation
+    :args (:string source-id :number click-start)
+    :returns :void
+    :body
+    (await (new Promise (fn (:any resolve)
+      (globalThis:setTimeout resolve 750))))
+    (bind ctx (contexts-by-source:get source-id))
+    (bind health (await (read-health)))
+    (bind action ctx:request:action)
+    (bind finally-count (?? (finally-source-counts:get source-id) 0))
+    (bind tail-before (?? (tail-counts-before:get action) 0))
+    (bind tail-delta (- (express tail-count) tail-before))
+    (bind no-before-dom (= (?? (event-counts:get (template "before:" source-id)) 0) 0))
+    (bind no-after-dom (= (?? (event-counts:get (template "after:" source-id)) 0) 0))
+    (bind restored (all-disabled-settled? ctx:sourceElement))
+    (bind valid (and ctx (= finally-count 1) (= tail-delta 0)
+      no-before-dom no-after-dom (= health:attempts (express cancellation-attempt-baseline))
+      (not ctx:request:signal:aborted) (not ctx:response)
+      (not (raws:has action)) restored ctx:requestTimeout
+      (>= (- (globalThis:performance:now) click-start) 750)))
+    (record "cancellation-settled" (obj :source source-id :valid valid
+      :finallyCount finally-count :tailDelta tail-delta
+      :beforeRequestDomCount (?? (event-counts:get (template "before:" source-id)) 0)
+      :afterRequestDomCount (?? (event-counts:get (template "after:" source-id)) 0)
+      :responsePresent (if ctx:response true false)
+      :rawCaptured (raws:has action) :signalAborted ctx:request:signal:aborted
+      :signalReason ctx:request:signal:reason :timeoutHandle ctx:requestTimeout
+      :timeoutType (typeof ctx:requestTimeout) :elapsedMs (- (globalThis:performance:now) click-start)
+      :attempts health:attempts :restored restored))
+    (if valid
+      (do
+        (reset! cancellation-attempt-baseline health:attempts)
+        (if (= source-id "cancel-false") (set! cancel-false-button:disabled false) null)
+        (if (= source-id "cancel-detail") (set! cancel-detail-button:disabled false) null))
+      (throw (new Error (template "cancellation invariant failed for " source-id))))
+    null))
+
+  (async (func wait-for-control-state
+    :args (:string case-id :string state-field :number started)
+    :returns :void
+    :body
+    (bind response (await (globalThis:fetch
+      (template "/controls/state?runId=" run-id "&case=" case-id)
+      (obj :signal (AbortSignal:timeout 1000)))))
+    (bind result (await (response:json)))
+    (if (or (not response:ok) (!= result:runId run-id) (!= result:case case-id))
+      (throw (new Error (template "bounded state read did not match its requested case: " case-id))) null)
+    (bind state result:state)
+    (bind ready (if (= state-field "heldBeforeHeaders")
+      (and state state:heldBeforeHeaders)
+      (and state state:firstSent)))
+    (if ready
+      (do
+        (if (= case-id "pre-header") (set! abort-action-button:disabled false) null)
+        (if (= case-id "cleanup") (set! cleanup-action-button:disabled false) null)
+        (record "server-held-state-observed" (obj :case case-id :field state-field
+          :ready ready :elapsedMs (- (globalThis:performance:now) started))))
+      (if (> (- (globalThis:performance:now) started) 5000)
+        (throw (new Error (template "bounded wait for server control state expired: " case-id)))
+        (do
+          (await (new Promise (fn (:any resolve)
+            (globalThis:setTimeout resolve 50))))
+          (await (wait-for-control-state case-id state-field started)))))
+    null))
+
+  (func extension-object
+    :returns :object
+    :body
+    (obj
+      :init (fn (:any api)
+        (if (not (express api-reference)) (reset! api-reference api) null)
+        (record "init" (obj :sameApi (= api (express api-reference))
+          :keys (Object:keys api))))
+      :htmx_config_request (fn (:any element :any detail)
+        (bind ctx detail:ctx)
+        (Object:defineProperty ctx:request:headers "X-Host-Probe"
+          (obj :value "probe-v4" :enumerable true :configurable true :writable true))
+        (record "config-request" (obj :source element:id :action ctx:request:action))
+        true)
+      :htmx_before_request (fn (:any element :any detail)
+        (bind ctx detail:ctx)
+        (save-context detail)
+        (bind kind (source-kind element))
+        (request-start-times:set ctx:request:action (globalThis:performance:now))
+        (tail-counts-before:set ctx:request:action (express tail-count))
+        (record "before-request" (obj :source element:id :kind (source-kind element)
+          :sameContext (= ctx (contexts:get ctx:request:action))
+          :method ctx:request:method :signal ctx:request:signal:aborted))
+        (if (= element:id "cancel-false")
+          (do
+            (record "cancel-method-return-false" (obj :sameContext (= ctx (contexts:get ctx:request:action))))
+            false)
+          (if (= element:id "cancel-detail")
+            (do
+              (set! detail:cancelled true)
+              (record "cancel-method-set-detail" (obj :cancelled detail:cancelled
+                :sameContext (= ctx (contexts:get ctx:request:action))))
+              true)
+            (if (= element:id "abort-source")
+              (do
+                (reset! abort-context ctx)
+                (bind original-fetch ctx:fetch)
+                (set! ctx:fetch (async (fn (:string input :any init)
+                  (record "real-fetch-observed" (obj :forwardingOriginalBoundFunction true))
+                  (try
+                    (await (original-fetch:call ctx input init))
+                    (catch error
+                      (reset! abort-error error)
+                      (record "real-fetch-rejected" (obj :name error:name :message error:message))
+                      (throw error))))))
+                (wait-for-control-state "pre-header" "heldBeforeHeaders"
+                  (request-start-times:get ctx:request:action))
+                true)
+              (if (= element:id "cleanup-source")
+                (do
+                  (wait-for-control-state "cleanup" "firstSent"
+                    (request-start-times:get ctx:request:action))
+                  true)
+                true)))))
+      :htmx_before_response (fn (:any element :any detail)
+        (bind ctx detail:ctx)
+        (raws:set ctx:request:action ctx:response:raw)
+        (record "before-response" (obj :source element:id
+          :sameContext (= ctx (contexts:get ctx:request:action))
+          :rawCaptured true
+          :bodyUsed ctx:response:raw:bodyUsed :status ctx:response:status))
+        (if (= element:id "reject-source")
+          (do
+            (reset! reject-context ctx)
+            (reset! reject-raw ctx:response:raw)
+            (set! ctx:extensionPromise (new Promise (fn (:any resolve :any reject)
+              (reset! reject-function reject))))
+            (reset! reject-created true)
+            (set! reject-action-button:disabled false)
+            false)
+          true))
+      :htmx_after_request (fn (:any element :any detail)
+        (record "after-request" (obj :source element:id :action detail:ctx:request:action))
+        true)
+      :htmx_finally_request (fn (:any element :any detail)
+        (bind ctx detail:ctx)
+        (bind saved-abort-error (if (= element:id "abort-source")
+          (express abort-error) null))
+        (finally-counts:set ctx:request:action
+          (+ (?? (finally-counts:get ctx:request:action) 0) 1))
+        (finally-source-counts:set element:id
+          (+ (?? (finally-source-counts:get element:id) 0) 1))
+        (record "finally-request" (obj :source element:id :kind (source-kind element)
+          :sameContext (= ctx (contexts:get ctx:request:action))
+          :count (finally-counts:get ctx:request:action)
+          :tailDelta (- (express tail-count) (?? (tail-counts-before:get ctx:request:action) 0))
+          :hasResponse (if ctx:response true false)
+          :hasHx (if ctx:hx true false)
+          :rawSame (if ctx:response (if ctx:response:raw
+            (= ctx:response:raw (raws:get ctx:request:action)) false) false)
+          :rawBodyUsed (if ctx:response (if ctx:response:raw ctx:response:raw:bodyUsed null) null)
+          :timeoutHandlePresent (if ctx:requestTimeout true false)
+          :timeoutHandleType (typeof ctx:requestTimeout)
+          :signalAborted ctx:request:signal:aborted
+          :signalReason ctx:request:signal:reason
+          :fetchErrorName (if saved-abort-error saved-abort-error:name null)))
+        (if (= element:id "cleanup-source")
+          (swap! cleanup-finally-count (fn (:number count) (+ count 1))) null)
+        true)
+      :htmx_before_cleanup (fn (:any element :any detail)
+        (record "before-cleanup" (obj :source element:id :connected element:isConnected))
+        true)
+      :htmx_sse_after_message (fn (:any element :any detail)
+        (bind message detail:message)
+        (record "sse-message" (obj :source element:id :data message:data
+          :event message:event :connected element:isConnected))
+        (if (= message:data "cleanup-first")
+          (async (fn ()
+            (await (wait-for-control-state "cleanup" "firstSent"
+              (request-start-times:get detail:connection:url)))
+            (reset! cleanup-original-state cleanup-source:_htmx)
+            (reset! cleanup-connection detail:connection)
+            (record "cleanup-connection-captured" (obj
+              :samePublicStateReference (= cleanup-source:_htmx:sse detail:connection)))
+            (await (post-control-stage "cleanup" "cleanup-first-seen"))
+            (set! cleanup-action-button:disabled false)))
+          null)
+        true)
+      :htmx_sse_close (fn (:any element :any detail)
+        (swap! cleanup-close-count (fn (:number count) (+ count 1)))
+        (record "sse-close" (obj :source element:id :reason detail:reason
+          :count (express cleanup-close-count)))
+        true)))
+
+  (bind tail-extension (obj
+    :init (fn (:any api)
+      (reset! tail-api-reference api)
+      (record "tail-init" (obj :sameApi (= api (express api-reference))
+        :sameAcrossRegistrations (= api (express tail-api-reference))
+        :keys (Object:keys api))))
+    :htmx_before_request (fn (:any element :any detail)
+      (swap! tail-count (fn (:number count) (+ count 1)))
+      (record "tail-before-request" (obj :source element:id
+        :sameContext (= detail:ctx (contexts:get detail:ctx:request:action))
+        :count (express tail-count)))
+      true)))
+
+  (func enable-cancel-controls
+    :returns :void
+    :body
+    (set! cancel-false-button:disabled false)
+    (set! cancel-detail-button:disabled false))
+
+  (func install-sse
+    :returns :void
+    :body
+    (bind script (document:createElement "script"))
+    (set! script:src "/upstream/hx-sse.js")
+    (script:addEventListener "load" (fn ()
+      (record "sse-vendor-loaded" (obj :src script:src :version htmx:version))
+      (htmx:process document:body)
+      (enable-cancel-controls)
+      (set! abort-submit-button:disabled false)
+      (set! reject-submit-button:disabled false)
+      (set! cleanup-source:disabled false)
+      (set! runtime-status:textContent (template "ready: " mode " / " htmx:version))))
+    (script:addEventListener "error" (fn ()
+      (set! runtime-status:textContent "FAILED: original hx-sse.js did not load")))
+    (document:head:appendChild script))
+
+  (bind extension (extension-object))
+  (bind prestate (document:getElementById "controls-prestate"))
+  (bind first-register (htmx:registerExtension "probe" extension))
+  (bind tail-register (htmx:registerExtension "probe-tail" tail-extension))
+  (bind duplicate-register (htmx:registerExtension "probe" extension))
+  (record "registry" (obj :mode mode :first first-register :tail tail-register :duplicate duplicate-register
+    :configExtensions htmx:config:extensions :timeout htmx:config:defaultTimeout
+    :timeoutType (typeof htmx:config:defaultTimeout)
+    :preGlobalPresent prestate:priorGlobalPresent
+    :preGlobalSame (= htmx prestate:priorHtmx)))
+
+  (async (func complete-cleanup
+    :args (:any source :any ctx)
+    :returns :void
+    :body
+    (bind region (document:getElementById "cleanup-region"))
+    (region:appendChild source)
+    (record "cleanup-source-reattached" (obj :connected source:isConnected
+      :poweredMarkerPresent (source:hasAttribute "data-htmx-powered")
+      :sameHtmx (= source:_htmx (express cleanup-original-state))))
+    (bind before-health (await (read-health)))
+    (bind click-before (express cleanup-native-click-count))
+    (source:click)
+    (await (new Promise (fn (:any resolve)
+      (globalThis:setTimeout resolve 500))))
+    (bind after-health (await (read-health)))
+    (bind click-after (express cleanup-native-click-count))
+    (bind no-late-request (= before-health:attempts after-health:attempts))
+    (record "cleanup-reattached-click-check" (obj
+      :connected source:isConnected :poweredMarkerPresent (source:hasAttribute "data-htmx-powered")
+      :sameHtmx (= source:_htmx (express cleanup-original-state))
+      :nativeClickDelta (- click-after click-before)
+      :attemptBefore before-health:attempts :attemptAfter after-health:attempts
+      :noLateRequest no-late-request))
+    (if (and (= (- click-after click-before) 1) no-late-request)
+      (do
+        (bind late-ack (await (post-control-stage "cleanup" "cleanup-done")))
+        (record "cleanup-late-attempt-readback" (obj
+          :attempted late-ack:lateAttempted :succeeded late-ack:lateWriteSucceeded
+          :error late-ack:lateWriteError))
+        (await (post-control-stage "cleanup" "cleanup-retire"))
+        (set! terminal-status:textContent "cleanup controls retired"))
+      (throw (new Error "reattached cleanup source click was not uniquely observed with zero application delta")))
+    null))
+
+  (async (func complete-abort
+    :args (:any ctx :number request-count :boolean restored)
+    :returns :void
+    :body
+    (bind fetch-error (express abort-error))
+    (bind fetch-error-name (if fetch-error fetch-error:name null))
+    (bind state-result (await (read-control-state "pre-header")))
+    (bind held-state state-result:state)
+    (bind abort-valid (and restored (= request-count 1)
+      ctx:request:signal:aborted (= fetch-error-name "AbortError")
+      (not ctx:response) (not (raws:has ctx:request:action))
+      held-state held-state:heldBeforeHeaders (not held-state:responseCreated)
+      (= (?? (event-counts:get (template "after:" ctx:sourceElement:id)) 0) 0)))
+    (record "abort-terminal-before-ack" (obj :valid abort-valid
+      :errorName fetch-error-name :errorMessage (if fetch-error fetch-error:message null)
+      :signalAborted ctx:request:signal:aborted :signalReason ctx:request:signal:reason
+      :responsePresent (if ctx:response true false)
+      :rawCaptured (raws:has ctx:request:action)
+      :heldBeforeHeaders (if held-state held-state:heldBeforeHeaders false)
+      :responseCreated (if held-state held-state:responseCreated false)
+      :serverSignalAborted (if held-state held-state:requestSignalAborted false) :restored restored
+      :finallyCount request-count))
+    (if abort-valid
+      (do
+        (await (post-control-stage "pre-header" "abort-retired"))
+        (set! terminal-status:textContent "pre-header request aborted and retired"))
+      (throw (new Error "pre-header abort evidence did not match the held real request")))
+    null))
+
+  (document:addEventListener (internal-event "htmx:finally:request")
+    (fn (:any event)
+      (bind ctx event:detail:ctx)
+      (globalThis:queueMicrotask (async (fn ()
+        (bind source ctx:sourceElement)
+        (bind kind (source-kind source))
+        (bind restored (all-disabled-settled? source))
+        (bind raw (if ctx:response ctx:response:raw null))
+        (bind request-count (finally-counts:get ctx:request:action))
+        (bind cleanup-valid (and (= kind "cleanup") (not source:isConnected)
+          restored (= request-count 1) (= (express cleanup-finally-count) 1)
+          (= (express cleanup-close-count) 1) (= source:_htmx (express cleanup-original-state))
+          (not (source:hasAttribute "data-htmx-powered"))
+          (not (Object:hasOwn source:_htmx "sse"))
+          (= event:target document)))
+        (record "finally-restored" (obj :source source:id :kind kind
+          :connected source:isConnected :poweredMarkerPresent (source:hasAttribute "data-htmx-powered")
+          :sameHtmx (= source:_htmx (if (= source:id "cleanup-source")
+            (express cleanup-original-state) source:_htmx))
+          :sseDeleted (if (= kind "cleanup") (not (Object:hasOwn source:_htmx "sse")) null)
+          :documentFallback (= event:target document)
+          :finallyCount (if (= kind "cleanup") (express cleanup-finally-count) null)
+          :requestFinallyCount request-count
+          :rawSame (if raw (= raw (raws:get ctx:request:action)) false)
+          :rejectTargetUnchanged (if (= kind "after-header")
+            (= reject-target:textContent (express reject-target-original)) null)
+          :restored restored :cleanupValid cleanup-valid))
+        (if cleanup-valid (complete-cleanup source ctx) null)
+        (if (and (= kind "cleanup") (not cleanup-valid))
+          (throw (new Error "cleanup final restoration/connection/dispatch witness failed")) null)
+        (if (= kind "pre-header") (complete-abort ctx request-count restored) null))))))
+
+  (document:addEventListener (internal-event "htmx:before:response")
+    (fn (:any event)
+      (bump-event (template "response:" event:target:id))
+      (record "before-response-event" (obj :source event:target:id))))
+  (document:addEventListener (internal-event "htmx:before:request")
+    (fn (:any event)
+      (bump-event (template "before:" event:target:id))
+      (record "before-request-event" (obj :source event:target:id))))
+  (document:addEventListener (internal-event "htmx:after:request")
+    (fn (:any event)
+      (bump-event (template "after:" event:target:id))
+      (record "after-request-event" (obj :source event:target:id))))
+  (document:addEventListener (internal-event "htmx:error")
+    (fn (:any event) (record "htmx-error" (obj :source event:target:id
+      :name event:detail:error:name :reason event:detail:ctx:request:signal:reason))))
+
+  (bind cancel-false (document:getElementById "cancel-false"))
+  (bind cancel-detail (document:getElementById "cancel-detail"))
+  (cleanup-source:addEventListener "click" (fn ()
+    (swap! cleanup-native-click-count (fn (:number count) (+ count 1)))))
+  (cancel-false:addEventListener "click" (fn ()
+    (swap! action-observer-count (fn (:number count) (+ count 1)))
+    (set! cancel-false-button:disabled true)
+    (bind started (globalThis:performance:now))
+    (record "native-cancel-click" (obj :source cancel-false:id :count (express action-observer-count)))
+    (verify-cancellation cancel-false:id started)))
+  (cancel-detail:addEventListener "click" (fn ()
+    (swap! action-observer-count (fn (:number count) (+ count 1)))
+    (set! cancel-detail-button:disabled true)
+    (bind started (globalThis:performance:now))
+    (record "native-cancel-click" (obj :source cancel-detail:id :count (express action-observer-count)))
+    (verify-cancellation cancel-detail:id started)))
+
+  (bind abort-action (document:getElementById "abort-action"))
+  (abort-action:addEventListener "click" (fn ()
+    (bind ctx (express abort-context))
+    (if ctx (ctx:request:abort) null)
+    (set! abort-action:disabled true)
+    (record "abort-action-called" (obj :hasContext (if ctx true false)
+      :signalAborted (if ctx ctx:request:signal:aborted null)))))
+
+  (bind reject-action reject-action-button)
+  (reject-action:addEventListener "click" (fn ()
+    (set! reject-action:disabled true)
+    (reset! reject-action-called true)
+    (if (express reject-function)
+      ((express reject-function) (new Error "operator-rejected-extension-ownership")) null)
+    (bind reject-ctx (express reject-context))
+    (bind reject-response (express reject-raw))
+    (bind reject-action-url reject-ctx:request:action)
+    (record "extension-promise-rejected" (obj
+      :created (express reject-created)
+      :sameRaw (= reject-response (raws:get reject-action-url))
+      :bodyUsed reject-response:bodyUsed))))
+
+  (bind cleanup-action (document:getElementById "cleanup-action"))
+  (cleanup-action:addEventListener "click" (fn ()
+    (if (and cleanup-source:isConnected cleanup-source:_htmx)
+      (htmx:swap (obj :target (document:getElementById "cleanup-region")
+        :text "<p>swap removed cleanup source</p>" :swap "innerHTML")) null)
+    (set! cleanup-action:disabled true)
+    (record "cleanup-swap-requested" (obj :source cleanup-source:id
+      :connected cleanup-source:isConnected :hasHtmx (if cleanup-source:_htmx true false)))))
+
+  (if (not htmx) (throw (new Error "runtime object is unavailable")) null)
+  (install-sse)
+  null)
+
+(exports activate-controls)

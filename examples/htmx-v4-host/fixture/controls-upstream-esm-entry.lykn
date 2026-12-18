@@ -1,0 +1,5 @@
+(import "/upstream/htmx.esm.js" upstream-htmx)
+(import "/assets/controls-host.js" (activate-controls))
+(if (!= globalThis:htmx upstream-htmx)
+  (throw (new Error "upstream ESM did not install its imported runtime globally")))
+(activate-controls upstream-htmx "upstream-esm")

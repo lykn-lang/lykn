@@ -1,0 +1,6 @@
+(bind state (document:getElementById "controls-prestate"))
+(set! state:priorGlobalPresent (Object:hasOwn globalThis "htmx"))
+(set! state:priorHtmx globalThis:htmx)
+(set! state:userAgent navigator:userAgent)
+(set! state:visibility document:visibilityState)
+(set! state:capturedBeforeRuntime true)
