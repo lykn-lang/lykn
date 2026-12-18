@@ -1,6 +1,6 @@
 # S03 supported deployment recipe acceptance
 
-D01–D08 independently accepted at sourcee407/Book16d; D09/D10 open.
+D01–D09 independently accepted/delivered at sourcee407/Book16d; D10 open.
 Actual commands, pins, environment and limits: [verification](cdc-verification.md).
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
@@ -13,5 +13,5 @@ Actual commands, pins, environment and limits: [verification](cdc-verification.m
 | D06 | Current source gates pass with honest populations | make check/publishing/fivepackages/citations, two local npm bodies explicitUNRUN | correctness-grade | Source contract | done | Exact e407 full1776/98steps+491/publishing reviewed; independent own host/dist5/citations/16TestCompiler/current3cmp0 | Strict PATH; two local npm bodies UNRUN |
 | D07 | Three paired Book populations/actual commands pass | Nonzero normal lisp selections per file, immediate snapshot/actual exclusions; exact shown source/commands execute | correctness-grade | Paired Book | done | Independent23/23 (7+9+7),0skip/immediate snapshot; exact runtime/HTTP proof | Compilation separate from runtime/HTTP proof |
 | D08 | Current normal formats/context/links/navigation pass independently | Tools/new literal paths/FOUR immediate otheractor checks, CRC/complete prose/code/actual chapter links/destinations/nav | correctness-grade | Book contract | done | Tools15; root-checked new cdc01 normal0/CRC0, actual contexts/links/nav/spine; three fullHTMLcmp0 | No human edition waiver |
-| D09 | Exact paired usable remote/integrated endpoint is delivered | Fresh refs/revalidate/FF-normal pushes, exact CI/Pages/latest/3publicHTML/digest/3payloads, integrated ownbin/fivepackages/actual layout | correctness-grade | Standing cadence | open | — | Main unchanged/no registry/tag/unrelated branches |
+| D09 | Exact paired usable remote/integrated endpoint is delivered | Fresh refs/revalidate/FF-normal pushes, exact CI/Pages/latest/3publicHTML/digest/3payloads, integrated ownbin/fivepackages/actual layout | correctness-grade | Standing cadence | done | cdc-verification actual e407/16d FF-push, exact50204840873 all6/50204851025SUCCESS; public3HTML/asset898856623 digest+CRC+3payloads; integrated ownhost/dist5/layout0/16TestCompiler | Main unchanged/no registry/tag/unrelated branches |
 | D10 | Complete independent close/retro/receivers/planning receipt precede arc close | All-row walk and actual normal planning push/readback, precise recipe handoff/remaining project gates | correctness-grade | Autonomous | open | — | Fresh different arc composition still required |

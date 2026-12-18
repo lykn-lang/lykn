@@ -1,10 +1,16 @@
-# S03 technical acceptance; delivery pending
+# S03 delivered; complete planning receipt pending
 
 CDC independently accepts D01–D08 on exact sourcee407/Book16d, actual FILE/
 strip/whole-site/native/four HTTP controls, Book23/23/tools15/new normal formats/
-CRC/context/links/navigation. Detailed current proof and unchanged-source full
-gate applicability in [verification](cdc-verification.md). D09/D10 remain open
-for exact paired remote/integrated endpoint and actual planning close/readback.
+CRC/context/links/navigation. D09done: exact source50204840873 all6 and
+Book50204851025 Pages/latestSUCCESS, three actual publicHTMLcmp0 and single
+asset898856623 digest/CRC/three payloads match; fresh integrated own host/dist5/
+actual layout and TestCompiler16/current embedded0. Detailed current proof and
+unchanged-source full gate applicability in [verification](cdc-verification.md),
+process in [retrospective](cdc-retrospective.md). D10 stays open until actual
+normal planning publication/readback of this complete checkpoint. Formal close
+will cite that observed receipt, not its own future hash. Fresh independent
+arc composition/closure and separate project criteria remain required.
 
 ## Preserved CC proposed stable yield
 

@@ -85,9 +85,42 @@ checked. Unzip all-entry CRC0; existing Mermaid version warning retained.
 No visual/eReader/human edition verdict. D01–D08 independently accepted;
 D09/D10 remain open.
 
-D09/D10 remain open. Fresh target fetch before normal rendering found main7f7,
-release22c, Bookmaina1 and planning099b unchanged; no product drift or rebase.
-Technical acceptance, exact remote CI/publication/integrated proof and actual
-planning close will be recorded only after they occur. Fresh different arc
-reviewer is intake-only, with no product/helper execution until S03 closes and
-the actual final pins/receipts are read on a committed execution checkpoint.
+## Actual paired delivery
+
+Fresh refs immediately before integration remained main7f7/release22c/Booka1;
+candidate ancestry checks0 and both integrated targets clean. Recovery refs
+recovery/p12-a04-s03-release-before-delivery and Book counterpart preserve
+targets. No rebase/conflict or changed candidate. FF-only integrations and normal
+pushes/readbacks delivered exacte4078b7a99ccdba3f87da499073c6fa0c9e1db55 to
+release/0.6.x and Book16d03850af5f0862a0964df68a310f3d06dfa481 to main;
+lang main7f7 unchanged. Technical planningd14945cb normal-pushed/read back.
+
+Exact [source50204840873](https://github.com/lykn-lang/lykn/actions/runs/50204840873)
+completedSUCCESS/all6, exact [Book50204851025](https://github.com/cnbbooks/lykn/actions/runs/50204851025)
+completedSUCCESS/build+rolling latest+Pages. Native raw JSON receipts are
+Source cdc01/source-run03.json/source-jobs01.log and Book cdc01/book-run02.json;
+no query transform, retry or failure. Automatic hosted toolchain effects are
+separate from local strict no-Node proof.
+
+Actual Pages API identifies https://cnbbooks.github.io/lykn/. Three changed
+public HTML fetched after deployment compare0 to independently inspected normal
+files. Single published asset898856623,143736556bytes, native actual SHA256
+e049102c1f3457aa95b95991e163d5d08d8c6867d986afc044e155aacda56305 matches
+publisher raw release metadata. ZIP CRC0 and three actual changed XHTML payloads
+compare0 to inspected normal contents/links. Book cdc01/public01 retains bytes,
+raw metadata/CRC, no duplicate large run artifact downloaded.
+
+Integrated `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x` fresh own host/packages
+under NEW target/p12-a04/s03/integrated01: initially EMPTY XDG, only registry
+npm/remote warm; integrated-bin-only literal PATH and native npm/node1/empty.
+Actual own bin SHA fbb9e79f0b2dff7cca0fa64ed3971e7cbdb84a51701a5d67ecfca0386e412d03,
+dist5, real TestCompiler16 and three current embedded comparisons0. Fresh source
+inputs copied unchanged from current Book-extracted producer/consumer, no generated
+input copy; actual integrated three FILEs0/whole-site diff0/consumer compile+run0
+prints expected endpoint. Full scoped HTTP/strip proof is the exact paired CDC
+candidate route above, not falsely relabelled an integrated rerun. Integrated
+Book main three files compare0 to task Book; both target checkouts clean.
+
+D09done; D10 awaits actual complete planning publication/readback. Fresh different
+arc reviewer has completed read-only intake, no product/helper execution until
+S03 closes and final actual records/pins are read on a committed checkpoint.
