@@ -112,6 +112,21 @@ Original review/raw/native evidence is unchanged, no browser or source replay,
 and the bounded 44×2 result is supported by compliant independent inspection.
 All S3 RFs remain open; actual returned-refinement count stays 2/5.
 
+Current assignment is [iteration04](cc-prompt-iteration04.md), actual return3/5.
+The [independent A review](artifacts/controls-a-freeze01-crc-review.md) catches
+an uninvoked cleanup async function and cleanup enablement before the accepted
+first-seen ACK, plus unhandled same-file task failures. Only controls-host.lykn
+may change. Source ac5bc7d8 and its generated host are preserved in the
+[freeze01 archive](artifacts/controls-a-freeze01-evidence.tar.gz), SHA256
+337b4cdb538af3820840fec16263ceacde5902672191fc44b49a8dd0767f40bf.
+No A IAB action ran; owned parked process stopped130 with identical pre/post
+inventory and port8140 free. Fresh corrected-host review/guard and four native
+A modes remain required. Unchanged server protocol raw independently yields
+6 attempts/6 arrivals/10 controls/3 states/4 ordered ACKs; its weaker checker
+and mislabeled wrong-probe negative are explicitly qualified in the review.
+Runtime/package/finite/S2 proof remains by unchanged input identity. All8 rows
+remain OPEN; no refinement-count reset or source/integration expansion.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
