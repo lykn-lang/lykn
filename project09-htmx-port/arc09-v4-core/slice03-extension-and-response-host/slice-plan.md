@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.9"
+version: "2.0"
 ---
 
 # Finite extension and response host
@@ -20,8 +20,9 @@ contexts use the already explicitly selected GPT-6 Luna/high, OpenAI provider;
 actual contexts `/root/htmx_v4_cdc/v4_a09_s03_cc` and
 `/root/htmx_v4_cdc/v4_a09_s03_crc` were explicitly spawned with gpt-6-luna/high
 and fork_turns none after opening commit7194fae6. Dispatch is recorded in the
-ledger. Root exclusively operates IAB; CDC owns canonical planning. One CC
-owns source; CRC is no-fix/read-only. Source is the existing app worktree
+ledger. Root exclusively operates IAB; CDC owns canonical planning. A and B
+have disjoint CC ownership as recorded below; CRC is no-fix/read-only.
+Source is the existing app worktree
 `project09-arc09-core/0.6.x`, branch `codex/project09-arc09-core`; no new worktree
 or compiler repin. Initial source is9145caea/tree9906f4ab, clean before dispatch.
 Five actual review-return refinement passes maximum; no cap reset by staffing
@@ -29,10 +30,13 @@ or filenames. Initial implementation/self-checks and actual returns stay distinc
 
 ## Current assignment and readiness
 
-[cc-prompt-iteration04.md](cc-prompt-iteration04.md) is the current assignment:
-the third genuine review return of five, scoped to one A observer source file.
-It follows the independently reviewed initial A freeze; no A browser action ran.
-Its predecessors [iteration03](cc-prompt-iteration03.md), [iteration02](cc-prompt-iteration02.md),
+[cc-prompt-iteration05.md](cc-prompt-iteration05.md) is the current B authoring
+assignment, a disjoint continuation of original controls, not a fourth return.
+The actual count stays3/5. A's [iteration04](cc-prompt-iteration04.md) corrected
+source is independently coherent; fresh guard and native verification continue
+under its existing owner. No A browser action had run when this B opening issued.
+Its predecessors [iteration04](cc-prompt-iteration04.md),
+[iteration03](cc-prompt-iteration03.md), [iteration02](cc-prompt-iteration02.md),
 [iteration01](cc-prompt-iteration01.md) and [cc-prompt.md](cc-prompt.md)
 remain unchanged, as do S2's prompts.
 Implement the eight open rows in [ledger.md](ledger.md), then independent review,
@@ -48,6 +52,17 @@ or an extension init callback. Do not start any later slice before this closes.
 | 2026-12-18 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | cc-prompt-iteration01.md | Numeric500 and actual public hx:release DOM witness independently clear; four finite modes pass. Second actual return of five; the two corrected inputs are preserved. |
 | 2026-12-18 | [cc-prompt-iteration03.md](cc-prompt-iteration03.md) | cc-prompt-iteration02.md | Continuation of remaining initial controls; first A freeze returned for iteration04, B remains owed. Separate fixture controls preserve runtime and accepted finite bytes. Not itself a correction return. |
 | 2026-12-18 | [cc-prompt-iteration04.md](cc-prompt-iteration04.md) | cc-prompt-iteration03.md | Active third genuine return: invoke cleanup-first task, require captured identities plus accepted first-seen ACK before cleanup, and handle the same observer's async failures. Only controls-host.lykn may change; all8 RFs remain open. |
+| 2026-12-18 | [cc-prompt-iteration05.md](cc-prompt-iteration05.md) | cc-prompt-iteration04.md | Active disjoint B continuation: new response-* registry/helper/header/status/custom controls and final docs; A source is frozen while its separate guard/native evidence proceeds. Not another corrective return; count remains3/5. |
+
+[A boundary and ownership](artifacts/iteration05-a-boundary-and-ownership.md)
+records source8b75483d/treeb05614c1, exact corrected source/emission and static
+CRC/gate reconciliation, qualified metadata-only commit correction, and pending
+A native acceptance. Root approved starting a fresh explicit Luna/high B CC now
+while the live guard catches up. Its actual context ID follows dispatch; the
+existing A CC owns controls-* and port8140, B owns only new response-* and the
+two named docs with separate port8141. CRC remains independent/no-fix; root owns
+IAB and CDC serializes browser release. No shared source writes, source/runtime
+expansion, extra review pass or proof waiver. All8 RFs stay OPEN.
 
 The independent [freeze01 review](artifacts/runtime-freeze01-crc-review.md)
 identifies those four defects against source8a807493/emittedf1d91418. It also
@@ -395,6 +410,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v2.0 — Record corrected A boundary and independent static/gate
+  reconciliation, then issue disjoint initial B continuation with fresh explicit
+  same-model writer while A guard/native verification proceeds. Count stays3/5.
 
 - 2026-12-18 v1.9 — Preserve the first A source/emission and real protocol/zero
   guard, record the pre-IAB callback/gate blocker, and issue one-file actual
