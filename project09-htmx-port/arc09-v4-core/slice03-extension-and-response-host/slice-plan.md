@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice03-extension-and-response-host
 status: active
-version: "1.7"
+version: "1.8"
 ---
 
 # Finite extension and response host
@@ -247,6 +247,32 @@ rejection recipes. The issued iteration03 is unchanged; two actual returns stay
 used. CC continues separate controls, all eight RFs open and final-tree full
 make check still pending.
 
+The earlier S2 regression reconciliation is now supplemented by an explicit
+[method incident record](artifacts/s2-candidate-regression-crc-method-addendum.md)
+and [compliant Lykn reinspection](artifacts/s2-candidate-regression-crc-lykn-inspection-addendum.md).
+CRC had used read-only jq programs/shell loops for JSON projections, contrary
+to the repository's research-logic rule. That old method is historical, not
+silently relabelled as Lykn verification. No raw/native observation changed.
+The same independent CRC then authored a targeted surface-Lykn reader over the
+eight exact saved files, check/compile/Deno run all exit 0. CDC read its complete
+source and 132-line output: all actual ACK/HTTP/observer/phase/sequence/profile/
+prefix/multipart/status assertions pass. New source1a92ddf3, emitted833da8bb,
+output4c6a373b are pinned in the addendum. No browser/server/package replay.
+
+The new addendum also corrects the old review's field attribution: completion
+`.body` is empty incoming request data for the 418 GET; the rendered response
+`actual-status-418-body` is in ACK `snapshot.statusTargetText` and the operator
+primary. The original review stays byte-preserved. Completion run groups use
+the actual sequence join to entries, not a nonexistent completion runId.
+[Reader and available attempt logs](artifacts/s2-lykn-inspection-evidence.tar.gz),
+SHA256 19f2ef7abd0d372773d4bba4065be7b818b174a4c0ab6262739a8ee490958bb3,
+retain the final source/emission/config/output and failed path/permission/schema
+logs; no unavailable intermediate source preimage is reconstructed. The reader
+uses the recorded frozen input paths; raw inputs remain in the separate regression
+archive for reconstruction. This restores the compliant structured verification
+for that bounded 44×2 replay, without closing any complete S3 RF or changing the
+actual correction-return count.
+
 ## Scope and method ownership
 
 Deliver `htmx.registerExtension`, real hook registry/dispatch and finite response
@@ -337,6 +363,10 @@ under artifacts, not a permanent tmp override. Stop on a real blocker and
 preserve an honest open handoff; never infer acceptance or expand another arc.
 
 ## Version history
+
+- 2026-12-18 v1.8 — Preserve the JSON-inspection method incident and replace only
+  that inspection with actual Lykn over frozen receipts; correct the 418 field
+  attribution while retaining every original review/native record and scope.
 
 - 2026-12-18 v1.7 — Record interim source snapshot, independent S2 candidate 44×2
   regressions and preserved raw/primary evidence, RF06 static count consistency,
