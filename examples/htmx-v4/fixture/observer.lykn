@@ -983,7 +983,7 @@
               null
               (fail-terminal "finally cleanup did not release control and indicator"))
             (bind accepted (await (post-ack (assoc snapshot :afterCleanup after-cleanup))))
-            (if (and accepted (= source-id "prefix-meta-button"))
+            (if (and accepted (= snapshot:sourceId "prefix-meta-button"))
               (do
                 (bind detached-control (if (control-by-request:has stable-key)
                   (control-by-request:get stable-key)
