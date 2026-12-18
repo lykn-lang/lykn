@@ -58,6 +58,22 @@ are explicitly pending before disabled cancellation/rejection cells can run.
 Backend Accept membership and recorded-only current URL do not replace actual
 native exact-wire checks. All8 RFs remain OPEN; no cap reset or source-gate waiver.
 
+Actual upstream finite calibration now passes in both forms, one native click
+per fresh process: [ESM review](artifacts/finite-upstream-esm-crc-reconciliation.md)
+and [classic review](artifacts/finite-upstream-classic-crc-reconciliation.md).
+The [archive](artifacts/finite-upstream04-evidence.tar.gz), SHA256
+e0c842d26d78154cef0b535c8666fef1cde36a25c3190a042ea738f5a947caf4,
+preserves exact inputs, operator-copied IAB traces, separate direct server JSON,
+HTTP guards and owner stops. Both show numeric 500, actual timer handles, measured
+holds beyond 750ms without abort, one named empty release on the original form,
+one finally/restoration before second content, empty-frame retention and one
+ended close. Each server has one expected ingress and four ordered accepted ACKs.
+Client ACK-response trace order is not server acceptance order. Both servers
+stopped with exit 130 and no listener. This calibrates upstream only: candidate
+forms, remaining helper/registry/header/status/custom/cancellation/rejection
+cells, final-tree full gate and S2 regressions remain required. All eight RFs
+remain OPEN; two actual correction returns have been used.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
