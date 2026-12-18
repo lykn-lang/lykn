@@ -332,7 +332,19 @@ fn workspace_dist_compiles_an_inline_exported_type_package() {
     assert!(js.contains("export const Failure = { tag: \"Failure\" };"));
     let dts =
         fs::read_to_string(temp.path().join("target/lykn/dist/native-types/mod.d.ts")).unwrap();
-    assert_eq!(dts, "export * from \"./mod.js\";\n");
+    let build_dts =
+        fs::read_to_string(temp.path().join("target/lykn/build/native-types/mod.d.ts")).unwrap();
+    assert_eq!(dts, build_dts);
+    assert_eq!(
+        dts,
+        concat!(
+            "export type Response =\n",
+            "  | { tag: \"Success\" }\n",
+            "  | { tag: \"Failure\" };\n",
+            "export const Success: Response;\n",
+            "export const Failure: Response;\n",
+        )
+    );
 }
 
 #[test]
