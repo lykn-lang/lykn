@@ -215,6 +215,26 @@ No accepted identity uses serialized DOM/context. No further source change or
 sixth pass is authorized. Actual protocol and then separate fresh native guards
 remain pending; all8 RF rows stay OPEN.
 
+Actual B native is now STOPPED at5/5; see the
+[open handoff](artifacts/iteration08-stopped-handoff.md),
+[exhaustive CRC diagnosis/addendum](artifacts/response-iteration08-express-cell-crc.md),
+[operator primary](artifacts/response-iteration08-iab-stopped-operator.md) and
+[archive](artifacts/response-iteration08-stopped-evidence.tar.gz).
+Separate protocol exit0 verified5 apps and12 controls/3 accepted; its original
+“eight groups” prose is corrected to3 top-level groups, without replay. Fresh
+native guard then all-zero; root's upstream ESM registry/helper and11 full HTTP
+cells passed,33 accepted ACKs. Completed-action's real response/JSON trigger and
+after-request ACK passed, then the fixture guard threw:12 apps/12 arrivals and
+34 accepted ACKs total. Full127-record literal DOM primary is retained.
+Completed/detached plain-string snapshots were wrongly read with express/.value;
+CRC checked all63 express uses/119 emitted value accesses, exactly2 mismatches.
+Detached/custom/returned and all other B modes are unrun. No product failure or
+complete RF acceptance is inferred. Source8a9126a6 unchanged/clean, protocol
+and native servers stopped130/8141free,26 hashes/sorted path inventory unchanged.
+No further source edit/replay or S04 activation; proposed exact two-read fixture
+repair and dependent upstream-first matrix require Operator authority. Docs,
+full crosswalk and final exact-tree full make check stay owed. All8 rows OPEN.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes / owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S3-RF01 | Real extension registration snapshots startup approval, denies unapproved/duplicates with false, succeeds with undefined, invokes init once and retains method order on the actual package object. | Actual headless native registry tests plus IAB allowlist profile, strict init API identity and changed-after-init config discriminator. | correctness-grade | V4-EXT-HOST / CONFIG | open | | Finite live API fields only; no fake complete interface. |
