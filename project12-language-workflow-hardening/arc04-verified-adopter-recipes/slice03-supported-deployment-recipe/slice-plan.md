@@ -92,11 +92,14 @@ final acceptance. No force/merge commit/tag/registry/unrelated propagation.
   source e407 fullcheck0 retained at exact source; fresh corrected Book/commands/
   formats required after reviewed checkpoint. Issued followups1/5.
 
-Actual full manifest/data/source-cited contract reviewed against inspected CLI/
+At initial phase2 release, actual full manifest/data/source-cited contract was reviewed against inspected CLI/
 Book/readiness; independent exact clean HEAD/status/index confirmed before
 committed release in cc-evidence.md. D01done, no technical acceptance or new
 semantic instruction. Exclusive product ownership transfers on actual SHA
 communication; CDC no competing execution. Follow-ups0/5.
 
-Initial cc-prompt.md, intake-only before actual reviewed committed release.
-Issued followups0/5; preserve initial and every numbered instruction/attempt.
+Numbered01 focused source-cited readback and ten actual named input mappings
+are now independently reviewed against clean e407/8e1 before its committed
+Book31-only correction release. Source e407 fullcheck remains applicable;
+fresh cc02 exact commands/current Book proof required. Issued followups1/5;
+preserve initial and every numbered instruction/attempt.

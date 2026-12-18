@@ -47,3 +47,101 @@ indexes/builds/outputs until stable yield; CDC only planning/Git/ref coordinatio
 and read-only review, no competing product execution. D01done, nine remaining
 rows open; follow-ups0/5. Renderer still requires its separate actual FOUR
 immediate OTHERactor absence checks/release at the exact initial fresh paths.
+
+## CC bounded01 checkpoint
+
+After CDC release60b6f0e4, committed source
+e4078b7a99ccdba3f87da499073c6fa0c9e1db55 and Book
+8e1cdd967275245285fc0979e2da787b8e4a6fe5, both clean. Only the four
+authorized prose paths changed, with both required trailers. The Book31
+Browser App example still assumes a single built module and renames it,
+without a corresponding executed complete input. CDC identified this in
+read-only review. Preserve this pair and stop dependent work pending the
+bounded correction and review. Source remains unchanged.
+
+Strict PATH as in prompt, source XDG initially empty, DENO_DIR initially
+copied only npm and remote from S02. Native which npm node returned1/empty.
+Candidate Book38 ten marked fences extracted unchanged with typed Lykn
+extract.lykn (SHA256 e6ae904d2752d60d8cdc4963e19e0fcf3eb0c677818546d4adfaa37f2db6b418)
+to /private/tmp/lykn-p12-a04-s03-cc01. Exact inputs are retained there and
+extractor in SOURCE/target/p12-a04/s03/cc01. Producer FILE compiles and HTML
+and whole-site copies all0. Consumer compile/run0, output PASS relocated
+deployment modules API endpoint: https://api.shortn.example.com/api/list.
+Debug compile/probe compiles0, debug run1 with TypeError endpoint base expected
+string got number, stripped run0 with 4/api/list. Payload has index.html,
+dist/{api,render,app}.js and dist/{api,render}.d.ts. Actual app imports
+./api.js and ./render.js and reads document.body.dataset.apiBase from HTML
+data-api-base. Whole copied files compared0, no generated edits.
+
+Scoped preview run with --allow-read=target/site and
+--allow-net=127.0.0.1:18404. Four curl routes /, /dist/app.js, /dist/api.js,
+/dist/render.js returned200 with text/html or text/javascript charset=utf-8,
+and all four body comparisons to consumer bytes returned0. Missing route404
+and curl22. Own preview intentionally interrupted with Ctrl-C, exit1. Raw
+headers and bodies, compile and runtime logs retained in
+SOURCE/target/p12-a04/s03/cc01. No browser DOM or remote service was run.
+
+make check on e4078b7a returned0, including docs491 passed/0 failed and
+committed citations64 documents/601 historical census entries. Full log
+source-check01.log SHA256 5ae0e8f55310da6767ad274f81f59cfefe3ab6c24139924aaeedbf933927ee59.
+The actual gate materialized the initially empty XDG; native cmp of
+embedded 0.6.0-compiler-split packages/lang compiler.js, deno.json and
+deno.lock to current source each returned0. Both conditional npm test bodies
+remain UNRUN despite Cargo reporting their test functions successful.
+Other source gates, focused TestCompiler route, final Book gates/render and
+CDC delivery/close remain open. No renderer absence check or render yet.
+
+## Iteration01 read-first
+
+Read actual cc-prompt-iteration01.md, Book31 Browser App, Book38 named inputs
+and producer commands, and source guide15 ID02. Native HEAD/status/cached-diff
+checks found clean source e4078b7a99ccdba3f87da499073c6fa0c9e1db55 and
+Book 8e1cdd967275245285fc0979e2da787b8e4a6fe5 with empty indexes.
+Book31 still copies a presumed single built module to app.js. Book38 lines
+70–87 instead compile three FILEs with preserved imports, copy HTML, and copy
+the whole site. Source ID02 lines 166–185 likewise describes explicit file
+outputs and separate assets. The bounded change is Book31 alone, with the
+Chapter38 prerequisite and the actual whole-site copy commands.
+
+Actual extractor output identified ten named input fences, with these
+destinations relative to /private/tmp/lykn-p12-a04-s03-cc01.
+
+| Marker | Destination |
+| --- | --- |
+| producer-config | producer/project.json |
+| html | producer/index.html |
+| api | producer/packages/shortn-ui/api.lykn |
+| render | producer/packages/shortn-ui/render.lykn |
+| app | producer/packages/shortn-ui/app.lykn |
+| consumer-config | consumer/project.json |
+| consumer-verify | consumer/verify.lykn |
+| debug-verify | producer/verify-debug.lykn |
+| strip-verify | producer/verify-strip.lykn |
+| serve | consumer/serve.lykn |
+
+No edits or gates since the bounded01 hold. READY for CDC review and
+committed iteration01 release before the Book31 correction.
+
+## CDC reviewed iteration01 release
+
+CDC independently read the actual focused01 readback and ten named fence/file
+mapping, current Book31 Browser App commands, complete Book38 producer commands
+and source ID02. The readback correctly separates the unexecuted generic entry
+rename from the already executed complete layout. Book31 alone will state the
+complete Chapter38 producer prerequisite and repeat its two whole-site copy
+commands. No compiler/source change or additional semantic decision is needed.
+
+Independent HEAD/status/cached-diff checks immediately before this record found
+clean source e4078b7a99ccdba3f87da499073c6fa0c9e1db55 and Book
+8e1cdd967275245285fc0979e2da787b8e4a6fe5, empty indexes and no active command.
+Source e407 actual fullcheck0/491 docs retains exact unchanged-source
+applicability; no redundant full suite is required for the Book-only correction.
+Old cc01 inputs/logs/pair remain retained at their actual pins. New cc02 proof
+must execute the corrected shown copy commands and current Book populations,
+formats/context as numbered01 specifies, without overwriting prior evidence.
+
+On communication of this committed record's actual SHA, numbered01 is released
+to the same selected CC with exclusive paired product/output ownership until
+stable yield. FOUR separate immediate otheractor checks still precede its exact
+new renderer. Issued followups1/5. D02–D10 remain open; this is a reviewed
+pre-edit checkpoint, not candidate technical acceptance.
