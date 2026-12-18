@@ -71,7 +71,12 @@ The earlier typed-tail scoped-let probe was valid Source under
 the accepted surface contract. Public's statement-only
 diagnostic was a compiler failure and is repaired, together
 with the native and public async value and statement paths.
-Release integration of the accepted task remains pending.
+Release integration was pending at task closure.
+
+On 2026-12-18 the release integration completed at `44630d6c`.
+Independent composition validation and exact-SHA GitHub CI
+passed. See the
+[promotion receipt](arc01-compiler-semantic-integrity/slice28-scoped-let-await/artifacts/promotion-receipt.md).
 
 ### Structural usefulness warning scoped — 2026-12-14
 

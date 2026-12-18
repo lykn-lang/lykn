@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.45"
+version: "0.46"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -24,8 +24,15 @@ S28 is independently accepted at
 [`4be6c3ee`](slice28-scoped-let-await/closing-report.md).
 Its three LA criteria are done, including original statement
 and typed value cases, scoped validation roles and raw/kernel
-statement diagnostics. The repair is published on its task
-branch, with release integration still open.
+statement diagnostics. At task closure the repair was published
+on its task branch, with release integration open.
+
+On 2026-12-18, S28 was rebased onto the latest upstream release,
+independently validated, fast-forwarded and published at
+`44630d6c`. All six hosted CI jobs passed. The
+[promotion receipt](slice28-scoped-let-await/artifacts/promotion-receipt.md)
+retains the exact integration evidence and the additional
+qualified ADT composition witness.
 
 ## S27 native await precedence — 2026-12-17
 

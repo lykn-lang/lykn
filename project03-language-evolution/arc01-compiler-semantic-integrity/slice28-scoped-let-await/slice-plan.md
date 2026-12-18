@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice28-scoped-let-await
 status: closed
-version: "1.3"
+version: "1.4"
 planned-release: unassigned
 ---
 
@@ -67,3 +67,11 @@ LA-01 through LA-03 are done. The
 and [retrospective](cdc-retrospective.md) retain the 343 exact
 executions, seven negative diagnostics and both cold gates.
 The accepted final task tip is published on its task branch.
+
+Duncan authorized release integration on 2026-12-18. Both accepted
+patches rebased cleanly onto the latest release base `89b1ad72`.
+Sol 6.1 High independently accepted the exact integrated
+commit `44630d6c`, including the additional qualified ADT and
+scoped-let composition replay. GitHub CI passed all six jobs.
+The [promotion receipt](artifacts/promotion-receipt.md) records
+the published release and retained validation evidence.
