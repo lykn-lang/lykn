@@ -19,3 +19,11 @@ reproduced eager host effects for both capture paths. TI-02 remains open
 pending the host-boundary decision. The independent current-release
 Book checkpoint is recorded there too. TI-05 retains the final
 implementation and publication-route verification.
+
+2026-12-18 checkpoint. The
+[native application output isolation](artifacts/native-output-isolation.md)
+passed on private compiler commit `df467339`. The opted command
+finalizes complete conservative application generations and leaves the
+ordinary build and staging paths available under their existing policy.
+TI-04 retains the later emitter and package composition proof. TI-01,
+TI-02, TI-03 and TI-05 remain open.
