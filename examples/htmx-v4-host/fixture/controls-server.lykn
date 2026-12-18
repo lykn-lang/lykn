@@ -438,8 +438,6 @@
     (return (make-page url)))
   (if (and (= request:method "GET") (= path "/assets/controls-prelude.js"))
     (return (await (read-static (serve-script "controls-prelude") "text/javascript; charset=utf-8"))))
-  (if (and (= request:method "GET") (= path "/assets/controls-observer.js"))
-    (return (await (read-static (serve-script "controls-observer") "text/javascript; charset=utf-8"))))
   (if (and (= request:method "GET") (= path "/assets/controls-host.js"))
     (return (await (read-static (serve-script "controls-host") "text/javascript; charset=utf-8"))))
   (if (and (= request:method "GET") (= path "/assets/controls-upstream-esm-entry.js"))
