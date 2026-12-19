@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
 slice: slice01-opt-in-companion-producer
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [arc01-macro-import-parity]
 ---
 
@@ -73,6 +73,10 @@ See [correction evidence](artifacts/correction01-evidence.md).
 Independent Sol review now has exclusive producer build/test lease.
 Retain the correction canonical log's original empty final line;
 the authored whitespace check excludes that raw capture only.
+
+Independent correction accepted CP-01–04 at `3bd32247`;
+published dedicated producer branch. See
+[closing report](closing-report.md).
 
 Verify tool/version/digest, safe source and output paths, deterministic
 current-input inventory, actual generated companion and staged package,

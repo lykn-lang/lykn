@@ -250,3 +250,212 @@ after recording this disposition. A corrected immutable checkpoint needs
 independent review of F1–F5, affected negative controls, actual staged
 native/public consumers and source/documentation gates. Composition with
 accepted Arc02 await work remains mandatory before downstream activation.
+
+---
+
+## Correction01 final independent disposition — 2026-12-19 UTC
+
+The original review above remains unchanged historical evidence. This
+appendix supersedes its HOLD only for the corrected producer checkpoint.
+
+Reviewed **`3bd322475ab881060020eeb11b3913c3fe7ec284`**, tree
+**`d4cbd80f7f0fc469072ce08ccff82b32c8c5d4da`**, in the dedicated producer
+worktree. All **20** entries of the combined correction source inventory
+match; its SHA-256 matches
+`c4c453ba9d182d75b43546ca98d3a615015b22840013f2ed956f1e846c3d1bb2`.
+The correction changes 11 paths. HEAD/tree, clean tracked state and
+`git diff --check HEAD^ HEAD` were verified before/after independent gates.
+No source or Git mutation was made by this reviewer.
+
+**ACCEPT CP-01–04 for the documented bounded producer at this checkpoint.**
+F1–F5 are resolved as specified. This does not close Arc03 or accept the
+future actual named-options/fs libraries. Composition with the accepted
+native/public await source remains a distinct mandatory gate before
+downstream activation. This checkpoint was exercised with the accepted
+immutable Arc01 compiler, not a mutable await-task executable.
+
+| Row | Corrected disposition | Independent evidence |
+| --- | --- | --- |
+| CP-01 | ACCEPT, bounded | Real selected snapshot → build → pinned standalone esbuild → ordinary dist; canonical entry rejects malformed declarations; actual relocated native/public consumers and admitted notice payload pass. |
+| CP-02 | ACCEPT, bounded | Original two-author shared-helper mechanism/freshness retained; separate used-only-by-second and unused selected helper prove precise notice closure without introducing application runtime imports. |
+| CP-03 | ACCEPT, bounded | Original and expanded 23 rejection controls remove stale current; exact captured-input race proof; malformed UTF-8 notices reject; Apache-only acknowledgement and single cooperating producer scope are explicit. |
+| CP-04 | ACCEPT, bounded | Direct selected root manifest works with ordinary workspace/imports untouched and unrelated siblings ignored; metadata identity/template contract documented; named format/check and exact full canonical gate pass. |
+
+### F1–F5 correction verification
+
+**F1: entry readiness.** Inventory now admits only the documented single
+`(surface-macros "macros.js")` entry template, apart from surrounding
+whitespace, together with the fixed macro metadata and authored
+macros.lykn. Wrong companion, absent directive, extra form and unsupported
+entry spelling reject with no current. The original malformed missing.js
+case can no longer publish a ready package. Actual native/public callback
+consumers remain the positive semantic proof; no claim is made that an
+arbitrary author's callback behavior can be inferred from registration text.
+
+**F2: exact input identity.** Inventory captures manifest, root LICENSE
+and selected package file bytes once, validates the captured metadata/entry,
+and writes both fresh workspaces from those captured bytes. The receipt's
+manifest hash comes from the same bytes retained as input-manifest.json.
+The package source hashes refer to the actual fresh compile snapshot.
+Receipt package facts omit the in-memory byte Maps and retain readable
+identity/path/file facts. Tool binary digests/version/platform are verified;
+tool source commits remain explicitly supplied provenance.
+
+The independent filesystem-watcher control changes the authoritative
+manifest to an empty selection, changes root LICENSE, corrupts the helper
+source and points the macro entry at missing.js **after compile snapshot
+creation**. Producer still correctly delivers the captured valid inputs.
+`changed: true`, saved canonical entry and exact receipt hashes are retained:
+
+- Captured manifest and receipt: `a5f13fa2362bb7159eacf19eca8658defc956ab7b4adf0d6a92baadd6dced7ee`.
+- Captured root LICENSE and receipt: `1785d37bf4bf571b303bc1ee39288c7aac7acf4c1a09e4a759ee932efb5db160`.
+
+The delivered notice contains the initial material, never the late marker.
+Both macro packages from this race are then copied without helpers to an
+independent consumer and execute `41 42` through both compilers. This is
+stronger than merely seeing an unchanged receipt field after a run.
+
+**F3: notice and actual payload closure.** Input manifest explicitly
+acknowledges the existing **Apache-2.0-only** dist package contract. Root
+LICENSE must be regular/nonempty; supplied member LICENSEs must be regular,
+nonempty UTF-8. Unsupported licence acknowledgement and missing/symlinked
+root material reject. The declaration is an author acknowledgement, not
+automated legal ownership/content validation.
+
+The bundler uses `--legal-comments=eof`. Metafile input paths must belong
+to the fresh selected package build, and output imports must be empty.
+Each macro's notice owners come from packages with actual output
+contribution, plus its own package; root and supplied package notice text
+is deduplicated by content. Aggregate LICENSE is generated **inside the
+distinct dist-input package before ordinary dist**. That workspace has no
+root LICENSE that could overwrite these aggregates. Source inspection of
+ordinary dist confirms its root-file copy semantics; no final payload or
+manifest is patched. Actual generated npm `files` admits LICENSE and
+macros.js, and metadata licence remains Apache-2.0.
+
+Independent closure fixture adds one helper used only by second-probe and
+one selected but unused helper. The first bundle's owner set is
+`first-probe, options-probe`; the second is
+`second-probe, options-probe, other-probe`. Both final macro LICENSEs retain
+root/own/shared helper material; only the second contains the additional
+helper sentinel, and neither contains the unused helper sentinel. These
+actual packages relocate and run without any helper package. The EOF flag
+is independently checked in source/actual command receipts; this does not
+claim that the current Lykn compiler preserves source comments that it
+already discards before esbuild.
+
+Separate malformed UTF-8 root and helper notice controls both reject and
+leave no current. No generic third-party metadata or ISC support is implied.
+
+**F4: direct authoritative selection.** A safe distinct root-level manifest
+basename selects only declared `./lib/<name>` roots. Selected members/files
+retain strict regular-file and fixed-layout validation; ordinary
+project.json and unselected sibling contents do not participate. No second
+copying adapter or root compiler configuration change is required. The
+harness edits an unselected sibling to invalid Source and production still
+succeeds with identical bundles.
+
+An additional independent run copies the **actual compiler root
+project.json** unchanged into the owned source root with selected fixture
+packages and produces successfully through the explicit companion manifest.
+Both ordinary manifests hash to
+`6c87aae5329749ae2011dff30a0952f4766575b898e14ca56c406fc0ae2ad3fb`.
+This proves selection coexists with the real ordinary workspace/import map;
+it does not pretend that future lib/fs or lib/named-options already exists
+or has been independently accepted.
+
+**F5: package identity.** The narrow source contract now explicitly
+requires metadata `@lykn/<directory-name>`, with safe unique selected
+directory identities. Mismatch, duplicate metadata name, empty name and
+unsafe name reject during inventory before build. This is intentionally
+narrower than arbitrary scopes/directory aliases and is accurately
+documented. Callback authoring remains reusable within this supported
+layout, without making a claim about arbitrary package metadata.
+
+Concurrency remains the specified **single cooperating producer per
+source/output location**, including capture and publication. No lock or
+concurrent-writer readiness promise has been added. Current invalidation,
+separate random run evidence and final directory rename remain intact.
+
+### Independent gates and denominators
+
+The same independently verified tools as the initial review were used:
+Arc01 ee3ee6e4 compiler SHA-256
+`761c052898fcdb17b79a45283e760dee093acbe6dc7713b2c89dcc3ed168947b`;
+native esbuild 0.25.5 SHA-256
+`b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f`,
+supplied source provenance ea453bf687c8e5cf3c5f11aae372c5ca33be0c98,
+host darwin/aarch64. No new dependency or executable was installed.
+
+Pinned ordinary `lykn build` passes. Expanded harness independent workspace:
+
+`target/companion producer tests/af61b142-cfe2-47b1-935c-a59316998023`.
+
+It passes **5/5 successful productions** (initial, unrelated edit/repeat,
+helper-only edit, source removal and captured-manifest race), **6/6
+relocated compile/run pairs** (three production states × two backends,
+12 successful compiler/runtime operations), and **23/23 intentional
+rejections**, each with no current delivery. Original results remain
+`41 42`, `41 42`, then `42 41`. Seeded stale-current invalidation, missing
+compiler/tool, wrong digests, traversal, selected file/directory symlinks,
+collision and real compile/bundle/dist failures remain represented.
+
+Separately authored controls add **3/3 successful productions** (used
+notice closure, captured manifest/source/root-notice race, actual ordinary
+root manifest), **2/2 malformed-notice rejections**, and **4/4 relocated
+native/public compile/run pairs**. The derived receipt audit also exits 0
+and records the exact closure, initial hashes, admission and runtime facts.
+
+Named producer/harness `fmt --check` and `check` pass (22 and 14 top-level
+expressions respectively). Full independent unchanged
+`CARGO_NET_OFFLINE=true DENO_NO_UPDATE_CHECK=1 make check` exits **0** at
+the exact committed candidate: Rust, clippy, formatting, syntax/lint,
+dependency/citation gates; **1809 JS/Lykn tests, 117 steps, 0 failures**;
+**491 documentation tests, 0 failures**. No source edit occurred while
+the gate ran, and the default recipe has no new native esbuild prerequisite.
+The existing canonical recipe is preserved, not relabelled network-free.
+
+The six CC correction packet/log digests all independently match their
+declared values. In particular, its cold proof archive matches
+`293eca228ef5ea774fba7546349221fc31604d7000ba2239a5895bf42e4d747f`
+and its frozen canonical log matches
+`42789790c7da9d9c2f470c43a2ceb098a88f12c0cbe0f9e2d26a0a35c609ea95`.
+Those remain author cold evidence; the new replay above is independent
+evidence, and does not conflate the two provenances.
+
+### Receipts, retained attempts and retrospective
+
+Independent packet:
+[artifacts/cdc-correction01-3bd32247.tar.gz](artifacts/cdc-correction01-3bd32247.tar.gz),
+SHA-256 **`caa91fb14c6014bf4fd9e704cd46c6888209fdd93c4f4dc84093af3efa93542b`**.
+It contains successful harness receipts/output and owned scratch
+`p15-producer-cdc-3bd32247`, authored Lykn probes, source snapshots,
+metafiles, actual staged/relocated payloads, original manifest race data,
+tool/source identities and gate logs.
+
+- Independent canonical log: `7c1cc2c3fa1c94ea9e15b46040386b0ce345fac1a3fce12ce78da7b22957bf77`.
+- `independent-results.json`: `379f6dd4e0faf349e919da630635720542e5f740246db0cfc0bc8332675b3f94`.
+- `consumer-results.json`: `81532af746d468f335d5329b752a07c81712d2198b2ceb74cbd45de9e2e643c5`.
+- `audit-result.json`: `13c145e5a162a78c098c74a559d35762c6ac49637dd8dd74ea797368ac710b36`.
+
+All initial review and CC attempt artifacts remain untouched. The CC
+correction report explicitly limits its earlier failures to available
+generated receipts/workspaces, because original exploratory terminal output
+was not separately redirected; none is reconstructed here. My initial
+scratch driver had a parenthesis error. Its retry used an unsupported raw
+try expression inside a binding under the pinned prior compiler and
+produced invalid JS before any test ran. Those logs/generated output are
+retained separately; the final typed helper avoids that setup limitation.
+No failed setup is counted in the successful denominators above.
+
+The key lesson from F1–F5 is to make one narrow producer contract complete:
+capture and identify the exact source bytes, validate fixed source-to-output
+relationships, respect existing dist overwrite/admission behavior, and
+retain notices for actual bundled code. This correction accomplishes that
+without a general compiler bundler feature, root tool requirement, source
+adapter, handwritten JS companion or post-dist repair. Actual filesystem
+API design and combined compiler/library delivery still require their own
+evidence before broader acceptance.
+
+**Producer source/build/runtime lease released to root.** No ledger status,
+source branch/ref, release or publication action was changed by this review.

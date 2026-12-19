@@ -31,9 +31,13 @@ during this stage; no unused marker or public API.
 Freeze controls for same-clause and other-clause names, nested
 defaults/iterator path, raw/typed computed-key distinctions,
 valid closure and computed bound calls, macro fixed-point and
-existing deferred function/scoped-let outputs. The two frozen
-ordinary bound-async call timeout cases must complete and print 8
-on all admissible public routes. The other-clause async callback
+existing deferred function/scoped-let outputs. The corrected
+balanced counterparts of the two malformed frozen ordinary
+bound-async call sources must print 8 on all four admitted public
+routes. Their invalid originals and eight reader timeouts are
+retained. The corrected exact baseline rejects with the async-
+wrapper error; do not count original timeouts as binder failures
+or attempt a general reader repair here. The other-clause async callback
 continues to print 7. Add a legal same-clause callback witness
 which actually calls the parameter; check generated binding identity.
 The original same-clause nested sync await source should compile

@@ -1,8 +1,11 @@
 # Generic Lykn named-option parser implementation
 
 Autonomous Mode, Luna 6 High CC, Sol 6.1 High CDC. Activate only
-against the exact independently accepted composed Arc01/02 and S01
-producer source. Root owns source mutation lease, Git and planning.
+against the exact independently accepted S01 producer source on the
+isolated Arc03 branch from accepted Arc01. Root owns source mutation
+lease, Git and planning. This pure schema increment need not produce
+await; final fs read begins only after accepted Arc02 and producer/
+schema source composition.
 Read project/arc/slice, source language guides (particularly typed
 ADT, match, macros, AST shapes), source AGENTS/skill and scratch
 schema preflight source/results packet. Preserve original capture and

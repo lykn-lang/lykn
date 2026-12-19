@@ -2,9 +2,9 @@
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
 slice: slice02-option-schema
-status: planned
-version: "1.0"
-depends-on: [slice01-opt-in-companion-producer, arc02-await-context-validation]
+status: active
+version: "1.2"
+depends-on: [slice01-opt-in-companion-producer]
 ---
 
 # Reusable named-option schema
@@ -34,11 +34,21 @@ of keys and selectors. Contextual diagnostics identify operation and
 offending option with actual available source location. No dependent
 return types or universal language-level keyword argument semantics.
 
-S02 needs the independently accepted S01 producer and composed
-native/public Arc02 checkpoint before activation. Create real helper
-package and actual fixture consumers, producer tests and documentation
-for macro authors. Demonstrate reusable schema construction,
-declarations/defaults, validation, operation-specific selection and
-source-order access on both actual backends from staged outputs.
-No fs public operation until S03. Root owns Git, source lease and
-selection of exact accepted composed source.
+S02 needs the independently accepted S01 producer before activation.
+The scratch schema and companion preflight already executed under
+accepted Arc01; this pure parser and fixture expansion need no
+filesystem await generation. Continue on the isolated producer task
+branch while public Arc02 advances independently. Create real helper
+package and fixture consumers, producer tests and documentation.
+Demonstrate reusable schema construction, defaults, validation,
+operation selection and source-order access on both actual backends
+from staged outputs. Root owns Git, source lease and exact pins.
+S03 requires linear composition of the independently accepted
+producer/schema and both-backend Arc02 before fs public operations.
+
+Activated at exact independently accepted producer source
+`3bd322475ab881060020eeb11b3913c3fe7ec284` /
+`d4cbd80f7f0fc469072ce08ccff82b32c8c5d4da`, published dedicated
+producer branch. Luna 6 High CC owns isolated producer source lease,
+Sol 6.1 High independent review follows. Main source remains
+leased to public formal-origin CC.

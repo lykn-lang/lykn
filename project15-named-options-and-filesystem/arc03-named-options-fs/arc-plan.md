@@ -21,8 +21,8 @@ The general facility is opt-in; no universal change to call parsing.
 | --- | --- |
 | [S01 opt-in companion producer](slice01-opt-in-companion-producer/slice-plan.md) | A reusable Lykn-authored workflow for fresh compile/bundle/dist using the approved native tool and existing compiler staging. Prove two independent fixture companions share one helper, relocated consumers and useful failure/freshness behavior. |
 | [S02 schema and compile-time composition](slice02-option-schema/slice-plan.md) | Implement the reusable schema/default/required/static-value parser, duplicate/unknown/omitted/malformed errors and raw source-order expression contract. Prove actual compile-time sharing between two independent fixture consumers and both engines. |
-| S03 read-file | Real @lykn/fs package with text/bytes, sync/awaited choice, required :path, explicitly selected defaults, suitable typed boundaries and host permission/error semantics. Check parameter evaluation, omitted/invalid options, top-level and nested async use, actual direct emitted Deno call and no runtime wrapper. |
-| S04 write-file and optional deployment | Apply the same mechanism to a complete read/edit/write JSON consumer. Set explicit creation/replacement and format contracts; reading/parsing before writing remains the caller's sequencing. Preserve native errors and no added atomicity or durability claim. Real staged/installed package consumers, config/lock, browser/no-import baseline and emitted application size evidence. |
+| [S03 read-file](slice03-read-file/slice-plan.md) | Real @lykn/fs package with text/bytes, sync/awaited choice, required :path, explicitly selected defaults, suitable typed boundaries and host permission/error semantics. Check parameter evaluation, omitted/invalid options, top-level and nested async use, actual direct emitted Deno call and no runtime wrapper. |
+| [S04 write-file and optional deployment](slice04-write-file-and-composition/slice-plan.md) | Apply the same mechanism to a complete read/edit/write JSON consumer. Set explicit creation/replacement and format contracts; reading/parsing before writing remains the caller's sequencing. Preserve native errors and no added atomicity or durability claim. Real staged/installed package consumers, config/lock, browser/no-import baseline and emitted application size evidence. |
 
 Use lang/lib/fs and existing macro-module package metadata where supported.
 A compile-time helper's location and API depend on actual module
@@ -55,8 +55,17 @@ metadata. Keep the optional producer out of the normal root workspace
 and do not introduce a general builder flag or new dependency. Split
 the former S01 into producer and schema slices. The producer-only
 slice needs accepted Arc01; it may advance independently in a
-separate checkout during Arc02. All schema/fs slices depend on
-the composed Arc01/02 plus accepted producer checkpoint.
+separate checkout during Arc02. The pure schema S02 can likewise
+advance on that branch after S01 accepts: the actual parser and
+non-await fixture callbacks work on the accepted Arc01 compiler.
+All public fs operation slices depend on the composed Arc01/02
+plus accepted producer and schema checkpoints.
+
+S01 closed at independently accepted `3bd32247`, with the
+[producer closing report](slice01-opt-in-companion-producer/closing-report.md)
+and published task branch. Activate S02 from that exact pin while
+Arc02 public formal-origin work proceeds independently. NO-01–04
+retain their original actual-library and composition gates.
 
 As explicitly requested by Duncan, each delivered operation includes
 runnable `examples/surface` examples and an idiomatic guide update,

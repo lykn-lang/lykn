@@ -46,6 +46,13 @@ planned public S02 before activation. The three original PA criteria
 remain open in S03; S02 carries only its formal-origin prerequisite.
 The full public/browser native composition and project gates remain.
 
+During S02 CC activation, two timeout fixtures were shown to contain
+unmatched closing delimiters. Eight corresponding balanced
+counterpart routes still failed the exact baseline async-wrapper
+dispatch, and candidate repairs print 8. The formal-origin scope is
+supported by the corrected valid inputs; reader nontermination is
+recorded as a separate historical observation.
+
 Deliver corresponding runnable surface examples and guide/SKILL
 clarifications for the diagnosed lexical boundary, including positive
 async and synchronous controls. Arc04 owns the thorough Book census

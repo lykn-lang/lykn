@@ -11,13 +11,21 @@ depends-on: [slice01-native-await-authority]
 
 Scope amendment before implementation. The frozen preflight
 shows a source formal visibility defect before actual await
-validation, including eight watchdog timeouts and different
+validation, initially including eight watchdog timeouts and different
 same/other-clause behavior. Deliver the independently testable
 formal-origin and visibility prerequisite first using
 [formal-origin prompt](cc-prompt-formal-origin.md). Original
 public await scope below remains the context and moves intact
 to [S03 enforcement](../slice03-public-await-enforcement/slice-plan.md).
 No public await parity is claimed from this checkpoint.
+
+CC activation found the two timeout inputs had unmatched closing
+parentheses. Preserve those baseline reader failures. The corrected
+balanced counterparts independently distinguish the intended binding
+issue: all eight baseline compile routes reject the shadowed
+async as a wrapper while the candidate executes 8. The other-clause
+case still executes 7. This corrects the evidence interpretation
+without changing the formal-origin contract or erasing observations.
 
 Carry the independently accepted native lexical suspension policy into
 the public Source compiler and browser/fragment entry points. Diagnose

@@ -59,6 +59,13 @@ The corrected native S01 independent review at `adfd8747`
   relevant bound-head policy; general scoped-let repair remains
   a separate candidate if needed.
 
+Project15 public S02 baseline also observed a reader nontermination
+on unmatched top-level closing delimiters (two malformed fixtures,
+four bounded public entry routes each). The correctly balanced
+counterparts have a distinct async-wrapper binding outcome. Retain
+the [frozen and corrected S02 evidence](../project15-named-options-and-filesystem/arc02-await-context-validation/slice02-public-await-authority/slice-plan.md);
+general malformed-reader termination belongs in its own repair.
+
 ### Native await of a conditional — 2026-12-17
 
 Arc04 S14's independent generator witness exposed incorrect grouping
