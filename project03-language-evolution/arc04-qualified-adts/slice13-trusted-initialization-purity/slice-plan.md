@@ -3,13 +3,19 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice13-trusted-initialization-purity
 status: active
-version: "1.8"
+version: "1.9"
 depends-on: [slice12-public-adt-exports-and-declarations]
 ---
 
 # Trusted ADT initialization purity
 
 ## Current composition assignment
+
+The [composed pair](artifacts/release-composition.md) passed the bounded
+local replay on 2026-12-19. [Independent review](artifacts/composition-review.md)
+distinguishes reproduced controls from inspected build results. Use these
+private commits for the next decision. Keep the original pins below for
+historical reproduction. No support policy or promotion has changed.
 
 2026-12-19. Operator authorizes local composition and remaining verification
 beside Project11 Arc03 S01. [Iteration 06](cc-prompt-iteration06.md) is a
@@ -201,6 +207,9 @@ The reserved compiler task branch is
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-19 v1.9. Record private release and Book composition and the
+  independently replayed execution, package and removal checks.
 
 - 2026-12-19 v1.8. Open local composition and verification against the
   refreshed compiler and Book. Keep TI-01–05 and prior results visible.

@@ -70,3 +70,13 @@ Shared live captures, observable effects, default observers, and
 `make check` pass. This provides the native TI-02 and LC-06 evidence.
 Broader composition and the separately tracked TDZ decision remain open.
 The paired Book and promotion gates remain held.
+
+2026-12-19. The [release composition](artifacts/release-composition.md)
+and [independent verification](artifacts/composition-review.md) accept
+the bounded native replay at `e9dc14d7` and the default Book at `28589f2`.
+TI-01–02 have additional portable-input negatives and complete native
+dead/live graphs. Public optimization remains uncommissioned. TI-03
+retains the esbuild TDZ boundary. TI-04 has fresh build/dist, installed
+and direct consumers, mirror parity, cold embedded, make and pinned size
+evidence. TI-05 has the two rendered editions and executed default lesson.
+The optimized lesson, final route decisions and promotion remain held.
