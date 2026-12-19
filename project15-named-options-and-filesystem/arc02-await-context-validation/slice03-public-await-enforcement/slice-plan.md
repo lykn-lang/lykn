@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 slice: slice03-public-await-enforcement
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 depends-on: [slice01-native-await-authority, slice02-public-await-authority]
 ---
 
@@ -32,3 +32,10 @@ writer boundary. Preserve all original acceptance cases and native
 composition, existing source semantics, examples/guides, exact
 embedded mirror, cold package, size and canonical checks. No added
 language-wide inference and no unrelated existing emitter repair.
+
+Activated after independently accepted public S02 source
+`8c6699085ad4e8a723808bdd0d72bcd8edbe91e2` /
+`6410122c861da149c1b8f974b0abbfe82bfaea83`, freshly published
+source task branch. Luna 6 High CC owns main source/build lease;
+Sol 6.1 High independent exact review follows. See S02 closing
+review for the separately retained native diagnostic limitations.

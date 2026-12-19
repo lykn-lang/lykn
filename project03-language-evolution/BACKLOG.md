@@ -74,6 +74,16 @@ diagnostics remain in the
 [S02 CC gate archive](../project15-named-options-and-filesystem/arc02-await-context-validation/slice02-public-await-authority/artifacts/formal-origin-closing-report.md#findings-and-corrections).
 Revisit actual lint roles for typed formals separately.
 
+Independent S02 review corrected the lint-only interpretation:
+the two balanced multi/iterator visibility inputs also fail
+native check/compile in prior ee3/adfd and current 8c source
+(12 route records), and current native run. Public corrected
+routes execute 8. See the
+[independent formal-origin review](../project15-named-options-and-filesystem/arc02-await-context-validation/slice02-public-await-authority/cdc-verification.md)
+for exact input and prior/native/public outcomes. Revisit native
+typed formal diagnostic-role handling, including lint, compiler
+and run, as one separate bounded engineering repair.
+
 ### Native await of a conditional — 2026-12-17
 
 Arc04 S14's independent generator witness exposed incorrect grouping

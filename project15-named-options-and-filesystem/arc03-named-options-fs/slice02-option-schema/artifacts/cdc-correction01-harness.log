@@ -1,0 +1,7 @@
+64:7: warning: unused binding 'public-outcome'
+  suggestion: prefix with underscore: _public-outcome
+8:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+Named-option proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/7a1363f5-333f-442c-a72a-a993b8be0dcb

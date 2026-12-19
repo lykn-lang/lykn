@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
 slice: slice02-option-schema
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 depends-on: [slice01-opt-in-companion-producer]
 ---
 
@@ -69,3 +69,8 @@ with exact committed full gate required before closure.
 Guide-only correction frozen at `5af89fb9c8992387bec22dce57b3f70981d519ea`
 / `8494919c565857d0aecac9c05b8d0f04c1605399`.
 CC runs the exact committed gate before independent review.
+
+Independent correction accepted NS01–03 and exact task branch
+published. See [closing report](closing-report.md).
+Both raw correction canonical logs retain their final blank
+line; authored whitespace check excludes just those two captures.

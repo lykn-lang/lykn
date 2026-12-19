@@ -1,0 +1,5 @@
+8d0ddc0f52286264421539c0bc48eaa7c239594dc6f1fdaf489a4f59de9ef3cf  correction01/cold-fixture-proof.tar.gz
+c6f174fe0079e0268e271781ff39a6c4ec995ce064ab26776632cbeb5659887b  correction01/p15-s02-correction01-build.log
+b457f7d85b21239e3788cd5ea4d6c8a52dad5e05ad462e1645850af08fee4151  correction01/p15-s02-correction01-cited-paths.log
+64cb19b1b5a0be7b67bfee5cf466eb4f54297e0f69a6789fb4ff73e24cd33ade  correction01/p15-s02-correction01-harness.log
+6283c7af20220c3169c0298f6e60344a1e70890a5170269abf99968fe753c96c  correction01/p15-s02-correction01-make-check.log

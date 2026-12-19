@@ -67,6 +67,12 @@ and published task branch. Activate S02 from that exact pin while
 Arc02 public formal-origin work proceeds independently. NO-01–04
 retain their original actual-library and composition gates.
 
+S02 independently closed at corrected `5af89fb9`, completing
+NO-01 via two independently authored shared-schema clients.
+Producer/schema task branch is published. Actual fs read S03
+awaits completed Arc02 and independently validated linear
+source composition.
+
 As explicitly requested by Duncan, each delivered operation includes
 runnable `examples/surface` examples and an idiomatic guide update,
 with real native/source and package consumer execution. The final

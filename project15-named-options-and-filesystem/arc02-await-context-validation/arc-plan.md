@@ -76,3 +76,7 @@ Activate [S02](slice02-public-await-authority/slice-plan.md) from
 this exact source with the prepared formal-origin prompt.
 The [S03](slice03-public-await-enforcement/slice-plan.md) enforcement
 and composition remains required for AW-02/AW-03 and FS-02.
+
+S02 formal-origin closed at `8c669908` with independent
+PO-01–03 acceptance and published task branch. Activate S03
+from that exact pin. All original PA rows remain open.

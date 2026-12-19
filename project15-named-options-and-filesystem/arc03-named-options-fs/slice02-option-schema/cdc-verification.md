@@ -131,3 +131,47 @@ preserves its source, generated helper, actual fixture snapshot/bundles and
 command/runtime receipts. [Failed sandbox archive](artifacts/cdc-sandbox-failed-proof.tar.gz)
 preserves the initial fixture run. No review claim depends on a mock compiler,
 hand-written JavaScript, Python, Node/npm additions or network acquisition.
+
+## Correction01 independent final disposition
+
+Reviewed exact clean correction commit
+`5af89fb9c8992387bec22dce57b3f70981d519ea`, tree
+`8494919c565857d0aecac9c05b8d0f04c1605399`, in the same exclusively leased
+producer worktree. **NS-01, NS-02 and NS-03 ACCEPT at this checkpoint.**
+F1 is resolved. The earlier HOLD and all failed receipts above remain historical
+evidence, not the final disposition. S02 acceptance does not imply composition
+with the separate Arc02 compiler work, filesystem operations, or release.
+
+The complete diff from the original reviewed candidate changes only three
+replacement lines in `docs/guides/18-named-options.md`, removing the uncreated
+filesystem path example while retaining the manifest/package-selection teaching.
+No parser, fixture, harness, compiler or producer source changed. All 19
+correction source hashes and all five correction CC receipt hashes verify.
+Thus the 28-assertion independent discriminator and accepted producer regression
+above remain applicable to byte-identical functional source. No changes to the
+citation checker or historical census were made.
+
+Independent checks executed at the **committed correction HEAD**:
+
+| Check | Actual result |
+| --- | --- |
+| `CARGO_NET_OFFLINE=true DENO_NO_UPDATE_CHECK=1 make check-cited-paths` | Exit 0; 65 documents, 601 historical citations admitted by the unchanged census. |
+| `CARGO_NET_OFFLINE=true DENO_NO_UPDATE_CHECK=1 make check` | Exit 0; release build, lint and native Rust suites pass; 1809 Lykn/Deno tests, 117 steps, zero failures; 491 documentation tests, zero failures (17 skipped blocks). |
+| Exact pinned `tools/named-options-test.lykn` replay | Exit 0; two real relocated consumers, five positive invocations, four backend compile/runtime paths, all 25 rejection controls on each backend. |
+| Source identity and whitespace | All 19 source hashes match; `git diff --check HEAD^ HEAD` passes; final tracked status clean and HEAD/tree unchanged. |
+
+The replay uses exactly the compiler/esbuild binaries, absolute paths and hashes
+specified above; public compiler comes from this checkout's canonical build.
+Successful fresh workspace:
+`target/named-options-tests/7a1363f5-333f-442c-a72a-a993b8be0dcb`.
+Raw canonical, cited-path, harness and hash verification logs are
+`artifacts/cdc-correction01-*.log`; the complete targeted proof is archived as
+`artifacts/cdc-correction01-functional-proof.tar.gz`. The correction receipt
+inventory is `artifacts/cdc-correction01-receipts-sha256.txt`. Known callback
+locator and unused-binding warning limitations remain as disclosed above.
+
+Closing retrospective: the correction is deliberately documentation-only.
+Committed-HEAD validation now independently proves the previously missing bar,
+and the unchanged implementation retains the broader independent functional
+evidence. No further functional change or speculative HOLD is warranted.
+Producer read/build/runtime lease released to root after these checks.

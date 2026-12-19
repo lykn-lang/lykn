@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 slice: slice02-public-await-authority
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 depends-on: [slice01-native-await-authority]
 ---
 
@@ -83,3 +83,6 @@ CC proposed PO-01–03 done at
 All 22 final source hashes match. See
 [CC evidence](artifacts/formal-origin-closing-report.md).
 Independent review now has exclusive main source/build lease.
+
+Exact candidate independently accepted and published on task
+branch. See [closing report](closing-report.md).
