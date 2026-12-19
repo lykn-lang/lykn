@@ -69,16 +69,16 @@
       (bind root (Deno:cwd))
       (bind compiler (get tools 0))
       (bind compiler-sha (get tools 1))
-      (bind esbuild (get tools 2))
-      (bind esbuild-sha (get tools 3))
+      (bind esbuild (get tools 3))
+      (bind esbuild-sha (get tools 4))
       (await
         (run-command
           compiler
           #a("run" "--no-prompt" "--cached-only" "--allow-read" "--allow-write" "--allow-run"
        (template root "/lib/companion-producer/produce.lykn") "--"
-       source "delivery" compiler compiler-sha "ee3ee6e42f984605b121e0e45bed2694ef76b463"
+       source "delivery" compiler compiler-sha (get tools 2)
        esbuild esbuild-sha "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
-       (template Deno:build:os "/" Deno:build:arch) (?? (get tools 4) "companion-workspace.json"))
+       (template Deno:build:os "/" Deno:build:arch) (?? (get tools 5) "companion-workspace.json"))
           root
           log))))
 
@@ -185,13 +185,13 @@
       (await (Deno:write-text-file path (JSON:stringify (assoc metadata :name name))))))
   (bind selected-tools
     (if (= label "manifest-path")
-      (array (get tools 0) (get tools 1) (get tools 2) (get tools 3) "../companion-workspace.json")
+      (array (get tools 0) (get tools 1) (get tools 2) (get tools 3) (get tools 4) "../companion-workspace.json")
       (if (= label "missing-tool")
-      (array (get tools 0) (get tools 1) "/missing/esbuild" (get tools 3))
+      (array (get tools 0) (get tools 1) (get tools 2) "/missing/esbuild" (get tools 4))
       (if (= label "wrong-tool")
-        (array (get tools 0) (get tools 1) (get tools 2) (-> "0" (:repeat 64)))
+        (array (get tools 0) (get tools 1) (get tools 2) (get tools 3) (-> "0" (:repeat 64)))
         (if (= label "wrong-compiler")
-          (array (get tools 0) (-> "0" (:repeat 64)) (get tools 2) (get tools 3))
+          (array (get tools 0) (-> "0" (:repeat 64)) (get tools 2) (get tools 3) (get tools 4))
           tools)))))
   (bind result (await (produce selected-tools source (join-path run (template label ".json")))))
   (insist (and (!= result:code 0) (result:stderr:includes diagnostic)
@@ -240,7 +240,7 @@
       "Receipt did not identify the original consumed manifest")))
 
 (async (func test-suite :args (:array tools) :returns :any :body
-  (insist (= tools:length 4) "Expected compiler compiler-sha esbuild esbuild-sha")
+  (insist (= tools:length 5) "Expected compiler compiler-sha compiler-source esbuild esbuild-sha")
   (bind root (Deno:cwd))
   (bind fixture (template root "/test/fixtures/companion-producer"))
   (bind parent (template root "/target/companion producer tests"))

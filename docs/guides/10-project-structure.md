@@ -667,7 +667,7 @@ with the same local tool pins.
 ```sh
 lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run \
   tools/companion-producer-test.lykn -- \
-  "$COMPILER" "$COMPILER_SHA256" "$ESBUILD" "$ESBUILD_SHA256"
+  "$COMPILER" "$COMPILER_SHA256" "$COMPILER_SOURCE" "$ESBUILD" "$ESBUILD_SHA256"
 ```
 
 ## ID-26: The lykn Compilation Pipeline

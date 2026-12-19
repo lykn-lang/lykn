@@ -54,7 +54,7 @@ the helper under the manifest's `workspace` key and declare
 lykn build
 lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run \
   tools/named-options-test.lykn -- \
-  "$COMPILER" "$COMPILER_SHA256" "$ESBUILD" "$ESBUILD_SHA256"
+  "$COMPILER" "$COMPILER_SHA256" "$COMPILER_SOURCE" "$ESBUILD" "$ESBUILD_SHA256"
 ```
 
 The test compiles and runs relocated consumers with both the native and

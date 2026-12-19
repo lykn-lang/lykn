@@ -130,7 +130,7 @@
 
 (async
   (func suite :args (:array tools) :returns :any :body
-    (insist (= tools:length 4) "Expected compiler compiler-sha esbuild esbuild-sha")
+    (insist (= tools:length 5) "Expected compiler compiler-sha compiler-source esbuild esbuild-sha")
     (bind root (Deno:cwd))
     (bind compiler (get tools 0))
     (bind parent (template root "/target/named-options-tests"))
@@ -151,8 +151,8 @@
     (bind producer (template root "/lib/companion-producer/produce.lykn"))
     (bind produced (await (command compiler
       #a("run" "--no-prompt" "--cached-only" "--allow-read" "--allow-write" "--allow-run" producer "--"
-         source "named-options-proof" compiler (get tools 1) "ee3ee6e42f984605b121e0e45bed2694ef76b463"
-         (get tools 2) (get tools 3) "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
+         source "named-options-proof" compiler (get tools 1) (get tools 2)
+         (get tools 3) (get tools 4) "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
          (template Deno:build:os "/" Deno:build:arch) "companion-workspace.json")
       root (join-path run "producer.json"))))
     (insist (= produced:code 0) (template "Producer failed: " produced:stderr))
