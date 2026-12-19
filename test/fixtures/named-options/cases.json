@@ -1,0 +1,33 @@
+{
+  "file": [
+    {"source":"(file-shape :path)", "error":"file-shape: expected keyword/value pairs"},
+    {"source":"(file-shape 7 8)", "error":"file-shape: expected keyword"},
+    {"source":"(file-shape :other 1)", "error":"file-shape: unknown :other"},
+    {"source":"(file-shape :path 1 :path 2)", "error":"file-shape: duplicate :path"},
+    {"source":"(file-shape :data 1)", "error":"file-shape: missing :path"},
+    {"source":"(file-shape :path :mode)", "error":"file-shape: expected expression for :path"},
+    {"source":"(file-shape :path 1 :mode value)", "error":"file-shape: invalid :mode"},
+    {"source":"(file-shape :path 1 :format :xml)", "error":"file-shape: invalid :format"},
+    {"source":"(file-shape :path 1 :if-exists \"error\")", "error":"file-shape: invalid :if-exists"}
+  ],
+  "palette": [
+    {"source":"(palette-shape :foreground 1)", "error":"palette-shape: missing :background"},
+    {"source":"(palette-shape :foreground 1 :background 2 :blend :async)", "error":"palette-shape: invalid :blend"},
+    {"source":"(palette-shape :foreground 1 :background 2 :coverage (get x 0))", "error":"palette-shape: invalid :coverage"},
+    {"source":"(palette-shape :foreground 1 :background 2 :blend :normal :blend :screen)", "error":"palette-shape: duplicate :blend"},
+    {"source":"(palette-shape :foreground 1 :background 2 :Blend :warm-cool)", "error":"palette-shape: invalid :Blend"},
+    {"source":"(palette-shape :foreground 1 :background 2 :foo_bar :a)", "error":"palette-shape: invalid :foo_bar"},
+    {"source":"(palette-shape :foreground 1 :background 2 :FOO_BAR :A)", "error":"palette-shape: unknown :FOO_BAR"}
+  ],
+  "schema": [
+    {"source":"(schema-check :duplicate)", "error":"schema-check: duplicate schema :path"},
+    {"source":"(schema-check :empty-name)", "error":"schema-check: invalid schema name"},
+    {"source":"(schema-check :delimited-name)", "error":"schema-check: invalid schema name"},
+    {"source":"(schema-check :empty-choices)", "error":"schema-check: invalid choices :color"},
+    {"source":"(schema-check :duplicate-choices)", "error":"schema-check: invalid choices :color"},
+    {"source":"(schema-check :nonliteral-choice)", "error":"schema-check: invalid choices :color"},
+    {"source":"(schema-check :damaged-choice)", "error":"schema-check: invalid choices :color"},
+    {"source":"(schema-check :bad-default)", "error":"schema-check: invalid default :color"},
+    {"source":"(schema-check :bad-role)", "error":"schema-check: invalid schema role"}
+  ]
+}

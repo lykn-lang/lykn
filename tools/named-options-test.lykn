@@ -1,0 +1,173 @@
+;; Opt-in integration proof. Build the ordinary workspace first.
+(import "lang/mod.js" (read expand compile))
+(import "lang/expander.js" (reset-macros reset-gensym reset-module-cache))
+
+(func insist :args (:any condition :string message) :returns :any :body
+  (if (not condition) (throw (new Error message))))
+
+(func join-path :args (:string root :string part) :returns :string :body
+  (template root "/" part))
+
+(async
+  (func present :args (:string path) :returns :boolean :body
+    (try
+      (await (Deno:lstat path))
+      true
+      (catch error (if (instanceof error Deno:errors:NotFound) false (throw error))))))
+
+(async
+  (func copy-tree
+    :args (:string source :string destination)
+    :returns :any
+    :body
+      (await (Deno:mkdir destination))
+      (for-await-of entry (Deno:read-dir source)
+      (bind from (join-path source entry:name))
+      (bind to (join-path destination entry:name))
+      (if entry:isDirectory
+        (await (copy-tree from to))
+        (block
+          (insist
+            (and entry:isFile (not entry:isSymlink))
+            (template "Unsafe fixture: " from))
+          (await (Deno:copy-file from to)))))))
+
+(async
+  (func command
+    :args (:string program :array args :string cwd :string log)
+    :returns :object
+    :body
+      (bind
+        process
+        (new
+          Deno:Command
+          program
+          (obj :args args :cwd cwd :stdout "piped" :stderr "piped")))
+      (bind result (await (process:output)))
+      (bind decoder (new TextDecoder))
+      (bind receipt
+            (obj :program program
+                 :args args
+                 :cwd cwd
+                 :code result:code
+                 :stdout (decoder:decode result:stdout)
+                 :stderr (decoder:decode result:stderr)))
+      (await (Deno:write-text-file log (JSON:stringify receipt null 2)))
+      receipt))
+
+(func public-compile :args (:string source :string path) :returns :string :body
+  (reset-macros)
+  (reset-gensym)
+  (reset-module-cache)
+  (compile (expand (read source) (obj :file-path path))))
+
+(func public-outcome :args (:string source :string path) :returns :object :body
+  (try
+    (return (obj :success true :message (public-compile source path)))
+    (catch error (return (obj :success false :message error:message)))))
+
+(async
+  (func positive
+    :args
+      (
+        :string compiler
+        :string run
+        :string fixture
+        :string family
+        :object expected)
+    :returns :any
+    :body
+      (bind input (template run "/" family ".lykn"))
+      (await (Deno:copy-file (template fixture "/" family "-consumer.lykn") input))
+      (bind native (template run "/" family ".native.js"))
+      (bind public-js (template run "/" family ".public.js"))
+      (bind
+        compiled
+        (await
+          (command
+            compiler
+            #a("compile" input "-o" native)
+            run
+            (template run "/" family "-native-compile.json"))))
+      (insist
+        (= compiled:code 0)
+        (template family " native compile failed: " compiled:stderr))
+      (bind js (public-compile (await (Deno:read-text-file input)) input))
+      (await (Deno:write-text-file public-js js))
+      (for-of file #a(native public-js)
+      (bind emitted (await (Deno:read-text-file file)))
+      (insist (and (not (emitted:includes "import")) (not
+                                                       (emitted:includes
+                                                         "named-options"))
+                   (not (emitted:includes "macroEnv")))
+        (template "Runtime dependency leaked into " file))
+      (bind result (await (command (Deno:execPath) #a("run" "--cached-only" file) run
+        (template file "-run.json"))))
+      (insist (and
+                (= result:code 0)
+                (= (result:stdout:trim) (JSON:stringify expected)))
+        (template "Unexpected " family " result: " result:stdout " " result:stderr)))))
+
+(async
+  (func negative :args (:string compiler :string run :string family :object test :number index)
+    :returns :any :body
+    (bind stem (template run "/" family "-" index))
+    (bind input (template stem ".lykn"))
+    (bind output (template stem ".js"))
+    (bind module (if (= family "palette") "palette" "file"))
+    ;; Import only the names registered by the selected companion.
+    (bind imports (if (= module "palette") "(palette-shape)" "(file-shape schema-check)"))
+    (bind actual (template "(import-macros \"./current/" module
+      "-probe/mod.lykn\" " imports ")\n" test:source))
+    (await (Deno:write-text-file input actual))
+    (bind native (await (command compiler #a("compile" input "-o" output) run (template stem "-native.json"))))
+    (insist (and (!= native:code 0) (native:stderr:includes test:error) (not (await (present output))))
+      (template "Native negative " family " " index ": " native:stderr))
+    (bind public-result (public-outcome actual input))
+    (await (Deno:write-text-file (template stem "-public.json") (JSON:stringify public-result null 2)))
+    (insist (and (not public-result:success) (public-result:message:includes test:error))
+      (template "Public negative " family " " index ": " public-result:message))))
+
+(async
+  (func suite :args (:array tools) :returns :any :body
+    (insist (= tools:length 4) "Expected compiler compiler-sha esbuild esbuild-sha")
+    (bind root (Deno:cwd))
+    (bind compiler (get tools 0))
+    (bind parent (template root "/target/named-options-tests"))
+    (await (Deno:mkdir parent (obj :recursive true)))
+    (bind run (join-path parent (crypto:randomUUID)))
+    (await (Deno:mkdir run))
+    ;; Assemble a disposable source root with the exact authoritative helper.
+    (bind fixture (template root "/test/fixtures/named-options"))
+    (bind source (join-path run "source with spaces"))
+    (await (Deno:mkdir source))
+    (await (Deno:mkdir (join-path source "lib")))
+    (for-of file #a("project.json" "companion-workspace.json")
+      (await (Deno:copy-file (join-path fixture file) (join-path source file))))
+    (await (Deno:copy-file (join-path root "LICENSE") (join-path source "LICENSE")))
+    (for-of name #a("file-probe" "palette-probe" "unrelated")
+      (await (copy-tree (template fixture "/lib/" name) (template source "/lib/" name))))
+    (await (copy-tree (template root "/lib/named-options") (template source "/lib/named-options")))
+    (bind producer (template root "/lib/companion-producer/produce.lykn"))
+    (bind produced (await (command compiler
+      #a("run" "--no-prompt" "--cached-only" "--allow-read" "--allow-write" "--allow-run" producer "--"
+         source "named-options-proof" compiler (get tools 1) "ee3ee6e42f984605b121e0e45bed2694ef76b463"
+         (get tools 2) (get tools 3) "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
+         (template Deno:build:os "/" Deno:build:arch) "companion-workspace.json")
+      root (join-path run "producer.json"))))
+    (insist (= produced:code 0) (template "Producer failed: " produced:stderr))
+    (bind current (join-path run "current"))
+    (await (Deno:mkdir current))
+    (for-of name #a("file-probe" "palette-probe")
+      (await (copy-tree (template source "/target/named-options-proof/current/" name) (join-path current name))))
+    (bind expected (JSON:parse (await (Deno:read-text-file (join-path fixture "expected.json")))))
+    (bind cases (JSON:parse (await (Deno:read-text-file (join-path fixture "cases.json")))))
+    (for-of family #a("file" "palette")
+      (await (positive compiler run fixture family (get expected family))))
+    (for-of family #a("file" "palette" "schema")
+      (bind tests (get cases family))
+      (for (let i 0) (< i tests:length) (+= i 1)
+        (await (negative compiler run family (get tests i) i))))
+    (console:log (template "Named-option proof workspace: " run))))
+
+(await (suite Deno:args))

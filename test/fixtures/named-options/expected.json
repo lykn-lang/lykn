@@ -1,0 +1,13 @@
+{
+  "file": {
+    "events": ["P", "R", "D", "Q"],
+    "first": [[["path", "P"], ["data", "R"]], "text", "async", "replace"],
+    "second": [[["data", "D"], ["path", "Q"]], "bytes", "sync", "error"]
+  },
+  "palette": {
+    "events": ["red", "blue", "white", "black", "grey", "gold"],
+    "first": ["normal", "opaque", [["foreground", "red"], ["background", "blue"]], "Warm_Cool", "A", "B"],
+    "second": ["screen", "translucent", [["background", "white"], ["foreground", "black"]], "Warm_Cool", "A", "B"],
+    "third": ["Screen", "opaque", [["foreground", "grey"], ["background", "gold"]], "Warm-Cool", "B", "A"]
+  }
+}
