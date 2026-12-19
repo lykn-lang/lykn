@@ -1,5 +1,29 @@
 # ADT implementation sequence across Projects 03 and 11
 
+## Current opening order
+
+**2026-12-19.** [Project03 S12](../../project03-language-evolution/arc04-qualified-adts/slice12-public-adt-exports-and-declarations/closing-report.md)
+shipped explicit public exports and declarations, including S11's qualified
+use path. S11 default activation remains separate. [S13](../../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/ledger.md)
+is active through the private native host-capture checkpoint at `c5528704`.
+Refresh against [release/0.6.x at 746202ca](https://github.com/lykn-lang/lykn/commit/746202caef35ea18e27a3a20d7bff6b9fd4a3076)
+before composition. Keep the esbuild TDZ decision separate and promotion held.
+
+| When | Work and dependency | Paired Book lesson |
+| --- | --- | --- |
+| In parallel with S13 | Project11 Arc03 S01–04 designs the first contract. Arc06 S01 tests the private API design against concrete local families. Project03 Arc06 can design imported interfaces. Each uses its own evidence and scope approval. | Outline one file example and freeze the original control. Keep draft syntax out of released lessons. S13 retains Chapters 33, 34 and 16. |
+| After the local propagation decision | Arc06 S02 needs lexical return and cleanup evidence. It can proceed independently of generic implementation. | Show explicit matching and equivalent lexical exits, including an unsupported position and async failure. |
+| After Arc03 approval | Arc04 delivers local declarations, construction and matching. Arc05 S01–02 then checks generic definitions and callbacks. | Chapters 10, 13 and 14 follow one success-type transformation, ambiguous constructor repair and a foreign mutation. |
+| Once imported owners are verified | Arc05 S03–04 extends Project03 Arc06 LI-01 with a version decision and separate trusted-helper proof. The local work can proceed while LI-01 is open. | Chapters 16 and 10 contrast a constructor, a verified helper and JS-only declarations. |
+| After API acceptance, typed modules and package gates | Arc06 S03 delivers optional packages and prelude migration. S04 joins S02 and S03 for generic imported propagation. S05 compares the real consumer with Project07 AT-01. | Show opt-in imports and the file pipeline from exceptions through matching, combinators and propagation. Verify both success and error paths. |
+
+Each delivery pairs its own runnable lesson and reviewed diagnostics under
+[AD-05](../project-plan.md#lykn-book-delivery). Project03 owns compiler and
+interface changes. The package owner is assigned before delivery. Project07
+keeps its original trial and authoring review. This sequence opens no work.
+
+## Earlier milestones and planning context
+
 **Parametric roadmap added, 2026-12-19.** The later library candidates below
 now have concrete Project11 planning owners:
 [Arc03 type contract](../arc03-parametric-type-contract/arc-plan.md),
@@ -9,8 +33,8 @@ and [Arc06 Option/Result and propagation](../arc06-option-result-and-propagation
 The last arc preserves the existing Arc02 API proposal and adds a concrete
 local propagation proof that can proceed before generics. Its typed shared
 library and imported propagation consume the applicable Arcs04–05 results.
-The original compiler sequence and accepted local/imported-ADT work remain
-inputs. Project03 owns receiving compiler scopes; Project11 owns design and
+The original compiler sequence, accepted local work and planned imported
+interfaces remain inputs. Project03 owns compiler delivery. Project11 owns design and
 composed acceptance. All four new arcs are planned.
 
 **S26 compiler and Book promoted, 2026-12-15.**
@@ -151,7 +175,7 @@ chapter10 §4. Structural-wildcard warnings remain a distinct held component
 with chapter10 §5; no candidate obligation is dropped and no library trial,
 uniform coverage, public analyzer or source integration is opened.
 
-## Starting point
+## Historical starting point
 
 The local Project11 plan has the contracts and the Book requirement. For
 Project03 status, this map uses GitHub's immutable planning revision
@@ -230,7 +254,7 @@ Selective delivery also consumes the applicable initialization provenance.
 
 [Option/Result proposal](option-result-api-proposal.md) · [Book delivery requirement](../project-plan.md#lykn-book-delivery)
 
-## Suggested opening order
+## Original opening order (superseded)
 
 Finish the active public S09 preparation. The smallest new compiler slice is
 the native warning correction, on a refreshed baseline and with separate

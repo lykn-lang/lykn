@@ -1,14 +1,33 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.22"
+version: "1.23"
 planned-release: null
-related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
+related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
 
 # Lykn ADT research
 
 ## Parametric types and Result propagation roadmap — 2026-12-19
+
+**Approved planning direction.** Start with explicitly declared rank-1
+parameters and contextual inference. Check definitions for every admitted
+type and reject unresolved arguments. Keep mutable containers invariant,
+ordinary JS erased and nominal identity per evaluated producer. Preserve
+the distinction between an owner's identity and evidence for a payload
+after mutation. The [contract witnesses](arc03-parametric-type-contract/arc-plan.md#first-contract-to-evaluate)
+are the design baseline. Syntax and receiving compiler assignments await
+the design review.
+
+Decide versioned type metadata separately from the runtime ABI and require
+trusted helper-return evidence before closing an imported subject. Use
+explicit error conversion and lexical propagation with a real optional
+package. Retire the historical implicit constructor assumption under
+[RP-07](arc06-option-result-and-propagation/ledger.md) and use the
+[file application](arc06-option-result-and-propagation/arc-plan.md#reference-application)
+for the progressive Book lesson. The [current sequence](artifacts/implementation-sequence.md#current-opening-order)
+replaces the earlier opening advice. The existing definitions of done,
+independent checks and paired Book requirement apply to all 17 candidates.
 
 Duncan requests a concrete parametric-type roadmap after the Project07
 filesystem and JSON error-handling discussion. The historical DD-17/DD-21
@@ -292,6 +311,10 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-19 v1.23 — Incorporate the approved first type-system scope,
+  inference, runtime, interface and propagation controls. Tie the shared
+  example and prelude migration to the receiving plans and ledgers.
 
 - 2026-12-19 v1.22 — Operator requests a concrete roadmap for deferred
   parametric types. Add Arcs03–06 and open corresponding composition

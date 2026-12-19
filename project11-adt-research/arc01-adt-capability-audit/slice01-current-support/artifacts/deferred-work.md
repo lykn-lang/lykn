@@ -47,6 +47,10 @@ Option/Result work. Slice 26 covers explicit match fallbacks.
 [Discovery D-2612-SOME](../../../../backlog/discoveries.md#d-2612-some--adt-example-calls-an-unbound-some-constructor) ·
 [Pinned example](https://github.com/lykn-lang/lykn/blob/5718221306e695cb4cc4d126e5c3e570d6d1f2a7/examples/surface/data-types.lykn)
 
+2026-12-19 routing update. [Arc06 S01 and S03](../../../arc06-option-result-and-propagation/arc-plan.md#prelude-migration)
+own the refresh and migration under [RP-07](../../../arc06-option-result-and-propagation/ledger.md).
+Keep the original failure as a control until the planned regression passes.
+
 ## Reconciled historical items
 
 - **NPAT and ZVAR.** D-2611-NPAT and D-2611-ZVAR captured genuine nested

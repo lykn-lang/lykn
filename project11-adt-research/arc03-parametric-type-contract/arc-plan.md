@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: planned
-version: "0.1"
+version: "0.2"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
@@ -56,7 +56,51 @@ and a readable working pipeline. The compiler implementation scopes belong
 to Project03; Project11 owns the type-language contract, use-case evidence
 and review of the delivered capability.
 
+## First contract to evaluate
+
+Start with rank-1 polymorphism. Quantify a named function's type parameters
+at its outer signature. At each call, instantiate those parameters afresh.
+Callbacks may use the enclosing parameters. No caller has to supply a
+callback that is itself universally quantified. Use explicit declarations
+and local inference from arguments and expected types. These examples are
+contract notation pending a Lykn syntax decision.
+
+| Witness | Required relationship |
+| --- | --- |
+| `identity<A>(x: A) -> A` | Accept a body returning x. Reject a body returning 42 even when uncalled or called only with numbers. Check the body with A abstract, then check each use independently. |
+| `map(Result<A,E>, A -> B) -> Result<B,E>` | Change the success type while preserving E. |
+| `and-then(Result<A,E>, A -> Result<B,E>) -> Result<B,E>` | Require compatible error types across the two operations. |
+| `map-error(Result<A,E>, E -> F) -> Result<A,F>` | Change only the error type. Both branches of a fold must agree on one output type. |
+
+S02 and S03 must explain how a return annotation, argument position,
+branch join or explicit application supplies an absent type argument.
+`Some(42)` constrains T, bare `None` provides no T, `Ok(42)` leaves E
+open and `Err("missing")` leaves T open. Diagnose unresolved or conflicting
+arguments with the missing parameter and a usable correction. Never silently
+choose `:any`. Record where an explicit dynamic input ends a static guarantee.
+
+Use the [existing payload and token contract](../../project03-language-evolution/arc04-qualified-adts/slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md#runtime-representation-match-guards-and-mutation)
+as the baseline. Keep mutable generic containers invariant, erase type
+arguments in ordinary JS and share one token per evaluated owner declaration.
+Different type arguments constrain static use. The runtime token proves only
+the family under the existing membership rules. Specify how an aliased
+write or foreign call invalidates payload facts and how validation restores
+them. Check what survives assertion stripping. Any proposed reification must
+show a concrete need and account for emitted code, identity and interop.
+
+Defer higher kinds, higher ranks, GADTs, type classes or trait constraints,
+whole-program inference and implicit generalization of arbitrary bindings.
+Reopen one only with a concrete failing consumer and a reviewed scope change.
+S04 assigns the [interface version decision](../arc05-parametric-callables-and-modules/arc-plan.md)
+and the trusted helper-result proof before any imported claim. S01 includes
+the [historical prelude failure](../../backlog/discoveries.md#d-2612-some--adt-example-calls-an-unbound-some-constructor)
+and the [file application](../arc06-option-result-and-propagation/arc-plan.md#reference-application)
+in its baseline. Freeze expected outcomes before implementation.
+
 ## Version history
+
+- 2026-12-19 v0.2 — Bound the initial polymorphism contract and add
+  abstract-body, inference, mutation and erasure witnesses.
 
 - 2026-12-19 v0.1 — Add the parametric-type design arc at Duncan's request,
   carrying DD-17/DD-21 and Option/Result use cases into a staged review.

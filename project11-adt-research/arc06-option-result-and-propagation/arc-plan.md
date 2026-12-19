@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc06-option-result-and-propagation
 status: planned
-version: "0.1"
+version: "0.2"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project15-named-options-and-filesystem]
 ---
@@ -59,7 +59,74 @@ authoring, document fidelity and human acceptance work. Project03
 receives compiler delivery, and optional package delivery receives a
 separately scoped source assignment after API approval.
 
+## Propagation contract
+
+S01 freezes the following matrix using a concrete local Result and an
+explicit-match control. S02 exercises admitted positions on native and
+Public compilers, checked and stripped. Reject unsupported positions with
+a source diagnostic. Repeat with actual imported generic results in S04.
+
+| Situation | Observable requirement |
+| --- | --- |
+| Ok and Err | Evaluate the operand once. Extract the success once. On failure skip later effects and preserve the original error payload and cause. Specify wrapper identity separately. |
+| Nested function, binding initializer, value match or macro | Target the lexically enclosing source callable. Reproduce the suspected invalid output and generated-IIFE return first. Distinguish generated scopes from a user callback. |
+| Async | Explicitly await a promised Result. A rejected promise remains an exception unless an adapter deliberately translates it. |
+| Cleanup and contracts | Trace applicable finally blocks exactly once in order and check the enclosing callable's return and postcondition policy for both exits, including a failing contract. |
+| Type change | Allow a different success type on the enclosing return. Require the same error type or an explicit mapping before propagation. Reject implicit conversion. |
+| Lookalikes and exceptions | Reject unrelated owners with Ok and Err cases, copied objects and unproved dynamic inputs. Preserve unexpected callback exceptions and ordinary catch behavior. |
+
+S01 records how the protocol opts a resolved owner into propagation without
+reserving a source name. Keep explicit matching and the synchronous library
+API usable independently of `try!`. Record Arc02 API approval after the
+private trial and before S03. Imported matching and propagation consume
+[PG-06 and PG-07](../arc05-parametric-callables-and-modules/ledger.md).
+
+## Prelude migration
+
+S01 replays [D-2612-SOME](../arc01-adt-capability-audit/slice01-current-support/artifacts/deferred-work.md#runtime-constructor-reproduction-from-slice-26)
+on the refreshed release. Native [registration](https://github.com/lykn-lang/lykn/blob/746202caef35ea18e27a3a20d7bff6b9fd4a3076/crates/lykn-lang/src/analysis/prelude.rs)
+alone supplies no runtime constructors. Inventory bare names, user-defined
+families, shadowing, diagnostics, examples and docs across both compilers.
+S03 coordinates the Project03 retirement of implicit prelude assumptions
+with the real optional packages. Prove imports work, missing imports have
+actionable diagnostics, local names still work and each package can be
+used without loading the other. Re-run the original program and its migrated
+counterpart. Retain the discovery until its own regression is verified.
+
+## Reference application
+
+Preserve [Project07 AT-01](../../project07-core-library-research/arc02-lykn-authoring-evidence/slice02-json-files-and-modules/closing-report.md)
+as the unchanged file control. Its 66/66 result belongs to the recorded
+pin. Re-run the relevant cases on the candidate alongside the typed version
+using [Project15's staged filesystem macros](../../project15-named-options-and-filesystem/arc04-handoff-and-composition/slice04-composition-handoff/project07-handoff.md).
+Keep host errors at the existing boundary. Narrow adapters translate expected
+failures at the operation that understands them. For a configuration reader,
+use the following contract notation before choosing Lykn syntax.
+
+| Step | Result before conversion | Application error case |
+| --- | --- | --- |
+| Read text | `Result<String, FileError>` | `ReadFailure(FileError)` |
+| Parse JSON | `Result<JsonValue, ParseError>` | `ParseFailure(ParseError)` |
+| Decode fields | `Result<Config, DecodeError>` | `DecodeFailure(DecodeError)` |
+| Validate | `Result<Config, ValidationError>` | `ValidationFailure(ValidationError)` |
+
+Use explicit error mapping into ConfigError before sequencing these steps.
+Preserve the path, failing field and original cause where applicable.
+Check absent, explicit null and invalid fields separately. In the file-edit
+variant, preserve other keys, exercise successful replacement and explicit
+write failure, and prove earlier failures leave the destination untouched.
+
+Carry one example through exceptions, explicit matching, typed helpers and
+propagation. Compare returned values, error payloads, skipped effects and
+real file bytes for sync and async paths. Keep the original trial separate
+from the new cases and retain Project07's human review. Teach each step as
+it ships in Book Chapters 10, 13, 14 and 16 and the filesystem lesson,
+with runnable examples, a corrected diagnostic and rendered review.
+
 ## Version history
+
+- 2026-12-19 v0.2 — Specify lexical propagation tests, explicit conversion,
+  prelude migration and the paired file and decoder application.
 
 - 2026-12-19 v0.1 — Carry the original Option/Result proposal and historical
   `try!` idea into a staged typed-consumer capability at Duncan's request.

@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc04-local-parametric-adts
 status: planned
-version: "0.1"
+version: "0.2"
 planned-release: null
 depends-on: [arc03-parametric-type-contract]
 related: [project03-language-evolution]
@@ -40,7 +40,36 @@ exhaustiveness inputs it needs, with no blanket prerequisite on unrelated
 compiler work. Cross-module generic metadata and general callable
 composition belong to Arc05.
 
+## Discriminating local cases
+
+S02 runs the [Arc03 inference cases](../arc03-parametric-type-contract/arc-plan.md#first-contract-to-evaluate)
+through both source compilers in checked and stripped modes. Pair each
+ambiguous use with a repaired use. Include nested applications, two uses
+of the same zero-field singleton at different expected types, and a branch
+joining Ok and Err. Check a contradictory join and invalid type arity.
+
+S03 tests a writable box through two aliases. If a narrower box could be
+widened, a write through the wider alias could invalidate the first read.
+Reject that assignment using types admitted by the contract. Exercise an
+actual JS payload mutation too. A successful owner and tag check can still
+select the right case after that mutation. Require fresh evidence before
+trusting the extracted payload or reasoning about nested coverage. Include
+a validated reconstruction and a stripped-build control. Apply the
+[closure rules](../artifacts/exhaustiveness-contract.md) to each fact separately.
+
+S04 compares emitted JS for one and multiple instantiations of the same
+declaration. Verify one namespace, token and set of factories per evaluated
+owner, one singleton per zero-field case, distinct independently evaluated
+owners, and no per-argument runtime specialization. Check strict TS consumer
+behavior separately and document any limits of the declaration model.
+Measure the official browser compiler budget separately from application
+output. Pair the first delivered construction and matching examples with
+Book Chapters 10 and 14, including a failed inference and a foreign write.
+
 ## Version history
+
+- 2026-12-19 v0.2 — Require contextual construction, mutable-alias
+  rejection, foreign revalidation and concrete erased-output checks.
 
 - 2026-12-19 v0.1 — Identify local parametric ADT delivery as a bounded
   downstream capability following the type-system contract.

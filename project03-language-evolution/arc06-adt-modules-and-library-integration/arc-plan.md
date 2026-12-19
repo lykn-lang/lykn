@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc06-adt-modules-and-library-integration
 status: planned
-version: "0.9"
+version: "0.10"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc05-binding-semantics-and-hygienic-emission, project07-core-library-research]
@@ -166,6 +166,15 @@ merely because ownership moves.
 
 ## Candidate roadmap and dependencies
 
+2026-12-19. Preserve S01's v1 owner interface and LI-01 acceptance.
+Coordinate its design with [Project11 Arc05 S03](../../project11-adt-research/arc05-parametric-callables-and-modules/arc-plan.md#definition-checking-and-imported-evidence).
+Before generic delivery, assign separate Project03 receiving work for
+the v2 metadata decision and the trusted result of an imported helper.
+Prove the runtime ABI decision independently of the schema. The
+nonparametric owner milestone can complete first. Generic metadata
+and helper-return verification remain with PG-06 and PG-07 until
+their implementation plans are opened.
+
 Only arc-plan/ledger stubs exist. Detail a slice when it is near, against its
 actual accepted source and consumers; each implementation slice includes its
 delivery, migrations, necessary immediate documentation and independent proof.
@@ -230,6 +239,9 @@ merge/push/release, dependency adoption or licence choice is authorized now.
 Repository Lykn-only helper rules apply; no Python exception.
 
 ## Version history
+
+- 2026-12-19 v0.10. Record the generic interface and helper-result
+  handoff while preserving the v1 owner scope.
 
 - 2026-12-13 v0.9. Carry the Arc05 BS-09 API and documentation inputs to
   LI-04/05 with exact source ranges. Existing LI gates and ownership stay open.

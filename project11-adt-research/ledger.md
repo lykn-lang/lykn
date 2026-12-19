@@ -1,5 +1,14 @@
 # Project11 verification ledger
 
+2026-12-19 v1.23. AD-06 through AD-09 include the following additional
+open checks. Review each child row on the accepted source and Book
+revisions. The plan decision establishes no implementation result.
+
+- AD-06 includes [PT-05–07](arc03-parametric-type-contract/ledger.md) for the rank-1 contract, abstract bodies, inference, mutation and erasure.
+- AD-07 includes [PA-05–07](arc04-local-parametric-adts/ledger.md) for constructor inference and diagnostics, writable aliases and erased owner identity.
+- AD-08 includes [PG-05–07](arc05-parametric-callables-and-modules/ledger.md) for generic definitions, version compatibility and helper result evidence.
+- AD-09 includes [RP-06–08](arc06-option-result-and-propagation/ledger.md) for propagation, the prelude regression and the file comparison with AD-05's paired lessons.
+
 2026-12-19: the operator-requested parametric extension adds four planned
 arcs. AD-06–09 track their independent delivery and consumer composition;
 the original AD-01–05 retain their open dispositions and existing evidence.

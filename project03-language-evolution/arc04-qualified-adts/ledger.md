@@ -1,5 +1,11 @@
 # Qualified ADTs arc ledger
 
+2026-12-19. [S13 native host capture removal](slice13-trusted-initialization-purity/artifacts/native-host-capture-removal.md)
+adds private evidence for LC-06 at `c5528704`. [TI-01–05](slice13-trusted-initialization-purity/ledger.md)
+remain open for composition, including the paired Book. Project11 PA-07
+will compare erased owners against the accepted representation. This
+future comparison gives no additional closure or promotion authority.
+
 2026-12-17. [S12 closes](slice12-public-adt-exports-and-declarations/closing-report.md)
 with compiler `89b1ad72` and Book `56ccd982` published and verified.
 Its five rows pass, including exact public ADT exports, owned

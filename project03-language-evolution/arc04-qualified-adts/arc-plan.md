@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.22"
+version: "2.23"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,13 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-19. [S13](slice13-trusted-initialization-purity/slice-plan.md)
+is active through [private native host capture verification](slice13-trusted-initialization-purity/artifacts/native-host-capture-removal.md).
+The published S12 close stands. S13 composition and the independent TDZ
+decision remain open. [Project11's type contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
+uses the current local owner and mutable-payload semantics. Its generic
+compiler work requires receiving scopes after contract review.
 
 2026-12-17. [S12 is published and verified](slice12-public-adt-exports-and-declarations/closing-report.md)
 at compiler `89b1ad72` and Book `56ccd982`. The
@@ -183,7 +190,7 @@ at the published compiler and Book pins. Its implementation entry gate
 requires the real migration census, exact nominal and selected-value
 witnesses, and the paired Book before default activation. S12 now
 delivers the explicit export and real local consumer evidence.
-Size S13 against actual source before opening it.
+S13 continues on the private branch with promotion held.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
@@ -192,7 +199,7 @@ Size S13 against actual source before opening it.
 | [S10 typed-boundary prerequisites](slice10-typed-boundary-prerequisites/slice-plan.md) | Builtin guard parity and nested annotation value, projection and effect handling required by the nominal feature | LC-04/05; known symbol, bigint, promise and nested-selector gaps require explicit dispositions. Existing simple-multi default/rest scope carries forward. |
 | [S11 coherent local nominal activation](slice11-local-qualified-nominal-activation/slice-plan.md) | Qualified construction, nominal namespace/values, recursive qualified matching and required ADT guards agree across both compilers. Necessary corpus migration and paired Book land with it. | LC-02/03/04, S08/S09 facts, S10 prerequisites and relevant Arc05 native/public hygiene |
 | [S12 declarations and local public consumers](slice12-public-adt-exports-and-declarations/slice-plan.md) | Exact JS/TS type/value ABI, CLI/browser-compile/embedded/JSON behavior and real declaration consumers describe the same local feature | LC-05/07; S11 and actual supported consumer policies |
-| S13 trusted initialization purity | Private typed provenance through owned initialization/serialization/codegen, including necessary feature-local support; application effects remain visible | LC-06/07; reviewed producer/writer contract and S11/S12 consumers |
+| [S13 trusted initialization purity](slice13-trusted-initialization-purity/slice-plan.md) | Private typed provenance through owned initialization, serialization and code generation, including necessary feature-local support. Application effects remain visible. | LC-06/07, reviewed producer/writer contract and S11/S12 consumers |
 
 Private semantic infrastructure may land before activation, without claiming
 qualified runtime delivery. Activation must co-deliver a coherent minimum of
@@ -414,6 +421,9 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-19 v2.23. Reconcile the published S12 close and active private
+  S13 checkpoint with Project11's planned parametric work.
 
 - 2026-12-17 v2.22. Record the published S12 compiler and Book,
   closure of its five rows, and the remaining S11, S13 and Arc06 scope.

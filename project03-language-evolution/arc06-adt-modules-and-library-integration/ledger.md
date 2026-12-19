@@ -1,5 +1,11 @@
 # ADT modules and library integration ledger
 
+2026-12-19. LI-01 supplies imported owner and case identity to
+[Project11 PG-06 and PG-07](../../project11-adt-research/arc05-parametric-callables-and-modules/ledger.md).
+Record the exact accepted v1 graph and producer when handing off. A
+versioned generic interface and closed helper returns require their own
+evidence there. Keep LI-01–06 and the separate production delivery gates.
+
 2026-12-14. [S09 public preparation](../arc04-qualified-adts/slice09-public-resolved-owner-case-unit/closing-report.md)
 adds `7fb021a3..b6903e12` to LI-04. Capture the six unchanged declared
 package entry points and public/browser, serialized kernel, and embedded

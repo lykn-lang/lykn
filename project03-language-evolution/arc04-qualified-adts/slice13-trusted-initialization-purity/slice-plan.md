@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice13-trusted-initialization-purity
 status: active
-version: "1.2"
+version: "1.7"
 depends-on: [slice12-public-adt-exports-and-declarations]
 ---
 

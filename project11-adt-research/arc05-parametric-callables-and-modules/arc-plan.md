@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: planned
-version: "0.1"
+version: "0.2"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
@@ -38,7 +38,42 @@ types and declarations. Use the concrete Option/Result and file/decoder
 witnesses from Project11/Project07 as discriminating controls. The runtime
 and parameter inference policies remain those agreed in Arc03.
 
+## Definition checking and imported evidence
+
+S01 checks a generic body once with abstract parameters, including an
+uncalled invalid definition. Then use the same identity function at two
+different types in one module. S02 composes map, map-error, and-then and
+fold with distinct success and error types. Reject a callback that returns
+the wrong family or changes the error type implicitly, even if the observed
+runtime branch would skip it. Keep these static checks under stripping.
+
+**S03 begins with a type-interface v2 decision.** The accepted
+[version-1 schema](../../project03-language-evolution/arc04-qualified-adts/slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md#version-1-interface-schema-and-validation)
+rejects extra fields and describes only builtins and resolved ADT owners in
+fields. Work with Project03 Arc06 LI-01 on a versioned extension for scoped
+parameter identities, applications, generic function and callback signatures,
+substitution, and the origin of result evidence. Evaluate retaining runtime
+ABI `lykn.adt.v1` independently. Freeze the reader/writer compatibility
+matrix before implementation. Include legacy producers, unsupported versions,
+unbound parameters, wrong arity, stale graphs and aliases through a barrel.
+An unsupported interface must never silently supply a trusted type.
+
+**Trusted helper returns need their own proof.** Assign the receiving
+Project03 scope at the interface decision. LI-01 establishes the imported
+owner and cases. For an exhaustive match on a helper call, also require a
+body-checked result or an applicable check retained in every claimed mode
+and linked to that producer. Apply the [closure contract](../artifacts/exhaustiveness-contract.md)
+separately to owner membership and payload facts. Contrast an imported
+constructor, a checked helper and an ordinary JS function with only a
+declaration. The last remains open. Repeat through aliases, reexports and
+distinct loader instances. S04 gates the typed pipeline on both proofs.
+Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
+boundary. Cover the first callable change when S01 ships.
+
 ## Version history
+
+- 2026-12-19 v0.2 — Separate definition checking, versioned type metadata,
+  runtime ABI and the evidence for closing an imported helper result.
 
 - 2026-12-19 v0.1 — Reserve callable composition and generic module
   interfaces as the next delivered capability after local parametric ADTs.
