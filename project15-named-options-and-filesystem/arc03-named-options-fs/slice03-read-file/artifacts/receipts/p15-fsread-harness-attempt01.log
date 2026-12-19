@@ -1,0 +1,5 @@
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+35:7: warning: unused binding 'public-failure'
+  suggestion: prefix with underscore: _public-failure
+Filesystem read proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/fs-read-tests/e603e0f5-f6ac-4c08-8ef7-fc2a4fd5cf32

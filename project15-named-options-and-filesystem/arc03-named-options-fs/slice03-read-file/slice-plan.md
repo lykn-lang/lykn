@@ -35,3 +35,15 @@ branches are linearly composed and independently replayed including
 the lexical await negatives and final package/use gates. This
 permits independent source mutation without overlapping compiler
 work or weakening the original contract.
+
+The pre-composition read candidate is frozen at
+`f7aaf37a161a698f4f6ce32731add4bd181c88dc` /
+`f7a5faf0c9d2ddecf495b3eebf08c3fc5374620d`.
+All 14 source hashes match, committed full gate passed, and
+actual Arc01 staged runtime proof is retained in
+[CC evidence](artifacts/cc-results.md). Independent pre-composition
+review is active; RF rows remain open for final actual policy
+and composed package verification.
+
+Two raw successful logs retain original trailing blank lines;
+the authored whitespace gate excludes only those captures.

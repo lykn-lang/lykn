@@ -1,0 +1,21 @@
+✓ no lint findings (9 file(s))
+lib/fs/macros.lykn: ok (6 top-level expressions)
+tools/fs-read-test.lykn: ok (10 top-level expressions)
+examples/surface/fs-read-file.lykn: ok (2 top-level expressions)
+target/fs-read-tests/0616c312-4c13-4b38-a0f3-4502106b844d/matrix.lykn: ok (11 top-level expressions)
+target/fs-read-tests/0616c312-4c13-4b38-a0f3-4502106b844d/mock.lykn: ok (8 top-level expressions)
+target/fs-read-tests/0616c312-4c13-4b38-a0f3-4502106b844d/errors.lykn: ok (10 top-level expressions)
+docs/guides/19-filesystem-macros.md: OK
+examples/surface/fs-read-file.lykn: OK
+examples/surface/fs-read-file.txt: OK
+fs-workspace.json: OK
+lib/fs/README.md: OK
+lib/fs/deno.json: OK
+lib/fs/macros.lykn: OK
+lib/fs/mod.lykn: OK
+test/fixtures/fs-read/errors.lykn: OK
+test/fixtures/fs-read/matrix.lykn: OK
+test/fixtures/fs-read/mock.lykn: OK
+test/fixtures/fs-read/pending-sync-default.lykn: OK
+test/fixtures/fs-read/pending-sync-explicit.lykn: OK
+tools/fs-read-test.lykn: OK
