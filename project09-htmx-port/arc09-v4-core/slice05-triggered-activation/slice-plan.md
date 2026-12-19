@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Triggered activation and lifecycle
@@ -205,6 +205,12 @@ pending. The one-return count and eight-file fixture ownership are unchanged.
 
 `cc-prompt-iteration01.md` now owns exactly eight new trigger fixture paths for
 the ordinary/parser/force batch. Product bytes stay frozen.
+The active [ordinary completion continuation](cc-prompt-iteration03.md)
+preserves root's finite native-Control/contextmenu disposition, the corrected
+cancelable-link oracle and source-grounded initial self-check completion
+points. It retains exactly those eight paths and current c7 product. No
+integrated ordinary fixture has been submitted or returned for review. One
+actual source return remains charged across the whole S05.
 The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
 is source/design readiness only. The [fixture spine](artifacts/ordinary-fixture-spine.md)
 supplies the concrete integration and failure contract. Later timing/viewport,
@@ -219,9 +225,13 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 |2026-12-18|[Ordinary fixture continuation](cc-prompt-iteration01.md)|Product291dd9f6 source/emission independently clear. Exact eight new fixture paths, zero actual returns. Native release follows independent protocol and asset/zero guards.|
 |2026-12-18|[Source return01](cc-prompt-iteration02.md)|One of five actual returns. Correct targetless changed/load semantics in a runtime-only window, then add the real ordinary native error/positive control. No S05 native action has run.|
 |2026-12-19|[Corrected-source delivery and S2 regression](artifacts/c7-source-delivery-s2-checkpoint.md)|Corrected c7 source/emission independently clear, actual refreshed package and cold consumer accepted within scope, classic S2 all44 passed. All eight RF remain OPEN and the native S05 family proof is pending.|
+|2026-12-19|[Ordinary completion continuation](cc-prompt-iteration03.md)|Active initial fixture work. Preserves issued iteration01 and completed source-return iteration02, root's explicit finite G4 platform policy and consolidated source-proven self-check corrections. Same eight files, no new review return or reset.|
 
 ## Version history
 
+- 2026-12-19 v1.4 — Preserve the active ordinary completion instructions in a
+  distinct numbered prompt. Bind actual native platform outcomes, scoped
+  fallback proof and existing negative/initialization oracles before freeze.
 - 2026-12-19 v1.3 — Preserve corrected c7 source/package proof and complete
   S2 classic regression with independent raw reconciliation. Keep one actual
   source return and all S05 acceptance rows open.
