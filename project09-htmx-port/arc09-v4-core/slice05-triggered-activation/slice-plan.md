@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Triggered activation and lifecycle
@@ -211,6 +211,13 @@ cancelable-link oracle and source-grounded initial self-check completion
 points. It retains exactly those eight paths and current c7 product. No
 integrated ordinary fixture has been submitted or returned for review. One
 actual source return remains charged across the whole S05.
+The active [source-owner continuation](cc-prompt-iteration04.md) preserves
+root's complete45-input parser preflight and18-row process-owner disposition.
+It finishes exact throw/key/locator evidence and folds the small direct-root,
+ignore and whole-process-veto probes into the existing L1 setup. The specific
+nested ordinary cleanup170/179 assertions remain pending in the later S05
+timed cleanup case, with S06 style ownership. There is no new manual business
+action, product change or independently returned ordinary candidate.
 The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
 is source/design readiness only. The [fixture spine](artifacts/ordinary-fixture-spine.md)
 supplies the concrete integration and failure contract. Later timing/viewport,
@@ -226,9 +233,13 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 |2026-12-18|[Source return01](cc-prompt-iteration02.md)|One of five actual returns. Correct targetless changed/load semantics in a runtime-only window, then add the real ordinary native error/positive control. No S05 native action has run.|
 |2026-12-19|[Corrected-source delivery and S2 regression](artifacts/c7-source-delivery-s2-checkpoint.md)|Corrected c7 source/emission independently clear, actual refreshed package and cold consumer accepted within scope, classic S2 all44 passed. All eight RF remain OPEN and the native S05 family proof is pending.|
 |2026-12-19|[Ordinary completion continuation](cc-prompt-iteration03.md)|Active initial fixture work. Preserves issued iteration01 and completed source-return iteration02, root's explicit finite G4 platform policy and consolidated source-proven self-check corrections. Same eight files, no new review return or reset.|
+|2026-12-19|[Ordinary source-owner continuation](cc-prompt-iteration04.md)|Active continuation of initial work. Consolidates root's complete parser/process audits, exact existing G4 predicates and specific same-L1 probes. Same eight paths and one actual source return. Preserves all previous prompts and pending timed owners.|
 
 ## Version history
 
+- 2026-12-19 v1.5 — Preserve exact parser/process source-owner dispositions
+  before ordinary freeze, including specific later nested cleanup ownership.
+  Current manual/business action ceilings and review accounting are unchanged.
 - 2026-12-19 v1.4 — Preserve the active ordinary completion instructions in a
   distinct numbered prompt. Bind actual native platform outcomes, scoped
   fallback proof and existing negative/initialization oracles before freeze.
