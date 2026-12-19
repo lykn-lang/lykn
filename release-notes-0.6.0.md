@@ -71,7 +71,54 @@ edition has been reconciled against the implementation.
 - Added explicit book-version navigation and release-tag expectations for the
   `book-v0.6.0` edition tag.
 
+## Macro imports and suspension
+
+- Export portable macros explicitly. An explicitly exporting module keeps
+  its other local and imported macros private, while registered surface
+  macros remain available. Native legacy modules without explicit exports
+  retain their compatibility behavior.
+- Rename an import with `(alias original local)` or the compatible
+  `(as original local)`. The imported callback retains its original module
+  and private helpers even when its local name changes.
+- Native and public compilation validate lexical suspension authority.
+  `await` and `for-await-of` require module top level or an explicitly async
+  callable. Synchronous nested callables, formal initializers and class
+  field initializers cannot suspend. Macro expansions use the caller's
+  context. The low-level raw emitter does not perform this validation.
+
+## Optional local macro packages
+
+The source packages `@lykn/named-options` and `@lykn/fs` can be staged
+locally with the opt-in companion producer. The selected `fs-workspace.json`
+manifest includes both packages. Supply the approved compiler and native
+esbuild 0.25.5 paths, hashes, source identities and host platform as shown
+in the [filesystem guide](docs/guides/19-filesystem-macros.md). The
+[named-option guide](docs/guides/18-named-options.md) describes the
+compile-time parser and its source-order contract.
+
+Filesystem macros expand to direct lexical Deno calls with host permissions
+and errors. They add no runtime schema helper. The producer adds no Node or
+npm installation step to the ordinary workspace. These source packages have
+local version `0.0.0` and have not been published to a registry.
+
 ## Compatibility notes
+
+- Rust source callers must migrate `CompiledMacro::js_body` to
+  `CompiledMacro::implementation`. Construct a compiled Lykn macro with
+  `MacroImplementation::Lykn(js_body)` and match the implementation when
+  reading it. Surface callbacks use `MacroImplementation::Surface` with
+  their original module handle. `MacroEnv` remains a map alias.
+- Obtain a `SurfaceModuleId` from
+  `DenoSubprocess::allocate_surface_module()` on the owning evaluator.
+  Bind the module environment with `bind_surface_macros(module, &env)`.
+  `load_surface_macros(module, module_dir, js_rel_path)` and
+  `eval_surface_macro(module, name, args)` now require the handle. Keep it
+  with its module for that subprocess's lifetime. The handle cannot be
+  constructed from an integer or reused as a serialized identity.
+- The additive `classifier::validate_await_context(forms)` accepts expanded,
+  resolved Source forms and returns diagnostics. CLI validation invokes it
+  in the shared preparation path. Raw emission alone does not run the check.
+  Public JavaScript entry signatures are unchanged.
 
 - Some compiler behavior is intentionally stricter than earlier development-era
   behavior. Invalid value-position conditionals and overlapping JavaScript

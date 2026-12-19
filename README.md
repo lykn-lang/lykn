@@ -249,6 +249,18 @@ await lykn.load('/app.lykn')
 > **Note:** `import-macros` is not available in the browser (no file system
 > access). Inline `macro` definitions work.
 
+For portable macro libraries, export macros explicitly and use
+`(alias original local)` in `import-macros` to rename a binding. The
+compatibility spelling `as` is also accepted. A renamed macro retains its
+original module's private helpers. See the
+[named-option authoring guide](docs/guides/18-named-options.md) and
+[filesystem guide](docs/guides/19-filesystem-macros.md) for the opt-in
+local `@lykn/fs` read/write package, staging commands and permissions.
+The locally staged packages are unpublished. Ordinary programs need no
+runtime macro or schema helper. Native and public compilation require
+explicit async authority or module top level for `await` and
+`for-await-of`, including when macros generate them.
+
 ### CLI
 
 ```sh
