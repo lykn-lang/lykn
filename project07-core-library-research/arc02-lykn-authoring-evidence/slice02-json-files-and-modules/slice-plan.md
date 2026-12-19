@@ -2,11 +2,40 @@
 project: project07-core-library-research
 arc: arc02-lykn-authoring-evidence
 slice: slice02-json-files-and-modules
-status: preparation
+status: active
+version: "1.1"
 depends-on: [slice01-json-value-and-decoder]
 ---
 
 # JSON file and module authoring
+
+2026-12-18 scope amendment. Duncan authorizes splitting the prepared
+combined slice, executing AT-01 now and queuing AT-04 under
+[S03 JSON module authoring](../slice03-json-module-authoring/slice-plan.md)
+until imported ADT interfaces land. The original preparation below is
+historical. Retain this directory and unissued prompt, and retain every
+original FM obligation through the ledger crosswalk.
+
+Active S02 outcome: source-first JSON read/increment/write, exact value
+and key preservation, missing and malformed input with a retained
+destination, and paired formatting, assertions and references. The
+original AE01 task and J-01/03/08/17 anchors remain. Freeze the first
+answer, then the complete AT-01 fixture/permission/oracle condition before
+runtime, and independently replay the actual outcomes. Existing wider
+OS and replacement evidence remains under Arc01; the authoring trial
+must not silently claim new durability or resource guarantees.
+
+Autonomous Mode is authorized for S02 file research through independent
+closure, with CC Luna 6 High and independent CDC Sol 6.1 High. The
+coordinator owns planning commits in the canonical planning worktree.
+Source, compiler and Book are read-only inputs. No product-source
+branch or source edit is necessary. The observed current release is
+`44630d6c93f9e0a162894435f075a72b386a495e`, with the separately
+copied independently accepted binary, Deno 2.9.6 and published Book
+`56ccd982b6496b936205dbc4351da780d147253c`.
+[Iteration01](cc-prompt-iteration01.md) captures the first answer, with
+the immutable reference and command verification pins.
+User-facing source judgments remain open at Arc02. S03 remains queued.
 
 This open set is prepared and unissued. Qualified ADT design now proceeds
 in Project03 Arc04 following operator source review. Before activating this

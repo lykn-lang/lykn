@@ -1,7 +1,7 @@
 ---
 project: project07-core-library-research
 status: active
-version: "1.36"
+version: "1.37"
 planned-release: null
 depends-on: []
 blocks: []
@@ -9,6 +9,15 @@ related: ["project02-language-toolchain-alignment", "project03-language-evolutio
 ---
 
 # Core library research
+
+2026-12-18. Duncan authorizes the Project07 Arc02 S02 split and file
+trial on published `44630d6c`. The active
+[AT-01 file trial](arc02-lykn-authoring-evidence/slice02-json-files-and-modules/slice-plan.md)
+uses refreshed toolchain and Book pins. The
+[AT-04 module trial](arc02-lykn-authoring-evidence/slice03-json-module-authoring/slice-plan.md)
+remains queued for imported ADT work, preserving its original FM rows
+and denominator. Project03 retains compiler/ADT and selective-emission
+responsibilities, and all eight P criteria remain open.
 
 Final compiler prerequisite checkpoint2026-11-14: Arc05 S10 all six TK/BS-10
 independently accepted at a170, including separate root metadata PASS. All

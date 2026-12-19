@@ -1,5 +1,9 @@
 # Arc02 authoring evidence ledger
 
+2026-12-18: S02 owns AT-01 file operations; S03 owns queued AT-04
+module/async evidence. AE-02 requires both deliveries, and AE-03/04
+require their original evidence components. AE-05/06 remain open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | AE-01 | JSON value, domain decoder and guard behavior are characterized | S01 native and public probes, typed controls, explicit limitations and diagnostics | correctness-grade | L-01–04, AT-02 | done | [Reproduced S01](slice01-json-value-and-decoder/cdc-verification.md), including six actual nested failures and open correction owners |

@@ -7,6 +7,14 @@ depends-on: [arc01-format-runtime-evidence]
 
 # Lykn authoring evidence
 
+2026-12-18 re-entry: Duncan authorizes splitting S02 into the active
+[JSON file trial](slice02-json-files-and-modules/slice-plan.md) and the
+queued [JSON module trial](slice03-json-module-authoring/slice-plan.md).
+The independently validated release `44630d6c`, Deno 2.9.6 and published
+Book `56ccd982` are the refreshed file-trial condition. Original AT-01
+and AT-04 task text, FM rows and all AE01 denominators survive. Module
+execution awaits imported ADT work. No arc-level criterion closes yet.
+
 S01 is independently closed at b00ae36b. Its human source discussion
 produced the approved qualified constructor/match direction. Project03
 [Arc04 qualified ADTs](../../project03-language-evolution/arc04-qualified-adts/arc-plan.md)
@@ -25,7 +33,8 @@ guide, book and operator judgments.
 | Order | Work | Verification |
 | --- | --- | --- |
 | [S01 JSON value and decoder](slice01-json-value-and-decoder/slice-plan.md) | AT-02 with L-01–04 and its formatting checks | Tagged value representation, recursive checking, exact keys, domain Result and optional label. Compare both compilers on shared controls. |
-| [S02 JSON file and module trial](slice02-json-files-and-modules/slice-plan.md) | AT-01 and AT-04 with L-05 and their L-06 checks | Read/edit/write, safe failure, async error and actual public module boundary. |
+| [S02 JSON file trial](slice02-json-files-and-modules/slice-plan.md) | AT-01 with applicable L-06/07 checks | Read/edit/write, safe failure and exact values and key strings. |
+| [S03 JSON module trial](slice03-json-module-authoring/slice-plan.md) | Queued AT-04 with L-05 and applicable L-06/07 checks | Actual public module boundary, imported ADT matching and async error. |
 | YAML authoring trial | AT-03 on the accepted value route | No-op and edit byte diffs, with Y-14 document work following its compatible-route gate. |
 | References and source review | AT-05 and L-07/08 | Reproduce book and guide discrepancies. Present retained source for the operator's code-shape judgment. Route corrections and L-09 to Arc03. |
 
