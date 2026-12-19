@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.14"
+version: "1.15"
 ---
 
 # Triggered activation and lifecycle
@@ -546,3 +546,31 @@ All RF/VC and other S05 obligations remain OPEN until independent acceptance.
 | Prompt | Current state |
 | --- | --- |
 |[Approved two-assertion correction](cc-prompt-iteration11.md)|Active distinct bounded authorization, exactly two fixture Boolean failure arms, full four-mode upstream-first validation.|
+
+## Current execution checkpoint — actual guest alias rejection
+
+2026-12-19 v1.15. Iteration11 returned as clean source4fe7f72e/treea158326d.
+Exactly the two approved poweredMarker failure arms changed. Real focused
+source check/lint, normal example build and emitted module lint/check passed
+with original output retained. Independent source/emission/copy review and
+root05 known-asset/accounted-zero guard cleared before native release.
+
+Upstream ESM X01 parser45/once and X02 targetless load/changed plus plain-load
+positive passed. X03's one trusted L1 setup click proved the corrected cleanup
+order and completed its direct process probes at scoped0/0. Its next actual
+async guest then emitted ReferenceError elt is not defined. The fixture literal
+uses this===elt, but pinned hx-on supplies thisArg/event/detail without elt.
+The [stopped handoff](artifacts/ordinary-iteration11-stopped-handoff.md) names
+the one-literal prospective correction to this===event.target for this actual
+direct-dispatch node. Preserve await and every existing identity/type/detail,
+Error/Symbol, positive request and count oracle. No runtime alias or other
+source change is proposed. No next prompt or repair is issued.
+
+No positive L1 action, Validate, later row or other mode ran. Root05's original
+X03 health1/1/control15/runs3 and view scoped0/global1→1 with failureRetirements1
+and no holds/timers are preserved. The actual browser error remains separate
+from the server errors field. PID51624/session50958 was stopped after root's
+capture, Ctrl-C exit1, listener absent, all32 root hashes still matched and
+source4fe7f72e stayed clean. This distinct bounded authorization is consumed.
+Further edit, launch or replay requires Operator disposition. Every RF/VC and
+remaining S05 gate stays OPEN. S06 has not started.
