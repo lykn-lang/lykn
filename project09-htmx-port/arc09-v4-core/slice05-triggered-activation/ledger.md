@@ -91,3 +91,13 @@ Root04 is stopped and sourcebcafed3a is clean. All original cutoffs/prefixes
 remain, scoped W03 application delta is0, and no later row/mode ran. This
 consumes the explicitly approved extra round. No further edit, launch, replay
 or next prompt is authorized without Operator disposition. All RF/VC stay OPEN.
+
+Operator explicitly approved the b58a6be9 handoff's two exact poweredMarker
+failure-arm corrections. [Iteration11](cc-prompt-iteration11.md) is now active
+on clean sourcebcafed3a with the original distinct explicit Luna6/high roles.
+This is one new bounded authorization, no cap reset. Preserve the prior extra
+round and all actual failures. Only the two fixture expressions may change.
+Focused gates, independent source/copy review and fresh guards precede the
+complete four-mode upstream-first14-case matrix. No other source/product/
+backend/package change or additional corrective round is authorized. All
+RF/VC and remaining S05 acceptance obligations stay OPEN.

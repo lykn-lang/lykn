@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.13"
+version: "1.14"
 ---
 
 # Triggered activation and lifecycle
@@ -523,3 +523,26 @@ and complete owner reconciliation remain pending. S06 has not started.
 | Prompt | Current state |
 | --- | --- |
 |[Approved consolidated cap recovery](cc-prompt-iteration10.md)|Executed and stopped upstream ESM at W03. W01/W02 passed. Extra round consumed, two-predicate proposal awaits Operator disposition.|
+
+## Current assignment — approved two-marker correction
+
+Operator explicitly approved the exact two failure-arm corrections in the
+planningb58a6be9 stopped handoff. [Iteration11](cc-prompt-iteration11.md) is
+the executable assignment on clean sourcebcafed3a/tree3025d80a. This is one
+distinct bounded authorization. The previous extra round remains consumed,
+the cap is not reset and no later repair is authorized. Same original
+Sol6.1/high CDC and distinct explicit Luna6/high author/CRC remain selected.
+
+Only the finalizer and immediate poweredMarker failure arms in
+trigger-host.lykn change. Actual after-cleanup raw property stays present,
+marker absent. Keep post-return raw/marker absence and zero process deltas,
+all other oracles/actions/counts and exact product/backend/package inputs.
+Focused real gates retain original command output. Independent source/copy
+review and a fresh known-asset/accounted-zero guard precede the complete
+four-mode upstream-first fourteen-case native matrix. Root is sole IAB
+operator. Stop the first unexpected result and preserve all prior failures.
+All RF/VC and other S05 obligations remain OPEN until independent acceptance.
+
+| Prompt | Current state |
+| --- | --- |
+|[Approved two-assertion correction](cc-prompt-iteration11.md)|Active distinct bounded authorization, exactly two fixture Boolean failure arms, full four-mode upstream-first validation.|
