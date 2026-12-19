@@ -1216,8 +1216,8 @@
             (= case-id "l3-force-held")) null
           (throw (new Error "case-specific native predicate remains unimplemented; success is blocked")))
         (if (express failed) (throw (new Error "failure prevents final PASS")) null)
-        (set! terminal-status:textContent (template "PASS: " mode " / " case-id))
-        (record "case-passed" (obj :view view :records records)))
+        (record "case-passed" (obj :view view :recordCount records:length))
+        (set! terminal-status:textContent (template "PASS: " mode " / " case-id)))
       null)))))
   (finalize-button:addEventListener "click" (fn ()
     (bind finalize-promise (run-finalizer))
