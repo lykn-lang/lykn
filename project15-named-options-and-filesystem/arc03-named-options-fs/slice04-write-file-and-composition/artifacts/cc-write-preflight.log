@@ -1,0 +1,27 @@
+
+$ /private/tmp/p15-compose-52172-bin/lykn fmt --check lib/fs/macros.lykn tools/fs-write-test.lykn test/fixtures/fs-write/matrix.lykn test/fixtures/fs-write/mock.lykn examples/surface/increment-json-sync.lykn examples/surface/increment-json-async.lykn
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn check lib/fs/macros.lykn tools/fs-write-test.lykn examples/surface/increment-json-sync.lykn examples/surface/increment-json-async.lykn
+lib/fs/macros.lykn: ok (9 top-level expressions)
+tools/fs-write-test.lykn: ok (12 top-level expressions)
+examples/surface/increment-json-sync.lykn: ok (4 top-level expressions)
+examples/surface/increment-json-async.lykn: ok (4 top-level expressions)
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn lint lib/fs/macros.lykn tools/fs-write-test.lykn test/fixtures/fs-write/matrix.lykn test/fixtures/fs-write/mock.lykn examples/surface/increment-json-sync.lykn examples/surface/increment-json-async.lykn
+✓ no lint findings (6 file(s))
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run tools/fs-write-test.lykn -- /private/tmp/p15-compose-52172-bin/lykn 336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911 52172fdf65165026982496114717f4fe12dfa73d /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f
+35:7: warning: unused binding 'public-failure'
+  suggestion: prefix with underscore: _public-failure
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+307:7: warning: unused binding 'exists'
+  suggestion: prefix with underscore: _exists
+Filesystem write proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/fs-write-tests/4187f0a1-5cab-4bb1-a8b7-4fb69c98b1ae
+exit 0
+
+$ git diff --check
+exit 0

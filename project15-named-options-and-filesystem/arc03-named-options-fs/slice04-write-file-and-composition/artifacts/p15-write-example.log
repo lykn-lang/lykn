@@ -1,0 +1,30 @@
+
+$ /private/tmp/p15-write-77db-bin/lykn run --no-prompt --cached-only --allow-read=/private/tmp/p15-write-example.0BpeKI/source.json --allow-write=/private/tmp/p15-write-example.0BpeKI/sync.json examples/surface/increment-json-sync.lykn -- /private/tmp/p15-write-example.0BpeKI/source.json /private/tmp/p15-write-example.0BpeKI/sync.json
+/private/tmp/p15-write-example.0BpeKI/sync.json
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn run --no-prompt --cached-only --allow-read=/private/tmp/p15-write-example.0BpeKI/source.json --allow-write=/private/tmp/p15-write-example.0BpeKI/async.json examples/surface/increment-json-async.lykn -- /private/tmp/p15-write-example.0BpeKI/source.json /private/tmp/p15-write-example.0BpeKI/async.json
+/private/tmp/p15-write-example.0BpeKI/async.json
+exit 0
+
+$ shasum -a 256 /private/tmp/p15-write-example.0BpeKI/source.json /private/tmp/p15-write-example.0BpeKI/sync.json /private/tmp/p15-write-example.0BpeKI/async.json
+b94b0257df72a2615dbe1f60d81b9b1aa2cc7bac85d3be80073556f0e018a25b  /private/tmp/p15-write-example.0BpeKI/source.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  /private/tmp/p15-write-example.0BpeKI/sync.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  /private/tmp/p15-write-example.0BpeKI/async.json
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn compile /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/skill-await-proof/example.lykn -o /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/skill-await-proof/native.js
+7:7: warning: unused binding 'fetch'
+  suggestion: prefix with underscore: _fetch
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn run --no-prompt --cached-only --allow-read --allow-write /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/skill-await-proof/public-proof.lykn -- /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/skill-await-proof/example.lykn /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/skill-await-proof/public.js
+exit 0
+
+$ deno run --no-prompt --cached-only /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/skill-await-proof/native.js
+/api/users/42
+exit 0
+
+$ deno run --no-prompt --cached-only /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/skill-await-proof/public.js
+/api/users/42
+exit 0

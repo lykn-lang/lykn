@@ -1,0 +1,42 @@
+
+$ /private/tmp/p15-write-77db-bin/lykn compile sync.lykn -o sync.js
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn run --no-prompt --cached-only --allow-read=input.json --allow-write=sync.json sync.lykn -- input.json sync.json
+sync.json
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn compile async.lykn -o async.js
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn run --no-prompt --cached-only --allow-read=input.json --allow-write=async.json async.lykn -- input.json async.json
+async.json
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn compile ordinary.lykn -o ordinary.js
+exit 0
+
+$ /private/tmp/p15-write-77db-bin/lykn run --no-prompt --cached-only ordinary.lykn
+42
+exit 0
+
+$ wc -c sync.js async.js ordinary.js
+    1766 sync.js
+    1812 async.js
+      17 ordinary.js
+    3595 total
+exit 0
+
+$ du -sk current/fs
+60	current/fs
+exit 0
+
+$ shasum -a 256 input.json sync.json async.json sync.js async.js ordinary.js
+b94b0257df72a2615dbe1f60d81b9b1aa2cc7bac85d3be80073556f0e018a25b  input.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  sync.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  async.json
+a6ec0d9cdd038e53df4a7cd85964fee2e8436267a2ad96b4e4f52231044385ca  sync.js
+5dbfa1fc4591a9b88122da6d81309649fa13bdfeda9a1ef23f2d4dcf832f2ecf  async.js
+7df141f2f2a2a4700c0ecbb0e6ca3ddcfbc56ae7c8d4eabcce03fc47be491ab1  ordinary.js
+exit 0
+Cold workspace /private/tmp/p15-write-cold.o2jLyh

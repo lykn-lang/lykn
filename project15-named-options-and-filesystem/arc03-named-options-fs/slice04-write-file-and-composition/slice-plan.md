@@ -33,3 +33,10 @@ Activated from exact independently accepted composed read source
 `e99c644b0a186e6317ea9a23a0e813108a7af1a4`, fast-forwarded to
 and published on codex/named-options-fs. Luna 6 High CC owns
 main source/build lease; independent Sol 6.1 High review follows.
+
+CC proposed WF01–04 done at exact source
+`77db2b42e51b0acbcc1eafeb650a7155a8baf489` /
+`91cb356fdf7b6c42f23e768e37a0a96ae6a626cc`, all ten source
+hashes verified. See [composed write proof](artifacts/composed-write-results.md).
+Full committed gate and four opt-in harnesses passed; independent
+Sol review owns main source/build lease.

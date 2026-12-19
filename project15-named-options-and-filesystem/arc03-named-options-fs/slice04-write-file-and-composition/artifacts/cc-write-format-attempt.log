@@ -1,0 +1,5 @@
+
+$ /private/tmp/p15-compose-52172-bin/lykn fmt --check lib/fs/macros.lykn tools/fs-write-test.lykn test/fixtures/fs-write/matrix.lykn test/fixtures/fs-write/mock.lykn examples/surface/increment-json-sync.lykn examples/surface/increment-json-async.lykn
+tools/fs-write-test.lykn: not formatted
+1 file(s) not formatted
+exit 1
