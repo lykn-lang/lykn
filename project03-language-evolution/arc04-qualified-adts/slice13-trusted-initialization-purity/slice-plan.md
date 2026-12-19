@@ -3,11 +3,24 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice13-trusted-initialization-purity
 status: active
-version: "1.7"
+version: "1.8"
 depends-on: [slice12-public-adt-exports-and-declarations]
 ---
 
 # Trusted ADT initialization purity
+
+## Current composition assignment
+
+2026-12-19. Operator authorizes local composition and remaining verification
+beside Project11 Arc03 S01. [Iteration 06](cc-prompt-iteration06.md) is a
+verification handoff after the two successful retention repairs. It carries
+the existing correction history forward. OpenAI Sol 6.1 High coordinates
+and independently verifies the two disjoint Luna 6 High execution tracks.
+The primary assistant arbitrates, owns planning writes and integrates the
+evidence. Replay the private compiler and Book commits on isolated branches
+from release `746202ca` and Book main `33abd069`. Keep shared checkouts
+and original branches untouched. Stop for serious issues. TDZ, Public
+opt-in, optimized Book claims and promotion retain their decision gates.
 
 2026-12-18. The operator approved the plan and the first host-support
 proof before either compiler changes, with paired Book work. Promotion
@@ -188,6 +201,9 @@ The reserved compiler task branch is
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-19 v1.8. Open local composition and verification against the
+  refreshed compiler and Book. Keep TI-01–05 and prior results visible.
 
 - 2026-12-19 v1.7. Record independent acceptance of native exclusive host
   capture removal and live shared capture retention.
