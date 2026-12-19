@@ -262,7 +262,7 @@ struct VisitContext<'a> {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Retention {
     Executable,
-    RawDefault,
+    RawPatternExpression,
 }
 
 fn visit_surface(
@@ -343,6 +343,9 @@ fn visit_surface(
                 Retention::Executable,
             );
             path.pop();
+            path.push(1);
+            visit_pattern_expressions(name, root, path, scope, forms, collected, out);
+            path.pop();
             introduce_raw_pattern(name, scope);
         }
         SurfaceForm::BindGroup { bindings, .. } => {
@@ -358,6 +361,9 @@ fn visit_surface(
                     out,
                     Retention::Executable,
                 );
+                path.truncate(path.len().saturating_sub(3));
+                path.extend([1, index, 1]);
+                visit_pattern_expressions(&binding.name, root, path, scope, forms, collected, out);
                 path.truncate(path.len().saturating_sub(3));
                 introduce_raw_pattern(&binding.name, scope);
             }
@@ -378,6 +384,17 @@ fn visit_surface(
                     Retention::Executable,
                 );
                 path.truncate(mark);
+                path.extend([1, index]);
+                visit_pattern_expressions(
+                    &binding.name,
+                    root,
+                    path,
+                    &mut let_scope,
+                    forms,
+                    collected,
+                    out,
+                );
+                path.truncate(path.len().saturating_sub(2));
                 introduce_raw_pattern(&binding.name, &mut let_scope);
             }
             path.push(2);
@@ -1183,7 +1200,7 @@ fn visit_param_defaults(
                     forms,
                     collected,
                     out,
-                    Retention::RawDefault,
+                    Retention::RawPatternExpression,
                 );
                 path.pop();
             }
@@ -1203,7 +1220,7 @@ fn visit_param_defaults(
                                 forms,
                                 collected,
                                 out,
-                                Retention::RawDefault,
+                                Retention::RawPatternExpression,
                             );
                             path.pop();
                         }
@@ -1230,7 +1247,7 @@ fn visit_param_defaults(
                                 forms,
                                 collected,
                                 out,
-                                Retention::RawDefault,
+                                Retention::RawPatternExpression,
                             );
                             path.pop();
                         }
@@ -1304,7 +1321,7 @@ fn visit_expr(
     out: &mut Vec<MatchObservation>,
     retention: Retention,
 ) {
-    if retention == Retention::RawDefault {
+    if retention == Retention::RawPatternExpression {
         observe_raw_default_assignment(expression, scope);
         let first_observation = out.len();
         if let Some(regions) = crate::lexical_regions::function_regions(expression) {
@@ -1421,16 +1438,20 @@ fn visit_expr(
                 .take(body_start.saturating_sub(1))
             {
                 path.push(index);
-                visit_expr(
-                    child,
-                    root,
-                    path,
-                    scope,
-                    forms,
-                    collected,
-                    out,
-                    Retention::Executable,
-                );
+                if index == 1 && crate::resolver::has_body_pattern(values) {
+                    visit_pattern_expressions(child, root, path, scope, forms, collected, out);
+                } else {
+                    visit_expr(
+                        child,
+                        root,
+                        path,
+                        scope,
+                        forms,
+                        collected,
+                        out,
+                        Retention::Executable,
+                    );
+                }
                 path.pop();
             }
             let mut body_scope = scope.clone();
@@ -1466,6 +1487,17 @@ fn visit_expr(
                     path.pop();
                 }
                 if let Some(pattern) = values.get(slot.name_index) {
+                    path.push(slot.name_index);
+                    visit_pattern_expressions(
+                        pattern,
+                        root,
+                        path,
+                        &mut binding_scope,
+                        forms,
+                        collected,
+                        out,
+                    );
+                    path.pop();
                     introduce_raw_pattern(pattern, &mut binding_scope);
                 }
             }
@@ -1489,6 +1521,17 @@ fn visit_expr(
                         path.truncate(path.len().saturating_sub(2));
                     }
                     if let Some(pattern) = items.get(slot.name_index) {
+                        path.extend([1, slot.name_index]);
+                        visit_pattern_expressions(
+                            pattern,
+                            root,
+                            path,
+                            &mut let_scope,
+                            forms,
+                            collected,
+                            out,
+                        );
+                        path.truncate(path.len().saturating_sub(2));
                         introduce_raw_pattern(pattern, &mut let_scope);
                     }
                 }
@@ -1631,7 +1674,7 @@ fn visit_raw_function(
                 }
             }
         }
-        for default in &clause.default_paths {
+        for default in &clause.pattern_paths {
             if let Some(expression) = crate::lexical_regions::at_path(raw, default) {
                 path.push(0);
                 path.extend(default.0.iter().copied());
@@ -1643,7 +1686,7 @@ fn visit_raw_function(
                     forms,
                     collected,
                     out,
-                    Retention::RawDefault,
+                    Retention::RawPatternExpression,
                 );
                 path.truncate(mark + 1);
             }
@@ -1770,7 +1813,7 @@ fn visit_raw_class(
                 }
             }
         }
-        for default in &member.default_paths {
+        for default in &member.pattern_paths {
             if let Some(expression) = crate::lexical_regions::at_path(raw, default) {
                 let mark = path.len();
                 path.extend([2, member_index]);
@@ -1783,7 +1826,7 @@ fn visit_raw_class(
                     forms,
                     collected,
                     out,
-                    Retention::RawDefault,
+                    Retention::RawPatternExpression,
                 );
                 path.truncate(mark);
             }
@@ -1920,6 +1963,35 @@ fn shadow_surface_declaration(form: &SurfaceForm, scope: &mut ProducerScope) {
             shadow_surface_declaration(inner, scope);
         }
         _ => {}
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn visit_pattern_expressions(
+    pattern: &SExpr,
+    root: usize,
+    path: &mut Vec<usize>,
+    scope: &mut ProducerScope,
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+    out: &mut Vec<MatchObservation>,
+) {
+    let mark = path.len();
+    for slot in crate::lexical_regions::raw_pattern_paths(pattern) {
+        if let Some(value) = crate::lexical_regions::at_path(pattern, &slot.path) {
+            path.extend(&slot.path.0);
+            visit_expr(
+                value,
+                root,
+                path,
+                scope,
+                forms,
+                collected,
+                out,
+                Retention::RawPatternExpression,
+            );
+            path.truncate(mark);
+        }
     }
 }
 

@@ -1,0 +1,3 @@
+(macro selected-key () `41)
+(kernel:function lookup ((object (alias (computed (selected-key)) answer))) (return answer))
+(console:log (lookup (object (41 41))))

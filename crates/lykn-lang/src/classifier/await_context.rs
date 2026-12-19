@@ -5,7 +5,7 @@ use crate::ast::sexpr::SExpr;
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::lexical_regions::{
     ClassMemberGrammar, ClassMemberRegions, FunctionGrammar, at_path, class_regions,
-    function_regions, pattern_default_values,
+    function_regions, pattern_expression_values,
 };
 use crate::semantic_roles::{ObjectPropertyRole, object_property_role};
 
@@ -165,7 +165,7 @@ fn walk(expr: &SExpr, region: Region, out: &mut Vec<Diagnostic>) {
                 &values[1..]
             };
             for (name, value, _) in bind_binding_arg_slots(args) {
-                for default in pattern_default_values(&args[name]) {
+                for default in pattern_expression_values(&args[name]) {
                     walk(default, region, out);
                 }
                 walk(&args[value], region, out);
@@ -178,7 +178,7 @@ fn walk(expr: &SExpr, region: Region, out: &mut Vec<Diagnostic>) {
         }
         "const" | "let" | "var" => {
             if let Some(pattern) = values.get(1) {
-                for default in pattern_default_values(pattern) {
+                for default in pattern_expression_values(pattern) {
                     walk(default, region, out);
                 }
             }
@@ -224,7 +224,7 @@ fn walk(expr: &SExpr, region: Region, out: &mut Vec<Diagnostic>) {
             if base == "catch"
                 && let Some(pattern) = values.get(1)
             {
-                for default in pattern_default_values(pattern) {
+                for default in pattern_expression_values(pattern) {
                     walk(default, region, out);
                 }
             }
@@ -234,7 +234,7 @@ fn walk(expr: &SExpr, region: Region, out: &mut Vec<Diagnostic>) {
         }
         "for-of" | "for-in" | "for-await-of" => {
             if let Some(pattern) = values.get(1) {
-                for default in pattern_default_values(pattern) {
+                for default in pattern_expression_values(pattern) {
                     walk(default, region, out);
                 }
             }
@@ -285,7 +285,7 @@ fn callable(expr: &SExpr, region: Region, out: &mut Vec<Diagnostic>) {
         return;
     };
     for clause in &layout.clauses {
-        for path in &clause.default_paths {
+        for path in &clause.pattern_paths {
             if let Some(value) = at_path(expr, path) {
                 walk(value, Region::Formal, out);
             }
@@ -340,7 +340,7 @@ fn class_member(
     {
         walk(key, surrounding, out);
     }
-    for path in &member.default_paths {
+    for path in &member.pattern_paths {
         if let Some(value) = at_path(root, path) {
             walk(value, Region::Formal, out);
         }

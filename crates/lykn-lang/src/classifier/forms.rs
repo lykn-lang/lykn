@@ -854,7 +854,7 @@ fn walk_no_else_if_expression(expr: &SExpr, position: ExprUse, out: &mut Vec<Dia
                     if let Ok(SurfaceForm::Let { bindings, body, .. }) = classify_form(expr) {
                         for binding in &bindings {
                             for value in
-                                crate::lexical_regions::pattern_default_values(&binding.name)
+                                crate::lexical_regions::pattern_expression_values(&binding.name)
                             {
                                 walk_no_else_if_expression(value, ExprUse::Value, out);
                             }
@@ -1084,7 +1084,7 @@ fn walk_try_args(args: &[SExpr], position: ExprUse, out: &mut Vec<Diagnostic>) {
         match items.first().and_then(SExpr::as_atom) {
             Some("catch") => {
                 if let Some(binding) = items.get(1) {
-                    for value in crate::lexical_regions::pattern_default_values(binding) {
+                    for value in crate::lexical_regions::pattern_expression_values(binding) {
                         walk_no_else_if_expression(value, ExprUse::Value, out);
                     }
                 }

@@ -1,0 +1,2 @@
+(func value :args () :body
+  (try (throw (object (answer 41))) (catch (object (alias (computed (await "answer")) answer)) answer)))

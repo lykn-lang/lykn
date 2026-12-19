@@ -425,7 +425,7 @@ fn walk(form: &SExpr, out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
                 .map(|site| site.name.clone()),
         );
         for clause in &layout.clauses {
-            for path in &clause.default_paths {
+            for path in &clause.pattern_paths {
                 if let Some(default) = crate::lexical_regions::at_path(form, path) {
                     walk(default, out, &mut function_scope);
                 }
@@ -554,7 +554,7 @@ fn walk_class_member_regions(
     out.extend(sites.iter().cloned());
     let mut method_scope = class_scope.to_vec();
     method_scope.extend(sites.iter().map(|site| site.name.clone()));
-    for path in &member.default_paths {
+    for path in &member.pattern_paths {
         if let Some(value) = crate::lexical_regions::at_path(root, path) {
             walk(value, out, &mut method_scope);
         }
@@ -602,7 +602,7 @@ fn walk_source_function(form: &SExpr, out: &mut Vec<BindingSite>, scope: &[Strin
                     .filter_map(|site| site.atom.as_atom().map(str::to_string)),
             );
         }
-        for path in &clause.default_paths {
+        for path in &clause.pattern_paths {
             if let Some(value) = crate::lexical_regions::at_path(form, path) {
                 walk(value, out, &mut clause_scope);
             }
@@ -645,7 +645,7 @@ fn walk_typed_function(form: &SExpr, out: &mut Vec<BindingSite>, scope: &mut Vec
                     .filter_map(|site| site.atom.as_atom().map(str::to_string)),
             );
         }
-        for path in &clause.default_paths {
+        for path in &clause.pattern_paths {
             if let Some(default) = crate::lexical_regions::at_path(form, path) {
                 walk(default, out, scope);
             }
@@ -743,6 +743,12 @@ fn walk_pattern_defaults(
     scope: &mut Vec<String>,
     grammar: PatternGrammar,
 ) {
+    if grammar == PatternGrammar::BindingPattern {
+        for value in crate::lexical_regions::pattern_expression_values(pattern) {
+            walk(value, out, scope);
+        }
+        return;
+    }
     let SExpr::List { values, .. } = pattern else {
         return;
     };

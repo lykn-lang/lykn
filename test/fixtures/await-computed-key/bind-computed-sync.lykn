@@ -1,0 +1,3 @@
+(func value :args () :body
+  (bind (object (alias (computed (await "answer")) answer)) (object))
+  answer)

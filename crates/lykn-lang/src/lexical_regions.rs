@@ -16,10 +16,30 @@ pub(crate) enum FunctionGrammar {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct OccurrencePath(pub(crate) Vec<usize>);
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PatternRole {
+    Default,
+    ComputedKey,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct PatternPath {
+    pub(crate) path: OccurrencePath,
+    pub(crate) role: PatternRole,
+}
+
+impl std::ops::Deref for PatternPath {
+    type Target = OccurrencePath;
+
+    fn deref(&self) -> &Self::Target {
+        &self.path
+    }
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct FunctionClauseRegions {
     pub(crate) params_path: Option<OccurrencePath>,
-    pub(crate) default_paths: Vec<OccurrencePath>,
+    pub(crate) pattern_paths: Vec<PatternPath>,
     pub(crate) pre_paths: Vec<OccurrencePath>,
     pub(crate) body_paths: Vec<OccurrencePath>,
     pub(crate) post_paths: Vec<OccurrencePath>,
@@ -49,7 +69,7 @@ pub(crate) struct ClassMemberRegions {
     pub(crate) grammar: ClassMemberGrammar,
     pub(crate) inner: Option<Box<ClassMemberRegions>>,
     pub(crate) params_path: Option<OccurrencePath>,
-    pub(crate) default_paths: Vec<OccurrencePath>,
+    pub(crate) pattern_paths: Vec<PatternPath>,
     pub(crate) body_paths: Vec<OccurrencePath>,
     pub(crate) init_paths: Vec<OccurrencePath>,
 }
@@ -189,7 +209,7 @@ pub(crate) fn source_function_regions(form: &SExpr, generator: bool) -> Option<F
     } else {
         clauses.push(FunctionClauseRegions {
             params_path: None,
-            default_paths: Vec::new(),
+            pattern_paths: Vec::new(),
             pre_paths: Vec::new(),
             body_paths: (2..values.len())
                 .map(|index| OccurrencePath(vec![index]))
@@ -233,14 +253,14 @@ pub(crate) fn function_regions(form: &SExpr) -> Option<FunctionRegions> {
         .get(params_index)
         .filter(|value| matches!(value, SExpr::List { .. }))
         .map(|_| OccurrencePath(vec![params_index]));
-    let default_paths = params_path
+    let pattern_paths = params_path
         .as_ref()
         .and_then(|path| at_path(form, path).map(|params| (params, path)))
         .map(|(params, path)| {
             if grammar == FunctionGrammar::Kernel {
-                binding_default_paths(params, path)
+                binding_pattern_paths(params, path)
             } else {
-                typed_default_paths(params, path)
+                typed_pattern_paths(params, path)
             }
         })
         .unwrap_or_default();
@@ -257,7 +277,7 @@ pub(crate) fn function_regions(form: &SExpr) -> Option<FunctionRegions> {
         name_path,
         clauses: vec![FunctionClauseRegions {
             params_path,
-            default_paths,
+            pattern_paths,
             pre_paths: Vec::new(),
             body_paths,
             post_paths: Vec::new(),
@@ -294,9 +314,9 @@ fn source_clause_regions(
             path.push(range.value_start + root_offset);
             OccurrencePath(path)
         });
-    let default_paths = params_path.as_ref().map_or_else(Vec::new, |path| {
+    let pattern_paths = params_path.as_ref().map_or_else(Vec::new, |path| {
         at_path_from_items(items, path, &clause_path, root_offset)
-            .map(|params| typed_default_paths(params, path))
+            .map(|params| typed_pattern_paths(params, path))
             .unwrap_or_default()
     });
     let body_paths = value_paths("body");
@@ -305,7 +325,7 @@ fn source_clause_regions(
     }
     Some(FunctionClauseRegions {
         params_path,
-        default_paths,
+        pattern_paths,
         pre_paths: value_paths("pre"),
         body_paths,
         post_paths: value_paths("post"),
@@ -323,7 +343,7 @@ fn at_path_from_items<'a>(
     items.get(relative_index)
 }
 
-fn typed_default_paths(params: &SExpr, params_path: &OccurrencePath) -> Vec<OccurrencePath> {
+fn typed_pattern_paths(params: &SExpr, params_path: &OccurrencePath) -> Vec<PatternPath> {
     let SExpr::List { values, .. } = params else {
         return Vec::new();
     };
@@ -331,12 +351,12 @@ fn typed_default_paths(params: &SExpr, params_path: &OccurrencePath) -> Vec<Occu
     for (index, param) in values.iter().enumerate() {
         let mut path = params_path.0.clone();
         path.push(index);
-        collect_default_paths(param, &path, true, &mut out);
+        collect_pattern_paths(param, &path, true, &mut out);
     }
     out
 }
 
-fn collect_default_paths(node: &SExpr, path: &[usize], typed: bool, out: &mut Vec<OccurrencePath>) {
+fn collect_pattern_paths(node: &SExpr, path: &[usize], typed: bool, out: &mut Vec<PatternPath>) {
     let SExpr::List { values, .. } = node else {
         return;
     };
@@ -346,19 +366,22 @@ fn collect_default_paths(node: &SExpr, path: &[usize], typed: bool, out: &mut Ve
             if values.get(value_index).is_some() {
                 let mut value_path = path.to_vec();
                 value_path.push(value_index);
-                out.push(OccurrencePath(value_path));
+                out.push(PatternPath {
+                    path: OccurrencePath(value_path),
+                    role: PatternRole::Default,
+                });
             }
             if !typed && values.get(1).is_some() {
                 let mut nested = path.to_vec();
                 nested.push(1);
-                collect_default_paths(&values[1], &nested, typed, out);
+                collect_pattern_paths(&values[1], &nested, typed, out);
             }
         }
         Some("rest") | Some("spread") if !typed => {
             if let Some(nested) = values.get(1) {
                 let mut nested_path = path.to_vec();
                 nested_path.push(1);
-                collect_default_paths(nested, &nested_path, typed, out);
+                collect_pattern_paths(nested, &nested_path, typed, out);
             }
         }
         Some("rest") => {
@@ -366,7 +389,7 @@ fn collect_default_paths(node: &SExpr, path: &[usize], typed: bool, out: &mut Ve
             if let Some(nested) = values.get(nested_index) {
                 let mut nested_path = path.to_vec();
                 nested_path.push(nested_index);
-                collect_default_paths(nested, &nested_path, typed, out);
+                collect_pattern_paths(nested, &nested_path, typed, out);
             }
         }
         Some("array" | "object") => {
@@ -378,22 +401,37 @@ fn collect_default_paths(node: &SExpr, path: &[usize], typed: bool, out: &mut Ve
                 member_path.push(index);
                 match parts.first().and_then(SExpr::as_atom) {
                     Some("default" | "rest" | "array" | "object") => {
-                        collect_default_paths(member, &member_path, typed, out)
+                        collect_pattern_paths(member, &member_path, typed, out)
                     }
                     Some("spread") if !typed => {
-                        collect_default_paths(member, &member_path, typed, out)
+                        collect_pattern_paths(member, &member_path, typed, out)
                     }
                     Some("alias") => {
+                        if !typed
+                            && let Some(key) = parts.get(1).and_then(SExpr::as_list)
+                            && key.first().and_then(SExpr::as_atom) == Some("computed")
+                            && key.get(1).is_some()
+                        {
+                            let mut key_path = member_path.clone();
+                            key_path.extend([1, 1]);
+                            out.push(PatternPath {
+                                path: OccurrencePath(key_path),
+                                role: PatternRole::ComputedKey,
+                            });
+                        }
                         let nested_index = if typed { 3 } else { 2 };
                         if let Some(nested) = parts.get(nested_index) {
                             let mut nested_path = member_path.clone();
                             nested_path.push(nested_index);
-                            collect_default_paths(nested, &nested_path, typed, out);
+                            collect_pattern_paths(nested, &nested_path, typed, out);
                         }
                         if !typed && parts.get(3).is_some() {
                             let mut value_path = member_path;
                             value_path.push(3);
-                            out.push(OccurrencePath(value_path));
+                            out.push(PatternPath {
+                                path: OccurrencePath(value_path),
+                                role: PatternRole::Default,
+                            });
                         }
                     }
                     _ => {}
@@ -442,7 +480,7 @@ fn class_member_regions(member: &SExpr, path: Vec<usize>) -> ClassMemberRegions 
             grammar: ClassMemberGrammar::Opaque,
             inner: None,
             params_path: None,
-            default_paths: Vec::new(),
+            pattern_paths: Vec::new(),
             body_paths: Vec::new(),
             init_paths: Vec::new(),
         };
@@ -459,7 +497,7 @@ fn class_member_regions(member: &SExpr, path: Vec<usize>) -> ClassMemberRegions 
             grammar: ClassMemberGrammar::Wrapper,
             inner,
             params_path: None,
-            default_paths: Vec::new(),
+            pattern_paths: Vec::new(),
             body_paths: Vec::new(),
             init_paths: Vec::new(),
         };
@@ -475,7 +513,7 @@ fn class_member_regions(member: &SExpr, path: Vec<usize>) -> ClassMemberRegions 
             grammar: ClassMemberGrammar::Field,
             inner: None,
             params_path: None,
-            default_paths: Vec::new(),
+            pattern_paths: Vec::new(),
             body_paths: Vec::new(),
             init_paths,
         };
@@ -490,11 +528,11 @@ fn class_member_regions(member: &SExpr, path: Vec<usize>) -> ClassMemberRegions 
         .get(params_index)
         .filter(|params| matches!(params, SExpr::List { .. }))
         .map(|_| OccurrencePath([path.as_slice(), &[params_index]].concat()));
-    let default_paths = params_path
+    let pattern_paths = params_path
         .as_ref()
         .and_then(|params_path| {
             at_path(member, &OccurrencePath(vec![params_index]))
-                .map(|params| binding_default_paths(params, params_path))
+                .map(|params| binding_pattern_paths(params, params_path))
         })
         .unwrap_or_default();
     let body_paths = values
@@ -508,13 +546,13 @@ fn class_member_regions(member: &SExpr, path: Vec<usize>) -> ClassMemberRegions 
         grammar,
         inner: None,
         params_path,
-        default_paths,
+        pattern_paths,
         body_paths,
         init_paths: Vec::new(),
     }
 }
 
-fn binding_default_paths(params: &SExpr, params_path: &OccurrencePath) -> Vec<OccurrencePath> {
+fn binding_pattern_paths(params: &SExpr, params_path: &OccurrencePath) -> Vec<PatternPath> {
     let SExpr::List { values, .. } = params else {
         return Vec::new();
     };
@@ -522,39 +560,45 @@ fn binding_default_paths(params: &SExpr, params_path: &OccurrencePath) -> Vec<Oc
     for (index, param) in values.iter().enumerate() {
         let mut path = params_path.0.clone();
         path.push(index);
-        collect_default_paths(param, &path, false, &mut out);
+        collect_pattern_paths(param, &path, false, &mut out);
     }
     out
 }
 
-pub(crate) fn raw_binding_default_paths(
+pub(crate) fn raw_binding_pattern_paths(
     root: &SExpr,
     params_path: &OccurrencePath,
-) -> Vec<OccurrencePath> {
+) -> Vec<PatternPath> {
     at_path(root, params_path)
-        .map(|params| binding_default_paths(params, params_path))
+        .map(|params| binding_pattern_paths(params, params_path))
         .unwrap_or_default()
 }
 
-/// Return the raw kernel default expressions and their child paths within one
+pub(crate) fn raw_pattern_paths(pattern: &SExpr) -> Vec<PatternPath> {
+    let mut paths = Vec::new();
+    collect_pattern_paths(pattern, &[], false, &mut paths);
+    paths
+}
+
+/// Return raw kernel pattern expressions and their child paths within one
 /// parameter list. Classified class members retain the parameter list but not
-/// its enclosing class tree, so this keeps the shared default projection while
+/// its enclosing class tree, so this keeps the shared projection while
 /// letting that consumer attach its own member locator.
-pub(crate) fn binding_default_values(params: &SExpr) -> Vec<(Vec<usize>, &SExpr)> {
+pub(crate) fn binding_expression_values(params: &SExpr) -> Vec<(PatternRole, Vec<usize>, &SExpr)> {
     let root = OccurrencePath(Vec::new());
-    binding_default_paths(params, &root)
+    binding_pattern_paths(params, &root)
         .into_iter()
         .filter_map(|path| {
             let value = at_path(params, &path)?;
-            Some((path.0, value))
+            Some((path.role, path.path.0, value))
         })
         .collect()
 }
 
-/// Project executable defaults from a single raw binding pattern.
-pub(crate) fn pattern_default_values(pattern: &SExpr) -> Vec<&SExpr> {
+/// Project executable expressions from a single raw binding pattern.
+pub(crate) fn pattern_expression_values(pattern: &SExpr) -> Vec<&SExpr> {
     let mut paths = Vec::new();
-    collect_default_paths(pattern, &[], false, &mut paths);
+    collect_pattern_paths(pattern, &[], false, &mut paths);
     paths
         .iter()
         .filter_map(|path| at_path(pattern, path))
@@ -575,12 +619,39 @@ mod tests {
     use crate::reader;
 
     #[test]
+    fn computed_keys_and_defaults_retain_roles_and_paths() {
+        let forms = reader::read(
+            "(object (alias (computed (key)) (object (alias static x (inner))) (outer)) (alias await y (last)))",
+        )
+        .expect("pattern parses");
+        let slots = raw_pattern_paths(&forms[0]);
+        let projected = slots
+            .iter()
+            .map(|slot| {
+                (
+                    slot.role,
+                    at_path(&forms[0], &slot.path).expect("slot").to_string(),
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            projected,
+            vec![
+                (PatternRole::ComputedKey, "(key)".to_string()),
+                (PatternRole::Default, "(inner)".to_string()),
+                (PatternRole::Default, "(outer)".to_string()),
+                (PatternRole::Default, "(last)".to_string()),
+            ]
+        );
+    }
+
+    #[test]
     fn raw_pattern_defaults_project_nested_alias_rest_and_spread() {
         let forms = reader::read(
             "(spread (object (alias key (array (rest (default x (inner)))) (outer)) (default y (fallback))))",
         )
         .expect("raw pattern parses");
-        let values = pattern_default_values(&forms[0])
+        let values = pattern_expression_values(&forms[0])
             .into_iter()
             .map(ToString::to_string)
             .collect::<Vec<_>>();
@@ -595,9 +666,9 @@ mod tests {
         .expect("spread parameter parses");
         let regions = function_regions(&forms[0]).expect("kernel arrow regions");
         let clause = &regions.clauses[0];
-        assert_eq!(clause.default_paths.len(), 2);
+        assert_eq!(clause.pattern_paths.len(), 2);
         let values = clause
-            .default_paths
+            .pattern_paths
             .iter()
             .filter_map(|path| at_path(&forms[0], path))
             .map(ToString::to_string)

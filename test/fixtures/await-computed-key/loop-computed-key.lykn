@@ -1,0 +1,2 @@
+(func value :args () :body
+  (kernel:for-of (object (alias (computed (await "answer")) answer)) (array (object (answer 41))) (console:log answer)))

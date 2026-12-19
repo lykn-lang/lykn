@@ -232,14 +232,40 @@ fn expand_children_scoped(
         return expand_object_properties(values, deno, env, scope);
     }
     match crate::resolver::scope_plan(form, scope) {
+        crate::resolver::ScopePlan::Sequence
+            if crate::resolver::single_binding_index(values).is_some() =>
+        {
+            let index = crate::resolver::single_binding_index(values).unwrap_or(1);
+            let mut out = Vec::with_capacity(values.len());
+            for (i, child) in values.iter().enumerate() {
+                if i == index {
+                    out.push(expand_binding_pattern_expressions(
+                        child.clone(),
+                        deno,
+                        env,
+                        scope,
+                    )?);
+                } else if let Some(expanded) = expand_expr(child.clone(), deno, env, scope)? {
+                    out.push(expanded);
+                }
+            }
+            Ok(out)
+        }
         crate::resolver::ScopePlan::Sequence => expand_seq(values, deno, env, scope),
         crate::resolver::ScopePlan::Body { names, body_start } => {
             let split = body_start.min(values.len());
             let mut out = Vec::with_capacity(values.len());
             // Pre-body children (initializer / iterable / scrutinee): the
             // binding is not yet in scope.
-            for sub in &values[..split] {
-                if let Some(e) = expand_expr(sub.clone(), deno, env, scope)? {
+            for (index, sub) in values[..split].iter().enumerate() {
+                if index == 1 && crate::resolver::has_body_pattern(values) {
+                    out.push(expand_binding_pattern_expressions(
+                        sub.clone(),
+                        deno,
+                        env,
+                        scope,
+                    )?);
+                } else if let Some(e) = expand_expr(sub.clone(), deno, env, scope)? {
                     out.push(e);
                 }
             }
@@ -262,9 +288,12 @@ fn expand_children_scoped(
                     }
                     next_index += 1;
                 }
-                if let Some(e) = expand_expr(values[slot.name_index].clone(), deno, env, scope)? {
-                    out.push(e);
-                }
+                out.push(expand_binding_pattern_expressions(
+                    values[slot.name_index].clone(),
+                    deno,
+                    env,
+                    scope,
+                )?);
                 next_index = slot.name_index + 1;
 
                 while next_index < slot.value_index {
@@ -304,7 +333,7 @@ fn expand_children_scoped(
             let mark = scope.len();
             let mut expanded_items = items.clone();
             for slot in slots {
-                expanded_items[slot.name_index] = expand_binding_pattern_defaults(
+                expanded_items[slot.name_index] = expand_binding_pattern_expressions(
                     items[slot.name_index].clone(),
                     deno,
                     env,
@@ -449,50 +478,21 @@ fn expand_object_properties(
     Ok(out)
 }
 
-fn expand_binding_pattern_defaults(
+fn expand_binding_pattern_expressions(
     pattern: SExpr,
     deno: &mut DenoSubprocess,
     env: &MacroEnv,
     scope: &mut Vec<String>,
 ) -> Result<SExpr, LyknError> {
-    let SExpr::List { mut values, span } = pattern else {
-        return Ok(pattern);
-    };
-    let head = values.first().and_then(SExpr::as_atom);
-    if head == Some("default") {
-        if let Some(binding) = values.get(1).cloned() {
-            values[1] = expand_binding_pattern_defaults(binding, deno, env, scope)?;
-        }
-        if let Some(default) = values.get(2).cloned() {
-            values[2] = expand_expr(default, deno, env, scope)?.unwrap_or(values[2].clone());
-        }
-    } else if head == Some("rest") {
-        if let Some(binding) = values.get(1).cloned() {
-            values[1] = expand_binding_pattern_defaults(binding, deno, env, scope)?;
-        }
-    } else if matches!(head, Some("array" | "object")) {
-        for member in values.iter_mut().skip(1) {
-            let SExpr::List { values: parts, .. } = member else {
-                continue;
-            };
-            match parts.first().and_then(SExpr::as_atom) {
-                Some("default" | "rest" | "array" | "object") => {
-                    *member = expand_binding_pattern_defaults(member.clone(), deno, env, scope)?;
-                }
-                Some("alias") => {
-                    if let Some(binding) = parts.get(2).cloned() {
-                        parts[2] = expand_binding_pattern_defaults(binding, deno, env, scope)?;
-                    }
-                    if let Some(default) = parts.get(3).cloned() {
-                        parts[3] =
-                            expand_expr(default, deno, env, scope)?.unwrap_or(parts[3].clone());
-                    }
-                }
-                _ => {}
-            }
+    let mut out = pattern.clone();
+    for slot in crate::lexical_regions::raw_pattern_paths(&pattern) {
+        if let Some(value) = crate::lexical_regions::at_path(&pattern, &slot.path) {
+            let expanded =
+                expand_expr(value.clone(), deno, env, scope)?.unwrap_or_else(|| value.clone());
+            out = replace_at_path(&out, &slot.path.0, expanded);
         }
     }
-    Ok(SExpr::List { values, span })
+    Ok(out)
 }
 
 fn expand_source_function(
@@ -527,7 +527,7 @@ fn expand_source_function(
                     .filter_map(|site| site.atom.as_atom().map(str::to_string)),
             );
         }
-        for path in &clause.default_paths {
+        for path in &clause.pattern_paths {
             expand_selected_path(form, &mut out, path, deno, env, scope)?;
         }
         if let Some(path) = clause.pre_paths.first() {
@@ -618,7 +618,7 @@ fn expand_class_member(
             .filter(|site| site.kind.shadows_values())
             .filter_map(|site| site.atom.as_atom().map(str::to_string)),
     );
-    for path in &layout.default_paths {
+    for path in &layout.pattern_paths {
         expand_selected_path(root, out, path, deno, env, class_scope)?;
     }
     for path in &layout.body_paths {

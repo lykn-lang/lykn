@@ -403,6 +403,20 @@ fn resolve_form(
                 head.as_atom() == Some("match") && head.name_res() != NameRes::Unresolved
             });
             let new_values = match plan {
+                ScopePlan::Sequence if single_binding_index(values).is_some() => {
+                    let index = single_binding_index(values).unwrap_or(1);
+                    values
+                        .iter()
+                        .enumerate()
+                        .map(|(i, child)| {
+                            if i == index {
+                                resolve_binding_pattern(child, scope, &child_defs)
+                            } else {
+                                resolve_form(child, scope, &child_defs)
+                            }
+                        })
+                        .collect()
+                }
                 ScopePlan::Sequence if tagged_match_head => {
                     let mut resolved = Vec::with_capacity(values.len());
                     resolved.push(values[0].clone());
@@ -530,7 +544,7 @@ fn resolve_source_function(
             );
             out = replace_at_path(&out, &params_path.0, resolve_pattern(params, &occurrences));
         }
-        for path in &clause.default_paths {
+        for path in &clause.pattern_paths {
             if let Some(value) = crate::lexical_regions::at_path(form, path) {
                 let resolved = resolve_form(value, &mut clause_scope, def_occurrences);
                 out = replace_at_path(&out, &path.0, resolved);
@@ -649,7 +663,7 @@ fn resolve_class_member(
             .filter_map(|occurrence| occurrence.atom.as_atom().map(str::to_string)),
     );
     *out = replace_at_path(out, &params_path.0, resolve_pattern(params, &occurrences));
-    for path in &layout.default_paths {
+    for path in &layout.pattern_paths {
         if let Some(value) = crate::lexical_regions::at_path(root, path) {
             *out = replace_at_path(
                 out,
@@ -726,6 +740,47 @@ fn resolve_pattern(pattern: &SExpr, occurrences: &[BindingOccurrence<'_>]) -> SE
     }
 }
 
+/// Resolve only executable slots of a binding pattern. Static keys and
+/// binding syntax must not be dispatched as expressions.
+fn resolve_binding_pattern(
+    pattern: &SExpr,
+    scope: &mut Vec<String>,
+    occurrences: &[BindingOccurrence<'_>],
+) -> SExpr {
+    let mut out = resolve_pattern(pattern, occurrences);
+    for slot in crate::lexical_regions::raw_pattern_paths(pattern) {
+        if let Some(value) = crate::lexical_regions::at_path(pattern, &slot.path) {
+            out = replace_at_path(&out, &slot.path.0, resolve_form(value, scope, occurrences));
+        }
+    }
+    out
+}
+
+pub(crate) fn single_binding_index(values: &[SExpr]) -> Option<usize> {
+    let head = values.first().and_then(SExpr::as_form_head)?;
+    match head {
+        "bind" if values.len() == 3 => Some(1),
+        "bind" if values.len() == 4 && values[1].is_keyword() => Some(2),
+        "const" | "var" | "kernel:const" | "kernel:let" | "kernel:var" if values.len() >= 3 => {
+            Some(1)
+        }
+        "let" if values.len() >= 3 && scoped_let_slots(values).is_none() => Some(1),
+        _ => None,
+    }
+}
+
+pub(crate) fn has_body_pattern(values: &[SExpr]) -> bool {
+    values
+        .first()
+        .and_then(SExpr::as_form_head)
+        .is_some_and(|head| {
+            matches!(
+                head.strip_prefix("kernel:").unwrap_or(head),
+                "for-of" | "for-in" | "for-await-of" | "catch"
+            )
+        })
+}
+
 pub(crate) fn grouped_bind_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>> {
     if values.first().and_then(|e| e.as_atom()) != Some("bind") || values.len() < 5 {
         return None;
@@ -798,7 +853,7 @@ fn resolve_scoped_let(
     let mut resolved_items = items.clone();
     for slot in slots {
         resolved_items[slot.name_index] =
-            resolve_form(&items[slot.name_index], scope, def_occurrences);
+            resolve_binding_pattern(&items[slot.name_index], scope, def_occurrences);
         resolved_items[slot.value_index] =
             resolve_form(&items[slot.value_index], scope, def_occurrences);
         for site in binding_names_in_pattern(&items[slot.name_index], BindingKind::Bind) {
@@ -837,7 +892,7 @@ fn resolve_grouped_bind(
             next_index += 1;
         }
 
-        out.push(resolve_form(
+        out.push(resolve_binding_pattern(
             &values[slot.name_index],
             scope,
             def_occurrences,
@@ -885,8 +940,12 @@ fn resolve_split_at(
 ) -> Vec<SExpr> {
     let split = body_start.min(values.len());
     let mut out = Vec::with_capacity(values.len());
-    for child in &values[..split] {
-        out.push(resolve_form(child, scope, def_occurrences));
+    for (index, child) in values[..split].iter().enumerate() {
+        out.push(if index == 1 && has_body_pattern(values) {
+            resolve_binding_pattern(child, scope, def_occurrences)
+        } else {
+            resolve_form(child, scope, def_occurrences)
+        });
     }
     if split < values.len() {
         let mark = scope.len();
@@ -980,13 +1039,31 @@ fn shadow_seq(forms: &[SExpr], scope: &mut Vec<String>, out: &mut Vec<BindingSit
 fn shadow_form(form: &SExpr, scope: &mut Vec<String>, out: &mut Vec<BindingSite>) {
     match form {
         SExpr::List { values, .. } => match scope_plan(form, scope) {
+            ScopePlan::Sequence if single_binding_index(values).is_some() => {
+                let index = single_binding_index(values).unwrap_or(1);
+                for (i, child) in values.iter().enumerate() {
+                    if i == index {
+                        for value in crate::lexical_regions::pattern_expression_values(child) {
+                            shadow_form(value, scope, out);
+                        }
+                    } else {
+                        shadow_form(child, scope, out);
+                    }
+                }
+            }
             ScopePlan::Sequence => shadow_seq(values, scope, out),
             ScopePlan::Body { names, body_start } => {
                 let split = body_start.min(values.len());
                 // Pre-body children (initializer / iterable / scrutinee): the
                 // binding is not yet in scope.
-                for child in &values[..split] {
-                    shadow_form(child, scope, out);
+                for (index, child) in values[..split].iter().enumerate() {
+                    if index == 1 && has_body_pattern(values) {
+                        for value in crate::lexical_regions::pattern_expression_values(child) {
+                            shadow_form(value, scope, out);
+                        }
+                    } else {
+                        shadow_form(child, scope, out);
+                    }
                 }
                 if split < values.len() {
                     // The body binding shadows if its name is already bound
@@ -1091,7 +1168,9 @@ fn shadow_source_function(
             }
             scope.extend(sites.into_iter().map(|site| site.project().name));
         }
-        shadow_paths(form, &clause.default_paths, scope, out, false);
+        for slot in &clause.pattern_paths {
+            shadow_paths(form, std::slice::from_ref(&slot.path), scope, out, false);
+        }
         shadow_paths(
             form,
             &clause.pre_paths.iter().take(1).cloned().collect::<Vec<_>>(),
@@ -1169,7 +1248,9 @@ fn shadow_class_member(
         }
     }
     scope.extend(sites.into_iter().map(|site| site.project().name));
-    shadow_paths(form, &member.default_paths, scope, out, false);
+    for slot in &member.pattern_paths {
+        shadow_paths(form, std::slice::from_ref(&slot.path), scope, out, false);
+    }
     shadow_paths(form, &member.body_paths, scope, out, true);
     scope.truncate(mark);
 }
@@ -1212,7 +1293,9 @@ fn shadow_grouped_bind(
             shadow_form(&values[next_index], scope, out);
             next_index += 1;
         }
-        shadow_form(&values[slot.name_index], scope, out);
+        for value in crate::lexical_regions::pattern_expression_values(&values[slot.name_index]) {
+            shadow_form(value, scope, out);
+        }
         next_index = slot.name_index + 1;
 
         while next_index < slot.value_index {
@@ -1250,7 +1333,9 @@ fn shadow_scoped_let(
     for slot in slots {
         shadow_form(&items[slot.value_index], scope, out);
         let pattern = &items[slot.name_index];
-        shadow_form(pattern, scope, out);
+        for value in crate::lexical_regions::pattern_expression_values(pattern) {
+            shadow_form(value, scope, out);
+        }
         for site in binding_names_in_pattern(pattern, BindingKind::Bind) {
             if scope[..mark].iter().any(|name| name == &site.name) {
                 out.push(site.clone());

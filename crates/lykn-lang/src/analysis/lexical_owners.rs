@@ -48,11 +48,20 @@ enum FunctionPathStep {
         parameter: usize,
         nested: Vec<usize>,
     },
+    ParameterComputedKey {
+        clause: usize,
+        parameter: usize,
+        nested: Vec<usize>,
+    },
     Precondition {
         clause: usize,
     },
     Postcondition {
         clause: usize,
+    },
+    ModuleBindPattern {
+        pair: usize,
+        nested: Vec<usize>,
     },
     ModuleBindInitializer {
         pair: usize,
@@ -703,6 +712,18 @@ impl LexicalOwners {
             &visible,
             &locator.nested(FunctionPathStep::ModuleBindInitializer { pair }),
         );
+        for slot in crate::lexical_regions::raw_pattern_paths(pattern) {
+            if let Some(value) = crate::lexical_regions::at_path(pattern, &slot.path) {
+                self.observe_expr(
+                    value,
+                    &visible,
+                    &locator.nested(FunctionPathStep::ModuleBindPattern {
+                        pair,
+                        nested: slot.path.0,
+                    }),
+                );
+            }
+        }
         self.visible = visible;
         let owner = alias_owner(pattern, value, &self.visible, &self.forward_owners);
         record_root_pattern(
@@ -951,6 +972,18 @@ impl LexicalOwners {
                 scope,
                 &locator.nested(FunctionPathStep::BindInitializer { pair }),
             );
+            for expression_slot in crate::lexical_regions::raw_pattern_paths(pattern) {
+                if let Some(value) = crate::lexical_regions::at_path(pattern, &expression_slot.path)
+                {
+                    self.observe_expr(
+                        value,
+                        scope,
+                        &locator.nested(FunctionPathStep::RawPath(
+                            [vec![slot.name_index], expression_slot.path.0].concat(),
+                        )),
+                    );
+                }
+            }
             let owner = alias_owner(pattern, value, scope, &self.forward_owners);
             introduce_pattern(pattern, owner, scope);
         }
@@ -1548,7 +1581,19 @@ impl LexicalOwners {
                     .skip(1)
                     .take(body_start.saturating_sub(1))
                 {
-                    if index == 1 && matches!(head, Some("for-of" | "for-in" | "for-await-of")) {
+                    if index == 1 && resolver::has_body_pattern(values) {
+                        for slot in crate::lexical_regions::raw_pattern_paths(child) {
+                            if let Some(value) = crate::lexical_regions::at_path(child, &slot.path)
+                            {
+                                self.observe_expr(
+                                    value,
+                                    scope,
+                                    &locator.nested(FunctionPathStep::RawPath(
+                                        [vec![index], slot.path.0].concat(),
+                                    )),
+                                );
+                            }
+                        }
                         continue;
                     }
                     self.observe_expr(
@@ -1608,6 +1653,19 @@ impl LexicalOwners {
                         &let_scope,
                         &locator.nested(FunctionPathStep::BindInitializer { pair }),
                     );
+                    for expression_slot in crate::lexical_regions::raw_pattern_paths(pattern) {
+                        if let Some(value) =
+                            crate::lexical_regions::at_path(pattern, &expression_slot.path)
+                        {
+                            self.observe_expr(
+                                value,
+                                &let_scope,
+                                &locator.nested(FunctionPathStep::RawPath(
+                                    [vec![1, slot.name_index], expression_slot.path.0].concat(),
+                                )),
+                            );
+                        }
+                    }
                     let owner = alias_owner(pattern, value, &let_scope, &self.forward_owners);
                     introduce_pattern(pattern, owner, &mut let_scope);
                 }
@@ -1787,13 +1845,17 @@ impl LexicalOwners {
                         catch_scope.insert(site.name, None);
                     }
                 }
-                self.observe_expr(
-                    pattern,
-                    scope,
-                    &locator
-                        .nested(FunctionPathStep::Child(index))
-                        .nested(FunctionPathStep::Child(1)),
-                );
+                for slot in crate::lexical_regions::raw_pattern_paths(pattern) {
+                    if let Some(value) = crate::lexical_regions::at_path(pattern, &slot.path) {
+                        self.observe_expr(
+                            value,
+                            scope,
+                            &locator.nested(FunctionPathStep::RawPath(
+                                [vec![index, 1], slot.path.0].concat(),
+                            )),
+                        );
+                    }
+                }
             }
             self.observe_sequence(
                 items
@@ -1857,12 +1919,12 @@ impl LexicalOwners {
                         clause_scope.insert(site.name, None);
                     }
                 }
-                for default in crate::lexical_regions::raw_binding_default_paths(raw, params_path) {
+                for default in crate::lexical_regions::raw_binding_pattern_paths(raw, params_path) {
                     if let Some(value) = crate::lexical_regions::at_path(raw, &default) {
                         self.observe_expr(
                             value,
                             &clause_scope,
-                            &locator.nested(FunctionPathStep::RawPath(default.0)),
+                            &locator.nested(FunctionPathStep::RawPath(default.0.clone())),
                         );
                     }
                 }
@@ -2061,7 +2123,7 @@ impl LexicalOwners {
                             }
                         }
                         if let Some(region) = region {
-                            for path in &region.default_paths {
+                            for path in &region.pattern_paths {
                                 if let Some(value) =
                                     raw.and_then(|form| crate::lexical_regions::at_path(form, path))
                                 {
@@ -2074,16 +2136,27 @@ impl LexicalOwners {
                                 }
                             }
                         } else {
-                            for (nested, value) in
-                                crate::lexical_regions::binding_default_values(params)
+                            for (role, nested, value) in
+                                crate::lexical_regions::binding_expression_values(params)
                             {
                                 self.observe_expr(
                                     value,
                                     &method_scope,
-                                    &member_locator.nested(FunctionPathStep::ParameterDefault {
-                                        clause: 0,
-                                        parameter: nested.first().copied().unwrap_or(0),
-                                        nested: nested.into_iter().skip(1).collect(),
+                                    &member_locator.nested(match role {
+                                        crate::lexical_regions::PatternRole::Default => {
+                                            FunctionPathStep::ParameterDefault {
+                                                clause: 0,
+                                                parameter: nested.first().copied().unwrap_or(0),
+                                                nested: nested.into_iter().skip(1).collect(),
+                                            }
+                                        }
+                                        crate::lexical_regions::PatternRole::ComputedKey => {
+                                            FunctionPathStep::ParameterComputedKey {
+                                                clause: 0,
+                                                parameter: nested.first().copied().unwrap_or(0),
+                                                nested: nested.into_iter().skip(1).collect(),
+                                            }
+                                        }
                                     }),
                                 );
                             }

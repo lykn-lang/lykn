@@ -266,3 +266,151 @@ fn admits_executable_and_data_controls() {
         }
     }
 }
+
+#[test]
+fn computed_binding_keys_obey_their_execution_region() {
+    // Exact independently reviewed counterexamples from S01 correction01.
+    for (source, region) in [
+        (
+            include_str!("../../../test/fixtures/await-computed-key/computed-formal.lykn"),
+            "formal",
+        ),
+        (
+            include_str!("../../../test/fixtures/await-computed-key/bind-computed-sync.lykn"),
+            "synchronous",
+        ),
+        (
+            include_str!("../../../test/fixtures/await-computed-key/const-computed-sync.lykn"),
+            "synchronous",
+        ),
+        (
+            include_str!("../../../test/fixtures/await-computed-key/method-computed-formal.lykn"),
+            "formal",
+        ),
+        (
+            include_str!("../../../test/fixtures/await-computed-key/loop-computed-key.lykn"),
+            "synchronous",
+        ),
+        (
+            include_str!("../../../test/fixtures/await-computed-key/macro-computed-formal.lykn"),
+            "formal",
+        ),
+        (
+            "(macro wait-key () `(await \"answer\")) (func f :args () :body (bind (object (alias (computed (wait-key)) answer)) (object)) answer)",
+            "synchronous",
+        ),
+        (
+            "(macro wait-key () `(await \"answer\")) (bind f (async (kernel:=> ((object (alias (computed (wait-key)) answer))) answer)))",
+            "formal",
+        ),
+    ] {
+        assert_rejected(source, region, "await");
+    }
+    for (source, expected) in [
+        (
+            include_str!("../../../test/fixtures/await-computed-key/computed-bound-head.lykn"),
+            "41\n",
+        ),
+        (
+            include_str!(
+                "../../../test/fixtures/await-computed-key/macro-computed-key-number.lykn"
+            ),
+            "41\n",
+        ),
+        (
+            "(macro key () `41) (bind (object (alias (computed (key)) answer)) (object (41 42))) (console:log answer)",
+            "42\n",
+        ),
+        (
+            "(macro key () `41) (bind x 1 (object (alias (computed (key)) answer)) (object (41 41))) (console:log (+ x answer))",
+            "42\n",
+        ),
+        (
+            "(macro key () `41) (console:log (let ((object (alias (computed (key)) answer)) (object (41 41))) answer))",
+            "41\n",
+        ),
+        (
+            "(func f :args () :body (bind (object (alias await answer)) (object (await 41))) answer) (console:log (f))",
+            "41\n",
+        ),
+        (
+            "(async (func f :args () :body (bind (object (alias (computed (await (Promise:resolve \"answer\"))) answer)) (object (answer 41))) answer)) (console:log (await (f)))",
+            "41\n",
+        ),
+    ] {
+        let temp = TempDir::new().expect("temporary directory");
+        let path = write_source(&temp, "positive-key", source);
+        let destination = temp.path().join("output.js");
+        let output = destination.to_str().expect("UTF-8 destination");
+        for flags in [
+            vec!["compile", &path, "-o", output],
+            vec!["compile", "--strip-assertions", &path, "-o", output],
+        ] {
+            let result = cli(&flags);
+            assert!(
+                result.status.success(),
+                "{source}: {}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            let run = Command::new("deno")
+                .args([
+                    "run",
+                    "--no-config",
+                    "--no-lock",
+                    "--cached-only",
+                    "--no-prompt",
+                ])
+                .arg(output)
+                .output()
+                .expect("Deno starts");
+            assert!(
+                run.status.success(),
+                "{source}: {}",
+                String::from_utf8_lossy(&run.stderr)
+            );
+            assert_eq!(String::from_utf8_lossy(&run.stdout), expected, "{source}");
+        }
+    }
+}
+
+#[test]
+fn computed_key_rejection_preserves_workspace_outputs() {
+    let temp = TempDir::new().expect("temporary directory");
+    let package = temp.path().join("packages/probe");
+    std::fs::create_dir_all(&package).expect("package directory");
+    std::fs::write(
+        temp.path().join("project.json"),
+        r#"{"workspace":["./packages/probe"],"imports":{}}"#,
+    )
+    .expect("workspace config");
+    std::fs::write(package.join("deno.json"), r#"{"name":"@example/await-probe","version":"0.0.0","exports":"./mod.lykn","lykn":{"kind":"runtime"}}"#)
+        .expect("package config");
+    std::fs::write(
+        package.join("mod.lykn"),
+        include_str!("../../../test/fixtures/await-computed-key/computed-formal.lykn"),
+    )
+    .expect("invalid source");
+    let output = temp.path().join("target/lykn/build/probe/mod.js");
+    std::fs::create_dir_all(output.parent().expect("parent")).expect("seed directory");
+    std::fs::write(&output, "seeded").expect("seed build output");
+    for command in ["build", "dist"] {
+        let result = Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .arg(command)
+            .current_dir(temp.path())
+            .output()
+            .expect("native CLI starts");
+        assert!(
+            !result.status.success(),
+            "{command} accepted invalid source"
+        );
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("formal initializer"),
+            "{command}: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        assert_eq!(
+            std::fs::read_to_string(&output).expect("seed preserved"),
+            "seeded"
+        );
+    }
+}
