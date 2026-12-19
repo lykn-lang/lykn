@@ -1,0 +1,48 @@
+---
+project: project15-named-options-and-filesystem
+arc: arc02-await-context-validation
+slice: slice02-public-await-authority
+status: planned
+version: "1.0"
+depends-on: [slice01-native-await-authority]
+---
+
+# Public Source lexical await authority
+
+Carry the independently accepted native lexical suspension policy into
+the public Source compiler and browser/fragment entry points. Diagnose
+direct and macro-introduced awaits in illegal execution regions before
+JavaScript output. Preserve nested independent async bodies, valid ESM
+and legal async control flow, and distinguish lexical authority from
+generated completion wrappers. This is one compiler policy on two
+implementations.
+
+The accepted native candidate and its independently replayed matrix
+become the frozen comparison at activation. Do not edit the native
+implementation unless evidence identifies a genuine shared contract
+correction and the coordinator records a bounded scope.
+
+Public expansion performs classification and lowering during pass2,
+prior to formal staging. Use an execution-region-aware expansion walk
+with actual source-callable and initializer role provenance where
+needed. Carry private information through existing occurrence cloning
+and deferred function/body transformations; generated wrappers must
+preserve their source region. Reuse existing lexical role/layout
+helpers and resolved dispatch. No additional source macro evaluation
+pass, general AST serialization redesign or changes to emitted valid
+program behavior.
+
+The current raw/lax and fragment routes may support different
+physical kernel inputs; inspect actual entry-point contracts and
+document supported admission. Validate new source diagnostics before
+writer emission through both public entry points. Include qualified
+owner/binding, macro import isolation, formal projection and
+previously accepted scoped-let/try controls.
+
+Use native/public composition on actual package and surface inputs;
+update examples and guidance as warranted. Codegen defects independently
+reproduced in the native gate remain separate records from this
+lexical-authority policy. Book changes belong to Arc04.
+
+Activate only after native S01 independent acceptance and source
+ancestry refresh.
