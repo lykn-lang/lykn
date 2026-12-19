@@ -2,20 +2,19 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 slice: slice02-await-and-named-options-book
-status: planned
-version: "1.0"
-depends-on: [slice01-macro-import-book, arc02-await-context-validation, arc03-named-options-fs/slice02-option-schema]
+status: active
+version: "1.1"
+depends-on: [slice01-macro-import-book, arc03-named-options-fs/slice02-option-schema]
 ---
 
-# Await and general named-option Book lessons
+# General named-option Book lessons
 
-After actual native/public await policy and generic option helper are
-independently accepted and composed, update relevant Book lessons on
-async function/lexical authority, generators and formals, macros,
+After the generic option helper is independently accepted, update
+relevant Book lessons on macros,
 named vs existing object-destructured argument idioms, and compile-time
 package companion construction. Use the extensive prior Book census
-and exact accepted source/API/docs. Keep the actual fs read/write
-contract for S03 Book once shipped source is independently accepted.
+and exact accepted source/API/docs. Keep lexical await policy and
+actual fs read/write contract for S03 Book once shipped source is accepted.
 Do not teach a universal named argument language feature.
 
 Work in dedicated Book source branch previously independently accepted
@@ -25,3 +24,8 @@ public compiler and package producer; normal chapter fences, Book
 tool tests, actual HTML/EPUB render and independent inspection.
 Preserve reader-facing source-shape decisions and explicit package/
 permission boundaries. No publication or deploy.
+
+Activated at accepted producer/schema source `5af89fb9` and
+accepted Arc01 compiler `ee3ee6e4`, Book task `755ac9f7`.
+This independent Book-only leg can advance during Arc02 S03.
+BA-01 await obligation moves to S03 Book in full.
