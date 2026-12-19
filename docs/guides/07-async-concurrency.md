@@ -474,7 +474,7 @@ each iteration.
 (async (func process-all :args (:array items :object opts) :returns :array :body
   (bind results (cell #a()))
   (for-of item items
-    (if (some-> opts :signal :aborted)
+    (if (and opts:signal opts:signal:aborted)
       (throw (new DOMException "Operation cancelled" "AbortError")))
     (bind processed (await (process-item item)))
     (swap! results (fn (:array r) (conj r processed))))
