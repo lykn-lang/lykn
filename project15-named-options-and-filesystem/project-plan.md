@@ -1,7 +1,7 @@
 ---
 project: project15-named-options-and-filesystem
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -70,6 +70,14 @@ reproduces the nine await cases on the previous release; the Book
 census records exact likely affected lessons. All project rows remain
 open until their own composition gates.
 
+Arc01 closes independently on source `ee3ee6e4` with FS-01 done.
+Both compiler paths support the portable explicit export/alias and
+module-instance registration contract at the accepted pin; existing
+legacy/cache/browser differences are explicit. Arc02 opens native
+lexical await validation with the prior nine-case evidence. FS-02–06
+remain open, including reusable companion bundling, library/package
+proof, source examples/guides, Book work and JSON handoff.
+
 ## Autonomous scope and ownership
 
 Duncan selected Autonomous Mode with Luna 6 High CC and independent
@@ -134,3 +142,5 @@ workflow must not wait unnecessarily on unrelated compiler projects.
 - 2026-12-19 v1.2 — Arc01 S01 independently accepts the portable
   explicit macro-import checkpoint and opens S02 for distinct surface
   registration identity. Retain original broader project gates.
+- 2026-12-19 v1.3 — Arc01 S02 and composition are independently
+  accepted, closing FS-01 and opening native await validation in Arc02.

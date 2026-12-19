@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 slice: slice01-native-await-authority
-status: prepared
-version: "1.0"
+status: active
+version: "1.1"
 depends-on: []
 ---
 
@@ -35,3 +35,8 @@ do not alter valid codegen/completion staging. Existing native raw/lax
 CLI modes use shared validation, so disposition those actual routes
 explicitly. Low-level raw writer APIs retain their documented
 admission boundary.
+
+Arc01 composed acceptance at source
+`ee3ee6e42f984605b121e0e45bed2694ef76b463` /
+`a81db06b1356f214bf349f5aae9f204943a27069` activates
+[cc-prompt.md](cc-prompt.md) after the fresh release ref check.

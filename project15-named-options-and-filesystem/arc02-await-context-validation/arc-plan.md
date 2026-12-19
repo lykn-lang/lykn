@@ -1,8 +1,8 @@
 ---
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
-status: planned
-version: "1.1"
+status: active
+version: "1.2"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity]
 ---
@@ -50,3 +50,8 @@ public formal staging boundary and the historical default-await
 admission test requiring an intentional negative-oracle update.
 Refresh those findings on the accepted Arc01 checkpoint before
 implementation.
+
+Arc01 has now independently closed at `ee3ee6e4`. Activate
+[native S01](slice01-native-await-authority/slice-plan.md) from this
+exact source with the same Autonomous Mode settings. Retain S02
+public/browser parity, original project and Book gates.
