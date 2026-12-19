@@ -1,0 +1,16 @@
+(import "./effect.lykn")
+(import "./producer.lykn" (Outcome check-value))
+(func arg :args () :returns :any :body
+  (console:log "good argument")
+  (array 7))
+(func bad :args () :returns :any :body
+  (console:log "bad argument")
+  "no")
+(bind payload (Outcome:Accepted (arg)))
+(bind brand-key (Symbol:for "lykn.adt.owner.v1"))
+(console:log "live" (check-value payload)
+  (= (get payload brand-key) (get Outcome:Waiting brand-key))
+  (= Outcome:Waiting Outcome:Waiting))
+(try
+  (Outcome:Accepted (bad))
+  (catch error (console:log "caught" error:name)))
