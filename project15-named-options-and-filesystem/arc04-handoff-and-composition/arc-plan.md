@@ -36,3 +36,9 @@ Book branch. Reproduce runnable positive and negative examples
 with the accepted compiler, execute the Book's normal test/render
 gates (HTML and EPUB) and independently inspect the resulting
 lessons. Retain explicit human source-review and publication gates.
+
+The [preliminary Book census](artifacts/preliminary-book-census.md)
+already identifies the existing universal alias guidance and six other
+affected topic areas. It informed the Arc01 import spelling decision.
+Re-pin and complete the broader census at the accepted implementation
+baseline before Book edits.

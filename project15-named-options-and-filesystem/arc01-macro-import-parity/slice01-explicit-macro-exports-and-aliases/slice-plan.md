@@ -3,7 +3,7 @@ project: project15-named-options-and-filesystem
 arc: arc01-macro-import-parity
 slice: slice01-explicit-macro-exports-and-aliases
 status: active
-version: "1.0"
+version: "1.1"
 depends-on: []
 ---
 
@@ -32,3 +32,12 @@ canonical make check, actual package/delivery checks and guide
 accuracy. Accept only after independent replay. Runtime/builder named
 options, await validation and general macro evaluator design have
 separate owners.
+
+Duncan's explicit examples/guides/Book amendment and the preliminary
+Book census establish the idiomatic `alias` spelling already used by
+ordinary imports. [Iteration01](cc-prompt-iteration01.md) supplements
+the initial assignment with `(alias original local)` for macro
+imports on both engines, retaining `as` compatibility, real negative
+and positive tests and immediate guidance. The preparation review
+independently reproduced the eight-way echo matrix and the public
+malformed four-part alias acceptance. Full Book work follows Arc04.
