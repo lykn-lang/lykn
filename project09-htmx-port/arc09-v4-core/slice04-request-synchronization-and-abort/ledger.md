@@ -33,6 +33,15 @@ lock materialized, no dependency-integrity assertion. Actual browser plain-scrip
 startup now passed. These are bounded RF07 inputs, not row closure. New sync
 fixture/backend, later timer/confirmation/error gates and final make remain due.
 
+[Response classic regression](artifacts/response-classic-checkpoint.md) now adds
+17 actual root-operated actions,15 incoming HTTP rows and45 accepted stage ACKs
+on the same frozen8ed IIFE, using exact historical accepted S03 response root02.
+Independent Surface Lykn raw reconciliation passed all15/45 rows, preserving
+browser-only response-body/status provenance. Complete before/after inventory is
+30 files; earlier31 wording is explicitly corrected with no byte/result change.
+Source303 first-return source/emission/protocol preimage is archived there too.
+This supplements RF07 only; every S4 row remains OPEN.
+
 [Phase A checkpoint](artifacts/phasea-checkpoint.md): source a337eede/tree414860ec,
 independent actual seven-unit reproduction passes with successful exit0; no code
 return requested. Once-suite1784/0 output predates final edits and has unknown
