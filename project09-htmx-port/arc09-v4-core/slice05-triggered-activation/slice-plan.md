@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.12"
+version: "1.13"
 ---
 
 # Triggered activation and lifecycle
@@ -479,3 +479,47 @@ owner reconciliation keep their recorded pending obligations.
 | Prompt | State |
 | --- | --- |
 |[Approved consolidated cap recovery](cc-prompt-iteration10.md)|Active single extra corrective round, one fixture source file/six approved loci, followed by independent full upstream-first matrix.|
+
+## Current execution checkpoint — L1 marker assertion stop
+
+2026-12-19 v1.13. The approved recovery returned as clean sourcebcafed3a,
+tree3025d80a. [Author return](artifacts/ordinary-iteration10-author-return.md),
+[gate-retention limits](artifacts/ordinary-iteration10-gate-transcript-retention.md),
+[independent source readiness](artifacts/ordinary-iteration10-crc-readiness.md)
+and [rooted readiness checkpoint](artifacts/ordinary-iteration10-readiness-checkpoint.md)
+preserve the six corrected fixture loci, actual27-loop chain, focused gate
+strengths and exact served-input guard. The changed host is an ESM harness in
+all modes. Diagnostic host bundling failed on DNS and supplies no bundle pass.
+The actual product IIFE/package remains unchanged with its historical proof.
+
+Upstream ESM W01 parser passed all45 actual literal outcomes, two trusted
+clicks and one actual callback before scalar result/PASS. W02 passed the real
+targetless load/changed TypeError and separate successful plain-load control.
+W03's one trusted L1 setup click reached actual force cleanup after its
+disconnected/ignore/veto/retry probes, then failed an existing marker
+expectation. At after:cleanup the actual raw property was present and powered
+marker absent. Pinned cleanup explicitly removes that marker before the event
+and force-deletes the raw property afterward. Both the immediate fixture guard
+and its later finalizer incorrectly require the marker present. The native
+candidate has no result for this case. No later row or other mode ran.
+
+The [stopped handoff](artifacts/ordinary-iteration10-stopped-handoff.md) is now
+the current decision gate. Its prospective repair is only the two inverted
+poweredMarker failure arms in trigger-host.lykn. Keep the raw-property,
+post-return absence, zero process deltas, action/guest/error checks and all
+existing application ceilings. No additional stimulus or product/backend
+change is proposed. Independent diagnosis and the root operator primary
+remain alongside the original raw cutoffs. No patch or next prompt is issued.
+
+Root04 PID63575/session51073 was stopped after root's original w03 cutoff,
+actual Ctrl-C exit1. Lsof8163 then found no listener, all32 root files still
+matched and sourcebcafed3a stayed clean. Health1/1/control14/runs3, scoped
+W03 apps0/0 with global start/end1/1, failed=true/failureRetirements1 and no
+holds/timers/errors are preserved. This consumes the single approved extra
+round. Further edit, launch or replay requires explicit Operator disposition.
+All RF/VC remain OPEN. Timed/viewport, ESM predecessor wiring, docs/finalmake
+and complete owner reconciliation remain pending. S06 has not started.
+
+| Prompt | Current state |
+| --- | --- |
+|[Approved consolidated cap recovery](cc-prompt-iteration10.md)|Executed and stopped upstream ESM at W03. W01/W02 passed. Extra round consumed, two-predicate proposal awaits Operator disposition.|

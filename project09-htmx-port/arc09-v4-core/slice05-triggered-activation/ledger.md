@@ -64,3 +64,30 @@ roles and root-only IAB. The cap history is unchanged. All RF/VC remain OPEN,
 and the full fourteen-case/four-mode upstream-first matrix follows independent
 source/readiness and exact fresh guards. No other source, behavior ceiling,
 package input, publication or additional corrective round is authorized.
+
+Iteration10 sourcebcafed3a is clean and independently source/emission-ready.
+The six approved loci are corrected in the normal module and copied root04.
+[Readiness checkpoint](artifacts/ordinary-iteration10-readiness-checkpoint.md),
+[author return](artifacts/ordinary-iteration10-author-return.md),
+[retention limits](artifacts/ordinary-iteration10-gate-transcript-retention.md)
+and [CRC readiness](artifacts/ordinary-iteration10-crc-readiness.md) preserve
+actual scope,27-loop inventory, zero guards and gate strengths. Four fresh
+direct focused checks are0 with original stdout/stderr after disclosure that
+the author's earlier commands had transcript-backed retention. Diagnostic
+bundle DNSexit1 remains a failure. Root04 upstream ESM is released after exact
+known-asset/accounted-zero guard. Its actual first parser case passed45
+outcomes/two trusted clicks/one callback/scalar result. Remaining native matrix,
+timed/viewport/ESM regression and closing gates stay pending. Every RF/VC stays
+OPEN. No further corrective source round is authorized by this checkpoint.
+
+Iteration10 native stop: upstream ESM W01 parser and W02 actual targetless
+load/changed plus plain-load control passed. W03's one trusted L1 setup click
+then failed the existing force-ignore marker assertion. Actual after-cleanup
+raw property=true/marker=false agrees with pinned cleanup removal/event/delete
+order. Both immediate and finalizer fixture predicates incorrectly require
+marker=true. [Stopped handoff](artifacts/ordinary-iteration10-stopped-handoff.md)
+preserves the exact two-predicate prospective repair and observed/static limits.
+Root04 is stopped and sourcebcafed3a is clean. All original cutoffs/prefixes
+remain, scoped W03 application delta is0, and no later row/mode ran. This
+consumes the explicitly approved extra round. No further edit, launch, replay
+or next prompt is authorized without Operator disposition. All RF/VC stay OPEN.
