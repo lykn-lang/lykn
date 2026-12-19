@@ -1,0 +1,39 @@
+---
+project: project15-named-options-and-filesystem
+arc: arc01-macro-import-parity
+status: active
+version: "1.0"
+planned-release: unassigned
+depends-on: []
+---
+
+# Macro import parity
+
+The filesystem proof needs one source package with explicit exported
+macro names and caller-selected qualified aliases. Public Source
+already accepts `(import-macros "./fs.lykn" ((as read-file fs:read-file)))`
+when the module uses `(export (macro read-file ...))`. Native currently
+looks up only the alias and does not register that wrapper. A native
+bare macro module with its exact name works, while the public import
+requires the explicit export. The tiny echo control establishes the
+issue independently of filesystem handling.
+
+The portable contract uses explicit exports, with internal and imported
+helper macros available privately. Native existing bare-only macro files
+need an explicit compatibility census and disposition; preserve documented
+legacy native accepted use where appropriate while teaching the common
+explicit form. Preserve the existing established surface-macros package
+loader, module cache, runtime-import behavior and lexical binding rules.
+Check original versus local alias names before registering, including
+surface-macro implementation identity. Do not broaden JS interop or
+browser filesystem authority. The browser's existing inability to load
+file-backed macro modules is a distinct supported boundary.
+
+| Slice | Result |
+| --- | --- |
+| [S01 explicit export and alias repair](slice01-explicit-macro-exports-and-aliases/slice-plan.md) | Actual native/public parity for portable explicit modules, aliases, private names and compatibility controls |
+| S02 composition, if needed | Prove actual cached, staged, transitive/helper macro and established surface-macro consumers. Open additional bounded repairs only if exact evidence requires them. |
+
+Close the arc when accepted source and actual import/package boundaries
+compose, with original Feasibility observations retained and no inferred
+package/library or broader macro evaluator capability.

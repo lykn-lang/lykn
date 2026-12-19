@@ -17,6 +17,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project12-language-workflow-hardening](project12-language-workflow-hardening/project-plan.md) — full-stack language/toolchain feedback and a bounded related audit: four arcs, twelve planned delivery slices, with a Lykn Book update for every change. Implementation unopened; Mycelium retains app/renderer/Chapter39 ownership.
 - [project13-pluggable-runtimes](project13-pluggable-runtimes/project-plan.md) — design proposal for configuration/CLI runtime selection, Deno and Node backends, and an opt-in portable host API. Implementation unopened; release unassigned.
 - [project14-lykn-runtime](project14-lykn-runtime/project-plan.md) — [Arc01 research plan](project14-lykn-runtime/arc01-runtime-research/arc-plan.md) and [reading guide](project14-lykn-runtime/arc01-runtime-research/artifacts/reading-guide.md) for comparing external hosts, a Deno fork and Rust embedding options. Research only.
+- [project15-named-options-and-filesystem](project15-named-options-and-filesystem/project-plan.md) — portable macro imports, lexical await validation, generalized named options and opt-in `@lykn/fs` proof, with Project07 handoff.
 
 - [Planning status dashboards](status/status.html)
 - [Cross-project backlog](backlog/README.md)

@@ -1,0 +1,39 @@
+---
+project: project15-named-options-and-filesystem
+arc: arc02-await-context-validation
+status: planned
+version: "1.0"
+planned-release: unassigned
+depends-on: [arc01-macro-import-parity]
+---
+
+# Await context validation
+
+The original check accepted an ordinary typed function with
+`(await (Deno:read-text-file path))`. Native and Public emitted
+await inside a non-async function; Deno rejected the generated
+program. The same outcome occurred with macro-produced await.
+The asserted contract is lexical: module top-level ESM and an
+async function/body permit await; ordinary synchronous nested
+functions do not inherit async authority merely by nesting or
+macro origin. A value/statement region introduced by compiler
+lowering must preserve the actual enclosing execution context.
+The current source must be inspected and its complete admitted
+callable and kernel/fragment shapes classified before changing
+validation. Class method/default-parameter/control-flow policy
+follows the actual existing language and JS semantics; check
+both accepted and rejected shapes. A raw AST/kernel route may
+have a separately specified admission boundary. Avoid false positives
+from quoted data, static keys, or shadowed names; preserve the one
+macro-expansion pass and original source diagnostics. No implied
+async inference or automatic changes to function signatures.
+
+| Candidate slice | Outcome |
+| --- | --- |
+| S01 native context repair | Establish lexical validation in the shared native semantic preparation used by check, compile and assertion-stripped output. Probe direct/macro, top-level, nested async/sync, generator/default and prior scoped-let/try completion controls. |
+| S02 public parity and composition | Apply matching policy to actual public Source/browser/compiler entry points, kernel and fragment dispositions, independently replay native composition. Update guide(s) and Book impact record as appropriate. |
+
+Open detailed prompts against the accepted Arc01 source. If evidence
+shows the current prepared role model supports one bounded cross-backend
+delivery, consolidate with an explicit plan record. Do not claim
+production fs support from this compiler repair alone.

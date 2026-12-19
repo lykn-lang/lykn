@@ -1,0 +1,7 @@
+# Arc01 ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| MI-01 | Portable explicit macro exports and direct/qualified aliases work | Real native/public compilation and runtime; exported vs private helper and unknown/duplicate aliases | correctness-grade | Tiny echo and fs probe | open | — |
+| MI-02 | Existing import and macro-module behavior remains coherent | Real legacy native and surface-macros consumers, module/cache/transitive/runtime import and repeat/fail/recover controls; explicit dispositions | correctness-grade | AGENTS, project preservation | open | — |
+| MI-03 | Accepted import contract reaches package and docs boundaries | Actual source/CLI/staged consumers, relevant guide corrections, canonical check and independent composition | correctness-grade | Arc01 handoff | open | — |

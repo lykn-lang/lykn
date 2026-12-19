@@ -1,0 +1,7 @@
+# Arc02 ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| AW-01 | Native check and compile validate await at the correct lexical execution site | Actual direct and macro-produced invalid/valid geometry, checked/stripped, top-level and nested functions; no invalid emitted JS | correctness-grade | Feasibility direct/macro witness | open | — |
+| AW-02 | Public Source and browser follow the same applicable contract | Actual strict Source and public/browser routes, AST/kernel/fragment boundaries and existing completion controls | correctness-grade | Feasibility public witness | open | — |
+| AW-03 | Validation composes with macro import and previous compiler delivery | Exact runtime witnesses, source and package gates, diagnostics and guide accuracy; independent current-source review | correctness-grade | FS prerequisite | open | — |

@@ -1,0 +1,34 @@
+---
+project: project15-named-options-and-filesystem
+arc: arc01-macro-import-parity
+slice: slice01-explicit-macro-exports-and-aliases
+status: active
+version: "1.0"
+depends-on: []
+---
+
+# Explicit macro exports and aliases
+
+Fix the observed portable import break in the native path with the
+existing public Source behavior as the comparison. Recover the
+current authored macro and loader contracts and explicitly disposition
+native legacy bare-only imports (the encoded-file-url test imports one).
+The public compiler already provides explicit export and alias
+behavior; change it only if a discriminating control requires
+coordinated parity. Preserve private helper and imported macro identity,
+including checked aliases and no accidental duplicate/overwrite.
+Keep native surface directive and runtime-import behavior intact;
+the surface macro alias marker must refer to the original implementation
+rather than the call-site alias. Confirm what actual consumers require.
+
+Source task branch codex/named-options-fs, .worktrees/named-options-fs,
+base 44630d6c93f9e0a162894435f075a72b386a495e. Luna 6 High CC,
+separate Sol 6.1 High CDC in Autonomous Mode. Source and planning
+mutations remain separated, root owns Git sequencing. The exact
+[feasibility inventory](artifacts/feasibility.md) is the starting evidence.
+Current assignment [cc-prompt.md](cc-prompt.md). Ship a candidate
+with direct real native/public regressions, native existing tests,
+canonical make check, actual package/delivery checks and guide
+accuracy. Accept only after independent replay. Runtime/builder named
+options, await validation and general macro evaluator design have
+separate owners.
