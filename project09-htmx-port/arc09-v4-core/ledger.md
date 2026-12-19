@@ -1,5 +1,15 @@
 # Arc09 v4 core composition ledger
 
+**Accepted S04 local close, 2026-12-18:** [CRC](slice04-request-synchronization-and-abort/crc-verification.md)
+accepts all8 rows at source2ab251bf/tree63458c19 after four queue/timing native
+modes, affected earlier regressions, real staged consumer and final exact-tree
+make0 (1784tests/486docs,0failed,15doc skips). The [author bubble-up](slice04-request-synchronization-and-abort/closing-report.md)
+and [CDC retrospective](slice04-request-synchronization-and-abort/cdc-retrospective.md)
+preserve historical failures, exact proof limits and existing S05–S10 owners.
+All10 VC below remain OPEN for actual composition. Next S05 opens under
+standing Arc09 authority. No structural new slice, integration or publication
+is inferred. Earlier checkpoint statuses remain historical.
+
 **S04 source checkpoint, 2026-12-18:** [Phase A](slice04-request-synchronization-and-abort/artifacts/phasea-checkpoint.md)
 is independently reviewed at a337eede with actual seven-unit reproduction; all
 eight S04 and all ten VC rows remain OPEN. The planned runtime-only Phase B
