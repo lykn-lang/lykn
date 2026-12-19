@@ -1,0 +1,14 @@
+docs/guides/19-filesystem-macros.md: OK
+examples/surface/fs-read-file.lykn: OK
+examples/surface/fs-read-file.txt: OK
+fs-workspace.json: OK
+lib/fs/README.md: OK
+lib/fs/deno.json: OK
+lib/fs/macros.lykn: OK
+lib/fs/mod.lykn: OK
+test/fixtures/fs-read/errors.lykn: OK
+test/fixtures/fs-read/matrix.lykn: OK
+test/fixtures/fs-read/mock.lykn: OK
+test/fixtures/fs-read/pending-sync-default.lykn: OK
+test/fixtures/fs-read/pending-sync-explicit.lykn: OK
+tools/fs-read-test.lykn: OK

@@ -1,0 +1,3 @@
+d70f1e792326d1da1db45908ae35ef4b03bb6308ecac656e873258581ad36fa7  docs/guides/19-filesystem-macros.md
+12278ed971c9cdaec8e63be6a40a793136c31bf5956e539b214bdccb6e617689  examples/surface/fs-read-file.lykn
+bbafe687c338beea4a92379c0fc8ea799ff6b243b3c2776bde409475f0c26661  tools/fs-read-test.lykn

@@ -47,3 +47,15 @@ and composed package verification.
 
 Two raw successful logs retain original trailing blank lines;
 the authored whitespace gate excludes only those captures.
+
+Independent pre-composition proof found no substantive blocker:
+[review](precomposition-cdc-verification.md). RF rows remain open
+for actual Arc02 composition. The source-only handoff update
+`5b91fce203670215b62160616c941a14ac82ca24` /
+`516c4dd0779529b5910af4283acd67858a53a952` parameterizes compiler
+source/platform, uses stable target/fs current source mapping and
+adds both lexical-negative actual harness checks for final accepted
+compiler. See [handoff proof](artifacts/handoff-portability.md).
+No final negative test was run with the older compiler.
+Three independent raw logs retain their exact trailing empty line;
+authored whitespace gate excludes only those original captures.

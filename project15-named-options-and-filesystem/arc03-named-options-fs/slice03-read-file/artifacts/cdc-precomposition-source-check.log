@@ -1,0 +1,6 @@
+lib/fs/macros.lykn: ok (6 top-level expressions)
+tools/fs-read-test.lykn: ok (10 top-level expressions)
+examples/surface/fs-read-file.lykn: ok (2 top-level expressions)
+target/fs-read-tests/db58d1de-1cc6-4c78-9f19-ad267634236a/matrix.lykn: ok (11 top-level expressions)
+target/fs-read-tests/db58d1de-1cc6-4c78-9f19-ad267634236a/mock.lykn: ok (8 top-level expressions)
+target/fs-read-tests/db58d1de-1cc6-4c78-9f19-ad267634236a/errors.lykn: ok (10 top-level expressions)

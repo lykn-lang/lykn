@@ -1,0 +1,15 @@
+receipts/cold-producer-proof.tar.gz: OK
+receipts/cold-read-proof.tar.gz: OK
+receipts/earlier-read-attempts.tar.gz: OK
+receipts/p15-fsread-build-attempt01.log: OK
+receipts/p15-fsread-committed-cited.log: OK
+receipts/p15-fsread-committed-harness.log: OK
+receipts/p15-fsread-committed-make-check.log: OK
+receipts/p15-fsread-example.log: OK
+receipts/p15-fsread-harness-attempt01.log: OK
+receipts/p15-fsread-harness-attempt02.log: OK
+receipts/p15-fsread-harness-manifest-final.log: OK
+receipts/p15-fsread-no-library-compile.log: OK
+receipts/p15-fsread-no-library-run.log: OK
+receipts/p15-fsread-source-check.log: OK
+receipts/pre-manifest-rename-source-sha256.txt: OK

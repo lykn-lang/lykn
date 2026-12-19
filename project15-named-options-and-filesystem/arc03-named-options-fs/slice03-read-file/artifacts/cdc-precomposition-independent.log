@@ -1,0 +1,8 @@
+9:1: warning: unused binding 'decoder'
+  suggestion: prefix with underscore: _decoder
+native: {"values":["ts","ta","bs","ba"],"events":["ts:good","ta:good","bs:good","ba:good","ts:throw","ta:throw","bs:throw","ba:throw"],"preserved":5}
+
+stripped: {"values":["ts","ta","bs","ba"],"events":["ts:good","ta:good","bs:good","ba:good","ts:throw","ta:throw","bs:throw","ba:throw"],"preserved":5}
+
+public: {"values":["ts","ta","bs","ba"],"events":["ts:good","ta:good","bs:good","ba:good","ts:throw","ta:throw","bs:throw","ba:throw"],"preserved":5}
+
