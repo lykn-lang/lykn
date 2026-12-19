@@ -42,6 +42,23 @@ requires a bounded semantic-integrity design against current source
 and the recorded positive/stripped/public distinctions.
 Project03 implementation and release placement remain undecided.
 
+The corrected native S01 independent review at `adfd8747`
+[adds exact prior-contrast observations](../project15-named-options-and-filesystem/arc02-await-context-validation/slice01-native-await-authority/cdc-verification.md):
+
+- Scalar-string quasiquote macro result: native earlier/current
+  emits an unbound identifier from a string result, public earlier
+  throws an undefined-node expansion error. The corrected computed
+  key now expands the malformed result, while numeric and explicit
+  AST-node macros pass. General macro-result emission follow-up.
+- Native concise single-expression object-returning callback:
+  immutable prior compiler emitted invalid arrow body; multi-
+  expression equivalent passed. Public applicability remains open.
+- Public scoped-let computed-key bound async call: corrected native
+  executes 41; unchanged public rejects with async-wrapper error.
+  Project15's public lexical admission work will disposition the
+  relevant bound-head policy; general scoped-let repair remains
+  a separate candidate if needed.
+
 ### Native await of a conditional — 2026-12-17
 
 Arc04 S14's independent generator witness exposed incorrect grouping

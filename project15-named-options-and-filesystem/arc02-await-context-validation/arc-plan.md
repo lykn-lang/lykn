@@ -63,3 +63,9 @@ Arc01 has now independently closed at `ee3ee6e4`. Activate
 [native S01](slice01-native-await-authority/slice-plan.md) from this
 exact source with the same Autonomous Mode settings. Retain S02
 public/browser parity, original project and Book gates.
+
+Native S01 independently closed at `adfd8747`, satisfying AW-01.
+Activate [S02](slice02-public-await-authority/slice-plan.md) from
+this exact source with the prepared formal-origin prompt.
+The [S03](slice03-public-await-enforcement/slice-plan.md) enforcement
+and composition remains required for AW-02/AW-03 and FS-02.

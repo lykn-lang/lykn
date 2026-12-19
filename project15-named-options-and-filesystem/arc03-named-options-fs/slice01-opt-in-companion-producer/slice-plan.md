@@ -65,6 +65,15 @@ notice retention. See [CDC review](cdc-verification.md).
 [Correction01](cc-prompt-correction01.md) is active on the isolated
 producer branch after reviewer lease release.
 
+Correction01 CC proposed the corrected producer at exact
+`3bd322475ab881060020eeb11b3913c3fe7ec284` /
+`d4cbd80f7f0fc469072ce08ccff82b32c8c5d4da`.
+Full 20-path candidate inventory verified; eleven correction paths.
+See [correction evidence](artifacts/correction01-evidence.md).
+Independent Sol review now has exclusive producer build/test lease.
+Retain the correction canonical log's original empty final line;
+the authored whitespace check excludes that raw capture only.
+
 Verify tool/version/digest, safe source and output paths, deterministic
 current-input inventory, actual generated companion and staged package,
 explicit failure readiness, portable consumer, shared helper change,

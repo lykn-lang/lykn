@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 slice: slice02-public-await-authority
-status: planned
-version: "1.1"
+status: active
+version: "1.2"
 depends-on: [slice01-native-await-authority]
 ---
 
@@ -62,3 +62,9 @@ lexical-authority policy. Book changes belong to Arc04.
 
 Activate only after native S01 independent acceptance and source
 ancestry refresh. S03 then completes the original PA rows.
+
+Activated after independent native S01 acceptance at
+`adfd87475f000697494bf26206e0bfc6a7a2de29` /
+`eb8315ebe9ff34444f63568939f99bec8efe6a1d` and source task
+publication. Luna 6 High CC owns main source/build lease;
+Sol 6.1 High independently reviews exact candidate after CC.

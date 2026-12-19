@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 slice: slice01-native-await-authority
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: []
 ---
 
@@ -61,3 +61,6 @@ All nineteen correction hashes verified; see
 [correction evidence](artifacts/correction01-evidence.md).
 Sol has the independent main source review/build lease. Initial
 HOLD remains until exact corrected candidate review.
+
+Exact corrected candidate independently accepted and published on
+the dedicated source branch. See [closing report](closing-report.md).
