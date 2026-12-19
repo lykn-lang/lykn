@@ -1,0 +1,8 @@
+7d27d02680b3335322f746040627a6a1b554f83ac7d6c6fccaca2b210e00be65  crates/lykn-lang/embedded/packages/lang/macro-imports-deno.js
+44b97e5c68a63c2655dc0f97fae6d0b61df86fef26702fada828511fda18c8df  crates/lykn-lang/src/expander/pass0.rs
+3fe79cbcb19079990894b09d5ee4e9347e4255fac6bd1355f4b5e335cd6bfcdc  crates/lykn-lang/src/expander/pass2.rs
+6417cdfd238f60320d896b2f195ae2f45e0c7f39a85153ad348014fb9f05e043  crates/lykn-lang/tests/macro_expansion.rs
+e8636c3ffa8a915e98a048ce77b311c6b11c8e0e1bedba19e53cc3669f85b547  docs/guides/00-lykn-surface-forms.md
+63fa50c676b886903ea29cb96e66f850c6d7918c676ef40e47cb05ebde10cadb  examples/surface/macro-alias.lykn
+7d27d02680b3335322f746040627a6a1b554f83ac7d6c6fccaca2b210e00be65  packages/lang/macro-imports-deno.js
+9a92b77d9b82155f793a98d2c1868c893a3bbc8bd200ac39786e3bc1f73e31d4  test/integration/macro-module.test.js
