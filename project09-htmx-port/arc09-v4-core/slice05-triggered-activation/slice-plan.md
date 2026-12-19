@@ -120,6 +120,20 @@ claims. Use the complete preserved v4-static-case-census and actual b3ad test
 bodies, never historical v2 case-index.tsv. The source-opening-proposal artifact
 records exact128/23/15+15 map paths/hashes for the ownership delta.
 
+The [body-grounded source annex](artifacts/source-owner-annex.md) and exact
+[275 locator projection](artifacts/source-275-locators.txt) now supply the
+current assertion-owner map. They refine the earlier preparation proposal:
+process24 is S08 boost primary with S05 process cross-reference. The current
+process split is18 S05 +1 S08 +1 S02 +2 S09/S10, with nested S04 resources and
+S08 history assertions preserved. Historical19/1/2 grouping remains provenance.
+All source declarations remain static until their named real proofs land.
+
+[Root's ordinary native plan](artifacts/ordinary-native-plan.md) and
+[CDC evidence-design notes](artifacts/native-design-notes.md) prepare only the
+later fixture assignment. They do not expand the active three-path source
+tranche. The backend will retain authoritative unknown/missing-ID nonstatic
+attempts as well as known application routes, keeping negative proofs strong.
+
 Initial component tranche supplies real parser tests importing the production
 function and exact literal expected objects/errors. No mock DOM/host/timers.
 Browser tranches calibrate upstream ESM/classic before each corresponding
