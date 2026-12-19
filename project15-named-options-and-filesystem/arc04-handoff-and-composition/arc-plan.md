@@ -1,8 +1,8 @@
 ---
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
-status: planned
-version: "1.1"
+status: active
+version: "1.2"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity, arc02-await-context-validation, arc03-named-options-fs]
 ---
@@ -51,3 +51,12 @@ A dedicated Book source task checkout now exists at
 Book mutation waits for accepted source contracts; re-fetch/rebase
 before editing, preserve concurrent Book work and independently
 verify the paired candidate.
+
+Open [S01 macro import Book lessons](slice01-macro-import-book/slice-plan.md)
+against independently accepted Arc01 source `ee3ee6e4` and published
+Book `56ccd982`. This separable, limited Book leg can run concurrently
+with Arc02 native compiler work. It uses a copied independently verified
+CLI and its own Luna 6 High author on the dedicated Book checkout;
+root sequences independent Sol 6.1 High review. It does not consume
+unaccepted await or filesystem implementation. Later Book/FS
+documentation and full composition retain their prerequisites.
