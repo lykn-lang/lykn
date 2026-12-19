@@ -25,7 +25,8 @@
   (do
     (bind selected-template (document:getElementById (express template-id)))
     (bind fragment (selected-template:content:cloneNode true))
-    (document:getElementById "trigger-stage":append fragment))
+    (bind stage (document:getElementById "trigger-stage"))
+    (stage:append fragment))
   null)
 (document:addEventListener "htmx@after@process" (fn (:any event)
   (if (= event:target document:body) (set! state:bodyProcessSeen true) null)))
