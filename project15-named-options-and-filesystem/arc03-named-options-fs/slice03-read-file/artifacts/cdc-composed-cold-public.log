@@ -1,0 +1,7 @@
+Hello from independent cold package.
+
+
+error: Uncaught (in promise) TypeError: (intermediate value).encode(...).length is not a function
+console.log(`Public emitted bytes: ${new TextEncoder().encode(emitted).length()}`);
+                                                                       ^
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/target/cdc-composed-cold.js:24:72

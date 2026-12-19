@@ -1,0 +1,15 @@
+8:7: warning: unused binding 'invoke'
+  suggestion: prefix with underscore: _invoke
+4:1: warning: unused binding 'compiler'
+  suggestion: prefix with underscore: _compiler
+35:1: warning: unused binding 'cases'
+  suggestion: prefix with underscore: _cases
+native host identity: {"values":["ts","ta","bs","ba"],"events":["ts:good","ta:good","bs:good","ba:good","ts:throw","ta:throw","bs:throw","ba:throw"],"preserved":5}
+
+stripped host identity: {"values":["ts","ta","bs","ba"],"events":["ts:good","ta:good","bs:good","ba:good","ts:throw","ta:throw","bs:throw","ba:throw"],"preserved":5}
+
+public host identity: {"values":["ts","ta","bs","ba"],"events":["ts:good","ta:good","bs:good","ba:good","ts:throw","ta:throw","bs:throw","ba:throw"],"preserved":5}
+
+pending-sync-default: native checked/stripped and actual public throw, no output
+pending-sync-explicit: native checked/stripped and actual public throw, no output
+independent-sync-fn: native checked/stripped and actual public throw, no output

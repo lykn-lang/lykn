@@ -81,6 +81,11 @@ and defer all RF acceptance until the accepted Arc02/producer/
 schema/read source is linearly composed and independently
 validated, including prohibited lexical await sites.
 
+S03 read closed independently at composed `52172fdf` and task
+branch fast-forwarded/published. NO-02 done. Activate S04 from
+that exact source for shared write schema, order-preserving
+expansion and actual JSON read/edit/write composition.
+
 As explicitly requested by Duncan, each delivered operation includes
 runnable `examples/surface` examples and an idiomatic guide update,
 with real native/source and package consumer execution. The final

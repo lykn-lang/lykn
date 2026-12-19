@@ -1,0 +1,9 @@
+8:1: warning: unused binding 'original'
+  suggestion: prefix with underscore: _original
+10:1: warning: unused binding 'base'
+  suggestion: prefix with underscore: _base
+{"group":"compiler","source":"ff3617b80df3223f7aea0bc190aa5ba9ba80cc2f","paths":68,"equal":true}
+{"group":"producer","source":"32d032ae8a8c60ea90885622d7bd9adbcc4dbd9b","paths":53,"equal":true}
+52172fdf65165026982496114717f4fe12dfa73d
+e99c644b0a186e6317ea9a23a0e813108a7af1a4
+

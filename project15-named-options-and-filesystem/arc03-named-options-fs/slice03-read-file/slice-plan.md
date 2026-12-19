@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
 slice: slice03-read-file
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [slice02-option-schema, arc02-await-context-validation]
 ---
 
@@ -70,3 +70,8 @@ Full committed canonical, producer/schema/read and cold package
 passed; both lexical negative source cases now diagnose on
 accepted native/public. See [composed report](artifacts/composed-read-results.md).
 Independent final source/build review active.
+
+Exact composed source independently accepted and fast-forwarded
+to main task branch, pushed normally. See [closing report](closing-report.md).
+Three raw composed CDC logs retain their exact final blank lines;
+authored whitespace gate excludes those captures only.

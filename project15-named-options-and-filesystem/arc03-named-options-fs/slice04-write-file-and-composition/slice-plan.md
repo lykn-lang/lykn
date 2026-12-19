@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
 slice: slice04-write-file-and-composition
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 depends-on: [slice03-read-file]
 ---
 
@@ -27,3 +27,9 @@ existing and absent destination, exclusive creation failure, all format/
 mode combinations, physical bytes and host permissions/errors. Real
 fresh staged package, relocated native/public consumer, no-import control
 and emitted size, no JSR publishing. Arc04 owns final Book and handoff.
+
+Activated from exact independently accepted composed read source
+`52172fdf65165026982496114717f4fe12dfa73d` /
+`e99c644b0a186e6317ea9a23a0e813108a7af1a4`, fast-forwarded to
+and published on codex/named-options-fs. Luna 6 High CC owns
+main source/build lease; independent Sol 6.1 High review follows.
