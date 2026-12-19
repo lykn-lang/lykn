@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # Triggered activation and lifecycle
@@ -174,20 +174,35 @@ publication/integration or other arc follows from slice closure.
 
 ## Current assignment and history
 
-Initial `cc-prompt.md` authorizes only the contained production engine and real
-parser/component tests. Later same-slice prompts own independently frozen native
-fixtures and final docs/package/regression work. All-row acceptance follows the
-complete slice contract. Current source mutation owner is the named CC after
-dispatch. CRC reads and reproduces only in owned scratch.
+The initial production tranche is frozen at291dd9f612d96d357a4247c6322f9f63f617d34d,
+tree83872ac8fa93e00908913d4edb718a7920a49911. The independent
+[source/emission review](artifacts/source-tranche01-crc.md) found no confirmed
+source-contract blocker. Its focused tests and source review establish no
+native or package acceptance.
+The [checkpoint](artifacts/source-tranche01-checkpoint.md) preserves the original
+00ad message identity and exact same-tree trailer correction, focused5-test
+proof and initial failures. All eightRF remain OPEN, with zero actual S05 returns.
+
+`cc-prompt-iteration01.md` now owns exactly eight new trigger fixture paths for
+the ordinary/parser/force batch. Product bytes stay frozen.
+The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
+is source/design readiness only. The [fixture spine](artifacts/ordinary-fixture-spine.md)
+supplies the concrete integration and failure contract. Later timing/viewport,
+package/regression/docs and whole-row acceptance remain binding. CRC reads and
+reproduces only in owned scratch. Root exclusively operates IAB after guards.
 
 | Date | Prompt | State |
 | --- | --- | --- |
 |2026-12-18|cc-prompt.md|Initial contained production tranche, zero S05 returns.|
 |2026-12-18|[Initial currentTarget companion](cc-prompt-addendum01.md)|Root's exact native listener/currentTarget distinction, checked against pinned source and noncancelable test inputs during CC intake. Same three owned paths and zero returns.|
 |2026-12-18|Intake context precision|Actual pinned upstream checkout above reverified clean. The currentTarget companion's guard call is at805, with setup803–804. Modifier helper starts707, cancel helper712, request calls476/478. The issued prompt is preserved.|
+|2026-12-18|[Ordinary fixture continuation](cc-prompt-iteration01.md)|Product291dd9f6 source/emission independently clear. Exact eight new fixture paths, zero actual returns. Native release follows independent protocol and asset/zero guards.|
 
 ## Version history
 
+- 2026-12-18 v1.1 — Preserve the first production freeze and focused proof,
+  record same-tree message correction and start disjoint ordinary fixture work
+  during independent source review. All remaining RF and native gates stay open.
 - 2026-12-18 v1.0 — Open existing S05 after accepted local S04 close. Preserve
   complete trigger/lifecycle ownership, exact source denominator and whole-slice
   gates while starting one actual production engine in a contained tranche.
