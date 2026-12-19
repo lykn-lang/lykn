@@ -606,6 +606,7 @@ fn emit_declaration(
         if matches!(
             initializer_role,
             Some(crate::ast::sexpr::NativeInitializerRole::PublicCaseProjection { .. })
+                | Some(crate::ast::sexpr::NativeInitializerRole::HostReferenceCapture { .. })
         ) {
             w.write("(() => ");
             emit_expr(w, &args[1], 0)?;

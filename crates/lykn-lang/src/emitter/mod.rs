@@ -40,7 +40,7 @@ pub fn emit(
     unit: &AnalyzedUnit,
     strip_assertions: bool,
 ) -> Result<Vec<SExpr>, crate::error::LyknError> {
-    emit_kernel(unit, strip_assertions, false)
+    emit_kernel(unit, strip_assertions, false, false).map(|emitted| emitted.forms)
 }
 
 /// Emit one analyzed strict Source unit through the isolated native
@@ -78,20 +78,27 @@ pub fn emit_stable_host_module_js(
             },
         ));
     }
-    let forms = emit_kernel(unit, false, true)?;
+    let emitted = emit_kernel(unit, false, true, true)?;
     crate::codegen::emit_module_js_with_native_initializer_hints(
-        &forms,
+        &emitted.forms,
         resolver,
         &expected_initializers,
         &expected_case_projections,
+        &emitted.native_host_captures,
     )
+}
+
+struct EmittedKernel {
+    forms: Vec<SExpr>,
+    native_host_captures: Vec<crate::codegen::host_references::NativeHostCaptureExpectation>,
 }
 
 fn emit_kernel(
     unit: &AnalyzedUnit,
     strip_assertions: bool,
     native_initializer_provenance: bool,
-) -> Result<Vec<SExpr>, crate::error::LyknError> {
+    native_stable_host_policy: bool,
+) -> Result<EmittedKernel, crate::error::LyknError> {
     let forms = unit.forms();
     let registry = unit.type_registry();
     let mut ctx = EmitterContext::new(strip_assertions);
@@ -205,7 +212,14 @@ fn emit_kernel(
         return Err(crate::error::LyknError::Codegen(diagnostic));
     }
     materialize_host_invocations(&mut result)?;
-    crate::codegen::host_references::lower_forms(&result)
+    let lowered = crate::codegen::host_references::lower_forms_with_policy(
+        &result,
+        native_stable_host_policy,
+    )?;
+    Ok(EmittedKernel {
+        forms: lowered.forms,
+        native_host_captures: lowered.native_captures,
+    })
 }
 
 fn materialize_host_invocations(forms: &mut Vec<SExpr>) -> Result<(), crate::error::LyknError> {
@@ -462,13 +476,23 @@ mod tests {
         let resolver: crate::codegen::format::ModuleSpecifierResolver =
             std::sync::Arc::new(|_, _| Ok(None));
         let native = emit_stable_host_module_js(&unit, resolver).expect("native source emits");
-        assert_eq!(native.matches("/* @__PURE__ */").count(), 8, "{native}");
+        assert_eq!(native.matches("/* @__PURE__ */").count(), 14, "{native}");
         assert_eq!(
             native
                 .matches(" = /* @__PURE__ */ lyknIntrinsicSymbol")
                 .count(),
             2,
             "owner-token calls carry exactly two hints: {native}"
+        );
+        assert_eq!(
+            native.matches("const lyknIntrinsic").count(),
+            6,
+            "six needed local host snapshots carry separate eager hints: {native}"
+        );
+        assert!(
+            native
+                .contains("const lyknIntrinsicSymbolFor0 = /* @__PURE__ */ (() => Symbol.for)();"),
+            "{native}"
         );
         assert!(
             native.contains("const Box = /* @__PURE__ */ (() =>"),
