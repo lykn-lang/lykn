@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Triggered activation and lifecycle
@@ -192,6 +192,17 @@ plain-load-positive witness to the still-initial ordinary fixture. One of five
 actual S05 review returns is now used, shared across every tranche. Product
 release waits for the corrected immutable pin and affected package refresh.
 
+The corrected immutable source is now
+`c7c7064e8c9e46f604854c210be465c3cc801176`, tree
+`c314fa09092d44fdb28cd3c33478f8e367297f10`. The
+[corrected-source checkpoint](artifacts/c7-source-delivery-s2-checkpoint.md)
+records independent source/emission review, the actual refreshed19-file
+package and genuine IIFE, independent fresh-cache package-name import, and
+the complete actual44-action accepted S2 classic regression with43 ACKs and
+33 applications. Each retains its exact input and evidence limits. The native
+S05 load/changed discriminator and ordinary/timed/viewport families remain
+pending. The one-return count and eight-file fixture ownership are unchanged.
+
 `cc-prompt-iteration01.md` now owns exactly eight new trigger fixture paths for
 the ordinary/parser/force batch. Product bytes stay frozen.
 The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
@@ -207,9 +218,13 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 |2026-12-18|Intake context precision|Actual pinned upstream checkout above reverified clean. The currentTarget companion's guard call is at805, with setup803–804. Modifier helper starts707, cancel helper712, request calls476/478. The issued prompt is preserved.|
 |2026-12-18|[Ordinary fixture continuation](cc-prompt-iteration01.md)|Product291dd9f6 source/emission independently clear. Exact eight new fixture paths, zero actual returns. Native release follows independent protocol and asset/zero guards.|
 |2026-12-18|[Source return01](cc-prompt-iteration02.md)|One of five actual returns. Correct targetless changed/load semantics in a runtime-only window, then add the real ordinary native error/positive control. No S05 native action has run.|
+|2026-12-19|[Corrected-source delivery and S2 regression](artifacts/c7-source-delivery-s2-checkpoint.md)|Corrected c7 source/emission independently clear, actual refreshed package and cold consumer accepted within scope, classic S2 all44 passed. All eight RF remain OPEN and the native S05 family proof is pending.|
 
 ## Version history
 
+- 2026-12-19 v1.3 — Preserve corrected c7 source/package proof and complete
+  S2 classic regression with independent raw reconciliation. Keep one actual
+  source return and all S05 acceptance rows open.
 - 2026-12-18 v1.2 — Record the confirmed targetless changed/load source return
   and its minimal correction/native discriminator without resetting the budget
   or widening the eight-file ordinary fixture ownership.
