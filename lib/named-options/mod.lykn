@@ -1,0 +1,108 @@
+;; Pure compile-time named-option parsing. Roles stay private to this module.
+(type Role
+  (Required :string name)
+  (Choice :string name :array choices :string fallback))
+
+(func required :args (:string name) :returns :any :body
+  (Role:Required name))
+
+(func choice :args (:string name :array choices :string fallback) :returns :any :body
+  (Role:Choice name choices fallback))
+
+(func problem :args (:string operation :string message) :returns :any :body
+  (throw (new Error (template operation ": " message))))
+
+(func keyword-name
+  :args (:any value)
+  :returns :boolean
+  :body
+    (and (= (typeof value) "string") (> value:length 0)
+       (let (delimiters
+              #a(" " "\t" "\n" "\r" "(" ")" ";" (String:fromCharCode 96) "'" ","))
+         (not (delimiters:some (fn (:string delimiter) (value:includes delimiter)))))))
+
+(func validate-role
+  :args (:any role :string operation)
+  :returns :string
+  :body
+    (if
+      (or (= role null) (!= (typeof role) "object"))
+      (problem operation "invalid schema role"))
+    (match role
+    ((Role:Required name)
+      (if (not (keyword-name name)) (problem operation "invalid schema name"))
+      name)
+    ((Role:Choice name choices fallback)
+      (if (not (keyword-name name)) (problem operation "invalid schema name"))
+      (bind seen (new Set))
+      (if (or (not (Array:isArray choices)) (= choices:length 0))
+        (problem operation (template "invalid choices :" name)))
+      (for-of item choices
+        (if (or (not (keyword-name item)) (seen:has item))
+          (problem operation (template "invalid choices :" name)))
+        (seen:add item))
+      (if
+        (not (seen:has fallback))
+        (problem operation (template "invalid default :" name)))
+      name)
+    (_ (problem operation "invalid schema role"))))
+
+(func node-kind :args (:any node :string kind) :returns :boolean :body
+  (and (!= node null) (= (typeof node) "object") (= node:type kind)))
+
+(func validate-value :args (:any role :any value :string operation) :returns :any :body
+  (match role
+    ((Role:Required name)
+      (if (or (= value null) (!= (typeof value) "object")
+              (!= (typeof value:type) "string") (= value:type "keyword"))
+        (problem operation (template "expected expression for :" name)))
+      value)
+    ((Role:Choice name choices fallback)
+      (if (or (not (node-kind value "keyword")) (not (choices:includes value:value)))
+        (problem operation (template "invalid :" name)))
+      value:value)
+    (_ (problem operation "invalid schema role"))))
+
+;; Values for Required roles are the exact caller nodes. Choice values are
+;; spelling strings, including defaults. Order contains supplied names only.
+(func parse-options
+  :args (:array raw :array schema :string operation)
+  :returns :object
+  :body
+    (bind roles (new Map))
+    (bind values (new Map))
+    (bind order #a())
+    (for-of
+      role
+      schema
+      (bind name (validate-role role operation))
+      (if (roles:has name) (problem operation (template "duplicate schema :" name)))
+      (roles:set name role))
+    (if (!= (% raw:length 2) 0) (problem operation "expected keyword/value pairs"))
+    (for
+      (let i 0)
+      (< i raw:length)
+      (+= i 2)
+      (bind key (get raw i))
+      (bind value (get raw (+ i 1)))
+      (if (not (node-kind key "keyword")) (problem operation "expected keyword"))
+      (bind name key:value)
+      (if (not (roles:has name)) (problem operation (template "unknown :" name)))
+      (if (values:has name) (problem operation (template "duplicate :" name)))
+      (values:set name (validate-value (roles:get name) value operation))
+      (order:push name))
+    (for-of
+      entry
+      (roles:entries)
+      (bind name (get entry 0))
+      (bind role (get entry 1))
+      (if
+        (not (values:has name))
+        (match
+          role
+          ((Role:Required _) (problem operation (template "missing :" name)))
+          ((Role:Choice _ choices fallback) (values:set name fallback))
+          (_ (problem operation "invalid schema role")))))
+    (obj :values values :order order))
+
+(exports required choice parse-options)

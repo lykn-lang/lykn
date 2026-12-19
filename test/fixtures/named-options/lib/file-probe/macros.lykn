@@ -1,0 +1,65 @@
+(import "../named-options/mod.js" (required choice parse-options))
+
+(func file-schema :returns :array :body
+  #a((required "path") (required "data")
+     (choice "format" #a("text" "bytes") "text")
+     (choice "mode" #a("sync" "async") "async")
+     (choice "if-exists" #a("replace" "error") "replace")))
+
+(func atom :args (:string value) :returns :object :body (obj :type "atom" :value value))
+(func literal
+  :args (:string value)
+  :returns :object
+  :body (obj :type "string" :value value))
+(func list-node
+  :args (:array values)
+  :returns :object
+  :body (obj :type "list" :values values))
+
+;; Preserve the caller's nodes in their original order. Check identity at the
+;; callback boundary so the actual compiler transport exercises the contract.
+(func file-shape
+  :args (:array raw)
+  :returns :object
+  :body
+    (bind parsed (parse-options raw (file-schema) "file-shape"))
+    (bind pairs #a((atom "array")))
+    (for (let i 0) (< i raw:length) (+= i 2)
+    (bind name (get raw i))
+    (bind value (get raw (+ i 1)))
+    (if
+      (!= (get parsed:order (/ i 2)) name:value)
+      (throw (new Error "Lost input order")))
+    (if (-> #a("path" "data") (:includes name:value))
+      (block
+        (if
+          (!= (parsed:values:get name:value) value)
+          (throw (new Error "Lost raw node identity")))
+        (pairs:push (list-node #a((atom "array") (literal name:value) value))))))
+    (list-node
+      #a((atom "array") (list-node pairs)
+    (literal (parsed:values:get "format")) (literal (parsed:values:get "mode"))
+    (literal (parsed:values:get "if-exists")))))
+
+(func damaged-choice :returns :any :body
+  (bind role (choice "color" #a("red") "red"))
+  (multi-set! ((role:choices null)))
+  role)
+
+(func schema-check :args (:array raw) :returns :any :body
+  (bind label (get raw 0))
+  (bind schema
+    (match label:value
+      ("duplicate" #a((required "path") (required "path")))
+      ("empty-name" #a((required "")))
+      ("delimited-name" #a((required "bad name")))
+      ("empty-choices" #a((choice "color" #a() "red")))
+      ("duplicate-choices" #a((choice "color" #a("red" "red") "red")))
+      ("nonliteral-choice" #a((choice "color" #a(1) "red")))
+      ("damaged-choice" #a((damaged-choice)))
+      ("bad-default" #a((choice "color" #a("red") "blue")))
+      (_ #a(null))))
+  (parse-options #a() schema "schema-check"))
+
+(macroEnv:set "file-shape" (fn ((rest :any raw)) (file-shape raw)))
+(macroEnv:set "schema-check" (fn ((rest :any raw)) (schema-check raw)))

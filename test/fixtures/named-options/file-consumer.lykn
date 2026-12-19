@@ -1,0 +1,9 @@
+(import-macros "./current/file-probe/mod.lykn" ((alias file-shape inspect-file)))
+(bind events #a())
+(func mark :args (:string value) :returns :string :body
+  (events:push value)
+  value)
+(bind first (inspect-file :path (mark "P") :data (mark "R")))
+(bind second (inspect-file :data (mark "D") :mode :sync :path (mark "Q")
+                           :if-exists :error :format :bytes))
+(console:log (JSON:stringify (obj :events events :first first :second second)))

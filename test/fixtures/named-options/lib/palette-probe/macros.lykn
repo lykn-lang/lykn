@@ -1,0 +1,54 @@
+(import "../named-options/mod.js" (required choice parse-options))
+
+;; A separate client defines its own vocabulary and output shape.
+(func palette-schema :returns :array :body
+  #a((required "foreground") (required "background")
+     (choice "blend" #a("normal" "multiply" "screen" "Screen") "normal")
+     (choice "coverage" #a("opaque" "translucent") "opaque")
+     (choice "Blend" #a("Warm_Cool" "Warm-Cool") "Warm_Cool")
+     (choice "foo_bar" #a("A" "B") "A")
+     (choice "foo-bar" #a("A" "B") "B")))
+
+(func symbol-node
+  :args (:string name)
+  :returns :object
+  :body (obj :type "atom" :value name))
+(func string-node
+  :args (:string value)
+  :returns :object
+  :body (obj :type "string" :value value))
+(func form
+  :args (:array values)
+  :returns :object
+  :body (obj :type "list" :values values))
+
+(func palette-shape
+  :args (:array raw)
+  :returns :object
+  :body
+    (bind result (parse-options raw (palette-schema) "palette-shape"))
+    (bind ordered #a((symbol-node "array")))
+    (for
+      (let i 0)
+      (< i raw:length)
+      (+= i 2)
+      (bind key (get raw i))
+      (bind node (get raw (+ i 1)))
+      (if
+        (!= (get result:order (/ i 2)) key:value)
+        (throw (new Error "Lost input order")))
+      (if
+        (-> #a("foreground" "background") (:includes key:value))
+        (block
+          (if
+            (!= (result:values:get key:value) node)
+            (throw (new Error "Lost raw node identity")))
+          (ordered:push
+            (form #a((symbol-node "array") (string-node key:value) node))))))
+    (form
+      #a((symbol-node "array") (string-node (result:values:get "blend"))
+    (string-node (result:values:get "coverage")) (form ordered)
+    (string-node (result:values:get "Blend")) (string-node (result:values:get "foo_bar"))
+    (string-node (result:values:get "foo-bar")))))
+
+(macroEnv:set "palette-shape" (fn ((rest :any raw)) (palette-shape raw)))

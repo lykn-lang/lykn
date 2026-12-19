@@ -1,0 +1,12 @@
+(import-macros "./current/palette-probe/mod.lykn" ((alias palette-shape mix-palette)))
+(bind events #a())
+(func mark :args (:string value) :returns :string :body
+  (events:push value)
+  value)
+(bind first (mix-palette :foreground (mark "red") :background (mark "blue")))
+(bind second (mix-palette :background (mark "white") :blend :screen
+                          :foreground (mark "black") :coverage :translucent))
+(bind third (mix-palette :foreground (mark "grey") :background (mark "gold")
+                         :blend :Screen :Blend :Warm-Cool :foo_bar :B :foo-bar :A))
+(console:log
+  (JSON:stringify (obj :events events :first first :second second :third third)))
