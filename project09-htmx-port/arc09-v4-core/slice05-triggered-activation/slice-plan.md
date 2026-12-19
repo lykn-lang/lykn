@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.8"
+version: "1.9"
 ---
 
 # Triggered activation and lifecycle
@@ -323,3 +323,40 @@ remain preserved. All eight RF and all ten Arc09 VC remain OPEN.
 | Date | Prompt | State |
 | --- | --- | --- |
 |2026-12-19|[Ordinary E2 focus correction](cc-prompt-iteration07.md)|Active actual return2 of5 after coherent e100 source/emission review. One source predicate and scratch operator packet change, with no product/backend mutation or native claim.|
+
+## Current assignment amendment — finalizer return03
+
+2026-12-19 v1.9. The E2-only correction committed at01b69815a4f0d65630758f0408fbfefb7785fbe9,
+tree2ac6191c1d55ab15ef6234fb8971355c1b56dc88. Its
+[author return](artifacts/ordinary-iteration07-author-return.md) and
+[readiness review](artifacts/ordinary-iteration07-crc-readiness.md) preserve
+actual focused gates and their limits. The scoped normal build first hit a
+sandbox EPERM before the exact command succeeded with narrow escalation.
+Pinned emitted diagnostics lacked a PATH/DENO_DIR override. Their unserved
+grammar output earns no package/native credit.
+
+The root32 manifest and live known-byte/zero guard passed. Root opened only
+the parser page at tab304 and observed upstream readiness and the fifteen init
+fields. Root stopped before every parser, control and Validate action after
+reading a deterministic finalizer serialization cycle. No ordinary case passed
+or failed natively. The [startup primary](artifacts/ordinary-startup-stop-iab-primary.md)
+retains that boundary. The independent [third return](artifacts/ordinary-finalizer-cycle-crc-return03.md)
+confirms the sole final payload passes the same records array into its own
+record helper, creating a cycle after push. Earlier readiness missed this
+source-proven defect and remains preserved with this correction.
+
+The current source assignment is [iteration08](cc-prompt-iteration08.md).
+Only trigger-host.lykn replaces the final shared-array payload with the actual
+view and scalar recordCount, then paints PASS after successful recording. All
+case predicates, actual stimuli, backend and product remain unchanged. This
+is actual S05 return3 of5. The old PID93224/session81867 was stopped with actual
+tool exit1, and lsof8160 subsequently found no listener. Stopped health/full/
+exact registered view have zero app attempts/arrivals and no holds/timers/errors.
+The full receipt's own reads remain recorded separately. All32 root bytes
+still matched after stop. Old root/coordinates are retired. Fresh source/
+emission/CRC and a distinct frozen root/identity/process precede another IAB
+release. Every RF and Arc09 VC stays OPEN.
+
+| Date | Prompt | State |
+| --- | --- | --- |
+|2026-12-19|[Finalizer trace-cycle correction](cc-prompt-iteration08.md)|Active actual return3 of5. One host-only payload/order repair, no native case claim and no product/backend change.|
