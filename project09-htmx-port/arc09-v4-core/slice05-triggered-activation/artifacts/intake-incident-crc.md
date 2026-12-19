@@ -1,0 +1,24 @@
+# S05 intake incident: independent isolation CRC
+
+## Current source and fixture boundary
+
+- Source home `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/work/codex-home/worktrees/project09-arc09-core/0.6.x`; branch `codex/project09-arc09-core`; `HEAD` `291dd9f612d96d357a4247c6322f9f63f617d34d`, tree `83872ac8fa93e00908913d4edb718a7920a49911`.
+- Current `git status --short` contained only the eight authorized, untracked `trigger-*` fixture files. No tracked changes were present.
+- Frozen product files still match the prior source review: runtime `e81ed18fbc9cbdc2b17afd1ee69e5485b4122f8071eb330bf31448b64e40b1db`, parser `a0dac384df0fada7a1fe0221bb5309760a2d94edbc34d47e82cc243fdcfc9ded`, parser test `59f3569298a6a5ac023dc7beb3bd65f1053797f68d0b0933b7861d6b6cc863d4`; normal emitted runtime `f12a63317fcc38cec2eddd5c3ac3f75dc844a9a9a977f62ca2cbb8e085f118b0`, parser `7d07c46145719f0a553d4248d80b4d591f54b228b268537815d5bbe76c9abf6d`.
+- The staged candidate manifest `candidate-tree.sha256` SHA-256 `a06c10393218edf97b6321cb788a1ea0c9d61717c8b8b234a3b584ffb4aa1ba8` has 19 entries; all 19 hash checks passed again. The prior independent cold consumer and private-subpath receipts remain applicable to the same package bytes (`/private/tmp/delivery-tranche01-crc.md`, SHA-256 `9bda5abd41ccc962fa00e353714b5b20ba671d5712f8e04d96a71fa38f7cf5fd`).
+
+## Corrected intake readback
+
+- I read the complete current iteration prompt, planning `cc-prompt-iteration01.md`, lines 1–184; SHA-256 `665d89d30b4878253b8807b11a696d95a6114d1cd67f3a100ba96c0509de25d5`. The initial `cc-prompt.md` is 167 lines and is not the current iteration prompt.
+- I directly read the corrective record `/private/tmp/lykn-p09-s05-cc/iteration01-intake-corrective.md`, SHA-256 `0e9a8b29412611ed3a0b7de7b1e46fcdc06bce5f2dd23bd41e9f0cf562d9884c`, and independently read its cited source ranges. Current guide hashes: `07-async-concurrency.md` `8626a829460fbfc30511fc8354e52df2d95bebaafc5df6d4205cc61985bb7d9a`; `03-error-handling.md` `6bb28f3d56c6bd8596a17bb3088cc3a7231b47be0f861effe9a3a02c1699f492`; `06-functions-closures.md` `7bca8cdaedb2f58a1bfcfc622122309e15229552036cbcb7cac8af017c8d42b6`; `09-anti-patterns.md` `6815de4f1843bff7b57c295ee846ece64c692602ea265a45fd0e08c3482664fe`; `16-testing.md` `4d5676bd90c3e71b679319792ad669469cbd1081fd3ade0f9c9e8dfa25bb1241`.
+- Freshly confirmed required ranges: guide07 lines 1–160, 193–226, 326–375, 413–515 and 571–655; guide03 lines 222–260, 306–335, 358–415, 520–580 and 624–715; guide06 lines 520–766 and 899–950; guide16 lines 1–94 and 347–399; guide09 IDs01–08. These support the corrective note’s prompt-length and 07/03 range correction. I also checked the source-cited upstream behaviors it summarizes against pinned `b3ad39a947fe6ee48dd5e9958959e24964dac430`, `src/htmx.js` hash `479f2bebbfaae2d6c20579b21adc38fdfcd21215842fa4faa78180764265095b`; the cited request/body, event-currentTarget, process, cleanup, and lazy abort-listener statements match those source bodies.
+
+## Incident provenance and limits
+
+- Quarantined earlier intake note remains at SHA-256 `9170bd7a2dee7fbabdede9664b06d3b2146bbbb7629e6508dc811597361b26cd`. Its reported pre-edit hash is `66c68a6027ee63e8f3a11acd594029c6748555cfa945fe334380ead429f19510`; the original preimage was not retained and is not reconstructed here.
+- The corrective note says the Python edit “is disclosed in that record.” I checked the quarantined note: it contains the generic no-Python policy line, but no incident disclosure. The actual disclosure and scope are in the separate `/private/tmp/lykn-p09-s05-incident01/incident-receipt.md` (SHA-256 `0a45c63c5a5d181a64d499657d52d1d9cfb341619342bcf3709df2f38dcdce65`) and parent/operator messages. This is a provenance wording error in the corrective note; it does not invalidate the fresh source reads above.
+- The incident receipt records an unauthorized Python text substitution limited by its reported code to the intake note, exit 0, and cwd in the assigned source worktree. Python executable path/version were not captured. No original note preimage exists. I make no claim about process-wide filesystem history; I independently verified the current source, allowed fixture paths, emitted product files and package manifest only.
+
+## Disposition
+
+The fresh complete-prompt/source-range readback is independently supported, and the reported note-only edit is isolated from the frozen product and the eight unfinished authorized fixture files. Under the already-approved incident disposition, the existing fixture assignment may resume from its current authority after the parent records this CRC. This is an incident-isolation disposition only: it is not browser readiness, product or fixture acceptance, or RF closure. No source, fixture, test, build or browser action was performed for this check.
