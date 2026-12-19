@@ -1,0 +1,126 @@
+(import "lang/mod.js" (read expand compile))
+(import "lang/expander.js" (reset-macros reset-gensym reset-module-cache))
+(import "lang/expander-browser.js" ((alias expand browser-expand)))
+
+(func insist :args (:any condition :string message) :returns :void :body
+  (if (not condition) (throw (new Error message))))
+
+(async
+  (func command
+    :args (:string program :array args :string cwd :string log)
+    :returns :object
+    :body
+      (bind
+        proc
+        (new
+          Deno:Command
+          program
+          (obj :args args :cwd cwd :stdout "piped" :stderr "piped")))
+      (bind result (await (proc:output)))
+      (bind decoder (new TextDecoder))
+      (bind receipt
+            (obj :program program
+                 :args args
+                 :cwd cwd
+                 :code result:code
+                 :stdout (decoder:decode result:stdout)
+                 :stderr (decoder:decode result:stderr)))
+      (await (Deno:write-text-file log (JSON:stringify receipt null 2)))
+      receipt))
+
+(func public-compile :args (:string source :string path) :returns :string :body
+  (reset-macros) (reset-gensym) (reset-module-cache)
+  (compile (expand (read source) (obj :file-path path))))
+
+(func public-failure :args (:string source :string path) :returns :string :body
+  (try
+    (return (public-compile source path))
+    (catch error (return (String error)))))
+
+(async
+  (func copy-file :args (:string source :string dest) :returns :any :body
+    (await (Deno:copy-file source dest))))
+
+(async
+  (func suite :args (:array tools) :returns :any :body
+    (insist (= tools:length 4) "Expected compiler compiler-sha esbuild esbuild-sha")
+    (bind root (Deno:cwd))
+    (bind compiler (get tools 0))
+    (bind parent (template root "/target/fs-read-tests"))
+    (await (Deno:mkdir parent (obj :recursive true)))
+    (bind run (template parent "/" (crypto:randomUUID)))
+    (await (Deno:mkdir run))
+    (bind producer (template root "/lib/companion-producer/produce.lykn"))
+    (bind produced (await (command compiler
+      #a("run" "--no-prompt" "--cached-only" "--allow-read" "--allow-write" "--allow-run" producer "--"
+        root "fs-read" compiler (get tools 1) "ee3ee6e42f984605b121e0e45bed2694ef76b463"
+        (get tools 2) (get tools 3) "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
+        (template Deno:build:os "/" Deno:build:arch) "fs-workspace.json")
+      root (template run "/producer.json"))))
+    (insist (= produced:code 0) (template "Producer failed: " produced:stderr))
+    (await (Deno:mkdir (template run "/current")))
+    (await (Deno:mkdir (template run "/current/fs")))
+    (for-await-of entry (Deno:read-dir (template root "/target/fs-read/current/fs"))
+      (if entry:isFile
+        (await (copy-file (template root "/target/fs-read/current/fs/" entry:name)
+                          (template run "/current/fs/" entry:name)))))
+    (await (Deno:write-text-file (template run "/text.txt") "hello"))
+    (await (Deno:write-text-file (template run "/denied.txt") "secret"))
+    (await (Deno:write-file (template run "/bytes.bin") (new Uint8Array #a(0 127 255))))
+    (bind fixture (template root "/test/fixtures/fs-read"))
+    (for-of pair #a(
+      #a("matrix" "{\"events\":[\"text.txt\",\"text.txt\",\"text.txt\",\"bytes.bin\",\"bytes.bin\"],\"text\":[\"hello\",\"hello\",\"hello\"],\"bytes\":[[0,127,255],[0,127,255]]}")
+      #a("mock" "{\"value\":\"local receiver\",\"calls\":[\"good\",\"bad\"],\"same\":true}")
+      #a("errors" "{\"missing\":\"NotFound\",\"denied\":\"NotCapable\",\"asyncMissing\":\"NotFound\",\"asyncDenied\":\"NotCapable\"}"))
+      (bind name (get pair 0))
+      (bind input (template run "/" name ".lykn"))
+      (await (copy-file (template fixture "/" name ".lykn") input))
+      (bind public-js (template run "/" name ".public.js"))
+      (Deno:write-text-file-sync public-js (public-compile (await (Deno:read-text-file input)) input))
+      (for-of strip #a(false true)
+        (bind native (template run "/" name (if strip ".stripped.js" ".native.js")))
+        (bind args (if strip #a("compile" "--strip-assertions" input "-o" native) #a("compile" input "-o" native)))
+        (bind result (await (command compiler args run (template native "-compile.json"))))
+        (insist (= result:code 0) (template "Compile failed: " result:stderr)))
+      (for-of js #a((template run "/" name ".native.js") (template run "/" name ".stripped.js") public-js)
+        (bind code (await (Deno:read-text-file js)))
+        (insist (and (not (code:includes "import")) (not (code:includes "macroEnv"))
+                     (not (code:includes "named-options"))) "Runtime helper leaked")
+        (bind result (await (command (Deno:execPath)
+          #a("run" "--no-prompt" "--cached-only" "--allow-read=text.txt,bytes.bin,missing.txt" js)
+          run (template js "-run.json"))))
+        (insist (and (= result:code 0) (= (result:stdout:trim) (get pair 1)))
+          (template "Runtime failed: " name " " result:stdout " " result:stderr))))
+    (for-of pair #a(
+      #a("(read-file)" "read-file: missing :path")
+      #a("(read-file :path)" "read-file: expected keyword/value pairs")
+      #a("(read-file 1 2)" "read-file: expected keyword")
+      #a("(read-file :path :mode)" "read-file: expected expression for :path")
+      #a("(read-file :path 1 :path 2)" "read-file: duplicate :path")
+      #a("(read-file :path 1 :other 2)" "read-file: unknown :other")
+      #a("(read-file :path 1 :format :xml)" "read-file: invalid :format")
+      #a("(read-file :path 1 :mode value)" "read-file: invalid :mode"))
+      (bind stem (template run "/invalid-" (crypto:randomUUID)))
+      (bind input (template stem ".lykn"))
+      (bind output (template stem ".js"))
+      (bind source (template "(import-macros \"./current/fs/mod.lykn\" (read-file))\n" (get pair 0)))
+      (await (Deno:write-text-file input source))
+      (bind native (await (command compiler #a("compile" input "-o" output) run (template stem "-native.json"))))
+      (insist (and (!= native:code 0) (native:stderr:includes (get pair 1))) (template "Native diagnostic: " native:stderr))
+      (bind message (public-failure source input))
+      (insist (message:includes (get pair 1)) (template "Public diagnostic: " message))
+      (await (Deno:write-text-file (template stem "-public.txt") message)))
+    (bind browser-error (cell ""))
+    (try
+      (browser-expand (read "(import-macros \"./current/fs/mod.lykn\" (read-file))"))
+      (catch error (reset! browser-error (String error))))
+    (bind browser-message (express browser-error))
+    (insist (browser-message:includes "not available in browser") "Unexpected browser admission")
+    (await (Deno:write-text-file (template run "/browser.txt") (express browser-error)))
+    ;; These sources await the composed lexical validator. Preserve them without
+    ;; treating the pre-composition compiler as a rejection oracle.
+    (for-of name #a("pending-sync-default" "pending-sync-explicit")
+      (await (copy-file (template fixture "/" name ".lykn") (template run "/" name ".lykn"))))
+    (console:log (template "Filesystem read proof workspace: " run))))
+
+(await (suite Deno:args))

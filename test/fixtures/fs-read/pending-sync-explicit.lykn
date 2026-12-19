@@ -1,0 +1,2 @@
+(import-macros "./current/fs/mod.lykn" (read-file))
+(func invalid :returns :any :body (read-file :path "text.txt" :mode :async))

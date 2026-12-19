@@ -1,0 +1,25 @@
+(import "../named-options/mod.js" (required choice parse-options))
+
+(func read-schema :returns :array :body
+  #a((required "path")
+     (choice "format" #a("text" "bytes") "text")
+     (choice "mode" #a("sync" "async") "async")))
+
+(func atom :args (:string value) :returns :object :body
+  (obj :type "atom" :value value))
+
+(func form :args (:array values) :returns :object :body
+  (obj :type "list" :values values))
+
+(func expand-read :args (:array raw) :returns :object :body
+  (bind parsed (parse-options raw (read-schema) "read-file"))
+  (bind format (parsed:values:get "format"))
+  (bind mode (parsed:values:get "mode"))
+  (bind head
+    (if (= format "text")
+      (if (= mode "sync") "Deno:read-text-file-sync" "Deno:read-text-file")
+      (if (= mode "sync") "Deno:read-file-sync" "Deno:read-file")))
+  (bind call (form #a((atom head) (parsed:values:get "path"))))
+  (if (= mode "async") (form #a((atom "await") call)) call))
+
+(macroEnv:set "read-file" (fn ((rest :any raw)) (expand-read raw)))

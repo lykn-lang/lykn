@@ -1,0 +1,15 @@
+(import-macros "./current/fs/mod.lykn" ((alias read-file fs:read-file)))
+(bind sentinel (new Error "host sentinel"))
+(bind calls #a())
+(bind Deno
+      (obj :readTextFileSync
+             (fn
+               (:string path)
+               (calls:push path)
+               (if (= path "bad") (throw sentinel))
+               "local receiver")))
+(bind value (fs:read-file :path "good" :mode :sync))
+(bind same (cell false))
+(try (fs:read-file :mode :sync :path "bad")
+  (catch error (reset! same (= error sentinel))))
+(console:log (JSON:stringify (obj :value value :calls calls :same (express same))))

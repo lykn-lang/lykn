@@ -1,0 +1,20 @@
+(import-macros "./current/fs/mod.lykn" ((alias read-file fs:read-file)))
+(bind events #a())
+(func path-once :args (:string path) :returns :string :body
+  (events:push path)
+  path)
+(func sync-read :returns :string :body
+  (fs:read-file :mode :sync :path (path-once "text.txt")))
+(async
+  (func async-read
+    :returns :string
+    :body (fs:read-file :path (path-once "text.txt") :mode :async)))
+(bind a (sync-read))
+(bind b (await (async-read)))
+(bind c (await (fs:read-file :path (path-once "text.txt"))))
+(bind d (fs:read-file :format :bytes :mode :sync :path (path-once "bytes.bin")))
+(bind
+  e
+  (await (fs:read-file :mode :async :path (path-once "bytes.bin") :format :bytes)))
+(console:log (JSON:stringify
+  (obj :events events :text #a(a b c) :bytes #a((Array:from d) (Array:from e)))))

@@ -1,0 +1,4 @@
+(import-macros
+  "../../target/fs-read/current/fs/mod.lykn"
+  ((alias read-file fs:read-file)))
+(console:log (fs:read-file :path "examples/surface/fs-read-file.txt" :mode :sync))
