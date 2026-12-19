@@ -218,6 +218,21 @@ ignore and whole-process-veto probes into the existing L1 setup. The specific
 nested ordinary cleanup170/179 assertions remain pending in the later S05
 timed cleanup case, with S06 style ownership. There is no new manual business
 action, product change or independently returned ordinary candidate.
+The active [G4 comparator continuation](cc-prompt-iteration05.md) preserves
+root's approved distinct powered javascript:void(0) anchor for the three
+original noncancelable scripted comparisons. Real platform modifier inputs
+and the conditional cancelable fallback remain on the plain anchor. The same
+operations, one business request ceiling, eight source paths and one-return
+accounting apply.
+The [second scratch incident](artifacts/scratch-reviewer-incident02.md) records
+the fresh reviewer's prohibited Python note edit and discontinuation before any
+source/fixture/native review finding. Root directed the original distinct
+Luna/high CRC to resume. Present source/package isolation is independently
+confirmed. The excluded note and exact reported command are preserved in
+[incident evidence](artifacts/scratch-reviewer-incident02-evidence.tar.gz),
+SHA256 f04f8d7bd1304f4857e516c2a7237fef672e5bcf29a8a7587da95dd33772ea9d.
+No research-tool exception, source return or acceptance follows from this
+staffing correction.
 The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
 is source/design readiness only. The [fixture spine](artifacts/ordinary-fixture-spine.md)
 supplies the concrete integration and failure contract. Later timing/viewport,
@@ -234,9 +249,12 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 |2026-12-19|[Corrected-source delivery and S2 regression](artifacts/c7-source-delivery-s2-checkpoint.md)|Corrected c7 source/emission independently clear, actual refreshed package and cold consumer accepted within scope, classic S2 all44 passed. All eight RF remain OPEN and the native S05 family proof is pending.|
 |2026-12-19|[Ordinary completion continuation](cc-prompt-iteration03.md)|Active initial fixture work. Preserves issued iteration01 and completed source-return iteration02, root's explicit finite G4 platform policy and consolidated source-proven self-check corrections. Same eight files, no new review return or reset.|
 |2026-12-19|[Ordinary source-owner continuation](cc-prompt-iteration04.md)|Active continuation of initial work. Consolidates root's complete parser/process audits, exact existing G4 predicates and specific same-L1 probes. Same eight paths and one actual source return. Preserves all previous prompts and pending timed owners.|
+|2026-12-19|[G4 comparator continuation](cc-prompt-iteration05.md)|Active initial-work clarification after iteration04. Isolates the three pinned noncancelable comparisons on their own powered javascript:void(0) anchor. Preserves plain-link trusted/cancelable cases, application ceiling and all prior prompts. No returned ordinary candidate or budget reset.|
 
 ## Version history
 
+- 2026-12-19 v1.6 — Bind root's approved G4 comparator isolation and retain
+  exact real platform versus original scripted input evidence.
 - 2026-12-19 v1.5 — Preserve exact parser/process source-owner dispositions
   before ordinary freeze, including specific later nested cleanup ownership.
   Current manual/business action ceilings and review accounting are unchanged.
