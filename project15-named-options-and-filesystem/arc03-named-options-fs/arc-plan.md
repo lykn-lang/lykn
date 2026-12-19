@@ -2,7 +2,7 @@
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
 status: planned
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity, arc02-await-context-validation]
 ---
@@ -29,6 +29,22 @@ composition evidence; avoid mandatory runtime objects or compiler-owned
 global registrations. Default choices are provisional until the actual
 schema is reviewed. A general first-class named-argument feature remains
 outside the first proof, even if the proposed sugar inspires it.
+
+The [companion preflight](artifacts/lykn-companion-preflight.md)
+demonstrates Lykn-authored typed helpers and registered callbacks
+compiled/staged using the existing macro-module builder. It also
+demonstrates two separate authored macro modules reusing one
+Lykn source helper, after bundling their generated companions with
+the already approved source-built native esbuild 0.25.5. Both actual
+compilers emit and run only the consumer expression. Deno's bundle
+command attempted an npm tarball download despite --no-npm, so use
+the pinned native build tool direction. No new application runtime
+dependency or general compiler macro interpreter is required by
+this evidence. A clean-clone and explicit opt-in macro companion
+build/staging contract (including native build tool availability)
+is the first Arc03 engineering design question. Keep it bounded
+to compiling self-contained macro companion scripts; coordinate
+general application bundling/tree-shaking with Project03.
 
 As explicitly requested by Duncan, each delivered operation includes
 runnable `examples/surface` examples and an idiomatic guide update,

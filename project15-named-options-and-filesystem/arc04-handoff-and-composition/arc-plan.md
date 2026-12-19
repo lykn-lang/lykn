@@ -42,3 +42,12 @@ already identifies the existing universal alias guidance and six other
 affected topic areas. It informed the Arc01 import spelling decision.
 Re-pin and complete the broader census at the accepted implementation
 baseline before Book edits.
+
+Luna 6 High completed a separate [detailed Book census](artifacts/cc-book-census.md)
+at published Book `56ccd982b6496b936205dbc4351da780d147253c`.
+A dedicated Book source task checkout now exists at
+`/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs` on
+`codex/book-named-options-fs` from that exact current main.
+Book mutation waits for accepted source contracts; re-fetch/rebase
+before editing, preserve concurrent Book work and independently
+verify the paired candidate.
