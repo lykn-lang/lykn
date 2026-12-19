@@ -1,5 +1,11 @@
 # Project11 verification ledger
 
+2026-12-19 v1.25. [Arc03 S01](arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
+supplies independently reviewed PT-01 evidence for AD-06. Earlier rejection
+of the historical example does not fix missing prelude bindings. Keep
+RP-07 and the Book §10.8 correction together. AD-01 and AD-05 retain the
+Guide 05 timing mismatch and future paired delivery. AD-06–09 remain open.
+
 2026-12-19 v1.23. AD-06 through AD-09 include the following additional
 open checks. Review each child row on the accepted source and Book
 revisions. The plan decision establishes no implementation result.

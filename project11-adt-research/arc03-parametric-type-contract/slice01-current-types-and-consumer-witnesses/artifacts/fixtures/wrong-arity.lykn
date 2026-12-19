@@ -1,0 +1,2 @@
+(type Choice (Alpha :number value) Beta)
+(bind invalid (Choice:Alpha))

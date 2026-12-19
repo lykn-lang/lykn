@@ -1,0 +1,5 @@
+(import "./at01-increment-json.js" (increment-json))
+(import "@lykn/consl" consl)
+(bind source-path (get Deno:args 0))
+(bind destination-path (get Deno:args 1))
+(consl:log (increment-json source-path destination-path))

@@ -1,0 +1,5 @@
+(type Choice (Alpha :number value) Beta)
+(bind selected (Choice:Alpha 17))
+(bind selected-alias selected)
+(match selected-alias
+  ((Choice:Alpha n) n))

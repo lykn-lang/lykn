@@ -1,0 +1,10 @@
+(import "./foreign-mutation.js" (mutate))
+(type Choice (Alpha :number value) Beta)
+(bind selected (Choice:Alpha 17))
+(mutate selected)
+(console:log "foreign-field" (typeof selected:value))
+(func recheck :args (:Choice value) :returns :any :body value:value)
+(try
+  (recheck selected)
+  (console:log "unguarded" selected:value)
+  (catch error (console:log "caught" error:name)))

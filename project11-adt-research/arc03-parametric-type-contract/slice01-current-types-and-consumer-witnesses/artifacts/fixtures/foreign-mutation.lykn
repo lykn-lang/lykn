@@ -1,0 +1,3 @@
+(exports mutate)
+(func mutate :args (:any selected) :returns :void
+  :body (set! selected:value "foreign"))
