@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.7"
+version: "1.8"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -19,13 +19,16 @@ CI, dependency/tool repin, other arc or Arc04 execution.
 
 ## Current assignment and staged delivery
 
-Timing source82edfaa is now frozen with successful exact-tree make check0
-(1784 tests/486 documentation blocks,15 doc skips). Independent source/normal
-chain review and actual backend protocol reproduction pass at bounded scope;
-root's first upstream ESM15-profile native run passed. Three timing modes remain
-due; all eight RF stay OPEN. [Two-doc preparation](cc-prompt-iteration07.md) owns
-scratch replacements only until all dependent native/doc review is clear, then
-only README.md/UPSTREAM.md. Source/product code and every served root stay frozen.
+All four timing modes passed15 and distinct raw reconciliation. All four queue
+modes and prior classic/ESM regression groups also passed at their retained
+scope. [Timing checkpoint](artifacts/timing-four-mode-checkpoint.md) preserves
+source82edfaa/product8ed, real backend protocol, native originals/readers and
+exact82 fullmake0. [Two-doc assignment](cc-prompt-iteration07.md) landed cf3b9208,
+whose exact fullmake also passed0 (1784 tests/486 docs,15doc skips). Root's
+[wording companion](cc-prompt-iteration07-addendum01.md) now refines only new doc
+prose. All8 RF remain OPEN pending the final prose-head bar and whole-row close.
+Code, staged package and every served root stay frozen. No native replay follows
+solely from source-doc wording. Two actual returns remain used across the slice.
 
 Production source8edc648f/treea2c16768 now has independently reviewed confirmation/
 timeout/error/finally source and normal emission; no code return requested.
@@ -174,6 +177,9 @@ three PhaseA source paths in the prompt; CRC owns only separate scratch review.
 |2026-12-18|[cc-prompt-iteration03.md](cc-prompt-iteration03.md)|Source303 first frozen fixture return1/5: actual occurrence-bound advances and terminal failure stop/retirement; three fixture paths only. No sync browser result; all rows OPEN.|
 |2026-12-18|[cc-prompt-iteration04.md](cc-prompt-iteration04.md)|Source918 backend protocol independently reproduced; consolidated host-only return2/5 for truthful async failure/readiness. No native launch; all rows OPEN.|
 |2026-12-18|[cc-prompt-iteration05.md](cc-prompt-iteration05.md)|Source121 host independently cleared; upstream native queue calibration active. Same CC owns disjoint eight-file timing/confirm/error batch, no return reset; all RF OPEN.|
+|2026-12-18|[cc-prompt-iteration06.md](cc-prompt-iteration06.md)|Four exact ESM server dispatch/allowlist additions at2484bcf9, current product unchanged. Four actual ESM regression groups passed with stopped lifecycle operator-error attempt separately preserved. No review return/reset.|
+|2026-12-18|[cc-prompt-iteration07.md](cc-prompt-iteration07.md)|Two-doc drafts independently reviewed, then exact sourcecf3b9208 committed and fullmake0. All four timing native modes passed. Final whole-row acceptance remains due.|
+|2026-12-18|[07 wording companion](cc-prompt-iteration07-addendum01.md)|Root requested focused prose style cleanup in the new two-doc paragraphs. Preserve cf3b fullgate, scratch/CRC first and exact later-head bar. No runtime/fixture change or code-return count.|
 
 ## Author readiness
 
@@ -186,6 +192,11 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.8 — Preserve all four timing native/reconciliation modes and
+  exact cf3b doc-head fullcheck0. Record the narrow root-requested prose companion,
+  final-head gate and whole-row acceptance still pending. All original inputs,
+  failed attempts and2/5 return accounting remain preserved.
 
 - 2026-12-18 v1.7 — Freeze82edfaa, record actual exact-tree full check0 and first
   timing native mode while other three remain due; prepare only two source docs
