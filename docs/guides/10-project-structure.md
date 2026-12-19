@@ -580,15 +580,30 @@ Each entry must be a clean UTF-8 relative path. Paths containing any of
 ### Producing standalone macro companions
 
 The opt-in Lykn producer in `lib/companion-producer/produce.lykn` builds
-companions that use ordinary local Lykn helpers. Keep its source workspace
-separate from the default project workspace. The admitted layout has a
-`project.json` with `workspace` entries of the form `./lib/<name>` and an
-empty `imports` map. Each member contains `deno.json` and `mod.lykn`.
+companions that use ordinary local Lykn helpers. Supply a distinct root-level
+producer manifest, for example `companion-workspace.json`. It selects
+members from the authoritative source root without changing its ordinary
+`project.json` or considering unselected `lib` siblings.
+
+```json
+{
+  "license": "Apache-2.0",
+  "workspace": ["./lib/options-probe", "./lib/first-probe"]
+}
+```
+
+This closed manifest acknowledges the existing Apache-2.0 dist package
+contract. The root must contain a regular, nonempty `LICENSE`. Supplied
+member `LICENSE` files must be regular UTF-8 text. Each selected member
+contains `deno.json` and `mod.lykn`. Its metadata name must be
+`@lykn/<name>`, matching the directory name. Duplicate names, traversal,
+symlinks and unexpected files within selected members are rejected.
 A macro module also contains `macros.lykn` and declares
 `{"kind":"macro-module","macroEntry":"mod.lykn"}` in its `lykn` metadata.
+Its `mod.lykn` must contain only `(surface-macros "macros.js")` apart
+from surrounding whitespace.
 Runtime helpers use `{"kind":"runtime"}` and export their `mod.js`.
-Optional README and LICENSE files are copied. Other files, symlinks and
-nonlocal workspace entries are rejected. Local companion imports refer to
+Optional README and LICENSE files are copied. Local companion imports refer to
 the compiled helper, for example `../options-probe/mod.js`.
 
 Run from the checkout root with absolute paths to the approved local
@@ -601,7 +616,8 @@ lykn run --no-prompt --allow-read --allow-write --allow-run \
   lib/companion-producer/produce.lykn -- \
   "$SOURCE_WORKSPACE" delivery \
   "$COMPILER" "$COMPILER_SHA256" "$COMPILER_SOURCE_COMMIT" \
-  "$ESBUILD" "$ESBUILD_SHA256" "$ESBUILD_SOURCE_COMMIT" "$HOST_PLATFORM"
+  "$ESBUILD" "$ESBUILD_SHA256" "$ESBUILD_SOURCE_COMMIT" "$HOST_PLATFORM" \
+  companion-workspace.json
 ```
 
 Use a trusted source workspace and trusted tools. These permissions allow
@@ -615,11 +631,20 @@ Its source-build record is in the native esbuild controls project.
 No executable is downloaded or installed.
 
 The producer invalidates `$SOURCE_WORKSPACE/target/delivery/current`
-before validating the inputs. It publishes the completed staged directory
+before validating the inputs. Run one cooperating producer at a time per
+source/output location, including snapshot and publication. The producer
+publishes the completed staged directory
 there only after a fresh build, standalone IIFE bundling and dist staging
 succeed. A failed attempt leaves no current delivery. Per-attempt tool
 receipts, input hashes, metafiles and workspaces remain under
-`target/delivery/runs/` for inspection. The output is local staging
+`target/delivery/runs/` for inspection. The receipt identifies the selected
+manifest and hashes the exact bytes retained as `input-manifest.json`.
+Package source snapshots are used for both build and dist-input. The
+per-macro `LICENSE` contains the supplied root and package notices and
+the notices of helpers contributing to that bundle. Legal comments
+recognized by esbuild are retained at EOF. This preserves supplied notices
+under the declared package contract and makes no determination of ownership.
+The output is local staging
 material and is never published by the producer.
 
 The fixture `test/fixtures/companion-producer` demonstrates two

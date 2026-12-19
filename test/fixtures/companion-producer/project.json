@@ -1,4 +1,4 @@
 {
-  "workspace": ["./lib/options-probe", "./lib/first-probe", "./lib/second-probe"],
-  "imports": {}
+  "workspace": ["./lib/unrelated"],
+  "imports": {"unrelated": "./lib/unrelated/mod.lykn"}
 }

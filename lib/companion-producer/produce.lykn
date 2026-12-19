@@ -38,6 +38,14 @@
       (parts:join "")))
 
 (async
+  (func digest-bytes :args (:any bytes) :returns :string :body
+    (bind hash (await (crypto:subtle:digest "SHA-256" bytes)))
+    (bind parts #a())
+    (for-of byte (new Uint8Array hash)
+      (parts:push (-> (byte:toString 16) (:padStart 2 "0"))))
+    (parts:join "")))
+
+(async
   (func exists-info
     :args (:string path)
     :returns :any
@@ -134,46 +142,74 @@
         (template "Tool digest mismatch: " path " actual " actual))
       (obj :path path :sha256 actual)))
 
-;; The admitted layout uses the ordinary workspace and pkg metadata.
-;; Every pkg has mod.lykn and deno.json; macro modules also have macros.lykn.
-(async (func inventory :args (:string root) :returns :array :body
-  (await (regular-dir (path-join root "lib")))
-  (await (regular-file (path-join root "project.json")))
-  (bind project (JSON:parse (await (Deno:read-text-file (path-join root "project.json")))))
-  (require-true (and (exact-keys project #a("workspace" "imports"))
-                     (Array:isArray project:workspace)
-                     (> project:workspace:length 0)
-                     (exact-keys project:imports #a()))
-    "Expected workspace and empty imports in project.json")
-  (bind packages #a())
-  (bind names (new Set))
-  (for-of entry project:workspace
+;; Capture the bytes used for validation and for the generated workspaces.
+(async
+  (func inventory
+    :args (:string root :string manifest-name)
+    :returns :object
+    :body
+      (await (regular-dir (path-join root "lib")))
+      (require-true (and (->
+                       (new RegExp "^[a-z][a-z0-9-]*\\.json$")
+                       (:test manifest-name))
+                     (!= manifest-name "project.json"))
+    "Expected a distinct root-level producer manifest name")
+      (bind manifest-path (path-join root manifest-name))
+      (await (regular-file manifest-path))
+      (bind manifest-bytes (await (Deno:read-file manifest-path)))
+      (bind decoder (new TextDecoder))
+      (bind project (JSON:parse (decoder:decode manifest-bytes)))
+      (require-true
+        (and
+          (exact-keys project #a("workspace" "license"))
+          (= project:license "Apache-2.0")
+          (Array:isArray project:workspace)
+          (> project:workspace:length 0))
+        "Expected workspace and Apache-2.0 license in producer manifest")
+      (bind root-license-path (path-join root "LICENSE"))
+      (await (regular-file root-license-path))
+      (bind root-license (await (Deno:read-file root-license-path)))
+      (require-true (> root-license:byteLength 0) "Expected nonempty root LICENSE")
+      (bind packages #a())
+      (bind names (new Set))
+      (for-of entry project:workspace
     (require-true (and (= (typeof entry) "string") (entry:startsWith "./lib/"))
       "Workspace entries must be ./lib/<name>")
     (bind name (entry:slice 6))
-    (require-true (and (safe-name name) (not (names:has name))) (template "Unsafe or duplicate pkg: " entry))
+    (require-true
+      (and (safe-name name) (not (names:has name)))
+      (template "Unsafe or duplicate pkg: " entry))
     (names:add name)
     (bind directory (path-join root (template "lib/" name)))
     (await (regular-dir directory))
     (bind files #a())
     (for-await-of item (Deno:read-dir directory)
-      (require-true (and item:isFile (not item:isSymlink)
-                         (-> #a("deno.json" "mod.lykn" "macros.lykn" "README.md" "LICENSE") (:includes item:name)))
+      (require-true (and
+                      item:isFile
+                      (not item:isSymlink)
+                      (->
+                        #a("deno.json" "mod.lykn" "macros.lykn" "README.md" "LICENSE")
+                        (:includes item:name)))
         (template "Unexpected or unsafe pkg input: " directory "/" item:name))
       (files:push item:name))
     (require-true (and (files:includes "deno.json") (files:includes "mod.lykn"))
       (template "Incomplete pkg: " name))
-    (bind metadata (JSON:parse (await (Deno:read-text-file (path-join directory "deno.json")))))
+    (bind contents (new Map))
+    (for-of file files
+      (contents:set file (await (Deno:read-file (path-join directory file)))))
+    (bind metadata (JSON:parse (decoder:decode (contents:get "deno.json"))))
     (require-true (and (exact-keys metadata #a("name" "version" "exports" "lykn"))
-                       (= (typeof metadata:name) "string")
+                       (= metadata:name (template "@lykn/" name))
                        (= (typeof metadata:version) "string"))
-      (template "Invalid pkg metadata: " name))
+      (template "Invalid pkg metadata identity: " name))
     (bind macro? (= metadata:lykn:kind "macro-module"))
+    (bind entry-text (decoder:decode (contents:get "mod.lykn")))
     (if macro?
       (require-true (and (exact-keys metadata:lykn #a("kind" "macroEntry"))
                          (= metadata:lykn:macroEntry "mod.lykn")
                          (= metadata:exports "./mod.lykn")
-                         (files:includes "macros.lykn"))
+                         (files:includes "macros.lykn")
+                         (= (entry-text:trim) "(surface-macros \"macros.js\")"))
         (template "Invalid macro pkg: " name))
       (require-true (and (exact-keys metadata:lykn #a("kind"))
                          (= metadata:lykn:kind "runtime")
@@ -181,12 +217,14 @@
                          (local-js-target (get metadata:exports "."))
                          (not (files:includes "macros.lykn")))
         (template "Invalid runtime pkg: " name)))
-    (packages:push (obj :name name :directory directory :files (files:toSorted) :macro macro?)))
-  ;; Reject undeclared directories as well as unexpected files.
-  (for-await-of item (Deno:read-dir (path-join root "lib"))
-    (require-true (and item:isDirectory (not item:isSymlink) (names:has item:name))
-      (template "Undeclared or unsafe pkg: " item:name)))
-  packages))
+    (packages:push (obj :name name :directory directory :files (files:toSorted)
+                        :contents contents :macro macro?)))
+      (obj
+        :packages packages
+        :manifestPath manifest-path
+        :manifestBytes manifest-bytes
+        :manifestSha256 (await (digest-bytes manifest-bytes))
+        :rootLicense root-license)))
 
 (async
   (func copy-pkg
@@ -197,7 +235,7 @@
       (await (Deno:mkdir destination))
       (for-of file pkg:files
     (await
-      (Deno:copy-file (path-join pkg:directory file) (path-join destination file))))))
+      (Deno:write-file (path-join destination file) (pkg:contents:get file))))))
 
 (async
   (func write-workspace
@@ -241,6 +279,7 @@
     :args
       (
         :object pkg
+        :array packages
         :string workspace
         :string dist-input
         :string esbuild
@@ -255,11 +294,14 @@
         (command-output
           esbuild
           #a(entry "--bundle" "--format=iife" "--platform=neutral" "--target=es2022"
-       "--legal-comments=none" (template "--metafile=" meta) (template "--outfile=" output))
+       "--legal-comments=eof" (template "--metafile=" meta) (template "--outfile=" output))
           workspace
           (path-join run (template pkg:name "-bundle-command.json"))))
       (bind report (JSON:parse (await (Deno:read-text-file meta))))
       (bind build-root (template workspace "/target/lykn/build/"))
+      (bind used (new Set))
+      (bind input-packages (new Map))
+      (used:add pkg:name)
       (for-of
         input
         (Object:keys report:inputs)
@@ -267,6 +309,16 @@
         (require-true
           (real-input:startsWith build-root)
           (template "Bundle input outside current build: " input))
+        (bind relative (real-input:slice (get build-root "length")))
+        (bind components (relative:split "/"))
+        (require-true
+          (and
+            (= components:length 2)
+            (-> #a("mod.js" "macros.js") (:includes (get components 1)))
+            (packages:some
+              (fn (:object candidate) (= candidate:name (get components 0)))))
+          (template "Unrecognized bundle input: " input))
+        (input-packages:set input (get components 0))
         (bind input-report (get report:inputs input))
         (for-of
           edge
@@ -280,7 +332,18 @@
         (bind output-report (get report:outputs output-name))
         (require-true
           (= output-report:imports:length 0)
-          (template "Unresolved bundle imports: " output-name)))
+          (template "Unresolved bundle imports: " output-name))
+        (for-of
+          input
+          (Object:keys output-report:inputs)
+          (bind contribution (get output-report:inputs input))
+          (if
+            (> contribution:bytesInOutput 0)
+            (block
+              (require-true
+                (input-packages:has input)
+                (template "Unknown output input: " input))
+              (used:add (input-packages:get input))))))
       (await (regular-file output))
       (bind script (await (Deno:read-text-file output)))
       (require-true
@@ -288,7 +351,43 @@
         (template
           "Companion lost registration or contains a workspace path: "
           pkg:name))
-      (obj :pkg pkg:name :metafile meta :sha256 (await (digest output)))))
+      (obj
+        :pkg pkg:name
+        :metafile meta
+        :packages (Array:from used)
+        :sha256 (await (digest output)))))
+
+;; The ordinary dist command copies a workspace-root LICENSE over every
+;; package. The distinct dist-input has no root LICENSE, so each admitted
+;; package carries its own aggregate through the ordinary package copy.
+(async
+  (func stage-notices
+    :args (:array packages :array bundles :any root-license :string dist-input)
+    :returns :any
+    :body
+      (bind decoder (new TextDecoder "utf-8" (obj :fatal true :ignoreBOM true)))
+      (for-of
+        pkg
+        packages
+        (bind matching (bundles:find (fn (:object bundle) (= bundle:pkg pkg:name))))
+        (bind names (if matching matching:packages #a(pkg:name)))
+        (bind notices (new Set))
+        (notices:add (decoder:decode root-license))
+        (for-of
+          name
+          names
+          (bind owner (packages:find (fn (:object candidate) (= candidate:name name))))
+          (require-true owner (template "Unknown notice owner: " name))
+          (if
+            (owner:contents:has "LICENSE")
+            (block
+              (bind notice (decoder:decode (owner:contents:get "LICENSE")))
+              (require-true (> notice:length 0) (template "Empty LICENSE: " name))
+              (notices:add notice))))
+        (await
+          (Deno:write-text-file
+            (path-join dist-input (template "lib/" pkg:name "/LICENSE"))
+            (-> (Array:from notices) (:join "\n\n")))))))
 
 ;; Arguments are source root, output directory name, compiler path, compiler SHA,
 ;; compiler source identity, esbuild path, esbuild SHA, esbuild source identity,
@@ -308,8 +407,8 @@
   ;; Invalidate the active delivery before validating tools or source inputs.
   (bind old (await (exists-info current)))
   (if old (await (Deno:remove current (obj :recursive (and old:isDirectory (not old:isSymlink))))))
-  (require-true (= args:length 9)
-    "Expected: source-root output-name compiler compiler-sha compiler-source esbuild esbuild-sha esbuild-source platform")
+  (require-true (= args:length 10)
+    "Expected: source-root output-name compiler compiler-sha compiler-source esbuild esbuild-sha esbuild-source platform manifest-name")
   (bind run-root (path-join output "runs"))
   (await (ensure-dir run-root))
   (bind run (path-join run-root (crypto:randomUUID)))
@@ -329,25 +428,22 @@
   (bind esbuild-version (await (command-output esbuild #a("--version") root (path-join run "esbuild-version.json"))))
   (require-true (= (compiler-version:stdout:trim) "lykn 0.6.0") "Expected Lykn 0.6.0")
   (require-true (= (esbuild-version:stdout:trim) "0.25.5") "Expected esbuild 0.25.5")
-  (bind packages (await (inventory root)))
+  (bind captured (await (inventory root (get args 9))))
+  (bind packages captured:packages)
+  (await (Deno:write-file (path-join run "input-manifest.json") captured:manifestBytes))
   (bind workspace (path-join run "compile"))
   (bind dist-input (path-join run "dist-input"))
   (await (write-workspace packages workspace))
   (bind source-hashes (await (snapshot-inputs packages workspace)))
   (await (command-output compiler #a("build") workspace (path-join run "build-command.json")))
-  ;; Stage the same source snapshot that was compiled, even if the author
-  ;; changes a source file while the build is running.
-  (bind snapshot-pkgs #a())
-  (for-of pkg packages
-    (snapshot-pkgs:push
-      (obj :name pkg:name :directory (path-join workspace (template "lib/" pkg:name))
-        :files pkg:files :macro pkg:macro)))
-  (await (write-workspace snapshot-pkgs dist-input))
+  ;; Both workspaces use exactly the bytes captured and validated at inventory.
+  (await (write-workspace packages dist-input))
   (bind bundles #a())
   (for-of pkg packages
     (if pkg:macro
-      (bundles:push (await (bundle pkg workspace dist-input esbuild run)))))
+      (bundles:push (await (bundle pkg packages workspace dist-input esbuild run)))))
   (require-true (> bundles:length 0) "At least one macro pkg is required")
+  (await (stage-notices packages bundles captured:rootLicense dist-input))
   (await (command-output compiler #a("dist") dist-input (path-join run "dist-command.json")))
   (bind staged (path-join dist-input "target/lykn/dist"))
   (await (regular-dir staged))
@@ -359,8 +455,12 @@
   (bind receipt (obj :compiler compiler-pin :compilerSource compiler-source
     :compilerVersion (compiler-version:stdout:trim) :esbuild esbuild-pin
     :esbuildSource esbuild-source :esbuildVersion (esbuild-version:stdout:trim)
-    :platform platform :source root :projectSha256 (await (digest (path-join root "project.json")))
-    :sourceFiles source-hashes :packages packages :bundles bundles))
+    :platform platform :source root :manifest captured:manifestPath
+    :manifestSha256 captured:manifestSha256
+    :rootLicenseSha256 (await (digest-bytes captured:rootLicense)) :sourceFiles source-hashes
+    :packages (packages:map (fn (:object pkg)
+      (obj :name pkg:name :directory pkg:directory :files pkg:files :macro pkg:macro)))
+    :bundles bundles))
   (await (Deno:write-text-file (path-join run "receipt.json") (JSON:stringify receipt null 2)))
   ;; Rename the completed dist as a unit. No files inside dist are patched.
   (await (Deno:rename staged current))
