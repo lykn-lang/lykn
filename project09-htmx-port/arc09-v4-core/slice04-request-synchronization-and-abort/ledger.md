@@ -4,7 +4,8 @@
 Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
 GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration02.md,
 the first native fixture batch after independently reviewed production8edc648f.
-All rows OPEN. Five actual returns across the entire slice; no phase/context reset.
+All rows OPEN. Allowance: five actual returns across the entire slice; zero used,
+with no phase/context reset.
 
 Production source/emission review requests no code return. Seven queue/resource
 profiles and actual backend protocol are assigned; core remains frozen and no
@@ -12,6 +13,16 @@ browser result is claimed. Listener-array clearing versus retained upstream entr
 is an explicit S05 lifecycle gap; actual DOM removal and active ordinary-reuse
 identity/count are the S04 oracles. Timeout Boolean/object/guest API breadth and
 unmatched-selector warnings remain the recorded S09 boundaries.
+
+[Frozen delivery and classic regressions](artifacts/delivery-and-classic-checkpoint.md)
+retains actual dist/IIFE/workspace consumer proof plus root-operated S2 classic44
+and original finite SSE classic1-action regressions on8edc648f. Distinct CRC
+independently reproduced the cold consumer and reconciled all43 S2 ACKs and the
+finite raw/browser evidence, without replay. Full physical package inventory17
+includes hidden build stamp; original16-visible manifest is preserved. No local
+lock materialized, no dependency-integrity assertion. Actual browser plain-script
+startup now passed. These are bounded RF07 inputs, not row closure. New sync
+fixture/backend, later timer/confirmation/error gates and final make remain due.
 
 [Phase A checkpoint](artifacts/phasea-checkpoint.md): source a337eede/tree414860ec,
 independent actual seven-unit reproduction passes with successful exit0; no code
