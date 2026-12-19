@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
-status: active
-version: "1.8"
+status: complete
+version: "1.9"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -18,6 +18,18 @@ remains the only source home. No new worktree, push, integration, rebase, remote
 CI, dependency/tool repin, other arc or Arc04 execution.
 
 ## Current assignment and staged delivery
+
+**Accepted local close:** source2ab251bfe6dae0bb24b2401edfd5d96bd8cf1b76,
+tree63458c19e69209ab53d9730fe287a49d91c9ceff. [All eight RF](ledger.md) are done
+with [independent review](crc-verification.md), [author bubble-up](closing-report.md),
+[final exact-tree make0](artifacts/final-source-gate.md) and
+[CDC retrospective](cdc-retrospective.md). All four queue modes, four timing
+modes and affected prior ESM/classic regressions passed at their exact retained
+scope. Two actual review returns were used across S04. Existing S05–S10 and
+Arc04 ownership remains explicit. All ten Arc09 VC rows remain OPEN. The next
+S05 opening follows under the existing continuous Arc09 authority. This task
+performed no publication, source integration or other-arc work. The earlier
+progress notes below preserve historical cutoffs.
 
 All four timing modes passed15 and distinct raw reconciliation. All four queue
 modes and prior classic/ESM regression groups also passed at their retained
@@ -180,6 +192,7 @@ three PhaseA source paths in the prompt; CRC owns only separate scratch review.
 |2026-12-18|[cc-prompt-iteration06.md](cc-prompt-iteration06.md)|Four exact ESM server dispatch/allowlist additions at2484bcf9, current product unchanged. Four actual ESM regression groups passed with stopped lifecycle operator-error attempt separately preserved. No review return/reset.|
 |2026-12-18|[cc-prompt-iteration07.md](cc-prompt-iteration07.md)|Two-doc drafts independently reviewed, then exact sourcecf3b9208 committed and fullmake0. All four timing native modes passed. Final whole-row acceptance remains due.|
 |2026-12-18|[07 wording companion](cc-prompt-iteration07-addendum01.md)|Root requested focused prose style cleanup in the new two-doc paragraphs. Preserve cf3b fullgate, scratch/CRC first and exact later-head bar. No runtime/fixture change or code-return count.|
+|2026-12-18|Final07/companion close|Final two-doc source2ab251bf has actual exact-tree make0, all native/reconciliation complete, whole-row CRC accepted. All8 RF done,2/5 returns.|
 
 ## Author readiness
 
@@ -192,6 +205,11 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.9 — Close all8 independently reviewed S04 rows locally at2ab251bf
+  after final docs/exact-tree bar. Preserve every historical gate/failure and
+  input applicability. Carry existing lifecycle/API/swap/navigation/composition
+  owners to the next slices without a new structural slice or VC closure.
 
 - 2026-12-18 v1.8 — Preserve all four timing native/reconciliation modes and
   exact cf3b doc-head fullcheck0. Record the narrow root-requested prose companion,
