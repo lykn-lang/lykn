@@ -5,8 +5,11 @@ Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
 GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration05.md,
 disjoint timing/confirmation/error fixture after frozen source12135cc/product8ed.
 All rows OPEN. Allowance: five actual returns across the entire slice; TWO used,
-with no phase/context reset. Upstream ESM sync cases default-first, all-fifo and
-last-drop have passed root IAB; remaining sync/native timing and RF closure are due.
+with no phase/context reset. All seven upstream ESM sync profiles passed root
+IAB and independent offline reconciliation; three sync modes, native timing and
+RF closure remain due. [Frozen first-mode checkpoint](artifacts/sync-121-upstream-esm-checkpoint.md)
+preserves complete raw cutoffs, corrected tool selection and explicit identity
+measurement limits. Fresh upstream-classic is released next on unchanged bytes.
 
 [Final host author](artifacts/sync-121-author.md) and [distinct CRC](artifacts/sync-121-final-crc.md)
 verify the host-only corrections and genuine saved-A document finally observer.
