@@ -2,10 +2,21 @@
 
 2026-12-18. Source base d61f63ef/tree50acf7c2, S03 close planningb1a8b758.
 Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
-GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration04.md,
-second consolidated fixture review return after source918b3204, product8edc648f.
+GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration05.md,
+disjoint timing/confirmation/error fixture after frozen source12135cc/product8ed.
 All rows OPEN. Allowance: five actual returns across the entire slice; TWO used,
-with no phase/context reset. No sync browser actions have run.
+with no phase/context reset. Upstream ESM sync cases default-first, all-fifo and
+last-drop have passed root IAB; remaining sync/native timing and RF closure are due.
+
+[Final host author](artifacts/sync-121-author.md) and [distinct CRC](artifacts/sync-121-final-crc.md)
+verify the host-only corrections and genuine saved-A document finally observer.
+Companion initially used unpinned debug binary after two127 setup errors; source
+stayed unchanged and absolute pinned-release check/lint/build0 reproduced the
+entire generated graph byte-identically. Regular lint0 and no-undef1 document-
+global diagnostics are separate; historical03 cache location is unrecorded.
+The owned source121 native graph is immutable. [Next assignment](cc-prompt-iteration05.md)
+owns only eight NEW timing paths while CRC/root test the frozen queue batch;
+planned15 profiles/14 actual HTTP arrivals per mode, no new return/reset.
 
 [Author918](artifacts/sync-918-author.md) and [independent backend CRC](artifacts/sync-918-backend-crc.md)
 retain actual successful ordinal/stale-replay/failure-retirement protocol proof.
