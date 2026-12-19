@@ -1,0 +1,15 @@
+++ mktemp -d /private/tmp/p15-await-cold-receipt.XXXXXX
++ cold=/private/tmp/p15-await-cold-receipt.Q78NB4
++ cp crates/lykn-cli/tests/fixtures/await-authority/one.lykn /private/tmp/p15-await-cold-receipt.Q78NB4/one.lykn
++ printf '%s\n' '(import-macros "./one.lykn" ((alias suspend wait)))' '(console:log (await (wait 42)))'
++ XDG_CACHE_HOME=/private/tmp/p15-await-cold-receipt.Q78NB4/cache
++ bin/lykn compile /private/tmp/p15-await-cold-receipt.Q78NB4/input.lykn -o /private/tmp/p15-await-cold-receipt.Q78NB4/output.mjs
++ DENO_NO_UPDATE_CHECK=1
++ deno run --no-config --no-prompt --no-npm --cached-only /private/tmp/p15-await-cold-receipt.Q78NB4/output.mjs
+42
++ find /private/tmp/p15-await-cold-receipt.Q78NB4/cache -name source-execution.js -print
+/private/tmp/p15-await-cold-receipt.Q78NB4/cache/lykn/embedded/0.6.0-compiler-split/packages/lang/source-execution.js
++ cmp packages/lang/source-execution.js /private/tmp/p15-await-cold-receipt.Q78NB4/cache/lykn/embedded/0.6.0-compiler-split/packages/lang/source-execution.js
++ diff -qr packages/lang crates/lykn-lang/embedded/packages/lang
++ echo 'Cold macro materialization and mirror comparison passed'
+Cold macro materialization and mirror comparison passed

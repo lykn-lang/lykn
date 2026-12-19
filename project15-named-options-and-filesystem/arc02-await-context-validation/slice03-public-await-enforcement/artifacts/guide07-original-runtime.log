@@ -1,0 +1,79 @@
++ awk '/^\(async \(func process-all :args \(:array items :object opts\)/{on=1} on && /^```/{exit} on{print}' docs/guides/07-async-concurrency.md
++ printf '\n%s\n' '(async (func process-item :args (:number item) :returns :number :body (+ item 1)))' '(console:log (JSON:stringify (await (process-all #a(1 2) (obj :signal (obj :aborted false))))))'
++ bin/lykn compile /private/tmp/p15-guide07-original.SVEC63/input.lykn -o /private/tmp/p15-guide07-original.SVEC63/output.mjs
++ grep -n -A5 opts.signal /private/tmp/p15-guide07-original.SVEC63/output.mjs
++ DENO_NO_UPDATE_CHECK=1
++ deno run --no-config --no-prompt --no-npm --cached-only /private/tmp/p15-guide07-original.SVEC63/output.mjs
+error: Uncaught (in promise) TypeError: t__gensym0.signal is not a function
+      const t__gensym1 = t__gensym0.signal();
+                                    ^
+    at file:///private/tmp/p15-guide07-original.SVEC63/output.mjs:18:37
+    at processAll (file:///private/tmp/p15-guide07-original.SVEC63/output.mjs:23:7)
+    at file:///private/tmp/p15-guide07-original.SVEC63/output.mjs:50:34
++ result=1
++ echo 'Original runtime exit 1'
+Original runtime exit 1
++ cat /private/tmp/p15-guide07-original.SVEC63/input.lykn
+(async (func process-all :args (:array items :object opts) :returns :array :body
+  (bind results (cell #a()))
+  (for-of item items
+    (if (some-> opts :signal :aborted)
+      (throw (new DOMException "Operation cancelled" "AbortError")))
+    (bind processed (await (process-item item)))
+    (swap! results (fn (:array r) (conj r processed))))
+  (express results)))
+
+(async (func process-item :args (:number item) :returns :number :body (+ item 1)))
+
+(console:log (JSON:stringify (await (process-all #a(1 2) (obj :signal (obj :aborted false))))))
++ cat /private/tmp/p15-guide07-original.SVEC63/output.mjs
+const lyknIntrinsicNumberIsNaN0 = Number.isNaN;
+const lyknIntrinsicArrayIsArray0 = Array.isArray;
+const lyknIntrinsicTypeError0 = TypeError;
+async function processAll(items, opts) {
+  if (!lyknIntrinsicArrayIsArray0(items)) {
+    throw new lyknIntrinsicTypeError0("processAll: arg 'items' expected array, got " + typeof items);
+  }
+  if (typeof opts !== "object" || opts === null) {
+    throw new lyknIntrinsicTypeError0("processAll: arg 'opts' expected object, got " + typeof opts);
+  }
+  const results = { value: [] };
+  for (const item of items) {
+    if ((() => {
+      const t__gensym0 = opts;
+      if (t__gensym0 == null) {
+        return t__gensym0;
+      }
+      const t__gensym1 = t__gensym0.signal();
+      if (t__gensym1 == null) {
+        return t__gensym1;
+      }
+      return t__gensym1.aborted();
+    })()) {
+      throw new DOMException("Operation cancelled", "AbortError");
+    }
+    const processed = await processItem(item);
+    results.value = (r => {
+      if (!lyknIntrinsicArrayIsArray0(r)) {
+        throw new lyknIntrinsicTypeError0("anonymous: arg 'r' expected array, got " + typeof r);
+      }
+      return [...r, processed];
+    })(results.value);
+  }
+  const result__gensym2 = results.value;
+  if (!lyknIntrinsicArrayIsArray0(result__gensym2)) {
+    throw new lyknIntrinsicTypeError0("processAll: return value expected array, got " + typeof result__gensym2);
+  }
+  return result__gensym2;
+}
+async function processItem(item) {
+  if (typeof item !== "number" || lyknIntrinsicNumberIsNaN0(item)) {
+    throw new lyknIntrinsicTypeError0("processItem: arg 'item' expected number, got " + typeof item);
+  }
+  const result__gensym3 = item + 1;
+  if (typeof result__gensym3 !== "number" || lyknIntrinsicNumberIsNaN0(result__gensym3)) {
+    throw new lyknIntrinsicTypeError0("processItem: return value expected number, got " + typeof result__gensym3);
+  }
+  return result__gensym3;
+}
+console.log(JSON.stringify(await processAll([1, 2], { signal: { aborted: false } })));

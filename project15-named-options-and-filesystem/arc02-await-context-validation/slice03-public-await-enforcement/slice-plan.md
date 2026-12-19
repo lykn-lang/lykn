@@ -39,3 +39,17 @@ Activated after independently accepted public S02 source
 source task branch. Luna 6 High CC owns main source/build lease;
 Sol 6.1 High independent exact review follows. See S02 closing
 review for the separately retained native diagnostic limitations.
+
+CC proposed PA01–03 done at frozen source `dc61b304` /
+`c98d40bb`, all 24 source paths verified. Canonical candidate
+passed after preserving earlier stale-build and genuinely invalid
+guide examples. See [CC report](artifacts/closing-report.md).
+One subsequent guide-only correction fixes actual AbortSignal
+property access with verified literal runtime; see
+[guide proof](artifacts/guide07-correction.md). Exact final
+candidate `a5f44b3b3501c5d642f596ed23e9e1e1b55b9bfc` /
+`c9aa80a7e6cd125b39a3ef477bbf0cb32ccefbdb`, core source identical,
+independent reviewer has main source/build lease.
+
+Original tracked-source diff retains its exact context whitespace;
+authored whitespace gate excludes only that raw capture.
