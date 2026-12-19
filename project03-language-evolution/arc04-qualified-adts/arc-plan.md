@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.23"
+version: "2.24"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -21,9 +21,9 @@ that this export-wrapper witness passed. This routing opens no implementation.
 ## Current v2.0 scope and authority
 
 2026-12-19. [S13](slice13-trusted-initialization-purity/slice-plan.md)
-is active through [private native host capture verification](slice13-trusted-initialization-purity/artifacts/native-host-capture-removal.md).
-The published S12 close stands. S13 composition and the independent TDZ
-decision remain open. [Project11's type contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
+is active through [private release and Book composition](slice13-trusted-initialization-purity/artifacts/release-composition.md).
+The published S12 close stands. The separate bundling decision, optimized
+lesson and promotion remain held. [Project11's type contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
 uses the current local owner and mutable-payload semantics. Its generic
 compiler work requires receiving scopes after contract review.
 
@@ -421,6 +421,9 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-19 v2.24. Record the composed native S13 checkpoint and its
+  remaining compatibility and publication decisions.
 
 - 2026-12-19 v2.23. Reconcile the published S12 close and active private
   S13 checkpoint with Project11's planned parametric work.
