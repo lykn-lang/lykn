@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.10"
+version: "1.11"
 ---
 
 # Triggered activation and lifecycle
@@ -400,3 +400,48 @@ RF and Arc09 VC remains OPEN.
 | Date | Prompt | State |
 | --- | --- | --- |
 |2026-12-19|[Selected-template append correction](cc-prompt-iteration09.md)|Active actual return4 of5 after the complete bounded emitted-call review. One prelude source repair, no product/backend or case-oracle change.|
+
+## Current execution checkpoint — cap disposition required
+
+2026-12-19 v1.11. Source assignment09 returned at clean sourcea8b25218,
+treed7d20050. Its [actual author return](artifacts/ordinary-iteration09-author-return.md)
+and [independent readiness](artifacts/s05-ordinary-iteration09-crc-readiness.md)
+preserve focused source/emission/copy/live-guard proof and its limits. Root03
+then met actual runtime and connected active-control startup prerequisites.
+Exactly one trusted Run parser corpus click recorded one matching literal,
+then failed the whole45 aggregate because that check was inside the loop.
+No onTrigger click, Validate, later case or app request occurred. This is a
+real failed parser-case action, with no case PASS or upstream parser defect
+inferred. The [root primary](artifacts/parser-failure-iab-primary.md) and
+[separate static findings](artifacts/host-control-flow-static-findings.md)
+retain that distinction.
+
+The [blocked checkpoint and one-file approval proposal](artifacts/ordinary-cap-approval-proposal.md)
+is the current handoff. Four corrective returns completed and the consolidated
+fifth returned finding now reaches the shared cap. Further edits, builds,
+tests, launches and native replays are held for explicit Operator disposition.
+No new CC implementation prompt is issued. Source stays a8b25218 and c7
+product stays unchanged. The proposed single code path is trigger-host.lykn,
+with six exact fixture loci: parser/error grouping, G4/common finalizer scope,
+L1 numeric reads, G1 native Map reads, L3 cleanup unboxing and L4 real terminal
+finally tracking. Root and original distinct CRC reconciled these against
+frozen source/served emission. Only the first parser failure was observed
+natively. The other five loci remain source-proven/unrun.
+
+The original return05 has a separate factual addendum correcting its case
+count wording and citations. Its21 host loop inventory plus the companion
+five-loop addendum accounts for26 static loop sites. Prior source/copy clear
+receipts missed these semantic defects and remain historical, alongside both
+startup stops and raw actual outputs. No parsed-count, lint/build success or
+static inventory supplies native acceptance. All eight RF and ten Arc09 VC
+remain OPEN, with remaining ordinary modes, timed/viewport, ESM predecessors,
+docs/finalmake and whole-row reconciliation pending. No predecessor ESM
+source assignment or other arc work has started.
+
+OwnedPID5622/session97286 was stopped after exact raw capture, actual tool
+exit1. Lsof8162 was empty and all32 root03 bytes still matched. Health records
+apps0/arrivals0/control4/runs1; full receipts include their own fifth control
+and the exact view adds a sixth. View is registered/failed=true/
+failureRetirements1/retired=false, with no holds/timers/errors. All old roots
+and coordinates remain retired. Arc09 is active with S05 execution blocked
+at this explicit decision gate.
