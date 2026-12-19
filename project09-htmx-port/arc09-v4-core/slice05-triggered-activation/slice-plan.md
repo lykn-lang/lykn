@@ -50,6 +50,15 @@ boost/history S08 and assembled cross-family validation S10. Arc03 historical
 v2 timing/observer results supply techniques and provenance only. No Arc04
 implementation or persistent-SSE entrance claim follows.
 
+Actual read-only upstream input home is
+`/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream`, clean commit
+`b3ad39a947fe6ee48dd5e9958959e24964dac430`. Its src/htmx.js SHA256 is
+479f2bebbfaae2d6c20579b21adc38fdfcd21215842fa4faa78180764265095b.
+Full test/tests bodies live there. Frozen native roots contain dist assets,
+so their inventories alone cannot supply test-body interpretation. This path
+is an owned input convenience. Immutable upstream revision/path citations retain
+their own public reproducibility meaning.
+
 ## Source-grounded implementation spine
 
 Pinned upstreamb3ad39a9 source322–332 defines HCON grammar and every-filter
@@ -161,6 +170,7 @@ dispatch. CRC reads and reproduces only in owned scratch.
 | --- | --- | --- |
 |2026-12-18|cc-prompt.md|Initial contained production tranche, zero S05 returns.|
 |2026-12-18|[Initial currentTarget companion](cc-prompt-addendum01.md)|Root's exact native listener/currentTarget distinction, checked against pinned source and noncancelable test inputs during CC intake. Same three owned paths and zero returns.|
+|2026-12-18|Intake context precision|Actual pinned upstream checkout above reverified clean. The currentTarget companion's guard call is at805, with setup803–804. Modifier helper starts707, cancel helper712, request calls476/478. The issued prompt is preserved.|
 
 ## Version history
 
