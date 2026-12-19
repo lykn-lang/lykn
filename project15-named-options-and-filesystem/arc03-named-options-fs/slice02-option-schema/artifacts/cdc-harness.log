@@ -1,0 +1,14 @@
+64:7: warning: unused binding 'public-outcome'
+  suggestion: prefix with underscore: _public-outcome
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+8:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+error: Uncaught (in promise) Error: file native compile failed: I/O error: Operation not permitted (os error 1)
+
+    throw new Error(message);
+          ^
+    at insist (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/named-options-test.js:11:11)
+    at positive (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/named-options-test.js:171:3)
+    at async suite (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/named-options-test.js:245:5)
+    at async file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/named-options-test.js:255:1

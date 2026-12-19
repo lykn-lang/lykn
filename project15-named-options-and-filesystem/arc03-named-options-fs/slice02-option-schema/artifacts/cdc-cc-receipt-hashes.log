@@ -1,0 +1,12 @@
+receipts/cold-fixture-proof.tar.gz: OK
+receipts/fixture-attempts.tar.gz: OK
+receipts/p15-s02-build-attempt01.log: OK
+receipts/p15-s02-cold-build.log: OK
+receipts/p15-s02-cold-harness.log: OK
+receipts/p15-s02-harness-attempt01.log: OK
+receipts/p15-s02-harness-attempt02.log: OK
+receipts/p15-s02-lint-pre.log: OK
+receipts/p15-s02-make-check.log: OK
+receipts/p15-s02-producer-regression.log: OK
+receipts/p15-s02-source-check.log: OK
+receipts/producer-regression-proof.tar.gz: OK

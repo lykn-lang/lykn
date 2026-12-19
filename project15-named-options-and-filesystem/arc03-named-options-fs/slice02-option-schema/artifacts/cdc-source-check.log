@@ -1,0 +1,4 @@
+lib/named-options/mod.lykn: ok (10 top-level expressions)
+test/fixtures/named-options/lib/file-probe/macros.lykn: ok (10 top-level expressions)
+test/fixtures/named-options/lib/palette-probe/macros.lykn: ok (7 top-level expressions)
+tools/named-options-test.lykn: ok (13 top-level expressions)

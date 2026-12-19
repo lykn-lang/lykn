@@ -1,0 +1,37 @@
+48:1: warning: unused binding 'decoder'
+  suggestion: prefix with underscore: _decoder
+46:1: warning: unused binding 'run'
+  suggestion: prefix with underscore: _run
+49:1: warning: unused binding 'programs'
+  suggestion: prefix with underscore: _programs
+47:1: warning: unused binding 'compiler'
+  suggestion: prefix with underscore: _compiler
+nested AST identity
+boolean AST identity
+order and no default occurrence
+MixedCase exact selector
+default case retained
+input tree unchanged
+empty schema
+reject expected expression for :foo_bar
+reject invalid :MixedCase
+reject unknown :mixedCase
+reject invalid schema name
+reject invalid choices :x
+reject invalid schema name
+reader punctuation a:b
+reader punctuation a/b
+reader punctuation a?
+reader punctuation a#b
+reader punctuation a[b]
+structured native compilation
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-structured.native.js no helper payload
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-structured.native.js runtime result
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-structured.public.js no helper payload
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-structured.public.js runtime result
+spelling native compilation
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-spelling.native.js no helper payload
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-spelling.native.js runtime result
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-spelling.public.js no helper payload
+/Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/374f80c6-3898-46dd-8f8b-7886cb73ad8d/independent-spelling.public.js runtime result
+Independent assertions: 28

@@ -60,3 +60,12 @@ All 19 source hashes verified. See [CC evidence](artifacts/cc-results.md).
 Independent review is queued; no main source composition inferred.
 The original canonical log's final blank line is retained; the
 authored whitespace gate excludes only that raw capture.
+
+Independent functional review accepted NS01/02 and held NS03 only
+for the uncreated fs path cited in the committed guide.
+[Correction01](cc-prompt-correction01.md) is documentation only,
+with exact committed full gate required before closure.
+
+Guide-only correction frozen at `5af89fb9c8992387bec22dce57b3f70981d519ea`
+/ `8494919c565857d0aecac9c05b8d0f04c1605399`.
+CC runs the exact committed gate before independent review.

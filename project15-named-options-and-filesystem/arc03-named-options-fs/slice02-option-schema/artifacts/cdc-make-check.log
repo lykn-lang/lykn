@@ -1,0 +1,32 @@
+[1;34mChecking for outdated dependencies...[0m
+lykn-cli
+================
+Name        Project  Compat  Latest   Kind         Platform
+----        -------  ------  ------   ----         --------
+clap        4.6.1    ---     4.6.10   Normal       ---
+indexmap    2.14.0   ---     2.15.0   Normal       ---
+insta       1.48.0   ---     1.49.0   Development  ---
+serde       1.0.228  ---     1.0.230  Normal       ---
+serde_json  1.0.150  ---     1.0.157  Normal       ---
+sha2        0.10.9   ---     0.11.3   Normal       ---
+thiserror   2.0.18   ---     2.0.21   Normal       ---
+
+lykn-lang
+================
+Name        Project  Compat  Latest   Kind    Platform
+----        -------  ------  ------   ----    --------
+serde       1.0.228  ---     1.0.230  Normal  ---
+serde_json  1.0.150  ---     1.0.157  Normal  ---
+thiserror   2.0.18   ---     2.0.21   Normal  ---
+
+[1;32m✓ All dependencies up to date[0m
+[1;34mChecking cited paths resolve in git...[0m
+[1;31m✗ Dangling citations — a tracked document cites a path that does not resolve in git on codex/named-options-fs-producer[0m
+
+  docs/guides/18-named-options.md:49  [1;33mlib/fs[0m  →  lib/fs (not in git at HEAD)
+
+[1;31m1 dangling citation.[0m
+A cited path is a claim. Fix the path, give the target a tracked home, or —
+if it lives on another branch — get it onto this one. Do NOT append to
+scripts/cited-paths-census.tsv: that file is a frozen historical record, not an allowlist.
+make: *** [check-cited-paths] Error 1

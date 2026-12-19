@@ -1,0 +1,13 @@
+46:1: warning: unused binding 'compiler'
+  suggestion: prefix with underscore: _compiler
+45:1: warning: unused binding 'run'
+  suggestion: prefix with underscore: _run
+47:1: warning: unused binding 'decoder'
+  suggestion: prefix with underscore: _decoder
+48:1: warning: unused binding 'programs'
+  suggestion: prefix with underscore: _programs
+error: SyntaxError: Expression expected
+   |
+33 |   const message = try {
+   |                   ~~~
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/target/cdc-s02/probe.js:33:19

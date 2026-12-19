@@ -1,0 +1,6 @@
+61:113: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:decode …)); or bind first: (bind v <expr>) (v:decode …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "decode" …)
+74:19: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:decode …)); or bind first: (bind v <expr>) (v:decode …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "decode" …)
+75:128: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:decode …)); or bind first: (bind v <expr>) (v:decode …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "decode" …)
