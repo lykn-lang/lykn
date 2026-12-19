@@ -1,0 +1,11 @@
+--- lang/.worktrees/planning/project07-core-library-research/arc02-lykn-authoring-evidence/slice02-json-files-and-modules/artifacts/at01/evidence/original/unformatted.lykn	2026-12-18 18:07:03
++++ lang/.worktrees/planning/project07-core-library-research/arc02-lykn-authoring-evidence/slice02-json-files-and-modules/artifacts/at01/final/increment-json.lykn	2026-12-18 18:09:58
+@@ -17,7 +17,7 @@
+       (throw (new Error "Incremented n is not finite")))
+     (bind updated (assoc document :n next-n))
+     (bind output (JSON:stringify updated null 2))
+-    (Deno:write-text-file-sync destination-path output (obj :create-new true))
++    (Deno:write-text-file-sync destination-path output)
+     destination-path
+     (catch err
+       (throw (new Error
