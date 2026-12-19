@@ -58,6 +58,13 @@ Two raw gate logs retain their exact blank lines at EOF.
 The authored named-path whitespace check excludes those two
 unchanged receipts; source candidate whitespace check passed.
 
+Independent review accepts CP-02 bounded generalization and
+holds CP-01/03/04 for explicit selected-manifest support, exact
+manifest snapshot provenance, metadata/entry validation and
+notice retention. See [CDC review](cdc-verification.md).
+[Correction01](cc-prompt-correction01.md) is active on the isolated
+producer branch after reviewer lease release.
+
 Verify tool/version/digest, safe source and output paths, deterministic
 current-input inventory, actual generated companion and staged package,
 explicit failure readiness, portable consumer, shared helper change,
