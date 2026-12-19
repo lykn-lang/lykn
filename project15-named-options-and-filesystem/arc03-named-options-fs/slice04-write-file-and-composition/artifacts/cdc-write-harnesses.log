@@ -1,0 +1,14 @@
+2:1: warning: unused binding 'compiler'
+  suggestion: prefix with underscore: _compiler
+4:1: warning: unused binding 'decoder'
+  suggestion: prefix with underscore: _decoder
+3:1: warning: unused binding 'artifacts'
+  suggestion: prefix with underscore: _artifacts
+Fixture proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/companion producer tests/b3d13bd9-7ce5-4a18-ac44-153397395e84
+
+Named-option proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/named-options-tests/071412d9-32e5-4fd3-8b74-b879161cb95f
+
+Filesystem read proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/fs-read-tests/ab87d021-10e0-4ccb-a3d3-a482a590981c
+
+Filesystem write proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/fs-write-tests/f3f0d961-114b-4a4e-8de7-2201dcb0c9c2
+

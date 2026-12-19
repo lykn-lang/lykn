@@ -49,3 +49,11 @@ at exact c2892be7. [Final await-only verification](cdc-await-only-verification.m
 contains literal 5-route positive/negative and full Book fence,
 tool, actual HTML/EPUB proof with precise failure provenance.
 BF-01–03 and full S03 closure remain open.
+
+Final filesystem Book leg activated from accepted actual write/
+JSON source `77db2b42` / `91cb356f`, immutable copied CLI
+/private/tmp/p15-final-fs-book-bin/lykn SHA-256
+336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911.
+Book accepted await-only base c2892be7 after fresh main/task
+ancestry check. Use original fs Book prompt for BF-01–03 and
+preserve BA-01 accepted scope.

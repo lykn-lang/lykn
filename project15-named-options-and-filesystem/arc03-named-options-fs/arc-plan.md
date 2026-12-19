@@ -1,8 +1,8 @@
 ---
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity, arc02-await-context-validation]
 ---
@@ -85,6 +85,10 @@ S03 read closed independently at composed `52172fdf` and task
 branch fast-forwarded/published. NO-02 done. Activate S04 from
 that exact source for shared write schema, order-preserving
 expansion and actual JSON read/edit/write composition.
+
+S04 independently accepted at `77db2b42`, all NO rows complete.
+See [Arc03 closing report](closing-report.md). Final Arc04
+source document/Book/handoff obligations remain.
 
 As explicitly requested by Duncan, each delivered operation includes
 runnable `examples/surface` examples and an idiomatic guide update,

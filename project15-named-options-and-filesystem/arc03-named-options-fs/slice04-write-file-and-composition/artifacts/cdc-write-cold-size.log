@@ -1,0 +1,13 @@
+    1766 sync.native.js
+    1862 sync.public.js
+    1812 async.native.js
+    1908 async.public.js
+      17 plain.js
+    7365 total
+60	target/fs/current/fs
+479013e3da05f285d3818d824fe6100e750090f8dfc66d59cd4a8263b3a50e63  input.json
+53851cf2b156770f5738b2f31d9500253c5e2dee01e0779a372de0c8d11062ed  async-native-output.json
+53851cf2b156770f5738b2f31d9500253c5e2dee01e0779a372de0c8d11062ed  async-public-output.json
+53851cf2b156770f5738b2f31d9500253c5e2dee01e0779a372de0c8d11062ed  sync-native-output.json
+53851cf2b156770f5738b2f31d9500253c5e2dee01e0779a372de0c8d11062ed  sync-public-output.json
+42

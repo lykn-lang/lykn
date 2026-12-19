@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 slice: slice04-composition-handoff
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 depends-on: [slice03-filesystem-book, arc03-named-options-fs]
 ---
 
@@ -16,6 +16,16 @@ examples, Book census and package/producer use. Retain source and
 Book claims that are still intentionally separate and list explicit
 publication/release decisions. Do not infer release integration
 from task publication.
+
+Source API/documentation leg activates after accepted Arc03
+`77db2b42`, separately from final Book S03 work. The existing
+`release-notes-0.6.0.md` is explicitly a draft; reconcile the
+actual public macro/await and local optional package impact,
+including Rust source migration, and README discoverability
+using the preliminary and final immutable impact inventory.
+Do not publish or deploy. Actual final handoff and FH acceptance
+wait for accepted both source documentation and Book filesystem
+lesson composition.
 
 Produce actionable handoff addressed to the conversation
 `Investigate Deno JSON YAML support`, explaining how to use the

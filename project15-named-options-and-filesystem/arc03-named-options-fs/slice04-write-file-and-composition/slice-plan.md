@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
 slice: slice04-write-file-and-composition
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [slice03-read-file]
 ---
 
@@ -40,3 +40,8 @@ CC proposed WF01–04 done at exact source
 hashes verified. See [composed write proof](artifacts/composed-write-results.md).
 Full committed gate and four opt-in harnesses passed; independent
 Sol review owns main source/build lease.
+
+Independent final source accepted and published task branch.
+See [closing report](closing-report.md).
+Three raw CDC logs retain their original trailing blank lines;
+authored whitespace gate excludes those captures only.

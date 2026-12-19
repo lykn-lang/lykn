@@ -84,3 +84,9 @@ BF rows remain open and no fs claims until final source.
 BA-01 independently accepted at Book `c2892be7`, published
 on its dedicated task branch. Actual fs Book leg waits for
 the accepted S04 write/read JSON composition.
+
+Arc03 S04 is independently accepted and published at `77db2b42`.
+Activate BF-01–03 on that actual source and final Book branch.
+S04 source API-documentation leg can advance separately with
+accepted compiler/library source before final Book completion.
+Final handoff and project closure wait for both.

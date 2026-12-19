@@ -1,0 +1,10 @@
+docs/guides/00-lykn-surface-forms.md: OK
+docs/guides/19-filesystem-macros.md: OK
+skills/lykn/SKILL.md: OK
+lib/fs/README.md: OK
+lib/fs/macros.lykn: OK
+examples/surface/increment-json-sync.lykn: OK
+examples/surface/increment-json-async.lykn: OK
+test/fixtures/fs-write/matrix.lykn: OK
+test/fixtures/fs-write/mock.lykn: OK
+tools/fs-write-test.lykn: OK

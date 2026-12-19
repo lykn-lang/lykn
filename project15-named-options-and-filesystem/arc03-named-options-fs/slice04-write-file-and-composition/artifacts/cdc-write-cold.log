@@ -1,0 +1,10 @@
+4:1: warning: unused binding 'compiler'
+  suggestion: prefix with underscore: _compiler
+5:1: warning: unused binding 'decoder'
+  suggestion: prefix with underscore: _decoder
+3:1: warning: unused binding 'root'
+  suggestion: prefix with underscore: _root
+sync native cold passed, bytes 1766
+sync public cold passed, bytes 1862
+async native cold passed, bytes 1812
+async public cold passed, bytes 1908

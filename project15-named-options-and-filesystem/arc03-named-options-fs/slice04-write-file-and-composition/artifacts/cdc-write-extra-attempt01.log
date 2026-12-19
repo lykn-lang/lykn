@@ -1,0 +1,4 @@
+29:1: warning: unused binding 'groups'
+  suggestion: prefix with underscore: _groups
+Original AT01 cases passed: 66
+Literal skill fetch-user passes native/public with local stub
