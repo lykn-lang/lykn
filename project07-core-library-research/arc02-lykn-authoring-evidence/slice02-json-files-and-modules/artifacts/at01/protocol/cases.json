@@ -1,0 +1,24 @@
+{
+  "destinationBefore": "ORIGINAL DESTINATION\n",
+  "cases": [
+    {
+      "id": "J-01-edit",
+      "input": "{\"name\":\"Ada\",\"n\":1,\"flags\":[true,false],\"nil\":null}\n",
+      "expectedKind": "success",
+      "expectedTree": {"name":"Ada","n":2,"flags":[true,false],"nil":null}
+    },
+    {
+      "id": "J-08-key-edit",
+      "input": "{\"n\":1,\"first-name\":0,\"firstName\":1,\"\":2,\"a:b\":3,\"a/b\":4,\"~\":5,\"__proto__\":6,\"constructor\":7,\"toString\":8}",
+      "expectedKind": "success",
+      "expectedTree": {"n":2,"first-name":0,"firstName":1,"":2,"a:b":3,"a/b":4,"~":5,"__proto__":6,"constructor":7,"toString":8}
+    },
+    {"id":"J-03-1","input":"{\"x\":","expectedKind":"parse-error"},
+    {"id":"J-03-2","input":"{\"x\":1,}","expectedKind":"parse-error"},
+    {"id":"J-03-3","input":"//x\n{}","expectedKind":"parse-error"},
+    {"id":"J-03-4","input":"[01]","expectedKind":"parse-error"},
+    {"id":"J-03-5","input":"","expectedKind":"parse-error"},
+    {"id":"J-03-6","input":"true junk","expectedKind":"parse-error"},
+    {"id":"J-17-missing","input":null,"expectedKind":"read-error"}
+  ]
+}
