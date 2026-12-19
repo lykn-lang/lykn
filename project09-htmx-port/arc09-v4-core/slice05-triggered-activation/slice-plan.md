@@ -246,6 +246,11 @@ planned browser abort oracle and keeps server signal timing separate. The
 [source-only CRC receipt](artifacts/backend-prefreeze-source-crc.md) retains
 the initial stronger suggestion and explicit withdrawal. This is initial
 backend readiness work, with one actual S05 source return used of five.
+The [backend checkpoint](artifacts/ordinary-backend06-checkpoint.md) records
+independently reconciled source/emission and fresh real protocol iter11 for
+the exact corrected pair. It preserves stale-hash iter10 provenance and prior
+failures. The host's linkage, source-form/emission and complete native matrix
+remain open, so this partial readiness result does not release IAB.
 The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
 is source/design readiness only. The [fixture spine](artifacts/ordinary-fixture-spine.md)
 supplies the concrete integration and failure contract. Later timing/viewport,
