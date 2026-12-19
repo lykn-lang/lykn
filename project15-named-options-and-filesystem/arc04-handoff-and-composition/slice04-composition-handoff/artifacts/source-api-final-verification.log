@@ -1,0 +1,7 @@
+README.md: OK
+release-notes-0.6.0.md: OK
+746202caef35ea18e27a3a20d7bff6b9fd4a3076
+1ea5e5d37acf1850eea0f635d53ab8d52c078952
+ README.md              | 12 ++++++++++++
+ release-notes-0.6.0.md | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 59 insertions(+)

@@ -57,3 +57,10 @@ JSON source `77db2b42` / `91cb356f`, immutable copied CLI
 Book accepted await-only base c2892be7 after fresh main/task
 ancestry check. Use original fs Book prompt for BF-01–03 and
 preserve BA-01 accepted scope.
+
+CC proposed BF-01–03 done at exact Book
+`33abd0697ae2aba797a30240b2accbb018ab1ee6` /
+`d633af445d756a89134210fcd94f3851e5279fc0`.
+Three source hashes matched; [actual BF report](artifacts/filesystem-final/cc-results.md)
+contains literal staged file/JSON and full Book/cold render evidence.
+Independent Sol Book review lease active.

@@ -1,0 +1,51 @@
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run lib/companion-producer/produce.lykn -- /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs fs /private/tmp/p15-api-7462-bin/lykn 336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911 746202caef35ea18e27a3a20d7bff6b9fd4a3076 /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f ea453bf687c8e5cf3c5f11aae372c5ca33be0c98 darwin/aarch64 fs-workspace.json
+16:7: warning: unused binding 'exact-keys'
+  suggestion: prefix with underscore: _exact-keys
+7:7: warning: unused binding 'require-true'
+  suggestion: prefix with underscore: _require-true
+22:7: warning: unused binding 'local-js-target'
+  suggestion: prefix with underscore: _local-js-target
+10:7: warning: unused binding 'path-join'
+  suggestion: prefix with underscore: _path-join
+Current delivery: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/target/fs/current
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only --allow-read=/private/tmp/p15-api-cold.BGwNkm/source.json --allow-write=/private/tmp/p15-api-cold.BGwNkm/sync.json examples/surface/increment-json-sync.lykn -- /private/tmp/p15-api-cold.BGwNkm/source.json /private/tmp/p15-api-cold.BGwNkm/sync.json
+/private/tmp/p15-api-cold.BGwNkm/sync.json
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only --allow-read=/private/tmp/p15-api-cold.BGwNkm/source.json --allow-write=/private/tmp/p15-api-cold.BGwNkm/async.json examples/surface/increment-json-async.lykn -- /private/tmp/p15-api-cold.BGwNkm/source.json /private/tmp/p15-api-cold.BGwNkm/async.json
+/private/tmp/p15-api-cold.BGwNkm/async.json
+exit 0
+
+$ shasum -a 256 /private/tmp/p15-api-cold.BGwNkm/source.json /private/tmp/p15-api-cold.BGwNkm/sync.json /private/tmp/p15-api-cold.BGwNkm/async.json
+b94b0257df72a2615dbe1f60d81b9b1aa2cc7bac85d3be80073556f0e018a25b  /private/tmp/p15-api-cold.BGwNkm/source.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  /private/tmp/p15-api-cold.BGwNkm/sync.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  /private/tmp/p15-api-cold.BGwNkm/async.json
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn compile sync.lykn -o sync.js
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn compile async.lykn -o async.js
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn compile ordinary.lykn -o ordinary.js
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only ordinary.lykn
+42
+exit 0
+
+$ wc -c sync.js async.js ordinary.js
+    1766 sync.js
+    1812 async.js
+      17 ordinary.js
+    3595 total
+exit 0
+
+$ du -sk current/fs
+60	current/fs
+exit 0
+Cold workspace /private/tmp/p15-api-cold.BGwNkm

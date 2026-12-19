@@ -27,6 +27,17 @@ Do not publish or deploy. Actual final handoff and FH acceptance
 wait for accepted both source documentation and Book filesystem
 lesson composition.
 
+Source documentation leg frozen at exact
+`746202caef35ea18e27a3a20d7bff6b9fd4a3076` /
+`1ea5e5d37acf1850eea0f635d53ab8d52c078952`. Only README and
+existing draft release notes changed after accepted 77db2b42.
+[CC final source/API proof](artifacts/source-api-final-results.md)
+includes actual committed canonical and four exact source
+harnesses. Independent source/API review active.
+
+Original source API diff retains context whitespace; the
+authored whitespace gate excludes that raw capture only.
+
 Produce actionable handoff addressed to the conversation
 `Investigate Deno JSON YAML support`, explaining how to use the
 actual optional fs package in its Project07 JSON authoring work.

@@ -1,0 +1,35 @@
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only --allow-read=source.json --allow-write=sync.json sync.lykn -- source.json sync.json
+sync.json
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only --allow-read=source.json --allow-write=async.json async.lykn -- source.json async.json
+async.json
+exit 0
+
+$ shasum -a 256 source.json sync.json async.json
+b94b0257df72a2615dbe1f60d81b9b1aa2cc7bac85d3be80073556f0e018a25b  source.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  sync.json
+c2607fe4d084d9102ac2851bd243162dbf2e3b32dfe32e43062d150917aa6dff  async.json
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only --allow-read=examples/surface/fs-read-file.txt /private/tmp/p15-api-cold.BGwNkm/guide.lykn
+Hello from Lykn.
+
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn compile /private/tmp/p15-api-cold.BGwNkm/skill.lykn -o /private/tmp/p15-api-cold.BGwNkm/skill.js
+7:7: warning: unused binding 'fetch'
+  suggestion: prefix with underscore: _fetch
+exit 0
+
+$ /private/tmp/p15-api-7462-bin/lykn run --no-prompt --cached-only --allow-read --allow-write /private/tmp/p15-api-cold.BGwNkm/public-proof.lykn -- /private/tmp/p15-api-cold.BGwNkm/skill.lykn /private/tmp/p15-api-cold.BGwNkm/skill-public.js
+exit 0
+
+$ deno run --no-prompt --cached-only /private/tmp/p15-api-cold.BGwNkm/skill.js
+/api/users/42
+exit 0
+
+$ deno run --no-prompt --cached-only /private/tmp/p15-api-cold.BGwNkm/skill-public.js
+/api/users/42
+exit 0
