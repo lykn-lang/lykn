@@ -1,0 +1,42 @@
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/0-opening.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/1-esm.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/7-closing.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/README.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/0-opening.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/1-architecture.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/5-maranget.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/6-parallel-compiler.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/7-closing.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/README.md
+Generated 8 test file(s) with 20 block(s) (3 skipped)
+running 4 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part3__chapter16__2-import_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/2-import.md block 1 ... ok (7ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/2-import.md block 2 ... ok (465µs)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/2-import.md block 3 ... ok (579µs)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/2-import.md block 4 ... ok (116µs)
+running 4 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part3__chapter16__3-export_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/3-export.md block 1 ... ok (26ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/3-export.md block 2 ... ok (1ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/3-export.md block 3 ... ok (466µs)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/3-export.md block 4 ... ok (119µs)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part3__chapter16__4-dynamic-import_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/4-dynamic-import.md block 1 ... ok (8ms)
+running 3 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part3__chapter16__5-alias-everywhere_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/5-alias-everywhere.md block 1 ... ok (7ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/5-alias-everywhere.md block 2 ... ok (865µs)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/5-alias-everywhere.md block 3 ... ok (3ms)
+running 4 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part3__chapter16__6-module-design_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/6-module-design.md block 1 ... ok (16ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/6-module-design.md block 2 ... ok (10ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/6-module-design.md block 3 ... ok (830µs)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/6-module-design.md block 4 ... ok (929µs)
+running 2 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part7__chapter33__2-classifier_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/2-classifier.md block 1 ... ok (15ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/2-classifier.md block 2 ... ok (769µs)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part7__chapter33__3-macros_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/3-macros.md block 1 ... ok (5ms)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part7__chapter33__4-three-phases_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/4-three-phases.md block 1 ... ok (12ms)
+
+ok | 20 passed | 0 failed (432ms)
+

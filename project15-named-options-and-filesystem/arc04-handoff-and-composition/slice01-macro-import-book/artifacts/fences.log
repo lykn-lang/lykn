@@ -1,0 +1,15 @@
+info: no lykn blocks in src/part3/chapter16/0-opening.md
+info: no lykn blocks in src/part3/chapter16/1-esm.md
+info: no lykn blocks in src/part3/chapter16/7-closing.md
+info: no lykn blocks in src/part3/chapter16/README.md
+info: no lykn blocks in src/part7/chapter33/0-opening.md
+info: no lykn blocks in src/part7/chapter33/1-architecture.md
+info: no lykn blocks in src/part7/chapter33/5-maranget.md
+info: no lykn blocks in src/part7/chapter33/6-parallel-compiler.md
+info: no lykn blocks in src/part7/chapter33/7-closing.md
+info: no lykn blocks in src/part7/chapter33/README.md
+Generated 8 test file(s) with 20 block(s) (3 skipped)
+error: Error reading config file 'file:///Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/project.json'.
+
+Caused by:
+    No such file or directory (os error 2)

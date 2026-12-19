@@ -1,0 +1,6 @@
+6e65faa84b41dfa983417abdc9de476e5747658843d134e234c5d1a15f8f5019  src/part3/chapter16/2-import.md
+e574259172cf058c817a8744df1a148364324c7b3e37f2f22a762ac5e50545b5  src/part3/chapter16/3-export.md
+6772e5ec697c6a52ffe9f31e8d2ff0fcfad9a16650b2854f96f26a60af13bf01  src/part3/chapter16/5-alias-everywhere.md
+2d50ec4be2979c2199133b9fc1113f96af31c649b64149bff259fbe150ec6f5c  src/part3/chapter16/6-module-design.md
+c5153519229b79d59a734e89c339cff13561bdf14cbb810f387e8d7db3effa75  src/part7/chapter33/3-macros.md
+8c017984d167b31474294a9bb056044b273fe1e77f9325178d7d814e2b86d27e  src/part7/chapter33/4-three-phases.md

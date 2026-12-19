@@ -1,0 +1,2 @@
+(macro secret () `99)
+(export (macro increment (value) `(+ ,value 1)))

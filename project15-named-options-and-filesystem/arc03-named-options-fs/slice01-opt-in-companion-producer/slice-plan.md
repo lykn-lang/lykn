@@ -1,0 +1,52 @@
+---
+project: project15-named-options-and-filesystem
+arc: arc03-named-options-fs
+slice: slice01-opt-in-companion-producer
+status: active
+version: "1.1"
+depends-on: [arc01-macro-import-parity]
+---
+
+# Optional library companion producer
+
+Independent companion preflight proved a pure Lykn helper shared by two
+different macro packages through the existing compiler and native
+esbuild. The [design review](../artifacts/companion-build-design-review.md)
+establishes that a separate opt-in producer is the appropriate first
+increment, preserving normal compiler-workspace tool requirements.
+
+Provide a supported, reusable Lykn-authored build command under lib
+with an explicit input workspace and closed package/companion inventory,
+caller-specified pinned native tool and Lykn executable provenance,
+fresh build and distinct dist input workspaces under target, self-
+contained companion bundling, and actual ordinary lykn dist staging.
+The normal application/compiler build and default workspace remain
+independent. The helper package and fs package are introduced by later
+slices. Use small distinct fixture packages to prove this mechanism
+first, including distinct callbacks that import one ordinary Lykn helper.
+Do not add a general CLI bundler feature or change existing staging
+semantics. Document a repeatable producer and source-local consumer
+workflow using the actual local staged-package location.
+
+This producer-only increment can proceed from independently accepted
+Arc01 on an isolated source task checkout while Arc02 compiler repair
+runs on its own checkout. No await-expanded fs code is needed here.
+Review accepts the exact producer checkpoint; composition with the
+accepted public/native await repair is a separate mandatory integration
+gate before S02. Root owns release ancestry, task branch commits and
+linear rebase/fast-forward integration. Never share a mutable source or
+compiler build checkout between contributors.
+
+Activated from accepted Arc01 source
+`ee3ee6e42f984605b121e0e45bed2694ef76b463` /
+`a81db06b1356f214bf349f5aae9f204943a27069` after a fresh release
+ref check. Dedicated worktree `lang/.worktrees/named-options-fs-producer`,
+branch `codex/named-options-fs-producer`, Luna 6 High CC.
+Independent Sol 6.1 High CDC review queued; the main task source
+and its native candidate are exclusively leased to the CDC.
+
+Verify tool/version/digest, safe source and output paths, deterministic
+current-input inventory, actual generated companion and staged package,
+explicit failure readiness, portable consumer, shared helper change,
+and unchanged normal compiler/app dependency requirements. Preserve
+all observed failures and the original research packets.

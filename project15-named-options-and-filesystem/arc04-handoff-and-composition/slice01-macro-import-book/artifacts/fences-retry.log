@@ -1,0 +1,13 @@
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/0-opening.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/1-esm.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/7-closing.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter16/README.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/0-opening.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/1-architecture.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/5-maranget.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/6-parallel-compiler.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/7-closing.md
+info: no lykn blocks in /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/README.md
+Generated 8 test file(s) with 20 block(s) (3 skipped)
+error: Module not found "file:///private/tmp/p15-book-lesson/packages/lang/mod.js".
+    at file:///private/tmp/p15-book-lesson/target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part3__chapter16__2-import_md.test.js:2:22

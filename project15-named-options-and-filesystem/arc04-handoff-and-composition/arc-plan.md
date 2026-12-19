@@ -60,3 +60,8 @@ CLI and its own Luna 6 High author on the dedicated Book checkout;
 root sequences independent Sol 6.1 High review. It does not consume
 unaccepted await or filesystem implementation. Later Book/FS
 documentation and full composition retain their prerequisites.
+
+S01 closed at independently accepted Book `755ac9f7`, published
+on its dedicated task branch. See the [closing report](slice01-macro-import-book/closing-report.md).
+HF-03 remains open until the accepted await and filesystem material,
+full Book census and independent composition are complete.

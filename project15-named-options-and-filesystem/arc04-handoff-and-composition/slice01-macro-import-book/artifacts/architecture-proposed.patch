@@ -1,0 +1,14 @@
+--- a/src/part7/chapter33/1-architecture.md
++++ b/src/part7/chapter33/1-architecture.md
+@@ -18,9 +18,9 @@
+ | Consumer | Uses |
+ |---|---|
+ | `lykn compile` | All six modules → JavaScript output |
+-| `lykn check` | Reader + classifier + analysis → diagnostics only |
++| `lykn check` | Source preparation (including macro imports and expansion), classification and analysis → diagnostics only |
+ | `lykn fmt` | Reader → reformatted source |
+ | `lykn run` | All six modules → execute via Deno |
+ | `lykn test` | All six modules → compile tests, run via Deno |
+ 
+-The key insight: the compiler, linter, and formatter share the same reader and classifier. A bug found by `lykn check` uses the same AST as `lykn compile`. This is the DD-20 architecture — a modular library, not a monolithic tool.
++The compiler and checker share source preparation, including macro imports and expansion, before classification and analysis. A bug found by `lykn check` uses the same surface AST as `lykn compile`. The formatter uses the reader. This is the DD-20 architecture — a modular library, not a monolithic tool.

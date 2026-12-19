@@ -1,8 +1,8 @@
 ---
 project: project15-named-options-and-filesystem
 arc: arc03-named-options-fs
-status: planned
-version: "1.1"
+status: active
+version: "1.2"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity, arc02-await-context-validation]
 ---
@@ -19,9 +19,10 @@ The general facility is opt-in; no universal change to call parsing.
 
 | Candidate slice | Outcome |
 | --- | --- |
-| S01 schema and compile-time composition | Design the reusable schema/default/required/static-value parser, duplicate/unknown/omitted/malformed errors, order and once-evaluation contract. Prove actual compile-time sharing between two distinct operations and both engines; select a feasible Lykn source/module packaging design after inspection. Avoid hand-authored JS/extra dependencies. |
-| S02 read-file | Real @lykn/fs package with text/bytes, sync/awaited choice, required :path, explicitly selected defaults, suitable typed boundaries and host permission/error semantics. Check parameter evaluation, omitted/invalid options, top-level and nested async use, actual direct emitted Deno call and no runtime wrapper. |
-| S03 write-file and optional deployment | Apply the same mechanism to a complete read/edit/write JSON consumer. Set explicit creation/replacement and format contracts; reading/parsing before writing remains the caller's sequencing. Preserve native errors and no added atomicity or durability claim. Real staged/installed package consumers, config/lock, browser/no-import baseline and emitted application size evidence. |
+| [S01 opt-in companion producer](slice01-opt-in-companion-producer/slice-plan.md) | A reusable Lykn-authored workflow for fresh compile/bundle/dist using the approved native tool and existing compiler staging. Prove two independent fixture companions share one helper, relocated consumers and useful failure/freshness behavior. |
+| S02 schema and compile-time composition | Implement the reusable schema/default/required/static-value parser, duplicate/unknown/omitted/malformed errors and raw source-order expression contract. Prove actual compile-time sharing between two independent fixture consumers and both engines. |
+| S03 read-file | Real @lykn/fs package with text/bytes, sync/awaited choice, required :path, explicitly selected defaults, suitable typed boundaries and host permission/error semantics. Check parameter evaluation, omitted/invalid options, top-level and nested async use, actual direct emitted Deno call and no runtime wrapper. |
+| S04 write-file and optional deployment | Apply the same mechanism to a complete read/edit/write JSON consumer. Set explicit creation/replacement and format contracts; reading/parsing before writing remains the caller's sequencing. Preserve native errors and no added atomicity or durability claim. Real staged/installed package consumers, config/lock, browser/no-import baseline and emitted application size evidence. |
 
 Use lang/lib/fs and existing macro-module package metadata where supported.
 A compile-time helper's location and API depend on actual module
@@ -45,6 +46,17 @@ build/staging contract (including native build tool availability)
 is the first Arc03 engineering design question. Keep it bounded
 to compiling self-contained macro companion scripts; coordinate
 general application bundling/tree-shaking with Project03.
+
+The [independent producer review](artifacts/companion-build-design-review.md)
+selects an opt-in Lykn producer with a fresh isolated compilation
+workspace, explicit pinned native esbuild, and separate dist input
+workspace. Existing lykn build/dist own compiler output and package
+metadata. Keep the optional producer out of the normal root workspace
+and do not introduce a general builder flag or new dependency. Split
+the former S01 into producer and schema slices. The producer-only
+slice needs accepted Arc01; it may advance independently in a
+separate checkout during Arc02. All schema/fs slices depend on
+the composed Arc01/02 plus accepted producer checkpoint.
 
 As explicitly requested by Duncan, each delivered operation includes
 runnable `examples/surface` examples and an idiomatic guide update,

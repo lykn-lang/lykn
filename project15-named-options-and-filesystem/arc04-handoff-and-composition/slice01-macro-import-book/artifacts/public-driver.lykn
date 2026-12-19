@@ -1,0 +1,14 @@
+(import "./public/packages/lang/mod.js" (read expand compile))
+(bind root (Deno:cwd))
+(bind path (+ root "/main.lykn"))
+(bind source (Deno:read-text-file-sync path))
+(bind emitted (compile (expand (read source) (object (filePath path)))))
+(console:log (emitted:trim))
+(try
+  (bind private-source (Deno:read-text-file-sync (+ root "/private.lykn")))
+  (compile (expand (read private-source) (object (filePath (+ root "/private.lykn")))))
+  (throw (new Error "unexpected private acceptance"))
+  (catch error
+    (bind message (String error))
+    (if (not (message:includes "not exported")) (throw error))
+    (console:log message)))

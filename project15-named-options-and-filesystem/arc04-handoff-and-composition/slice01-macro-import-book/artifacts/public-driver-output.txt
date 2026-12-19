@@ -1,0 +1,2 @@
+console.log(41 + 1);
+Error: macro 'secret' not exported by ./measure.lykn (available: increment)

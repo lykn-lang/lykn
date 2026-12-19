@@ -1,0 +1,2 @@
+(import-macros "./measure.lykn" ((alias increment math:increment)))
+(console:log (math:increment 41))

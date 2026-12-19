@@ -1,0 +1,10 @@
+pinned compile exit=0
+generated driver exit=0
+original observer exit=0
+byte comparison exit=0
+cd5f2f3cfad6097ed57a8300c331026c5a44148537e773ca180cab97c04b670c  public-driver.lykn
+ef85ac758378e4aeaa3f4095e57f0bec158af5554a044b65f3f5409d4fcb2fab  public-driver.js
+dcf09583ad1b14a9a9b4dede54c512a80f475d1a0d4cea9ac8833c0c3eb4a651  driver-output.txt
+dcf09583ad1b14a9a9b4dede54c512a80f475d1a0d4cea9ac8833c0c3eb4a651  original-output.txt
+console.log(41 + 1);
+Error: macro 'secret' not exported by ./measure.lykn (available: increment)

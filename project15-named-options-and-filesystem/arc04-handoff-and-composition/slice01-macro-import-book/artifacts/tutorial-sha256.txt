@@ -1,0 +1,3 @@
+9ad157b43d686d55061e5e9fa8dcacc0b99d5393533e006c90000b393a6a792d  /private/tmp/p15-book-lesson/measure.lykn
+a604c7bb4141e55ea0b60d2b4a524e8fd4147b8e556cdf1bf123a0dddc8af00c  /private/tmp/p15-book-lesson/main.lykn
+761c052898fcdb17b79a45283e760dee093acbe6dc7713b2c89dcc3ed168947b  /private/tmp/p15-arc01-book-bin/lykn

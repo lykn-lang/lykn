@@ -40,3 +40,9 @@ Arc01 composed acceptance at source
 `ee3ee6e42f984605b121e0e45bed2694ef76b463` /
 `a81db06b1356f214bf349f5aae9f204943a27069` activates
 [cc-prompt.md](cc-prompt.md) after the fresh release ref check.
+
+CC proposed all three rows done after the full gate. Source candidate
+`05aeddae4f161a54469449d1d8da30ba30538f0f` /
+`7e1a06e5c4d3d2f206186938f3ee7fa9aef4cda6`, all eleven source
+hashes verified. See [CC report](artifacts/closing-report.md).
+Independent review now holds the exclusive main source/build lease.

@@ -1,0 +1,12 @@
+import {read, expand, compile} from "./public/packages/lang/mod.js";
+const path = new URL("./main.lykn", import.meta.url);
+const text = await Deno.readTextFile(path);
+console.log(compile(expand(read(text), {filePath: path.pathname})).trim());
+try {
+  const p = new URL("./private.lykn", import.meta.url);
+  compile(expand(read(await Deno.readTextFile(p)), {filePath: p.pathname}));
+  throw Error("unexpected private acceptance");
+} catch (e) {
+  if (!String(e).includes("not exported")) throw e;
+  console.log(String(e));
+}

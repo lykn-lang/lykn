@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 slice: slice01-macro-import-book
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 depends-on: []
 ---
 
@@ -36,3 +36,7 @@ the Book's style, actual paired example and normal fence conventions.
 Test the literal tutorial, applicable Book fence and tool gates;
 configured HTML and EPUB review follows exact paired delivery.
 No Book deployment, release integration or broader project close.
+
+Independently accepted corrected Book source `755ac9f7` and
+published the dedicated Book task branch. See
+[closing report](closing-report.md) and [CDC verification](cdc-verification.md).
