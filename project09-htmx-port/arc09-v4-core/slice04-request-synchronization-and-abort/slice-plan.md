@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -21,10 +21,13 @@ CI, dependency/tool repin, other arc or Arc04 execution.
 
 Production source8edc648f/treea2c16768 now has independently reviewed confirmation/
 timeout/error/finally source and normal emission; no code return requested.
-[The queue/resource fixture assignment](cc-prompt-iteration02.md) is current:
-eight new sync-prefixed files, seven finite profiles, actual backend protocol
-before root-only upstream-first native work. Core stays frozen. All eight rows
-remain OPEN, zero actual returns used. [Author](artifacts/phaseb-production-author.md)
+[The first consolidated fixture correction](cc-prompt-iteration03.md) is current,
+after [iteration02](cc-prompt-iteration02.md) produced source303aeb32. [Exact CRC
+return1](artifacts/sync-303-crc-return01.md) finds stale repeated-B retirement and
+missing terminal-stop/retirement controls. Only three sync files may change;
+seven native profiles/planned18 arrivals per mode remain intact. Core stays
+frozen. All eight rows remain OPEN, ONE of five actual returns used, no sync
+browser actions. [Author](artifacts/phaseb-production-author.md)
 and [CRC](artifacts/phaseb-production-crc.md) retain precise source-level strength;
 no native/package/final-full-gate result is inherited from them.
 
@@ -33,8 +36,9 @@ seven-unit reproduction, no requested code return and no RF closure. The current
 [Phase B production continuation](cc-prompt-iteration01.md) owns only runtime
 confirmation, timeout and error/finally completion. [Checkpoint and exact limits](artifacts/phasea-checkpoint.md)
 retain source/emission/raw gates, the non-final-tree suite result with unknown
-numeric outer exit, and the S09 missing-warning handoff. Native fixtures remain
-unissued; all eight rows OPEN and zero actual returns used.
+numeric outer exit, and the S09 missing-warning handoff. That historical checkpoint
+preceded the now-issued native fixture batch; all eight rows remain OPEN. No later
+native result is inferred from production review.
 
 Initial [cc-prompt.md](cc-prompt.md) is a contained PhaseA: actual private
 RequestQueue component, source admission/continuation, late acquired shared
@@ -151,6 +155,7 @@ three PhaseA source paths in the prompt; CRC owns only separate scratch review.
 |2026-12-18|[cc-prompt.md](cc-prompt.md)|Phase A source a337eede independently reviewed; seven actual factory units reproduced; all eight rows OPEN, zero returns.|
 |2026-12-18|[cc-prompt-iteration01.md](cc-prompt-iteration01.md)|Production8edc648f source/emission independently reviewed with addendum01; no code return or RF closure. Native/package/full-close duties stay open.|
 |2026-12-18|[cc-prompt-iteration02.md](cc-prompt-iteration02.md)|Production8edc648f independently reviewed; active first native fixture batch, eight new paths only, core frozen. All rows OPEN, zero returns.|
+|2026-12-18|[cc-prompt-iteration03.md](cc-prompt-iteration03.md)|Source303 first frozen fixture return1/5: actual occurrence-bound advances and terminal failure stop/retirement; three fixture paths only. No sync browser result; all rows OPEN.|
 
 ## Author readiness
 
@@ -163,6 +168,11 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.3 — Preserve source303 and its first consolidated independent
+  fixture return. Bind current occurrence/stage in actual advance requests/echoes
+  and implement bounded failure-only stop/retirement. Product8ed stays frozen;
+  one of five returns used and all rows OPEN.
 
 - 2026-12-18 v1.2 — Retain independently reviewed production continuation and
   open the finite queue/resource fixture batch. Actual listener removal is a DOM
