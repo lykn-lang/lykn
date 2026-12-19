@@ -59,3 +59,10 @@ authority gap: async wrapper grants authority to constructor and
 accessors. All prior canonical/104-route and positive gates pass.
 Activate [correction01](cc-prompt-correction01.md) from exact
 a5f44b3b after independent source lease release.
+
+Correction01 CC proposed all rows done at exact
+`ff3617b80df3223f7aea0bc190aa5ba9ba80cc2f` /
+`db40542f82c0d6d89aa9e15a507a68fe92fd8eb3`.
+Four changed paths verified; [correction proof](artifacts/correction01-report.md)
+retains prior attempts and full gate. Independent Sol review
+now owns the main source/build lease.

@@ -1,0 +1,13 @@
+++ mktemp -d /private/tmp/p15-class-cold.XXXXXX
++ cold=/private/tmp/p15-class-cold.1USZEO
++ cp crates/lykn-cli/tests/fixtures/await-authority/one.lykn /private/tmp/p15-class-cold.1USZEO/one.lykn
++ printf '%s\n' '(import-macros "./one.lykn" ((alias suspend wait)))' '(console:log (await (wait 42)))'
++ XDG_CACHE_HOME=/private/tmp/p15-class-cold.1USZEO/cache
++ bin/lykn compile /private/tmp/p15-class-cold.1USZEO/input.lykn -o /private/tmp/p15-class-cold.1USZEO/output.mjs
++ DENO_NO_UPDATE_CHECK=1
++ deno run --no-config --no-prompt --no-npm --cached-only /private/tmp/p15-class-cold.1USZEO/output.mjs
+42
++ cmp packages/lang/expander-core.js /private/tmp/p15-class-cold.1USZEO/cache/lykn/embedded/0.6.0-compiler-split/packages/lang/expander-core.js
++ diff -qr packages/lang crates/lykn-lang/embedded/packages/lang
++ echo 'Cold and mirrors passed'
+Cold and mirrors passed
