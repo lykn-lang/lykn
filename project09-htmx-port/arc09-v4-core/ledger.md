@@ -1,5 +1,13 @@
 # Arc09 v4 core composition ledger
 
+**Current S05 execution opening:** [initial prompt](slice05-triggered-activation/cc-prompt.md)
+authorizes the contained unified production trigger engine and actual parser
+component tests on source2ab251bf after accepted S04 close3ef926ed. Same explicit
+Sol6.1/high CDC and distinct Luna6/high CC/CRC, root IAB only. All8 S05 and all10
+VC rows remain OPEN. Five returns span the whole S05, starting at zero. Timer/
+viewport/lifecycle native proof, package/regression/docs and exact final bar
+remain part of S05. No other arc, integration or publication is authorized.
+
 **Accepted S04 local close, 2026-12-18:** [CRC](slice04-request-synchronization-and-abort/crc-verification.md)
 accepts all8 rows at source2ab251bf/tree63458c19 after four queue/timing native
 modes, affected earlier regressions, real staged consumer and final exact-tree

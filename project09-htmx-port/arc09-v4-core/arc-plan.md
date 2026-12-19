@@ -2,12 +2,21 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.20"
+version: "1.21"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
 
 # Complete htmx 4.0.2 core in surface Lykn
+
+**Current S05 opening:** [plan](slice05-triggered-activation/slice-plan.md),
+[eight-row ledger](slice05-triggered-activation/ledger.md) and
+[contained production prompt](slice05-triggered-activation/cc-prompt.md) start
+the existing trigger/lifecycle increment on clean source2ab251bf after verified
+S04 close3ef926ed. One real engine powers requests and hx-on, with actual parser
+component tests first. Later same-slice native timers/viewport/force, docs,
+package/regression and full final gates remain binding. Same approved contexts/
+models and root-only IAB continue. All8 S05/all10 VC rows OPEN, zero S05 returns.
 
 **Accepted local S04 close, 2026-12-18:** [independent review](slice04-request-synchronization-and-abort/crc-verification.md)
 accepts all8 request synchronization/abort rows at source2ab251bf/tree63458c19.
@@ -247,7 +256,7 @@ paths, docs, staged-package checks and adequate real tests.
 | [02 Request configuration and forms](slice02-request-configuration-and-forms/slice-plan.md) | Accepted bounded method/action/query, controls/validation/include/vals/encoding, HCON and inheritance/config/header increment | Accepted source9145caea: all8 rows; four44-action native modes, exact-source full gate, real Deno IIFE3114/root07. Case234 remains unrun S2 source-primary/S10 validation; full selector/core parity is not inherited. |
 | [03 Extension and response host](slice03-extension-and-response-host/slice-plan.md) | Real registration/hooks/response interception and finite takeover/release/swap/cleanup; exact original same-tree SSE finite consumer | Accepted01/02; four live init API fields and public trigger/swap/parseInterval, explicit15-field owners. No stubs; finite proof alone does NOT clear persistent hx-sse:connect/Arc04 entrance. S05/S09 trigger/API and full-host prerequisites remain; no Arc04 start. |
 | [04 Request synchronization and abort](slice04-request-synchronization-and-abort/slice-plan.md) | Accepted local hx-sync queue/admission/confirmation/timeout/abort/resource increment at2ab251bf | All8 rows independently accepted. Real four-mode queue/timing and affected prior regressions, final make0. Exact current-owner continuation and independent resources delivered. S05 receives ordinary/force/reprocess listener state, S08 keepIndicators, S09 warning/public timeout and S10 assembled cases. |
-| 05 Triggered activation | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | 02/04; V4-TRIGGERS/EVENTS/CONFIG/API |
+| [05 Triggered activation](slice05-triggered-activation/slice-plan.md) | Complete ordinary/HCON/filter/once/changed/delay/throttle/polling/viewport/event-source semantics and lifecycle reprocess | Accepted02/04. One engine, two actual owned init fields, retained live queue/resources during force. Full8-row delivery is staged, with no return-budget reset. |
 | 06 Swaps and settle | Full ordinary styles/options and task-list mutation, fragment/title/script processing, cleanup/insert activation, conditional CSS settle work/timing, delay/transition/focus/scroll/preservation | 01/03/05; V4-DOM-SWAP/EVENTS/SECURITY. Slice01 exercises a single task and does not establish timing parity; this owner retains the full obligations |
 | 07 Morph, OOB and partials | Morph families and retained identity, OOB/partial order and extension hooks | 06; V4-DOM-SWAP/EXT-HOST/LIVE-INVENTORY (core hooks only) |
 | 08 History and navigation | Boost, push/replace/redirect/location, native Back/Forward refetch/restore and supersession | 04/06/07; V4-HISTORY/HTTP-HEADERS-STATUS/SECURITY |
@@ -270,6 +279,10 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-18 v1.21 — Open the existing S05 after independently verified local
+  S04 close. Start contained production work while retaining full native and
+  composition obligations. No new structural slice, source integration or push.
 
 - 2026-12-18 v1.20 — Roll up independently accepted S04 source2ab251bf and
   exact final gate, native matrices and retrospective. Existing S05–S10 owners
