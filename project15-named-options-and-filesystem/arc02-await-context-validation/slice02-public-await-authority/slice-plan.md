@@ -3,11 +3,21 @@ project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 slice: slice02-public-await-authority
 status: planned
-version: "1.0"
+version: "1.1"
 depends-on: [slice01-native-await-authority]
 ---
 
-# Public Source lexical await authority
+# Public Source formal origin and binding visibility
+
+Scope amendment before implementation. The frozen preflight
+shows a source formal visibility defect before actual await
+validation, including eight watchdog timeouts and different
+same/other-clause behavior. Deliver the independently testable
+formal-origin and visibility prerequisite first using
+[formal-origin prompt](cc-prompt-formal-origin.md). Original
+public await scope below remains the context and moves intact
+to [S03 enforcement](../slice03-public-await-enforcement/slice-plan.md).
+No public await parity is claimed from this checkpoint.
 
 Carry the independently accepted native lexical suspension policy into
 the public Source compiler and browser/fragment entry points. Diagnose
@@ -51,4 +61,4 @@ reproduced in the native gate remain separate records from this
 lexical-authority policy. Book changes belong to Arc04.
 
 Activate only after native S01 independent acceptance and source
-ancestry refresh.
+ancestry refresh. S03 then completes the original PA rows.

@@ -31,12 +31,20 @@ async inference or automatic changes to function signatures.
 | Candidate slice | Outcome |
 | --- | --- |
 | [S01 native context repair](slice01-native-await-authority/slice-plan.md) | Establish lexical validation in the shared native semantic preparation used by check, compile and assertion-stripped output. Probe direct/macro, top-level, nested async/sync, generator/default and prior scoped-let/try completion controls. Prepared pending Arc01 acceptance. |
-| [S02 public parity and composition](slice02-public-await-authority/slice-plan.md) | Apply matching policy to actual public Source/browser/compiler entry points, kernel and fragment dispositions, independently replay native composition. Update guide(s) and Book impact record as appropriate. |
+| [S02 public formal origin](slice02-public-await-authority/slice-plan.md) | Establish source formal-occurrence transport and per-clause binding visibility through early lowering; resolve observed bound-call timeouts and same/other-clause behavior without prematurely enabling await policy. |
+| [S03 public enforcement and composition](slice03-public-await-enforcement/slice-plan.md) | Apply matching policy to actual public Source/browser/compiler entry points, kernel and fragment dispositions; carry all original public parity rows and independently replay native composition. Update guides and Book impact record. |
 
 Open detailed prompts against the accepted Arc01 source. If evidence
 shows the current prepared role model supports one bounded cross-backend
 delivery, consolidate with an explicit plan record. Do not claim
 production fs support from this compiler repair alone.
+
+Pre-implementation public research (104 observations, eight watchdog
+timeouts) demonstrates source formal binding visibility and provenance
+need a prior independently testable checkpoint. Split the originally
+planned public S02 before activation. The three original PA criteria
+remain open in S03; S02 carries only its formal-origin prerequisite.
+The full public/browser native composition and project gates remain.
 
 Deliver corresponding runnable surface examples and guide/SKILL
 clarifications for the diagnosed lexical boundary, including positive
