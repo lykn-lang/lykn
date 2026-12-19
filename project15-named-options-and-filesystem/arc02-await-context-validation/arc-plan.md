@@ -2,7 +2,7 @@
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 status: planned
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity]
 ---
@@ -30,7 +30,7 @@ async inference or automatic changes to function signatures.
 
 | Candidate slice | Outcome |
 | --- | --- |
-| S01 native context repair | Establish lexical validation in the shared native semantic preparation used by check, compile and assertion-stripped output. Probe direct/macro, top-level, nested async/sync, generator/default and prior scoped-let/try completion controls. |
+| [S01 native context repair](slice01-native-await-authority/slice-plan.md) | Establish lexical validation in the shared native semantic preparation used by check, compile and assertion-stripped output. Probe direct/macro, top-level, nested async/sync, generator/default and prior scoped-let/try completion controls. Prepared pending Arc01 acceptance. |
 | S02 public parity and composition | Apply matching policy to actual public Source/browser/compiler entry points, kernel and fragment dispositions, independently replay native composition. Update guide(s) and Book impact record as appropriate. |
 
 Open detailed prompts against the accepted Arc01 source. If evidence
