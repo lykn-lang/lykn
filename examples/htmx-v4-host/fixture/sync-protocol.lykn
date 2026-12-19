@@ -1,0 +1,405 @@
+(import "./controls-reader.js" (bounded-json-body))
+
+(bind base-url (?? (get Deno.args 0) "http://127.0.0.1:8151"))
+(bind results (array))
+(bind encoder (new TextEncoder))
+
+(func assert
+  :args (:boolean condition :string message)
+  :returns :void
+  :body
+  (if condition null (throw (new Error message))))
+
+(func request-headers
+  :args (:string source :string current-url :string probe)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Accept" "text/html")
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "HX-Request" "true")
+  (headers:set "HX-Request-Type" "partial")
+  (headers:set "HX-Source" source)
+  (headers:set "HX-Target" "div#sync-result")
+  (headers:set "HX-Current-URL" current-url)
+  (if probe (headers:set "X-Sync-Probe" probe) null)
+  headers)
+
+(async (func wait-held
+  :args (:string run-id :string case-id :string mode :string nonce :number started)
+  :returns :any
+  :body
+  (bind response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+    (obj :signal (AbortSignal:timeout 1000)))))
+  (bind body (await (bounded-json-body response "sync-protocol-view")))
+  (assert (and response:ok (= body:runId run-id) (= body:mode mode)
+    (= body:nonce nonce) (= body:case case-id))
+    "server live view did not match its actual run key")
+  (if (= body:phase "held-A") body
+    (if (> (- (globalThis:performance:now) started) 4000)
+      (throw (new Error "actual request did not enter bounded held state"))
+      (do
+        (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 25))))
+        (await (wait-held run-id case-id mode nonce started)))))))
+
+(async (func wait-profile-state
+  :args (:string run-id :string case-id :string mode :string nonce
+    :number arrival-count :string phase :number started)
+  :returns :any
+  :body
+  (bind response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+    (obj :signal (AbortSignal:timeout 1000)))))
+  (bind body (await (bounded-json-body response "sync-profile-view")))
+  (assert (and response:ok (= body:runId run-id) (= body:mode mode)
+    (= body:nonce nonce) (= body:case case-id)) "profile live view echo mismatch")
+  (if (and (= body:arrivalCount arrival-count) (= body:phase phase)) body
+    (if (> (- (globalThis:performance:now) started) 4000)
+      (throw (new Error (template "actual profile state did not reach " phase)))
+      (do
+        (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 25))))
+        (await (wait-profile-state run-id case-id mode nonce arrival-count phase started)))))))
+
+(async (func wait-retirement-count
+  :args (:string run-id :string case-id :string mode :string nonce :number count :number started)
+  :returns :any
+  :body
+  (bind response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+    (obj :signal (AbortSignal:timeout 1000)))))
+  (bind state (await (bounded-json-body response "sync-protocol-retirement")))
+  (assert (and response:ok (= state:runId run-id) (= state:mode mode)
+    (= state:nonce nonce) (= state:case case-id)) "retirement live view echo mismatch")
+  (if (= state:retiredSlots:length count) state
+    (if (> (- (globalThis:performance:now) started) 4000)
+      (throw (new Error "actual retirement receipt did not arrive"))
+      (do
+        (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 25))))
+        (await (wait-retirement-count run-id case-id mode nonce count started)))))))
+
+(func actual-slot-request
+  :args (:string run-id :string case-id :string mode :string nonce :string slot :any signal)
+  :returns :any
+  :body
+  (bind page-url (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+  (globalThis:fetch
+    (template base-url "/sync/request?runId=" run-id "&case=" case-id "&slot=" slot)
+    (obj :method "POST" :headers (request-headers
+      (template "button#sync-" (slot:toLowerCase)) page-url "sync-v4")
+      :body "probe=prepared" :signal signal)))
+
+(async (func advance-profile-slot
+  :args (:string run-id :string case-id :string mode :string nonce :string slot :string stage)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Sync-Gate" stage)
+  (bind response (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=" slot "&stage=" stage)
+    (obj :method "POST" :headers headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot)
+      :signal (AbortSignal:timeout 1500)))))
+  (bind body (await (bounded-json-body response "sync-protocol-stage")))
+  (assert (and response:ok body:accepted (= body:runId run-id) (= body:mode mode)
+    (= body:nonce nonce) (= body:case case-id) (= body:slot slot) (= body:stage stage))
+    (template "actual profile stage rejected: " stage))
+  body))
+
+(async (func register-profile
+  :args (:string run-id :string case-id :string mode :string nonce)
+  :returns :void
+  :body
+  (bind response (await (globalThis:fetch
+    (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))))
+  (assert (= response:status 200) "actual profile page was not registered")
+  null))
+
+(async (func verify-replace-late-response
+  :returns :void
+  :body
+  (bind run-id "replace-run-00001")
+  (bind case-id "replace-owner")
+  (bind mode "candidate-esm")
+  (bind nonce "replace-nonce-00001")
+  (await (register-profile run-id case-id mode nonce))
+  (bind controller-a (new AbortController))
+  (bind pending-a (actual-slot-request run-id case-id mode nonce "A" controller-a:signal))
+  (bind a-settled (pending-a:then (fn (:any response) (return (obj :kind "resolved" :status response:status)))
+    (fn (:any error) (return (obj :kind "rejected" :name error:name)))))
+  (await (wait-profile-state run-id case-id mode nonce 1 "held-A" (globalThis:performance:now)))
+  (controller-a:abort)
+  (bind controller-c (new AbortController))
+  (bind pending-c (actual-slot-request run-id case-id mode nonce "C" controller-c:signal))
+  (await (wait-profile-state run-id case-id mode nonce 2 "held-C" (globalThis:performance:now)))
+  (bind release-a (await (advance-profile-slot run-id case-id mode nonce "A" "release-A")))
+  (bind late-state-response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))))
+  (bind late-state (await (bounded-json-body late-state-response "sync-late-response-view")))
+  (bind rejected-a (await a-settled))
+  (assert (and (= release-a:slot "A") (= late-state:createdSlots:length 1)
+    (= (get late-state:createdSlots 0) "A") (= late-state:phase "released-A")
+    (= rejected-a:kind "rejected"))
+    "aborted predecessor did not produce the actual late held HTML response attempt")
+  (bind release-c (await (advance-profile-slot run-id case-id mode nonce "C" "release-C")))
+  (bind response-c (await pending-c))
+  (assert (and release-c:accepted (= response-c:status 200)) "actual C response did not follow late A attempt")
+  (bind controller-d (new AbortController))
+  (bind pending-d (actual-slot-request run-id case-id mode nonce "D" controller-d:signal))
+  (await (wait-profile-state run-id case-id mode nonce 3 "held-D" (globalThis:performance:now)))
+  (await (advance-profile-slot run-id case-id mode nonce "D" "release-D"))
+  (bind response-d (await pending-d))
+  (assert (= response-d:status 200) "actual D response did not complete replace profile")
+  (results:push (obj :step "replace-owner-late-abort-response"
+    :aFetch rejected-a :createdSlots late-state:createdSlots
+    :slots (array "A" "C" "D") :cStatus response-c:status :dStatus response-d:status))
+  null))
+
+(async (func verify-explicit-retirements
+  :returns :void
+  :body
+  (bind abort-run "abort-run-00001")
+  (bind abort-case "abortable-owner")
+  (bind mode "candidate-esm")
+  (bind abort-nonce "abort-nonce-0000001")
+  (await (register-profile abort-run abort-case mode abort-nonce))
+  (bind abort-controller (new AbortController))
+  (bind pending-abort (actual-slot-request abort-run abort-case mode abort-nonce "A" abort-controller:signal))
+  (bind abort-settled (pending-abort:then (fn (:any response) (return (obj :kind "resolved" :status response:status)))
+    (fn (:any error) (return (obj :kind "rejected" :name error:name)))))
+  (await (wait-profile-state abort-run abort-case mode abort-nonce 1 "held-A" (globalThis:performance:now)))
+  (abort-controller:abort)
+  (bind abort-outcome (await abort-settled))
+  (assert (= abort-outcome:kind "rejected") "actual AbortController did not reject the client fetch")
+  (await (advance-profile-slot abort-run abort-case mode abort-nonce "A" "retire-A"))
+  (bind abort-receipt (await (wait-retirement-count abort-run abort-case mode abort-nonce 1
+    (globalThis:performance:now))))
+  (bind abort-retirement-response (get abort-receipt:retirementResponses 0))
+  (assert (and (= abort-receipt:retiredSlots:length 1)
+    (= (get abort-receipt:retiredSlots 0) "A")
+    (= abort-receipt:retirementResponses:length 1)
+    (= abort-retirement-response:status 204)
+    (= abort-receipt:createdSlots:length 0))
+    "explicit actual A retirement did not produce a bodyless terminal response")
+
+  (bind cleanup-run "cleanup-run-00001")
+  (bind cleanup-case "cleanup-abort")
+  (bind cleanup-nonce "cleanup-nonce-0001")
+  (await (register-profile cleanup-run cleanup-case mode cleanup-nonce))
+  (bind controller-a (new AbortController))
+  (bind pending-a (actual-slot-request cleanup-run cleanup-case mode cleanup-nonce "A" controller-a:signal))
+  (await (wait-profile-state cleanup-run cleanup-case mode cleanup-nonce 1 "held-A" (globalThis:performance:now)))
+  (await (advance-profile-slot cleanup-run cleanup-case mode cleanup-nonce "A" "release-A"))
+  (bind response-a (await pending-a))
+  (assert (= response-a:status 200) "cleanup profile A did not return its actual response")
+  (bind controller-b1 (new AbortController))
+  (bind pending-b1 (actual-slot-request cleanup-run cleanup-case mode cleanup-nonce "B" controller-b1:signal))
+  (bind b1-settled (pending-b1:then (fn (:any response) (return (obj :kind "resolved" :status response:status)))
+    (fn (:any error) (return (obj :kind "rejected" :name error:name)))))
+  (await (wait-profile-state cleanup-run cleanup-case mode cleanup-nonce 2 "held-B" (globalThis:performance:now)))
+  (controller-b1:abort)
+  (bind b1-outcome (await b1-settled))
+  (assert (= b1-outcome:kind "rejected") "actual first B abort did not reject its Fetch")
+  (await (advance-profile-slot cleanup-run cleanup-case mode cleanup-nonce "B" "retire-B"))
+  (await (wait-retirement-count cleanup-run cleanup-case mode cleanup-nonce 1
+    (globalThis:performance:now)))
+  (bind controller-b2 (new AbortController))
+  (bind pending-b2 (actual-slot-request cleanup-run cleanup-case mode cleanup-nonce "B" controller-b2:signal))
+  (await (wait-profile-state cleanup-run cleanup-case mode cleanup-nonce 3 "held-B" (globalThis:performance:now)))
+  (await (advance-profile-slot cleanup-run cleanup-case mode cleanup-nonce "B" "release-B"))
+  (bind response-b2 (await pending-b2))
+  (assert (= response-b2:status 200) "actual second B reuse did not return HTML200")
+  (bind cleanup-view (await (wait-retirement-count cleanup-run cleanup-case mode cleanup-nonce 1
+    (globalThis:performance:now))))
+  (bind cleanup-retirement-response (get cleanup-view:retirementResponses 0))
+  (assert (and (= cleanup-view:slots:length 3)
+    (= (get cleanup-view:slots 0) "A") (= (get cleanup-view:slots 1) "B")
+    (= (get cleanup-view:slots 2) "B") (= cleanup-view:retiredSlots:length 1)
+    (= (get cleanup-view:retiredSlots 0) "B")
+    (= (get cleanup-view:ordinals 0) 0) (= (get cleanup-view:ordinals 1) 1)
+    (= (get cleanup-view:ordinals 2) 2)
+    (= cleanup-view:createdSlots:length 2)
+    (= cleanup-view:retirementResponses:length 1)
+    (= cleanup-retirement-response:status 204) (= cleanup-retirement-response:ordinal 1)
+    (= (get cleanup-view:retiredOrdinals 0) 1))
+    "actual cleanup first-B retirement/second-B ordinal reuse receipt diverged")
+  (results:push (obj :step "abortable-and-cleanup-explicit-retirement"
+    :abortableA abort-outcome :abortableRetired abort-receipt:retiredSlots
+    :cleanupSlots cleanup-view:slots :cleanupCreated cleanup-view:createdSlots
+    :cleanupRetired cleanup-view:retiredSlots :cleanupBFetch b1-outcome
+    :cleanupB2Status response-b2:status :cleanupOrdinals cleanup-view:ordinals))
+  null))
+
+(async (func run-protocol
+  :returns :void
+  :body
+  (bind health-response (await (globalThis:fetch (template base-url "/health"))))
+  (bind health (await (bounded-json-body health-response "sync-health")))
+  (assert (and health-response:ok (= health:attempts 0) (= health:arrivals 0))
+    "protocol process did not begin at zero")
+
+  (bind run-id "protocol-run-0001")
+  (bind mode "candidate-esm")
+  (bind case-id "default-first")
+  (bind nonce "protocol-nonce-00001")
+  (bind page-url (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+  (bind page-response (await (globalThis:fetch page-url)))
+  (bind page (await (page-response:text)))
+  (assert (and page-response:ok (page:includes "candidate-esm")
+    (page:includes "hx-sync@inherited=\"this\""))
+    (template "actual registration page was not served status=" page-response:status
+      " body=" (page:slice 0 120)))
+  (results:push (obj :step "page-registered" :status page-response:status :url page-url))
+  (bind unknown-route (await (globalThis:fetch (template base-url "/unknown-sync-attempt"))))
+  (assert (= unknown-route:status 404) "unknown nonstatic route did not return404")
+  (results:push (obj :step "unknown-nonstatic-counted" :status unknown-route:status))
+
+  (bind wrong-advance-headers (new Headers))
+  (wrong-advance-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (wrong-advance-headers:set "X-Sync-Gate" "release-A")
+  (bind unknown-advance (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=unknown-run-0001&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=A&stage=release-A")
+    (obj :method "POST" :headers wrong-advance-headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= unknown-advance:status 400) "unknown run advance was not rejected")
+  (results:push (obj :step "unknown-advance-rejected" :status unknown-advance:status))
+
+  (bind wrong-method-headers (request-headers "button#sync-a" page-url "sync-v4"))
+  (bind wrong-method (await (globalThis:fetch
+    (template base-url "/sync/request?runId=" run-id "&case=" case-id "&slot=A")
+    (obj :method "PUT" :headers wrong-method-headers :body "probe=prepared"
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-method:status 422) "wrong-method application attempt was not rejected")
+  (results:push (obj :step "wrong-method-rejected" :status wrong-method:status))
+
+  (bind wrong-headers (request-headers "button#sync-a" page-url ""))
+  (bind wrong-request (await (globalThis:fetch
+    (template base-url "/sync/request?runId=" run-id "&case=" case-id "&slot=A")
+    (obj :method "POST" :headers wrong-headers :body "probe=prepared"
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-request:status 422) "missing source observer header was not rejected")
+  (results:push (obj :step "bad-header-rejected" :status wrong-request:status))
+
+  (bind wrong-current-headers (request-headers "button#sync-a"
+    (page-url:replaceAll "protocol-nonce-00001" "wrong-nonce-00000001") "sync-v4"))
+  (bind wrong-current (await (globalThis:fetch
+    (template base-url "/sync/request?runId=" run-id "&case=" case-id "&slot=A")
+    (obj :method "POST" :headers wrong-current-headers :body "probe=prepared"
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-current:status 422) "mismatched actual current-page nonce was not rejected")
+  (results:push (obj :step "wrong-current-url-rejected" :status wrong-current:status))
+
+  (bind wrong-body (await (globalThis:fetch
+    (template base-url "/sync/request?runId=" run-id "&case=" case-id "&slot=A")
+    (obj :method "POST" :headers (request-headers "button#sync-a" page-url "sync-v4")
+      :body "probe=mutated" :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-body:status 422) "mutated request body was not rejected")
+  (results:push (obj :step "wrong-body-rejected" :status wrong-body:status))
+
+  (bind current-headers (request-headers "button#sync-a" page-url "sync-v4"))
+  (bind pending (globalThis:fetch
+    (template base-url "/sync/request?runId=" run-id "&case=" case-id "&slot=A")
+    (obj :method "POST" :headers current-headers :body "probe=prepared"
+      :signal (AbortSignal:timeout 6000))))
+  (bind held (await (wait-held run-id case-id mode nonce (globalThis:performance:now))))
+  (assert (and (= held:arrivalCount 1) (= (get held:slots 0) "A")
+    (not held:responseCreated)) "real request did not become a single held arrival")
+
+  (bind early-headers (new Headers))
+  (early-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (early-headers:set "X-Sync-Gate" "release-B")
+  (bind early-next-advance (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=B&stage=release-B")
+    (obj :method "POST" :headers early-headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-B&slot=B")
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= early-next-advance:status 400) "advance accepted a not-yet-arrived next slot")
+
+  (bind release-gate-headers (new Headers))
+  (release-gate-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (release-gate-headers:set "X-Sync-Gate" "release-A")
+  (bind wrong-release-method (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=A&stage=release-A")
+    (obj :method "PUT" :headers release-gate-headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-release-method:status 400) "release gate accepted a wrong method")
+  (bind wrong-release-nonce (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=wrong-nonce-00000001"
+      "&case=" case-id "&slot=A&stage=release-A")
+    (obj :method "POST" :headers release-gate-headers
+      :body (template "mode=" mode "&nonce=wrong-nonce-00000001&stage=release-A&slot=A")
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-release-nonce:status 400) "release gate accepted a wrong nonce")
+  (bind wrong-release-body (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=A&stage=release-A")
+    (obj :method "POST" :headers release-gate-headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-B&slot=A")
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-release-body:status 400) "release gate accepted a mismatched body stage")
+  (bind wrong-release-header-headers (new Headers))
+  (wrong-release-header-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (wrong-release-header-headers:set "X-Sync-Gate" "release-B")
+  (bind wrong-release-header (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=A&stage=release-A")
+    (obj :method "POST" :headers wrong-release-header-headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= wrong-release-header:status 400) "release gate accepted a mismatched header stage")
+  (results:push (obj :step "wrong-release-method-nonce-body-header-rejected" :statuses
+    (array wrong-release-method:status wrong-release-nonce:status
+      wrong-release-body:status wrong-release-header:status)))
+
+  (bind duplicate-arrival (await (globalThis:fetch
+    (template base-url "/sync/request?runId=" run-id "&case=" case-id "&slot=A")
+    (obj :method "POST" :headers (request-headers "button#sync-a" page-url "sync-v4")
+      :body "probe=prepared" :signal (AbortSignal:timeout 1500)))))
+  (assert (= duplicate-arrival:status 422) "duplicate/out-of-order application slot was not rejected")
+
+  (bind release-headers (new Headers))
+  (release-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (release-headers:set "X-Sync-Gate" "release-A")
+  (bind release-response (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=A&stage=release-A")
+    (obj :method "POST" :headers release-headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :signal (AbortSignal:timeout 1500)))))
+  (bind release (await (bounded-json-body release-response "sync-release")))
+  (assert (and release-response:ok release:accepted (= release:runId run-id)
+    (= release:mode mode) (= release:nonce nonce) (= release:case case-id)
+    (= release:slot "A")) "strict actual held-stage release failed")
+  (bind actual-response (await pending))
+  (bind response-text (await (actual-response:text)))
+  (assert (and (= actual-response:status 200) (response-text:includes "default-first:A"))
+    (template "released native backend request mismatch status=" actual-response:status
+      " body=" response-text))
+  (bind duplicate-release (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=A&stage=release-A")
+    (obj :method "POST" :headers release-headers
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :signal (AbortSignal:timeout 1500)))))
+  (assert (= duplicate-release:status 409) "single-use release gate accepted a duplicate")
+  (results:push (obj :step "held-request-delivered" :status actual-response:status
+    :body response-text :responseCreated true :arrivalOrdinal held:nextOrdinal))
+
+  (await (verify-replace-late-response))
+  (await (verify-explicit-retirements))
+  (bind final-response (await (globalThis:fetch (template base-url "/sync/receipts"))))
+  (bind receipts (await (bounded-json-body final-response "sync-receipts")))
+  (assert (and final-response:ok (= receipts:arrivals:length 13)
+    (= receipts:attempts:length 14)) "raw receipt counts omitted an assigned real request")
+  (Deno:stdout:writeSync (encoder:encode (template (JSON:stringify (obj
+    :status "protocol-pass" :results results :receipts receipts)) "\n")))
+  null))
+
+(run-protocol)

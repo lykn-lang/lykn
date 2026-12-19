@@ -1,0 +1,634 @@
+(import "./controls-reader.js" (bounded-json-body))
+
+(func activate-sync
+  :args (:any selected-htmx :string selected-mode)
+  :returns :void
+  :body
+  (bind htmx selected-htmx)
+  (bind mode selected-mode)
+  (bind prestate (document:getElementById "sync-prestate"))
+  (bind trace (document:getElementById "sync-trace"))
+  (bind runtime-status (document:getElementById "sync-runtime-status"))
+  (bind terminal-status (document:getElementById "sync-terminal-status"))
+  (bind finalize-button (document:getElementById "sync-finalize"))
+  (bind run-id document:body:dataset:runId)
+  (bind case-id document:body:dataset:case)
+  (bind nonce document:body:dataset:nonce)
+  (bind detached-a (document:getElementById "sync-a"))
+  (bind abort-witness (cell 0))
+  (bind records (array))
+  (bind contexts (new Map))
+  (bind contexts-by-source (new Map))
+  (bind queues-by-owner (new Map))
+  (bind action-counts (new Map))
+  (bind before-counts (new Map))
+  (bind response-counts (new Map))
+  (bind finally-counts (new Map))
+  (bind prepared-bodies (new Map))
+  (bind failed (cell false))
+  (bind identity-failure (cell false))
+  (bind queue-failure (cell false))
+
+  (func record
+    :args (:string kind :any value)
+    :returns :void
+    :body
+    (bind item (obj :kind kind :value value :at (globalThis:performance:now)))
+    (records:push item)
+    (set! trace:textContent (template trace:textContent (JSON:stringify item) "\n"))
+    null)
+
+  (func fail
+    :args (:any error)
+    :returns :void
+    :body
+    (reset! failed true)
+    (set! terminal-status:textContent (template "FAILED: " (String error)))
+    (for-of control (all-actions) (set! control:disabled true))
+    (bind release-control (document:getElementById "sync-release"))
+    (bind mutate-control (document:getElementById "sync-mutate"))
+    (bind abort-control (document:getElementById "sync-abort"))
+    (bind cleanup-control (document:getElementById "sync-cleanup"))
+    (bind reattach-control (document:getElementById "sync-reattach"))
+    (bind finalize-control (document:getElementById "sync-finalize"))
+    (bind advance-kind (document:getElementById "sync-advance-kind"))
+    (set! release-control:disabled true)
+    (set! mutate-control:disabled true)
+    (set! abort-control:disabled true)
+    (set! cleanup-control:disabled true)
+    (set! reattach-control:disabled true)
+    (set! finalize-control:disabled true)
+    (set! advance-kind:disabled true)
+    (record "terminal-failure" (obj :message (String error)))
+    null)
+
+  (func all-actions
+    :returns :array
+    :body
+    (array (document:getElementById "sync-a") (document:getElementById "sync-b")
+      (document:getElementById "sync-c") (document:getElementById "sync-d")
+      (document:getElementById "sync-e")))
+
+  (func config-slots
+    :returns :array
+    :body
+    (if (= case-id "last-drop") (array "A" "B" "C" "D" "E")
+      (if (= case-id "replace-owner") (array "A" "B" "C" "D")
+        (if (= case-id "cleanup-abort") (array "A" "B" "B")
+          (array "A" "B" "C")))))
+
+  (func expected-created
+    :returns :array
+    :body
+    (if (= case-id "replace-owner") (array "A" "C" "D")
+      (if (= case-id "abortable-owner") (array "C")
+        (if (= case-id "cleanup-abort") (array "A" "B")
+          (if (= case-id "last-drop") (array "A" "C")
+            (if (= case-id "default-first") (array "A" "B")
+              (array "A" "B" "C")))))))
+
+  (func expected-before-response
+    :returns :array
+    :body
+    (if (= case-id "replace-owner") (array "C" "D") (expected-created)))
+
+  (func expected-rejected
+    :returns :array
+    :body
+    (if (or (= case-id "replace-owner") (= case-id "abortable-owner")) (array "A")
+      (if (= case-id "cleanup-abort") (array "B") (array))))
+
+  (func expected-retired
+    :returns :array
+    :body
+    (if (= case-id "abortable-owner") (array "A")
+      (if (= case-id "cleanup-abort") (array "B") (array))))
+
+  (func expected-retired-ordinals
+    :returns :array
+    :body
+    (if (= case-id "abortable-owner") (array 0)
+      (if (= case-id "cleanup-abort") (array 1) (array))))
+
+  (func count-slot
+    :args (:array slots :string wanted)
+    :returns :number
+    :body
+    (bind count (cell 0))
+    (for-of slot slots (if (= slot wanted) (reset! count (+ (express count) 1)) null))
+    (express count))
+
+  (func count-fetch-rejections
+    :args (:string source-id)
+    :returns :number
+    :body
+    (bind count (cell 0))
+    (for-of item records
+      (if (and (= item:kind "actual-bound-fetch-rejection")
+          (= item:value:source source-id))
+        (reset! count (+ (express count) 1)) null))
+    (express count))
+
+  (func abort-listener-observations-valid?
+    :args (:string source-id :number expected-count)
+    :returns :boolean
+    :body
+    (bind seen (cell 0))
+    (bind valid (cell true))
+    (for-of item records
+      (if (and (= item:kind "before-request") (= item:value:source source-id))
+        (do
+          (reset! seen (+ (express seen) 1))
+          (if (!= item:value:abortListenerCount 1) (reset! valid false) null))
+        null))
+    (and (= (express seen) expected-count) (express valid)))
+
+  (func resource-ids
+    :args (:any elements)
+    :returns :array
+    :body
+    (bind ids (array))
+    (if elements (for-of element elements (ids:push element:id)) null)
+    ids)
+
+  (func element-snapshot
+    :args (:any element)
+    :returns :object
+    :body
+    (bind state element:_htmx_state)
+    (obj :id element:id :connected element:isConnected
+      :powered (if element:_htmx true false)
+      :indicatorClass (element:classList:contains "htmx-request")
+      :disabled element:disabled
+      :statePresent (if state true false)
+      :rcType (if state (typeof state:rc) "undefined")
+      :rc (if state state:rc null)
+      :dcType (if state (typeof state:dc) "undefined")
+      :dc (if state state:dc null)))
+
+  (func expected-indicators
+    :args (:string source-id)
+    :returns :array
+    :body
+    (if (= case-id "independent-counts")
+      (if (= source-id "sync-c") (array "sync-c") (array "shared-indicator"))
+      (if (and (= case-id "default-first") (= source-id "sync-b"))
+        (array "late-indicator") (array "shared-indicator"))))
+
+  (func expected-disabled
+    :args (:string source-id)
+    :returns :array
+    :body
+    (if (= case-id "independent-counts")
+      (if (= source-id "sync-b") (array) (array "shared-control"))
+      (if (and (= case-id "default-first") (= source-id "sync-b"))
+        (array "late-control") (array "shared-control"))))
+
+  (func same-ids?
+    :args (:array actual :array expected)
+    :returns :boolean
+    :body
+    (bind same (cell (= actual:length expected:length)))
+    (bind cursor (cell 0))
+    (if (express same)
+      (for-of value actual
+        (do
+          (if (!= value (get expected (express cursor))) (reset! same false) null)
+          (reset! cursor (+ (express cursor) 1))))
+      null)
+    (express same))
+
+  (func abort-listener-count
+    :args (:any element)
+    :returns :number
+    :body
+    (bind count (cell 0))
+    (if element:_htmx
+      (for-of listener-info (Array:from element:_htmx:listeners)
+        (if (and (= listener-info:eventName "htmx:abort")
+            (= listener-info:fromElt element))
+          (reset! count (+ (express count) 1)) null))
+      null)
+    (express count))
+
+  (async (func finalize-profile
+    :returns :void
+    :body
+    (bind response (await (globalThis:fetch
+      (template "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+      (obj :signal (AbortSignal:timeout 1500)))))
+    (bind view (await (bounded-json-body response "sync-view")))
+    (if (or (not response:ok) (!= view:runId run-id) (!= view:mode mode)
+      (!= view:nonce nonce) (!= view:case case-id))
+      (throw (new Error "strict final live-state echo failed")) null)
+    (bind expected-app view:expectedSlots)
+    (bind expected-response (expected-created))
+    (bind expected-client-response (expected-before-response))
+    (bind expected-fetch-rejections (expected-rejected))
+    (bind expected-abort (expected-retired))
+    (bind expected-abort-ordinals (expected-retired-ordinals))
+    (bind shared-indicator (document:getElementById "shared-indicator"))
+    (bind late-indicator (document:getElementById "late-indicator"))
+    (bind shared-control (document:getElementById "shared-control"))
+    (bind late-control (document:getElementById "late-control"))
+    (bind source-a (document:getElementById "sync-a"))
+    (bind source-c (document:getElementById "sync-c"))
+    (bind result (document:getElementById "sync-result"))
+    (bind final-client-slot (get expected-client-response (- expected-client-response:length 1)))
+    (bind shared-indicator-final (element-snapshot shared-indicator))
+    (bind late-indicator-final (element-snapshot late-indicator))
+    (bind shared-control-final (element-snapshot shared-control))
+    (bind late-control-final (element-snapshot late-control))
+    (if (or view:retired (!= view:appAttemptCount expected-app:length)
+      (not (Number:isSafeInteger view:appAttemptCount)) (< view:appAttemptCount 0)
+      (!= view:arrivalCount expected-app:length) (!= view:slots:length expected-app:length)
+      (!= view:createdSlots:length expected-response:length)
+      (!= view:retiredSlots:length expected-abort:length)
+      (!= view:retiredOrdinals:length expected-abort-ordinals:length)
+      (!= view:retirementResponses:length expected-abort:length)
+      (not view:responseCreated) (express identity-failure) (express queue-failure)
+      (shared-indicator:classList:contains "htmx-request")
+      (late-indicator:classList:contains "htmx-request")
+      shared-control:disabled late-control:disabled
+      (!= shared-indicator-final:rcType "undefined")
+      (!= late-indicator-final:rcType "undefined")
+      (!= shared-control-final:dcType "undefined")
+      (!= late-control-final:dcType "undefined")
+      (source-a:classList:contains "htmx-request")
+      (source-c:classList:contains "htmx-request")
+      (not (result:textContent:includes (template case-id ":" final-client-slot))))
+      (throw (new Error "server arrival, response, retirement, context or queue oracle failed")) null)
+    (bind cursor (cell 0))
+    (for-of slot expected-app
+      (do
+        (if (!= slot (get view:slots (express cursor)))
+          (throw (new Error "actual application arrival order differed from the profile")) null)
+        (if (!= (get view:ordinals (express cursor)) (express cursor))
+          (throw (new Error "actual application arrival ordinal differed from its order")) null)
+        (reset! cursor (+ (express cursor) 1))))
+    (reset! cursor 0)
+    (for-of slot expected-response
+      (do
+        (if (!= slot (get view:createdSlots (express cursor)))
+          (throw (new Error "actual HTML response creation order differed from the profile")) null)
+        (reset! cursor (+ (express cursor) 1))))
+    (reset! cursor 0)
+    (for-of slot expected-abort
+      (do
+        (if (!= slot (get view:retiredSlots (express cursor)))
+          (throw (new Error "native aborted request retirement order differed from the profile")) null)
+        (reset! cursor (+ (express cursor) 1))))
+    (reset! cursor 0)
+    (for-of ordinal expected-abort-ordinals
+      (do
+        (if (!= ordinal (get view:retiredOrdinals (express cursor)))
+          (throw (new Error "retirement did not identify its actual arrival ordinal")) null)
+        (reset! cursor (+ (express cursor) 1))))
+    (bind config (config-slots))
+    (for-of source (all-actions)
+      (do
+        (bind letter (if (= source:id "sync-a") "A" (if (= source:id "sync-b") "B"
+          (if (= source:id "sync-c") "C" (if (= source:id "sync-d") "D" "E")))))
+        (bind expected-config-count (count-slot config letter))
+        (bind expected-before-count (count-slot expected-app letter))
+        (bind actual-config-count (?? (action-counts:get source:id) 0))
+        (bind actual-before-count (?? (before-counts:get source:id) 0))
+        (bind actual-response-count (?? (response-counts:get source:id) 0))
+        (bind actual-finally-count (?? (finally-counts:get source:id) 0))
+        (bind expected-response-count (count-slot expected-client-response letter))
+        (bind expected-fetch-rejection-count (count-slot expected-fetch-rejections letter))
+        (bind actual-fetch-rejection-count (count-fetch-rejections source:id))
+        (bind listener-reuse-valid (if (and (= case-id "cleanup-abort") (= source:id "sync-b"))
+          (abort-listener-observations-valid? source:id 2) true))
+        (if (or (!= actual-config-count expected-config-count)
+          (!= actual-before-count expected-before-count)
+          (!= actual-response-count expected-response-count)
+          (!= actual-finally-count expected-before-count)
+          (!= actual-fetch-rejection-count expected-fetch-rejection-count)
+          (not listener-reuse-valid))
+          (throw (new Error (template "lifecycle count mismatch for " source:id))) null)))
+    (bind settled-snapshots (array))
+    (for-of item records
+      (if (= item:kind "post-finally-settled-resources")
+        (settled-snapshots:push item:value) null))
+    (set! terminal-status:textContent (template "PASS: " mode " / " case-id))
+    (set! finalize-button:disabled true)
+    (record "profile-passed" (obj :mode mode :case case-id
+      :plannedApplicationArrivals expected-app:length :actualArrivalOrder view:slots
+      :actualCreatedResponses view:createdSlots :actualRetiredSlots view:retiredSlots
+      :requestAttempts view:appAttemptCount :responseCreated view:responseCreated
+      :settledResourceSnapshots settled-snapshots))
+    null))
+
+  (func enable-actions
+    :returns :void
+    :body
+    (for-of control (all-actions)
+      (set! control:disabled false))
+    (bind release-button (document:getElementById "sync-release"))
+    (bind mutate-button (document:getElementById "sync-mutate"))
+    (bind abort-button (document:getElementById "sync-abort"))
+    (bind cleanup-button (document:getElementById "sync-cleanup"))
+    (bind reattach-button (document:getElementById "sync-reattach"))
+    (bind release-slot (document:getElementById "sync-release-slot"))
+    (bind abort-slot (document:getElementById "sync-abort-slot"))
+    (bind advance-kind (document:getElementById "sync-advance-kind"))
+    (bind finalize-control (document:getElementById "sync-finalize"))
+    (set! release-button:disabled false)
+    (set! mutate-button:disabled false)
+    (set! abort-button:disabled false)
+    (set! cleanup-button:disabled false)
+    (set! reattach-button:disabled false)
+    (set! release-slot:disabled false)
+    (set! abort-slot:disabled false)
+    (set! advance-kind:disabled false)
+    (set! finalize-control:disabled false)
+    null)
+
+  (async (func post-advance
+    :args (:string slot :string stage)
+    :returns :void
+    :body
+    (bind headers (new Headers))
+    (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+    (headers:set "X-Sync-Gate" stage)
+    (bind response (await (globalThis:fetch
+      (template "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+        "&case=" case-id "&slot=" slot "&stage=" stage)
+      (obj :method "POST" :headers headers
+        :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot)
+        :signal (AbortSignal:timeout 3000)))))
+    (bind body (await (bounded-json-body response "sync-advance")))
+    (if (and response:ok body:accepted (= body:runId run-id) (= body:mode mode)
+      (= body:nonce nonce)
+      (= body:case case-id) (= body:slot slot) (= body:stage stage))
+      (do
+        (if (stage:startsWith "retire-")
+          (await (wait-retirement-view slot (globalThis:performance:now))) null)
+        (record "held-request-stage-complete" body))
+      (throw (new Error (template "advance rejected for " slot))))))
+
+  (async (func wait-retirement-view
+    :args (:string slot :number started)
+    :returns :any
+    :body
+    (bind response (await (globalThis:fetch
+      (template "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+      (obj :signal (AbortSignal:timeout 1500)))))
+    (bind view (await (bounded-json-body response "sync-retirement-view")))
+    (if (or (not response:ok) (!= view:runId run-id) (!= view:mode mode)
+        (!= view:nonce nonce) (!= view:case case-id))
+      (throw (new Error "retirement readback identity mismatch")) null)
+    (if (and (view:retiredSlots:includes slot) (> view:retirementResponses:length 0))
+      (do
+        (bind retirement-response (get view:retirementResponses (- view:retirementResponses:length 1)))
+        (if (and (= retirement-response:slot slot) (= retirement-response:status 204)) view
+          (throw (new Error "actual retirement response creation mismatch"))))
+      (if (> (- (globalThis:performance:now) started) 8000)
+        (throw (new Error "actual terminal retirement receipt timed out"))
+        (do
+          (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 50))))
+          (await (wait-retirement-view slot started)))))))
+
+  (bind extension (obj
+    :init (fn (:any api) (record "extension-init" (obj :keys (Object:keys api))))
+    :htmx_config_request (fn (:any source :any detail)
+      (bind ctx detail:ctx)
+      (bind saved (obj :ctx ctx :request ctx:request :signal ctx:request:signal
+        :source source :sourceId source:id :body ctx:request:body))
+      (set! saved:abortListenerCount (abort-listener-count source))
+      (contexts:set ctx saved)
+      (contexts-by-source:set source:id saved)
+      (action-counts:set source:id (+ (?? (action-counts:get source:id) 0) 1))
+      (Object:defineProperty ctx:request:headers "X-Sync-Probe"
+        (obj :value "sync-v4" :enumerable true :configurable true :writable true))
+      (bind owner (if (= case-id "independent-counts") source
+        (document:getElementById "sync-owner")))
+      (record "config-request" (obj :source source:id :case case-id
+        :ctxSaved (= ctx saved:ctx) :request ctx:request:action
+        :declaringOwner (if owner owner:id null)))
+      true)
+    :htmx_before_request (fn (:any source :any detail)
+      (bind ctx detail:ctx)
+      (before-counts:set source:id (+ (?? (before-counts:get source:id) 0) 1))
+      (bind saved (contexts:get ctx))
+      (bind owner (if (= case-id "independent-counts") source
+        (document:getElementById "sync-owner")))
+      (bind queue owner:_htmx_state:rq)
+      (bind prior-queue (queues-by-owner:get owner:id))
+      (set! saved:queue queue)
+      (if (not prior-queue) (queues-by-owner:set owner:id queue) null)
+      (if (and prior-queue (!= prior-queue queue)) (reset! queue-failure true) null)
+      (if (or (!= ctx saved:ctx) (!= ctx:request saved:request)
+          (!= ctx:request:signal saved:signal)) (reset! identity-failure true) null)
+      (bind shared-indicator (document:getElementById "shared-indicator"))
+      (bind late-indicator (document:getElementById "late-indicator"))
+      (bind shared-control (document:getElementById "shared-control"))
+      (bind late-control (document:getElementById "late-control"))
+      (set! saved:indicators ctx:indicators)
+      (set! saved:disabledElements ctx:disabledElements)
+      (bind native-fetch ctx:fetch)
+      (set! saved:nativeFetch native-fetch)
+      (set! saved:fetchError null)
+      (set! ctx:fetch (fn (:any action :any options)
+        (bind actual-promise (native-fetch action options))
+        (actual-promise:then
+          (fn (:any response) (return response))
+          (fn (:any error)
+            (set! saved:fetchError error)
+            (record "actual-bound-fetch-rejection" (obj :source saved:sourceId
+              :errorName error:name :errorMessage error:message
+              :sameAsSignalReason (= error saved:signal:reason)))
+            (throw error)))))
+      (bind indicator-ids (resource-ids ctx:indicators))
+      (bind disabled-ids (resource-ids ctx:disabledElements))
+      (if (or (not (same-ids? indicator-ids (expected-indicators source:id)))
+          (not (same-ids? disabled-ids (expected-disabled source:id))))
+        (reset! identity-failure true) null)
+      (record "before-request" (obj :source source:id :ctxSame (= ctx saved:ctx)
+        :requestSame (= ctx:request saved:request) :signalSame (= ctx:request:signal saved:signal)
+        :declaringOwner owner:id :sameOwnerQueue (if prior-queue (= prior-queue queue) true)
+        :status ctx:status :method ctx:request:method :url ctx:request:action
+        :abortListenerCount (abort-listener-count source)
+        :bodyType (typeof ctx:request:body) :capturedBodySame
+          (if (prepared-bodies:has ctx:request:action)
+            (= ctx:request:body (prepared-bodies:get ctx:request:action)) null)
+        :sharedIndicatorActive (shared-indicator:classList:contains "htmx-request")
+        :lateIndicatorActive (late-indicator:classList:contains "htmx-request")
+        :sharedControlDisabled shared-control:disabled :lateControlDisabled late-control:disabled
+        :indicatorIds indicator-ids
+        :disabledElementIds disabled-ids
+        :indicatorArrayPresent (if ctx:indicators true false)
+        :disabledArrayPresent (if ctx:disabledElements true false)
+        :sourceSnapshot (element-snapshot source)
+        :sharedIndicatorSnapshot (element-snapshot shared-indicator)
+        :lateIndicatorSnapshot (element-snapshot late-indicator)
+        :sharedControlSnapshot (element-snapshot shared-control)
+        :lateControlSnapshot (element-snapshot late-control)
+        :signalAborted ctx:request:signal:aborted))
+      true)
+    :htmx_before_response (fn (:any source :any detail)
+      (bind ctx detail:ctx)
+      (bind saved (contexts:get ctx))
+      (response-counts:set source:id (+ (?? (response-counts:get source:id) 0) 1))
+      (if (or (!= ctx saved:ctx) (!= ctx:request saved:request))
+        (reset! identity-failure true) null)
+      (if (or (!= ctx:indicators saved:indicators)
+          (!= ctx:disabledElements saved:disabledElements))
+        (reset! identity-failure true) null)
+      (record "before-response" (obj :source source:id :ctxSame (= ctx saved:ctx)
+        :requestSame (= ctx:request saved:request)
+        :indicatorArraySame (= ctx:indicators saved:indicators)
+        :disabledArraySame (= ctx:disabledElements saved:disabledElements)
+        :indicatorIds (resource-ids ctx:indicators)
+        :disabledElementIds (resource-ids ctx:disabledElements)
+        :status ctx:response:status :rawBodyUsed ctx:response:raw:bodyUsed))
+      true)
+    :htmx_finally_request (fn (:any source :any detail)
+      (bind ctx detail:ctx)
+      (bind saved (contexts:get ctx))
+      (if (or (!= ctx saved:ctx) (!= ctx:request saved:request)
+          (!= ctx:request:signal saved:signal)) (reset! identity-failure true) null)
+      (finally-counts:set source:id (+ (?? (finally-counts:get source:id) 0) 1))
+      (if (or (!= ctx:indicators saved:indicators)
+          (!= ctx:disabledElements saved:disabledElements))
+        (reset! identity-failure true) null)
+      (bind shared-indicator (document:getElementById "shared-indicator"))
+      (bind late-indicator (document:getElementById "late-indicator"))
+      (bind shared-control (document:getElementById "shared-control"))
+      (bind late-control (document:getElementById "late-control"))
+      (record "finally-request" (obj :source source:id :ctxSame (= ctx saved:ctx)
+        :requestSame (= ctx:request saved:request) :signalSame (= ctx:request:signal saved:signal)
+        :indicatorArraySame (= ctx:indicators saved:indicators)
+        :disabledArraySame (= ctx:disabledElements saved:disabledElements)
+        :indicatorIds (resource-ids ctx:indicators)
+        :disabledElementIds (resource-ids ctx:disabledElements)
+        :sourceSnapshot (element-snapshot source)
+        :sharedIndicatorSnapshot (element-snapshot shared-indicator)
+        :lateIndicatorSnapshot (element-snapshot late-indicator)
+        :sharedControlSnapshot (element-snapshot shared-control)
+        :lateControlSnapshot (element-snapshot late-control)
+        :count (finally-counts:get source:id) :status ctx:status
+        :responsePresent (if ctx:response true false)
+        :signalAborted ctx:request:signal:aborted
+        :signalReason ctx:request:signal:reason
+        :fetchRejected (if saved:fetchError true false)
+        :fetchErrorName (if saved:fetchError saved:fetchError:name null)
+        :fetchErrorMessage (if saved:fetchError saved:fetchError:message null)
+        :fetchErrorSameAsSignalReason (= saved:fetchError saved:signal:reason)))
+      (bind queue-owner (if (= case-id "independent-counts") source
+        (document:getElementById "sync-owner")))
+      (bind owner-queue queue-owner:_htmx_state:rq)
+      (globalThis:queueMicrotask (fn ()
+        (record "post-finally-settled-resources" (obj :originalSource saved:sourceId
+          :hookSource source:id :owner queue-owner:id :sameOwnerQueue (= owner-queue saved:queue)
+          :indicatorIds (resource-ids saved:indicators)
+          :disabledElementIds (resource-ids saved:disabledElements)
+          :originalSourceSnapshot (element-snapshot saved:source)
+          :sharedIndicatorSnapshot (element-snapshot (document:getElementById "shared-indicator"))
+          :lateIndicatorSnapshot (element-snapshot (document:getElementById "late-indicator"))
+          :sharedControlSnapshot (element-snapshot (document:getElementById "shared-control"))
+          :lateControlSnapshot (element-snapshot (document:getElementById "late-control"))))))
+      true)
+    :htmx_before_cleanup (fn (:any element :any _detail)
+      (record "before-cleanup" (obj :source element:id :connected element:isConnected
+        :powered (if element:_htmx true false)
+        :abortMarker (if element:_htmx:abortInitialized true false)
+        :abortListenerCount (abort-listener-count element)
+        :listenerRecordCount (if element:_htmx element:_htmx:listeners:length null)))
+      true)
+    :htmx_after_cleanup (fn (:any element :any _detail)
+      (record "after-cleanup" (obj :source element:id :connected element:isConnected
+        :poweredMarkerPresent (element:hasAttribute "data-htmx-powered")
+        :abortMarker (if element:_htmx:abortInitialized true false)
+        :abortListenerCount (abort-listener-count element)
+        :listenerRecordCount (if element:_htmx element:_htmx:listeners:length null)))
+      true)))
+
+  (htmx:registerExtension "sync-observer" extension)
+  (bind body-processed prestate:bodyProcessSeen)
+  (if (not body-processed)
+    (throw (new Error "actual htmx@after@process body event was not observed")) null)
+  (enable-actions)
+  (set! runtime-status:textContent (template "ready: " mode " / " htmx:version))
+  (set! terminal-status:textContent (template "ready; profile=" case-id))
+  (record "ready" (obj :mode mode :case case-id :bodyProcessSeen body-processed
+    :priorGlobalPresent prestate:priorGlobalPresent :preGlobalSame (= prestate:priorHtmx htmx)
+    :metaCharacter htmx:config:metaCharacter :defaultTimeout htmx:config:defaultTimeout))
+
+  (bind release (document:getElementById "sync-release"))
+  (bind release-slot (document:getElementById "sync-release-slot"))
+  (bind advance-kind (document:getElementById "sync-advance-kind"))
+  (release:addEventListener "click" (fn ()
+    (bind slot release-slot:value)
+    (bind stage (template advance-kind:value "-" slot))
+    (bind source-button (document:getElementById (template "sync-" (slot:toLowerCase))))
+    (if (stage:startsWith "retire-") (set! source-button:disabled true) null)
+    (-> (post-advance slot stage)
+      (:then (fn () (if (stage:startsWith "retire-") (set! source-button:disabled false) null)))
+      (:catch (fn (:any error) (fail error))))))
+  (bind mutate (document:getElementById "sync-mutate"))
+  (mutate:addEventListener "click" (fn ()
+    (bind probe (document:getElementById "sync-probe"))
+    (bind source-b (document:getElementById "sync-b"))
+    (bind saved-b (contexts-by-source:get "sync-b"))
+    (if saved-b (prepared-bodies:set saved-b:request:action saved-b:request:body) null)
+    (set! probe:value "mutated")
+    (source-b:setAttribute "hx-indicator" "#late-indicator")
+    (source-b:setAttribute "hx-disable" "#late-control")
+    (record "ordinary-resource-mutation" (obj :value "mutated" :indicator "#late-indicator" :disable "#late-control"))))
+  (bind abort (document:getElementById "sync-abort"))
+  (detached-a:addEventListener "htmx:abort" (fn ()
+    (reset! abort-witness (+ (express abort-witness) 1))))
+  (abort:addEventListener "click" (fn ()
+    (bind abort-slot (document:getElementById "sync-abort-slot"))
+    (bind source-name (if (= abort-slot:value "A") "a" (if (= abort-slot:value "B") "b" "c")))
+    (bind source (if (and (= case-id "cleanup-abort") (= source-name "a"))
+      detached-a (document:getElementById (template "sync-" source-name))))
+    (bind saved (contexts-by-source:get source:id))
+    (bind queue-owner (if (= case-id "independent-counts") source
+      (document:getElementById "sync-owner")))
+    (bind current-queue queue-owner:_htmx_state:rq)
+    (bind saved-b (contexts-by-source:get "sync-b"))
+    (bind b-aborted-before (if saved-b saved-b:signal:aborted null))
+    (bind witness-before (express abort-witness))
+    (source:dispatchEvent (new CustomEvent "htmx@abort"))
+    (bind b-after-wrong-event (if saved-b saved-b:signal:aborted null))
+    (source:dispatchEvent (new CustomEvent "htmx:abort"))
+    (bind b-aborted-after (if saved-b saved-b:signal:aborted null))
+    (bind witness-delta (- (express abort-witness) witness-before))
+    (record "literal-native-abort-dispatched" (obj :source source:id
+      :selectedContextPresent (if saved true false)
+      :selectedQueueSame (= saved:queue current-queue)
+      :heldBSignalBefore b-aborted-before :heldBSignalAfterWrongMetaEvent b-after-wrong-event
+      :heldBSignalAfterLiteralEvent b-aborted-after :plainNativeWitnessDelta witness-delta))
+    (if (and (= case-id "cleanup-abort") (= source-name "a"))
+      (if (or b-aborted-before b-after-wrong-event b-aborted-after (!= witness-delta 1))
+        (fail "reattached A abort handler changed held B or missed its native witness") null)
+      (if (and (= case-id "cleanup-abort") (= source-name "b"))
+        (if (or b-aborted-before b-after-wrong-event (not b-aborted-after))
+          (fail "B wrong-name/literal abort signal sequence diverged") null)
+        null))))
+  (bind cleanup (document:getElementById "sync-cleanup"))
+  (cleanup:addEventListener "click" (fn ()
+    (htmx:swap (obj :target (document:getElementById "cleanup-region")
+      :text "<p>source removed by actual public swap</p>" :swap "innerHTML"))
+    (record "public-cleanup-swap" (obj :source "sync-a"))))
+  (bind reattach (document:getElementById "sync-reattach"))
+  (reattach:addEventListener "click" (fn ()
+    (bind region (document:getElementById "cleanup-region"))
+    (region:appendChild detached-a)
+    (record "same-source-reattached-without-process" (obj
+      :sameNode (= detached-a (document:getElementById "sync-a"))
+      :connected detached-a:isConnected :powered (if detached-a:_htmx true false)
+      :abortMarker (if detached-a:_htmx:abortInitialized true false)
+      :abortListenerCount (abort-listener-count detached-a)
+      :listenerRecordCount (if detached-a:_htmx detached-a:_htmx:listeners:length null)))))
+  (finalize-button:addEventListener "click" (fn ()
+    (-> (finalize-profile) (:catch (fn (:any error) (fail error))))))
+  (document:addEventListener "htmx@error" (fn (:any event)
+    (fail (obj :event "htmx@error" :source event:target:id
+      :errorName event:detail:error:name))))
+  null)
+
+(exports activate-sync)

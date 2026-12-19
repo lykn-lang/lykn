@@ -1,0 +1,4 @@
+(import "/assets/sync-host.js" (activate-sync))
+(if (not globalThis:htmx)
+  (throw (new Error "classic runtime did not install globalThis.htmx")))
+(activate-sync globalThis:htmx document:body:dataset:mode)

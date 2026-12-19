@@ -1,0 +1,7 @@
+(import "/candidate/mod.js" candidate-default)
+(import "/candidate/mod.js" (htmx))
+(import "/assets/sync-host.js" (activate-sync))
+(if (!= candidate-default htmx)
+  (throw (new Error "candidate root exports do not share one runtime")))
+(set! globalThis:htmx htmx)
+(activate-sync htmx "candidate-esm")

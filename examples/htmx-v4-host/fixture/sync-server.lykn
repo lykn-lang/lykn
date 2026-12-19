@@ -1,0 +1,396 @@
+(import "./controls-reader.js" (bounded-body-text))
+(bind port (Number (?? (get Deno.args 0) "8151")))
+(bind upstream-dist (?? (get Deno.args 1) ""))
+(bind candidate-dist (?? (get Deno.args 2) ""))
+(bind candidate-classic (?? (get Deno.args 3) ""))
+(bind attempts (array))
+(bind arrivals (array))
+(bind runs (new Map))
+
+(func response
+  :args (:number status :any body :string content-type)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" content-type)
+  (headers:set "Cache-Control" "no-store")
+  (new Response body (obj :status status :headers headers)))
+
+(func json-response
+  :args (:number status :any value)
+  :returns :any
+  :body
+  (response status (JSON:stringify value) "application/json; charset=utf-8"))
+
+(func key
+  :args (:any run-id :any case-id)
+  :returns :string
+  :body
+  (template run-id "|" case-id))
+
+(func state-view
+  :args (:any state)
+  :returns :any
+  :body
+  (obj :runId state:runId :case state:caseId :mode state:mode
+    :nonce state:nonce :phase state:phase :nextOrdinal state:nextOrdinal
+    :arrivalCount state:arrivalCount :responseCreated state:responseCreated
+    :appAttemptCount state:appAttemptCount :createdSlots state:createdSlots
+    :retiredSlots state:retiredSlots :retirementResponses state:retirementResponses
+    :ordinals state:ordinals :retiredOrdinals state:retiredOrdinals
+    :signalAbortedSlots state:signalAbortedSlots
+    :retired state:retired :slots state:slots :expectedSlots state:expectedSlots
+    :errors state:errors))
+
+(func exact-mode?
+  :args (:any mode)
+  :returns :boolean
+  :body
+  (or (= mode "upstream-esm") (= mode "upstream-classic")
+    (= mode "candidate-esm") (= mode "candidate-classic")))
+
+(func exact-case?
+  :args (:any case-id)
+  :returns :boolean
+  :body
+  (or (= case-id "default-first") (= case-id "all-fifo")
+    (= case-id "last-drop") (= case-id "replace-owner")
+    (= case-id "abortable-owner") (= case-id "independent-counts")
+    (= case-id "cleanup-abort")))
+
+(func expected-slots
+  :args (:string case-id)
+  :returns :array
+  :body
+  (if (= case-id "all-fifo") (array "A" "B" "C")
+    (if (= case-id "last-drop") (array "A" "C")
+      (if (= case-id "replace-owner") (array "A" "C" "D")
+        (if (= case-id "abortable-owner") (array "A" "C")
+          (if (= case-id "independent-counts") (array "A" "B" "C")
+            (if (= case-id "cleanup-abort") (array "A" "B" "B")
+              (array "A" "B"))))))))
+
+(func sync-value
+  :args (:string case-id :string slot)
+  :returns :string
+  :body
+  (if (= case-id "independent-counts")
+    (template "#sync-" (if (= slot "A") "a" (if (= slot "B") "b"
+      (if (= slot "C") "c" (if (= slot "D") "d" "e")))))
+    (if (= case-id "all-fifo") "#sync-owner:queue all"
+      (if (= case-id "last-drop")
+        (if (or (= slot "B") (= slot "C")) "#sync-owner:queue last"
+          (if (= slot "D") "#sync-owner:drop"
+            (if (= slot "E") "#sync-owner:abort" "#sync-owner")))
+        (if (= case-id "replace-owner")
+          (if (= slot "C") "#sync-owner:replace"
+            (if (or (= slot "B") (= slot "D")) "#sync-owner:queue all" "#sync-owner"))
+          (if (= case-id "abortable-owner")
+            (if (= slot "A") "#sync-owner:abort"
+              (if (= slot "B") "#sync-owner:abort"
+                (if (= slot "C") "#sync-owner:drop" "#sync-owner")))
+            (if (= case-id "cleanup-abort")
+              (if (= slot "B") "#sync-owner:queue all" "#sync-owner")
+              "#sync-owner")))))))
+
+(func resource-value
+  :args (:string case-id :string slot)
+  :returns :string
+  :body
+  (if (= case-id "independent-counts")
+    (if (= slot "A") "hx-indicator@inherited=\"#shared-indicator\" hx-disable@inherited=\"#shared-control\""
+      (if (= slot "B") "hx-indicator@inherited=\"#shared-indicator\" hx-disable@inherited=\"\""
+        (if (= slot "C") "hx-indicator@inherited=\"\" hx-disable@inherited=\"#shared-control\"" "")))
+    "hx-indicator@inherited=\"#shared-indicator\" hx-disable@inherited=\"#shared-control\""))
+
+(func sync-attribute
+  :args (:string case-id :string slot)
+  :returns :string
+  :body
+  (if (= case-id "default-first") ""
+    (template "hx-sync@inherited=\"" (sync-value case-id slot) "\"")))
+
+(func safe-id?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (and (= (typeof value) "string") (>= value:length 8) (<= value:length 48)
+    (not (value:match "[^A-Za-z0-9_-]"))))
+
+(async (func read-text
+  :args (:any request)
+  :returns :string
+  :body
+  (await (bounded-body-text request "sync-request"))))
+
+(func entry-fields
+  :args (:any request :any url :string body)
+  :returns :object
+  :body
+  (obj :method request:method :path url:pathname :query url:search :body body
+    :contentType (request:headers:get "Content-Type") :accept (request:headers:get "Accept")
+    :hxRequest (request:headers:get "HX-Request") :hxRequestType (request:headers:get "HX-Request-Type")
+    :hxSource (request:headers:get "HX-Source") :hxTarget (request:headers:get "HX-Target")
+    :hxCurrentUrl (request:headers:get "HX-Current-URL")
+    :syncProbe (request:headers:get "X-Sync-Probe")))
+
+(func current-url-valid?
+  :args (:any entry :any run-id :any case-id :any state)
+  :returns :boolean
+  :body
+  (bind valid (cell false))
+  (try
+    (bind page (new URL entry:hxCurrentUrl))
+    (reset! valid (and (= page:origin (template "http://127.0.0.1:" port))
+      (= page:pathname "/") (= page:searchParams:size 4)
+      (= (page:searchParams:get "mode") state:mode)
+      (= (page:searchParams:get "runId") run-id)
+      (= (page:searchParams:get "nonce") state:nonce)
+      (= (page:searchParams:get "case") case-id)))
+    (catch _error (reset! valid false)))
+  (express valid))
+
+(func script-path
+  :args (:string name)
+  :returns :string
+  :body
+  (template "target/lykn/build/htmx-v4-host/" name ".js"))
+
+(async (func static-response
+  :args (:string path :string content-type)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" content-type)
+  (headers:set "Cache-Control" "no-store")
+  (new Response (await (Deno:readTextFile path)) (obj :status 200 :headers headers))))
+
+(func make-page
+  :args (:any url)
+  :returns :any
+  :body
+  (bind mode (url:searchParams:get "mode"))
+  (bind run-id (url:searchParams:get "runId"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind valid (and (exact-mode? mode) (safe-id? run-id) (safe-id? nonce)
+    (exact-case? case-id) (= url:searchParams:size 4)))
+  (if (not valid)
+    (response 400 "invalid mode/run/nonce/case" "text/plain; charset=utf-8")
+    (do
+      (bind id (key run-id case-id))
+      (bind known (runs:get id))
+      (if known
+        (if (and (= known:mode mode) (= known:nonce nonce))
+          (response 200 known:page "text/html; charset=utf-8")
+          (response 409 "run key already registered" "text/plain; charset=utf-8"))
+        (do
+          (bind source (Deno:readTextFileSync "fixture/sync-index.html"))
+          (bind mode-html (source:replaceAll "__MODE__" mode))
+          (bind run-html (mode-html:replaceAll "__RUN_ID__" run-id))
+          (bind nonce-html (run-html:replaceAll "__NONCE__" nonce))
+          (bind page (nonce-html:replaceAll "__CASE__" case-id))
+          (bind page-a (page:replaceAll "__SYNC_A__" (sync-attribute case-id "A")))
+          (bind page-b (page-a:replaceAll "__SYNC_B__" (sync-attribute case-id "B")))
+          (bind page-c (page-b:replaceAll "__SYNC_C__" (sync-attribute case-id "C")))
+          (bind page-d (page-c:replaceAll "__SYNC_D__" (sync-attribute case-id "D")))
+          (bind page-e (page-d:replaceAll "__SYNC_E__" (sync-attribute case-id "E")))
+          (bind resource-a (page-e:replaceAll "__RES_A__" (resource-value case-id "A")))
+          (bind resource-b (resource-a:replaceAll "__RES_B__" (resource-value case-id "B")))
+          (bind resource-c (resource-b:replaceAll "__RES_C__" (resource-value case-id "C")))
+          (bind resource-d (resource-c:replaceAll "__RES_D__" (resource-value case-id "D")))
+          (bind sync-page (resource-d:replaceAll "__RES_E__" (resource-value case-id "E")))
+          (bind core (if (= mode "upstream-classic") "<script src=\"/upstream/htmx.js\"></script>"
+            (if (= mode "candidate-classic") "<script src=\"/candidate/classic.js\"></script>" "")))
+          (bind entry (if (= mode "upstream-esm") "/assets/sync-upstream-esm-entry.js"
+            (if (= mode "candidate-esm") "/assets/sync-candidate-esm-entry.js" "/assets/sync-classic-entry.js")))
+          (bind core-page (sync-page:replaceAll "__CORE_SCRIPT__" core))
+          (bind output (core-page:replaceAll "__ENTRY_SCRIPT__" entry))
+          (bind state (obj :runId run-id :caseId case-id :mode mode :nonce nonce :page output
+            :phase "registered" :nextOrdinal 0 :arrivalCount 0 :responseCreated false
+            :retired false :slots (array) :expectedSlots (expected-slots case-id)
+            :appAttemptCount 0 :createdSlots (array) :retiredSlots (array)
+            :retirementResponses (array) :abortedSlots (array) :signalAbortedSlots (array)
+            :ordinals (array) :retiredOrdinals (array)
+            :errors (array) :waiters (new Map)
+            :timers (new Map)))
+          (runs:set id state)
+          (response 200 output "text/html; charset=utf-8"))))))
+
+(async (func handle-advance
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind run-id (url:searchParams:get "runId"))
+  (bind mode (url:searchParams:get "mode"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind slot (url:searchParams:get "slot"))
+  (bind stage (url:searchParams:get "stage"))
+  (bind state (runs:get (key run-id case-id)))
+  (bind body (await (bounded-body-text request "sync-advance")))
+  (bind valid (and state (= request:method "POST")
+    (= url:searchParams:size 6)
+    (= url:search (template "?runId=" run-id "&mode=" mode "&nonce=" nonce
+      "&case=" case-id "&slot=" slot "&stage=" stage))
+    (= state:mode mode) (= state:nonce nonce)
+    (= body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot))
+    (= (request:headers:get "X-Sync-Gate") stage)
+    (or (= stage (template "release-" slot))
+      (and (= stage (template "retire-" slot))
+        (or (and (= case-id "abortable-owner") (= slot "A"))
+          (and (= case-id "cleanup-abort") (= slot "B")))))
+    (state:slots:includes slot) (not state:retired)))
+  (if (not valid)
+    (json-response 400 (obj :accepted false :reason "unknown-run-slot-or-stage"))
+    (do
+      (bind waiter (state:waiters:get slot))
+      (if (not waiter)
+        (return (json-response 409 (obj :accepted false :reason "slot-not-held"))))
+      (state:waiters:delete slot)
+      (if (= stage (template "retire-" slot))
+        (if (or (and (= case-id "abortable-owner") (= slot "A"))
+          (and (= case-id "cleanup-abort") (= slot "B")))
+          (do
+            (state:abortedSlots:push slot)
+            (set! state:phase (template "retired-" slot))
+            (waiter null)
+            (json-response 200 (obj :accepted true :retired true :runId run-id :mode mode
+              :nonce nonce :case case-id :slot slot :stage stage :ordinal state:nextOrdinal)))
+          (json-response 400 (obj :accepted false :reason "retirement-not-authorized-for-profile-slot")))
+        (do
+          (set! state:phase (template "released-" slot))
+          (waiter null)
+          (json-response 200 (obj :accepted true :runId run-id :mode mode :nonce nonce :case case-id :slot slot
+            :stage stage :ordinal state:nextOrdinal :responseCreated state:responseCreated))))))))
+
+(async (func app-request
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind entry (entry-fields request url ""))
+  (attempts:push entry)
+  (bind body (await (read-text request)))
+  (set! entry:body body)
+  (arrivals:push entry)
+  (bind run-id (url:searchParams:get "runId"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind slot (url:searchParams:get "slot"))
+  (bind state (runs:get (key run-id case-id)))
+  (if state (set! state:appAttemptCount (+ state:appAttemptCount 1)) null)
+  (bind valid (and (= request:method "POST") (= url:searchParams:size 3)
+    state
+    (or (= slot "A") (= slot "B") (= slot "C") (= slot "D") (= slot "E"))
+    (= entry:contentType "application/x-www-form-urlencoded;charset=UTF-8")
+    (= entry:accept "text/html") (= entry:hxRequest "true")
+    (= entry:hxRequestType "partial") (= entry:hxSource (template "button#sync-"
+      (if (= slot "A") "a" (if (= slot "B") "b" (if (= slot "C") "c"
+        (if (= slot "D") "d" "e"))))))
+    (= entry:hxTarget "div#sync-result") (= entry:syncProbe "sync-v4")
+    (current-url-valid? entry run-id case-id state)
+    (< state:arrivalCount state:expectedSlots:length)
+    (= (get state:expectedSlots state:arrivalCount) slot)
+    (= entry:body "probe=prepared") (not state:retired)))
+  (if (not valid)
+    (json-response 422 (obj :accepted false :reason "request-oracle" :actual entry))
+    (do
+      (set! state:arrivalCount (+ state:arrivalCount 1))
+      (bind ordinal state:nextOrdinal)
+      (set! state:nextOrdinal (+ ordinal 1))
+      (state:slots:push slot)
+      (state:ordinals:push ordinal)
+      (set! state:phase (template "held-" slot))
+      (bind abort-handler (fn ()
+        (if (not (state:signalAbortedSlots:includes slot))
+          (state:signalAbortedSlots:push slot) null)
+        null))
+      (await (new Promise (fn (:any resolve)
+        (state:waiters:set slot (fn (:any _ignored)
+          (bind timer (state:timers:get slot))
+          (if timer (globalThis:clearTimeout timer) null)
+          (resolve null)))
+        (state:timers:set slot (globalThis:setTimeout (fn ()
+          (set! state:retired true)
+          (state:errors:push (template "held-request-deadline:" slot))
+          (bind waiter (state:waiters:get slot))
+          (state:waiters:delete slot)
+          (if waiter (waiter null) (resolve null))) 120000))
+        (request:signal:addEventListener "abort" abort-handler)
+        (if request:signal:aborted (abort-handler) null))))
+      (request:signal:removeEventListener "abort" abort-handler)
+      (if (state:abortedSlots:includes slot)
+        (do
+          (state:retiredSlots:push slot)
+          (state:retiredOrdinals:push ordinal)
+          (state:retirementResponses:push (obj :slot slot :ordinal ordinal :status 204))
+          (bind aborted-index (state:abortedSlots:indexOf slot))
+          (if (>= aborted-index 0) (state:abortedSlots:splice aborted-index 1) null)
+          (set! state:phase (template "retired-" slot))
+          (new Response null (obj :status 204)))
+        (if state:retired
+          (response 504 "synchronization release deadline expired" "text/plain; charset=utf-8")
+          (do
+            (set! state:responseCreated true)
+            (state:createdSlots:push slot)
+            (response 200 (template "<strong data-run=\"" run-id "\" data-case=\"" case-id
+              "\" data-slot=\"" slot "\">" case-id ":" slot "</strong>") "text/html; charset=utf-8"))))))))
+
+(async (func handle-request
+  :args (:any request)
+  :returns :any
+  :body
+  (bind url (new URL request:url))
+  (bind path url:pathname)
+  (if (and (= request:method "GET") (= path "/")) (return (make-page url)))
+  (if (and (= request:method "GET") (= path "/health"))
+    (return (json-response 200 (obj :attempts attempts:length :arrivals arrivals:length :runs runs:size))))
+  (if (and (= request:method "GET") (= path "/sync/view"))
+    (do
+      (bind run-id (url:searchParams:get "runId"))
+      (bind mode (url:searchParams:get "mode"))
+      (bind nonce (url:searchParams:get "nonce"))
+      (bind case-id (url:searchParams:get "case"))
+      (bind state (runs:get (key run-id case-id)))
+      (bind exact (and state (= url:searchParams:size 4)
+        (= url:search (template "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))
+        (= state:mode mode) (= state:nonce nonce)))
+      (return (if exact (json-response 200 (state-view state))
+        (json-response 404 (obj :found false))))))
+  (if (and (= request:method "GET") (= path "/sync/receipts"))
+    (return (json-response 200 (obj :attempts attempts :arrivals arrivals))))
+  (if (= path "/sync/advance") (return (await (handle-advance request url))))
+  (if (and (= request:method "GET") (= path "/favicon.ico")) (return (new Response null (obj :status 204))))
+  (if (and (= request:method "GET") (= path "/assets/sync-prelude.js"))
+    (return (await (static-response (script-path "sync-prelude") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/sync-host.js"))
+    (return (await (static-response (script-path "sync-host") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/controls-reader.js"))
+    (return (await (static-response (script-path "controls-reader") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/sync-upstream-esm-entry.js"))
+    (return (await (static-response (script-path "sync-upstream-esm-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/sync-candidate-esm-entry.js"))
+    (return (await (static-response (script-path "sync-candidate-esm-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/sync-classic-entry.js"))
+    (return (await (static-response (script-path "sync-classic-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.js"))
+    (return (await (static-response (template upstream-dist "/htmx.js") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.esm.js"))
+    (return (await (static-response (template upstream-dist "/htmx.esm.js") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (path:startsWith "/candidate/"))
+    (do
+      (bind name (path:slice 11))
+      (if (or (= name "mod.js") (= name "runtime.js") (= name "v4-runtime.js")
+        (= name "v4-hcon.js") (= name "v4-request-queue.js"))
+        (return (await (static-response (template candidate-dist "/" name) "text/javascript; charset=utf-8")))
+        (if (= name "classic.js")
+          (return (await (static-response candidate-classic "text/javascript; charset=utf-8"))) null))))
+  (if (= path "/sync/request") (return (await (app-request request url))))
+  (if (or (= path "/") (= path "/health") (= path "/sync/view")
+      (= path "/sync/receipts") (= path "/sync/advance"))
+    (return (json-response 404 (obj :found false :path path))))
+  (bind body (await (read-text request)))
+  (bind unknown-entry (entry-fields request url body))
+  (attempts:push unknown-entry)
+  (json-response 404 (obj :found false :path path))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

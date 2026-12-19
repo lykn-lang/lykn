@@ -1,0 +1,5 @@
+(import "/upstream/htmx.esm.js" upstream-htmx)
+(import "/assets/sync-host.js" (activate-sync))
+(if (!= globalThis:htmx upstream-htmx)
+  (throw (new Error "upstream ESM did not install its imported runtime globally")))
+(activate-sync upstream-htmx "upstream-esm")
