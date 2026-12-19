@@ -31,15 +31,17 @@ are contextual errors at compilation, not runtime file errors.
 Use one reusable parser for read and write; a separately authored
 fixture companion should consume the same implementation.
 
-Proposed first API:
+Selected first API following the
+[schema preflight](schema-preflight.md):
 
 - read-file: required :path expression, static :format :text/:bytes
   (default :text), static :mode :sync/:async (default :async).
 - write-file: required :path and :data expressions, the same
-  format/mode choices, and a static creation/replacement choice
-  whose exact spelling/default must follow accepted Deno file
-  behavior and the AT-01 investigation. Explicitly demonstrate
-  both creation and replacement with distinct physical files.
+  format/mode choices, and :if-exists :replace/:error (default
+  :replace). Replace creates an absent file or truncates an existing
+  file using the host default. Error maps to createNew true.
+  Explicitly demonstrate both creation and replacement with distinct
+  physical files and exclusive creation refusal.
 - :mode :async expands to explicit await in the current source
   execution region; :sync expands to the direct blocking call.
   The await validator diagnoses an illegal caller context.
@@ -55,14 +57,33 @@ Named pairs may appear in any permitted order. Dynamic expression
 operands execute once, in caller source order, even when the
 underlying Deno argument order differs; selectors are static
 and have no runtime evaluation. Read has only one dynamic
-operand. Write may need a hygienic scoped let staging of operands
-when data appears before path; use existing gensym and scoped-let
-lowering rather than reorder observable effects. If order already
-matches host argument order, emit the direct call. Retain exact
-lazy, error/throw and await behavior for argument expressions.
-Do not blindly synthesize a new function with changed control-flow
-or Promise identity. Prove actual emitted source and effects on
-both backends before claiming correctness.
+operand. The actual scratch macro demonstrated capture by the
+gensym and sequential-let approach, retained in the preflight
+packet. For data-before-path, emit a raw arrow immediately called
+with the two original expressions as arguments; only its own formal
+references appear in the arrow body, in the host's argument order.
+Apply await to the whole invocation for async mode, leaving any
+awaits in operand expressions at their original caller site. Natural
+path-before-data order emits the direct host call. Both compilers
+passed the collision, ordering, awaited-operand and throw controls.
+The small generated function is confined to the reversed case.
+
+The shared schema helper's choices must be schema data, so an
+independently authored macro can declare a different finite set.
+Required/Choice are the generic private role ADT variants; the
+filesystem-specific selectors can be converted to a private closed
+ADT in its own companion where useful. Do not put the six fs
+selector names in a generic helper. Required expression ASTs and
+the original key order remain available without evaluation.
+Reject a keyword as the required expression itself to diagnose
+shifted named pairs, as the prototype does.
+
+The actual preflight emits lexical Deno interop and an intentionally
+shadowed Deno receiver received the calls. Preserve and document
+this same existing lexical interop contract unless further reviewed
+source evidence supports a better unambiguous host-receiver shape.
+The shared named-option mechanism grants no special protected-host
+capability to authored macros.
 
 ## Compile-time package architecture
 

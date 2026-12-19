@@ -46,3 +46,10 @@ CC proposed all three rows done after the full gate. Source candidate
 `7e1a06e5c4d3d2f206186938f3ee7fa9aef4cda6`, all eleven source
 hashes verified. See [CC report](artifacts/closing-report.md).
 Independent review now holds the exclusive main source/build lease.
+
+Sol verified the full canonical gate but held all three rows for
+one substantive executable computed-binding-key projection gap.
+The [independent review](cdc-verification.md) preserves exact inputs,
+outcomes and the shared traversal assessment. Activate
+[correction01](cc-prompt-correction01.md) after reviewer release.
+Keep unrelated prior emitter observations in the Project03 backlog.

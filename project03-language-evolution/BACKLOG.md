@@ -16,6 +16,32 @@
 
 ## How this list stays honest
 
+### Existing suspension-related emission observations — 2026-12-19
+
+Project15's independently reviewed native lexical await candidate
+`05aeddae` isolated three prior emission limitations on accepted
+Arc01 `ee3ee6e4` and current source. The
+[independent Project15 review and replay packet](../project15-named-options-and-filesystem/arc02-await-context-validation/slice01-native-await-authority/cdc-verification.md)
+contains source, emitted JavaScript and actual runtime receipts.
+
+- Typed async-generator `(yield (await 41))`: native checked and
+  public Source emit a synchronous type-check IIFE containing await.
+  Deno rejects the generated JavaScript. Current stripped native
+  executes 41. A separate staged-value yield is a positive control.
+- Ungrouped awaited class base: native emits unparenthesized
+  `extends await ...`, Deno rejects. Public emits the parenthesized
+  base and executes 41. The grouped single-expression seq base
+  executes on native, while public rejects that seq arity.
+- Quoted await under a sync callable: current native and public
+  and the prior native source compile quoted data into raw
+  `quote(await 1)`, which Deno rejects. Lexical validation must
+  continue treating quote payload as data.
+
+These are distinct codegen/quote admission observations. Re-entry
+requires a bounded semantic-integrity design against current source
+and the recorded positive/stripped/public distinctions.
+Project03 implementation and release placement remain undecided.
+
 ### Native await of a conditional — 2026-12-17
 
 Arc04 S14's independent generator witness exposed incorrect grouping
