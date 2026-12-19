@@ -1,0 +1,7 @@
+(import "/candidate/mod.js" candidate-default)
+(import "/candidate/mod.js" (htmx))
+(import "/assets/timing-host.js" (activate-timing))
+(if (!= candidate-default htmx)
+  (throw (new Error "candidate root exports do not share one runtime")))
+(set! globalThis:htmx htmx)
+(activate-timing htmx "candidate-esm")

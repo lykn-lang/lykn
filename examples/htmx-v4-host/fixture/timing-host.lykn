@@ -1,0 +1,590 @@
+(exports activate-timing)
+(import "./controls-reader.js" (bounded-json-body))
+
+(func activate-timing
+  :args (:any selected-htmx :string selected-mode)
+  :returns :void
+  :body
+  (bind htmx selected-htmx)
+  (bind mode selected-mode)
+  (bind case-id document:body:dataset:case)
+  (bind run-id document:body:dataset:runId)
+  (bind nonce document:body:dataset:nonce)
+  (bind prestate (document:getElementById "timing-prestate"))
+  (bind runtime-status (document:getElementById "timing-runtime-status"))
+  (bind terminal-status (document:getElementById "timing-terminal-status"))
+  (bind trace (document:getElementById "timing-trace"))
+  (bind source-a (document:getElementById "timing-a"))
+  (bind source-b (document:getElementById "timing-b"))
+  (bind indicator (document:getElementById "timing-indicator"))
+  (bind measured-control (document:getElementById "timing-measured-control"))
+  (bind issue-button (document:getElementById "timing-issue"))
+  (bind drop-button (document:getElementById "timing-drop"))
+  (bind release-button (document:getElementById "timing-release"))
+  (bind fail-body-button (document:getElementById "timing-fail-body"))
+  (bind finalize-button (document:getElementById "timing-finalize"))
+  (bind records (array))
+  (bind saved-contexts (new Map))
+  (bind saved-by-source (new Map))
+  (bind finally-counts (new Map))
+  (bind config-counts (new Map))
+  (bind before-counts (new Map))
+  (bind after-counts (new Map))
+  (bind error-counts (new Map))
+  (bind confirm-records (array))
+  (bind prevented-confirm-count (cell 0))
+  (bind confirm-invalid (cell false))
+  (bind raw-response-count (cell 0))
+  (bind fetch-rejection-count (cell 0))
+  (bind held-confirm (cell null))
+  (bind ready (cell (if prestate:bodyProcessSeen true false)))
+  (bind handlers-installed (cell false))
+  (bind controls-enabled (cell false))
+  (bind failed (cell false))
+
+  (func record
+    :args (:string kind :any value)
+    :returns :void
+    :body
+    (bind item (obj :kind kind :mode mode :case case-id :value value
+      :at (globalThis:performance:now)))
+    (records:push item)
+    (set! trace:textContent (template trace:textContent (JSON:stringify item) "\n"))
+    null)
+
+  (func configured-event-name
+    :args (:string canonical-name)
+    :returns :string
+    :body
+    (canonical-name:replaceAll ":" htmx:config:metaCharacter))
+
+  (func expected-timeout?
+    :args (:any saved)
+    :returns :boolean
+    :body
+    (or (and (= case-id "default-after-confirm") (= saved:sourceId "timing-a"))
+      (or (= case-id "null-default")
+        (or (= case-id "numeric-timeout") (= case-id "valid-milliseconds")))))
+
+  (func set-disabled
+    :args (:any element :boolean disabled)
+    :returns :void
+    :body
+    (if element (set! element:disabled disabled) null)
+    null)
+
+  (func element-ids
+    :args (:any elements)
+    :returns :array
+    :body
+    (bind ids (array))
+    (for-of element elements (ids:push element:id))
+    ids)
+
+  (func resource-snapshot
+    :args (:any request-record)
+    :returns :object
+    :body
+    (bind source request-record:source)
+    (bind source-state (?? source:_htmx_state null))
+    (bind indicator-state (?? indicator:_htmx_state null))
+    (bind control-state (?? measured-control:_htmx_state null))
+    (obj :sourceId request-record:sourceId :sourceConnected source:isConnected
+      :sourceClassActive (source:classList:contains "htmx-request")
+      :indicatorIds (element-ids (?? request-record:ctx:indicators (array)))
+      :disabledElementIds (element-ids (?? request-record:ctx:disabledElements (array)))
+      :indicatorConnected indicator:isConnected :indicatorClassActive (indicator:classList:contains "htmx-request")
+      :indicatorRc (if indicator-state indicator-state:rc null)
+      :indicatorDc (if indicator-state indicator-state:dc null)
+      :sourceRc (if source-state source-state:rc null) :sourceDc (if source-state source-state:dc null)
+      :measuredControlConnected measured-control:isConnected :measuredControlDisabled measured-control:disabled
+      :measuredControlRc (if control-state control-state:rc null)
+      :measuredControlDc (if control-state control-state:dc null)))
+
+  (async (func _verify-cleared-window
+    :args (:any request-record)
+    :returns :void
+    :body
+    (bind started request-record:startedAt)
+    (await (new Promise (fn (:any resolve)
+      (globalThis:setTimeout resolve 2500))))
+    (if (express failed) (throw (new Error "terminal timing failure during cleared timeout window")) null)
+    (bind snapshot (obj :elapsed (- (globalThis:performance:now) started)
+      :requestTimeoutOwn request-record:requestTimeoutPresent
+      :requestTimeoutValue request-record:requestTimeout
+      :requestTimeoutHandle request-record:requestTimeoutHandle
+      :handleStillPresent (Object:hasOwn request-record:ctx "requestTimeout")
+      :handleSame (= request-record:ctx:requestTimeout request-record:requestTimeoutHandle)
+      :signalAborted request-record:signal:aborted
+      :finallyCount (?? (finally-counts:get request-record:sourceId) 0)
+      :rawSame (= request-record:ctx:response:raw request-record:firstRaw)
+      :indicatorActive (indicator:classList:contains "htmx-request")
+      :measuredControlDisabled measured-control:disabled))
+    (record "cleared-seconds-settled-window" snapshot)
+    (if (or (< snapshot:elapsed 2000) (not snapshot:requestTimeoutOwn)
+        (not snapshot:handleStillPresent) (not snapshot:handleSame)
+        snapshot:signalAborted (!= snapshot:finallyCount 1) (not snapshot:rawSame)
+        snapshot:indicatorActive snapshot:measuredControlDisabled)
+      (throw (new Error "cleared seconds timeout changed after its real response settled")) null)
+    null))
+
+  (async (func send-advance
+    :args (:any advance-record :string stage)
+    :returns :any
+    :body
+    (if (express failed) (throw (new Error "terminal timing failure prevents advance")) null)
+    (bind view-response (await (globalThis:fetch
+      (template "/timing/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+      (obj :signal (AbortSignal:timeout 1500)))))
+    (if (express failed) (throw (new Error "terminal timing failure during held-state request")) null)
+    (bind view (await (bounded-json-body view-response "timing-held-view")))
+    (if (express failed) (throw (new Error "terminal timing failure during held-state readback")) null)
+    (if (or (not view-response:ok) (!= view:runId run-id) (!= view:mode mode)
+        (!= view:nonce nonce) (!= view:case case-id) view:failed view:retired)
+      (throw (new Error "timing held-state identity or terminal flag mismatch")) null)
+    (bind ordinal (get view:heldOrdinals advance-record:slot))
+    (if (not (Number:isSafeInteger ordinal))
+      (throw (new Error "timing request has no current held ordinal")) null)
+    (bind headers (new Headers))
+    (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+    (headers:set "X-Timing-Gate" stage)
+    (bind response (await (globalThis:fetch
+      (template "/timing/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+        "&case=" case-id "&slot=" advance-record:slot "&stage=" stage "&ordinal=" ordinal)
+      (obj :method "POST" :headers headers
+        :body (template "mode=" mode "&nonce=" nonce "&case=" case-id
+          "&slot=" advance-record:slot "&stage=" stage "&ordinal=" ordinal)
+        :signal (AbortSignal:timeout 2500)))))
+    (bind body (await (bounded-json-body response "timing-advance")))
+    (if (express failed) (throw (new Error "terminal timing failure after advance")) null)
+    (if (or (!= response:status 200) (not body:accepted)
+        (!= body:runId run-id) (!= body:mode mode) (!= body:nonce nonce)
+        (!= body:case case-id) (!= body:slot advance-record:slot)
+        (!= body:stage stage) (!= body:ordinal ordinal))
+      (throw (new Error "timing advance receipt failed exact identity/ordinal checks")) null)
+    (record "advance-accepted" (obj :slot advance-record:slot :stage stage :ordinal ordinal
+      :status response:status :accepted body:accepted))
+    body))
+
+  (async (func release-after-window
+    :args (:any waiting-record)
+    :returns :void
+    :body
+    (await (new Promise (fn (:any resolve)
+      (globalThis:setTimeout resolve 750))))
+    (if (express failed) (throw (new Error "terminal timing failure before no-timer window")) null)
+    (bind snapshot (obj :signalAborted waiting-record:signal:aborted
+      :requestTimeoutPresent (Object:hasOwn waiting-record:ctx "requestTimeout")
+      :requestTimeoutValue waiting-record:ctx:requestTimeout
+      :finallyCount (?? (finally-counts:get waiting-record:sourceId) 0)
+      :indicatorActive (indicator:classList:contains "htmx-request")
+      :measuredControlDisabled measured-control:disabled))
+    (record "post-default-timeout-window" snapshot)
+    (if (or waiting-record:signal:aborted snapshot:requestTimeoutPresent
+        (not snapshot:indicatorActive) (not snapshot:measuredControlDisabled)
+        (!= snapshot:finallyCount 0))
+      (throw (new Error "no-timeout profile changed signal/handle/finally during default window")) null)
+    (await (send-advance waiting-record "release"))
+    null))
+
+  (func refresh-ready
+    :returns :void
+    :body
+    (if (and (express ready) (express handlers-installed)
+        (not (express controls-enabled)) (not (express failed)))
+      (do
+        (reset! controls-enabled true)
+        (set-disabled source-a false)
+        (set-disabled source-b false)
+        (set-disabled issue-button false)
+        (set-disabled drop-button false)
+        (set-disabled release-button false)
+        (set-disabled fail-body-button false)
+        (set-disabled finalize-button false)
+        (set! runtime-status:textContent (template "ready: " mode " / " htmx:version))
+        (set! terminal-status:textContent (template "ready; profile=" case-id))
+        (record "ready" (obj :bodyProcessSeen true :metaCharacter htmx:config:metaCharacter
+          :defaultTimeout htmx:config:defaultTimeout
+          :measuredControlInitiallyEnabled (not measured-control:disabled))))
+      null)
+    null)
+
+  (async (func stop-backend-after-failure
+    :returns :void
+    :body
+    (bind headers (new Headers))
+    (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+    (headers:set "X-Timing-Stop" "failure")
+    (bind response (await (globalThis:fetch
+      (template "/timing/fail?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+      (obj :method "POST" :headers headers
+        :body (template "mode=" mode "&nonce=" nonce "&case=" case-id)
+        :signal (AbortSignal:timeout 2500)))))
+    (bind body (await (bounded-json-body response "timing-terminal-failure")))
+    (if (or (!= response:status 200) (not body:accepted) (not body:failed)
+        (not body:retired) (!= body:runId run-id) (!= body:mode mode)
+        (!= body:nonce nonce) (!= body:case case-id))
+      (throw (new Error "terminal failure backend did not confirm exact stopped profile")) null)
+    (record "terminal-backend-stopped" (obj :runId run-id :mode mode :case case-id
+      :failed body:failed :retired body:retired))
+    null))
+
+  (func fail
+    :args (:any error)
+    :returns :void
+    :body
+    (if (express failed) null
+      (do
+        (reset! failed true)
+        (set! terminal-status:textContent (template "FAILED: " (String error)))
+        (set-disabled source-a true)
+        (set-disabled source-b true)
+        (set-disabled issue-button true)
+        (set-disabled drop-button true)
+        (set-disabled release-button true)
+        (set-disabled fail-body-button true)
+        (set-disabled finalize-button true)
+        (record "terminal-failure" (obj :message (String error)))
+        (-> (stop-backend-after-failure)
+          (:catch (fn (:any stop-error)
+            (record "terminal-backend-stop-error" (obj :message (String stop-error))))))
+        null)))
+
+  (document:addEventListener "htmx@after@process" (fn (:any event)
+    (if (= event:target document:body)
+      (do (reset! ready true) (refresh-ready)) null)))
+
+  (document:addEventListener (configured-event-name "htmx:confirm") (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx detail:ctx)
+    (if (or (= case-id "default-after-confirm") (= case-id "confirm-drop"))
+      (do
+        (event:preventDefault)
+        (reset! held-confirm detail)
+        (bind held-record (saved-contexts:get ctx))
+        (bind held-indicator-ids (element-ids (?? ctx:indicators (array))))
+        (bind held-control-ids (element-ids (?? ctx:disabledElements (array))))
+        (record "callback-confirmation-held" (obj :source held-record:sourceId
+          :ctxSame (= ctx held-record:ctx) :requestSame (= ctx:request held-record:request)
+          :issueCallbackType (typeof detail:issueRequest)
+          :dropCallbackType (typeof detail:dropRequest)
+          :timeoutOwn (Object:hasOwn ctx:request "timeout") :timeout ctx:request:timeout
+          :timerPresent (Object:hasOwn ctx "requestTimeout") :signalAborted ctx:request:signal:aborted
+          :indicatorIds held-indicator-ids :disabledElementIds held-control-ids
+          :indicatorActive (indicator:classList:contains "htmx-request")
+          :measuredControlDisabled measured-control:disabled))
+        (if (or (Object:hasOwn ctx "requestTimeout") ctx:request:signal:aborted
+            (> held-indicator-ids:length 0) (> held-control-ids:length 0)
+            (indicator:classList:contains "htmx-request") measured-control:disabled)
+          (fail (new Error "confirmation ran with a timer or acquired request resources")) null))
+      null)
+    (bind confirm-record (saved-contexts:get ctx))
+    (bind was-prevented event:defaultPrevented)
+    (confirm-records:push (obj :source confirm-record:sourceId :sameCtx (= ctx confirm-record:ctx)
+      :sameRequest (= ctx:request confirm-record:request) :initialConfirm confirm-record:confirmBefore
+      :confirm ctx:confirm
+      :issueCallbackType (typeof detail:issueRequest) :dropCallbackType (typeof detail:dropRequest)
+      :prevented was-prevented))
+    (if was-prevented (swap! prevented-confirm-count (fn (:number count) (+ count 1))) null)))
+
+  (document:addEventListener (configured-event-name "htmx:config:request")
+    (fn (:any event)
+      (bind ctx event:detail:ctx)
+      (bind source ctx:sourceElement)
+      (bind slot (if (or (= source source-a) (= source:id "timing-form")) "A" "B"))
+      (bind config-record (obj :ctx ctx :request ctx:request :signal ctx:request:signal
+        :source source :sourceId (template "timing-" (slot:toLowerCase))
+        :rawSourceId source:id :action ctx:request:action :slot slot
+        :confirmBefore ctx:confirm
+        :requestTimeoutPresent (Object:hasOwn ctx:request "timeout")
+        :requestTimeout ctx:request:timeout :bodyKind (typeof ctx:request:body)))
+      (saved-contexts:set ctx config-record)
+      (saved-by-source:set config-record:sourceId config-record)
+      (config-counts:set config-record:sourceId (+ (?? (config-counts:get config-record:sourceId) 0) 1))
+      (Object:defineProperty ctx:request:headers "X-Timing-Probe"
+        (obj :value "timing-v4" :enumerable true :configurable true :writable true))
+      (set! ctx:request:headers:Accept "text/html")
+      (record "config-request" (obj :source source:id :slot config-record:slot
+        :ctxSaved (= ctx config-record:ctx) :requestSame (= ctx:request config-record:request)
+        :timeoutOwn config-record:requestTimeoutPresent :timeout config-record:requestTimeout
+        :bodyKind config-record:bodyKind :action config-record:action
+        :defaultBefore htmx:config:defaultTimeout))
+      (if (or (= case-id "null-default") (= case-id "zero-override") (= case-id "invalid-uppercase")
+          (= case-id "invalid-junk"))
+        (set! htmx:config:defaultTimeout 500) null)
+      (if (= case-id "config-null") (set! ctx:confirm null) null)
+      (if (or (= case-id "native-accept") (= case-id "native-dismiss"))
+        (do
+          (set! ctx:confirm (template "Continue?"))
+          (record "native-confirm-configured" (obj :source source:id
+            :initialConfirm config-record:confirmBefore :confirm ctx:confirm :type (typeof ctx:confirm)))) null)
+      (if (= case-id "config-null")
+        (record "config-confirm-cleared" (obj :source source:id :confirmNull (= ctx:confirm null))) null)
+      null))
+
+  (document:addEventListener (configured-event-name "htmx:before:request")
+    (fn (:any event)
+      (if (express failed) (return (event:preventDefault)) null)
+      (bind ctx event:detail:ctx)
+      (bind before-record (saved-contexts:get ctx))
+      (bind expected-source (if (and (= before-record:slot "A")
+          (or (= case-id "default-after-confirm") (= case-id "confirm-drop")))
+        "timing-form" before-record:sourceId))
+      (if (or (!= before-record:rawSourceId expected-source) (!= ctx:target:id "timing-result")
+          (!= ctx:request:headers:Accept "text/html")
+          (!= (get ctx:request:headers "X-Timing-Probe") "timing-v4"))
+        (do
+          (fail (new Error "actual request source, target or required headers diverged"))
+          (event:preventDefault)
+          (return null)) null)
+      (before-counts:set before-record:sourceId (+ (?? (before-counts:get before-record:sourceId) 0) 1))
+      (bind original-fetch ctx:fetch)
+      (set! ctx:fetch (fn (:any action :any options)
+        (record "actual-fetch-call" (obj :source before-record:sourceId :action action
+          :method options:method :bodyKind (typeof options:body) :body (String options:body)
+          :sameRequest (= ctx:request before-record:request) :sameSignal (= ctx:request:signal before-record:signal)))
+        (bind pending (original-fetch action options))
+        (pending:then
+          (fn (:any response) response)
+          (fn (:any error)
+            (swap! fetch-rejection-count (fn (:number count) (+ count 1)))
+            (set! before-record:fetchError error)
+            (set! before-record:fetchErrorType (typeof error))
+            (set! before-record:fetchErrorName error:name)
+            (set! before-record:fetchErrorValue (String error))
+            (set! before-record:signalReason before-record:signal:reason)
+            (record "actual-fetch-rejection" (obj :source before-record:sourceId
+              :sameCtx (= ctx before-record:ctx) :sameRequest (= ctx:request before-record:request)
+              :errorType before-record:fetchErrorType :errorName before-record:fetchErrorName
+              :errorValue before-record:fetchErrorValue :sameSignalReason (= error before-record:signalReason)))
+            (throw error)))))
+      (set! before-record:startedAt (globalThis:performance:now))
+      (set! before-record:requestTimeoutHandle ctx:requestTimeout)
+      (record "before-request" (obj :source before-record:sourceId :ctxSame (= ctx before-record:ctx)
+        :requestSame (= ctx:request before-record:request) :signalSame (= ctx:request:signal before-record:signal)
+        :requestTimeoutOwn before-record:requestTimeoutPresent :requestTimeout before-record:requestTimeout
+        :requestTimeoutHandlePresent (Object:hasOwn ctx "requestTimeout")
+        :requestTimeoutHandle ctx:requestTimeout :signalAborted before-record:signal:aborted
+        :action before-record:action :targetId ctx:target:id
+        :indicatorIds (element-ids ctx:indicators)
+        :disabledElementIds (element-ids ctx:disabledElements)
+        :accept ctx:request:headers:Accept :probe (get ctx:request:headers "X-Timing-Probe")))
+      (if (and (not (express failed)) (not (expected-timeout? before-record))
+          (not (= case-id "cleared-seconds")) (not (= case-id "body-failure"))
+          (not (and (= case-id "default-after-confirm") (= before-record:sourceId "timing-b"))))
+        (-> (release-after-window before-record)
+          (:catch (fn (:any error) (fail error))))
+        null)))
+
+  (document:addEventListener (configured-event-name "htmx:before:response")
+    (fn (:any event)
+      (bind ctx event:detail:ctx)
+      (bind saved (saved-contexts:get ctx))
+      (record "before-response" (obj :source saved:sourceId :ctxSame (= ctx saved:ctx)
+        :requestSame (= ctx:request saved:request) :rawPresent (if ctx:response:raw true false)
+        :rawSameAsFirst (if (Object:hasOwn saved "firstRaw") (= ctx:response:raw saved:firstRaw) true)
+        :status ctx:response:status :rawBodyUsed ctx:response:raw:bodyUsed
+        :indicatorIds (element-ids ctx:indicators)
+        :disabledElementIds (element-ids ctx:disabledElements)
+        :targetConnected ctx:target:isConnected))
+      (if ctx:response:raw (swap! raw-response-count (fn (:number count) (+ count 1))) null)
+      (if (not (Object:hasOwn saved "firstRaw"))
+        (set! saved:firstRaw ctx:response:raw) null)
+      (if (= case-id "body-failure")
+        (-> (send-advance saved "body-error")
+          (:catch (fn (:any error) (fail error))))
+        null)))
+
+  (document:addEventListener (configured-event-name "htmx:after:request")
+    (fn (:any event)
+      (bind ctx event:detail:ctx)
+      (bind saved (saved-contexts:get ctx))
+      (after-counts:set saved:sourceId (+ (?? (after-counts:get saved:sourceId) 0) 1))
+      (record "after-request" (obj :source saved:sourceId :ctxSame (= ctx saved:ctx)
+        :requestSame (= ctx:request saved:request)
+        :rawSame (if ctx:response:raw (= ctx:response:raw saved:firstRaw) false)
+        :indicatorIds (element-ids ctx:indicators)
+        :disabledElementIds (element-ids ctx:disabledElements)
+        :status ctx:response:status :bodyType (typeof ctx:text)
+        :bodyLength (if ctx:text ctx:text:length null))))
+
+  (document:addEventListener (configured-event-name "htmx:error")
+    (fn (:any event)
+      (bind ctx event:detail:ctx)
+      (bind error event:detail:error)
+      (bind saved (saved-contexts:get ctx))
+      (bind response (?? ctx:response null))
+      (bind raw (if response response:raw null))
+      (error-counts:set saved:sourceId (+ (?? (error-counts:get saved:sourceId) 0) 1))
+      (record "htmx-error" (obj :source saved:sourceId :ctxSame (= ctx saved:ctx)
+        :requestSame (= ctx:request saved:request)
+        :rawPresent (if raw true false)
+        :rawSame (if raw (= raw saved:firstRaw) false)
+        :errorType (typeof error) :errorName error:name :errorValue (String error)
+        :signalAborted saved:signal:aborted :signalReason saved:signal:reason
+        :fetchRejected (if saved:fetchError true false)))))
+
+  (document:addEventListener (configured-event-name "htmx:finally:request")
+    (fn (:any event)
+      (bind ctx event:detail:ctx)
+      (bind saved (saved-contexts:get ctx))
+      (bind response (?? ctx:response null))
+      (bind raw (if response response:raw null))
+      (finally-counts:set saved:sourceId (+ (?? (finally-counts:get saved:sourceId) 0) 1))
+      (record "finally-request" (obj :source saved:sourceId :ctxSame (= ctx saved:ctx)
+        :requestSame (= ctx:request saved:request) :signalSame (= ctx:request:signal saved:signal)
+        :eventType event:type :eventTargetIsDocument (= event:target document)
+        :signalAborted saved:signal:aborted :signalReason saved:signal:reason
+        :requestTimeoutOwn saved:requestTimeoutPresent :requestTimeout saved:requestTimeout
+        :requestTimeoutHandlePresent (Object:hasOwn ctx "requestTimeout")
+        :requestTimeoutHandle ctx:requestTimeout :status ctx:status
+        :rawPresent (if raw true false)
+        :rawSame (if raw (= raw saved:firstRaw) false)
+        :indicatorActive (indicator:classList:contains "htmx-request")
+        :measuredControlDisabled measured-control:disabled
+        :fetchErrorType saved:fetchErrorType :fetchErrorName saved:fetchErrorName
+        :fetchErrorValue saved:fetchErrorValue
+        :indicatorIds (element-ids (?? ctx:indicators (array)))
+        :disabledElementIds (element-ids (?? ctx:disabledElements (array)))
+        :resourceSnapshot (resource-snapshot saved)))
+      (queueMicrotask (fn ()
+        (record "finally-settled-resource-snapshot" (resource-snapshot saved))))
+      (if (expected-timeout? saved)
+        (if (and saved:signal:aborted saved:fetchError)
+          (-> (send-advance saved "retire")
+            (:catch (fn (:any error) (fail error))))
+          (fail (new Error "timer profile finally lacked actual abort/fetch rejection")))
+        null)
+      (if (= case-id "cleared-seconds")
+        (-> (_verify-cleared-window saved)
+          (:catch (fn (:any error) (fail error))))
+        null)))
+
+  (issue-button:addEventListener "click" (fn ()
+    (bind detail (express held-confirm))
+    (if detail
+      (do
+        (if (= case-id "default-after-confirm") (set! htmx:config:defaultTimeout 500) null)
+        (record "issue-confirmed" (obj :case case-id :defaultTimeout htmx:config:defaultTimeout))
+        (detail:issueRequest))
+      (fail (new Error "no actual callback confirmation is pending")))))
+
+  (drop-button:addEventListener "click" (fn ()
+    (bind detail (express held-confirm))
+    (if detail
+      (do
+        (record "drop-confirmed" (obj :case case-id))
+        (detail:dropRequest))
+      (fail (new Error "no actual callback confirmation is pending")))))
+
+  (release-button:addEventListener "click" (fn ()
+    (bind saved (saved-by-source:get (if (= case-id "default-after-confirm") "timing-b" "timing-a")))
+    (if saved
+      (-> (send-advance saved "release") (:catch (fn (:any error) (fail error))))
+      (record "manual-release-no-held-context" (obj :case case-id)))))
+
+  (fail-body-button:addEventListener "click" (fn ()
+    (bind saved (saved-by-source:get "timing-a"))
+    (if saved
+      (-> (send-advance saved "body-error")
+        (:catch (fn (:any error) (fail error))))
+      (fail (new Error "body-failure case has no actual request context")))))
+
+  (finalize-button:addEventListener "click" (fn ()
+    (bind source-id (if (and (= case-id "default-after-confirm")
+        (finally-counts:has "timing-b")) "timing-b" "timing-a"))
+    (bind actual-finally (?? (finally-counts:get source-id) 0))
+    (bind should-arrive (if (or (= case-id "guest-false") (= case-id "native-dismiss")) 0
+      (if (= case-id "default-after-confirm") 2 1)))
+    (bind should-finally (if (or (= case-id "default-after-confirm") (= case-id "confirm-drop")) 2 1))
+    (bind expected-before-a (if (or (= case-id "guest-false") (= case-id "native-dismiss")
+        (= case-id "confirm-drop")) 0 1))
+    (bind expected-before-b (if (or (= case-id "default-after-confirm") (= case-id "confirm-drop")) 1 0))
+    (bind expected-finally-b (if (or (= case-id "default-after-confirm") (= case-id "confirm-drop")) 1 0))
+    (bind expected-after (if (or (= case-id "guest-false") (= case-id "native-dismiss")
+        (= case-id "body-failure") (= case-id "null-default") (= case-id "numeric-timeout")
+        (= case-id "valid-milliseconds")) 0
+      (if (= case-id "default-after-confirm") 1 should-arrive)))
+    (bind expected-after-a (if (or (= case-id "guest-false") (= case-id "native-dismiss")
+        (= case-id "body-failure") (= case-id "null-default") (= case-id "numeric-timeout")
+        (= case-id "valid-milliseconds") (= case-id "default-after-confirm")
+        (= case-id "confirm-drop")) 0 1))
+    (bind expected-after-b (if (or (= case-id "default-after-confirm") (= case-id "confirm-drop")) 1 0))
+    (bind expected-confirm-count (if (or (= case-id "default-after-confirm") (= case-id "confirm-drop")
+        (= case-id "guest-await") (= case-id "guest-false") (= case-id "native-accept")
+        (= case-id "native-dismiss")) 1 0))
+    (bind expected-prevented-confirm-count (if (or (= case-id "default-after-confirm")
+        (= case-id "confirm-drop")) 1 0))
+    (bind expected-confirm-value (if (or (= case-id "default-after-confirm")
+        (= case-id "confirm-drop")) "Approve A?"
+      (if (= case-id "guest-await") "js:await true"
+        (if (= case-id "guest-false") "js:false"
+          (if (or (= case-id "native-accept") (= case-id "native-dismiss")) "Continue?" null)))))
+    (bind expected-initial-confirm-value (if (or (= case-id "default-after-confirm")
+        (= case-id "confirm-drop")) "Approve A?"
+      (if (= case-id "guest-await") "js:await true"
+        (if (= case-id "guest-false") "js:false"
+          (if (or (= case-id "native-accept") (= case-id "native-dismiss"))
+            "Initial native prompt" null)))))
+    (for-of confirm-record confirm-records
+      (if (or (not confirm-record:sameCtx) (not confirm-record:sameRequest)
+          (!= confirm-record:source "timing-a")
+          (!= confirm-record:confirm expected-confirm-value)
+          (!= confirm-record:initialConfirm expected-initial-confirm-value)
+          (!= confirm-record:prevented (> expected-prevented-confirm-count 0)))
+        (reset! confirm-invalid true) null))
+    (bind actual-before (+ (?? (before-counts:get "timing-a") 0)
+      (?? (before-counts:get "timing-b") 0)))
+    (bind actual-config-a (?? (config-counts:get "timing-a") 0))
+    (bind actual-config-b (?? (config-counts:get "timing-b") 0))
+    (bind expected-config-b (if (or (= case-id "default-after-confirm") (= case-id "confirm-drop")) 1 0))
+    (bind actual-after (+ (?? (after-counts:get "timing-a") 0)
+      (?? (after-counts:get "timing-b") 0)))
+    (bind actual-after-a (?? (after-counts:get "timing-a") 0))
+    (bind actual-after-b (?? (after-counts:get "timing-b") 0))
+    (bind actual-errors (+ (?? (error-counts:get "timing-a") 0)
+      (?? (error-counts:get "timing-b") 0)))
+    (bind expected-errors (if (or (expected-timeout? (saved-by-source:get "timing-a"))
+        (= case-id "body-failure")) 1 0))
+    (bind actual-errors-a (?? (error-counts:get "timing-a") 0))
+    (bind actual-errors-b (?? (error-counts:get "timing-b") 0))
+    (bind expected-raw-responses (+ expected-after (if (= case-id "body-failure") 1 0)))
+    (bind expected-fetch-rejections (if (expected-timeout? (saved-by-source:get "timing-a")) 1 0))
+    (if (or (express failed) (!= actual-before should-arrive)
+        (!= actual-config-a 1) (!= actual-config-b expected-config-b)
+        (!= (?? (before-counts:get "timing-a") 0) expected-before-a)
+        (!= (?? (before-counts:get "timing-b") 0) expected-before-b)
+        (!= (?? (finally-counts:get "timing-a") 0) 1)
+        (!= (?? (finally-counts:get "timing-b") 0) expected-finally-b)
+        (!= actual-after expected-after)
+        (!= actual-after-a expected-after-a)
+        (!= actual-after-b expected-after-b)
+        (!= (express raw-response-count) expected-raw-responses)
+        (!= (express fetch-rejection-count) expected-fetch-rejections)
+        (!= confirm-records:length expected-confirm-count)
+        (express confirm-invalid)
+        (!= (express prevented-confirm-count) expected-prevented-confirm-count)
+        (!= actual-errors expected-errors)
+        (!= actual-errors-a expected-errors)
+        (!= actual-errors-b 0)
+        (!= finally-counts:size should-finally)
+        (and (or (= case-id "guest-false") (= case-id "native-dismiss")) (!= actual-finally 1))
+        (and (not (= case-id "guest-false")) (not (= case-id "native-dismiss"))
+          (or (indicator:classList:contains "htmx-request") measured-control:disabled)))
+      (fail (new Error "profile lifecycle totals did not match actual source events"))
+      (do
+        (set! terminal-status:textContent (template "PASS: " mode " / " case-id))
+        (set-disabled finalize-button true)
+        (record "profile-passed" (obj :expectedBeforeRequests should-arrive
+          :actualBeforeRequests actual-before :expectedBeforeA expected-before-a
+          :expectedBeforeB expected-before-b :actualAfterRequests actual-after
+          :expectedAfterRequests expected-after :configA actual-config-a :configB actual-config-b
+          :rawResponses (express raw-response-count) :expectedRawResponses expected-raw-responses
+          :fetchRejections (express fetch-rejection-count)
+          :expectedFetchRejections expected-fetch-rejections
+          :finallyCounts (Array:from finally-counts)
+          :errorCounts (Array:from error-counts) :bodyProcessCount prestate:bodyProcessCount)))))
+
+  (reset! handlers-installed true)
+  (refresh-ready)
+  null)))

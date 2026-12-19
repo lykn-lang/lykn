@@ -1,0 +1,12 @@
+(bind state (document:getElementById "timing-prestate"))
+(set! state:bodyProcessSeen false)
+(set! state:bodyProcessCount 0)
+(set! state:bodyProcessEventType null)
+(document:addEventListener "htmx@after@process" (fn (:any event)
+  (if (= event:target document:body)
+    (do
+      (set! state:bodyProcessSeen true)
+      (set! state:bodyProcessCount (+ state:bodyProcessCount 1))
+      (set! state:bodyProcessEventType event:type))
+    null)
+  null))

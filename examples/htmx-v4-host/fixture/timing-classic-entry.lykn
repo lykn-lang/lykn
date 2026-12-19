@@ -1,0 +1,4 @@
+(import "/assets/timing-host.js" (activate-timing))
+(if (not globalThis:htmx)
+  (throw (new Error "classic runtime did not install globalThis.htmx")))
+(activate-timing globalThis:htmx document:body:dataset:mode)

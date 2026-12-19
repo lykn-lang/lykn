@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"metaCharacter":"@","defaultTimeout":0,"extensions":"timing-observer"}'>
+  <title>Lykn htmx v4 confirmation and timeout timing</title>
+  <style>
+    body { font: 16px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 64rem; padding: 0 1rem; }
+    button { font: inherit; margin: .3rem; }
+    pre { max-height: 34rem; overflow: auto; white-space: pre-wrap; }
+    .htmx-indicator { visibility: hidden; }
+    .htmx-request .htmx-indicator, .htmx-indicator.htmx-request { visibility: visible; }
+  </style>
+</head>
+<body data-mode="__MODE__" data-run-id="__RUN_ID__" data-nonce="__NONCE__" data-case="__CASE__">
+  <h1>Confirmation and request timeout timing</h1>
+  <p>Mode <code id="mode">__MODE__</code>; run <code id="run-id">__RUN_ID__</code>; case <code id="case-id">__CASE__</code></p>
+  <p id="timing-runtime-status" role="status" aria-live="polite">starting; source controls disabled</p>
+  <p id="timing-terminal-status" role="status" aria-live="polite">waiting for native action</p>
+  <div id="timing-prestate" hidden></div>
+  <div id="timing-owner" hx-sync@inherited="this">
+    <form id="timing-form" action="#" method="post" __FORM_SOURCE__ __FORM_CONFIG__>
+      <input id="timing-probe" name="probe" value="prepared">
+      <button id="timing-a" type="submit" __BUTTON_SOURCE__ __BUTTON_CONFIG__ disabled>Request A</button>
+    </form>
+    <button id="timing-b" type="button" form="timing-form" hx-post="/timing/request?runId=__RUN_ID__&amp;case=__CASE__&amp;slot=B" hx-target="#timing-result" hx-indicator="#timing-indicator" hx-disable="#timing-measured-control" hx-config='{"timeout":0}' disabled>Request B</button>
+  </div>
+  <fieldset>
+    <legend>Confirmation and held-response controls</legend>
+    <button id="timing-issue" type="button" disabled>Issue confirmed A</button>
+    <button id="timing-drop" type="button" disabled>Drop confirmed A</button>
+    <button id="timing-release" type="button" disabled>Release held response</button>
+    <button id="timing-fail-body" type="button" disabled>Fail held response body</button>
+    <button id="timing-finalize" type="button" disabled>Validate this profile</button>
+  </fieldset>
+  <div id="timing-indicator" class="htmx-indicator">Request indicator</div>
+  <button id="timing-measured-control" type="button">Measured external control</button>
+  <div id="timing-result">No response received</div>
+  <pre id="timing-trace" aria-live="polite"></pre>
+  <script src="/assets/timing-prelude.js"></script>
+  __CORE_SCRIPT__
+  <script type="module" src="__ENTRY_SCRIPT__"></script>
+</body>
+</html>
