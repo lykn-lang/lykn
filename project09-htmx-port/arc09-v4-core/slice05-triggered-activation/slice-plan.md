@@ -160,6 +160,7 @@ dispatch. CRC reads and reproduces only in owned scratch.
 | Date | Prompt | State |
 | --- | --- | --- |
 |2026-12-18|cc-prompt.md|Initial contained production tranche, zero S05 returns.|
+|2026-12-18|[Initial currentTarget companion](cc-prompt-addendum01.md)|Root's exact native listener/currentTarget distinction, checked against pinned source and noncancelable test inputs during CC intake. Same three owned paths and zero returns.|
 
 ## Version history
 
