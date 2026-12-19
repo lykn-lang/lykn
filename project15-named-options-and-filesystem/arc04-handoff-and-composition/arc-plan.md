@@ -80,3 +80,7 @@ BA-01 await-only leg of S03 can now advance on accepted Arc02
 compiler `ff3617b8` while actual fs read/write composition
 continues. Use the bounded [await-only Book prompt](slice03-filesystem-book/cc-prompt-await-only.md);
 BF rows remain open and no fs claims until final source.
+
+BA-01 independently accepted at Book `c2892be7`, published
+on its dedicated task branch. Actual fs Book leg waits for
+the accepted S04 write/read JSON composition.

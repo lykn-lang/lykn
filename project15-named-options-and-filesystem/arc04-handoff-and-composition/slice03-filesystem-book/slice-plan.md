@@ -43,3 +43,9 @@ BA-01 CC proposed done at exact Book
 hashes verified; [CC report](artifacts/await-only/cc-results.md)
 contains full Book fence and actual native/public literal gate.
 Independent Book source/build lease active.
+
+BA-01 independently accepted and dedicated Book branch published
+at exact c2892be7. [Final await-only verification](cdc-await-only-verification.md)
+contains literal 5-route positive/negative and full Book fence,
+tool, actual HTML/EPUB proof with precise failure provenance.
+BF-01–03 and full S03 closure remain open.
