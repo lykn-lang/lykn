@@ -1,0 +1,3 @@
+(import-macros "./ordinary.lykn" ((alias imported imported-local)))
+(macro private () `41)
+(surface-macros "local.js")

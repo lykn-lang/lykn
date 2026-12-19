@@ -1,0 +1,1 @@
+(export (macro imported () `42))

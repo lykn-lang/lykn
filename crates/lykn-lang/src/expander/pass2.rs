@@ -135,10 +135,11 @@ fn expand_expr(
 
                 if !bound && let Some(macro_def) = env.get(head_name) {
                     let args = &current_values[1..];
-                    current = if macro_def.js_body.starts_with("__surface_macro__") {
-                        deno.eval_surface_macro(&macro_def.name, args)?
-                    } else {
-                        deno.eval_macro(&macro_def.js_body, args)?
+                    current = match &macro_def.implementation {
+                        super::MacroImplementation::Surface(module) => {
+                            deno.eval_surface_macro(*module, &macro_def.name, args)?
+                        }
+                        super::MacroImplementation::Lykn(body) => deno.eval_macro(body, args)?,
                     };
                     count += 1;
                     if count > MAX_EXPAND_ITERATIONS {

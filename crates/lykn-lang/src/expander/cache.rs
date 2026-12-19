@@ -64,7 +64,9 @@ mod tests {
             "when".to_string(),
             CompiledMacro {
                 name: "when".to_string(),
-                js_body: "return 42;".to_string(),
+                implementation: crate::expander::MacroImplementation::Lykn(
+                    "return 42;".to_string(),
+                ),
             },
         );
 
@@ -91,7 +93,7 @@ mod tests {
             "a".to_string(),
             CompiledMacro {
                 name: "a".to_string(),
-                js_body: "v1".to_string(),
+                implementation: crate::expander::MacroImplementation::Lykn("v1".to_string()),
             },
         );
         cache.insert(
@@ -107,7 +109,7 @@ mod tests {
             "b".to_string(),
             CompiledMacro {
                 name: "b".to_string(),
-                js_body: "v2".to_string(),
+                implementation: crate::expander::MacroImplementation::Lykn("v2".to_string()),
             },
         );
         cache.insert(

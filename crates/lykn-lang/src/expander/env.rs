@@ -83,6 +83,18 @@ pub const DENO_EVALUATOR_JS: &str = r#"
 import { fromFileUrl } from "@std/path/from-file-url";
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
+const surfaceModules = new Map();
+function bindLyknMacro(jsBody) {
+    const params = [
+        "$array", "$sym", "$gensym",
+        "$isArray", "$isSymbol", "$isNumber", "$isString", "$isKeyword",
+        "$first", "$rest", "$concat", "$nth", "$length", "$append",
+    ];
+    return new Function(...params, jsBody)(
+        $array, $sym, $gensym, $isArray, $isSymbol, $isNumber, $isString,
+        $isKeyword, $first, $rest, $concat, $nth, $length, $append,
+    );
+}
 
 async function readLine() {
     const buf = new Uint8Array(1);
@@ -120,24 +132,27 @@ while (true) {
 
             writeLine(JSON.stringify({ ok: true, result: jsBody }));
         } else if (request.action === "eval") {
-            const MACRO_API_PARAMS = [
-                "$array", "$sym", "$gensym",
-                "$isArray", "$isSymbol", "$isNumber", "$isString", "$isKeyword",
-                "$first", "$rest", "$concat", "$nth", "$length",
-                "$append",
-            ];
-            const macroFn = new Function(...MACRO_API_PARAMS, request.jsBody);
-            const boundFn = macroFn(
-                $array, $sym, $gensym,
-                $isArray, $isSymbol, $isNumber, $isString, $isKeyword,
-                $first, $rest, $concat, $nth, $length,
-                $append,
-            );
+            const boundFn = bindLyknMacro(request.jsBody);
             const result = boundFn(...request.args);
             writeLine(JSON.stringify({ ok: true, result }));
+        } else if (request.action === "bind-surface-module") {
+            if (!Number.isSafeInteger(request.module) || request.module < 0) throw new Error("invalid surface module");
+            const registrations = surfaceModules.get(request.module) ?? new Map();
+            for (const binding of request.bindings) {
+                const fn = binding.kind === "lykn"
+                    ? bindLyknMacro(binding.body)
+                    : surfaceModules.get(binding.module)?.get(binding.name);
+                if (typeof fn !== "function") throw new Error("surface macro not found: " + binding.name);
+                registrations.set(binding.local, fn);
+            }
+            surfaceModules.set(request.module, registrations);
+            writeLine(JSON.stringify({ ok: true, result: null }));
         } else if (request.action === "eval-surface-macro") {
-            const fn_ = macroEnv.get(request.name);
-            if (!fn_) {
+            const registrations = surfaceModules.get(request.module);
+            const fn_ = registrations?.get(request.name);
+            if (!registrations) {
+                writeLine(JSON.stringify({ ok: false, error: "surface module not found: " + request.module }));
+            } else if (typeof fn_ !== "function") {
                 writeLine(JSON.stringify({ ok: false, error: "surface macro not found: " + request.name }));
             } else {
                 const result = fn_(...request.args);
@@ -273,8 +288,14 @@ while (true) {
                 try { jsSource = Deno.readTextFileSync(jsPath); }
                 catch { throw new Error("surface-macros: file not found: " + jsRelPath); }
                 const SURFACE_PARAMS = ['macroEnv', 'sym', 'array', 'gensym', 'isArray', 'isSymbol', 'isNumber', 'isString', 'isKeyword', 'first', 'rest', 'nth', 'length', 'append', 'formatSExpr'];
-                const SURFACE_VALUES = [macroEnv, sym, array, gensym, isArray, isSymbol, isNumber, isString, isKeyword, first, rest, nth, length, append, formatSExpr];
-                const beforeKeys = new Set(macroEnv.keys());
+                if (!Number.isSafeInteger(request.module) || request.module < 0) throw new Error("invalid surface module");
+                let registrations = surfaceModules.get(request.module);
+                if (!registrations) {
+                    registrations = new Map();
+                    surfaceModules.set(request.module, registrations);
+                }
+                const SURFACE_VALUES = [registrations, sym, array, gensym, isArray, isSymbol, isNumber, isString, isKeyword, first, rest, nth, length, append, formatSExpr];
+                const beforeKeys = new Set(registrations.keys());
                 try {
                     const loader = new Function(...SURFACE_PARAMS, jsSource);
                     loader(...SURFACE_VALUES);
@@ -282,7 +303,7 @@ while (true) {
                     throw new Error("surface-macros: failed to load " + jsRelPath + ": " + err.message);
                 }
                 const registeredNames = [];
-                for (const k of macroEnv.keys()) {
+                for (const k of registrations.keys()) {
                     if (!beforeKeys.has(k)) registeredNames.push(k);
                 }
                 writeLine(JSON.stringify({ ok: true, result: { registeredNames } }));

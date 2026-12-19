@@ -14,6 +14,7 @@ use crate::error::LyknError;
 use crate::reader::source_loc::SourceLoc;
 
 use super::env;
+use super::{MacroEnv, MacroImplementation, SurfaceModuleId};
 
 /// Result of resolving a macro module via the Deno subprocess.
 #[derive(Debug)]
@@ -30,6 +31,7 @@ pub struct DenoSubprocess {
     child: Child,
     stdin: BufWriter<std::process::ChildStdin>,
     stdout: BufReader<std::process::ChildStdout>,
+    next_surface_module: u32,
 }
 
 impl std::fmt::Debug for DenoSubprocess {
@@ -96,6 +98,7 @@ impl DenoSubprocess {
             child,
             stdin,
             stdout,
+            next_surface_module: 0,
         })
     }
 
@@ -188,12 +191,51 @@ impl DenoSubprocess {
         Ok(PathBuf::from(path_str))
     }
 
-    /// Evaluate a surface macro (loaded via `load_surface_macros`) by name.
-    pub fn eval_surface_macro(&mut self, name: &str, args: &[SExpr]) -> Result<SExpr, LyknError> {
+    /// Allocate an identity within this evaluator's lifetime.
+    pub fn allocate_surface_module(&mut self) -> SurfaceModuleId {
+        let id = SurfaceModuleId(self.next_surface_module);
+        self.next_surface_module = self
+            .next_surface_module
+            .checked_add(1)
+            .expect("surface module identity exhausted");
+        id
+    }
+
+    /// Make the module's existing compiled bindings available to its companions.
+    pub fn bind_surface_macros(
+        &mut self,
+        module: SurfaceModuleId,
+        env: &MacroEnv,
+    ) -> Result<(), LyknError> {
+        let bindings: Vec<_> = env
+            .iter()
+            .map(|(local, mac)| match &mac.implementation {
+                MacroImplementation::Lykn(body) => serde_json::json!({
+                    "kind": "lykn", "local": local, "body": body,
+                }),
+                MacroImplementation::Surface(owner) => serde_json::json!({
+                    "kind": "surface", "local": local, "module": owner.0, "name": mac.name,
+                }),
+            })
+            .collect();
+        self.request(serde_json::json!({
+            "action": "bind-surface-module", "module": module.0, "bindings": bindings,
+        }))?;
+        Ok(())
+    }
+
+    /// Evaluate a surface macro in its original module.
+    pub fn eval_surface_macro(
+        &mut self,
+        module: SurfaceModuleId,
+        name: &str,
+        args: &[SExpr],
+    ) -> Result<SExpr, LyknError> {
         let args_json: Vec<serde_json::Value> =
             args.iter().map(env::sexpr_to_protocol_json).collect();
         let req = serde_json::json!({
             "action": "eval-surface-macro",
+            "module": module.0,
             "name": name,
             "args": args_json,
         });
@@ -207,11 +249,13 @@ impl DenoSubprocess {
     /// JS file's execution.
     pub fn load_surface_macros(
         &mut self,
+        module: SurfaceModuleId,
         module_dir: &std::path::Path,
         js_rel_path: &str,
     ) -> Result<Vec<String>, LyknError> {
         let req = serde_json::json!({
             "action": "load-surface-macros",
+            "module": module.0,
             "moduleDir": module_dir.to_string_lossy(),
             "jsRelPath": js_rel_path,
         });
@@ -340,6 +384,38 @@ mod tests {
         }
         let mut deno = DenoSubprocess::spawn().expect("deno should spawn");
         deno.ping().expect("ping should succeed");
+    }
+
+    #[test]
+    fn surface_module_errors_do_not_fall_back_to_another_registration() {
+        if !deno_available() {
+            eprintln!("skipping surface module protocol test: deno not found");
+            return;
+        }
+        let mut deno = DenoSubprocess::spawn().unwrap();
+        let module = deno.allocate_surface_module();
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../test/regression/surface-macros/instance-identity");
+        deno.load_surface_macros(module, &dir, "a.js").unwrap();
+        let unknown = deno
+            .eval_surface_macro(SurfaceModuleId(999), "helper", &[])
+            .unwrap_err();
+        assert!(
+            unknown
+                .to_string()
+                .contains("surface module not found: 999")
+        );
+        let missing = deno.eval_surface_macro(module, "absent", &[]).unwrap_err();
+        assert!(
+            missing
+                .to_string()
+                .contains("surface macro not found: absent")
+        );
+        let name = SExpr::String {
+            value: "A".into(),
+            span: Default::default(),
+        };
+        assert!(deno.eval_surface_macro(module, "helper", &[name]).is_ok());
     }
 
     #[test]

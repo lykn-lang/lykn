@@ -96,7 +96,7 @@ pub fn compile_local_macros(
                     name.clone(),
                     CompiledMacro {
                         name: name.clone(),
-                        js_body,
+                        implementation: super::MacroImplementation::Lykn(js_body),
                     },
                 );
                 progress = true;
@@ -345,7 +345,9 @@ mod tests {
             "other-macro".to_string(),
             CompiledMacro {
                 name: "other-macro".to_string(),
-                js_body: "/* compiled */".to_string(),
+                implementation: super::super::MacroImplementation::Lykn(
+                    "/* compiled */".to_string(),
+                ),
             },
         );
 

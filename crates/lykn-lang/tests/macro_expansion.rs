@@ -170,6 +170,94 @@ fn surface_macro_alias_uses_registered_name() {
 }
 
 #[test]
+fn surface_modules_keep_their_own_companion_maps() {
+    use lykn_lang::diagnostics::serializer::serialize_sexpr;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let source = root.join("test/regression/surface-macros/instance-identity/main.lykn");
+    let expected = reader::read(
+        r#"(console.log (template "Hello, " "A")) (console.log (template "Other, " "B"))"#,
+    )
+    .unwrap();
+    for imports in [
+        r#"(import-macros "./a.lykn" ((alias greet first)))
+           (import-macros "./b.lykn" ((alias greet second)))"#,
+        r#"(import-macros "./b.lykn" ((alias greet second)))
+           (import-macros "./a.lykn" ((alias greet first)))"#,
+    ] {
+        let forms = reader::read(&format!("{imports} (first \"A\") (second \"B\")")).unwrap();
+        let actual = expander::expand(forms, Some(&source), None).unwrap();
+        assert_eq!(
+            actual.iter().map(serialize_sexpr).collect::<Vec<_>>(),
+            expected.iter().map(serialize_sexpr).collect::<Vec<_>>(),
+        );
+    }
+}
+
+#[test]
+fn cached_surface_module_retains_its_companion_map() {
+    use lykn_lang::diagnostics::serializer::serialize_sexpr;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let source = root.join("test/regression/surface-macros/instance-identity/main.lykn");
+    let forms = reader::read(
+        r#"(import-macros "./a.lykn" ((alias greet first)))
+           (import-macros "./b.lykn" ((alias greet second)))
+           (import-macros "./a.lykn" ((alias greet cached)))
+           (cached "A") (second "B") (first "C")"#,
+    )
+    .unwrap();
+    let result = expander::expand(forms, Some(&source), None).unwrap();
+    let expected = reader::read(
+        r#"(console.log (template "Hello, " "A"))
+           (console.log (template "Other, " "B"))
+           (console.log (template "Hello, " "C"))"#,
+    )
+    .unwrap();
+    assert_eq!(
+        result.iter().map(serialize_sexpr).collect::<Vec<_>>(),
+        expected.iter().map(serialize_sexpr).collect::<Vec<_>>(),
+    );
+}
+
+#[test]
+fn same_directory_surface_instances_and_directive_updates_are_distinct() {
+    use lykn_lang::diagnostics::serializer::serialize_sexpr;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let source = root.join("test/regression/surface-macros/instance-identity/main.lykn");
+    let forms = reader::read(
+        r#"(import-macros "./c.lykn" ((alias next c)))
+           (import-macros "./d.lykn" ((alias next d)))
+           (import-macros "./c.lykn" ((alias next cached)))
+           (import-macros "./overwrite.lykn" ((alias greet greet-updated)))
+           (c) (d) (cached) (greet-updated "B")"#,
+    )
+    .unwrap();
+    let actual = expander::expand(forms, Some(&source), None).unwrap();
+    let expected = reader::read(r#"1 1 2 (console.log (template "Other, " "B"))"#).unwrap();
+    assert_eq!(
+        actual.iter().map(serialize_sexpr).collect::<Vec<_>>(),
+        expected.iter().map(serialize_sexpr).collect::<Vec<_>>(),
+    );
+}
+
+#[test]
+fn surface_companions_can_access_local_and_imported_compiled_bindings() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let source = root.join("test/regression/surface-macros/instance-identity/main.lykn");
+    let forms = reader::read(
+        r#"(import-macros "./local.lykn" (pick-local pick-imported)) (pick-local) (pick-imported)"#,
+    )
+    .unwrap();
+    let result = expander::expand(forms, Some(&source), None).unwrap();
+    assert!(matches!(
+        &result[..],
+        [
+            SExpr::Number { value: 41.0, .. },
+            SExpr::Number { value: 42.0, .. },
+        ]
+    ));
+}
+
+#[test]
 fn qualified_macro_alias_leaves_ordinary_member_calls_unchanged() {
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();

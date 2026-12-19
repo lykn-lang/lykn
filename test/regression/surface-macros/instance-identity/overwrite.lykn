@@ -1,0 +1,3 @@
+(surface-macros "a.js")
+(surface-macros "greet.js")
+(surface-macros "b.js")

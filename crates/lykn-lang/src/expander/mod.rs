@@ -34,8 +34,21 @@ use crate::error::LyknError;
 pub struct CompiledMacro {
     /// The macro's name as it appears in source code.
     pub name: String,
-    /// The compiled JavaScript function body string.
-    pub js_body: String,
+    /// The implementation owned by this macro's original module.
+    pub implementation: MacroImplementation,
+}
+
+/// A surface registration handle valid for one Deno subprocess.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SurfaceModuleId(u32);
+
+/// The two existing macro evaluation paths.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MacroImplementation {
+    /// Compiled Lykn macro body.
+    Lykn(String),
+    /// Surface callback in the named macro's original module.
+    Surface(SurfaceModuleId),
 }
 
 /// Macro environment — maps macro names to their compiled representations.
@@ -283,7 +296,7 @@ mod tests {
     fn test_compiled_macro_debug() {
         let m = CompiledMacro {
             name: "when".to_string(),
-            js_body: "return args;".to_string(),
+            implementation: MacroImplementation::Lykn("return args;".to_string()),
         };
         let debug = format!("{m:?}");
         assert!(debug.contains("when"));
@@ -294,10 +307,10 @@ mod tests {
     fn test_compiled_macro_clone() {
         let m = CompiledMacro {
             name: "when".to_string(),
-            js_body: "return args;".to_string(),
+            implementation: MacroImplementation::Lykn("return args;".to_string()),
         };
         let m2 = m.clone();
         assert_eq!(m.name, m2.name);
-        assert_eq!(m.js_body, m2.js_body);
+        assert_eq!(m.implementation, m2.implementation);
     }
 }

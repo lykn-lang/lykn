@@ -578,29 +578,38 @@ fn process_single_import(
     let mut non_surface_forms = Vec::new();
     let mut surface_exports = std::collections::HashSet::new();
     let mut has_surface_directive = false;
+    let mut surface_module = None;
     for form in &module_forms {
         match extract_surface_macros_directive(form) {
             SurfaceMacrosDirective::Valid { js_rel_path, span } => {
                 has_surface_directive = true;
-                let registered_names =
-                    deno.load_surface_macros(module_dir, &js_rel_path)
-                        .map_err(|e| LyknError::Read {
-                            message: format!(
-                                "{}\n  at {}:{}:{}",
-                                e,
-                                resolved.display(),
-                                span.start.line,
-                                span.start.column,
-                            ),
-                            location: span.start,
-                        })?;
+                let module = if let Some(module) = surface_module {
+                    module
+                } else {
+                    let module = deno.allocate_surface_module();
+                    deno.bind_surface_macros(module, &module_env)?;
+                    surface_module = Some(module);
+                    module
+                };
+                let registered_names = deno
+                    .load_surface_macros(module, module_dir, &js_rel_path)
+                    .map_err(|e| LyknError::Read {
+                    message: format!(
+                        "{}\n  at {}:{}:{}",
+                        e,
+                        resolved.display(),
+                        span.start.line,
+                        span.start.column,
+                    ),
+                    location: span.start,
+                })?;
                 for name in registered_names {
                     surface_exports.insert(name.clone());
                     module_env.insert(
                         name.clone(),
                         super::CompiledMacro {
                             name: name.clone(),
-                            js_body: format!("__surface_macro__{name}"),
+                            implementation: super::MacroImplementation::Surface(module),
                         },
                     );
                 }
@@ -653,6 +662,14 @@ fn process_single_import(
     }
 
     let _remaining = super::pass1::compile_local_macros(macro_forms, deno, &mut module_env)?;
+    if let Some(module) = surface_module {
+        let locals = module_env
+            .iter()
+            .filter(|(name, _)| local_macros.contains(*name) || explicit_exports.contains(*name))
+            .map(|(name, mac)| (name.clone(), mac.clone()))
+            .collect();
+        deno.bind_surface_macros(module, &locals)?;
+    }
 
     // Surface registrations are public. In modules with explicit macro exports,
     // keep local and imported helpers private. Bare-only modules retain the

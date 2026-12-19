@@ -496,6 +496,9 @@ function loadMacroModule(resolvedPath, displayPath, compilationStack, resolveSpe
       compilationStack: newStack,
       resolveSpecifier,
     });
+    // Companions may retain this map in their callbacks after the caller's
+    // environment is restored. Each module therefore owns its registrations.
+    const moduleMacroEnv = new Map(macroEnv);
 
     // Pass 1: register macros, track which are exported
     const exportedMacroNames = new Set();
@@ -534,16 +537,17 @@ function loadMacroModule(resolvedPath, displayPath, compilationStack, resolveSpe
         try { jsSource = Deno.readTextFileSync(jsPath); }
         catch { throw new Error(`surface-macros: file not found: ${jsFile}`); }
         const SURFACE_PARAMS = ['macroEnv', 'sym', 'array', 'gensym', 'isArray', 'isSymbol', 'isNumber', 'isString', 'isKeyword', 'first', 'rest', 'nth', 'length', 'append', 'formatSExpr'];
-        const SURFACE_VALUES = [macroEnv, sym, array, gensym, isArray, isSymbol, isNumber, isString, isKeyword, first, rest, nth, length, append, formatSExpr];
-        const beforeKeys = new Set(macroEnv.keys());
+        const SURFACE_VALUES = [moduleMacroEnv, sym, array, gensym, isArray, isSymbol, isNumber, isString, isKeyword, first, rest, nth, length, append, formatSExpr];
+        const beforeKeys = new Set(moduleMacroEnv.keys());
         try {
           const loader = new Function(...SURFACE_PARAMS, jsSource);
           loader(...SURFACE_VALUES);
         } catch (err) {
           throw new Error(`surface-macros: failed to load ${jsFile}: ${err.message}`, { cause: err });
         }
-        for (const k of macroEnv.keys()) {
+        for (const [k, v] of moduleMacroEnv) {
           if (!beforeKeys.has(k)) exportedMacroNames.add(k);
+          macroEnv.set(k, v);
         }
       } else {
         otherForms.push(form);
@@ -557,6 +561,7 @@ function loadMacroModule(resolvedPath, displayPath, compilationStack, resolveSpe
       const body = form.values.slice(3);
       registerMacroForm(name, params, body);
     }
+    for (const [name, fn] of macroEnv) moduleMacroEnv.set(name, fn);
 
     // Collect exported macro functions
     const macros = new Map();
