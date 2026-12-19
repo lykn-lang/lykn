@@ -54,3 +54,37 @@ The two held cleanup/poll responses still require exact real accepted advance
 and echo guards. Every literal action, wire predicate, bounded view and held
 stage must be frozen before implementation. No source authority or native
 acceptance follows from this planning disposition.
+
+## 2026-12-19 pending propagation assertions
+
+Root assigns five exact S05 assertions to the later timed hx-on Start program:
+pinned hx-on.js192/203/216/231 (prevent, stop, halt, prevent+stop) and
+unit/__initializeTriggers.js113 (consume). They remain pending and do not
+delay the separate ordinary fixture freeze/matrix. General guest APIs retain
+S09 ownership. This is event-engine behavior under S5-RF02 and S5-RF06.
+
+Before arming the existing hx-on-independent timed input, its finite Start
+program will run deliberately scripted real bubbling/cancelable custom events
+on connected hx-on-only nodes with no link/form default or request attribute.
+Use the same topology for one normal positive and each of the five modifiers.
+Capture guest-time flags on the actual original event, a late same-node native
+listener and a parent bubble listener. Keep original event/node identities.
+
+| Spec | Guest defaultPrevented | Guest propagation stopped | Late same-node count | Parent bubble count |
+| --- | --- | --- | --- | --- |
+|normal positive|false|false|1|1|
+|prevent|true|false|1|1|
+|stop|false|true|1|0|
+|consume|false|true|1|0|
+|halt|true|true|1|0|
+|prevent stop|true|true|1|0|
+
+The guest and late listener record flags during the original dispatch.
+Diagnostics carry actual references and remain distinct from product lifecycle
+events. Require each actual guest once and exact original event equality.
+This rejects prevent being masked by native form cancellation, stop being
+mistaken for stopImmediatePropagation, and absent dispatch being counted as
+silence. Require paired authoritative zero-application deltas through these
+probes. The existing delayed-input/keyup positive then proceeds with its exact
+one application request. No added manual/business action, generic ACK framework
+or source authority follows before the later numbered prompt is issued.
