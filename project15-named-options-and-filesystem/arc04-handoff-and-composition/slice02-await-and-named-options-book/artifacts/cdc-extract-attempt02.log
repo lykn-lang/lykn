@@ -1,0 +1,8 @@
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+3:1: warning: unused binding 'root'
+  suggestion: prefix with underscore: _root
+4:1: warning: unused binding 'chapter'
+  suggestion: prefix with underscore: _chapter
+error: Module not found "file:///private/tmp/p15-book-schema-cdc/target/lykn/run/packages/lang/mod.js".
+    at file:///private/tmp/p15-book-schema-cdc/target/lykn/run/review.js:3:37

@@ -71,3 +71,7 @@ full Book census and independent composition are complete.
 | [S02 named-option Book](slice02-await-and-named-options-book/slice-plan.md) | Accepted generic compile-time option mechanism taught accurately with actual examples; independent of public await work. |
 | [S03 await and filesystem Book](slice03-filesystem-book/slice-plan.md) | Accepted lexical await policy and complete fs interface with real distinct-file JSON workflow, full affected census and render review. |
 | [S04 composition and handoff](slice04-composition-handoff/slice-plan.md) | Exact source/Book composition, API impact and actual usable Project07 handoff, complete project ledger/retrospective. |
+
+S02 generic named-option Book closed at independently accepted
+`181c5c00`, published on the dedicated Book branch. BA-01 and
+remaining fs lessons await actual combined source.

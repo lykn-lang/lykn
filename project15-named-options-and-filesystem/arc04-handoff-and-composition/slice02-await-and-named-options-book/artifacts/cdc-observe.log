@@ -1,0 +1,19 @@
+4:1: warning: unused binding 'chapter'
+  suggestion: prefix with underscore: _chapter
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+3:1: warning: unused binding 'root'
+  suggestion: prefix with underscore: _root
+native-consumer.js: [42,"text"]
+[7,"bytes"]
+
+public-consumer.js: [42,"text"]
+[7,"bytes"]
+
+Rejected both: preview: invalid :format
+Rejected both: preview: duplicate :value
+Rejected both: preview: unknown :unknown
+Rejected both: preview: missing :value
+Rejected both: preview: expected expression for :value
+Rejected both: preview: expected keyword/value pairs
+2 runtime paths and 6 negative controls/backend passed

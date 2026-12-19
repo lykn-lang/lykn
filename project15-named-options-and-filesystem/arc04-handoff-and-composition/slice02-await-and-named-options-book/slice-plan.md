@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 slice: slice02-await-and-named-options-book
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [slice01-macro-import-book, arc03-named-options-fs/slice02-option-schema]
 ---
 
@@ -38,3 +38,8 @@ Independent Sol Book source/build review lease active.
 
 Three original CC raw gate logs preserve their blank final lines;
 the authored whitespace gate excludes only those captures.
+
+Exact Book independently accepted and published. See
+[closing report](closing-report.md).
+Two CDC raw logs retain their original trailing empty line;
+the authored whitespace gate excludes just those captures.

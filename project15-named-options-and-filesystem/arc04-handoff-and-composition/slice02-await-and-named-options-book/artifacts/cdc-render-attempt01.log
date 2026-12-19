@@ -1,0 +1,10 @@
+ INFO Book building has started
+epub-image-paths: running preprocessor pass
+ INFO Running the epub backend
+ INFO Invoking the "epub" renderer
+Running mdbook-epub as plugin waiting on the STDIN input. If you wanted to process the files in the current folder, use the -s flag from documentation, See: mdbook-epub --help
+[2m2026-12-19T04:21:48.372400Z[0m [31mERROR[0m [2mmdbook_epub::filters::asset_link[0m[2m:[0m Can't download resource by URL 'https://i.creativecommons.org/l/by-sa/4.0/88x31.png' for chapter ''. Error = io: failed to lookup address information: nodename nor servname provided, or not known
+[2m2026-12-19T04:21:48.625367Z[0m [31mERROR[0m [2mmdbook_epub[0m[2m:[0m Failed to open-downloaded '/private/tmp/p15-book-schema-cdc-render/epub/9153b4c90b399e71.png': No such file or directory (os error 2)
+ERROR Renderer exited with non-zero return code.
+ERROR Rendering failed
+	Caused by: The "epub" renderer failed

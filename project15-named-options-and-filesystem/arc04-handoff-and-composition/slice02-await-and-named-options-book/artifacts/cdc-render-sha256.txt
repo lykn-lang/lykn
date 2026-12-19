@@ -1,0 +1,3 @@
+cf2e9d5076d88d1701e202d4169515773309cf4122798d11c280693cbcc24898  /private/tmp/p15-book-schema-cdc-render/epub/Lykn.epub
+951b4633dd9bb925ff2943134b113af3ed279f21b429a6aa44ef7c1a10dbbcb0  /private/tmp/p15-book-schema-cdc-render/html/part7/chapter33/3-macros.html
+09239474104900961447e91389377fc8754bc6ba79926a4bf0dc8117981f63c8  /private/tmp/p15-book-schema-cdc-render/html/part2/chapter7/6-parameters.html

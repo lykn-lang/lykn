@@ -1,0 +1,9 @@
+10:7: warning: unused binding 'path-join'
+  suggestion: prefix with underscore: _path-join
+7:7: warning: unused binding 'require-true'
+  suggestion: prefix with underscore: _require-true
+16:7: warning: unused binding 'exact-keys'
+  suggestion: prefix with underscore: _exact-keys
+22:7: warning: unused binding 'local-js-target'
+  suggestion: prefix with underscore: _local-js-target
+Current delivery: /private/tmp/p15-book-schema-cdc/target/delivery/current
