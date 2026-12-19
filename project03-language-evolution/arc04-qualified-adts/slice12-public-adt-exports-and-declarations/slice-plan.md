@@ -86,24 +86,6 @@ All five rows in the [ledger](ledger.md) are verified.
 See the [closing report](closing-report.md) and
 [independent verification](cdc-verification.md).
 
-## Private verification
-
-The [verification receipt](artifacts/s12-verification.md) records the
-accepted private implementation at compiler `e1fc54a0` and Book
-`2b583dd`. PE-01 through PE-04 pass.
-
-Policy commit `ef805d88dbad62743687c6447979e8969a1d1b10` changes
-the cap and its documentation. On macOS arm64 with pinned Deno
-2.7.7, `make bundle-size-check` passed at 85,902 gzip bytes
-with 6,258 bytes of headroom. The old gate rejected the same
-299,897 minified and 85,902 gzipped bytes in the same checkout.
-The DD-37 reference remains 27,906 gzip bytes in this run.
-The size criterion passes locally. Hosted CI and promotion are held.
-
-The [retained-dependency audit and proposal](artifacts/browser-retained-dependency-audit.md)
-record the prior 80 KiB gate and identify shared Source compiler growth.
-The real-browser fixture and inspection-only experiment await approval.
-
 ## Version history
 
 - 2026-12-17 v1.7. Close Slice 12 after verifying the exact release,
