@@ -1,0 +1,1389 @@
+p15-release-integration-cdc-20261219/
+p15-release-integration-cdc-20261219/ancestry.txt
+p15-release-integration-cdc-20261219/bundle-size.log
+p15-release-integration-cdc-20261219/replay.sh
+p15-release-integration-cdc-20261219/compiler-after-sha256.txt
+p15-release-integration-cdc-20261219/schema-harness.log
+p15-release-integration-cdc-20261219/stage.log
+p15-release-integration-cdc-20261219/status-after.txt
+p15-release-integration-cdc-20261219/remaining-gates.sh
+p15-release-integration-cdc-20261219/test-publishing.exit
+p15-release-integration-cdc-20261219/test-publishing.log
+p15-release-integration-cdc-20261219/make-check.exit
+p15-release-integration-cdc-20261219/read-harness.log
+p15-release-integration-cdc-20261219/embedded-input-comparison.txt
+p15-release-integration-cdc-20261219/accepted-source-diff.exit
+p15-release-integration-cdc-20261219/status-before.txt
+p15-release-integration-cdc-20261219/producer-harness.log
+p15-release-integration-cdc-20261219/bundle-size.exit
+p15-release-integration-cdc-20261219/compiler-comparison.txt
+p15-release-integration-cdc-20261219/assignment.txt
+p15-release-integration-cdc-20261219/write-harness.exit
+p15-release-integration-cdc-20261219/remaining-gates.exit
+p15-release-integration-cdc-20261219/make-check-retry.log
+p15-release-integration-cdc-20261219/make-check.log
+p15-release-integration-cdc-20261219/schema-harness.exit
+p15-release-integration-cdc-20261219/write-harness.log
+p15-release-integration-cdc-20261219/environment.txt
+p15-release-integration-cdc-20261219/tool-sha256.txt
+p15-release-integration-cdc-20261219/read-harness.exit
+p15-release-integration-cdc-20261219/stage.exit
+p15-release-integration-cdc-20261219/final-summary.md
+p15-release-integration-cdc-20261219/identity-after.txt
+p15-release-integration-cdc-20261219/make-check-retry.exit
+p15-release-integration-cdc-20261219/producer-harness.exit
+p15-release-integration-cdc-20261219/baseline-ancestor.exit
+p15-release-integration-cdc-20261219/identity.txt
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/wrong-tool.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/symlink.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/wrong-compiler.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest-path.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/duplicate-name.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/root-license-link.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/unsupported-entry.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/extra-entry.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/unsafe-name.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/collision.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/bundle.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source-removal.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/identity.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest-race.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/helper-change.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/repeat.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/license.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/empty-name.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/wrong-entry.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/missing-tool.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/initial.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/missing-root-license.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/stage.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/directory-link.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/compile.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest-link.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/absent-entry.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/traversal.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/companion-workspace.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/unrelated/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/unrelated/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/unrelated/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/second-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/first-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/receipt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/second-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/first-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/compile/target/lykn/build/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/lib/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/runs/e92243e7-968b-4b2c-9018-0cbf6aa2b7f0/dist-input/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/options-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/options-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/manifest race/target/delivery/current/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/companion-workspace.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/unrelated/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/unrelated/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/unrelated/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/native.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/native-compile.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/native.js-run.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/public-js.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/consumer.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/public-js.js-run.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated repeat/current/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/native.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/native-compile.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/native.js-run.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/public-js.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/consumer.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/public-js.js-run.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated initial/current/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d5adbe45-1192-4cac-8c6e-270c867b957e/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/c71a8654-6e76-477c-8b51-7b23ea1a3d67/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/0aa47351-42e0-4b36-b22b-fe36b2d1a3d4/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/739d1e6e-1075-4acc-91c8-a5c94560e9bf/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/be1cb76a-074f-4a25-8808-1717fbf48697/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa06b78d-9539-4f3b-9a72-e7b916972d12/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2bbfe2f9-8532-4e4f-8b5e-8c23d6d70a37/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/02f6c034-541a-4fbc-8f32-8dfc2bc75c11/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d4c5a934-48ee-4c5d-bf52-97dee97cd27a/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/f1176027-9712-4991-8ded-ee966ac99ca9/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d8192b9b-b8a1-4e75-90aa-1f5876fa5f4d/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4f8d73a6-15a7-4033-853e-c286b51352f8/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ef55bdad-be8d-47e1-9d8d-8c7b581a3556/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/bf39a28f-bb30-435c-bd81-cad18db79cde/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/bf881c3f-7d31-4af4-a5d4-de8502ae9503/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/60bb2f19-202e-4a9b-8c3e-7b368354fcbc/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa2806cd-df65-43bc-8ba7-4c365f8d6e45/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ea2a812a-cf75-4046-89f6-be23d73c1a54/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9468e46f-6629-47cd-8cc4-9acfedbfb160/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d6f2b4fa-fa8a-484f-872b-9b5d948288f1/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d6f2b4fa-fa8a-484f-872b-9b5d948288f1/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d6f2b4fa-fa8a-484f-872b-9b5d948288f1/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d6f2b4fa-fa8a-484f-872b-9b5d948288f1/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9468e46f-6629-47cd-8cc4-9acfedbfb160/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ea2a812a-cf75-4046-89f6-be23d73c1a54/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ea2a812a-cf75-4046-89f6-be23d73c1a54/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ea2a812a-cf75-4046-89f6-be23d73c1a54/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/second-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/first-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/receipt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/second-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/first-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/compile/target/lykn/build/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/lib/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/de5bde6f-7f15-4ac5-aedc-4f633b0ef7e6/dist-input/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa2806cd-df65-43bc-8ba7-4c365f8d6e45/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa2806cd-df65-43bc-8ba7-4c365f8d6e45/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa2806cd-df65-43bc-8ba7-4c365f8d6e45/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/60bb2f19-202e-4a9b-8c3e-7b368354fcbc/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/60bb2f19-202e-4a9b-8c3e-7b368354fcbc/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/60bb2f19-202e-4a9b-8c3e-7b368354fcbc/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/bf881c3f-7d31-4af4-a5d4-de8502ae9503/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/bf881c3f-7d31-4af4-a5d4-de8502ae9503/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/bf881c3f-7d31-4af4-a5d4-de8502ae9503/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/first-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/compile/target/lykn/build/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/9c21c323-6067-428c-889a-f2795ec44054/dist-input/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/bf39a28f-bb30-435c-bd81-cad18db79cde/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ef55bdad-be8d-47e1-9d8d-8c7b581a3556/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ef55bdad-be8d-47e1-9d8d-8c7b581a3556/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/ef55bdad-be8d-47e1-9d8d-8c7b581a3556/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4f8d73a6-15a7-4033-853e-c286b51352f8/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d8192b9b-b8a1-4e75-90aa-1f5876fa5f4d/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d8192b9b-b8a1-4e75-90aa-1f5876fa5f4d/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d8192b9b-b8a1-4e75-90aa-1f5876fa5f4d/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/first-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/receipt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/first-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/build/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/build/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2e83c439-142f-4fcf-8f44-334bf5141507/dist-input/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/f1176027-9712-4991-8ded-ee966ac99ca9/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/f1176027-9712-4991-8ded-ee966ac99ca9/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/f1176027-9712-4991-8ded-ee966ac99ca9/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d4c5a934-48ee-4c5d-bf52-97dee97cd27a/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d4c5a934-48ee-4c5d-bf52-97dee97cd27a/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d4c5a934-48ee-4c5d-bf52-97dee97cd27a/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/02f6c034-541a-4fbc-8f32-8dfc2bc75c11/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/02f6c034-541a-4fbc-8f32-8dfc2bc75c11/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/02f6c034-541a-4fbc-8f32-8dfc2bc75c11/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2bbfe2f9-8532-4e4f-8b5e-8c23d6d70a37/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2bbfe2f9-8532-4e4f-8b5e-8c23d6d70a37/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/2bbfe2f9-8532-4e4f-8b5e-8c23d6d70a37/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa06b78d-9539-4f3b-9a72-e7b916972d12/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa06b78d-9539-4f3b-9a72-e7b916972d12/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/aa06b78d-9539-4f3b-9a72-e7b916972d12/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/be1cb76a-074f-4a25-8808-1717fbf48697/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/be1cb76a-074f-4a25-8808-1717fbf48697/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/be1cb76a-074f-4a25-8808-1717fbf48697/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/739d1e6e-1075-4acc-91c8-a5c94560e9bf/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/739d1e6e-1075-4acc-91c8-a5c94560e9bf/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/739d1e6e-1075-4acc-91c8-a5c94560e9bf/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/0aa47351-42e0-4b36-b22b-fe36b2d1a3d4/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/0aa47351-42e0-4b36-b22b-fe36b2d1a3d4/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/0aa47351-42e0-4b36-b22b-fe36b2d1a3d4/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/second-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/first-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/second-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/first-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/compile/target/lykn/build/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/46cace3a-9d25-425e-bbed-b93aa7a37ba6/dist-input/lib/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/a5890006-ce6c-4e1d-95ac-fc7192204979/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/c71a8654-6e76-477c-8b51-7b23ea1a3d67/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/c71a8654-6e76-477c-8b51-7b23ea1a3d67/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/c71a8654-6e76-477c-8b51-7b23ea1a3d67/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/second-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/first-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/receipt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/second-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/first-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/compile/target/lykn/build/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/lib/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/5936551d-3d02-4836-acb4-da76941d5461/dist-input/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/input-manifest.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/build-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/second-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/first-probe-bundle-command.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/receipt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/second-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/first-probe-meta.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/compile/target/lykn/build/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/project.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/target/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/options-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/options-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/options-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/lib/second-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/target/lykn/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/target/lykn/build/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/target/lykn/build/options-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/target/lykn/build/options-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/4fbbb02f-686e-4d4d-8e98-6f0ad8208cfa/dist-input/target/lykn/build/options-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d5adbe45-1192-4cac-8c6e-270c867b957e/esbuild-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d5adbe45-1192-4cac-8c6e-270c867b957e/compiler-version.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/target/delivery/runs/d5adbe45-1192-4cac-8c6e-270c867b957e/attempt.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/native.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/native-compile.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/native.js-run.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/public-js.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/consumer.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/public-js.js-run.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/first-probe/macros.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/macros.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/LICENSE
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/mod.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/deno.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/.build-stamp
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/mod.lykn
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/macros.d.ts
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/package.json
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/mod.js
+target/companion producer tests/a037d13f-c797-4040-beae-09d0e056d7dd/source checkout with spaces/relocated helper change/current/second-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-5.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-5.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-8-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-6.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-2-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-3-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-6-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file.public.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-0-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-4-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-1-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette.public.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-8.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-4-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-1-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-5-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-8.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-3-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-6-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-7-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-4.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-4.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-5-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-0-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-4-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-native-compile.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-2-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-7-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-3.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-6-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-3.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-0.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/producer.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-8-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-3-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-1.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-2-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette.native.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file.native.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-2.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-2.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-1-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-5-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-0-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-6-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-7-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-2-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file.native.js-run.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file.public.js-run.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-4-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-2.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-0-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-5-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-1.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-1.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-0-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-0.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-5-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-1-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-0.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-native-compile.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-3.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-8-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-2-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-3-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-4.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-1-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-4-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-0-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-7.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-7.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-8-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-6-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-3-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-2-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette.native.js-run.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-7-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-6-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-3-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette.public.js-run.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-6.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-6.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-5.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/schema-5-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/palette-1-native.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/file-4-public.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/mod.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/.build-stamp
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/macros.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/package.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/palette-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/mod.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/.build-stamp
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/macros.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/package.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/current/file-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/project.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/companion-workspace.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/named-options/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/file-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/palette-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/unrelated/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/unrelated/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/unrelated/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/palette-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/palette-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/palette-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/file-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/file-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/file-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/named-options/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/named-options/README.md
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/lib/named-options/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/esbuild-version.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compiler-version.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/file-probe-bundle-command.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/input-manifest.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/build-command.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-command.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/palette-probe-bundle-command.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/attempt.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/receipt.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/palette-probe-meta.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/project.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/file-probe-meta.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/named-options/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/file-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/palette-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/palette-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/palette-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/palette-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/file-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/file-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/file-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/named-options/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/named-options/README.md
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/lib/named-options/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/named-options/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/file-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/palette-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/palette-probe/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/palette-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/file-probe/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/file-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/named-options/mod.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/compile/target/lykn/build/named-options/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/project.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/target/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/named-options/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/file-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/palette-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/palette-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/palette-probe/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/palette-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/palette-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/palette-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/file-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/file-probe/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/file-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/file-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/file-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/named-options/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/named-options/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/named-options/README.md
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/lib/named-options/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/target/lykn/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/target/lykn/build/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/target/lykn/build/named-options/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/target/lykn/build/named-options/mod.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/runs/a81ebc0c-f900-40f5-b15b-5fb3a383aa98/dist-input/target/lykn/build/named-options/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/named-options/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/project.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/mod.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/.build-stamp
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/macros.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/package.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/palette-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/macros.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/LICENSE
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/mod.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/.build-stamp
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/mod.lykn
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/macros.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/package.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/mod.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/file-probe/macros.js
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/named-options/mod.d.ts
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/named-options/deno.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/named-options/.build-stamp
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/named-options/package.json
+target/named-options-tests/0fac000e-c7a3-43d8-ad9b-af1b719d662c/source with spaces/target/named-options-proof/current/named-options/mod.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-5ebfa9a0-e9d9-4089-b53e-66b86826e62e-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-74e2e594-9701-4773-a253-17219072959c-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-74e2e594-9701-4773-a253-17219072959c-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-default.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.stripped.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-default-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.native.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-520e9b3f-e63c-40f4-b98d-e660b1e712ac-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.native.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-0fdb6325-6e05-4367-949e-99df1c4caea3-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.stripped.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-5ebfa9a0-e9d9-4089-b53e-66b86826e62e.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-16a5d70c-1310-435f-98dd-120b54bde52e-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.public.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.native.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.native.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.public.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.public.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.native.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.stripped.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.stripped.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/producer.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-default.stripped.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.public.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-e0bee0ae-b810-46ae-bd8a-1c2b68750631-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.stripped.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.stripped.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-0fdb6325-6e05-4367-949e-99df1c4caea3-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-99a0bc4e-ff95-4118-9dea-3dadb778f85d-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-520e9b3f-e63c-40f4-b98d-e660b1e712ac-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.public.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/browser.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-default.native.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.public.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-16a5d70c-1310-435f-98dd-120b54bde52e.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.native.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-99a0bc4e-ff95-4118-9dea-3dadb778f85d-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-explicit.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-520e9b3f-e63c-40f4-b98d-e660b1e712ac.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/denied.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-explicit.stripped.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-327892eb-b40d-4861-91aa-691242890f97.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.stripped.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/text.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.native.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-e0bee0ae-b810-46ae-bd8a-1c2b68750631.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-0fdb6325-6e05-4367-949e-99df1c4caea3.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-327892eb-b40d-4861-91aa-691242890f97-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-327892eb-b40d-4861-91aa-691242890f97-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-explicit.native.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-e0bee0ae-b810-46ae-bd8a-1c2b68750631-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.stripped.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-5ebfa9a0-e9d9-4089-b53e-66b86826e62e-native.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/errors.native.js-compile.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/bytes.bin
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/pending-sync-explicit-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/matrix.stripped.js-run.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/mock.native.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-74e2e594-9701-4773-a253-17219072959c.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-16a5d70c-1310-435f-98dd-120b54bde52e-public.txt
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/invalid-99a0bc4e-ff95-4118-9dea-3dadb778f85d.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/macros.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/LICENSE
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/mod.d.ts
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/deno.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/.build-stamp
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/README.md
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/mod.lykn
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/macros.d.ts
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/package.json
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/mod.js
+target/fs-read-tests/54345197-0f7a-479f-97b1-b1766add66f1/current/fs/macros.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a1e45f93-6637-4faa-9d74-f686cf5c5e63-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-async.native.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-69dc1a81-8999-4005-8383-93cfc4084a7b-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-efe3b115-d5d1-42fb-a961-c11926e04378.json-missing.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a1e45f93-6637-4faa-9d74-f686cf5c5e63-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-e5f83089-2eae-4032-b9c7-e6b376893f9b.json-missing.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-c28a6b15-b9eb-4823-ba8d-25637d090c06-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.stripped.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-9b48cce2-f170-46cf-9382-a98d07c20ff4.json-malformed.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-9b48cce2-f170-46cf-9382-a98d07c20ff4.json-missing.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.native.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.native.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-efe3b115-d5d1-42fb-a961-c11926e04378.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.stripped.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-e5f83089-2eae-4032-b9c7-e6b376893f9b.json.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-7028af82-f55a-4a95-891f-46761de04a9c.json.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8c46b17f-5054-4146-9f56-7bb99f4303f5.json-missing.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-e5f83089-2eae-4032-b9c7-e6b376893f9b.json-malformed.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a67ce6eb-ed29-42a0-bd50-1a45011e4904-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-30288fe7-43eb-44c6-ba7e-1e6ae00159c4-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-36771eaa-c87d-4108-9f77-db3baaf406c5-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/source.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8c46b17f-5054-4146-9f56-7bb99f4303f5.json.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-e5f83089-2eae-4032-b9c7-e6b376893f9b.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-9b48cce2-f170-46cf-9382-a98d07c20ff4.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8c46b17f-5054-4146-9f56-7bb99f4303f5.json-malformed.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.public.js-run.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-37218287-467f-4ba4-bd2c-f6185ae52c10-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-89c50a85-bb7e-4f64-a71c-b469012b1516/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-36771eaa-c87d-4108-9f77-db3baaf406c5.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-69dc1a81-8999-4005-8383-93cfc4084a7b.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-36771eaa-c87d-4108-9f77-db3baaf406c5-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9213086f-f598-4136-a1e4-7a03aba3bb65.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.native.js-run.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-1ac58dd3-0d5c-4918-819d-f6f1682c4fd5-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-sync.stripped.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.stripped.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/producer.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a1e45f93-6637-4faa-9d74-f686cf5c5e63-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-37218287-467f-4ba4-bd2c-f6185ae52c10-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-1ac58dd3-0d5c-4918-819d-f6f1682c4fd5-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-30288fe7-43eb-44c6-ba7e-1e6ae00159c4-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.public.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-36771eaa-c87d-4108-9f77-db3baaf406c5-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9ddb1a8e-7894-4d8b-b7f2-05c2754d13f6-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a67ce6eb-ed29-42a0-bd50-1a45011e4904-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-async.stripped.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-30288fe7-43eb-44c6-ba7e-1e6ae00159c4-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.stripped.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a1e45f93-6637-4faa-9d74-f686cf5c5e63.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8394ef6e-4d9d-4fc7-ab14-1582d631555c.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.public.js-run.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9ddb1a8e-7894-4d8b-b7f2-05c2754d13f6-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.public.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-69dc1a81-8999-4005-8383-93cfc4084a7b-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.native.js-run.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-746869a1-93b9-428b-9842-0b27799b9229/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-69dc1a81-8999-4005-8383-93cfc4084a7b-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9213086f-f598-4136-a1e4-7a03aba3bb65-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-sync.native.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-7028af82-f55a-4a95-891f-46761de04a9c.json-malformed.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-7028af82-f55a-4a95-891f-46761de04a9c.json-missing.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-9b48cce2-f170-46cf-9382-a98d07c20ff4.json.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-sync.public.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8394ef6e-4d9d-4fc7-ab14-1582d631555c.json-malformed.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-1ac58dd3-0d5c-4918-819d-f6f1682c4fd5.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-async.native.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-7028af82-f55a-4a95-891f-46761de04a9c.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.stripped.js-run.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.native.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a67ce6eb-ed29-42a0-bd50-1a45011e4904-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9213086f-f598-4136-a1e4-7a03aba3bb65-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9ddb1a8e-7894-4d8b-b7f2-05c2754d13f6.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-a67ce6eb-ed29-42a0-bd50-1a45011e4904.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-efe3b115-d5d1-42fb-a961-c11926e04378.json.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-829b6e82-01a6-4feb-bff5-8eea2fee1006/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8394ef6e-4d9d-4fc7-ab14-1582d631555c.json.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-c28a6b15-b9eb-4823-ba8d-25637d090c06-stripped.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8394ef6e-4d9d-4fc7-ab14-1582d631555c.json-missing.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-async.public.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-37218287-467f-4ba4-bd2c-f6185ae52c10.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-sync.stripped.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-c28a6b15-b9eb-4823-ba8d-25637d090c06-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/malformed.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-sync.native.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-8c46b17f-5054-4146-9f56-7bb99f4303f5.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-sync.stripped.d.ts
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-c28a6b15-b9eb-4823-ba8d-25637d090c06.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/result-efe3b115-d5d1-42fb-a961-c11926e04378.json-malformed.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9ddb1a8e-7894-4d8b-b7f2-05c2754d13f6-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/matrix.stripped.js-run.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-sync.native.d.ts
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/json-async.stripped.js-compile.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/mock.native.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-9213086f-f598-4136-a1e4-7a03aba3bb65-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-1ac58dd3-0d5c-4918-819d-f6f1682c4fd5-native.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-37218287-467f-4ba4-bd2c-f6185ae52c10-public.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/invalid-30288fe7-43eb-44c6-ba7e-1e6ae00159c4.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/async.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/awaited.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/forward.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/reverse.bin
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/bytes.bin
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/reverse.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-53a6765c-693f-4312-aea6-0bb0ac8e2125/exclusive.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/async.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/awaited.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/forward.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/reverse.bin
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/bytes.bin
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/reverse.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-6890c98f-e495-472e-b279-bb7954291c70/exclusive.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/macros.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/LICENSE
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/mod.d.ts
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/deno.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/.build-stamp
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/README.md
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/mod.lykn
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/macros.d.ts
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/package.json
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/mod.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/current/fs/macros.js
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/async.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/awaited.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/forward.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/reverse.bin
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/bytes.bin
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/reverse.txt
+target/fs-write-tests/08416140-c352-4493-b73c-ae48becdca04/runtime-aacd8f97-2922-44c1-9db5-832d55fbc133/exclusive.txt
+target/fs/
+target/fs/current/
+target/fs/runs/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/esbuild-version.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compiler-version.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/input-manifest.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/build-command.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-command.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/attempt.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/fs-bundle-command.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/receipt.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/project.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/fs-meta.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/named-options/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/fs/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/fs/macros.lykn
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/fs/deno.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/fs/README.md
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/fs/mod.lykn
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/named-options/deno.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/named-options/README.md
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/lib/named-options/mod.lykn
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/build/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/build/named-options/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/build/fs/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/build/fs/mod.js
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/build/fs/macros.js
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/build/named-options/mod.d.ts
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/compile/target/lykn/build/named-options/mod.js
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/project.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/target/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/named-options/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/fs/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/fs/macros.lykn
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/fs/LICENSE
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/fs/deno.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/fs/README.md
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/fs/mod.lykn
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/fs/macros.js
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/named-options/LICENSE
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/named-options/deno.json
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/named-options/README.md
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/lib/named-options/mod.lykn
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/target/lykn/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/target/lykn/build/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/target/lykn/build/named-options/
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/target/lykn/build/named-options/mod.d.ts
+target/fs/runs/31f20ba5-28a0-4d4e-810b-f07d4d9c1bc7/dist-input/target/lykn/build/named-options/mod.js
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/esbuild-version.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compiler-version.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/input-manifest.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/build-command.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-command.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/attempt.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/fs-bundle-command.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/receipt.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/project.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/fs-meta.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/named-options/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/fs/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/fs/macros.lykn
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/fs/deno.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/fs/README.md
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/fs/mod.lykn
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/named-options/deno.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/named-options/README.md
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/lib/named-options/mod.lykn
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/build/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/build/named-options/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/build/fs/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/build/fs/mod.js
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/build/fs/macros.js
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/build/named-options/mod.d.ts
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/compile/target/lykn/build/named-options/mod.js
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/project.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/target/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/named-options/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/fs/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/fs/macros.lykn
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/fs/LICENSE
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/fs/deno.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/fs/README.md
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/fs/mod.lykn
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/fs/macros.js
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/named-options/LICENSE
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/named-options/deno.json
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/named-options/README.md
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/lib/named-options/mod.lykn
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/target/lykn/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/target/lykn/build/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/target/lykn/build/named-options/
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/target/lykn/build/named-options/mod.d.ts
+target/fs/runs/2568619a-8523-462c-9b37-60a7deff6321/dist-input/target/lykn/build/named-options/mod.js
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/esbuild-version.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compiler-version.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/input-manifest.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/build-command.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-command.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/attempt.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/fs-bundle-command.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/receipt.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/project.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/fs-meta.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/named-options/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/fs/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/fs/macros.lykn
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/fs/deno.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/fs/README.md
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/fs/mod.lykn
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/named-options/deno.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/named-options/README.md
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/lib/named-options/mod.lykn
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/build/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/build/named-options/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/build/fs/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/build/fs/mod.js
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/build/fs/macros.js
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/build/named-options/mod.d.ts
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/compile/target/lykn/build/named-options/mod.js
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/project.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/target/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/named-options/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/fs/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/fs/macros.lykn
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/fs/LICENSE
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/fs/deno.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/fs/README.md
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/fs/mod.lykn
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/fs/macros.js
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/named-options/LICENSE
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/named-options/deno.json
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/named-options/README.md
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/lib/named-options/mod.lykn
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/target/lykn/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/target/lykn/build/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/target/lykn/build/named-options/
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/target/lykn/build/named-options/mod.d.ts
+target/fs/runs/5901de46-1986-4065-a470-33eaa7d61e8f/dist-input/target/lykn/build/named-options/mod.js
+target/fs/current/named-options/
+target/fs/current/project.json
+target/fs/current/fs/
+target/fs/current/fs/macros.lykn
+target/fs/current/fs/LICENSE
+target/fs/current/fs/mod.d.ts
+target/fs/current/fs/deno.json
+target/fs/current/fs/.build-stamp
+target/fs/current/fs/README.md
+target/fs/current/fs/mod.lykn
+target/fs/current/fs/macros.d.ts
+target/fs/current/fs/package.json
+target/fs/current/fs/mod.js
+target/fs/current/fs/macros.js
+target/fs/current/named-options/mod.d.ts
+target/fs/current/named-options/deno.json
+target/fs/current/named-options/.build-stamp
+target/fs/current/named-options/package.json
+target/fs/current/named-options/mod.js

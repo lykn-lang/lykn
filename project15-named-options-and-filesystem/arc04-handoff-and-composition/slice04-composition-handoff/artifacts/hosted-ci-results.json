@@ -1,0 +1,58 @@
+{
+  "language": {
+    "conclusion": "success",
+    "headSha": "746202caef35ea18e27a3a20d7bff6b9fd4a3076",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "Documentation tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Bundle size check (DD-37)",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Layer 2: Rust integration tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Lint",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Rust + JS + lykn tests",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Publishing pipeline tests",
+        "status": "completed"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/lykn-lang/lykn/actions/runs/50462277525"
+  },
+  "book": {
+    "conclusion": "success",
+    "headSha": "33abd0697ae2aba797a30240b2accbb018ab1ee6",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "build",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "deploy",
+        "status": "completed"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/cnbbooks/lykn/actions/runs/50462275900"
+  }
+}
