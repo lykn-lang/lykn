@@ -1,5 +1,6 @@
 (import "./v4-hcon.js" (hcon-parse hcon-split hcon-merge))
 (import "./v4-request-queue.js" (make-request-queue))
+(import "./v4-triggers.js" (parse-trigger-specs))
 
 (bind version "4.0.2")
 (bind config
@@ -17,7 +18,6 @@
     :addedClass "htmx-added"
     :swappingClass "htmx-swapping"
     :settlingClass "htmx-settling"))
-(bind processed (new WeakMap))
 (bind initialized (cell false))
 (bind registered-extensions (new Set))
 (bind extension-methods (new Map))
@@ -249,7 +249,7 @@
   :body
   (if (not element:_htmx)
     (do
-      (set! element:_htmx (obj :listeners #a() :triggerSpecs #a()))
+      (set! element:_htmx (obj :listeners #a() :triggerSpecs #a() :initialized false :onInitialized false))
       (element:setAttribute "data-htmx-powered" "true")))
   element:_htmx)
 
@@ -737,21 +737,26 @@
       (trigger-event ctx:sourceElement "htmx:finally:swap" (obj :ctx ctx))))))
 
 (func cleanup
-  :args (:any element)
+  :args (:any element :any force)
   :returns :void
   :body
-  (bind record (processed:get element))
-  (if element:_htmx
-    (do
-      (trigger-event element "htmx:before:cleanup" (obj))
-      (for-of listener-info (Array:from element:_htmx:listeners)
-        (listener-info:fromElt:removeEventListener listener-info:eventName listener-info:handler))
-      (set! element:_htmx:listeners #a())
-      (set! element:_htmx:triggerSpecs #a())
-      (element:removeAttribute "data-htmx-powered")
-      (trigger-event element "htmx:after:cleanup" (obj))))
-  (if record (processed:delete element))
-  (for-of child (Array:from element:children) (cleanup child)))
+  (bind elts (Array:from (element:querySelectorAll "[data-htmx-powered]")))
+  (elts:unshift element)
+  (for-of powered elts
+    (if powered:_htmx
+      (do
+        (trigger-event powered "htmx:before:cleanup" (obj))
+        (for-of spec (Array:from powered:_htmx:triggerSpecs)
+          (do
+            (if (!= spec:interval undefined) (globalThis:clearInterval spec:interval))
+            (if (!= spec:timeout undefined) (globalThis:clearTimeout spec:timeout))
+            (if (!= spec:throttleTimeout undefined) (globalThis:clearTimeout spec:throttleTimeout))
+            (if spec:observer (spec:observer:disconnect))))
+        (for-of listener-info (Array:from powered:_htmx:listeners)
+          (listener-info:fromElt:removeEventListener listener-info:eventName listener-info:handler listener-info))
+        (powered:removeAttribute "data-htmx-powered")
+        (trigger-event powered "htmx:after:cleanup" (obj))
+        (if force (delete powered:_htmx))))))
 
 (func htmx-state
   :args (:any element)
@@ -985,8 +990,8 @@
   (bind element ctx:sourceElement)
   (bind event ctx:sourceEvent)
   (if (not element:isConnected) (return null))
-  (if (modifier-link-click? element event) (return null))
-  (if (should-cancel? element event) (event:preventDefault))
+  (if (modifier-link-click? event) (return null))
+  (if (should-cancel? event) (event:preventDefault))
   (bind query-method-pattern (new RegExp "GET|DELETE"))
   (bind uses-query-params (query-method-pattern:test ctx:request:method))
   (bind form (if uses-query-params
@@ -1039,80 +1044,332 @@
           (set! ctx:request:body (new URLSearchParams ctx:request:body))))
       (await (issue-request ctx))))))
 
+(func extract-trigger-filter
+  :args (:string name)
+  :returns :array
+  :body
+  (bind match (name:match (new RegExp "^([^\\[]*)\\[([^\\]]*)]")))
+  (if match
+    #a((get match 1) (get match 2))
+    #a(name null)))
+
+(func remove-trigger-listeners
+  :args (:any spec)
+  :returns :void
+  :body
+  (for-of info (Array:from spec:listeners)
+    (info:fromElt:removeEventListener info:eventName info:handler info)))
+
+(func ignored-element?
+  :args (:any element)
+  :returns :boolean
+  :body
+  (bind current (cell element))
+  (bind ignored (cell false))
+  (while (and (express current) (not (express ignored)))
+    (do
+      (bind candidate (express current))
+      (if (attr-name candidate "hx-ignore")
+        (reset! ignored true)
+        (reset! current candidate:parentElement))))
+  (express ignored))
+
+(func hx-on-attribute-names
+  :args (:any element)
+  :returns :array
+  :body
+  (bind native-prefix (maybe-adjust-meta-character "hx-on"))
+  (bind alias-prefix (if config:prefix
+    (native-prefix:replace (new RegExp "^hx-") config:prefix)
+    null))
+  (bind matches (array))
+  (for-of attribute-name (Array:from (element:getAttributeNames))
+    (if (or (attribute-name:startsWith native-prefix)
+        (and alias-prefix (attribute-name:startsWith alias-prefix)))
+      (matches:push attribute-name)))
+  matches)
+
+(func on-trigger
+  :args (:any element :string spec-string :function handler)
+  :returns :void
+  :body
+  (bind specs (parse-trigger-specs spec-string))
+  (bind prop (htmx-prop element))
+  (for-of spec specs
+    (do
+      (set! spec:listeners #a())
+      (prop:triggerSpecs:push spec)
+      (bind filter-parts (extract-trigger-filter spec:name))
+      (bind event-name (cell (get filter-parts 0)))
+      (bind filter (get filter-parts 1))
+      (bind from-elements (if (= spec:from "outside")
+        #a(document)
+        (if (and spec:from (!= spec:from "self"))
+          (find-all-ext element spec:from null)
+          #a(element))))
+      (if (or (= (express event-name) "intersect") (= (express event-name) "revealed"))
+        (reset! event-name "intersect"))
+      (bind inner (fn (:any event)
+        (do
+          (if (or spec:halt spec:prevent) (event:preventDefault))
+          (if (or spec:halt spec:stop spec:consume) (event:stopPropagation))
+          (if spec:changed
+            (do
+              (bind state (htmx-state element))
+              (if (not state:changedValues) (set! state:changedValues (new WeakMap)))
+              (bind target event:target)
+              (if (and target (!= target:type "checkbox") (!= target:type "radio"))
+                (do
+                  (if (and (state:changedValues:has target)
+                      (= (state:changedValues:get target) target:value))
+                    (return null))
+                  (state:changedValues:set target target:value)))))
+          (if spec:once (remove-trigger-listeners spec))
+          (handler event))))
+      (bind timed (cell inner))
+      (if spec:delay
+        (reset! timed (fn (:any event)
+          (do
+            (if (!= spec:timeout undefined) (globalThis:clearTimeout spec:timeout))
+            (set! spec:timeout (globalThis:setTimeout (fn ()
+              (inner event)) (parse-interval spec:delay))))))
+        null)
+      (if (and (not spec:delay) spec:throttle)
+        (reset! timed (fn (:any event)
+          (if spec:throttled
+            (set! spec:throttledEvent event)
+            (do
+              (set! spec:throttled true)
+              (inner event)
+              (set! spec:throttleTimeout (globalThis:setTimeout (fn ()
+                (do
+                  (set! spec:throttled false)
+                  (if spec:throttledEvent
+                    (do
+                      (bind trailing-event spec:throttledEvent)
+                      (set! spec:throttledEvent null)
+                      ((express timed) trailing-event)))
+                  null))
+                (parse-interval spec:throttle))))))))
+      (bind guarded (fn (:any event)
+        (do
+          (if (should-cancel? event) (event:preventDefault))
+          (if (and (= spec:from "self") (!= event:target element)) (return null))
+          (if (and (= spec:from "outside") (element:contains event:target)) (return null))
+          (if (and spec:target
+              (or (not event:target)
+                (or (not event:target:matches)
+                  (not (event:target:matches spec:target)))))
+            (return null))
+          (if filter
+            (do
+              (bind event-values (obj))
+              (bind letter-pattern (new RegExp "^[a-z]+$" "i"))
+              (for-in key event
+                (if (letter-pattern:test key) (set-symbol! event-values key (get event key))))
+              (if (not (execute-guest element event-values filter true false)) (return null))))
+          (if (!= (express event-name) "every")
+            (for-of other specs
+              (do
+                (if (!= other:timeout undefined) (globalThis:clearTimeout other:timeout))
+                (set! other:throttledEvent null))))
+          ((express timed) event))))
+      (set! spec:handler guarded)
+      (if (or (= (express event-name) "intersect") (= (get filter-parts 0) "revealed"))
+        (do
+          (bind options (obj :rootMargin spec:rootMargin))
+          (if spec:root
+            (do
+              (bind roots (find-all-ext element spec:root null))
+              (if (> roots:length 0) (set! options:root (get roots 0)))))
+          (if spec:threshold (set! options:threshold (Number:parseFloat spec:threshold)))
+          (set! spec:observer (new IntersectionObserver (fn (:array entries)
+            (for-of entry entries
+              (if entry:isIntersecting
+                (do
+                  (public-trigger entry:target "intersect" (obj) false)
+                  (if (= (get filter-parts 0) "revealed") (spec:observer:disconnect))
+                  (return null))))) options))
+          (for-of from-element from-elements (spec:observer:observe from-element)))
+        null)
+      (if (= (express event-name) "every")
+        (do
+          (bind interval-key (cell null))
+          (for-of key (Object:keys spec)
+            (if (and (= (express interval-key) null) (!= key "name")) (reset! interval-key key)))
+          (set! spec:interval (globalThis:setInterval (fn ()
+            (if element:isConnected
+              (trigger-event element "every" (obj) false)
+              (globalThis:clearInterval spec:interval)))
+            (parse-interval (express interval-key))))))
+      (if (= (express event-name) "load")
+        (guarded (new CustomEvent "load"))
+        (for-of from-element from-elements
+          (do
+            (bind info (obj :fromElt from-element :eventName (express event-name)
+              :handler guarded :capture (if spec:capture true false)
+              :passive (if spec:passive true false)))
+            (prop:listeners:push info)
+            (spec:listeners:push info)
+            (from-element:addEventListener (express event-name) guarded info)))))))
+
+(func default-trigger-spec
+  :args (:any element)
+  :returns :string
+  :body
+  (if (element:matches "form")
+    "submit"
+    (if (element:matches "input:not([type=button]):not([type=submit]),select,textarea")
+      "change"
+      "click")))
+
+(func initialize-triggers
+  :args (:any element :function handler)
+  :returns :void
+  :body
+  (bind declared (inherited-attr element "hx-trigger" false))
+  (on-trigger element (if declared declared (default-trigger-spec element)) handler))
+
+(func make-hx-on-handler
+  :args (:any element :string source)
+  :returns :function
+  :body
+  (async (fn (:any event)
+    (try
+      (bind code (template "with(event?.detail||{}){" source "}"))
+      (await (execute-guest element (obj :event event) code false true))
+      (catch error
+        (if (!= (typeof error) "symbol")
+          (trigger-event element "htmx:error" (obj :error error))
+          null))))))
+
+(func handle-hx-on-attributes
+  :args (:any element)
+  :returns :void
+  :body
+  (if (and element:_htmx element:_htmx:onInitialized) (return null))
+  (bind attribute-names (hx-on-attribute-names element))
+  (if (= attribute-names:length 0) (return null))
+  (bind native-prefix (maybe-adjust-meta-character "hx-on"))
+  (bind alias-prefix (if config:prefix
+    (native-prefix:replace (new RegExp "^hx-") config:prefix)
+    null))
+  (bind meta-character (if config:metaCharacter config:metaCharacter ":"))
+  (bind prop (htmx-prop element))
+  (set! prop:onInitialized true)
+  (for-of attribute-name attribute-names
+    (do
+      (bind matched-prefix (if (attribute-name:startsWith native-prefix)
+        native-prefix
+        (if (and alias-prefix (attribute-name:startsWith alias-prefix)) alias-prefix null)))
+      (if matched-prefix
+        (do
+          (bind remainder (attribute-name:slice matched-prefix:length))
+          (bind value (element:getAttribute attribute-name))
+          (if (= remainder "")
+            (for-of part (value:split (new RegExp ";(?=[^;]*->)"))
+              (do
+                (bind arrow (part:indexOf "->"))
+                (if (!= arrow -1)
+                  (do
+                    (bind trigger-part (part:slice 0 arrow))
+                    (bind code-part (part:slice (+ arrow 2)))
+                    (on-trigger element (trigger-part:trim)
+                      (make-hx-on-handler element (code-part:trim)))))))
+            (if (= (remainder:slice 0 1) meta-character)
+              (do
+                (bind event-name (cell (remainder:slice 1)))
+                (bind raw-event-name (express event-name))
+                (if (= (raw-event-name:slice 0 1) meta-character)
+                  (reset! event-name (template "htmx" meta-character (raw-event-name:slice 1))))
+                (on-trigger element (express event-name) (make-hx-on-handler element value))))))))))
+
 (func process-element
   :args (:any element)
   :returns :void
   :body
-  (bind info (action-info element))
-  (bind old (processed:get element))
-  (bind ignored (or (!= (element:closest "[hx-ignore]") null)
-    (!= (element:closest "[data-hx-ignore]") null)))
+  (bind ignored (ignored-element? element))
   (if ignored
     null
-    (if old
-      null
-      (if info
-      (do
-        (bind event-name (if (element:matches "form") "submit" (if (element:matches "input,select,textarea") "change" "click")))
-        (bind listener (async (fn (:any event)
-          (try
-            (bind ctx (create-request-context element event))
-            (if ctx (await (handle-trigger-event ctx)) null)
-            (catch error (trigger-event element "htmx:error" (obj :error error)))))))
-        (bind prop (htmx-prop element))
-        (element:addEventListener event-name listener)
-        (prop:listeners:push (obj :fromElt element :eventName event-name :handler listener))
-        (processed:set element (obj :event event-name :listener listener)))))))
+    (do
+      (bind info (action-info element))
+      (bind existing element:_htmx)
+      (if (and info (not (and existing existing:initialized)))
+        (if (trigger-event element "htmx:before:init" (obj))
+          (do
+            (bind prop (htmx-prop element))
+            (set! prop:initialized true)
+            (bind request-handler (async (fn (:any event)
+              (try
+                (bind ctx (create-request-context element event))
+                (if ctx (await (handle-trigger-event ctx)) null)
+                (catch error (trigger-event element "htmx:error" (obj :error error)))))))
+            (initialize-triggers element request-handler)
+            (trigger-event element "htmx:after:init" (obj))))))))
 
 (func process
-  :args (:any root)
+  :args (:any root :any force)
   :returns :void
   :body
-  (if root
-    (if (= root:nodeType 1)
+  (if (not root) (return null))
+  (if (not root:isConnected) (return null))
+  (if (!= root:nodeType 1)
+    (do
+      (for-of child (Array:from (?? root:children #a())) (process child force))
+      (return null)))
+  (if force (cleanup root true))
+  (if (ignored-element? root) (return null))
+  (if (not (trigger-event root "htmx:before:process" (obj))) (return null))
+  (for-of element (query-elt-and-descendants root "*")
+    (if (and element:isConnected (not (ignored-element? element)))
       (do
-        (if (trigger-event root "htmx:before:process" (obj))
-          (do
-            (process-element root)
-            (for-of element (Array:from (root:querySelectorAll "*")) (process-element element))
-            (trigger-event root "htmx:after:process" (obj)))))
-      (if (= root:nodeType 9)
-        (process root:body)
-        (if root:children
-          (for-of child (Array:from root:children) (process child))
-          null)))))
+        (bind hx-on-names (hx-on-attribute-names element))
+        (if (or (= element root) (> hx-on-names:length 0))
+          (if (trigger-event element "htmx:before:on:init" (obj))
+            (handle-hx-on-attributes element))))))
+  (for-of element (query-elt-and-descendants root "*")
+    (if (and element:isConnected (not (ignored-element? element)))
+      (process-element element)))
+  (trigger-event root "htmx:after:process" (obj)))
 
 (func modifier-link-click?
-  :args (:any element :any event)
+  :args (:any event)
   :returns :boolean
   :body
-  (and (= event:type "click")
-    (or event:ctrlKey event:metaKey event:shiftKey)
-    (!= (element:closest "a[href]") null)))
+  (bind element event:currentTarget)
+  (if (not element)
+    false
+    (if (and (= event:type "click") (or event:ctrlKey event:metaKey event:shiftKey)
+        element:closest)
+      (!= (element:closest "a[href]") null)
+      false)))
 
 (func should-cancel?
-  :args (:any element :any event)
+  :args (:any event)
   :returns :boolean
   :body
-  (if (= event:type "submit")
-    (element:matches "form")
-    (if (and (= event:type "click") (= event:button 0))
-      (do
-        (bind button (element:closest "button,input[type=submit],input[type=image]"))
-        (bind form (if button (if button:form button:form (button:closest "form")) null))
-        (bind submit-button (and button (not button:disabled) form
-          (or (= button:type "submit") (= button:type "image")
-            (and (= button:tagName "BUTTON") (= button:type "")))))
-        (if submit-button
-          true
-          (do
-            (bind link (element:closest "a"))
-            (if (and link link:href)
-              (do
-                (bind href (link:getAttribute "href"))
-                (not (and href (href:startsWith "#") (> href:length 1))))
-              false))))
-      false)))
+  (bind element event:currentTarget)
+  (if (not element)
+    false
+    (if (= event:type "submit")
+      (if element:matches (element:matches "form") false)
+      (if (and (= event:type "click") (= event:button 0))
+        (do
+          (bind button (if element:closest (element:closest "button,input[type=submit],input[type=image]") null))
+          (bind form (if button (if button:form button:form (button:closest "form")) null))
+          (bind submit-button (and button (not button:disabled) form
+            (or (= button:type "submit") (= button:type "image")
+              (and (= button:tagName "BUTTON") (= button:type "")))))
+          (if submit-button
+            true
+            (do
+              (bind link (if element:closest (element:closest "a") null))
+              (if (and link link:href)
+                (do
+                  (bind href (link:getAttribute "href"))
+                  (not (and href (href:startsWith "#") (> href:length 1))))
+                false))))
+        false))))
 
 (func initialize
   :returns :void
@@ -1132,7 +1389,9 @@
   :HCON hcon
   :attributeValue attribute-value-api
   :htmxProp htmx-prop
-  :triggerHtmxEvent trigger-event))
+  :triggerHtmxEvent trigger-event
+  :parseTriggerSpecs parse-trigger-specs
+  :onTrigger on-trigger))
 (bind htmx (obj :version version :config config :process process :__HCON hcon
   :registerExtension register-extension
   :trigger public-trigger

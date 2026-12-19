@@ -1,0 +1,27 @@
+(import "./v4-hcon.js" (hcon-parse hcon-split))
+
+(func parse-trigger-specs
+  :args (:string spec-string)
+  :returns :array
+  :body
+  (bind specs (array))
+  (for-of part (hcon-split spec-string)
+    (do
+      (bind normalized (part:replace
+        (new RegExp "^\\s*every\\s+(\\S+?)\\s*(\\[[^\\]]*\\])")
+        "every$2 $1"))
+      (bind match (normalized:match
+        (new RegExp "^\\s*(\\S+\\[[^\\]]*\\]|\\S+)\\s*(.*?)\\s*$")))
+      (bind name (if match (get match 1) null))
+      (if name
+        (do
+          (bind unterminated-pattern (new RegExp "\\[[^\\]]*$"))
+          (if (unterminated-pattern:test name)
+            (throw (+ "unterminated:" name)))
+          (bind modifiers (hcon-parse (get match 2)))
+          (bind entries #a(#a("name" name)))
+          (for-of pair (Object:entries modifiers) (entries:push pair))
+          (specs:push (Object:fromEntries entries))))))
+  specs)
+
+(exports parse-trigger-specs)

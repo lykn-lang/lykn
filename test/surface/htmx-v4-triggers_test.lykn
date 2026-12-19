@@ -1,0 +1,48 @@
+(import-macros "testing" (test is-equal is-thrown))
+(import "htmx/v4-triggers.js" (parse-trigger-specs))
+
+(test "trigger parser preserves event names and literal option values"
+  (is-equal (parse-trigger-specs "click") #a((obj :name "click")))
+  (is-equal (parse-trigger-specs "click delay:100ms throttle:200ms once")
+    #a((obj :name "click" :delay "100ms" :throttle "200ms" :once true)))
+  (is-equal (parse-trigger-specs "click from:#other target:.item consume changed")
+    #a((obj :name "click" :from "#other" :target ".item" :consume true :changed true)))
+  (is-equal (parse-trigger-specs "click, change")
+    #a((obj :name "click") (obj :name "change"))))
+
+(test "trigger parser relocates every filters and retains interval option shape"
+  (bind plain (get (parse-trigger-specs "every 1s") 0))
+  (is-equal plain:name "every")
+  (is-equal (Object:keys plain) #a("name" "1s"))
+  (is-equal (get plain "1s") true)
+  (bind filtered (get (parse-trigger-specs "every 1s [ready === true]") 0))
+  (is-equal filtered:name "every[ready === true]")
+  (is-equal (Object:keys filtered) #a("name" "1s"))
+  (is-equal (get filtered "1s") true)
+  (bind adjacent (get (parse-trigger-specs "every 1s[ready === true]") 0))
+  (is-equal adjacent:name "every[ready === true]")
+  (is-equal (Object:keys adjacent) #a("name" "1s"))
+  (is-equal (get adjacent "1s") true))
+
+(test "trigger parser skips empty parts and preserves quoted selector values"
+  (is-equal (parse-trigger-specs " , click,,, change, ")
+    #a((obj :name "click") (obj :name "change")))
+  (is-equal (parse-trigger-specs "pointerenter from:\".grid, .brick\" throttle:50ms")
+    #a((obj :name "pointerenter" :from ".grid, .brick" :throttle "50ms")))
+  (is-equal (parse-trigger-specs "click from:<ul > li:not(.a, .b)/>, change")
+    #a((obj :name "click" :from "ul > li:not(.a, .b)") (obj :name "change"))))
+
+(test "trigger parser preserves nested and quoted modifier keys"
+  (is-equal (parse-trigger-specs "click user.id:42")
+    #a((obj :name "click" :user (obj :id 42))))
+  (is-equal (get (get (parse-trigger-specs "click \"user.id\":42") 0) "user.id") 42)
+  (is-equal (parse-trigger-specs "   ") #a())
+  (is-equal (parse-trigger-specs "") #a()))
+
+(test "trigger parser throws the upstream malformed filter value"
+  (bind thrown (cell null))
+  (try
+    (parse-trigger-specs "click[ctrlKey")
+    (catch error (reset! thrown error)))
+  (is-equal (express thrown) "unterminated:click[ctrlKey")
+  (is-thrown (parse-trigger-specs "click[ctrlKey")))
