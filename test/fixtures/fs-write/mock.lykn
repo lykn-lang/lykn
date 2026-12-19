@@ -1,0 +1,17 @@
+(import-macros "./current/fs/mod.lykn" (write-file))
+(bind thrown (new Error "host"))
+(bind calls #a())
+(bind Deno
+      (obj :writeTextFileSync
+             (fn
+               (:string path :string data :any options)
+               (calls:push #a(path data options))
+               (throw thrown))))
+(try
+  (write-file :data "payload" :path "target" :mode :sync :if-exists :error)
+  (throw (new Error "expected host failure"))
+  (catch error
+    (if (!= error thrown) (throw error))))
+(if (!= (JSON:stringify calls) "[[\"target\",\"payload\",{\"createNew\":true}]]")
+  (throw (new Error "lexical receiver or options")))
+(console:log "mock passed")

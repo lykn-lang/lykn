@@ -23,3 +23,36 @@
   (if (= mode "async") (form #a((atom "await") call)) call))
 
 (macroEnv:set "read-file" (fn ((rest :any raw)) (expand-read raw)))
+
+(func write-schema :returns :array :body
+  #a((required "path") (required "data")
+     (choice "format" #a("text" "bytes") "text")
+     (choice "mode" #a("sync" "async") "async")
+     (choice "if-exists" #a("replace" "error") "replace")))
+
+(func expand-write :args (:array raw) :returns :object :body
+  (bind parsed (parse-options raw (write-schema) "write-file"))
+  (bind format (parsed:values:get "format"))
+  (bind mode (parsed:values:get "mode"))
+  (bind policy (parsed:values:get "if-exists"))
+  (bind head
+    (if (= format "text")
+      (if (= mode "sync") "Deno:write-text-file-sync" "Deno:write-text-file")
+      (if (= mode "sync") "Deno:write-file-sync" "Deno:write-file")))
+  ;; The original operands stay outside the generated arrow's scope.
+  (bind reversed (< (parsed:order:index-of "data") (parsed:order:index-of "path")))
+  (bind path (if reversed (atom "path") (parsed:values:get "path")))
+  (bind data (if reversed (atom "data") (parsed:values:get "data")))
+  (bind options (form #a((atom "kernel:object") (form #a((atom "createNew") (atom "true"))))))
+  (bind host-call
+    (if (= policy "error") (form #a((atom head) path data options))
+                          (form #a((atom head) path data))))
+  (bind call
+    (if reversed
+      (let
+        (arrow (form #a((atom "kernel:=>") (form #a((atom "data") (atom "path"))) host-call)))
+        (form #a(arrow (parsed:values:get "data") (parsed:values:get "path"))))
+      host-call))
+  (if (= mode "async") (form #a((atom "await") call)) call))
+
+(macroEnv:set "write-file" (fn ((rest :any raw)) (expand-write raw)))

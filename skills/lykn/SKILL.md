@@ -148,6 +148,23 @@ Note: document paths are relative to the lykn project root.
 5. **Check mutation discipline**: `cell` only where genuinely needed, `!` suffix on all mutating ops
 6. **Check compiled output**: `lykn compile <file>` — output should be clean, readable JS
 
+### Optional named-option filesystem macros
+
+See `docs/guides/18-named-options.md` and
+`docs/guides/19-filesystem-macros.md` for the opt-in producer and staging
+commands. Import explicit bindings from the staged macro package.
+
+```lykn
+(import-macros "../../target/fs/current/fs/mod.lykn" ((alias read-file fs:read-file)))
+```
+
+Read and write selectors are literal keywords. Format defaults to `:text`
+and mode to `:async`, which requires module top level or an explicitly async
+callable. Writes also accept `:if-exists :replace` (default) or `:error`.
+Expansion uses direct lexical Deno calls without a runtime schema helper.
+Direct Deno promise APIs remain available when explicit promise handling is
+needed.
+
 ### Publishing a Package
 
 1. **Confirm `deno.json` has the required fields**: `name`,
@@ -545,10 +562,12 @@ function result tails, not arbitrary expression try, and leaves generators alone
       (obj :cause err)))))
 
 ;; Guard clause with contract
-(func fetch-user
-  :args (:string id)
-  :pre ((not (js:eq id null)) "id is required")
-  :body (await (fetch (template "/api/users/" id))))
+(async
+  (func fetch-user
+    :args (:string id)
+    :returns :any
+    :pre (not (js:eq id null))
+    :body (await (fetch (template "/api/users/" id)))))
 ```
 
 ---
@@ -557,7 +576,7 @@ function result tails, not arbitrary expression try, and leaves generators alone
 
 - **`(async ...)` wrapper**: marks a callable as async. **MUST**
 - **`(await expr)` unary**: await a promise in an async callable or at
-  ESM module level. Native checking rejects suspension in synchronous
+  ESM module level. Native and public compilation reject suspension in synchronous
   nested callables, formal initializers and class field initializers. A
   nested async callback has its own context. **MUST**
 - **Top-level `await`**: works directly in ESM modules. **SHOULD**

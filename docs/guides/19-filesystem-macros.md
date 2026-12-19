@@ -1,11 +1,11 @@
-# Filesystem read macro
+# Filesystem macros
 
-The optional `@lykn/fs` macro module expands `read-file` to a direct
-Deno read. Import it with an explicit alias when a qualified spelling
+The optional `@lykn/fs` macro module expands reads and writes to direct
+Deno calls. Import it with an explicit alias when a qualified spelling
 is useful.
 
 ```text
-(import-macros "../../target/fs/current/fs/mod.lykn" ((alias read-file fs:read-file)))
+(import-macros "../../target/fs/current/fs/mod.lykn" ((alias read-file fs:read-file) (alias write-file fs:write-file)))
 (console:log (fs:read-file :path "examples/surface/fs-read-file.txt" :mode :sync))
 ```
 
@@ -22,6 +22,35 @@ There is no runtime import of the macro or its schema helper.
 For example, `(fs:read-file :format :bytes :path path)` expands to an
 awaited byte read. Unknown, duplicate or missing options and dynamic
 selectors are diagnosed during expansion.
+
+## Writing
+
+`(fs:write-file :path destination :data text :mode :sync)` writes text
+synchronously. Both `:path` and `:data` are required expressions.
+The same format and mode choices apply, with text and awaited async as
+defaults. `:format :bytes` selects the byte-writing host operation.
+`:if-exists :replace` creates or replaces using the host default.
+`:if-exists :error` requests exclusive creation and fails if the file
+already exists. Host errors propagate. These operations provide no
+additional atomicity or durability guarantee.
+
+Expressions are evaluated once in their written order. When data appears
+first, expansion calls a local arrow with the original expressions as
+arguments. Awaited operands remain in the caller's context. Async writes
+require module top level or an explicitly async callable.
+
+The distinct-file examples increment a JSON object's finite numeric
+`n`, preserving the other keys. They read and validate the source before
+writing the destination. Errors retain their cause and identify both paths.
+After staging, run either example with explicit permissions for the two
+distinct files, substituting your own paths.
+
+```sh
+"$COMPILER" run --no-prompt --cached-only --allow-read="$SOURCE" --allow-write="$DESTINATION" \
+  examples/surface/increment-json-sync.lykn -- "$SOURCE" "$DESTINATION"
+"$COMPILER" run --no-prompt --cached-only --allow-read="$SOURCE" --allow-write="$DESTINATION" \
+  examples/surface/increment-json-async.lykn -- "$SOURCE" "$DESTINATION"
+```
 
 ## Local staging
 

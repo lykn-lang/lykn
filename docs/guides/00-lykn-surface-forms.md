@@ -286,14 +286,13 @@ next to the state operation it demonstrates.
 
 ## Functions
 
-Native checking validates suspension in its lexical execution region.
+Native and public compilation validate suspension in its lexical execution region.
 `await` and `for-await-of` are allowed at ESM module level and in an
 explicitly async callable. A nested synchronous callable has its own
 scope, even inside an async function. Formal initializers and class
 field initializers cannot suspend. A nested async callable inside a
 default has its own async body. The runnable `await-context` surface example
-illustrates this boundary. This diagnostic currently applies to the native
-compiler path.
+illustrates this boundary.
 
 ### func (surface) — named, with contracts
 

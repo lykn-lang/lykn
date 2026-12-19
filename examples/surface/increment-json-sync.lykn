@@ -1,0 +1,36 @@
+(import-macros
+  "../../target/fs/current/fs/mod.lykn"
+  ((alias read-file fs:read-file) (alias write-file fs:write-file)))
+(exports increment-json)
+
+(func increment-json
+  :args (:string source-path :string destination-path)
+  :returns :string
+  :body
+    (try
+      (bind raw (fs:read-file :path source-path :mode :sync))
+      (bind document (JSON:parse raw))
+      (if (or (= document null) (!= (js:typeof document) "object")
+              (Array:is-array document) (not (Number:is-finite document:n)))
+        (throw (new Error "Expected a JSON object with a finite numeric n")))
+      (bind next-n (+ document:n 1))
+      (if
+        (not (Number:is-finite next-n))
+        (throw (new Error "Incremented n is not finite")))
+      (bind updated (assoc document :n next-n))
+      (bind output (JSON:stringify updated null 2))
+      (fs:write-file :path destination-path :data output :mode :sync)
+      destination-path
+      (catch err
+        (throw (new Error
+          (template
+            "Could not increment JSON from "
+            source-path
+            " to "
+            destination-path
+            ": "
+            err)
+          (obj :cause err))))))
+
+(if (= Deno:args:length 2)
+  (console:log (increment-json (get Deno:args 0) (get Deno:args 1))))

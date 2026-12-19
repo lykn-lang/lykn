@@ -1,0 +1,62 @@
+(import-macros "./current/fs/mod.lykn" (write-file))
+(func insist :args (:any condition :string message) :returns :void :body
+  (if (not condition) (throw (new Error message))))
+(bind events #a())
+(func mark :args (:string label :any value) :returns :any :body
+  (events:push label)
+  value)
+(bind data__gensym0 "reverse.txt")
+(write-file :data (mark "data" "reverse") :path (mark "path" data__gensym0) :mode :sync)
+(insist (= (events:join ",") "data,path") "reversed order")
+(events:splice 0)
+(write-file :path (mark "path" "forward.txt") :data (mark "data" "forward") :mode :sync)
+(insist (= (events:join ",") "path,data") "forward order")
+(events:splice 0)
+(write-file :format :text :data (mark "data" "reverse")
+            :mode :sync :path (mark "path" data__gensym0))
+(insist (= (events:join ",") "data,path") "selector reversed order")
+(events:splice 0)
+(write-file :mode :sync :path (mark "path" "forward.txt")
+            :format :text :data (mark "data" "forward"))
+(insist (= (events:join ",") "path,data") "selector forward order")
+(write-file
+  :path
+  "bytes.bin"
+  :data
+  (new Uint8Array #a(0 127 255))
+  :format
+  :bytes
+  :mode
+  :sync)
+(write-file :data (new Uint8Array #a(9 8)) :path "reverse.bin" :format :bytes)
+(write-file :path "async.txt" :data "async")
+(write-file
+  :data
+  (await (Promise:resolve "awaited"))
+  :path
+  (await (Promise:resolve "awaited.txt")))
+(write-file :path "exclusive.txt" :data "created" :if-exists :error)
+(try
+  (write-file :path "exclusive.txt" :data "bad" :if-exists :error)
+  (throw (new Error "exclusive should fail"))
+  (catch error (insist (= error:name "AlreadyExists") "exclusive error")))
+(write-file :path "exclusive.txt" :data "replaced")
+(bind thrown (new Error "operand"))
+(func fail :returns :any :body (throw thrown))
+(try
+  (write-file :data (fail) :path (mark "unreachable" "bad") :mode :sync)
+  (throw (new Error "first should fail"))
+  (catch error (insist (= error thrown) "first identity")))
+(try
+  (write-file :data "unused" :path (fail) :mode :sync)
+  (throw (new Error "second should fail"))
+  (catch error (insist (= error thrown) "second identity")))
+(try
+  (write-file :path "denied.txt" :data "no" :mode :sync)
+  (throw (new Error "permission should fail"))
+  (catch error (insist (= error:name "NotCapable") "sync permission")))
+(try
+  (write-file :path "denied.txt" :data "no")
+  (throw (new Error "permission should fail"))
+  (catch error (insist (= error:name "NotCapable") "async permission")))
+(console:log "write matrix passed")

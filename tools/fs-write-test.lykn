@@ -1,0 +1,314 @@
+(import "lang/mod.js" (read expand compile))
+(import "lang/expander.js" (reset-macros reset-gensym reset-module-cache))
+(import "lang/expander-browser.js" ((alias expand browser-expand)))
+
+(func insist :args (:any condition :string message) :returns :void :body
+  (if (not condition) (throw (new Error message))))
+
+(async
+  (func command
+    :args (:string program :array args :string cwd :string log)
+    :returns :object
+    :body
+      (bind
+        proc
+        (new
+          Deno:Command
+          program
+          (obj :args args :cwd cwd :stdout "piped" :stderr "piped")))
+      (bind result (await (proc:output)))
+      (bind decoder (new TextDecoder))
+      (bind receipt
+            (obj :program program
+                 :args args
+                 :cwd cwd
+                 :code result:code
+                 :stdout (decoder:decode result:stdout)
+                 :stderr (decoder:decode result:stderr)))
+      (await (Deno:write-text-file log (JSON:stringify receipt null 2)))
+      receipt))
+
+(func public-compile :args (:string source :string path) :returns :string :body
+  (reset-macros) (reset-gensym) (reset-module-cache)
+  (compile (expand (read source) (obj :file-path path))))
+
+(func public-failure :args (:string source :string path) :returns :string :body
+  (try
+    (return (public-compile source path))
+    (catch error (return (String error)))))
+
+(async
+  (func copy-file :args (:string source :string dest) :returns :any :body
+    (await (Deno:copy-file source dest))))
+
+
+(async
+  (func suite
+    :args (:array tools)
+    :returns :any
+    :body
+      (insist
+        (= tools:length 5)
+        "Expected compiler compiler-sha compiler-source esbuild esbuild-sha")
+      (bind root (Deno:cwd))
+      (bind compiler (get tools 0))
+      (bind parent (template root "/target/fs-write-tests"))
+      (await (Deno:mkdir parent (obj :recursive true)))
+      (bind run (template parent "/" (crypto:randomUUID)))
+      (await (Deno:mkdir run))
+      (bind producer (template root "/lib/companion-producer/produce.lykn"))
+      (bind
+        produced
+        (await
+          (command
+            compiler
+            #a("run" "--no-prompt" "--cached-only" "--allow-read" "--allow-write" "--allow-run" producer "--"
+         root "fs" compiler (get tools 1) (get tools 2) (get tools 3) (get tools 4)
+         "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
+         (template Deno:build:os "/" Deno:build:arch) "fs-workspace.json")
+            root
+            (template run "/producer.json"))))
+      (insist (= produced:code 0) (template "Producer failed: " produced:stderr))
+      (await (Deno:mkdir (template run "/current")))
+      (await (Deno:mkdir (template run "/current/fs")))
+      (for-await-of
+        entry
+        (Deno:read-dir (template root "/target/fs/current/fs"))
+        (if
+          entry:isFile
+          (await
+            (copy-file
+              (template root "/target/fs/current/fs/" entry:name)
+              (template run "/current/fs/" entry:name)))))
+      (bind fixture (template root "/test/fixtures/fs-write"))
+      (for-of
+        name
+        #a("matrix" "mock")
+        (bind input (template run "/" name ".lykn"))
+        (await (copy-file (template fixture "/" name ".lykn") input))
+        (bind public-js (template run "/" name ".public.js"))
+        (Deno:write-text-file-sync
+          public-js
+          (public-compile (await (Deno:read-text-file input)) input))
+        (for-of
+          strip
+          #a(false true)
+          (bind native (template run "/" name (if strip ".stripped.js" ".native.js")))
+          (bind
+            args
+            (if
+              strip
+              #a("compile" "--strip-assertions" input "-o" native)
+              #a("compile" input "-o" native)))
+          (bind
+            result
+            (await (command compiler args run (template native "-compile.json"))))
+          (insist (= result:code 0) (template "Compile failed: " result:stderr)))
+        (for-of
+          js
+          #a((template run "/" name ".native.js") (template run "/" name ".stripped.js") public-js)
+          (bind code (await (Deno:read-text-file js)))
+          (insist
+            (and
+              (not (code:includes "import"))
+              (not (code:includes "named-options"))
+              (not (code:includes "macroEnv")))
+            "Runtime helper leaked")
+          (bind runtime (template run "/runtime-" (crypto:randomUUID)))
+          (await (Deno:mkdir runtime))
+          (bind
+            result
+            (await
+              (command
+                (Deno:execPath)
+                #a("run" "--no-prompt" "--cached-only" "--allow-write=reverse.txt,forward.txt,bytes.bin,reverse.bin,async.txt,awaited.txt,exclusive.txt" js)
+                runtime
+                (template js "-run.json"))))
+          (insist
+            (and
+              (= result:code 0)
+              (=
+                (result:stdout:trim)
+                (template
+                  (if (= name "matrix") "write matrix passed" "mock passed"))))
+            (template "Runtime failed: " result:stdout " " result:stderr))
+          (if
+            (= name "matrix")
+            (block
+              (for-of
+                pair
+                #a(#a("reverse.txt" "reverse") #a("forward.txt" "forward")
+                              #a("async.txt" "async") #a("awaited.txt" "awaited")
+                              #a("exclusive.txt" "replaced"))
+                (insist
+                  (=
+                    (await
+                      (Deno:read-text-file (template runtime "/" (get pair 0))))
+                    (get pair 1))
+                  "Written text differs"))
+              (for-of
+                pair
+                #a(#a("bytes.bin" #a(0 127 255)) #a("reverse.bin" #a(9 8)))
+                (bind
+                  bytes
+                  (await (Deno:read-file (template runtime "/" (get pair 0)))))
+                (insist
+                  (=
+                    (JSON:stringify (Array:from bytes))
+                    (JSON:stringify (get pair 1)))
+                  "Written bytes differ"))))))
+      (for-of
+        pair
+        #a(
+      #a("(write-file)" "write-file: missing :path")
+      #a("(write-file :path 1)" "write-file: missing :data")
+      #a("(write-file :path 1 :data 2 :data 3)" "write-file: duplicate :data")
+      #a("(write-file :path 1 :data 2 :other 3)" "write-file: unknown :other")
+      #a("(write-file :path 1 :data 2 :if-exists value)" "write-file: invalid :if-exists")
+      #a("(write-file :path 1 :data 2 :format :xml)" "write-file: invalid :format")
+      #a("(write-file :path 1 :data 2 :mode :bad)" "write-file: invalid :mode")
+      #a("(write-file :path :data)" "write-file: expected expression for :path")
+      #a("(func bad :returns :any :body (write-file :path 1 :data 2))" "await is not allowed in synchronous callable")
+      #a("(func bad :returns :any :body (write-file :data 2 :path 1 :mode :async))" "await is not allowed in synchronous callable"))
+        (bind stem (template run "/invalid-" (crypto:randomUUID)))
+        (bind input (template stem ".lykn"))
+        (bind output (template stem ".js"))
+        (bind
+          source
+          (template
+            "(import-macros \"./current/fs/mod.lykn\" (write-file))\n"
+            (get pair 0)))
+        (await (Deno:write-text-file input source))
+        (bind
+          native
+          (await
+            (command
+              compiler
+              #a("compile" input "-o" output)
+              run
+              (template stem "-native.json"))))
+        (insist
+          (and
+            (!= native:code 0)
+            (native:stderr:includes (get pair 1))
+            (not (exists output)))
+          (template "Native diagnostic: " native:stderr))
+        (bind stripped-output (template stem ".stripped.js"))
+        (bind
+          stripped
+          (await
+            (command
+              compiler
+              #a("compile" "--strip-assertions" input "-o" stripped-output)
+              run
+              (template stem "-stripped.json"))))
+        (insist
+          (and
+            (!= stripped:code 0)
+            (stripped:stderr:includes (get pair 1))
+            (not (exists stripped-output)))
+          (template "Stripped diagnostic: " stripped:stderr))
+        (bind message (public-failure source input))
+        (insist
+          (and
+            (message:includes (get pair 1))
+            (not (exists (template stem ".public.js"))))
+          (template "Public diagnostic: " message))
+        (await (Deno:write-text-file (template stem "-public.txt") message)))
+      (await (json-proof root run compiler))
+      (console:log (template "Filesystem write proof workspace: " run))))
+
+(async
+  (func json-proof
+    :args (:string root :string run :string compiler)
+    :returns :any
+    :body
+      (bind
+        original
+        "{\"n\":4,\"name\":\"Ada\",\"nested\":{\"items\":[1,true,null]}}")
+      (bind source (template run "/source.json"))
+      (await (Deno:write-text-file source original))
+      (for-of
+        mode
+        #a("sync" "async")
+        (bind input (template root "/examples/surface/increment-json-" mode ".lykn"))
+        (bind public-js (template run "/json-" mode ".public.js"))
+        (Deno:write-text-file-sync
+          public-js
+          (public-compile (await (Deno:read-text-file input)) input))
+        (for-of
+          strip
+          #a(false true)
+          (bind
+            native
+            (template run "/json-" mode (if strip ".stripped.js" ".native.js")))
+          (bind
+            args
+            (if
+              strip
+              #a("compile" "--strip-assertions" input "-o" native)
+              #a("compile" input "-o" native)))
+          (bind
+            result
+            (await (command compiler args run (template native "-compile.json"))))
+          (insist
+            (= result:code 0)
+            (template "Example compile failed: " result:stderr)))
+        (for-of
+          suffix
+          #a(".native.js" ".stripped.js" ".public.js")
+          (bind js (template run "/json-" mode suffix))
+          (bind dest (template run "/result-" (crypto:randomUUID) ".json"))
+          (bind
+            result
+            (await
+              (command
+                (Deno:execPath)
+                #a("run" "--no-prompt" "--cached-only" (template "--allow-read=" source)
+             (template "--allow-write=" dest) js source dest)
+                run
+                (template dest ".json"))))
+          (insist (= result:code 0) (template "Example failed: " result:stderr))
+          (bind actual (JSON:parse (await (Deno:read-text-file dest))))
+          (bind expected (assoc (JSON:parse original) :n 5))
+          (insist
+            (= (JSON:stringify actual) (JSON:stringify expected))
+            "JSON own keys or values differ")
+          (insist (= (await (Deno:read-text-file source)) original) "Source changed")
+          (for-of
+            bad
+            #a("missing" "malformed")
+            (bind bad-source (template run "/" bad ".json"))
+            (if (= bad "malformed") (await (Deno:write-text-file bad-source "{")))
+            (await (Deno:write-text-file dest "destination sentinel"))
+            (bind
+              failure
+              (await
+                (command
+                  (Deno:execPath)
+                  #a("run" "--no-prompt" "--cached-only" (template "--allow-read=" bad-source)
+               (template "--allow-write=" dest) js bad-source dest)
+                  run
+                  (template dest "-" bad ".json"))))
+            (insist
+              (and
+                (!= failure:code 0)
+                (failure:stderr:includes "Could not increment JSON from"))
+              "Missing contextual failure")
+            (insist
+              (= (await (Deno:read-text-file dest)) "destination sentinel")
+              "Destination changed on failure")
+            (if
+              (= bad "malformed")
+              (insist
+                (= (await (Deno:read-text-file bad-source)) "{")
+                "Malformed source changed")))))))
+
+(func exists :args (:string path) :returns :boolean :body
+  (try
+    (Deno:lstat-sync path)
+    (return true)
+    (catch error
+      (if (instanceof error Deno:errors:NotFound) (return false) (throw error)))))
+
+(await (suite Deno:args))
