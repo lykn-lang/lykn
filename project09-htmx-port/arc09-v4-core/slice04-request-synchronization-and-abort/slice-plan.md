@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.5"
+version: "1.6"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -22,13 +22,18 @@ CI, dependency/tool repin, other arc or Arc04 execution.
 Production source8edc648f/treea2c16768 now has independently reviewed confirmation/
 timeout/error/finally source and normal emission; no code return requested.
 [The disjoint timing/confirmation/error assignment](cc-prompt-iteration05.md) is
-current after frozen source12135cc. [Final host author](artifacts/sync-121-author.md)
+current after frozen source12135cc. [The additive four-server ESM delivery](cc-prompt-iteration06.md)
+briefly shares the same CC before timing resumes: only explicit private-module
+asset allowlist/dispatch, no product/oracle change. Root requested all four prior
+regression ESM lanes; the eight timing paths remain disjoint and preserved.
+[Final host author](artifacts/sync-121-author.md)
 and [CRC](artifacts/sync-121-final-crc.md) cover actual body-event readiness,
 null-safe/async failure guards and saved-A document finally observation. The
 earlier [backend proof](artifacts/sync-918-backend-crc.md) remains applicable by
-unchanged bytes. Owned native graph121 is immutable; root's upstream ESM cases
-default-first/all-fifo/last-drop have passed. Only eight NEW timing files may be authored
-in parallel, planned15 profiles/14 real HTTP arrivals per mode. All eight rows
+unchanged bytes. Owned native graph121 is immutable; all seven queue profiles in
+all four modes passed root IAB (28 profiles), with final independent reconciliation
+pending. Eight NEW timing files remain owned by05, planned15 profiles/14 real HTTP
+arrivals per mode;06 adds only its four explicit existing server paths. All eight rows
 remain OPEN; TWO of five actual returns used, no reset by batch.
 [Production author](artifacts/phaseb-production-author.md)
 and [CRC](artifacts/phaseb-production-crc.md) retain precise source-level strength;
@@ -173,6 +178,11 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.6 — Preserve the completed four-mode queue native matrix while
+  final raw reconciliation proceeds; root requests all prior candidate ESM
+  regression lanes. Issue06 for only four server asset routes/classification,
+  leaving product8ed, frozen native roots and timing05 ownership intact; budget2/5.
 
 - 2026-12-18 v1.5 — Freeze independently reviewed source121 host/served graph;
   record the pinned-tool correction without source/byte changes, start actual

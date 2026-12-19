@@ -2,14 +2,25 @@
 
 2026-12-18. Source base d61f63ef/tree50acf7c2, S03 close planningb1a8b758.
 Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
-GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration05.md,
-disjoint timing/confirmation/error fixture after frozen source12135cc/product8ed.
+GPT-6 Luna/high CC/CRC; root exclusive IAB. Active timing prompt cc-prompt-iteration05.md
+continues after brief [four-server ESM delivery](cc-prompt-iteration06.md).
+Both preserve frozen source12135cc/product8ed and disjoint file ownership.
 All rows OPEN. Allowance: five actual returns across the entire slice; TWO used,
-with no phase/context reset. All seven upstream ESM sync profiles passed root
-IAB and independent offline reconciliation; three sync modes, native timing and
-RF closure remain due. [Frozen first-mode checkpoint](artifacts/sync-121-upstream-esm-checkpoint.md)
+with no phase/context reset. All seven sync profiles in all four modes passed
+root IAB (28 profiles); final candidate-classic offline reconciliation is pending.
+Timing, ESM prior regressions and RF closure remain due.
+[Frozen first-mode checkpoint](artifacts/sync-121-upstream-esm-checkpoint.md)
 preserves complete raw cutoffs, corrected tool selection and explicit identity
-measurement limits. Fresh upstream-classic is released next on unchanged bytes.
+measurement limits. All four owned queue servers stopped130 and complete197-file
+post-stop inventories compare unchanged; port8150 is free. Source/source-derived
+identity proof is distinct from direct pairwise browser handler comparison.
+
+Root explicitly requested all four prior candidate ESM regression lanes.06 owns
+only the four example server module allowlist/dispatch additions, so the current
+staged fifth private module can actually load; app/oracle/ACK/HTML/browser assets
+remain unchanged. Source product8ed and the completed queue/classic roots remain
+frozen. Same CC briefly handles06 then resumes its eight NEW timing paths. No
+new code-review return, budget reset, product/API change or extra full gate.
 
 [Final host author](artifacts/sync-121-author.md) and [distinct CRC](artifacts/sync-121-final-crc.md)
 verify the host-only corrections and genuine saved-A document finally observer.
