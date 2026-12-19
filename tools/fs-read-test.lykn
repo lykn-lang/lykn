@@ -41,9 +41,18 @@
   (func copy-file :args (:string source :string dest) :returns :any :body
     (await (Deno:copy-file source dest))))
 
+(func exists :args (:string path) :returns :boolean :body
+  (try
+    (Deno:lstat-sync path)
+    (return true)
+    (catch error
+      (if (instanceof error Deno:errors:NotFound)
+        (return false)
+        (throw error)))))
+
 (async
   (func suite :args (:array tools) :returns :any :body
-    (insist (= tools:length 4) "Expected compiler compiler-sha esbuild esbuild-sha")
+    (insist (= tools:length 5) "Expected compiler compiler-sha compiler-source esbuild esbuild-sha")
     (bind root (Deno:cwd))
     (bind compiler (get tools 0))
     (bind parent (template root "/target/fs-read-tests"))
@@ -53,16 +62,16 @@
     (bind producer (template root "/lib/companion-producer/produce.lykn"))
     (bind produced (await (command compiler
       #a("run" "--no-prompt" "--cached-only" "--allow-read" "--allow-write" "--allow-run" producer "--"
-        root "fs-read" compiler (get tools 1) "ee3ee6e42f984605b121e0e45bed2694ef76b463"
-        (get tools 2) (get tools 3) "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
+        root "fs" compiler (get tools 1) (get tools 2)
+        (get tools 3) (get tools 4) "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
         (template Deno:build:os "/" Deno:build:arch) "fs-workspace.json")
       root (template run "/producer.json"))))
     (insist (= produced:code 0) (template "Producer failed: " produced:stderr))
     (await (Deno:mkdir (template run "/current")))
     (await (Deno:mkdir (template run "/current/fs")))
-    (for-await-of entry (Deno:read-dir (template root "/target/fs-read/current/fs"))
+    (for-await-of entry (Deno:read-dir (template root "/target/fs/current/fs"))
       (if entry:isFile
-        (await (copy-file (template root "/target/fs-read/current/fs/" entry:name)
+        (await (copy-file (template root "/target/fs/current/fs/" entry:name)
                           (template run "/current/fs/" entry:name)))))
     (await (Deno:write-text-file (template run "/text.txt") "hello"))
     (await (Deno:write-text-file (template run "/denied.txt") "secret"))
@@ -117,10 +126,21 @@
     (bind browser-message (express browser-error))
     (insist (browser-message:includes "not available in browser") "Unexpected browser admission")
     (await (Deno:write-text-file (template run "/browser.txt") (express browser-error)))
-    ;; These sources await the composed lexical validator. Preserve them without
-    ;; treating the pre-composition compiler as a rejection oracle.
+    ;; Both forms must be rejected after composition, before JavaScript is emitted.
     (for-of name #a("pending-sync-default" "pending-sync-explicit")
-      (await (copy-file (template fixture "/" name ".lykn") (template run "/" name ".lykn"))))
+      (bind input (template run "/" name ".lykn"))
+      (await (copy-file (template fixture "/" name ".lykn") input))
+      (for-of strip #a(false true)
+        (bind output (template run "/" name (if strip ".stripped.js" ".native.js")))
+        (bind args (if strip #a("compile" "--strip-assertions" input "-o" output)
+                             #a("compile" input "-o" output)))
+        (bind native (await (command compiler args run (template output "-compile.json"))))
+        (insist (and (!= native:code 0) (native:stderr:includes "await is not allowed in synchronous callable")
+                     (not (exists output))) (template "Native await diagnostic: " native:stderr)))
+      (bind message (public-failure (await (Deno:read-text-file input)) input))
+      (insist (message:includes "await is not allowed in synchronous callable") (template "Public await diagnostic: " message))
+      (insist (not (exists (template run "/" name ".public.js"))) "Unexpected public await output")
+      (await (Deno:write-text-file (template run "/" name "-public.txt") message)))
     (console:log (template "Filesystem read proof workspace: " run))))
 
 (await (suite Deno:args))
