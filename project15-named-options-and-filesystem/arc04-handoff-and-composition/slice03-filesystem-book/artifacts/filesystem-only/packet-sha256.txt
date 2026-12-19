@@ -1,0 +1,2 @@
+8149b0e3d68d83251bc6f3fffa6d7fd99ab95cf22f9510efeeb6ba42b9b9ceba  raw-proof.tar.gz
+783e142572595d2fd0c3d6db9294a133663631b2f0693a8ef4533474d839822a  rendered-excerpts.tar.gz

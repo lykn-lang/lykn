@@ -27,7 +27,9 @@ them with actual package/host files. The original CC 25 skip count
 was inherited from the await-only leg; four new contextual
 listings are retained and separately replayed, corrected total 29.
 Earlier setup, tool/config, sandbox/network and render retries
-remain preserved. Full source/Book review found actual guide
+remain preserved. The [earlier CC packet](artifacts/filesystem-only/cc-results.md)
+and its verified archive hashes remain historical alongside the
+final evidence. Full source/Book review found actual guide
 inconsistencies and corrected them via source and lessons; no
 future registry publication or unrelated writer repair claimed.
 
