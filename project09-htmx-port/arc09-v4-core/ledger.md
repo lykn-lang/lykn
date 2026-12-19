@@ -1,5 +1,19 @@
 # Arc09 v4 core composition ledger
 
+**S05 bounded checkpoint, 2026-12-19:** corrected source c7c7064e has
+independent source/emission and staged-package review. Actual classic
+predecessor S2, finite, response, lifecycle and queue runs are preserved in
+[the S05 ledger](slice05-triggered-activation/ledger.md), with exact native/raw
+scope and no S05 row closure. All8 S05 and all10 VC remain OPEN. One actual
+source review return is used across S05. Its active eight-file ordinary
+[completion prompt](slice05-triggered-activation/cc-prompt-iteration03.md)
+preserves the actual native-Control/contextmenu policy before first freeze.
+Remaining ordinary/timed/viewport proof, applicable ESM graph, docs and final
+make gate are pending. [Source-readiness and applicability](slice05-triggered-activation/artifacts/sync-classic-checkpoint.md)
+retain S04 request-core proof at its historical inputs. The unmatched viewport
+root warning difference carries selector/logging S09 and composition S10
+ownership. No other arc, publication or integration follows.
+
 **Current S05 execution opening:** [initial prompt](slice05-triggered-activation/cc-prompt.md)
 authorizes the contained unified production trigger engine and actual parser
 component tests on source2ab251bf after accepted S04 close3ef926ed. Same explicit
