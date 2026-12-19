@@ -1,0 +1,26 @@
+(import "@lykn/consl" consl)
+(type DecodeResult (Decoded :string value) (Rejected :string reason))
+(func decode-text
+  :args (:any input)
+  :returns :any
+  :body
+  (if (not (Object:hasOwn input "value"))
+    (DecodeResult:Rejected "missing")
+    (if (= input:value null)
+      (DecodeResult:Rejected "null")
+      (if (= (typeof input:value) "string")
+        (DecodeResult:Decoded input:value)
+        (DecodeResult:Rejected "invalid")))))
+(func describe
+  :args (:any result)
+  :returns :string
+  :body
+  (match result
+    ((DecodeResult:Decoded value) (template "decoded:" value))
+    ((DecodeResult:Rejected reason) (template "rejected:" reason))
+    (_ "foreign")))
+(consl:log-lines-with describe
+  #a((decode-text (obj))
+     (decode-text (obj :value null))
+     (decode-text (obj :value 7))
+     (decode-text (obj :value "ok"))))

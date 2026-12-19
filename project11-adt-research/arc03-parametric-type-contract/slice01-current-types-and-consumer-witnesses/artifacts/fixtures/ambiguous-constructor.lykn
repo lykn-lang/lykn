@@ -1,0 +1,6 @@
+(type Left (Node :number value))
+(type Right (Node :string value))
+(bind left-value (Left:Node 3))
+(bind right-value (Right:Node "r"))
+(match left-value ((Left:Node n) n))
+(match right-value ((Right:Node s) s))

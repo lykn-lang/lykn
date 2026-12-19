@@ -1,0 +1,97 @@
+; lykn surface syntax — algebraic data types and pattern matching
+; Demonstrates type, match, and :keyword literals.
+(import "@lykn/consl" consl)
+
+;; --- Local Option and Result families ---
+(type Option (Some :any value) None)
+(type Result
+  (Ok :Option value)
+  (Err :string error))
+
+(func unwrap-or
+  :args (:any opt :any fallback)
+  :returns :any
+  :body (match opt
+    ((Option:Some v) v)
+    (Option:None fallback)
+    (_ (do (throw (new Error "unwrap-or: received a value outside Option"))))))
+
+(consl:log "unwrap Some:" (unwrap-or (Option:Some 42) 0))
+(consl:log "unwrap None:" (unwrap-or Option:None 0))
+
+;; --- Result ---
+
+(type Outcome
+  (Success :string message)
+  (Failure :string reason :number code))
+
+(func describe-outcome
+  :args (:any outcome)
+  :returns :string
+  :body (match outcome
+    ((Outcome:Success msg) (+ "OK: " msg))
+    ((Outcome:Failure reason code) (+ "FAIL(" code "): " reason))
+    (_ (do (throw (new Error "describe-outcome: received a value outside Outcome"))))))
+
+(consl:log-lines-with
+  describe-outcome
+  #a((Outcome:Success "saved") (Outcome:Failure "not found" 404)))
+
+;; --- Tree (recursive ADT) ---
+
+(type Tree
+  (Leaf :any value)
+  (Node :any left :any right))
+
+(func tree-sum
+  :args (:any tree)
+  :returns :number
+  :body (match tree
+    ((Tree:Leaf v) v)
+    ((Tree:Node l r) (+ (tree-sum l) (tree-sum r)))
+    (_ (do (throw (new Error "tree-sum: received a value outside Tree"))))))
+
+(bind my-tree
+  (Tree:Node
+    (Tree:Node (Tree:Leaf 1) (Tree:Leaf 2))
+    (Tree:Leaf 3)))
+
+(consl:log "tree sum:" (tree-sum my-tree))
+
+;; --- Pattern matching with guards ---
+
+(func classify
+  :args (:any opt)
+  :returns :string
+  :body (match opt
+    ((Option:Some v) :when (> v 0) "positive")
+    ((Option:Some v) :when (= v 0) "zero")
+    ((Option:Some v) "negative")
+    (Option:None "absent")
+    (_ (do (throw (new Error "classify: received a value outside Option"))))))
+
+(consl:log-lines-with classify
+  #a((Option:Some 5) (Option:Some 0) (Option:Some -3) Option:None))
+
+;; --- Keyword literals as field names ---
+
+(bind config (obj :host "localhost" :port 8080 :debug true))
+(consl:log "host:" (get config :host))
+(consl:log "port:" (get config :port))
+
+;; --- Nested pattern matching ---
+
+(func extract-name
+  :args (:any result)
+  :returns :string
+  :body (match result
+    ((Result:Ok (Option:Some name)) name)
+    ((Result:Ok Option:None) "anonymous")
+    ((Result:Err e) (+ "error: " e))
+    (_ (do (throw (new Error "extract-name: received a value outside Result"))))))
+
+(consl:log-lines-with
+  extract-name
+  #a((Result:Ok (Option:Some "Duncan"))
+     (Result:Ok Option:None)
+     (Result:Err "timeout")))

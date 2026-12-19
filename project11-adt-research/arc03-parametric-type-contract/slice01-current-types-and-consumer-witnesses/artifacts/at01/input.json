@@ -1,0 +1,12 @@
+{
+  "n": 1,
+  "first-name": "Ada",
+  "firstName": "Ada",
+  "": "empty-key",
+  "a:b": "colon",
+  "a/b": "slash",
+  "~": "tilde",
+  "__proto__": "proto-data",
+  "constructor": "constructor-data",
+  "toString": "toString-data"
+}

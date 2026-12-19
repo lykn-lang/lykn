@@ -1,0 +1,5 @@
+(import "lang/mod.js" (lykn))
+(import "@lykn/consl" consl)
+(bind path (get Deno:args 0))
+(bind source (Deno:read-text-file-sync path))
+(consl:log (lykn source))

@@ -13,10 +13,10 @@ related: [project03-language-evolution, project07-core-library-research]
 Decide how lexical type parameters, joins and writable payloads consume or invalidate a fact. Keep owner membership, discriminant stability, instantiated arguments and current payload validity distinct. An immutable value binding may carry a proved family even when no type arguments can be recovered.
 This dependency concerns PT-04 and PT-07. Contract design can proceed in parallel.
 
-2026-12-19. [S01 current types and consumer witnesses](slice01-current-types-and-consumer-witnesses/slice-plan.md)
-is open in Autonomous Mode through its audit and independent review.
-The other slices await contract discussion. The parallel S13 verification
-uses a separate compiler candidate.
+2026-12-19. [S01 baseline](slice01-current-types-and-consumer-witnesses/closing-report.md)
+is independently verified and closed locally. PT-01 supplies the inputs
+for the S02 type constructor and binder discussion. PT-02–07 remain open.
+The parallel S13 candidate was excluded from the audit.
 
 Establish a coherent, evidence-led contract for reusable type constructors
 and parametric functions in Lykn. The intended capability is to express
@@ -109,6 +109,8 @@ in its baseline. Freeze expected outcomes before implementation.
 ## Version history
 
 - 2026-12-19 v0.5 — Coordinate PT-04 and PT-07 with the local subject evidence work.
+
+- 2026-12-19 v0.4 — Accept S01 evidence and hand off the contract questions.
 
 - 2026-12-19 v0.3 — Open the release-pinned evidence slice only.
 

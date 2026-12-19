@@ -1,0 +1,10 @@
+(import "@lykn/consl" consl)
+(type Choice (Alpha :number value) Beta)
+(bind selected (Choice:Alpha 17))
+(set! selected:value "mutated")
+(func show :args (:any input) :returns :any :body
+  (match input
+    ((Choice:Alpha value) value)
+    (Choice:Beta "beta")
+    (_ "foreign")))
+(consl:log (show selected))

@@ -1,0 +1,6 @@
+(import "./module-producer.js" (produce))
+(import "@lykn/consl" consl)
+(bind value (produce))
+(consl:log (match value
+  ((obj :tag "Alpha" :value n) (template "alpha:" n))
+  (_ "foreign")))

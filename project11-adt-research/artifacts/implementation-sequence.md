@@ -2,10 +2,11 @@
 
 ## Current opening order
 
-**2026-12-20 · [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/closing-report.md).**
-Use compiler `c2fdff16` and Book `262e1d3e` for local owner evidence.
-Keep the [original comparison](../arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/artifacts/selected-case-control.md)
-on `746202ca`. The [620-program comparison](../../project03-language-evolution/arc10-adt-subject-evidence/slice06-public-parity/artifacts/accepted/composition.md)
+**2026-12-20 · [Project03 Arc10 private close](../../project03-language-evolution/arc10-adt-subject-evidence/closing-report.md).**
+The [Arc03 S01 baseline](../arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
+is accepted. The local evidence reference is now compiler `c2fdff16`
+and Book `262e1d3e`. Continue Arc03 S02–04 contract work against that
+pair, retaining a separate release baseline. The [620-program comparison](../../project03-language-evolution/arc10-adt-subject-evidence/slice06-public-parity/artifacts/accepted/composition.md)
 establishes the local family boundary. Repeat those decisions with type
 arguments and trusted module results when the relevant consumer exists.
 
@@ -15,6 +16,10 @@ arguments and trusted module results when the relevant consumer exists.
 | S03 singleton, S04 same-owner joins | PT-06, PA-05 | A shared token does not resolve the absent argument of None or determine one generic instance at a join. |
 | S05 mutations and escapes | PA-06, PG-07 | Revalidate payloads independently of the tag. Imported helpers require Arc06 LI-01 and a trusted callable result. |
 | S06 parity | PA-04, PG-04, Arc06 Result consumer | Repeat actual diagnostics across routes and show a named Result in the Book after the relevant typed consumer is accepted. |
+
+The S13 [composed private candidate](../../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/artifacts/release-composition.md)
+supersedes the historical pre-composition note below. It is outside the
+Arc10 release baseline. Keep the top-level TDZ decision separate.
 
 **2026-12-19.** [Project03 S12](../../project03-language-evolution/arc04-qualified-adts/slice12-public-adt-exports-and-declarations/closing-report.md)
 shipped explicit public exports and declarations, including S11's qualified

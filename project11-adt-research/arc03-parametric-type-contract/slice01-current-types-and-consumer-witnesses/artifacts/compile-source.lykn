@@ -1,0 +1,3 @@
+(import "lang/mod.js" (lykn))
+(Deno:write-text-file-sync (get Deno:args 1)
+  (lykn (Deno:read-text-file-sync (get Deno:args 0))))
