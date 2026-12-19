@@ -1,0 +1,3 @@
+255a2f9ba13f64054800901a62e7150d784c4f5e9fff6dcc02ddc752fa29ab83  src/part3/chapter17/3-async-await.md
+487ba272468d423ac8510edb031a8df4e59eaeb64a45f8ff01f3594939a38127  src/part4/chapter21/5-async-generators.md
+11be55d7ffd2ce15ab0c01297ee55505eef97240e371fb9702fc303182f1695f  src/part7/chapter33/3-macros.md

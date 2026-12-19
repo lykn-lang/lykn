@@ -1,0 +1,26 @@
+mdbook v0.5.3
+MDBook epub utility 0.5.2
+mdbook-mermaid 0.17.1
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+HTML and EPUB part3/chapter17/3-async-await.html
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part3/chapter17/3-async-await.html:The compiler checks the immediately enclosing execution context
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part3/chapter17/3-async-await.html:make-reader
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part3/chapter17/3-async-await.html:make-reader
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part3/chapter17/3-async-await.html:The compiler checks the immediately enclosing execution context
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part3/chapter17/3-async-await.html:make-reader
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part3/chapter17/3-async-await.html:make-reader
+part3/chapter17/3-async-await.html
+HTML and EPUB part4/chapter21/5-async-generators.html
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part4/chapter21/5-async-generators.html:An ordinary nested function
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part4/chapter21/5-async-generators.html:An ordinary nested function
+part4/chapter21/5-async-generators.html
+HTML and EPUB part7/chapter33/3-macros.html
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part7/chapter33/3-macros.html:Expansion and async context
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part7/chapter33/3-macros.html:wait-for
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part7/chapter33/3-macros.html:wait-for
+/private/tmp/p15-book-await-render-proof.2O4oHP/html/part7/chapter33/3-macros.html:wait-for
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part7/chapter33/3-macros.html:Expansion and async context
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part7/chapter33/3-macros.html:wait-for
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part7/chapter33/3-macros.html:wait-for
+/private/tmp/p15-book-await-render-proof.2O4oHP/epub/part7/chapter33/3-macros.html:wait-for
+part7/chapter33/3-macros.html

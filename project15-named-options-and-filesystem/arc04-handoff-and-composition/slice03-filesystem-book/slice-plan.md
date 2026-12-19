@@ -36,3 +36,10 @@ at `181c5c00`. Use [await-only prompt](cc-prompt-await-only.md)
 and immutable copied CLI. This Book work is separable from the
 ongoing composed read/write source validation. BF-01–03 and
 whole S03 closure await actual accepted filesystem operations.
+
+BA-01 CC proposed done at exact Book
+`c2892be7d140c459be7f56eb08d5771e5716708e` /
+`0714115aca36507397261b882b271e4feae8da02`. Three source
+hashes verified; [CC report](artifacts/await-only/cc-results.md)
+contains full Book fence and actual native/public literal gate.
+Independent Book source/build lease active.
