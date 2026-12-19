@@ -1,0 +1,45 @@
+
+$ /private/tmp/p15-compose-52172-bin/lykn compile consumer.lykn -o consumer.js
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn compile ordinary.lykn -o ordinary.js
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only --allow-read=input.txt consumer.lykn
+Hello from cold package.
+
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only ordinary.lykn
+42
+exit 0
+
+$ wc -c consumer.js ordinary.js
+      49 consumer.js
+      17 ordinary.js
+      66 total
+exit 0
+
+$ shasum -a 256 consumer.js ordinary.js
+da37ef1d981ba00e1edaf7010b65d2e9573f26f0217c25adc3980b8a9e48b416  consumer.js
+7df141f2f2a2a4700c0ecbb0e6ca3ddcfbc56ae7c8d4eabcce03fc47be491ab1  ordinary.js
+exit 0
+
+$ du -sk current/fs
+56	current/fs
+exit 0
+
+$ find current/fs -type f
+current/fs/macros.lykn
+current/fs/LICENSE
+current/fs/mod.d.ts
+current/fs/deno.json
+current/fs/.build-stamp
+current/fs/README.md
+current/fs/mod.lykn
+current/fs/macros.d.ts
+current/fs/package.json
+current/fs/mod.js
+current/fs/macros.js
+exit 0
+Cold workspace /private/tmp/p15-compose-cold.C4HFIs

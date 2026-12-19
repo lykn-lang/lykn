@@ -64,3 +64,9 @@ Accepted Arc02 source `ff3617b8` now composes with the prepared
 producer/read branch at exact `52172fdf` with unchanged tracked
 path bytes. See [composition plan and result](artifacts/composition-plan.md).
 Actual composed validation is active in the assigned checkout.
+
+CC proposed RF01–03 done at exact composed 52172fdf/e99c644b.
+Full committed canonical, producer/schema/read and cold package
+passed; both lexical negative source cases now diagnose on
+accepted native/public. See [composed report](artifacts/composed-read-results.md).
+Independent final source/build review active.

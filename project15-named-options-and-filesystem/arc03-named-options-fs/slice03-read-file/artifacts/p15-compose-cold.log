@@ -1,0 +1,13 @@
+
+$ /private/tmp/p15-compose-52172-bin/lykn compile /private/tmp/p15-compose-cold.C4HFIs/consumer.lykn -o /private/tmp/p15-compose-cold.C4HFIs/consumer.js
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn compile /private/tmp/p15-compose-cold.C4HFIs/ordinary.lykn -o /private/tmp/p15-compose-cold.C4HFIs/ordinary.js
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only --allow-read=input.txt consumer.lykn
+error: Error reading config file 'file:///private/tmp/p15-compose-cold.C4HFIs/project.json'.
+
+Caused by:
+    No such file or directory (os error 2)
+exit 1

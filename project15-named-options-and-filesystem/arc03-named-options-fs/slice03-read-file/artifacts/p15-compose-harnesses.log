@@ -1,0 +1,38 @@
+
+$ shasum -a 256 /private/tmp/p15-compose-52172-bin/lykn /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild
+336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911  /private/tmp/p15-compose-52172-bin/lykn
+b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f  /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run tools/companion-producer-test.lykn -- /private/tmp/p15-compose-52172-bin/lykn 336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911 52172fdf65165026982496114717f4fe12dfa73d /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f
+9:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+6:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+Fixture proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/companion producer tests/0c889eb0-7f27-48c2-8448-5793eb7ccc74
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run tools/named-options-test.lykn -- /private/tmp/p15-compose-52172-bin/lykn 336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911 52172fdf65165026982496114717f4fe12dfa73d /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f
+8:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+64:7: warning: unused binding 'public-outcome'
+  suggestion: prefix with underscore: _public-outcome
+Named-option proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/8b3a78c8-cf31-40ca-bba4-815ea84c021a
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run tools/fs-read-test.lykn -- /private/tmp/p15-compose-52172-bin/lykn 336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911 52172fdf65165026982496114717f4fe12dfa73d /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f
+44:7: warning: unused binding 'exists'
+  suggestion: prefix with underscore: _exists
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+35:7: warning: unused binding 'public-failure'
+  suggestion: prefix with underscore: _public-failure
+Filesystem read proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/fs-read-tests/46f30831-b737-4435-9fdd-b3012f0b3d42
+exit 0
+
+$ /private/tmp/p15-compose-52172-bin/lykn run --no-prompt --cached-only --allow-read=examples/surface/fs-read-file.txt examples/surface/fs-read-file.lykn
+Hello from Lykn.
+
+exit 0
