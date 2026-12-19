@@ -1,0 +1,3 @@
+(import-macros "./current/first-probe/mod.lykn" ((alias first-option choose-first)))
+(import-macros "./current/second-probe/mod.lykn" ((alias second-option choose-second)))
+(console:log (choose-first 41 42) (choose-second 41 42))
