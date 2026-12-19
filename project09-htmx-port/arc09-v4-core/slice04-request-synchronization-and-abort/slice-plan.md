@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -21,14 +21,15 @@ CI, dependency/tool repin, other arc or Arc04 execution.
 
 Production source8edc648f/treea2c16768 now has independently reviewed confirmation/
 timeout/error/finally source and normal emission; no code return requested.
-[The consolidated host correction](cc-prompt-iteration04.md) is current after
-source918b3204. Its [author](artifacts/sync-918-author.md) and [backend CRC](artifacts/sync-918-backend-crc.md)
-prove the actual current-occurrence/stale-replay/failure-retirement server paths.
-The [host addendum](artifacts/sync-918-host-crc-return02.md) returns null lockout,
-live-view/async failure guards and actual asynchronous body readiness. ONLY the
-host may change; backend/protocol/product remain frozen by exact applicability.
-Seven native profiles/planned18 arrivals per mode stay intact. All eight rows
-remain OPEN, TWO of five actual returns used, no sync browser actions.
+[The disjoint timing/confirmation/error assignment](cc-prompt-iteration05.md) is
+current after frozen source12135cc. [Final host author](artifacts/sync-121-author.md)
+and [CRC](artifacts/sync-121-final-crc.md) cover actual body-event readiness,
+null-safe/async failure guards and saved-A document finally observation. The
+earlier [backend proof](artifacts/sync-918-backend-crc.md) remains applicable by
+unchanged bytes. Owned native graph121 is immutable; root's upstream ESM cases
+default-first/all-fifo/last-drop have passed. Only eight NEW timing files may be authored
+in parallel, planned15 profiles/14 real HTTP arrivals per mode. All eight rows
+remain OPEN; TWO of five actual returns used, no reset by batch.
 [Production author](artifacts/phaseb-production-author.md)
 and [CRC](artifacts/phaseb-production-crc.md) retain precise source-level strength;
 no native/package/final-full-gate result is inherited from them.
@@ -159,6 +160,7 @@ three PhaseA source paths in the prompt; CRC owns only separate scratch review.
 |2026-12-18|[cc-prompt-iteration02.md](cc-prompt-iteration02.md)|Production8edc648f independently reviewed; active first native fixture batch, eight new paths only, core frozen. All rows OPEN, zero returns.|
 |2026-12-18|[cc-prompt-iteration03.md](cc-prompt-iteration03.md)|Source303 first frozen fixture return1/5: actual occurrence-bound advances and terminal failure stop/retirement; three fixture paths only. No sync browser result; all rows OPEN.|
 |2026-12-18|[cc-prompt-iteration04.md](cc-prompt-iteration04.md)|Source918 backend protocol independently reproduced; consolidated host-only return2/5 for truthful async failure/readiness. No native launch; all rows OPEN.|
+|2026-12-18|[cc-prompt-iteration05.md](cc-prompt-iteration05.md)|Source121 host independently cleared; upstream native queue calibration active. Same CC owns disjoint eight-file timing/confirm/error batch, no return reset; all RF OPEN.|
 
 ## Author readiness
 
@@ -171,6 +173,11 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.5 — Freeze independently reviewed source121 host/served graph;
+  record the pinned-tool correction without source/byte changes, start actual
+  upstream queue calibration and author disjoint timing/confirmation/error
+  fixtures in parallel. Native15-case timing proof remains due; budget2/5.
 
 - 2026-12-18 v1.4 — Preserve source918's independently reproduced backend proof
   and consolidate host-only async/readiness/failure gaps into return2. Require
