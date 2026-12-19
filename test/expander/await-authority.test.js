@@ -5,6 +5,9 @@ import { compileLykn } from "browser/compiler.js";
 import { resetMacros } from "lang/expander.js";
 
 const rejected = [
+  ["(class C () (async (constructor () (await 41))))", "synchronous"],
+  ["(class C () (async (get value () (return (await 41)))))", "synchronous"],
+  ["(class C () (async (set value (x) (await x))))", "synchronous"],
   ["(func f :args () :body (await 1))", "synchronous"],
   ["(bind f (fn () (await 1)))", "synchronous"],
   ["(bind f (lambda () (await 1)))", "synchronous"],
@@ -63,6 +66,10 @@ async function runGenerated(generated) {
 
 Deno.test("public await authority executes admitted controls", async () => {
   const cases = [
+    ["(class C () (async (method () (return (await 41))))) (bind c (new C)) (console:log (await (c:method)))", "41"],
+    ["(class C () (constructor () (assign this:run (async (fn () (await 41)))))) (bind c (new C)) (console:log (await (c:run)))", "41"],
+    ["(class C () (get run () (return (async (fn () (await 41)))))) (bind c (new C)) (bind run c:run) (console:log (await (run)))", "41"],
+    ["(class C () (set run (x) (assign this:value (async (fn () (await x)))))) (bind c (new C)) (set! c:run 41) (bind run c:value) (console:log (await (run)))", "41"],
     ["(console:log (await (Promise:resolve 41)))", "41"],
     ["(async (func f :args () :body (await 41))) (console:log (await (f)))", "41"],
     ["(bind f (async (lambda () (await 41)))) (console:log (await (f)))", "41"],

@@ -1241,7 +1241,7 @@ function expandClassMember(root, layout, env, use, asynchronous = false) {
   const bodyStart = paramsIndex + 1;
   const params = atOccurrencePath(root, layout.paramsPath);
   const names = kernelParameterNames(params).map((site) => site.name);
-  const methodEnv = extendEnv(inRegion(env, asynchronous ? "Async" : "Sync"), names);
+  const methodEnv = extendEnv(inRegion(env, asynchronous && layout.grammar === "Method" ? "Async" : "Sync"), names);
   let values = member.values.slice();
   if (["get", "set"].includes(head) && values[1] && values[1].type !== "atom") {
     values[1] = expandAt(values[1], env, "Value");

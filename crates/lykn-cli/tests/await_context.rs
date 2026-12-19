@@ -51,6 +51,21 @@ fn assert_rejected(source: &str, region: &str, form: &str) {
 fn rejects_suspension_in_restricted_regions() {
     let cases = [
         (
+            "(class C () (async (constructor () (await 41))))",
+            "synchronous",
+            "await",
+        ),
+        (
+            "(class C () (async (get value () (return (await 41)))))",
+            "synchronous",
+            "await",
+        ),
+        (
+            "(class C () (async (set value (x) (await x))))",
+            "synchronous",
+            "await",
+        ),
+        (
             "(func f :args () :body (await (Promise:resolve 1)))",
             "synchronous",
             "await",
