@@ -8,6 +8,15 @@ guide07, guide09, guide15. Refresh current source/tool identities and
 list original evidence before edits. No new Node/npm dependencies,
 Python research helpers or generated-output manual repair.
 
+Read the independent public implementation design review
+`../artifacts/public-await-design-review.md`, including its actual
+source emitter/clone inventory. Follow its staged sequence and
+discriminator cases, with resolved binding visibility at original
+per-clause formal occurrence sites and the accepted native
+computed-pattern correction. If the region/transport stage exposes a
+fundamental design gap, freeze the stage evidence and re-slice
+instead of piling corrections into a large candidate.
+
 ## Implementation design
 
 Inspect actual public package Source and browser entry points, exports,

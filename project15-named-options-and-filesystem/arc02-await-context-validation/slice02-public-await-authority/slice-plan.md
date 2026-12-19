@@ -32,6 +32,12 @@ helpers and resolved dispatch. No additional source macro evaluation
 pass, general AST serialization redesign or changes to emitted valid
 program behavior.
 
+The [independent design review](../artifacts/public-await-design-review.md)
+specifies actual emitter/clone hooks, early multi-clause/iterator
+formal lowering, per-clause source binding visibility and the
+implementation sequence. Apply the finally accepted native
+computed-pattern projection matrix before claiming parity.
+
 The current raw/lax and fragment routes may support different
 physical kernel inputs; inspect actual entry-point contracts and
 document supported admission. Validate new source diagnostics before
