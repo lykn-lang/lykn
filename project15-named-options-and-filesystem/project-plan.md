@@ -1,7 +1,7 @@
 ---
 project: project15-named-options-and-filesystem
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -62,6 +62,13 @@ and introduces no mandatory runtime, Node/npm dependency or publication.
 
 The first concrete slice is Arc01 S01. Open later slices from actual
 accepted evidence; keep their preserved obligations visible.
+
+S01 independently closes the explicit export/alias checkpoint at
+source `26d98639`. [S02 surface macro instance identity](arc01-macro-import-parity/slice02-surface-macro-instance-identity/slice-plan.md)
+owns an isolated existing same-name module collision. Arc02 preflight
+reproduces the nine await cases on the previous release; the Book
+census records exact likely affected lessons. All project rows remain
+open until their own composition gates.
 
 ## Autonomous scope and ownership
 
@@ -124,3 +131,6 @@ workflow must not wait unnecessarily on unrelated compiler projects.
 - 2026-12-19 v1.1 — Explicitly include runnable surface examples,
   updated Lykn authoring guidance and a thorough Book audit with
   warranted edits and actual independent render/execution proof.
+- 2026-12-19 v1.2 — Arc01 S01 independently accepts the portable
+  explicit macro-import checkpoint and opens S02 for distinct surface
+  registration identity. Retain original broader project gates.

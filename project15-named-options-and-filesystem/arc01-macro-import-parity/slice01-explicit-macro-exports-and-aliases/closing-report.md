@@ -17,3 +17,8 @@ legacy bare-native compatibility, existing surface macro aliases
 and actual example/package deliveries. The distinct same-name
 surface instance collision must remain an Arc01 S02 obligation.
 Independent review is pending. No row is accepted here.
+
+Subsequent [independent verification](cdc-verification.md) accepts
+all four bounded S01 criteria at the exact source pin. S02 keeps
+the distinct surface instance gap. The [retrospective](cdc-retrospective.md)
+records methodology and scope lessons.

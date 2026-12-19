@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc01-macro-import-parity
 slice: slice02-surface-macro-instance-identity
-status: prepared
-version: "1.0"
+status: active
+version: "1.1"
 depends-on: [slice01-explicit-macro-exports-and-aliases]
 ---
 
@@ -42,3 +42,9 @@ worktree/branch, same Luna 6 High CC and Sol 6.1 High CDC. Record
 actual new base before assignment. Existing source and Book docs
 should accurately describe portable explicit import behavior;
 a private implementation identity change has no new user syntax.
+
+S01 independent acceptance is complete at 26d98639/tree
+ca51e681fef18d0ab184e130960696af28ed75a3. This is the current
+source base after fresh remote verification. Open [cc-prompt.md](cc-prompt.md)
+with the same role configuration and exclusive dedicated source lease.
+The original two-module witness is a distinct held obligation.

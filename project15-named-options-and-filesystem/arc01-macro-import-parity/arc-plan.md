@@ -2,7 +2,7 @@
 project: project15-named-options-and-filesystem
 arc: arc01-macro-import-parity
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: unassigned
 depends-on: []
 ---
@@ -37,3 +37,9 @@ file-backed macro modules is a distinct supported boundary.
 Close the arc when accepted source and actual import/package boundaries
 compose, with original Feasibility observations retained and no inferred
 package/library or broader macro evaluator capability.
+
+S01 is independently accepted at `26d98639`, with EX-01–04
+closed at bounded scope and the same-name surface registration
+collision explicitly carried to S02. MI-01 has its explicit
+export/alias and ordinary owner evidence; MI-02/03 remain open
+pending S02 and actual composition. [Review](slice01-explicit-macro-exports-and-aliases/cdc-verification.md).

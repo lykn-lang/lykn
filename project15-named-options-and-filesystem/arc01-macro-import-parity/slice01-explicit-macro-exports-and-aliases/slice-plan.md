@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc01-macro-import-parity
 slice: slice01-explicit-macro-exports-and-aliases
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: []
 ---
 
@@ -41,3 +41,12 @@ imports on both engines, retaining `as` compatibility, real negative
 and positive tests and immediate guidance. The preparation review
 independently reproduced the eight-way echo matrix and the public
 malformed four-part alias acceptance. Full Book work follows Arc04.
+
+Independent Sol 6.1 High accepts bounded S01 at source
+`26d9863974cbff9b4b46657039aac437018636c6`, tree
+`ca51e681fef18d0ab184e130960696af28ed75a3`. All four scoped
+rows are verified, including the deliberate EX-03 carryover:
+distinct same-named surface modules fail in native and work in
+public. [S02](../slice02-surface-macro-instance-identity/slice-plan.md)
+owns that exact residual. See [verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md). Arc01 remains active.
