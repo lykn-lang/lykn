@@ -16,6 +16,8 @@
   (bind nonce document:body:dataset:nonce)
   (bind detached-a (document:getElementById "sync-a"))
   (bind abort-witness (cell 0))
+  (bind detached-finally-count (cell 0))
+  (bind detached-finally-observations (array))
   (bind records (array))
   (bind contexts (new Map))
   (bind contexts-by-source (new Map))
@@ -48,6 +50,36 @@
     (records:push item)
     (set! trace:textContent (template trace:textContent (JSON:stringify item) "\n"))
     null)
+
+  (func configured-event-name
+    :args (:string canonical-name)
+    :returns :string
+    :body
+    (canonical-name:replaceAll ":" htmx:config:metaCharacter))
+
+  (document:addEventListener (configured-event-name "htmx:finally:request")
+    (fn (:any event)
+      (if (= case-id "cleanup-abort")
+        (do
+          (bind ctx event:detail:ctx)
+          (bind saved-a (contexts-by-source:get "sync-a"))
+          (if (and saved-a ctx
+              (or (= ctx saved-a:ctx) (= ctx:request saved-a:request)))
+            (do
+              (bind next-count (+ (express detached-finally-count) 1))
+              (bind observation (obj
+                :eventType event:type
+                :targetIsDocument (= event:target document)
+                :originalSourceIsA (= saved-a:source detached-a)
+                :ctxSame (= ctx saved-a:ctx)
+                :requestSame (= ctx:request saved-a:request)
+                :originalADisconnected (not detached-a:isConnected)
+                :count next-count))
+              (reset! detached-finally-count next-count)
+              (detached-finally-observations:push observation)
+              (record "detached-a-document-finally" observation))
+            null))
+        null)))
 
   (async (func fail
     :args (:any error)
@@ -357,6 +389,20 @@
       (if (= item:kind "post-finally-settled-resources")
         (settled-snapshots:push item:value) null))
     (if (express failed) (throw (new Error "terminal fixture failure before final PASS")) null)
+    (if (= case-id "cleanup-abort")
+      (do
+        (if (!= (express detached-finally-count) 1)
+          (throw (new Error "detached A document finally fallback did not occur exactly once")) null)
+        (bind detached-observation (get detached-finally-observations 0))
+        (if (or (!= detached-observation:eventType (configured-event-name "htmx:finally:request"))
+            (not detached-observation:targetIsDocument)
+            (not detached-observation:originalSourceIsA)
+            (not detached-observation:ctxSame)
+            (not detached-observation:requestSame)
+            (not detached-observation:originalADisconnected)
+            (!= detached-observation:count 1))
+          (throw (new Error "detached A document finally fallback identity/target witness failed")) null))
+      null)
     (set! terminal-status:textContent (template "PASS: " mode " / " case-id))
     (set! finalize-button:disabled true)
     (record "profile-passed" (obj :mode mode :case case-id
