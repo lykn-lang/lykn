@@ -2215,7 +2215,9 @@ fn valid_discard_object_members(members: &[SExpr]) -> bool {
     true
 }
 
-fn bind_binding_arg_slots(args: &[SExpr]) -> Vec<(usize, usize, Option<TypeAnnotation>)> {
+pub(super) fn bind_binding_arg_slots(
+    args: &[SExpr],
+) -> Vec<(usize, usize, Option<TypeAnnotation>)> {
     let mut slots = Vec::new();
     match args.len() {
         2 => {

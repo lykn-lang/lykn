@@ -9,6 +9,7 @@ pub(crate) fn first_compile_validation_group(forms: &[SExpr]) -> Option<Vec<Diag
         lykn_lang::classifier::validate_nested_void_annotations(forms),
         lykn_lang::classifier::validate_no_else_if_expressions(forms),
         lykn_lang::classifier::validate_exports_declarations(forms),
+        lykn_lang::classifier::validate_await_context(forms),
     ];
     groups.into_iter().find(|group| !group.is_empty())
 }

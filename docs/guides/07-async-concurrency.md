@@ -7,6 +7,13 @@ semantics apply — single-threaded, run-to-completion, microtask/
 macrotask ordering. This guide covers lykn syntax for async patterns.
 Async error handling is covered in `03-error-handling.md`.
 
+The native compiler checks the lexical context of `await` and
+`for-await-of`. Module-level ESM and explicitly async callable bodies
+allow suspension. Synchronous nested functions, formal initializers
+and class field initializers do not. An async callback creates its own
+context, including when it is supplied as a default. The runnable
+`await-context` surface example demonstrates both callable kinds.
+
 Target environment: **Deno**, **ESM-only**, **`deno lint` + `deno fmt`** on compiled
 output, lykn/surface syntax throughout.
 

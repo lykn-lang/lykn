@@ -1,3 +1,4 @@
+mod await_context;
 pub mod dispatch;
 pub mod forms;
 
@@ -147,4 +148,9 @@ pub fn classify_expr_strict(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
 
 pub fn classify_expr_kernel_only(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
     forms::classify_form_kernel_only(expr)
+}
+
+/// Validate lexical suspension in expanded, resolved source.
+pub fn validate_await_context(forms: &[SExpr]) -> Vec<Diagnostic> {
+    await_context::validate(forms)
 }

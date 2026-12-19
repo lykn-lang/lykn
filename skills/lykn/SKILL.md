@@ -555,8 +555,11 @@ function result tails, not arbitrary expression try, and leaves generators alone
 
 ## Async & Concurrency
 
-- **`(async ...)` wrapper**: wraps any form to make it async. **MUST**
-- **`(await expr)` unary**: await a promise. **MUST**
+- **`(async ...)` wrapper**: marks a callable as async. **MUST**
+- **`(await expr)` unary**: await a promise in an async callable or at
+  ESM module level. Native checking rejects suspension in synchronous
+  nested callables, formal initializers and class field initializers. A
+  nested async callback has its own context. **MUST**
 - **Top-level `await`**: works directly in ESM modules. **SHOULD**
 - **`Promise:all` for parallel ops**: never sequential `await` on independent calls. **SHOULD**
 - **`AbortController` for cancellation**: every `fetch` in production should accept a signal. **SHOULD**

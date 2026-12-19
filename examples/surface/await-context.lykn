@@ -1,0 +1,7 @@
+;; Async callbacks own their suspension context, even when created by a
+;; synchronous function. The caller chooses when to await the result.
+(func make-reader :args () :body
+  (async (fn () (await (Promise:resolve 41)))))
+
+(bind read-value (make-reader))
+(console:log (+ (await (read-value)) 1))

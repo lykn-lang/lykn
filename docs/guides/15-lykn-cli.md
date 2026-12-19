@@ -241,6 +241,10 @@ lykn check packages/myapp/**/*.lykn
 ```
 
 `lykn check` parses and analyzes the source without producing output files.
+The native check also diagnoses `await` and `for-await-of` in
+synchronous callables and suspension in formal or class field
+initializers. Native compile, including stripped and kernel JSON output,
+uses the same validation before writing output.
 It reports syntax and classification errors, reserved-name and other compile
 validation errors, and semantic errors such as incompatible typed literals,
 unknown constructors, and incomplete top-level matches. Compilation runs the

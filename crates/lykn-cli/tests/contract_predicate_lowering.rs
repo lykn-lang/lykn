@@ -1195,6 +1195,21 @@ fn async_formal_await_and_directive_controls_keep_original_admission() {
                 .arg(&output_path),
         )
         .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+        if expected_stdout.is_none() {
+            assert_ne!(
+                compiled.status.code(),
+                Some(0),
+                "{name} must reject a formal await"
+            );
+            assert!(
+                String::from_utf8_lossy(&compiled.stderr)
+                    .contains("await is not allowed in formal initializer"),
+                "{name}: {:?}",
+                compiled.stderr
+            );
+            assert!(!output_path.exists(), "{name} must not emit JavaScript");
+            continue;
+        }
         assert_eq!(
             compiled.status.code(),
             Some(0),
@@ -1220,24 +1235,7 @@ fn async_formal_await_and_directive_controls_keep_original_admission() {
                     "a nested async default should not hold its enclosing callable:\n{javascript}"
                 );
             }
-            None => {
-                assert_ne!(
-                    run.status.code(),
-                    Some(0),
-                    "{name} should retain SyntaxError"
-                );
-                assert!(run.stdout.is_empty(), "{name}: {:?}", run.stdout);
-                assert!(
-                    String::from_utf8_lossy(&run.stderr).contains("SyntaxError"),
-                    "{name} should fail with SyntaxError: {:?}",
-                    run.stderr
-                );
-                assert!(
-                    javascript.contains("async function invalid({contact: {name}}")
-                        && javascript.contains("later = await Promise.resolve(7)"),
-                    "a direct formal await should retain the old signature path:\n{javascript}"
-                );
-            }
+            None => unreachable!("invalid formal await was checked before execution"),
         }
     }
 
@@ -1633,6 +1631,22 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
             }
             let compiled = execute(compile.arg("-o").arg(&output_path))
                 .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+            if name == "duplicate-invalid-earlier" {
+                // The earlier declaration used to survive into JS and cause a
+                // SyntaxError even though a later declaration shadowed it.
+                assert!(
+                    !compiled.status.success(),
+                    "{name} must reject synchronous await"
+                );
+                assert!(
+                    String::from_utf8_lossy(&compiled.stderr)
+                        .contains("await is not allowed in synchronous callable"),
+                    "{name}: {:?}",
+                    compiled.stderr
+                );
+                assert!(!output_path.exists(), "{name} must not emit JavaScript");
+                continue;
+            }
             assert_eq!(
                 compiled.status.code(),
                 Some(0),
