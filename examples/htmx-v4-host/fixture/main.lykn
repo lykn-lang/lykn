@@ -224,7 +224,7 @@
   (if (and (= request:method "GET") (path:startsWith "/candidate/"))
     (do
       (bind name (path:slice 11))
-      (if (or (= name "mod.js") (= name "runtime.js") (= name "v4-runtime.js") (= name "v4-hcon.js"))
+      (if (or (= name "mod.js") (= name "runtime.js") (= name "v4-runtime.js") (= name "v4-hcon.js") (= name "v4-request-queue.js"))
         (return (read-static (template candidate-dist "/" name) "text/javascript; charset=utf-8"))
         (if (= name "classic.js")
           (return (read-static candidate-classic "text/javascript; charset=utf-8"))
