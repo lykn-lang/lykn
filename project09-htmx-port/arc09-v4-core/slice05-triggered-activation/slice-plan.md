@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.6"
+version: "1.7"
 ---
 
 # Triggered activation and lifecycle
@@ -239,6 +239,13 @@ within its stated direct-read limits. It is readiness evidence only. The
 [later native disposition](artifacts/later-native-plan-disposition.md) also
 records root's exact advance-only control protocol and direct bounded-view
 observation decision before future timed authoring.
+The active [backend occurrence continuation](cc-prompt-iteration06.md) records
+the two-source prefreeze review and root's exact release-A/A0, release-B/B1,
+retire-A/A2 chain. Its real same-waiter wrong-stage negative preserves the
+planned browser abort oracle and keeps server signal timing separate. The
+[source-only CRC receipt](artifacts/backend-prefreeze-source-crc.md) retains
+the initial stronger suggestion and explicit withdrawal. This is initial
+backend readiness work, with one actual S05 source return used of five.
 The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
 is source/design readiness only. The [fixture spine](artifacts/ordinary-fixture-spine.md)
 supplies the concrete integration and failure contract. Later timing/viewport,
@@ -256,9 +263,12 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 |2026-12-19|[Ordinary completion continuation](cc-prompt-iteration03.md)|Active initial fixture work. Preserves issued iteration01 and completed source-return iteration02, root's explicit finite G4 platform policy and consolidated source-proven self-check corrections. Same eight files, no new review return or reset.|
 |2026-12-19|[Ordinary source-owner continuation](cc-prompt-iteration04.md)|Active continuation of initial work. Consolidates root's complete parser/process audits, exact existing G4 predicates and specific same-L1 probes. Same eight paths and one actual source return. Preserves all previous prompts and pending timed owners.|
 |2026-12-19|[G4 comparator continuation](cc-prompt-iteration05.md)|Active initial-work clarification after iteration04. Isolates the three pinned noncancelable comparisons on their own powered javascript:void(0) anchor. Preserves plain-link trusted/cancelable cases, application ceiling and all prior prompts. No returned ordinary candidate or budget reset.|
+|2026-12-19|[Exact backend occurrence continuation](cc-prompt-iteration06.md)|Active prefreeze correction after05 within the same initial eight-path assignment. Two immutable source copies enabled bounded source review during incomplete host emission. Root binds three actual occurrence effects and one real same-waiter negative. Source return count stays1 of5.|
 
 ## Version history
 
+- 2026-12-19 v1.7 — Preserve bounded backend source readiness and root's
+  exact occurrence-effect correction without a transport-signal assumption.
 - 2026-12-19 v1.6 — Bind root's approved G4 comparator isolation and retain
   exact real platform versus original scripted input evidence.
 - 2026-12-19 v1.5 — Preserve exact parser/process source-owner dispositions
