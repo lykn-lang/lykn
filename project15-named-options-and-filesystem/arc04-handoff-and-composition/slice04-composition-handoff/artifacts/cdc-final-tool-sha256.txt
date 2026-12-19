@@ -1,0 +1,2 @@
+336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911  target/release/lykn
+b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f  ../native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild

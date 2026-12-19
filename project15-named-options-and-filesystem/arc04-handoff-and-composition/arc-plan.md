@@ -1,8 +1,8 @@
 ---
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity, arc02-await-context-validation, arc03-named-options-fs]
 ---
@@ -96,3 +96,6 @@ accepted at `746202ca`, both published on dedicated task branches.
 The [final Project07 handoff](slice04-composition-handoff/project07-handoff.md)
 and [API impact](slice04-composition-handoff/api-impact.md) are
 prepared for independent exact final review.
+
+Independent final FH-01–03 accepted; HF-01–03 complete. See
+[Arc04 closing report](closing-report.md) and accepted handoff.

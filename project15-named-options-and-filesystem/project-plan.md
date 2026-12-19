@@ -1,7 +1,7 @@
 ---
 project: project15-named-options-and-filesystem
-status: active
-version: "1.3"
+status: closed
+version: "1.4"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -144,3 +144,9 @@ workflow must not wait unnecessarily on unrelated compiler projects.
   registration identity. Retain original broader project gates.
 - 2026-12-19 v1.3 — Arc01 S02 and composition are independently
   accepted, closing FS-01 and opening native await validation in Arc02.
+- 2026-12-19 v1.4 — All four arcs independently complete. Source
+  746202ca and Book 33abd069 task branches published. Final
+  [Project07 handoff](arc04-handoff-and-composition/slice04-composition-handoff/project07-handoff.md)
+  and [project closing report](closing-report.md) record actual
+  complete scope, verified literal controls, separate release/
+  registry/Book publication and remaining Project07 ownership.

@@ -1,0 +1,3 @@
+10c06fa86e7da75d67f58f0194bb6b6596bd12e994f512f65d4b5feb33ad5e09  project15-named-options-and-filesystem/arc04-handoff-and-composition/slice04-composition-handoff/project07-handoff.md
+57d9179bd65df81365afcc44b8ac11bd1de3400eacb4bf6d8f8bddfc9d93e63d  project15-named-options-and-filesystem/arc04-handoff-and-composition/slice04-composition-handoff/api-impact.md
+2e94621563e7086f2580a05d3b4abc7adc7a766f55c8613dfd4820b8710fc1a7  project15-named-options-and-filesystem/arc04-handoff-and-composition/slice04-composition-handoff/ledger.md

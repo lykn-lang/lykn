@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 slice: slice04-composition-handoff
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [slice03-filesystem-book, arc03-named-options-fs]
 ---
 
@@ -61,3 +61,6 @@ the prior AT-01 fixture and which validation must be refreshed.
 No edit to Project07's implementation or closure. Close all HF,
 FS and NO rows only upon independent exact evidence and complete
 final retrospective.
+
+Independent final FH-01–03 accepted, actual literal handoff and
+source/Book refs verified. See [closing report](closing-report.md).

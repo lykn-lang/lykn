@@ -1,0 +1,27 @@
+18:1: warning: unused binding 'expected'
+  suggestion: prefix with underscore: _expected
+1:1: warning: unused binding 'slice'
+  suggestion: prefix with underscore: _slice
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/examples/surface/increment-json-sync.lykn
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/examples/surface/increment-json-async.lykn
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project07-core-library-research/arc02-lykn-authoring-evidence/slice02-json-files-and-modules/closing-report.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project07-core-library-research/arc02-lykn-authoring-evidence/slice02-json-files-and-modules/artifacts/at01/final/increment-json.lykn
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/docs/guides/18-named-options.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/docs/guides/19-filesystem-macros.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/skills/lykn/SKILL.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/release-notes-0.6.0.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project15-named-options-and-filesystem/arc02-await-context-validation/closing-report.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project15-named-options-and-filesystem/arc03-named-options-fs/closing-report.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project15-named-options-and-filesystem/arc03-named-options-fs/slice04-write-file-and-composition/cdc-verification.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project15-named-options-and-filesystem/arc04-handoff-and-composition/slice04-composition-handoff/cdc-source-api-verification.md
+project07-handoff.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project15-named-options-and-filesystem/arc04-handoff-and-composition/slice03-filesystem-book/cdc-filesystem-verification.md
+api-impact.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/docs/guides/19-filesystem-macros.md
+api-impact.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/docs/guides/18-named-options.md
+api-impact.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/skills/lykn/SKILL.md
+api-impact.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/README.md
+api-impact.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs/release-notes-0.6.0.md
+api-impact.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project15-named-options-and-filesystem/arc04-handoff-and-composition/slice04-composition-handoff/cdc-source-api-verification.md
+api-impact.md -> /Users/oubiwann/lab/lykn/lang/.worktrees/planning/project15-named-options-and-filesystem/arc04-handoff-and-composition/slice03-filesystem-book/closing-report.md
+sync exact key/value tree retained, n=2
+async exact key/value tree retained, n=2
+Resolved local links: 20

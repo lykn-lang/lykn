@@ -1,0 +1,12 @@
+cdc-source-api-cc-hashes.log: OK
+cdc-source-api-changed-paths.log: OK
+cdc-source-api-cited-paths.log: OK
+cdc-source-api-command-proof.tar.gz: OK
+cdc-source-api-doc-hashes.log: OK
+cdc-source-api-files-after.log: OK
+cdc-source-api-input-before.log: OK
+cdc-source-api-make-check.log: OK
+cdc-source-api-package-proof.tar.gz: OK
+cdc-source-api-payload-size.log: OK
+cdc-source-api-representative.log: OK
+cdc-source-api-tool-hashes.log: OK
