@@ -59,3 +59,8 @@ compiler. See [handoff proof](artifacts/handoff-portability.md).
 No final negative test was run with the older compiler.
 Three independent raw logs retain their exact trailing empty line;
 authored whitespace gate excludes only those original captures.
+
+Accepted Arc02 source `ff3617b8` now composes with the prepared
+producer/read branch at exact `52172fdf` with unchanged tracked
+path bytes. See [composition plan and result](artifacts/composition-plan.md).
+Actual composed validation is active in the assigned checkout.

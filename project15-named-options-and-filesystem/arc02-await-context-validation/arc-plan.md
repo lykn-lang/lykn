@@ -1,8 +1,8 @@
 ---
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity]
 ---
@@ -80,3 +80,7 @@ and composition remains required for AW-02/AW-03 and FS-02.
 S02 formal-origin closed at `8c669908` with independent
 PO-01–03 acceptance and published task branch. Activate S03
 from that exact pin. All original PA rows remain open.
+
+S03 independently accepted at `ff3617b8`, closing all AW rows.
+See [Arc02 closing report](closing-report.md). Actual library
+composition in Arc03 and Book lesson follow-through remain open.

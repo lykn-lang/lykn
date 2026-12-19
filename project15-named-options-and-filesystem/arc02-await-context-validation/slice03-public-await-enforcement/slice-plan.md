@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc02-await-context-validation
 slice: slice03-public-await-enforcement
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [slice01-native-await-authority, slice02-public-await-authority]
 ---
 
@@ -66,3 +66,6 @@ Correction01 CC proposed all rows done at exact
 Four changed paths verified; [correction proof](artifacts/correction01-report.md)
 retains prior attempts and full gate. Independent Sol review
 now owns the main source/build lease.
+
+Exact correction independently accepted and published. See
+[closing report](closing-report.md).

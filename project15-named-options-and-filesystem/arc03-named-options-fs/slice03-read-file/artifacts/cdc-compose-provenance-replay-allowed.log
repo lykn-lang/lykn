@@ -1,0 +1,18 @@
+
+$ /private/tmp/p15-arc01-book-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run tools/companion-producer-test.lykn -- /private/tmp/p15-arc01-book-bin/lykn 761c052898fcdb17b79a45283e760dee093acbe6dc7713b2c89dcc3ed168947b ee3ee6e42f984605b121e0e45bed2694ef76b463 /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f
+6:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+9:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+Fixture proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/companion producer tests/ded1bda9-18f8-47c4-a76a-21e242dd1520
+exit 0
+
+$ /private/tmp/p15-arc01-book-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run tools/named-options-test.lykn -- /private/tmp/p15-arc01-book-bin/lykn 761c052898fcdb17b79a45283e760dee093acbe6dc7713b2c89dcc3ed168947b ee3ee6e42f984605b121e0e45bed2694ef76b463 /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f
+8:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+64:7: warning: unused binding 'public-outcome'
+  suggestion: prefix with underscore: _public-outcome
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+Named-option proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/named-options-tests/d5d79f74-ba49-4d44-803d-a8fc3bce85b8
+exit 0

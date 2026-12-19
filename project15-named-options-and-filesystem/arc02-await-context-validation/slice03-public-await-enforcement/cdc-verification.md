@@ -183,3 +183,129 @@ the discriminating tests, preserving nested independent async ownership.
 **Source/build/runtime lease released to root.** All PA rows remain held
 for the bounded correction and independent corrected-checkpoint review.
 No source/Git mutation, release or project closure was performed.
+
+---
+
+## Correction01 final independent disposition — 2026-12-19 UTC
+
+This appendix preserves and supersedes the original HOLD only for the
+corrected checkpoint **ff3617b80df3223f7aea0bc190aa5ba9ba80cc2f**, tree
+**db40542f82c0d6d89aa9e15a507a68fe92fd8eb3**. Exact dedicated main task
+source was clean before/after review; all four correction inventory hashes
+match and `git diff --check HEAD^ HEAD` passes. No source/Git mutation.
+
+**ACCEPT PA-01, PA-02 and PA-03 at this exact compiler checkpoint.**
+The consolidated class-member authority blocker is resolved. Parent arc
+composition/closure, producer/library/read integration and release actions
+remain root-owned gates; this disposition does not perform them.
+
+| Row | Final disposition | Independent verification |
+| --- | --- | --- |
+| PA-01 | ACCEPT | All 12 held public-family cases now reject synchronous suspension; macro-produced await and async iteration also reject in constructor/accessor bodies. Native seeded contrast remains correct. |
+| PA-02 | ACCEPT | Only async ordinary Method grammar receives Async. Nested independent async callbacks, ordinary async methods, macro payload, formal/default/key and generated-wrapper behavior are preserved; 104-route frozen replay is unchanged. |
+| PA-03 | ACCEPT, compiler scope | Independent committed canonical/native suite, actual staged and cold public policy, mirror, size, source examples and preserved literal guide pass. Existing separately routed limits remain explicit. |
+
+### Exact repair and corrective cases
+
+The diff has exactly four paths: canonical and embedded expander-core.js,
+public test and native integration test. The only product behavior change
+requires `asynchronous && layout.grammar === "Method"` before granting
+Async to a class body. It matches the accepted native class-member grammar.
+Formal, Field and enclosing key regions, wrapper recursion, binding names
+and nested independently source-defined callable authority are unchanged.
+
+The exact three original sources reject with `await is not allowed in
+synchronous callable` on public, browser package, actual browser expander
+and lax Source: **12/12**. Native check and checked compile reject all
+six direct comparisons and preserve actual seeded output. Canonical native
+tests additionally apply all five CLI routes to the three new cases.
+
+Independent expansion controls add **27/27 applicable rejections**:
+macro-produced await in each of the three members × four module routes,
+plus for-await-of in each member × those four routes and fragment.
+Three additional attempted fragment macro-definition inputs receive the
+existing `unexpected macro definition` diagnostic; they are not counted
+as authority tests, because the fragment API does not run module Pass 1.
+Their records remain visible in the 30-record expansion packet.
+
+The ordinary async method and three independent async callbacks in
+constructor/getter/setter print **41 on all four routes, 16/16**.
+The macro-produced callable under targeted async prints **41 on four
+routes**. There is no automatic async promotion. The no-await async
+constructor wrapper still emits invalid JS on four routes, preserving the
+separate existing writer/grammar boundary rather than broadening this fix.
+
+### Frozen policy, committed gates and delivery
+
+The independently replayed **96 bounded + 8 surface-import observations**
+match the original packet's case/route, emitted JS or diagnostic, and
+runtime stdout. The corrective sources are independently authored retained
+inputs, not changed expected output. Same-scope alias macros, module-owned
+surface implementations, effective bound heads, original balanced formal
+visibility, scoped-let computed keys, strict priority and raw/lax/fragment
+boundaries remain covered by that replay and canonical tests.
+
+Independent exact `CARGO_NET_OFFLINE=true DENO_NO_UPDATE_CHECK=1 make check`
+exits **0**: **2264 Rust tests in 66 groups**, **1818 JS/Lykn tests across
+121 steps**, **491 documentation tests**, native await suite **5/5**.
+All standard formatting, lint, clippy, dependency/citation and remaining
+gates pass. No source changed during the committed run; the existing recipe
+was not replaced or represented as network-free.
+
+Size gate passes **85879 / 92160 gzip bytes**. Dist stages five packages.
+Full source/embedded mirrors compare equal. Canonical, embedded, built,
+staged and cold extracted expander-core.js all hash to
+`e438e4d298a7c0b9691fe814afd419907cb05011100e8e30054c69d1ffa8f655`.
+
+Owned exact release executable SHA-256:
+`336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911`.
+Fresh XDG source example prints **42**, alias example **The guard passed.**
+After extraction, independent workers load the actual **cold embedded lang
+core** and then the actual **staged lang package**, each with the staged
+browser façade. Each package replay reproduces the 12 corrected class
+rejections and four macro-target executions printing 41. Source, cold and
+staged structured result files are byte-identical. Cached dependencies were
+reused; no browser UI or newly installed toolchain is claimed.
+
+The original exact guide07 proof remains untouched. Its source still hashes
+to `00826e820fd34a1479824f103ceaa85ddd5e57f70a8905eb3144cacacef309c5`.
+The copied literal/provider control prints **[2,3], [4], AbortError** on
+four public routes and current native, again confirming ordinary signal
+property access and synchronous swap callback behavior. These four public
+guide executions bring the extra positive matrix to **20/20**.
+
+### Evidence and retrospective
+
+Owned scratch: `/private/tmp/p15-public-cdc-ff3617b8`.
+Compact independent packet:
+[artifacts/cdc-correction01-ff3617b8.tar.gz](artifacts/cdc-correction01-ff3617b8.tar.gz),
+SHA-256 **f98c6693cc30f4c77e962f2570dbda4d5e7ca864cdd4bced3bea027da0657a73**.
+It retains authored Lykn controls, reused preserved generated workers,
+104-route outputs, native seeds, source/cold/staged results, guide literal,
+canonical/size/dist/cold logs and identities. Binary/XDG/build directories
+and owned source links are excluded for size; hashes and receipts remain.
+
+- Canonical: `f0df83a365b082bb42ec1d1b352fab2ed515bc53faf648643ae575301a3aeed7`.
+- Source/cold/staged class and macro results, each:
+  `8e8f31d79b4914ab44c1eb145e0d26350cd785be9784e9c9691f2cd76608ad89`.
+- Effective-operator matrix:
+  `c156e3d2be2a18fd164e5dc0723ae4812a1cd36504e7b312e0b91886eb7ca5a5`.
+
+The original HOLD, malformed scratch-input history, original guide runtime,
+author targeted setup failures and all previous packets remain unchanged.
+No new failed product gate occurred during this corrective review. The
+three fragment macro-definition records are explicitly an API boundary,
+not silently counted as lexical successes.
+
+The prior native diagnostic-role limitation for public-valid balanced
+formal geometry, reader unmatched-delimiter behavior and separate generated
+JS/quote/class-base defects retain their existing dispositions. They do not
+become acceptance evidence merely because the canonical gate passes.
+
+The correction confirms the review's narrow engineering diagnosis: source
+execution authority depends on both modifier and callable grammar. Matching
+that one decision to native fixes all held cases without rewriting lowering
+or disturbing independent async descendants. No new blocker was identified.
+
+**Source/build/runtime review lease released to root.** No source ref,
+planning status, release, publication or parent/project close was changed.

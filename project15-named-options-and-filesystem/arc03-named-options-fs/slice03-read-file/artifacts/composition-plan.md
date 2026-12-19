@@ -41,3 +41,16 @@ read handoff pin 5b91fce2 in .worktrees/named-options-fs-producer
 after fresh release check. Original producer branch remains at
 its historical tip; rebase waits for actual public correction
 acceptance.
+
+After independent public correction acceptance, pushed compiler
+task `ff3617b8`; local composition-branch preparation advanced
+to `32d032ae` with explicit compiler provenance in companion
+and schema harnesses (actual prior replay passed). Fresh GitHub
+release/task ancestry check passed. Rebased seven local commits
+onto `ff3617b8` without conflict, preserving published branches.
+Exact composed source `52172fdf65165026982496114717f4fe12dfa73d`
+/ `e99c644b0a186e6317ea9a23a0e813108a7af1a4`. No overlapping
+changed paths; compared all 53 producer/read/tool paths to
+32d032ae and 68 compiler paths to ff3617b8 byte-for-byte,
+changed path set invariant, diff whitespace and clean status.
+CC has composed source/build lease; independent review remains.

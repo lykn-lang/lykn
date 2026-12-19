@@ -1,0 +1,28 @@
+
+$ shasum -a 256 /private/tmp/p15-arc01-book-bin/lykn /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild
+761c052898fcdb17b79a45283e760dee093acbe6dc7713b2c89dcc3ed168947b  /private/tmp/p15-arc01-book-bin/lykn
+b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f  /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild
+exit 0
+
+$ /private/tmp/p15-arc01-book-bin/lykn fmt --check tools/companion-producer-test.lykn tools/named-options-test.lykn
+exit 0
+
+$ /private/tmp/p15-arc01-book-bin/lykn check tools/companion-producer-test.lykn tools/named-options-test.lykn
+tools/companion-producer-test.lykn: ok (14 top-level expressions)
+tools/named-options-test.lykn: ok (13 top-level expressions)
+exit 0
+
+$ /private/tmp/p15-arc01-book-bin/lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run tools/companion-producer-test.lykn -- /private/tmp/p15-arc01-book-bin/lykn 761c052898fcdb17b79a45283e760dee093acbe6dc7713b2c89dcc3ed168947b ee3ee6e42f984605b121e0e45bed2694ef76b463 /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f
+9:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+6:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+error: Uncaught (in promise) Error: Native compilation failed: I/O error: Operation not permitted (os error 1)
+
+    throw new Error(message);
+          ^
+    at insist (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:10:11)
+    at consumerProof (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:152:3)
+    at async testSuite (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:409:3)
+    at async file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:432:1
+exit 1

@@ -1,0 +1,4 @@
+8339bd2260e03d4d11d77b7c4b5abcb70b84935cb5ebf8dfa39b337a42bb88a4  tools/companion-producer-test.lykn
+d3f0701a6cdfc66ac9831ef46fed6e18d35bc3860b6519734664a72de3f4e491  tools/named-options-test.lykn
+aceb27112eea4abe69d9ffc64534705a6f15f180f72cb93a9db6fbc23ede9def  docs/guides/10-project-structure.md
+c1bdb7ba0f83efef004f8da7718ceea6692b27a3810877aab38b1c3533cc38f7  docs/guides/18-named-options.md
