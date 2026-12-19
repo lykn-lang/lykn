@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Triggered activation and lifecycle
@@ -181,7 +181,16 @@ source-contract blocker. Its focused tests and source review establish no
 native or package acceptance.
 The [checkpoint](artifacts/source-tranche01-checkpoint.md) preserves the original
 00ad message identity and exact same-tree trailer correction, focused5-test
-proof and initial failures. All eightRF remain OPEN, with zero actual S05 returns.
+proof and initial failures. All eightRF remain OPEN. The initial source clear
+receipt remains historical after a later confirmed same-family mismatch.
+
+The [source return01](artifacts/source-tranche01-return01-crc.md) confirms that
+targetless `load changed` skips a native WeakMap error in291dd9. Root assigns
+this valid trigger/modifier combination to S05. `cc-prompt-iteration02.md`
+opens one runtime-only mutation window and then adds a real caught-error plus
+plain-load-positive witness to the still-initial ordinary fixture. One of five
+actual S05 review returns is now used, shared across every tranche. Product
+release waits for the corrected immutable pin and affected package refresh.
 
 `cc-prompt-iteration01.md` now owns exactly eight new trigger fixture paths for
 the ordinary/parser/force batch. Product bytes stay frozen.
@@ -197,9 +206,13 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 |2026-12-18|[Initial currentTarget companion](cc-prompt-addendum01.md)|Root's exact native listener/currentTarget distinction, checked against pinned source and noncancelable test inputs during CC intake. Same three owned paths and zero returns.|
 |2026-12-18|Intake context precision|Actual pinned upstream checkout above reverified clean. The currentTarget companion's guard call is at805, with setup803–804. Modifier helper starts707, cancel helper712, request calls476/478. The issued prompt is preserved.|
 |2026-12-18|[Ordinary fixture continuation](cc-prompt-iteration01.md)|Product291dd9f6 source/emission independently clear. Exact eight new fixture paths, zero actual returns. Native release follows independent protocol and asset/zero guards.|
+|2026-12-18|[Source return01](cc-prompt-iteration02.md)|One of five actual returns. Correct targetless changed/load semantics in a runtime-only window, then add the real ordinary native error/positive control. No S05 native action has run.|
 
 ## Version history
 
+- 2026-12-18 v1.2 — Record the confirmed targetless changed/load source return
+  and its minimal correction/native discriminator without resetting the budget
+  or widening the eight-file ordinary fixture ownership.
 - 2026-12-18 v1.1 — Preserve the first production freeze and focused proof,
   record same-tree message correction and start disjoint ordinary fixture work
   during independent source review. All remaining RF and native gates stay open.
