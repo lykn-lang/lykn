@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc01-macro-import-parity
 slice: slice02-surface-macro-instance-identity
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [slice01-explicit-macro-exports-and-aliases]
 ---
 
@@ -48,3 +48,12 @@ ca51e681fef18d0ab184e130960696af28ed75a3. This is the current
 source base after fresh remote verification. Open [cc-prompt.md](cc-prompt.md)
 with the same role configuration and exclusive dedicated source lease.
 The original two-module witness is a distinct held obligation.
+
+Independent Sol 6.1 High accepts all three SI rows at source
+`ee3ee6e42f984605b121e0e45bed2694ef76b463` /
+`a81db06b1356f214bf349f5aae9f204943a27069`. The original
+same-name collision, owned callback and all lifecycle controls
+pass. [Independent review](cdc-verification.md) includes both
+S01 composition and the recovered failed public setup receipt.
+[Closing report](closing-report.md) and [retrospective](cdc-retrospective.md)
+retain the Rust compatibility impact and explicit residual scope.

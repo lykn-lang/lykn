@@ -14,3 +14,8 @@ The original same-name module witness and owned helper/counter/legacy
 controls are proposed-done. The public callback closure gap is part of
 the same bounded repair. No await or package implementation was made.
 Independent review is next.
+
+[Independent verification](cdc-verification.md) accepts all three SI
+rows on the exact candidate. The [recovered failure provenance](artifacts/initial-public-failure-provenance.md)
+and [original tool receipt](artifacts/initial-public-failure-tool-receipt.jsonl)
+retain the earlier failed cache setup. [Retrospective](cdc-retrospective.md).
