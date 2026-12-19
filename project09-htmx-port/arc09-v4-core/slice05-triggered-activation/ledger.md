@@ -101,3 +101,15 @@ Focused gates, independent source/copy review and fresh guards precede the
 complete four-mode upstream-first14-case matrix. No other source/product/
 backend/package change or additional corrective round is authorized. All
 RF/VC and remaining S05 acceptance obligations stay OPEN.
+
+Iteration11 returned at clean source4fe7f72e with only the two approved marker
+predicates changed and focused actual gates0. Independent source/copy and
+root05 guard passed. New upstream ESM X01 parser and X02 E6 passed. X03's
+single L1 setup action proved corrected cleanup and direct probes, then failed
+on its existing async guest's undefined elt reference. No positive L1 action,
+Validate, later row or other mode ran. [Stopped handoff](artifacts/ordinary-iteration11-stopped-handoff.md)
+records the one-literal this===event.target prospective repair, complete
+oracle preservation, original cutoffs and separate browser/server outcomes.
+Root05 stopped,32 hashes intact and source clean. The new bounded round is
+consumed. No further edit/replay/prompt is authorized without Operator
+disposition. All RF/VC and other S05 obligations remain OPEN.
