@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.7"
+version: "1.8"
 ---
 
 # Triggered activation and lifecycle
@@ -294,3 +294,32 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 - 2026-12-18 v1.0 — Open existing S05 after accepted local S04 close. Preserve
   complete trigger/lifecycle ownership, exact source denominator and whole-slice
   gates while starting one actual production engine in a contained tranche.
+
+## Current assignment amendment — ordinary return01
+
+2026-12-19 v1.8. The first coherent ordinary candidate returned at
+source e100293ea374a1b34d21d26deb013e0280816f5f,
+tree1955ae388b83a6a1e57f0fd6050882e877a363f0. The distinct original
+Luna/high CRC reviewed all eight source paths and their normal emitted chain.
+Its [consolidated return](artifacts/ordinary-source-crc-return01.md) found one
+confirmed E2 event-count/action mismatch and no further confirmed blocker.
+No ordinary native row has run.
+
+The current assignment is [iteration07](cc-prompt-iteration07.md), following
+preserved iteration06. Root approved the first real pointer blur and later
+unchanged-value Tab transition. The exact expected raw totals become three
+keydowns and two blurs, with two actual requests. Paired live-view/config
+cutoffs over a measured interval greater than500ms preserve the negative
+request oracle before actual Validate. Only trigger-host.lykn changes in source.
+The other seven fixture inputs, c7 product and accepted backend06 proof retain
+exact byte applicability. A new scratch packet03 preserves prior packets and
+carries the precise native actions.
+
+This is the second actual S05 review return of five, following the product
+return01. Earlier initial-work statements above remain historical. The source
+and package isolation incidents, failed self-checks and backend provenance
+remain preserved. All eight RF and all ten Arc09 VC remain OPEN.
+
+| Date | Prompt | State |
+| --- | --- | --- |
+|2026-12-19|[Ordinary E2 focus correction](cc-prompt-iteration07.md)|Active actual return2 of5 after coherent e100 source/emission review. One source predicate and scratch operator packet change, with no product/backend mutation or native claim.|
