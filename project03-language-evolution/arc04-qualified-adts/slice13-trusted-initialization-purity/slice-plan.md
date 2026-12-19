@@ -106,8 +106,9 @@ partial removal. Public ABI projections and exclusive intrinsic captures
 remained in that run. The [repair proposal](artifacts/removal-repair-proposal.md)
 scopes two native checkpoints. The
 [public case checkpoint](artifacts/native-public-case-projections.md)
-passed the pinned public-owner removal and live ABI controls. Exclusive
-host captures are the remaining removal checkpoint. The
+passed the pinned public-owner removal and live ABI controls. The
+[host capture checkpoint](artifacts/native-host-capture-removal.md) passed
+native exclusive removal and live shared capture controls. The
 [separate esbuild TDZ discovery](../../../backlog/discoveries.md#d-2612-estz--esbuild-changes-the-top-level-forward-alias-tdz-error)
 tracks the observed compatibility difference. Promotion is held.
 
@@ -187,6 +188,9 @@ The reserved compiler task branch is
 Independent acceptance belongs in the slice verification record.
 
 ## Version history
+
+- 2026-12-19 v1.7. Record independent acceptance of native exclusive host
+  capture removal and live shared capture retention.
 
 - 2026-12-18 v1.6. Record independent acceptance of native public case
   projection removal. Retain host capture removal as the next gate.

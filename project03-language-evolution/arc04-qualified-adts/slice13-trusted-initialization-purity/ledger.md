@@ -60,3 +60,13 @@ with the existing producer effects intact. Live ABI controls and
 `make check` passed. Residual exclusive host reads keep TI-02 and
 LC-06 open. The separate TDZ control reproduced its prior outcome.
 Promotion and the paired Book work remain held.
+
+2026-12-19 checkpoint. The independent
+[native host capture gate](artifacts/native-host-capture-removal.md)
+passed on private `c5528704`. Pinned esbuild removed unused public and
+private initialization and exclusive host reads in the native fixture
+matrix. The dead shadow helper contributes zero executable bytes.
+Shared live captures, observable effects, default observers, and
+`make check` pass. This provides the native TI-02 and LC-06 evidence.
+Broader composition and the separately tracked TDZ decision remain open.
+The paired Book and promotion gates remain held.

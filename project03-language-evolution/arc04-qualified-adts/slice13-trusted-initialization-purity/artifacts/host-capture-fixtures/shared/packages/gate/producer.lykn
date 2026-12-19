@@ -1,0 +1,11 @@
+"capture-order"
+(bind Object "local Object")
+(bind Symbol "local Symbol")
+(bind Number "local Number")
+(bind Array "local Array")
+(type Exclusive ExclusiveEmpty (ExclusiveNumber :number number))
+(type Outcome Waiting (Accepted :array items))
+(exports (type Exclusive) (type Outcome) check-value)
+(func check-value :args (:Outcome selected) :returns :any
+  :body (get selected:items 0))
+(console:log "producer" Object Symbol Number Array)
