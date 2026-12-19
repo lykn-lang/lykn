@@ -3516,7 +3516,16 @@ mod tests {
             .expect("read generated provider");
         let consumer = fs::read_to_string(package_output.join("consumer.js"))
             .expect("read generated consumer");
-        assert_eq!(provider.matches("/* @__PURE__ */").count(), 7, "{provider}");
+        assert_eq!(
+            provider.matches("/* @__PURE__ */").count(),
+            12,
+            "seven prior ADT sites plus five host snapshots: {provider}"
+        );
+        assert_eq!(
+            provider.matches("const lyknIntrinsic").count(),
+            5,
+            "{provider}"
+        );
         assert_eq!(consumer.matches("/* @__PURE__ */").count(), 0, "{consumer}");
         assert!(
             provider.contains("const MacroOwner = /* @__PURE__ */ (() =>"),

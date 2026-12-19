@@ -70,6 +70,7 @@ pub(crate) enum NativeInitializerRole {
     OwnerTokenAllocation,
     NamespaceIife,
     PublicCaseProjection { case_occurrence: usize },
+    HostReferenceCapture { reference: HostReference },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

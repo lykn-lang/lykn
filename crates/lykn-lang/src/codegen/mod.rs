@@ -73,11 +73,13 @@ pub(crate) fn emit_module_js_with_native_initializer_hints(
     resolver: ModuleSpecifierResolver,
     expected_initializers: &[usize],
     expected_case_projections: &[NativeCaseProjectionExpectation],
+    expected_host_captures: &[host_references::NativeHostCaptureExpectation],
 ) -> Result<String, LyknError> {
-    validate_native_initializer_provenance(
+    validate_native_initializer_provenance_with_host_captures(
         forms,
         expected_initializers,
         expected_case_projections,
+        expected_host_captures,
     )?;
     emit_module_js_inner(forms, &[], Some(resolver), true)
 }
@@ -156,10 +158,25 @@ fn emit_module_js_inner(
     Ok(w.finish())
 }
 
+#[cfg(test)]
 fn validate_native_initializer_provenance(
     forms: &[SExpr],
     expected: &[usize],
     expected_case_projections: &[NativeCaseProjectionExpectation],
+) -> Result<(), LyknError> {
+    validate_native_initializer_provenance_with_host_captures(
+        forms,
+        expected,
+        expected_case_projections,
+        &[],
+    )
+}
+
+fn validate_native_initializer_provenance_with_host_captures(
+    forms: &[SExpr],
+    expected: &[usize],
+    expected_case_projections: &[NativeCaseProjectionExpectation],
+    expected_host_captures: &[host_references::NativeHostCaptureExpectation],
 ) -> Result<(), LyknError> {
     fn invalid() -> LyknError {
         LyknError::Codegen(crate::diagnostics::Diagnostic {
@@ -214,6 +231,7 @@ fn validate_native_initializer_provenance(
     let mut namespace_bindings = HashMap::new();
     let mut projection_bindings = HashMap::new();
     let mut actual_roles = Vec::new();
+    let mut actual_host_captures = Vec::new();
     for (form_index, form) in forms.iter().enumerate() {
         let Some(values) = form.as_list() else {
             if count_marks(form) != 0 {
@@ -235,6 +253,29 @@ fn validate_native_initializer_provenance(
         let Some(binding) = values[1].as_atom() else {
             return Err(invalid());
         };
+        if let NativeInitializerRole::HostReferenceCapture { reference } = marker.role {
+            let expected_capture = host_references::NativeHostCaptureExpectation {
+                binding: binding.to_owned(),
+                reference,
+            };
+            let kernel_read = reference.member().map_or_else(
+                || reference.root().to_owned(),
+                |member| format!("{}:{member}", reference.root()),
+            );
+            let directives = forms
+                .iter()
+                .take_while(|form| matches!(form, SExpr::String { .. }))
+                .count();
+            if marker.source_ordinal != host_references::NATIVE_HOST_CAPTURE_ORDINAL
+                || values[2].as_atom() != Some(kernel_read.as_str())
+                || form_index != directives + actual_host_captures.len()
+                || expected_host_captures.get(actual_host_captures.len()) != Some(&expected_capture)
+            {
+                return Err(invalid());
+            }
+            actual_host_captures.push(expected_capture);
+            continue;
+        }
         let Some(initializer) = values[2].as_list() else {
             return Err(invalid());
         };
@@ -316,6 +357,7 @@ fn validate_native_initializer_provenance(
                     return Err(invalid());
                 }
             }
+            NativeInitializerRole::HostReferenceCapture { .. } => return Err(invalid()),
         }
     }
     let mut expected_roles = Vec::new();
@@ -333,7 +375,7 @@ fn validate_native_initializer_provenance(
             }));
         }
     }
-    if actual_roles != expected_roles {
+    if actual_roles != expected_roles || actual_host_captures != expected_host_captures {
         return Err(invalid());
     }
 
@@ -683,6 +725,114 @@ mod tests {
                 &[owner, namespace, nested_mark, exports],
                 &[4],
                 std::slice::from_ref(&expected_case),
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn native_host_capture_writer_requires_exact_lowering_census_and_position() {
+        use crate::ast::sexpr::HostReference;
+        use NativeInitializerRole::HostReferenceCapture;
+
+        let expected = host_references::NativeHostCaptureExpectation {
+            binding: "lyknIntrinsicSymbolFor0".to_owned(),
+            reference: HostReference::SymbolFor,
+        };
+        let capture = marked_initializer(
+            usize::MAX,
+            HostReferenceCapture {
+                reference: HostReference::SymbolFor,
+            },
+            &expected.binding,
+            atom("Symbol:for"),
+        );
+        assert!(
+            validate_native_initializer_provenance_with_host_captures(
+                std::slice::from_ref(&capture),
+                &[],
+                &[],
+                std::slice::from_ref(&expected),
+            )
+            .is_ok()
+        );
+
+        assert!(
+            validate_native_initializer_provenance_with_host_captures(
+                &[],
+                &[],
+                &[],
+                std::slice::from_ref(&expected),
+            )
+            .is_err()
+        );
+        assert!(
+            validate_native_initializer_provenance_with_host_captures(
+                std::slice::from_ref(&capture),
+                &[],
+                &[],
+                &[],
+            )
+            .is_err()
+        );
+
+        let wrong_binding = marked_initializer(
+            usize::MAX,
+            HostReferenceCapture {
+                reference: HostReference::SymbolFor,
+            },
+            "forgedAlias",
+            atom("Symbol:for"),
+        );
+        assert!(
+            validate_native_initializer_provenance_with_host_captures(
+                std::slice::from_ref(&wrong_binding),
+                &[],
+                &[],
+                std::slice::from_ref(&expected),
+            )
+            .is_err()
+        );
+
+        let wrong_read = marked_initializer(
+            usize::MAX,
+            HostReferenceCapture {
+                reference: HostReference::SymbolFor,
+            },
+            &expected.binding,
+            atom("Symbol:other"),
+        );
+        assert!(
+            validate_native_initializer_provenance_with_host_captures(
+                std::slice::from_ref(&wrong_read),
+                &[],
+                &[],
+                std::slice::from_ref(&expected),
+            )
+            .is_err()
+        );
+
+        let moved = vec![
+            list(vec![atom("const"), atom("prior"), atom("1")]),
+            capture.clone(),
+        ];
+        assert!(
+            validate_native_initializer_provenance_with_host_captures(
+                &moved,
+                &[],
+                &[],
+                std::slice::from_ref(&expected),
+            )
+            .is_err()
+        );
+
+        let extra = vec![capture.clone(), capture];
+        assert!(
+            validate_native_initializer_provenance_with_host_captures(
+                &extra,
+                &[],
+                &[],
+                std::slice::from_ref(&expected),
             )
             .is_err()
         );
