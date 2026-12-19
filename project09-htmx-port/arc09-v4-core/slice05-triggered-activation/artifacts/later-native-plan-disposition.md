@@ -35,3 +35,22 @@ so a closed application filter cannot hide a timer leak.
 Later executable prompts must freeze literal case/action IDs, actual stages,
 clock-domain boundaries, exact deltas/wire fields and expected native settings.
 No source row becomes executed merely by inclusion in these design documents.
+
+## 2026-12-19 protocol proportionality decision
+
+Root and CDC resolved the protocol shape before issuing the timed batch.
+Retain actual arrival/ordinal-bound advance ACKs where a held control effect
+requires them and the bounded G4 evidence ACK. For ordinary/timed terminal
+and quiet observations, preserve actual paired authoritative view/counter
+cutoffs, measured browser clock/DOM/lifecycle and original receiver records.
+Keep stable case/event/source identities and strict monotonic full-array
+prefixes. Require exact positive matches, zero/no-extra deltas where planned
+and the same terminal stop on mismatch.
+
+These records answer the observation without a new generic ACK framework or
+per-event browser round trips. The unissued timed draft03's per-request and
+every-quiet-stage ACK seeds are design suggestions superseded by this decision.
+The two held cleanup/poll responses still require exact real accepted advance
+and echo guards. Every literal action, wire predicate, bounded view and held
+stage must be frozen before implementation. No source authority or native
+acceptance follows from this planning disposition.

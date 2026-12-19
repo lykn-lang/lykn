@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.5"
+version: "1.6"
 ---
 
 # Triggered activation and lifecycle
@@ -233,6 +233,12 @@ confirmed. The excluded note and exact reported command are preserved in
 SHA256 f04f8d7bd1304f4857e516c2a7237fef672e5bcf29a8a7587da95dd33772ea9d.
 No research-tool exception, source return or acceptance follows from this
 staffing correction.
+The original CRC's [continuation intake](artifacts/ordinary-continuation05-intake-crc.md)
+independently confirms present source/emission identities and incident isolation
+within its stated direct-read limits. It is readiness evidence only. The
+[later native disposition](artifacts/later-native-plan-disposition.md) also
+records root's exact advance-only control protocol and direct bounded-view
+observation decision before future timed authoring.
 The [ordinary plan review](artifacts/ordinary-native-plan-crc.md)
 is source/design readiness only. The [fixture spine](artifacts/ordinary-fixture-spine.md)
 supplies the concrete integration and failure contract. Later timing/viewport,
