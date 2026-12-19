@@ -42,3 +42,11 @@ Deliver corresponding runnable surface examples and guide/SKILL
 clarifications for the diagnosed lexical boundary, including positive
 async and synchronous controls. Arc04 owns the thorough Book census
 and necessary paired lesson corrections using the accepted compiler.
+
+The [independent preflight](artifacts/preflight.md) on the prior
+release reproduced nine source cases on both compiler paths. It
+identifies the native shared preparation insertion point, the
+public formal staging boundary and the historical default-await
+admission test requiring an intentional negative-oracle update.
+Refresh those findings on the accepted Arc01 checkpoint before
+implementation.

@@ -2,7 +2,7 @@
 project: project15-named-options-and-filesystem
 arc: arc01-macro-import-parity
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 depends-on: []
 ---
@@ -32,7 +32,7 @@ file-backed macro modules is a distinct supported boundary.
 | Slice | Result |
 | --- | --- |
 | [S01 explicit export and alias repair](slice01-explicit-macro-exports-and-aliases/slice-plan.md) | Actual native/public parity for portable explicit modules, aliases, private names and compatibility controls |
-| S02 composition, if needed | Prove actual cached, staged, transitive/helper macro and established surface-macro consumers. Open additional bounded repairs only if exact evidence requires them. |
+| [S02 surface macro module instance identity](slice02-surface-macro-instance-identity/slice-plan.md) | S01's isolated same-name registration collision requires bounded module-local identity and cache/dispatch repair; preserve package composition controls. Prepared pending S01 review. |
 
 Close the arc when accepted source and actual import/package boundaries
 compose, with original Feasibility observations retained and no inferred
