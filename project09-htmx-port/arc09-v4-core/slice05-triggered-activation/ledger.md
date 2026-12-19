@@ -29,3 +29,13 @@ corrects the raw totals to3 keydowns/2 blurs while preserving2 real requests
 and a measured unchanged authoritative quiet interval. This is actual return2
 of5 across S05. All RF stay OPEN. No ordinary browser case has run, and the
 unchanged c7 product/backend/predecessor evidence keeps its recorded limits.
+
+2026-12-19 source-proven finalizer return: iteration07's source/gates and exact
+root/live guard cleared, then root stopped at startup before any case action.
+The [independent cycle finding](artifacts/ordinary-finalizer-cycle-crc-return03.md)
+and [original startup primary](artifacts/ordinary-startup-stop-iab-primary.md)
+correct the earlier readiness claim. [Iteration08](cc-prompt-iteration08.md)
+repairs only final trace payload/order, actual return3 of5. No ordinary case
+has a native pass or failure, and all RF stay OPEN. Old process is stopped,
+raw zero-app cutoffs and immutable root bytes are preserved, and all unchanged
+backend/product proof retains its exact historical applicability.
