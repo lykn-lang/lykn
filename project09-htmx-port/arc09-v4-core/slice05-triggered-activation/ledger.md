@@ -48,3 +48,11 @@ preserve the exact defect and prior review limitation. [Iteration09](cc-prompt-i
 fixes only the prelude receiver binding, actual return4 of5. Root02 is stopped,
 zero-app originals remain, and future native admission checks actual live
 case controls. Every RF and Arc09 VC stays OPEN.
+
+2026-12-19 cap checkpoint: one actual parser-case action failed after its first
+matching literal. Four corrective returns completed, and the consolidated
+fifth finding is now held for Operator cap disposition. [The exact one-file
+proposal](artifacts/ordinary-cap-approval-proposal.md) and preserved native/
+static/CRC originals name six host-only loci. No further edit, build, launch
+or replay is authorized, and no next CC prompt is issued. Sourcea8b25218 is
+clean, root03 is stopped, all RF/VC remain OPEN. No other case/mode ran.
