@@ -5,13 +5,16 @@ Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
 GPT-6 Luna/high CC/CRC; root exclusive IAB. Active timing prompt cc-prompt-iteration05.md
 continues after brief [four-server ESM delivery](cc-prompt-iteration06.md).
 Both preserve product8ed and disjoint file ownership. Timing source is now
-frozen82edfaa with successful exact-tree make check0; one upstream timing mode
-passed15, other three timing modes remain due. [Two-doc preparation](cc-prompt-iteration07.md)
+frozen82edfaa with successful exact-tree make check0; both upstream timing modes
+passed15, both candidate timing modes remain due. [Two-doc preparation](cc-prompt-iteration07.md)
 runs in scratch only while root tests; source copy waits native/doc-review clear.
 All rows OPEN. Allowance: five actual returns across the entire slice; TWO used,
 with no phase/context reset. All seven sync profiles in all four modes passed
-root IAB (28 profiles); final candidate-classic offline reconciliation is pending.
-Timing, ESM prior regressions and RF closure remain due.
+root IAB (28 profiles), all four independently reconciled. All four prior ESM
+regression groups now passed and are independently reconciled, with stopped
+lifecycle attempt01 separately preserved. [Complete bounded checkpoint](artifacts/queue-and-esm-complete-checkpoint.md)
+retains original raws/primaries/readers/CRCs and exact82 full make0. Candidate
+timing, final docs/gate and whole-row closure remain due.
 [Frozen first-mode checkpoint](artifacts/sync-121-upstream-esm-checkpoint.md)
 preserves complete raw cutoffs, corrected tool selection and explicit identity
 measurement limits. All four owned queue servers stopped130 and complete197-file
