@@ -42,6 +42,17 @@ browser-only response-body/status provenance. Complete before/after inventory is
 Source303 first-return source/emission/protocol preimage is archived there too.
 This supplements RF07 only; every S4 row remains OPEN.
 
+[Prior lifecycle controls classic](artifacts/controls-classic-checkpoint.md)
+adds eight root-operated actions on unchanged historical host18/root03 and the
+same8ed IIFE. Actual3 HTTP rows/4 ordered accepted ACKs and five terminal views
+are independently reconciled; only a selected browser excerpt is retained from
+the observed60-record trace. Initial incorrect run ID caused a preserved guard400
+before IAB, followed by corrected page200 on the same still-zero process. Native
+pre-ACK server-signal false and later final server-signal true are separate
+cutoffs, explicitly corrected in CRC's addendum; no TCP inference. All four
+classic prior-regression groups now have bounded native evidence. No new S4
+queue/confirmation/timer result or RF closure is inferred.
+
 [Phase A checkpoint](artifacts/phasea-checkpoint.md): source a337eede/tree414860ec,
 independent actual seven-unit reproduction passes with successful exit0; no code
 return requested. Once-suite1784/0 output predates final edits and has unknown
