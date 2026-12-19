@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -21,13 +21,15 @@ CI, dependency/tool repin, other arc or Arc04 execution.
 
 Production source8edc648f/treea2c16768 now has independently reviewed confirmation/
 timeout/error/finally source and normal emission; no code return requested.
-[The first consolidated fixture correction](cc-prompt-iteration03.md) is current,
-after [iteration02](cc-prompt-iteration02.md) produced source303aeb32. [Exact CRC
-return1](artifacts/sync-303-crc-return01.md) finds stale repeated-B retirement and
-missing terminal-stop/retirement controls. Only three sync files may change;
-seven native profiles/planned18 arrivals per mode remain intact. Core stays
-frozen. All eight rows remain OPEN, ONE of five actual returns used, no sync
-browser actions. [Author](artifacts/phaseb-production-author.md)
+[The consolidated host correction](cc-prompt-iteration04.md) is current after
+source918b3204. Its [author](artifacts/sync-918-author.md) and [backend CRC](artifacts/sync-918-backend-crc.md)
+prove the actual current-occurrence/stale-replay/failure-retirement server paths.
+The [host addendum](artifacts/sync-918-host-crc-return02.md) returns null lockout,
+live-view/async failure guards and actual asynchronous body readiness. ONLY the
+host may change; backend/protocol/product remain frozen by exact applicability.
+Seven native profiles/planned18 arrivals per mode stay intact. All eight rows
+remain OPEN, TWO of five actual returns used, no sync browser actions.
+[Production author](artifacts/phaseb-production-author.md)
 and [CRC](artifacts/phaseb-production-crc.md) retain precise source-level strength;
 no native/package/final-full-gate result is inherited from them.
 
@@ -156,6 +158,7 @@ three PhaseA source paths in the prompt; CRC owns only separate scratch review.
 |2026-12-18|[cc-prompt-iteration01.md](cc-prompt-iteration01.md)|Production8edc648f source/emission independently reviewed with addendum01; no code return or RF closure. Native/package/full-close duties stay open.|
 |2026-12-18|[cc-prompt-iteration02.md](cc-prompt-iteration02.md)|Production8edc648f independently reviewed; active first native fixture batch, eight new paths only, core frozen. All rows OPEN, zero returns.|
 |2026-12-18|[cc-prompt-iteration03.md](cc-prompt-iteration03.md)|Source303 first frozen fixture return1/5: actual occurrence-bound advances and terminal failure stop/retirement; three fixture paths only. No sync browser result; all rows OPEN.|
+|2026-12-18|[cc-prompt-iteration04.md](cc-prompt-iteration04.md)|Source918 backend protocol independently reproduced; consolidated host-only return2/5 for truthful async failure/readiness. No native launch; all rows OPEN.|
 
 ## Author readiness
 
@@ -168,6 +171,11 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.4 — Preserve source918's independently reproduced backend proof
+  and consolidate host-only async/readiness/failure gaps into return2. Require
+  actual body-event readiness once, authoritative held-view echo, null-safe
+  failure cleanup and fresh guards across awaits. No product/backend rerun.
 
 - 2026-12-18 v1.3 — Preserve source303 and its first consolidated independent
   fixture return. Bind current occurrence/stage in actual advance requests/echoes

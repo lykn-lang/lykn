@@ -2,10 +2,22 @@
 
 2026-12-18. Source base d61f63ef/tree50acf7c2, S03 close planningb1a8b758.
 Whole-Arc09 Autonomous Mode, requested Sol6.1/high CDC and distinct explicit
-GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration03.md,
-first consolidated fixture review return after source303aeb32, product8edc648f.
-All rows OPEN. Allowance: five actual returns across the entire slice; ONE used,
+GPT-6 Luna/high CC/CRC; root exclusive IAB. Current prompt cc-prompt-iteration04.md,
+second consolidated fixture review return after source918b3204, product8edc648f.
+All rows OPEN. Allowance: five actual returns across the entire slice; TWO used,
 with no phase/context reset. No sync browser actions have run.
+
+[Author918](artifacts/sync-918-author.md) and [independent backend CRC](artifacts/sync-918-backend-crc.md)
+retain actual successful ordinal/stale-replay/failure-retirement protocol proof.
+CRC's full independent output was tool-transcript-only/truncated, not a retained
+full raw file; author's final full output is retained separately. The [host
+addendum](artifacts/sync-918-host-crc-return02.md) identifies null-unsafe failure
+lockout, historical rather than held view/echo validation, async resurrection/PASS
+and premature startup-body rejection. [Return2](cc-prompt-iteration04.md) owns
+ONLY sync-host.lykn; server/protocol/prelude/entries and product stay unchanged.
+The source-proven startup gap was caught before any native launch, not an observed
+browser failure. Corrected host must wait for the actual body event and fully
+installed handlers, enabling once without a timer or manual process.
 
 [Author303](artifacts/sync-303-author.md) preserves actual focused/source/protocol
 results and overwritten initial raw-output limits. [CRC return1](artifacts/sync-303-crc-return01.md)
