@@ -962,7 +962,7 @@
               (!= (express l1-guest-error-count) 1)
               (not (= (express l1-guest-error-value) globalThis:__triggerL1Error))
               (not (get (express l1-force-cleanup-record) "rawPropPresent"))
-              (not (get (express l1-force-cleanup-record) "poweredMarker"))
+              (get (express l1-force-cleanup-record) "poweredMarker")
               (not (and globalThis:__triggerL1AsyncResult
                 globalThis:__triggerL1AsyncResult:sameThis
                 (= globalThis:__triggerL1AsyncResult:eventType "l1-async")
@@ -1430,7 +1430,7 @@
         (bind force-after (l1-process-count "after" probe:id))
         (htmx:process probe true)
         (bind cleanup (express l1-force-cleanup-record))
-        (if (or (not cleanup) (not cleanup:rawPropPresent) (not cleanup:poweredMarker)
+        (if (or (not cleanup) (not cleanup:rawPropPresent) cleanup:poweredMarker
             (if probe:_htmx true false) (probe:hasAttribute "data-htmx-powered")
             (!= (l1-process-count "before" probe:id) force-before)
             (!= (l1-process-count "after" probe:id) force-after))
