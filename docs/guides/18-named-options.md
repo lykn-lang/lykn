@@ -46,10 +46,9 @@ and two independent fixture companions, then uses the standalone producer
 described in [project structure](10-project-structure.md). Build the ordinary
 workspace first and supply the approved local tool paths and digests.
 An opt-in workspace manifest selects the helper and the macro library
-together. For example, a library at `lib/fs` would select
-`./lib/named-options` and `./lib/fs` under the manifest's `workspace`
-key and declare `"license": "Apache-2.0"`. The ordinary project workspace
-remains unchanged.
+together. A filesystem macro library can select its own package alongside
+the helper under the manifest's `workspace` key and declare
+`"license": "Apache-2.0"`. The ordinary project workspace remains unchanged.
 
 ```sh
 lykn build
