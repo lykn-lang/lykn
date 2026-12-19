@@ -1,0 +1,12 @@
+8:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+5:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+58:7: warning: unused binding 'public-compile'
+  suggestion: prefix with underscore: _public-compile
+error: Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'success')
+  return insist(!publicResult.success && publicResult.message.includes(test.error), `Public negative ${family} ${index}: ${publicResult.message}`);
+                              ^
+    at negative (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/named-options-test.js:188:31)
+    at async suite (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/named-options-test.js:229:7)
+    at async file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/named-options-test.js:234:1

@@ -1,0 +1,5 @@
+6:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+9:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+Fixture proof workspace: /Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/companion producer tests/208c7e00-500e-43a4-bb97-fd6347c13165

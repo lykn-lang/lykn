@@ -52,3 +52,11 @@ Activated at exact independently accepted producer source
 producer branch. Luna 6 High CC owns isolated producer source lease,
 Sol 6.1 High independent review follows. Main source remains
 leased to public formal-origin CC.
+
+CC proposed NS-01–03 done at exact
+`e35321d0bb1eb852ae2c39bf0bc107a073829a39` /
+`9c4d1b493f500841ac5ca1bb547e18e1459a373a`.
+All 19 source hashes verified. See [CC evidence](artifacts/cc-results.md).
+Independent review is queued; no main source composition inferred.
+The original canonical log's final blank line is retained; the
+authored whitespace gate excludes only that raw capture.
