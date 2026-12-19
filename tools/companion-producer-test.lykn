@@ -1,0 +1,208 @@
+;; Opt-in integration proof. Run from the checkout root after lykn build.
+;; The tool paths and hashes are supplied explicitly; no tool is installed here.
+(import "lang/mod.js" (read expand compile))
+(import "lang/expander.js" (reset-macros reset-gensym reset-module-cache))
+
+(func insist :args (:any condition :string message) :returns :any :body
+  (if (not condition) (throw (new Error message))))
+
+(func join-path :args (:string root :string part) :returns :string :body
+  (template root "/" part))
+
+(async
+  (func copy-tree
+    :args (:string source :string destination)
+    :returns :any
+    :body
+      (await (Deno:mkdir destination))
+      (for-await-of entry (Deno:read-dir source)
+    (bind from (join-path source entry:name))
+    (bind to (join-path destination entry:name))
+    (if entry:isDirectory
+      (await (copy-tree from to))
+      (block
+        (insist
+          (and entry:isFile (not entry:isSymlink))
+          (template "Unsafe fixture: " from))
+        (await (Deno:copy-file from to)))))))
+
+(async
+  (func run-command
+    :args (:string program :array args :string cwd :string log)
+    :returns :object
+    :body
+      (bind
+        command
+        (new
+          Deno:Command
+          program
+          (obj :args args :cwd cwd :stdout "piped" :stderr "piped")))
+      (bind result (await (command:output)))
+      (bind decoder (new TextDecoder))
+      (bind receipt
+            (obj :program program
+                 :args args
+                 :cwd cwd
+                 :code result:code
+                 :stdout (decoder:decode result:stdout)
+                 :stderr (decoder:decode result:stderr)))
+      (await (Deno:write-text-file log (JSON:stringify receipt null 2)))
+      receipt))
+
+(async
+  (func is-present
+    :args (:string path)
+    :returns :boolean
+    :body
+      (try
+        (await (Deno:lstat path))
+        true
+        (catch
+          error
+          (if (instanceof error Deno:errors:NotFound) false (throw error))))))
+
+(async
+  (func produce
+    :args (:array tools :string source :string log)
+    :returns :object
+    :body
+      (bind root (Deno:cwd))
+      (bind compiler (get tools 0))
+      (bind compiler-sha (get tools 1))
+      (bind esbuild (get tools 2))
+      (bind esbuild-sha (get tools 3))
+      (await
+        (run-command
+          compiler
+          #a("run" "--no-prompt" "--cached-only" "--allow-read" "--allow-write" "--allow-run"
+       (template root "/lib/companion-producer/produce.lykn") "--"
+       source "delivery" compiler compiler-sha "ee3ee6e42f984605b121e0e45bed2694ef76b463"
+       esbuild esbuild-sha "ea453bf687c8e5cf3c5f11aae372c5ca33be0c98"
+       (template Deno:build:os "/" Deno:build:arch))
+          root
+          log))))
+
+(async (func consumer-proof :args (:array tools :string source :string fixture :string label :string expected) :returns :any :body
+  (bind compiler (get tools 0))
+  (bind current (template source "/target/delivery/current"))
+  (bind relocated (template source "/relocated " label))
+  (await (Deno:mkdir relocated))
+  (await (Deno:mkdir (join-path relocated "current")))
+  ;; Only the two shipped macro packages move. The helper stays behind.
+  (for-of name #a("first-probe" "second-probe")
+    (await (copy-tree (join-path current name) (template relocated "/current/" name))))
+  (bind input (join-path relocated "consumer.lykn"))
+  (await (Deno:copy-file (join-path fixture "consumer.lykn") input))
+  (bind native (join-path relocated "native.js"))
+  (bind public-js (join-path relocated "public-js.js"))
+  (bind result (await (run-command compiler #a("compile" input "-o" native) relocated
+    (join-path relocated "native-compile.json"))))
+  (insist (= result:code 0) (template "Native compilation failed: " result:stderr))
+  (reset-macros) (reset-gensym) (reset-module-cache)
+  (bind source-text (await (Deno:read-text-file input)))
+  (bind js (compile (expand (read source-text) (obj :file-path input))))
+  (await (Deno:write-text-file public-js js))
+  (for-of item #a(native public-js)
+    (bind emitted (await (Deno:read-text-file item)))
+    (insist (and (not (emitted:includes "import")) (not (emitted:includes "macroEnv"))
+                 (not (emitted:includes "options-probe")))
+      (template "Runtime dependency leaked into " item))
+    (bind output (await (run-command (Deno:execPath) #a("run" "--cached-only" item) relocated
+      (template item "-run.json"))))
+    (insist (and (= output:code 0) (= (output:stdout:trim) expected))
+      (template "Unexpected consumer result: " output:stdout " " output:stderr)))))
+
+(async (func negative-proof :args (:array tools :string source :string fixture :string run :string label :string diagnostic) :returns :any :body
+  (bind lib (join-path source "lib"))
+  (await (Deno:remove lib (obj :recursive true)))
+  (await (copy-tree (join-path fixture "lib") lib))
+  (await (Deno:copy-file (join-path fixture "project.json") (join-path source "project.json")))
+  (bind current (template source "/target/delivery/current"))
+  ;; Seed stale output before every failed attempt.
+  (if (not (await (is-present current))) (await (Deno:mkdir current)))
+  (await (Deno:write-text-file (join-path current "stale-marker") "old"))
+  (if (= label "compile")
+    (await (Deno:write-text-file (template lib "/first-probe/mod.lykn") "(")))
+  (if (= label "bundle")
+    (block
+      (bind path (template lib "/first-probe/macros.lykn"))
+      (bind text (await (Deno:read-text-file path)))
+      (await (Deno:write-text-file path (text:replace "../options-probe/mod.js" "../missing/mod.js")))))
+  (if (= label "stage")
+    (block
+      (bind path (template lib "/options-probe/deno.json"))
+      (bind text (await (Deno:read-text-file path)))
+      (await (Deno:write-text-file path (text:replace "./mod.js" "./missing.js")))))
+  (if (= label "traversal")
+    (await (Deno:write-text-file (join-path source "project.json")
+      (JSON:stringify (obj :workspace #a("./lib/../options-probe") :imports (obj))))))
+  (if (= label "symlink")
+    (block
+      (bind path (template lib "/first-probe/mod.lykn"))
+      (await (Deno:remove path))
+      (await (Deno:symlink (template fixture "/lib/first-probe/mod.lykn") path))))
+  (if (= label "collision")
+    (await (Deno:write-text-file (template lib "/first-probe/macros.js") "stale")))
+  (bind selected-tools
+    (if (= label "missing-tool")
+      (array (get tools 0) (get tools 1) "/missing/esbuild" (get tools 3))
+      (if (= label "wrong-tool")
+        (array (get tools 0) (get tools 1) (get tools 2) (-> "0" (:repeat 64)))
+        (if (= label "wrong-compiler")
+          (array (get tools 0) (-> "0" (:repeat 64)) (get tools 2) (get tools 3))
+          tools))))
+  (bind result (await (produce selected-tools source (join-path run (template label ".json")))))
+  (insist (and (!= result:code 0) (result:stderr:includes diagnostic)
+               (not (await (is-present current))))
+    (template label " failed to reject or left current: " result:stderr))))
+
+(async (func test-suite :args (:array tools) :returns :any :body
+  (insist (= tools:length 4) "Expected compiler compiler-sha esbuild esbuild-sha")
+  (bind root (Deno:cwd))
+  (bind fixture (template root "/test/fixtures/companion-producer"))
+  (bind parent (template root "/target/companion producer tests"))
+  (await (Deno:mkdir parent (obj :recursive true)))
+  (bind run (join-path parent (crypto:randomUUID)))
+  (await (Deno:mkdir run))
+  (bind source (join-path run "source checkout with spaces"))
+  (await (Deno:mkdir source))
+  (await (Deno:copy-file (join-path fixture "project.json") (join-path source "project.json")))
+  (await (copy-tree (join-path fixture "lib") (join-path source "lib")))
+  (bind current (template source "/target/delivery/current"))
+  (bind good (await (produce tools source (join-path run "initial.json"))))
+  (insist (= good:code 0) (template "Initial production failed: " good:stderr))
+  (bind first-bundle (await (Deno:read-text-file (template current "/first-probe/macros.js"))))
+  (bind second-bundle (await (Deno:read-text-file (template current "/second-probe/macros.js"))))
+  (await (consumer-proof tools source fixture "initial" "41 42"))
+  ;; Repeat with unchanged inputs, then change only the ordinary helper.
+  (bind repeat (await (produce tools source (join-path run "repeat.json"))))
+  (insist (= repeat:code 0) (template "Repeat failed: " repeat:stderr))
+  (insist (and (= first-bundle (await (Deno:read-text-file (template current "/first-probe/macros.js"))))
+               (= second-bundle (await (Deno:read-text-file (template current "/second-probe/macros.js")))))
+    "Repeated bundles differ")
+  (await (consumer-proof tools source fixture "repeat" "41 42"))
+  (bind helper (template source "/lib/options-probe/mod.lykn"))
+  (bind helper-text (await (Deno:read-text-file helper)))
+  (await (Deno:write-text-file helper (helper-text:replace "(get args index)" "(get args (- 1 index))")))
+  (bind changed (await (produce tools source (join-path run "helper-change.json"))))
+  (insist (= changed:code 0) (template "Helper rebuild failed: " changed:stderr))
+  (insist (and (!= first-bundle (await (Deno:read-text-file (template current "/first-probe/macros.js"))))
+               (!= second-bundle (await (Deno:read-text-file (template current "/second-probe/macros.js")))))
+    "Helper change did not rebuild both bundles")
+  (await (consumer-proof tools source fixture "helper change" "42 41"))
+  ;; Remove a member and update the workspace. Fresh output must omit it.
+  (await (Deno:remove (join-path source "lib/second-probe") (obj :recursive true)))
+  (await (Deno:write-text-file (join-path source "project.json")
+    (JSON:stringify (obj :workspace #a("./lib/options-probe" "./lib/first-probe") :imports (obj)))))
+  (bind removed (await (produce tools source (join-path run "source-removal.json"))))
+  (insist (and (= removed:code 0) (not (await (is-present (join-path current "second-probe")))))
+    (template "Removal failed: " removed:stderr))
+  (for-of stimulus #a(#a("compile" "unterminated") #a("bundle" "Could not resolve")
+                   #a("stage" "missing export target") #a("traversal" "Unsafe or duplicate")
+                   #a("symlink" "unsafe pkg input") #a("collision" "unsafe pkg input")
+                   #a("missing-tool" "Expected regular file") #a("wrong-tool" "digest mismatch")
+                   #a("wrong-compiler" "digest mismatch"))
+    (await (negative-proof tools source fixture run (get stimulus 0) (get stimulus 1))))
+  (console:log (template "Fixture proof workspace: " run))))
+
+(await (test-suite Deno:args))

@@ -577,6 +577,74 @@ registry publication or npm pack result.
 Each entry must be a clean UTF-8 relative path. Paths containing any of
 `* ? [ ] { } !` are rejected as literal payload entries.
 
+### Producing standalone macro companions
+
+The opt-in Lykn producer in `lib/companion-producer/produce.lykn` builds
+companions that use ordinary local Lykn helpers. Keep its source workspace
+separate from the default project workspace. The admitted layout has a
+`project.json` with `workspace` entries of the form `./lib/<name>` and an
+empty `imports` map. Each member contains `deno.json` and `mod.lykn`.
+A macro module also contains `macros.lykn` and declares
+`{"kind":"macro-module","macroEntry":"mod.lykn"}` in its `lykn` metadata.
+Runtime helpers use `{"kind":"runtime"}` and export their `mod.js`.
+Optional README and LICENSE files are copied. Other files, symlinks and
+nonlocal workspace entries are rejected. Local companion imports refer to
+the compiled helper, for example `../options-probe/mod.js`.
+
+Run from the checkout root with absolute paths to the approved local
+compiler and native esbuild, their independently verified SHA-256 values,
+their source identities, and the host platform. The following uses shell
+variables supplied by the operator.
+
+```sh
+lykn run --no-prompt --allow-read --allow-write --allow-run \
+  lib/companion-producer/produce.lykn -- \
+  "$SOURCE_WORKSPACE" delivery \
+  "$COMPILER" "$COMPILER_SHA256" "$COMPILER_SOURCE_COMMIT" \
+  "$ESBUILD" "$ESBUILD_SHA256" "$ESBUILD_SOURCE_COMMIT" "$HOST_PLATFORM"
+```
+
+Use a trusted source workspace and trusted tools. These permissions allow
+the producer to read source, write generated output, and run the specified
+tools. The producer verifies the supplied digests, host platform and tool
+versions (Lykn 0.6.0 and native esbuild 0.25.5). The approved pilot esbuild
+was built from commit `ea453bf687c8e5cf3c5f11aae372c5ca33be0c98` for
+darwin/arm64 with SHA-256
+`b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f`.
+Its source-build record is in the native esbuild controls project.
+No executable is downloaded or installed.
+
+The producer invalidates `$SOURCE_WORKSPACE/target/delivery/current`
+before validating the inputs. It publishes the completed staged directory
+there only after a fresh build, standalone IIFE bundling and dist staging
+succeed. A failed attempt leaves no current delivery. Per-attempt tool
+receipts, input hashes, metafiles and workspaces remain under
+`target/delivery/runs/` for inspection. The output is local staging
+material and is never published by the producer.
+
+The fixture `test/fixtures/companion-producer` demonstrates two
+independent companions sharing one helper. The integration harness copies
+only the staged macro packages into a relocated consumer and compiles it
+with both compilers. It also exercises rebuilds and failures. Build the
+ordinary workspace with `lykn build` before running the opt-in harness.
+The consumer source uses imports such as the following, with `current`
+containing the staged packages beside the consumer.
+
+```text
+(import-macros "./current/first-probe/mod.lykn" ((alias first-option choose-first)))
+(console:log (choose-first 41 42))
+```
+
+Only the expanded application code runs. The consumer does not import the
+producer or the compile-time helper. The harness is invoked explicitly
+with the same local tool pins.
+
+```sh
+lykn run --no-prompt --cached-only --allow-read --allow-write --allow-run \
+  tools/companion-producer-test.lykn -- \
+  "$COMPILER" "$COMPILER_SHA256" "$ESBUILD" "$ESBUILD_SHA256"
+```
+
 ## ID-26: The lykn Compilation Pipeline
 
 **Strength**: MUST

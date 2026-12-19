@@ -1,0 +1,6 @@
+;; Shared compile-time helper used by both independent companions.
+(func selected
+  :args (:array args :number index)
+  :returns :any
+  :body (get args index))
+(exports selected)

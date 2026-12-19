@@ -1,0 +1,373 @@
+;; Opt-in producer for standalone Lykn macro companions.
+;; Run with explicit local tools and pins. See docs/guides/10-project-structure.md.
+
+(func fail :args (:string message) :returns :any :body
+  (throw (new Error message)))
+
+(func require-true :args (:any condition :string message) :returns :any :body
+  (if (not condition) (fail message)))
+
+(func path-join :args (:string root :string part) :returns :string :body
+  (template root "/" part))
+
+(func safe-name :args (:any name) :returns :boolean :body
+  (and (= (typeof name) "string") (-> (new RegExp "^[a-z][a-z0-9-]*$") (:test name))))
+
+(func exact-keys :args (:object value :array keys) :returns :boolean :body
+  (bind actual (Object:keys value))
+  (and (!= value null)
+       (= actual:length keys:length)
+       (actual:every (fn (:string key) (keys:includes key)))))
+
+(func local-js-target :args (:any value) :returns :boolean :body
+  (and (= (typeof value) "string")
+       (value:startsWith "./" ) (value:endsWith ".js") (safe-name (value:slice 2 -3))))
+
+(async
+  (func digest
+    :args (:string path)
+    :returns :string
+    :body
+      (bind bytes (await (Deno:read-file path)))
+      (bind hash (await (crypto:subtle:digest "SHA-256" bytes)))
+      (bind parts #a())
+      (for-of
+        byte
+        (new Uint8Array hash)
+        (parts:push (-> (byte:toString 16) (:padStart 2 "0"))))
+      (parts:join "")))
+
+(async
+  (func exists-info
+    :args (:string path)
+    :returns :any
+    :body
+      (try
+        (await (Deno:lstat path))
+        (catch error (if (instanceof error Deno:errors:NotFound) null (throw error))))))
+
+(async
+  (func regular-file
+    :args (:string path)
+    :returns :any
+    :body
+      (bind info (await (exists-info path)))
+      (require-true
+        (and info info:isFile (not info:isSymlink))
+        (template "Expected regular file: " path))
+      info))
+
+(async
+  (func regular-dir
+    :args (:string path)
+    :returns :any
+    :body
+      (bind info (await (exists-info path)))
+      (require-true
+        (and info info:isDirectory (not info:isSymlink))
+        (template "Expected regular directory: " path))
+      info))
+
+(async
+  (func ensure-dir
+    :args (:string path)
+    :returns :any
+    :body
+      (bind info (await (exists-info path)))
+      (if info
+    (require-true
+      (and info:isDirectory (not info:isSymlink))
+      (template "Unsafe directory: " path))
+    (await (Deno:mkdir path)))))
+
+(async
+  (func command-output
+    :args (:string program :array args :string cwd :string log-path)
+    :returns :object
+    :body
+      (bind
+        command
+        (new
+          Deno:Command
+          program
+          (obj :args args :cwd cwd :stdout "piped" :stderr "piped")))
+      (bind result (await (command:output)))
+      (bind decoder (new TextDecoder))
+      (await (Deno:write-text-file log-path (JSON:stringify
+                                          (obj
+                                            :program program
+                                            :args args
+                                            :cwd cwd
+                                            :code result:code
+                                            :stdout (decoder:decode result:stdout)
+                                            :stderr (decoder:decode result:stderr))
+                                          null
+                                          2)))
+      (if (not result:success)
+    (fail
+      (template
+        program
+        " exited "
+        result:code
+        "\n"
+        (decoder:decode result:stderr)
+        (decoder:decode result:stdout))))
+      (obj
+        :stdout (decoder:decode result:stdout)
+        :stderr (decoder:decode result:stderr))))
+
+(async
+  (func verify-tool
+    :args (:string path :string expected)
+    :returns :object
+    :body
+      (require-true
+        (path:startsWith "/")
+        (template "Tool path must be absolute: " path))
+      (await (regular-file path))
+      (require-true
+        (-> (new RegExp "^[0-9a-f]{64}$") (:test expected))
+        "Expected lowercase SHA-256")
+      (bind actual (await (digest path)))
+      (require-true
+        (= actual expected)
+        (template "Tool digest mismatch: " path " actual " actual))
+      (obj :path path :sha256 actual)))
+
+;; The admitted layout uses the ordinary workspace and pkg metadata.
+;; Every pkg has mod.lykn and deno.json; macro modules also have macros.lykn.
+(async (func inventory :args (:string root) :returns :array :body
+  (await (regular-dir (path-join root "lib")))
+  (await (regular-file (path-join root "project.json")))
+  (bind project (JSON:parse (await (Deno:read-text-file (path-join root "project.json")))))
+  (require-true (and (exact-keys project #a("workspace" "imports"))
+                     (Array:isArray project:workspace)
+                     (> project:workspace:length 0)
+                     (exact-keys project:imports #a()))
+    "Expected workspace and empty imports in project.json")
+  (bind packages #a())
+  (bind names (new Set))
+  (for-of entry project:workspace
+    (require-true (and (= (typeof entry) "string") (entry:startsWith "./lib/"))
+      "Workspace entries must be ./lib/<name>")
+    (bind name (entry:slice 6))
+    (require-true (and (safe-name name) (not (names:has name))) (template "Unsafe or duplicate pkg: " entry))
+    (names:add name)
+    (bind directory (path-join root (template "lib/" name)))
+    (await (regular-dir directory))
+    (bind files #a())
+    (for-await-of item (Deno:read-dir directory)
+      (require-true (and item:isFile (not item:isSymlink)
+                         (-> #a("deno.json" "mod.lykn" "macros.lykn" "README.md" "LICENSE") (:includes item:name)))
+        (template "Unexpected or unsafe pkg input: " directory "/" item:name))
+      (files:push item:name))
+    (require-true (and (files:includes "deno.json") (files:includes "mod.lykn"))
+      (template "Incomplete pkg: " name))
+    (bind metadata (JSON:parse (await (Deno:read-text-file (path-join directory "deno.json")))))
+    (require-true (and (exact-keys metadata #a("name" "version" "exports" "lykn"))
+                       (= (typeof metadata:name) "string")
+                       (= (typeof metadata:version) "string"))
+      (template "Invalid pkg metadata: " name))
+    (bind macro? (= metadata:lykn:kind "macro-module"))
+    (if macro?
+      (require-true (and (exact-keys metadata:lykn #a("kind" "macroEntry"))
+                         (= metadata:lykn:macroEntry "mod.lykn")
+                         (= metadata:exports "./mod.lykn")
+                         (files:includes "macros.lykn"))
+        (template "Invalid macro pkg: " name))
+      (require-true (and (exact-keys metadata:lykn #a("kind"))
+                         (= metadata:lykn:kind "runtime")
+                         (exact-keys metadata:exports #a("."))
+                         (local-js-target (get metadata:exports "."))
+                         (not (files:includes "macros.lykn")))
+        (template "Invalid runtime pkg: " name)))
+    (packages:push (obj :name name :directory directory :files (files:toSorted) :macro macro?)))
+  ;; Reject undeclared directories as well as unexpected files.
+  (for-await-of item (Deno:read-dir (path-join root "lib"))
+    (require-true (and item:isDirectory (not item:isSymlink) (names:has item:name))
+      (template "Undeclared or unsafe pkg: " item:name)))
+  packages))
+
+(async
+  (func copy-pkg
+    :args (:object pkg :string workspace)
+    :returns :any
+    :body
+      (bind destination (path-join workspace (template "lib/" pkg:name)))
+      (await (Deno:mkdir destination))
+      (for-of file pkg:files
+    (await
+      (Deno:copy-file (path-join pkg:directory file) (path-join destination file))))))
+
+(async
+  (func write-workspace
+    :args (:array packages :string workspace)
+    :returns :any
+    :body
+      (await (Deno:mkdir workspace))
+      (await (Deno:mkdir (path-join workspace "lib")))
+      (bind entries #a())
+      (for-of
+        pkg
+        packages
+        (entries:push (template "./lib/" pkg:name))
+        (await (copy-pkg pkg workspace)))
+      (await
+        (Deno:write-text-file
+          (path-join workspace "project.json")
+          (JSON:stringify (obj :workspace entries :imports (obj)))))))
+
+(async
+  (func snapshot-inputs
+    :args (:array packages :string workspace)
+    :returns :array
+    :body
+      (bind hashes #a())
+      (for-of
+        pkg
+        packages
+        (for-of
+          file
+          pkg:files
+          (bind relative (template "lib/" pkg:name "/" file))
+          (hashes:push
+            (obj
+              :path relative
+              :sha256 (await (digest (path-join workspace relative)))))))
+      hashes))
+
+(async
+  (func bundle
+    :args
+      (
+        :object pkg
+        :string workspace
+        :string dist-input
+        :string esbuild
+        :string run)
+    :returns :object
+    :body
+      (bind entry (template "target/lykn/build/" pkg:name "/macros.js"))
+      (bind output (template dist-input "/lib/" pkg:name "/macros.js"))
+      (bind meta (template workspace "/" pkg:name "-meta.json"))
+      (await (regular-file (path-join workspace entry)))
+      (await
+        (command-output
+          esbuild
+          #a(entry "--bundle" "--format=iife" "--platform=neutral" "--target=es2022"
+       "--legal-comments=none" (template "--metafile=" meta) (template "--outfile=" output))
+          workspace
+          (path-join run (template pkg:name "-bundle-command.json"))))
+      (bind report (JSON:parse (await (Deno:read-text-file meta))))
+      (bind build-root (template workspace "/target/lykn/build/"))
+      (for-of
+        input
+        (Object:keys report:inputs)
+        (bind real-input (await (Deno:real-path (path-join workspace input))))
+        (require-true
+          (real-input:startsWith build-root)
+          (template "Bundle input outside current build: " input))
+        (bind input-report (get report:inputs input))
+        (for-of
+          edge
+          input-report:imports
+          (require-true
+            (not edge:external)
+            (template "External bundle dependency: " edge:path))))
+      (for-of
+        output-name
+        (Object:keys report:outputs)
+        (bind output-report (get report:outputs output-name))
+        (require-true
+          (= output-report:imports:length 0)
+          (template "Unresolved bundle imports: " output-name)))
+      (await (regular-file output))
+      (bind script (await (Deno:read-text-file output)))
+      (require-true
+        (and (script:includes "macroEnv") (not (script:includes workspace)))
+        (template
+          "Companion lost registration or contains a workspace path: "
+          pkg:name))
+      (obj :pkg pkg:name :metafile meta :sha256 (await (digest output)))))
+
+;; Arguments are source root, output directory name, compiler path, compiler SHA,
+;; compiler source identity, esbuild path, esbuild SHA, esbuild source identity,
+;; and expected host platform (Deno.build.os/Deno.build.arch).
+(async (func produce :args (:array args) :returns :any :body
+  (bind root (get args 0))
+  (bind output-name (get args 1))
+  (require-true (and (= (typeof root) "string") (root:startsWith "/") (safe-name output-name))
+    "Expected absolute source root and safe output name")
+  (await (regular-dir root))
+  (require-true (= (await (Deno:real-path root)) root) "Source root must be a canonical absolute path")
+  (bind target (path-join root "target"))
+  (await (ensure-dir target))
+  (bind output (path-join target output-name))
+  (await (ensure-dir output))
+  (bind current (path-join output "current"))
+  ;; Invalidate the active delivery before validating tools or source inputs.
+  (bind old (await (exists-info current)))
+  (if old (await (Deno:remove current (obj :recursive (and old:isDirectory (not old:isSymlink))))))
+  (require-true (= args:length 9)
+    "Expected: source-root output-name compiler compiler-sha compiler-source esbuild esbuild-sha esbuild-source platform")
+  (bind run-root (path-join output "runs"))
+  (await (ensure-dir run-root))
+  (bind run (path-join run-root (crypto:randomUUID)))
+  (await (Deno:mkdir run))
+  (await (Deno:write-text-file (path-join run "attempt.json") (JSON:stringify (obj :args args) null 2)))
+  (bind compiler (get args 2))
+  (bind esbuild (get args 5))
+  (bind compiler-source (get args 4))
+  (bind esbuild-source (get args 7))
+  (bind platform (template Deno:build:os "/" Deno:build:arch))
+  (bind source-pattern (new RegExp "^[0-9a-f]{40}$"))
+  (require-true (and (source-pattern:test compiler-source) (source-pattern:test esbuild-source)
+                     (= platform (get args 8))) "Tool source identities and matching host platform are required")
+  (bind compiler-pin (await (verify-tool compiler (get args 3))))
+  (bind esbuild-pin (await (verify-tool esbuild (get args 6))))
+  (bind compiler-version (await (command-output compiler #a("--version") root (path-join run "compiler-version.json"))))
+  (bind esbuild-version (await (command-output esbuild #a("--version") root (path-join run "esbuild-version.json"))))
+  (require-true (= (compiler-version:stdout:trim) "lykn 0.6.0") "Expected Lykn 0.6.0")
+  (require-true (= (esbuild-version:stdout:trim) "0.25.5") "Expected esbuild 0.25.5")
+  (bind packages (await (inventory root)))
+  (bind workspace (path-join run "compile"))
+  (bind dist-input (path-join run "dist-input"))
+  (await (write-workspace packages workspace))
+  (bind source-hashes (await (snapshot-inputs packages workspace)))
+  (await (command-output compiler #a("build") workspace (path-join run "build-command.json")))
+  ;; Stage the same source snapshot that was compiled, even if the author
+  ;; changes a source file while the build is running.
+  (bind snapshot-pkgs #a())
+  (for-of pkg packages
+    (snapshot-pkgs:push
+      (obj :name pkg:name :directory (path-join workspace (template "lib/" pkg:name))
+        :files pkg:files :macro pkg:macro)))
+  (await (write-workspace snapshot-pkgs dist-input))
+  (bind bundles #a())
+  (for-of pkg packages
+    (if pkg:macro
+      (bundles:push (await (bundle pkg workspace dist-input esbuild run)))))
+  (require-true (> bundles:length 0) "At least one macro pkg is required")
+  (await (command-output compiler #a("dist") dist-input (path-join run "dist-command.json")))
+  (bind staged (path-join dist-input "target/lykn/dist"))
+  (await (regular-dir staged))
+  (for-of pkg packages
+    (if pkg:macro
+      (block
+        (await (regular-file (path-join staged (template pkg:name "/macros.js"))))
+        (await (regular-file (path-join staged (template pkg:name "/mod.lykn")))))))
+  (bind receipt (obj :compiler compiler-pin :compilerSource compiler-source
+    :compilerVersion (compiler-version:stdout:trim) :esbuild esbuild-pin
+    :esbuildSource esbuild-source :esbuildVersion (esbuild-version:stdout:trim)
+    :platform platform :source root :projectSha256 (await (digest (path-join root "project.json")))
+    :sourceFiles source-hashes :packages packages :bundles bundles))
+  (await (Deno:write-text-file (path-join run "receipt.json") (JSON:stringify receipt null 2)))
+  ;; Rename the completed dist as a unit. No files inside dist are patched.
+  (await (Deno:rename staged current))
+  (console:log (template "Current delivery: " current))))
+
+(try
+  (await (produce Deno:args))
+  (catch error
+    (console:error (if (instanceof error Error) error:message (String error)))
+    (Deno:exit 1)))

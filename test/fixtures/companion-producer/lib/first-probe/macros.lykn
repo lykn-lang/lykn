@@ -1,0 +1,3 @@
+(import "../options-probe/mod.js" (selected))
+(macroEnv:set "first-option"
+  (fn ((rest :any args)) (selected args 0)))
