@@ -1,0 +1,19 @@
+# S05 verification ledger
+
+2026-12-18. Every row starts OPEN after independent S04 close at planning3ef926ed.
+Source baseline is2ab251bf/tree63458c19. Same explicitly selected Luna6/high CC
+and distinct CRC contexts are recorded in the plan. Zero S05 returns used.
+The275 lexical
+projection,28 instantiated hx-trigger cases,128 paths,23config and15+15 APIs are
+distinct populations. No static population is an executed-test denominator.
+
+| ID | Criterion | Required real proof | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+|S5-RF01|Actual production parser preserves HCON grammar, every/filter relocation, exact option shape and malformed outcomes.|Production-function unit corpus with independent literal expected results and source locator mapping.|correctness-grade|V4-TRIGGERS/HCON|open||No parsed-cache identity contract.|
+|S5-RF02|Shared request/hx-on event engine preserves native cancellation/guard/timing/changed/once/propagation/listener-option order.|Actual DOM/events/HTTP positive and negative controls, per-target changed state and true listener removal.|correctness-grade|V4-TRIGGERS/EVENTS|open||S02/S03 prior behavior retains explicit owners.|
+|S5-RF03|Delay/throttle/load/poll state obeys pinned declaration ownership and lifecycle.|Real timers, positive and negative pending-state controls, leading plus last trailing, no duplicate ordinary load, actual disconnect retirement.|correctness-grade|V4-TRIGGERS/CONFIG|open||No fake clock or exact scheduling guarantee.|
+|S5-RF04|Native viewport activation preserves root/from/options and reveal/intersect semantics.|Actual IAB geometry/scroll and retained real observer entries plus HTTP/DOM, offscreen/in-view/return controls.|correctness-grade|V4-TRIGGERS/PLATFORM|open||Arc03 evidence supplies method, v4 acceptance is new.|
+|S5-RF05|Ordinary/force process, ignore, connected ShadowRoot and cleanup preserve actual listeners/spec resources and S04 queue/resource owner.|Real process/rewire/cleanup and forced held-request lifecycle, later lazy abort reinstall separately measured.|correctness-grade|V4-EVENTS/DOM/S04 handoff|open||The force-gap listener is absent before later issuance.|
+|S5-RF06|Actual hx-on routing/guest and the two owned extension init fields work through the single engine.|Native statement/detail/filter/modifier/hook controls and real six-field init API, positive request consumer and error path.|correctness-grade|V4-TRIGGERS/EXT-HOST/API|open||Full public/guest/security scope remains S09.|
+|S5-RF07|Useful source/docs/ESM/classic/package/cold consumer and applicable prior behavior survive.|Real staged/format/import/startup/regression matrix and exact final source/docs makecheck.|correctness-grade|V4-PACKAGE-FORMS/S01-S04|open||Exact6-field fixture expectations when affected.|
+|S5-RF08|Distinct reviewer accounts for every source/reference/config/API row, failure and residual owner, then local close/bubble-up is complete.|Whole-row independent review, complete source locator crosswalk, CC closing report and CDC retrospective/arc update.|serious|Autonomous Mode/Arc09|open||All10VC stay open until assembled acceptance.|

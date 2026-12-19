@@ -1,0 +1,168 @@
+---
+project: project09-htmx-port
+arc: arc09-v4-core
+slice: slice05-triggered-activation
+status: active
+version: "1.0"
+---
+
+# Triggered activation and lifecycle
+
+S04 closed locally at planning3ef926ed19c3677e9554d9df037e57f769ae960a,
+independently accepted source2ab251bfe6dae0bb24b2401edfd5d96bd8cf1b76,
+tree63458c19e69209ab53d9730fe287a49d91c9ceff. This is the S05 source baseline.
+Same dedicated app task worktree/branch and pinned
+compiler EA355, Deno b3ac and esbuild58d1 remain. No release checkout, integration,
+push, dependency/tool repin or other arc. Root exclusively operates IAB.
+
+Whole-Arc09 Autonomous authority continues with requested Sol6.1/high CDC and
+explicit GPT-6 Luna/high author plus distinct Luna/high no-fix reviewer. Reuse CC
+`/root/htmx_v4_cdc/v4_a09_s04_cc` and CRC
+`/root/htmx_v4_cdc/v4_a09_s04_crc` with original explicit gpt-6-luna/high settings.
+CDC is `/root/htmx_v4_cdc`, root exclusively IAB. S05 starts with zero actual
+returns after S04 close. Its five-return allowance
+covers every contained tranche and context. It does not reset S04 accounting.
+
+## Useful delivery and ownership
+
+Deliver native request and hx-on activation through one production trigger
+engine. A page can use ordinary, filtered, once/changed, delay/throttle, polling,
+load and real viewport triggers, with safe ordinary process/cleanup/force. Keep
+S04 prepared live contexts, request queues and acquired resources intact. Freeze
+product before independently frozen browser fixture batches. Full S05 acceptance
+and evidence remain together even when authoring is staged.
+
+Source home is the existing `codex/project09-arc09-core` worktree
+`project09-arc09-core/0.6.x`. Recommended production ownership is
+`lib/htmx/v4-runtime.lykn`, one private trigger module if it reduces coupling,
+actual production parser/component tests under existing test conventions, then
+the two existing `lib/htmx` docs. New browser inputs stay in the existing
+`examples/htmx-v4-host/fixture/` with exact trigger-* names and a declared server
+entry. If a private emitted module is added, affected old fixture servers need
+only its literal filename in the existing allowlist. No wildcard asset serving.
+CC must give the exact proposed new path list before creating those files.
+
+The live init API gains the already-owned actual parseTriggerSpecs/onTrigger
+fields. Existing HCON/attributeValue/htmxProp/triggerHtmxEvent remain real. The
+remaining nine init fields retain S06/S07/S09. Public ajax/on/onLoad/find/type/
+security work remains S09. Response insertion/settle styles stay S06, morph S07,
+boost/history S08 and assembled cross-family validation S10. Arc03 historical
+v2 timing/observer results supply techniques and provenance only. No Arc04
+implementation or persistent-SSE entrance claim follows.
+
+## Source-grounded implementation spine
+
+Pinned upstreamb3ad39a9 source322–332 defines HCON grammar and every-filter
+relocation,365–386 creates request handlers,734–866 is the shared trigger engine,
+934–961 process,1007–1024 cleanup and1724–1756 hx-on. Current runtime's single
+default listener/process WeakMap must be replaced coherently, preserving actual
+request creation and handle-trigger-event flow. Reuse existing source HCON,
+selectors, parseInterval, synchronous/async guest execution and event pipelines.
+
+Bind declarations to actual node _htmx state. Each onTrigger call owns its spec
+array and native listener records. Guard ordering is native default cancellation,
+from/self/outside, target, filter, then cross-spec pending clear for eligible
+non-every events, then timed delivery. Rejected filters and every ticks leave
+pending timing intact. The inner path handles prevent/stop/halt/consume, changed
+per source WeakMap/event.target, once removal, actual handler. Delay resets.
+Throttle runs leading and the last trailing event. Separate hx-on declarations
+remain separate timer groups. Keep native capture/passive and removal identity.
+
+Load invokes the guarded handler immediately. Polling uses real intervals and
+disconnect retirement. Viewport uses actual IntersectionObserver with real
+root/rootMargin/threshold/from target, first intersecting entry and revealed
+disconnect. Observability may record genuine platform entries without providing
+substitute entries or an alternative behavior engine. Exact observation design
+must reuse the approved historical real-native technique or be reviewed before
+the affected fixture freezes. No global parser-cache behavior is assumed.
+
+Process skips disconnected roots and traverses connected ShadowRoot children.
+Ordinary initialized nodes keep their existing routing. Force removes actual
+listeners/timers/observers and deletes _htmx, retaining _htmx_state queue/resource
+ownership. The original abort listener is absent after force cleanup until later
+actual issuance lazily reinstalls it. Test held owner survival separately from
+that later actual reinstall. Cleanup keeps pinned ordinary state/record semantics
+and removes all actual listeners and spec-owned platform resources.
+
+## Proof and source accounting
+
+Preserve the exact275 lexical source declaration projection across ten named
+files and separate28 instantiated hx-trigger cases. CRC's complete locator and
+assertion-owner annex is required before whole-slice acceptance. Declarations,
+runtime skips, source-only cases, native adaptations and executed units remain
+separate. No source row disappears into a blanket S10 owner. Preserve128 reference
+paths,23config and separate15 internal/15 public API rosters with precise deltas.
+
+| Pinned path under test/tests/ | Lexical declarations | Existing primary-owner constraint |
+| --- | --- | --- |
+|attributes/hx-trigger.js|26|S05. Two two-way loops yield28 instantiated cases.|
+|attributes/hx-on.js|57|S05 shared engine/lifecycle, S09 general guest/security.|
+|unit/__parseTriggerSpecs.js|44|S05 pure production parser.|
+|unit/__initializeTriggers.js|29|S05 actual listener/default initialization.|
+|unit/__shouldCancel.js|25|S05 guard/default cancellation with S02 existing request behavior.|
+|unit/__handleTriggerEvent.js|31|Preserve exact S02 primary27 and S05 trigger/cancel4 split.|
+|unit/process.js|22|S05 lifecycle/force, S02 prior ShadowRoot seam, S09 general initialization.|
+|unit/__trigger.js|14|S03 actual internal event pipeline, S05 consumer, S09 remaining host.|
+|unit/trigger.js|8|S03 selected public bypass and S09 full API, S05 cross-reference.|
+|end2end/cancel-behavior.js|19|S05 real DOM/event cancellation with prior owners retained.|
+
+The275 projection contains cross-owned rows and is not275 new implementation
+claims. Use the complete preserved v4-static-case-census and actual b3ad test
+bodies, never historical v2 case-index.tsv. The source-opening-proposal artifact
+records exact128/23/15+15 map paths/hashes for the ownership delta.
+
+Initial component tranche supplies real parser tests importing the production
+function and exact literal expected objects/errors. No mock DOM/host/timers.
+Browser tranches calibrate upstream ESM/classic before each corresponding
+candidate comparison, fresh exact guarded process and immutable page/assets.
+Ordinary/filter/from/changed/once/native cancel/propagation, timing reset/trailing,
+load/poll, hx-on/lifecycle/force-held request and viewport geometry each need
+named actual positive and negative cases. Reuse current real HTTP/ACK substrate,
+bound run/case/ordinal and monotonic counters. Live views stay below64KiB while
+full raw archives retain all original records. Failure is terminal and drains
+held work with explicit actual outcomes. Operator steps use fixture controls or
+accepted gates, with no acceptance deadline while awaiting a human handoff.
+
+Every changed Lykn source receives check and warnings-as-failure lint, then
+actual normal build and entire affected emitted-chain inspection for lexical
+scope, statement reachability, async results and cell/native values. Verify
+classic script grammar/actual IIFE startup separately from ESM import and hashes.
+Backend predicates receive real protocol positives/negatives before IAB. Exact
+staged package and real package-name cold consumer, applicable prior regressions,
+new source docs and one exact final makecheck remain required. Existing fixtures
+that assert4 init fields need exact6 expectations when reused, preserving all
+other predicates and upstream15. CRC decides applicability of unchanged proof.
+
+All helper/fixture/validator/orchestration/evidence logic is Surface Lykn.
+No Python execution, hand-JS/Node/Ruby/Fennel/jq/shell program, mock/fake CLI/
+service/Fetch/DOM/clock/observer/dialog, generated edits or new dependency. Native
+CLI direct invocation and simple lifecycle remain allowed. Preserve exact exits,
+warnings, failed runs and unrun gates. Root alone performs native IAB actions.
+
+## Exit and handoff
+
+All eight S5 RF require independent complete evidence at the actual delivered
+source/package/docs tree. CC writes closing-report with every row, artifact
+inventory and Bubble-up to the arc. CRC verifies source/emission/oracles/native,
+all owner populations, regression applicability and exact final bar. CDC writes
+retrospective, updates arc plan/ledger and commits local close, then immediately
+opens S06 under standing authority. Arc09 VC stay open until composition. No
+publication/integration or other arc follows from slice closure.
+
+## Current assignment and history
+
+Initial `cc-prompt.md` authorizes only the contained production engine and real
+parser/component tests. Later same-slice prompts own independently frozen native
+fixtures and final docs/package/regression work. All-row acceptance follows the
+complete slice contract. Current source mutation owner is the named CC after
+dispatch. CRC reads and reproduces only in owned scratch.
+
+| Date | Prompt | State |
+| --- | --- | --- |
+|2026-12-18|cc-prompt.md|Initial contained production tranche, zero S05 returns.|
+
+## Version history
+
+- 2026-12-18 v1.0 — Open existing S05 after accepted local S04 close. Preserve
+  complete trigger/lifecycle ownership, exact source denominator and whole-slice
+  gates while starting one actual production engine in a contained tranche.
