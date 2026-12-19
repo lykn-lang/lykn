@@ -19,6 +19,14 @@ The source-proven startup gap was caught before any native launch, not an observ
 browser failure. Corrected host must wait for the actual body event and fully
 installed handlers, enabling once without a timer or manual process.
 
+[Return2 companion](cc-prompt-iteration04-addendum01.md) records the late same-
+profile discovery that918 lacks an actual finally DOM listener. Root accepted
+the witness within the still-running host-only pass: original A/ctx, actual
+document target and detached state captured synchronously, no new stimulus or
+stage. Intermediate unreviewed commit3da67c8f is preserved and not amended;
+the final review handoff follows the companion. Budget remains TWO of five.
+An extension callback alone is not a native fallback-event observation.
+
 [Author303](artifacts/sync-303-author.md) preserves actual focused/source/protocol
 results and overwritten initial raw-output limits. [CRC return1](artifacts/sync-303-crc-return01.md)
 finds two fixture acceptance gaps: stale B1 retirement can consume B2 without an
