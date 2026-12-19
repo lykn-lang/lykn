@@ -74,3 +74,35 @@ counts overlap the broader gates. The full Public optimization and
 adversarial inventory remain outside this checkpoint. Initial browser and
 driver invocations lacked Deno on PATH and built workspace imports
 respectively. Both passed after the missing prerequisites were supplied.
+
+## Cold macro follow-up
+
+The arbiter separately exercised the embedded compiler. A fresh Deno
+cache alone cannot show that a macro subprocess materialized its compiler.
+Copy the verified candidate CLI and the Chapter 33 producer and consumer
+to a fresh directory outside the repository. Prepend the following three
+lines to the Lykn producer input in that scratch directory.
+
+```lisp
+(macro declare-owner () `(type MacroOwner None Some))
+(declare-owner)
+(console:log (= MacroOwner:None MacroOwner:None))
+```
+
+```sh
+export XDG_CACHE_HOME="$PWD/fresh-cache"
+test ! -e "$XDG_CACHE_HOME"
+./lykn compile producer.lykn -o producer.js
+./lykn compile consumer.lykn -o consumer.js
+deno run --no-config --cached-only consumer.js
+```
+
+With the pinned Deno dependency cache available, the standalone compiler
+materialized `lykn/embedded/0.6.0-compiler-split/packages/lang` under the
+new XDG root. Its `compiler-private-atoms.js`, `compiler.js` and
+`expander-core.js` compared byte-for-byte equal to the candidate sources.
+Ordinary producer output contained no purity marker. The consumer printed
+`true` followed by the three original lines. The canonical suite separately
+passed `m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache`
+and `stable_host_application_compiles_macro_adts_and_preserves_real_deno_trace`.
+This does not activate a Public optimization mode.

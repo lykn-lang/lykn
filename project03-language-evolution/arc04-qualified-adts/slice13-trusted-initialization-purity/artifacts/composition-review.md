@@ -155,3 +155,28 @@ cache. No repository input was modified. Native/compiler fixture warnings
 remain recorded in tool outputs, including unused bindings in the replay
 driver. Neither warnings nor these setup failures were called passing product
 behavior.
+
+## Final Luna return reconciliation
+
+
+Read the actual complete return at `compose-cc/return/cc-results.md` and
+inspected its runtime output population. Its independent 44 real bundle
+builds, 18 default host-observer executions and 43 existing Public tests
+corroborate the bounded native graph and conservative route claims. These
+remain Luna-attested here; the independent executions above are identified
+separately. The standalone runtime file population has 12 compiles and
+11 explicit run logs; candidate checked TDZ is already covered by the actual
+ordinary workspace direct run and this reviewer's replay. The report's
+initial combined '11 compilations/runs' wording should not obscure that
+accounting distinction.
+
+The empty-DENO_DIR compile of a macro-free alias producer establishes cold
+ordinary native compilation. It does not by itself exercise the embedded
+Deno Source compiler, which is materialized on the macro subprocess path.
+Keep the actual cold embedded route gap visible unless separately exercised.
+This qualification and the remaining full forgery inventory do not block
+the bounded local checkpoint; they prevent an unwarranted TI-row closure.
+
+**Arbiter follow-up.** The [execution record](composition-execution.md#cold-macro-follow-up)
+separately exercises an empty embedded cache and fills the twelfth direct
+run. These extra observations are outside the CDC's independent runs.
