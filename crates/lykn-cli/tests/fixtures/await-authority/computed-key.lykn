@@ -1,0 +1,1 @@
+(bind value (async (kernel:=> ((object (alias (computed (await "answer")) answer))) answer)))

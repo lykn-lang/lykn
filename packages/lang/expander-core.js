@@ -37,6 +37,7 @@ import {
 } from './binding.js';
 import { atOccurrencePath } from './lexical-regions.js';
 import { copySourceFormalOrigin, markSourceFormalOrigins, sourceFormalNames } from './source-formal-origins.js';
+import { admitSourceSyntax, copyExecutionFacts, isAsyncTarget, isSourceSyntax, markAsyncTarget, markSourceCallable, requireSuspension, sourceCallableRegion } from './source-execution.js';
 import { createGeneratedNameAllocator, physicalIdentifierKeys } from './identifier.js';
 import { consumeFunctionBody, deferredFunctionBody, deferFunctionBody } from './deferred-function-body.js';
 import { markGroupedMutationStatement } from './grouped-mutation-statement.js';
@@ -759,17 +760,23 @@ function createExpansionEnvironment(bindings, typeContext, generatedNames,
     ownerScope: typeContext.extendScope(typeContext.rootScope, names),
     generatedNames,
     qualifiedCallValidation,
+    region: "Module",
   };
 }
 
 function extendEnv(env, names, ownerUpdates = new Map()) {
   return {
+    ...env,
     bindings: extendBindingEnv(env.bindings, names),
     typeContext: env.typeContext,
     ownerScope: env.typeContext.extendScope(env.ownerScope, names, ownerUpdates),
     generatedNames: env.generatedNames,
     qualifiedCallValidation: env.qualifiedCallValidation,
   };
+}
+
+function inRegion(env, region) {
+  return { ...env, region };
 }
 
 function extendAfterExpanded(env, sibling) {
@@ -900,6 +907,7 @@ function cloneOccurrenceSyntax(node) {
     : node.type === "cons" ? { ...node, car: cloneOccurrenceSyntax(node.car), cdr: cloneOccurrenceSyntax(node.cdr) }
     : { ...node };
   copySourceFormalOrigin(node, copy);
+  copyExecutionFacts(node, copy);
   return copy;
 }
 
@@ -915,6 +923,7 @@ function cloneDeferredOccurrenceSyntax(root) {
       : node.type === "cons" ? { ...node, car: copy(node.car), cdr: copy(node.cdr) }
       : { ...node };
     copySourceFormalOrigin(node, cloned);
+    copyExecutionFacts(node, cloned);
     const host = hostReferenceOf(node);
     if (host !== undefined) markHostReference(cloned, host);
     const privateAtom = compilerPrivateAtomInfo(node);
@@ -1147,10 +1156,10 @@ function expandFunctionRegions(form, env, layout, use) {
   const localEnv = extendEnv(functionEnv, names);
   let values = form.values.slice();
   for (const path of clause.defaultPaths) {
-    const expanded = expandAt(atOccurrencePath(form, path), localEnv, "Value");
+    const expanded = expandAt(atOccurrencePath(form, path), inRegion(localEnv, "Formal"), "Value");
     values = replaceArrayPath(values, path, expanded);
   }
-  let cur = localEnv;
+  let cur = sourceCallableRegion(form) ? inRegion(localEnv, sourceCallableRegion(form)) : localEnv;
   const body = [];
   const roles = childRoles(form, use);
   for (const path of clause.bodyPaths) {
@@ -1210,20 +1219,21 @@ function expandClassRegions(form, env, layout, use) {
   return out;
 }
 
-function expandClassMember(root, layout, env, use) {
+function expandClassMember(root, layout, env, use, asynchronous = false) {
   const member = atOccurrencePath(root, layout.path);
   if (member?.type !== "list" || member.values.length === 0) return member;
   const head = member.values[0]?.type === "atom" ? member.values[0].value : "";
   if (head === "static" || head === "async") {
     if (!layout.inner) return member;
-    const expanded = expandClassMember(root, layout.inner, env, use);
+    const expanded = expandClassMember(root, layout.inner, env, use, asynchronous || head === "async");
     const values = member.values.slice();
     values[1] = expanded;
     return { ...member, values };
   }
   if (head === "field") {
     const values = member.values.slice();
-    for (const path of layout.initPaths) values[path[path.length - 1]] = expandAt(atOccurrencePath(root, path), env, "Value");
+    if (values[1] && values[1].type !== "atom") values[1] = expandAt(values[1], env, "Value");
+    for (const path of layout.initPaths) values[path[path.length - 1]] = expandAt(atOccurrencePath(root, path), inRegion(env, "Field"), "Value");
     return { ...member, values };
   }
   const paramsIndex = layout.paramsPath?.[layout.paramsPath.length - 1];
@@ -1231,12 +1241,15 @@ function expandClassMember(root, layout, env, use) {
   const bodyStart = paramsIndex + 1;
   const params = atOccurrencePath(root, layout.paramsPath);
   const names = kernelParameterNames(params).map((site) => site.name);
-  const methodEnv = extendEnv(env, names);
+  const methodEnv = extendEnv(inRegion(env, asynchronous ? "Async" : "Sync"), names);
   let values = member.values.slice();
+  if (["get", "set"].includes(head) && values[1] && values[1].type !== "atom") {
+    values[1] = expandAt(values[1], env, "Value");
+  }
   for (const path of layout.defaultPaths) {
     const relativePath = path.slice(layout.path.length);
     const original = atOccurrencePath(root, path);
-    values = replaceArrayPath(values, relativePath, expandAt(original, methodEnv, "Value"));
+    values = replaceArrayPath(values, relativePath, expandAt(original, inRegion(methodEnv, "Formal"), "Value"));
   }
   const bodyChildren = layout.bodyPaths.map((path) => atOccurrencePath(root, path));
   const body = expandChildrenSeq(bodyChildren, methodEnv, use);
@@ -2224,6 +2237,12 @@ function expandBindingPatternDefaults(pattern, env) {
         values[index] = expandBindingPatternDefaults(member, env);
       } else if (memberHead === "alias") {
         const parts = [...member.values];
+        const key = parts[1];
+        if (key?.type === "list" && key.values[0]?.value === "computed" && key.values[1]) {
+          const computed = key.values.slice();
+          computed[1] = expandSingle(computed[1], env, "Value", "let computed key");
+          parts[1] = { ...key, values: computed };
+        }
         if (parts[2]) parts[2] = expandBindingPatternDefaults(parts[2], env);
         if (parts[3]) parts[3] = expandSingle(parts[3], env, "Value", "let pattern default");
         values[index] = { ...member, values: parts };
@@ -2309,7 +2328,7 @@ function expandScopedLet(node, env, use) {
  * @returns {* | *[]} Expanded form(s)
  */
 export function prepareExprExpansionUnit(form, env = EMPTY_ENV) {
-  form = cloneOccurrenceSyntax(form);
+  form = admitSourceSyntax(cloneOccurrenceSyntax(form));
   const generatedNames = createGeneratedNameAllocator(gensym);
   reserveOwnedGeneratedNames(generatedNames, form);
   validateReservedNames([form], { bindings: env });
@@ -2346,7 +2365,7 @@ function expandAt(form, env, use, computedMemberCallRequest = null,
   // A lowered default or computed binding key still executes in the source
   // clause's parameter scope, even when its generated parent is a block.
   const formalNames = sourceFormalNames(form);
-  const occurrenceEnv = formalNames ? extendEnv(env, formalNames) : env;
+  const occurrenceEnv = formalNames ? inRegion(extendEnv(env, formalNames), "Formal") : env;
   // Propagate the sanctioned-kernel mark across expansion: if the input was
   // sanctioned (compiler-produced kernel), so is the output — even though the
   // inner walk rebuilds nodes (e.g. `expand-binding` returns a fresh list).
@@ -2448,13 +2467,16 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         (hint ? `; did you mean '${hint}'?` : ''),
       );
     }
+    if (["await", "for-await-of"].includes(kernelForm)) requireSuspension(env.region, kernelForm);
     let stripped = prepareSourceDiscardBindings({
       type: 'list',
       values: [{ type: 'atom', value: kernelForm }, ...form.values.slice(1)],
     });
     if (["function", "function*", "=>"].includes(kernelForm)) {
       stripped = markSourceFormalOrigins(stripped, cloneOccurrenceSyntax, replaceArrayPath);
+      markSourceCallable(stripped, isAsyncTarget(form));
     }
+    if (kernelForm === "async" && stripped.values[1]) markAsyncTarget(stripped.values[1]);
     markKernel(stripped);
     const kernelEnv = env.qualifiedCallValidation
       ? { ...env, qualifiedCallValidation: false }
@@ -2502,13 +2524,20 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
     return { type: 'list', values };
   }
 
+  if (isSourceSyntax(form) && !isKernel(form) && head.type === "atom" && !macroEnv.has(head.value)) {
+    if (["await", "for-await-of"].includes(head.value)) requireSuspension(env.region, head.value);
+    if (head.value === "async" && form.values[1]) markAsyncTarget(form.values[1]);
+  }
+
   // Fixed-point macro expansion
   // DD-37: try the new classifier first. If it handles the form, emit
   // the kernel form directly and skip macro expansion.
   const surfaceHead = formHead(head);
   if (surfaceHead !== null && !isKernel(form)) {
     if (FUNCTION_FAMILY.has(surfaceHead)) {
+      const original = form;
       form = markSourceFormalOrigins(form, cloneOccurrenceSyntax, replaceArrayPath);
+      copyExecutionFacts(original, form);
     }
     const astNode = classifySurfaceForm(surfaceHead, form.values.slice(1));
     if (astNode) {
@@ -2649,6 +2678,9 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         annotationGuardsEnabled: env.qualifiedCallValidation,
         sourceOccurrence: form,
       });
+      if (isSourceSyntax(form) && ["Fn", "Func", "GenFn", "GenFunc"].includes(astNode.type)) {
+        markSourceCallable(kernel, isAsyncTarget(form));
+      }
       const kernelUse = use === "Protected"
         ? "Protected"
         : use === "Legacy"
@@ -2700,7 +2732,8 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       const macroName = current.values[0].value;
       const macroArgs = current.values.slice(1);
       try {
-        current = cloneOccurrenceSyntax(macroEnv.get(macroName)(...macroArgs));
+        current = admitSourceSyntax(cloneOccurrenceSyntax(macroEnv.get(macroName)(...macroArgs)));
+        if (isAsyncTarget(form)) markAsyncTarget(current);
         reserveOwnedGeneratedNames(env.generatedNames, current);
       } catch (err) {
         throw new Error(`error expanding macro '${macroName}': ${err.message}`, { cause: err });
@@ -2811,7 +2844,10 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   // dispatch have had priority. Compiler-owned surface output and raw compiler
   // entry points never pass through this source expansion boundary.
   if (!isKernel(form) && formHead(head) !== null) {
+    const original = form;
     form = prepareSourceDiscardBindings(form);
+    copyExecutionFacts(original, form);
+    copySourceFormalOrigin(original, form);
   }
 
   // Dispatch table
@@ -2935,6 +2971,12 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   // introduced binding over exactly the child positions where it is lexically
   // visible (never an initializer / iterable / scrutinee) and hoists enclosing
   // declarations across siblings — the kernel-level half of resolution.
+  if (isSourceSyntax(form) && !isKernel(form) && head.type === "atom" && ["function", "function*", "=>"].includes(head.value)) {
+    const original = form;
+    form = markSourceFormalOrigins(form, cloneOccurrenceSyntax, replaceArrayPath);
+    copyExecutionFacts(original, form);
+    markSourceCallable(form, isAsyncTarget(form));
+  }
   const expandedChildren = expandChildrenPlan(form, env, use);
   if (env.qualifiedCallValidation && !isKernel(form)) {
     const qualified = directMemberCallParts(head);
@@ -3073,6 +3115,13 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
     qualifiedCallValidation,
   );
   for (const form of forms) {
+    // Bare top-level kernel declarations are inadmissible in strict Source.
+    // Preserve that admission diagnostic before inspecting their bodies.
+    const head = form?.type === "list" ? form.values[0]?.value : null;
+    if (qualifiedCallValidation && isSourceSyntax(form) && KERNEL_ONLY_FORMS.has(head) &&
+        !env.bindings.has(head) && !macroEnv.has(head)) {
+      enforceStrictTopLevel([form]);
+    }
     const expanded = expandAt(form, env, "Statement", null, null, RESULT_SLOT.SEQUENCE);
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
     for (const sibling of siblings) {
@@ -3198,6 +3247,8 @@ function markRawKernelLetRoles(form, kernelDialect, strict, forInitializer = fal
         }
         if (parts !== originalParts) {
           const updated = { ...member, values: parts };
+          copyExecutionFacts(member, updated);
+          copySourceFormalOrigin(member, updated);
           if (isKernel(member)) markKernel(updated);
           if (directResultBlocks.has(member)) directResultBlocks.add(updated);
           if (returnOperandValues.has(member)) returnOperandValues.add(updated);
@@ -3219,6 +3270,8 @@ function markRawKernelLetRoles(form, kernelDialect, strict, forInitializer = fal
   }
   if (values === originalValues) return form;
   const updated = { ...form, values };
+  copyExecutionFacts(form, updated);
+  copySourceFormalOrigin(form, updated);
   if (isKernel(form)) markKernel(updated);
   if (directResultBlocks.has(form)) directResultBlocks.add(updated);
   if (returnOperandValues.has(form)) returnOperandValues.add(updated);
@@ -3249,7 +3302,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   // lowering, so `func`/`fn` params are still visible (the JS expander lowers
   // surface forms to kernel during expansion). Covers `export`ed names and the
   // `kernel:` name slot.
-  const ownedForms = cloneOccurrenceSyntax(forms).map((form) =>
+  const ownedForms = admitSourceSyntax(cloneOccurrenceSyntax(forms)).map((form) =>
     markRawKernelLetRoles(form, kernelDialect, strict),
   );
   const generatedNames = createGeneratedNameAllocator(gensym);

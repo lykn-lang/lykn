@@ -1,0 +1,1 @@
+(bind run (async (fn () (bind inner (fn () (await (Promise:resolve 7)))) inner)))

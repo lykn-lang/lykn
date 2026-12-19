@@ -1,0 +1,2 @@
+(async (kernel:function run () (return (await (Promise:resolve 7)))))
+(console:log (await (run)))

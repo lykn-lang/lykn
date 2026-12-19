@@ -1,4 +1,4 @@
-import { assertEquals, assertStringIncludes } from "jsr:@std/assert";
+import { assertEquals, assertThrows } from "jsr:@std/assert";
 import { lykn, read } from "lang/mod.js";
 import { compile } from "lang/compiler.js";
 import { resetMacros } from "lang/expander.js";
@@ -80,13 +80,10 @@ Deno.test("source formal expansion retains clause visibility and ordinary calls"
     ["multi-parameter-visibility", "8"],
     ["iterator-parameter-visibility", "8"],
     ["multi-other-clause-async", "7"],
-    ["multi-default", "7"],
-    ["iterator-default", "7"],
     ["multi-nested-async", "7"],
     ["iterator-nested-async", "7"],
     ["bound-computed-key", "41"],
     ["static-key", '{"await":7}'],
-    ["macro-formal", "7"],
     ["macro-async-payload", "7"],
     ["scoped-let-try", "cleanup\n7"],
   ];
@@ -97,12 +94,11 @@ Deno.test("source formal expansion retains clause visibility and ordinary calls"
         resetMacros();
         assertEquals(await execute(compiler(source)), expected, name);
       }
-      for (const name of ["multi-shadow-async", "iterator-shadow-async"]) {
+      for (const name of ["multi-shadow-async", "iterator-shadow-async", "multi-default",
+        "iterator-default", "macro-formal"]) {
         const source = await Deno.readTextFile(new URL(`../../crates/lykn-cli/tests/fixtures/formal-origin/${name}.lykn`, import.meta.url));
         resetMacros();
-        // This source contains a forbidden await in a synchronous callable.
-        // Check the ordinary binding call shape without executing invalid JS.
-        assertStringIncludes(compiler(source), route === "lax" ? "async(() => await" : "\\u0061sync(() => await");
+        assertThrows(() => compiler(source), Error, "await is not allowed");
       }
       resetMacros();
     });

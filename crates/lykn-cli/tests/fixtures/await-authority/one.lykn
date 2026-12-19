@@ -1,0 +1,1 @@
+(export (macro suspend (value) `(await ,value)))

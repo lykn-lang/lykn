@@ -72,6 +72,7 @@ import { createGeneratedNameAllocator, physicalIdentifierKeys } from "./identifi
 import { isCompilerPrivateAtom } from "./compiler-private-atoms.js";
 import { macroEnv } from "./expander-core.js";
 import { deferFunctionBody } from "./deferred-function-body.js";
+import { copyExecutionFacts } from "./source-execution.js";
 export { FUNC_CLAUSE_KEYS, genfnBodyLayout, parseKeywordClauses } from "./function-clauses.js";
 
 function allocatorFor(syntax, generatedNames, rawGensym = gensym) {
@@ -2150,11 +2151,13 @@ export function instrumentYields(node, yieldsType, funcName, { generatedNames, o
   if (vals[0].type === "atom" && vals[0].value === "yield*") {
     return node;
   }
-  return {
+  const updated = {
     ...node,
     values: vals.map((v) => instrumentYields(v, yieldsType, funcName,
       { generatedNames, ownerContext })),
   };
+  copyExecutionFacts(node, updated);
+  return updated;
 }
 
 /**
@@ -2164,10 +2167,12 @@ export function replaceTilde(node, replacement) {
   if (!node) return node;
   if (node.type === "atom" && node.value === "~") return replacement;
   if (node.type === "list") {
-    return {
+    const updated = {
       type: "list",
       values: node.values.map((v) => replaceTilde(v, replacement)),
     };
+    copyExecutionFacts(node, updated);
+    return updated;
   }
   return node;
 }

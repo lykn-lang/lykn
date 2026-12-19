@@ -7,7 +7,7 @@ semantics apply — single-threaded, run-to-completion, microtask/
 macrotask ordering. This guide covers lykn syntax for async patterns.
 Async error handling is covered in `03-error-handling.md`.
 
-The native compiler checks the lexical context of `await` and
+The native and public compilers check the lexical context of `await` and
 `for-await-of`. Module-level ESM and explicitly async callable bodies
 allow suspension. Synchronous nested functions, formal initializers
 and class field initializers do not. An async callback creates its own
@@ -476,7 +476,8 @@ each iteration.
   (for-of item items
     (if (some-> opts :signal :aborted)
       (throw (new DOMException "Operation cancelled" "AbortError")))
-    (swap! results (fn (:array r) (conj r (await (process-item item))))))
+    (bind processed (await (process-item item)))
+    (swap! results (fn (:array r) (conj r processed))))
   (express results)))
 ```
 

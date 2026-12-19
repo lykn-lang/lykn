@@ -138,7 +138,7 @@ machine-readable documentation. They replace JSDoc `@param`/`@returns`.
 
 ```lykn
 ;; Good — types + contracts document the function's contract
-(func fetch-user
+(async (func fetch-user
   :args (:string id)
   :returns :any
   :pre (> id:length 0)
@@ -146,7 +146,7 @@ machine-readable documentation. They replace JSDoc `@param`/`@returns`.
   (bind response (await (fetch (template "/api/users/" id))))
   (if (not response:ok)
     (throw (new HttpError response:status response:status-text response:url)))
-  (await (response:json)))
+  (await (response:json))))
 
 ;; The type annotations tell us:
 ;; - id must be a string (compiler-enforced)

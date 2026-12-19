@@ -1,4 +1,4 @@
-import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert";
+import { assert, assertEquals, assertStringIncludes, assertThrows } from "jsr:@std/assert";
 import { expandExpr, lykn, read } from "lang/mod.js";
 import { compile } from "lang/compiler.js";
 import { resetMacros } from "lang/expander.js";
@@ -195,13 +195,13 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
               import.meta.url,
             ),
           );
-          const compiled = compiler(conflictSource);
           if (
             filename === "async-formal-duplicate-function-invalid-earlier.lykn"
           ) {
-            assertStringIncludes(compiled, "async function inspect(rawArg");
-            assertStringIncludes(compiled, "if (false)");
+            assertThrows(() => compiler(conflictSource), Error, "synchronous callable");
+            continue;
           }
+          const compiled = compiler(conflictSource);
           const conflict = await executeResult(compiled);
           assert(conflict.code !== 0);
           assertEquals(conflict.stdout, "");
@@ -224,10 +224,7 @@ Deno.test("async formal await keeps its early error while nested async defaults 
   for (const compiler of [lykn, browserCompileLykn]) {
     resetMacros();
     try {
-      const rejected = await executeResult(compiler(invalid));
-      assert(rejected.code !== 0);
-      assertEquals(rejected.stdout, "");
-      assertStringIncludes(rejected.stderr, "SyntaxError");
+      assertThrows(() => compiler(invalid), Error, "formal initializer");
       await execute(compiler(nested), '["Ada",7]\n');
     } finally {
       resetMacros();

@@ -672,7 +672,7 @@ clauses or `:pre` contracts. Don't let bad data travel.
 
 ```lykn
 ;; Good — pre-condition catches invalid input immediately
-(func fetch-user
+(async (func fetch-user
   :args (:string id)
   :returns :any
   :pre (> id:length 0)
@@ -680,7 +680,7 @@ clauses or `:pre` contracts. Don't let bad data travel.
   (bind response (await (fetch (template "/api/users/" id))))
   (if (not response:ok)
     (throw (new HttpError response:status response:status-text response:url)))
-  (response:json))
+  (await (response:json))))
 ```
 
 ```lykn
