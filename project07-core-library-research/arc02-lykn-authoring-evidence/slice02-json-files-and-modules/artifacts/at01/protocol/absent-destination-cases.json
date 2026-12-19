@@ -1,0 +1,17 @@
+{
+  "destinationBefore": null,
+  "cases": [
+    {
+      "id": "J-01-edit-new",
+      "input": "{\"name\":\"Ada\",\"n\":1,\"flags\":[true,false],\"nil\":null}\n",
+      "expectedKind": "success",
+      "expectedTree": {"name":"Ada","n":2,"flags":[true,false],"nil":null}
+    },
+    {
+      "id": "J-08-key-edit-new",
+      "input": "{\"n\":1,\"first-name\":0,\"firstName\":1,\"\":2,\"a:b\":3,\"a/b\":4,\"~\":5,\"__proto__\":6,\"constructor\":7,\"toString\":8}",
+      "expectedKind": "success",
+      "expectedTree": {"n":2,"first-name":0,"firstName":1,"":2,"a:b":3,"a/b":4,"~":5,"__proto__":6,"constructor":7,"toString":8}
+    }
+  ]
+}

@@ -59,3 +59,31 @@ file API is established here. L-05 imported modules are queued
 in Arc02 S03. The original five-task AE01 denominator survives;
 one initial AT-01 capture is one task, not 54 independent authoring
 attempts.
+
+## Pre-execution amendment after authoring capture
+
+The initial frozen answer explicitly selects exclusive creation. AT-01
+requires separate output and retention of an existing destination on
+malformed or missing input. It does not prescribe replacement of an
+existing destination on success. The replacement sentinel condition
+is the deliberate stronger protocol choice based on the original J-01
+file witness. Independent Sol 6.1 High preparation review agreed to
+retain all nine original cases and add the two
+[absent-destination positives](absent-destination-cases.json), before
+any authored-source execution. These distinguish the answer's chosen
+interface from parsing/key-preservation capability. Report the original
+nine and the two added cases separately, with all 11 per route and
+66 evaluations per complete unformatted/formatted pair. Existing-file
+refusal receives an explicit interface-limitation disposition against
+the stronger matrix, with no guide attribution without a reproduced
+contradiction. A subsequent corrected/companion specimen supports the
+stronger successful-replacement condition so final FM-01/02 can prove
+all 11 cases; preserve the original exclusive-create choice and
+results. The caller supplies distinct physical files in this research
+matrix. No broader replacement/crash guarantees follow.
+
+Independent prep review accepted the split and pins. For each execution
+retain physical file hashes, duration and first differing byte where
+applicable. Record parse position when observable; report unavailable
+where the interface or runtime does not expose it. Preserve actual
+observed output alongside the independently expected tree.

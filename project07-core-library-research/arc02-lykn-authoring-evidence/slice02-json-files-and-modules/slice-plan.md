@@ -37,6 +37,16 @@ copied independently accepted binary, Deno 2.9.6 and published Book
 the immutable reference and command verification pins.
 User-facing source judgments remain open at Arc02. S03 remains queued.
 
+The first Luna 6 High capture was frozen at planning `fbf56ea0`.
+Sol 6.1 High independently verified the split, source/CLI/Deno/Book
+pins and prospective file matrix. The initial answer elects exclusive
+creation; the independently agreed two absent-output controls supplement
+the original nine without changing them. The
+[matrix](artifacts/at01/protocol/matrix.md) records this pre-execution
+amendment and distinct first-authoring versus stronger replacement
+condition. [Iteration02](cc-prompt-iteration02.md) owns actual first
+answer evaluation, formatting, correction and final file evidence.
+
 This open set is prepared and unissued. Qualified ADT design now proceeds
 in Project03 Arc04 following operator source review. Before activating this
 trial, refresh the actual accepted source, guide and book pins and preserve
