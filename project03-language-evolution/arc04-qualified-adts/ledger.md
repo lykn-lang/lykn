@@ -1,5 +1,10 @@
 # Qualified ADTs arc ledger
 
+2026-12-19. [Private S13 composition](slice13-trusted-initialization-purity/artifacts/release-composition.md)
+reproduces native LC-06 evidence on the refreshed release. The measured
+package and default Book examples contribute to LC-07. They do not settle
+the TDZ contract, Public optimization, imported identity or promotion.
+
 2026-12-19. [S13 native host capture removal](slice13-trusted-initialization-purity/artifacts/native-host-capture-removal.md)
 adds private evidence for LC-06 at `c5528704`. [TI-01–05](slice13-trusted-initialization-purity/ledger.md)
 remain open for composition, including the paired Book. Project11 PA-07
