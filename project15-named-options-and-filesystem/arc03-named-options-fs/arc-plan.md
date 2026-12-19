@@ -29,3 +29,10 @@ composition evidence; avoid mandatory runtime objects or compiler-owned
 global registrations. Default choices are provisional until the actual
 schema is reviewed. A general first-class named-argument feature remains
 outside the first proof, even if the proposed sugar inspires it.
+
+As explicitly requested by Duncan, each delivered operation includes
+runnable `examples/surface` examples and an idiomatic guide update,
+with real native/source and package consumer execution. The final
+example performs a distinct-file JSON read/edit/write using the
+accepted macro interface and contextual error handling. Carry the
+actual accepted source/behavior into Arc04's Book work and handoff.

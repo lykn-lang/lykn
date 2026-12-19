@@ -1,7 +1,7 @@
 ---
 project: project15-named-options-and-filesystem
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -92,6 +92,22 @@ compiler/ADT/tree-shaking work, and projects13/14 their larger runtime
 research. The handoff describes the actual accepted fs API; do not
 advance another chat's source work here.
 
+2026-12-19 scope amendment from Duncan. Provide working, idiomatic
+new or updated `examples/surface` programs covering the portable macro
+import syntax, named-option defaults, checked diagnostics, actual
+async/sync filesystem workflows and read/edit/write composition as
+applicable. Validate them through the real user-facing entry points.
+Update the affected `docs/guides` and repository Lykn skill where
+existing syntax, assertions, usage or best practices change. Read the
+Lykn Book thoroughly across its relevant macro, module, function,
+async, filesystem, JSON, errors, project/build and interop lessons,
+record exact chapter/fence dispositions, and make warranted additions
+and corrections in a dedicated Book task checkout on the current
+published Book baseline. Validate all affected examples and rendered
+HTML/EPUB according to the Book's own gates. The package authoring and
+Book docs remain coordinated with their verified compiler pins; Book
+publication and deployment are separate integration actions.
+
 ## Completion
 
 All project ledger rows receive independent evidence and a composed
@@ -105,3 +121,6 @@ workflow must not wait unnecessarily on unrelated compiler projects.
 - 2026-12-19 v1.0 — Opened from the approved forked-chat direction and
   the four-way macro prototype, with compiler prerequisite work before
   package proof and a separately scoped JSON handoff.
+- 2026-12-19 v1.1 — Explicitly include runnable surface examples,
+  updated Lykn authoring guidance and a thorough Book audit with
+  warranted edits and actual independent render/execution proof.

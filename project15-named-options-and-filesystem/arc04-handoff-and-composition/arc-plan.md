@@ -2,7 +2,7 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 status: planned
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 depends-on: [arc01-macro-import-parity, arc02-await-context-validation, arc03-named-options-fs]
 ---
@@ -22,3 +22,17 @@ refreshed. No automatic changes to Project07 implementation or
 ownership. Audit affected source-guide surfaces and the separate Book
 disposition; retain operator source-shape questions, actual independent
 review and retrospective. Source/release publication gates are distinct.
+
+Duncan's 2026-12-19 amendment makes source examples, source guides
+and the Book deliverables. Verify the earlier arcs' `examples/surface`
+and guide/SKILL updates against their actual supported capabilities.
+Read complete relevant Book sections and their adjoining lessons
+on functions and named/destructured args, module import/export,
+macro definition/import, async/error handling, Deno file APIs,
+JSON, build/package and direct interop. Record exact current Book
+commit, chapter/fence locations and disposition of each affected
+claim; publishable additions and corrections belong in a dedicated
+Book branch. Reproduce runnable positive and negative examples
+with the accepted compiler, execute the Book's normal test/render
+gates (HTML and EPUB) and independently inspect the resulting
+lessons. Retain explicit human source-review and publication gates.

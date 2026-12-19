@@ -37,3 +37,8 @@ Open detailed prompts against the accepted Arc01 source. If evidence
 shows the current prepared role model supports one bounded cross-backend
 delivery, consolidate with an explicit plan record. Do not claim
 production fs support from this compiler repair alone.
+
+Deliver corresponding runnable surface examples and guide/SKILL
+clarifications for the diagnosed lexical boundary, including positive
+async and synchronous controls. Arc04 owns the thorough Book census
+and necessary paired lesson corrections using the accepted compiler.
