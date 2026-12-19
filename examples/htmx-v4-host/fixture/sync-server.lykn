@@ -40,6 +40,9 @@
     :ordinals state:ordinals :retiredOrdinals state:retiredOrdinals
     :signalAbortedSlots state:signalAbortedSlots
     :retired state:retired :slots state:slots :expectedSlots state:expectedSlots
+    :heldOrdinals (Object:fromEntries state:heldOrdinals)
+    :failed state:failed
+    :failureRetirements state:failureRetirements :activeTimers state:timers:size
     :errors state:errors))
 
 (func exact-mode?
@@ -212,7 +215,8 @@
             :appAttemptCount 0 :createdSlots (array) :retiredSlots (array)
             :retirementResponses (array) :abortedSlots (array) :signalAbortedSlots (array)
             :ordinals (array) :retiredOrdinals (array)
-            :errors (array) :waiters (new Map)
+            :errors (array) :failed false :failureRetirements 0
+            :heldOrdinals (new Map) :waiters (new Map)
             :timers (new Map)))
           (runs:set id state)
           (response 200 output "text/html; charset=utf-8"))))))
@@ -227,42 +231,46 @@
   (bind case-id (url:searchParams:get "case"))
   (bind slot (url:searchParams:get "slot"))
   (bind stage (url:searchParams:get "stage"))
+  (bind ordinal-text (url:searchParams:get "ordinal"))
+  (bind ordinal (Number ordinal-text))
   (bind state (runs:get (key run-id case-id)))
   (bind body (await (bounded-body-text request "sync-advance")))
   (bind valid (and state (= request:method "POST")
-    (= url:searchParams:size 6)
+    (= url:searchParams:size 7)
     (= url:search (template "?runId=" run-id "&mode=" mode "&nonce=" nonce
-      "&case=" case-id "&slot=" slot "&stage=" stage))
+      "&case=" case-id "&slot=" slot "&stage=" stage "&ordinal=" ordinal-text))
     (= state:mode mode) (= state:nonce nonce)
-    (= body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot))
+    (= body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot "&ordinal=" ordinal-text))
+    (Number:isInteger ordinal) (>= ordinal 0)
     (= (request:headers:get "X-Sync-Gate") stage)
     (or (= stage (template "release-" slot))
       (and (= stage (template "retire-" slot))
         (or (and (= case-id "abortable-owner") (= slot "A"))
           (and (= case-id "cleanup-abort") (= slot "B")))))
-    (state:slots:includes slot) (not state:retired)))
+    (state:slots:includes slot) (not state:retired) (not state:failed)))
   (if (not valid)
     (json-response 400 (obj :accepted false :reason "unknown-run-slot-or-stage"))
     (do
       (bind waiter (state:waiters:get slot))
-      (if (not waiter)
+      (if (or (not waiter) (!= (state:heldOrdinals:get slot) ordinal))
         (return (json-response 409 (obj :accepted false :reason "slot-not-held"))))
       (state:waiters:delete slot)
+      (state:heldOrdinals:delete slot)
       (if (= stage (template "retire-" slot))
         (if (or (and (= case-id "abortable-owner") (= slot "A"))
           (and (= case-id "cleanup-abort") (= slot "B")))
           (do
             (state:abortedSlots:push slot)
             (set! state:phase (template "retired-" slot))
-            (waiter null)
+            (waiter "retire")
             (json-response 200 (obj :accepted true :retired true :runId run-id :mode mode
-              :nonce nonce :case case-id :slot slot :stage stage :ordinal state:nextOrdinal)))
+              :nonce nonce :case case-id :slot slot :stage stage :ordinal ordinal)))
           (json-response 400 (obj :accepted false :reason "retirement-not-authorized-for-profile-slot")))
         (do
           (set! state:phase (template "released-" slot))
-          (waiter null)
+          (waiter "release")
           (json-response 200 (obj :accepted true :runId run-id :mode mode :nonce nonce :case case-id :slot slot
-            :stage stage :ordinal state:nextOrdinal :responseCreated state:responseCreated))))))))
+            :stage stage :ordinal ordinal :responseCreated state:responseCreated))))))))
 
 (async (func app-request
   :args (:any request :any url)
@@ -290,7 +298,7 @@
     (current-url-valid? entry run-id case-id state)
     (< state:arrivalCount state:expectedSlots:length)
     (= (get state:expectedSlots state:arrivalCount) slot)
-    (= entry:body "probe=prepared") (not state:retired)))
+    (= entry:body "probe=prepared") (not state:retired) (not state:failed)))
   (if (not valid)
     (json-response 422 (obj :accepted false :reason "request-oracle" :actual entry))
     (do
@@ -299,26 +307,33 @@
       (set! state:nextOrdinal (+ ordinal 1))
       (state:slots:push slot)
       (state:ordinals:push ordinal)
+      (state:heldOrdinals:set slot ordinal)
       (set! state:phase (template "held-" slot))
+      (bind outcome (cell null))
       (bind abort-handler (fn ()
         (if (not (state:signalAbortedSlots:includes slot))
           (state:signalAbortedSlots:push slot) null)
         null))
       (await (new Promise (fn (:any resolve)
-        (state:waiters:set slot (fn (:any _ignored)
+        (state:waiters:set slot (fn (:any result)
           (bind timer (state:timers:get slot))
           (if timer (globalThis:clearTimeout timer) null)
-          (resolve null)))
+          (state:timers:delete slot)
+          (reset! outcome result)
+          (resolve result)))
         (state:timers:set slot (globalThis:setTimeout (fn ()
           (set! state:retired true)
           (state:errors:push (template "held-request-deadline:" slot))
           (bind waiter (state:waiters:get slot))
           (state:waiters:delete slot)
-          (if waiter (waiter null) (resolve null))) 120000))
+          (state:timers:delete slot)
+          (if waiter (waiter "deadline") (resolve "deadline"))) 120000))
         (request:signal:addEventListener "abort" abort-handler)
         (if request:signal:aborted (abort-handler) null))))
       (request:signal:removeEventListener "abort" abort-handler)
-      (if (state:abortedSlots:includes slot)
+      (if (or state:failed (= (express outcome) "failure"))
+        (response 503 "fixture terminal failure" "text/plain; charset=utf-8")
+        (if (= (express outcome) "retire")
         (do
           (state:retiredSlots:push slot)
           (state:retiredOrdinals:push ordinal)
@@ -333,7 +348,36 @@
             (set! state:responseCreated true)
             (state:createdSlots:push slot)
             (response 200 (template "<strong data-run=\"" run-id "\" data-case=\"" case-id
-              "\" data-slot=\"" slot "\">" case-id ":" slot "</strong>") "text/html; charset=utf-8"))))))))
+              "\" data-slot=\"" slot "\">" case-id ":" slot "</strong>") "text/html; charset=utf-8")))))))))
+
+(async (func handle-failure
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind run-id (url:searchParams:get "runId"))
+  (bind mode (url:searchParams:get "mode"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind state (runs:get (key run-id case-id)))
+  (bind body (await (bounded-body-text request "sync-failure")))
+  (bind valid (and state (= request:method "POST") (= url:searchParams:size 4)
+    (= url:search (template "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))
+    (= state:mode mode) (= state:nonce nonce)
+    (= body (template "mode=" mode "&nonce=" nonce "&case=" case-id "&failure=true"))
+    (= (request:headers:get "X-Sync-Gate") "failure-retire") (not state:failed)))
+  (if (not valid)
+    (json-response 400 (obj :accepted false :failureOnly true :reason "failure-gate-rejected"))
+    (do
+      (set! state:failed true)
+      (set! state:failureRetirements (+ state:failureRetirements 1))
+      (for-of pair (Array:from state:waiters)
+        (bind slot (get pair 0))
+        (bind waiter (get pair 1))
+        (state:waiters:delete slot)
+        (state:heldOrdinals:delete slot)
+        (waiter "failure"))
+      (json-response 200 (obj :accepted true :failureOnly true :runId run-id :mode mode
+        :nonce nonce :case case-id :failureRetirements state:failureRetirements))))))
 
 (async (func handle-request
   :args (:any request)
@@ -359,6 +403,7 @@
   (if (and (= request:method "GET") (= path "/sync/receipts"))
     (return (json-response 200 (obj :attempts attempts :arrivals arrivals))))
   (if (= path "/sync/advance") (return (await (handle-advance request url))))
+  (if (= path "/sync/fail") (return (await (handle-failure request url))))
   (if (and (= request:method "GET") (= path "/favicon.ico")) (return (new Response null (obj :status 204))))
   (if (and (= request:method "GET") (= path "/assets/sync-prelude.js"))
     (return (await (static-response (script-path "sync-prelude") "text/javascript; charset=utf-8"))))
@@ -386,7 +431,7 @@
           (return (await (static-response candidate-classic "text/javascript; charset=utf-8"))) null))))
   (if (= path "/sync/request") (return (await (app-request request url))))
   (if (or (= path "/") (= path "/health") (= path "/sync/view")
-      (= path "/sync/receipts") (= path "/sync/advance"))
+      (= path "/sync/receipts") (= path "/sync/advance") (= path "/sync/fail"))
     (return (json-response 404 (obj :found false :path path))))
   (bind body (await (read-text request)))
   (bind unknown-entry (entry-fields request url body))

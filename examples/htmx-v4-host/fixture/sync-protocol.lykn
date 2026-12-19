@@ -93,18 +93,30 @@
   :args (:string run-id :string case-id :string mode :string nonce :string slot :string stage)
   :returns :any
   :body
+  (bind view-response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+    (obj :signal (AbortSignal:timeout 1000)))))
+  (bind view (await (bounded-json-body view-response "sync-current-held-view")))
+  (bind ordinal (cell null))
+  (bind cursor (cell 0))
+  (for-of actual-slot view:slots
+    (do
+      (if (= actual-slot slot) (reset! ordinal (get view:ordinals (express cursor))) null)
+      (reset! cursor (+ (express cursor) 1))))
+  (assert (!= (express ordinal) null) "selected stage has no actual held ordinal")
   (bind headers (new Headers))
   (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
   (headers:set "X-Sync-Gate" stage)
   (bind response (await (globalThis:fetch
     (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-      "&case=" case-id "&slot=" slot "&stage=" stage)
+      "&case=" case-id "&slot=" slot "&stage=" stage "&ordinal=" (express ordinal))
     (obj :method "POST" :headers headers
-      :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot)
+      :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot "&ordinal=" (express ordinal))
       :signal (AbortSignal:timeout 1500)))))
   (bind body (await (bounded-json-body response "sync-protocol-stage")))
   (assert (and response:ok body:accepted (= body:runId run-id) (= body:mode mode)
-    (= body:nonce nonce) (= body:case case-id) (= body:slot slot) (= body:stage stage))
+    (= body:nonce nonce) (= body:case case-id) (= body:slot slot) (= body:stage stage)
+    (= body:ordinal (express ordinal)))
     (template "actual profile stage rejected: " stage))
   body))
 
@@ -208,6 +220,23 @@
   (bind controller-b2 (new AbortController))
   (bind pending-b2 (actual-slot-request cleanup-run cleanup-case mode cleanup-nonce "B" controller-b2:signal))
   (await (wait-profile-state cleanup-run cleanup-case mode cleanup-nonce 3 "held-B" (globalThis:performance:now)))
+  (bind stale-headers (new Headers))
+  (stale-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (stale-headers:set "X-Sync-Gate" "retire-B")
+  (bind stale-b1 (await (globalThis:fetch
+    (template base-url "/sync/advance?runId=" cleanup-run "&mode=" mode "&nonce=" cleanup-nonce
+      "&case=" cleanup-case "&slot=B&stage=retire-B&ordinal=1")
+    (obj :method "POST" :headers stale-headers
+      :body (template "mode=" mode "&nonce=" cleanup-nonce "&stage=retire-B&slot=B&ordinal=1")
+      :signal (AbortSignal:timeout 1500)))))
+  (bind held-view-response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" cleanup-run "&mode=" mode "&nonce=" cleanup-nonce "&case=" cleanup-case)
+    (obj :signal (AbortSignal:timeout 1000)))))
+  (bind held-view (await (bounded-json-body held-view-response "sync-stale-ordinal-view")))
+  (assert (and (= stale-b1:status 409) (= held-view:arrivalCount 3)
+    (= held-view:heldOrdinals:B 2))
+    (template "stale B1 retirement changed actual B2 held occurrence status="
+      stale-b1:status " view=" (JSON:stringify held-view)))
   (await (advance-profile-slot cleanup-run cleanup-case mode cleanup-nonce "B" "release-B"))
   (bind response-b2 (await pending-b2))
   (assert (= response-b2:status 200) "actual second B reuse did not return HTML200")
@@ -325,23 +354,23 @@
   (release-gate-headers:set "X-Sync-Gate" "release-A")
   (bind wrong-release-method (await (globalThis:fetch
     (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-      "&case=" case-id "&slot=A&stage=release-A")
+      "&case=" case-id "&slot=A&stage=release-A&ordinal=0")
     (obj :method "PUT" :headers release-gate-headers
-      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A&ordinal=0")
       :signal (AbortSignal:timeout 1500)))))
   (assert (= wrong-release-method:status 400) "release gate accepted a wrong method")
   (bind wrong-release-nonce (await (globalThis:fetch
     (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=wrong-nonce-00000001"
-      "&case=" case-id "&slot=A&stage=release-A")
+      "&case=" case-id "&slot=A&stage=release-A&ordinal=0")
     (obj :method "POST" :headers release-gate-headers
-      :body (template "mode=" mode "&nonce=wrong-nonce-00000001&stage=release-A&slot=A")
+      :body (template "mode=" mode "&nonce=wrong-nonce-00000001&stage=release-A&slot=A&ordinal=0")
       :signal (AbortSignal:timeout 1500)))))
   (assert (= wrong-release-nonce:status 400) "release gate accepted a wrong nonce")
   (bind wrong-release-body (await (globalThis:fetch
     (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-      "&case=" case-id "&slot=A&stage=release-A")
+      "&case=" case-id "&slot=A&stage=release-A&ordinal=0")
     (obj :method "POST" :headers release-gate-headers
-      :body (template "mode=" mode "&nonce=" nonce "&stage=release-B&slot=A")
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-B&slot=A&ordinal=0")
       :signal (AbortSignal:timeout 1500)))))
   (assert (= wrong-release-body:status 400) "release gate accepted a mismatched body stage")
   (bind wrong-release-header-headers (new Headers))
@@ -349,9 +378,9 @@
   (wrong-release-header-headers:set "X-Sync-Gate" "release-B")
   (bind wrong-release-header (await (globalThis:fetch
     (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-      "&case=" case-id "&slot=A&stage=release-A")
+      "&case=" case-id "&slot=A&stage=release-A&ordinal=0")
     (obj :method "POST" :headers wrong-release-header-headers
-      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A&ordinal=0")
       :signal (AbortSignal:timeout 1500)))))
   (assert (= wrong-release-header:status 400) "release gate accepted a mismatched header stage")
   (results:push (obj :step "wrong-release-method-nonce-body-header-rejected" :statuses
@@ -364,29 +393,20 @@
       :body "probe=prepared" :signal (AbortSignal:timeout 1500)))))
   (assert (= duplicate-arrival:status 422) "duplicate/out-of-order application slot was not rejected")
 
-  (bind release-headers (new Headers))
-  (release-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
-  (release-headers:set "X-Sync-Gate" "release-A")
-  (bind release-response (await (globalThis:fetch
-    (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-      "&case=" case-id "&slot=A&stage=release-A")
-    (obj :method "POST" :headers release-headers
-      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
-      :signal (AbortSignal:timeout 1500)))))
-  (bind release (await (bounded-json-body release-response "sync-release")))
-  (assert (and release-response:ok release:accepted (= release:runId run-id)
-    (= release:mode mode) (= release:nonce nonce) (= release:case case-id)
-    (= release:slot "A")) "strict actual held-stage release failed")
+  (await (advance-profile-slot run-id case-id mode nonce "A" "release-A"))
   (bind actual-response (await pending))
   (bind response-text (await (actual-response:text)))
   (assert (and (= actual-response:status 200) (response-text:includes "default-first:A"))
     (template "released native backend request mismatch status=" actual-response:status
       " body=" response-text))
+  (bind release-headers (new Headers))
+  (release-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (release-headers:set "X-Sync-Gate" "release-A")
   (bind duplicate-release (await (globalThis:fetch
     (template base-url "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-      "&case=" case-id "&slot=A&stage=release-A")
+      "&case=" case-id "&slot=A&stage=release-A&ordinal=0")
     (obj :method "POST" :headers release-headers
-      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A")
+      :body (template "mode=" mode "&nonce=" nonce "&stage=release-A&slot=A&ordinal=0")
       :signal (AbortSignal:timeout 1500)))))
   (assert (= duplicate-release:status 409) "single-use release gate accepted a duplicate")
   (results:push (obj :step "held-request-delivered" :status actual-response:status
@@ -394,10 +414,64 @@
 
   (await (verify-replace-late-response))
   (await (verify-explicit-retirements))
+  (bind failure-run "failure-run-0001")
+  (bind failure-case "default-first")
+  (bind failure-nonce "failure-nonce-0001")
+  (await (register-profile failure-run failure-case mode failure-nonce))
+  (bind failure-a (actual-slot-request failure-run failure-case mode failure-nonce "A" null))
+  (bind failure-b (actual-slot-request failure-run failure-case mode failure-nonce "B" null))
+  (bind failure-held (await (wait-profile-state failure-run failure-case mode failure-nonce 2
+    "held-B" (globalThis:performance:now))))
+  (assert (and (= failure-held:heldOrdinals:A 0) (= failure-held:heldOrdinals:B 1)
+    (= failure-held:activeTimers 2)) "failure case did not hold two actual occurrences")
+  (bind failure-headers (new Headers))
+  (failure-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (failure-headers:set "X-Sync-Gate" "failure-retire")
+  (bind wrong-failure (await (globalThis:fetch
+    (template base-url "/sync/fail?runId=" failure-run "&mode=" mode "&nonce=wrong-nonce-00000001&case=" failure-case)
+    (obj :method "POST" :headers failure-headers
+      :body (template "mode=" mode "&nonce=wrong-nonce-00000001&case=" failure-case "&failure=true")
+      :signal (AbortSignal:timeout 1500)))))
+  (bind unchanged-response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" failure-run "&mode=" mode "&nonce=" failure-nonce "&case=" failure-case)
+    (obj :signal (AbortSignal:timeout 1000)))))
+  (bind unchanged (await (bounded-json-body unchanged-response "sync-wrong-failure-view")))
+  (assert (and (= wrong-failure:status 400) (not unchanged:failed)
+    (= unchanged:activeTimers 2) (= unchanged:heldOrdinals:A 0) (= unchanged:heldOrdinals:B 1))
+    "wrong failure authorization changed held work")
+  (bind valid-failure (await (globalThis:fetch
+    (template base-url "/sync/fail?runId=" failure-run "&mode=" mode "&nonce=" failure-nonce "&case=" failure-case)
+    (obj :method "POST" :headers failure-headers
+      :body (template "mode=" mode "&nonce=" failure-nonce "&case=" failure-case "&failure=true")
+      :signal (AbortSignal:timeout 3000)))))
+  (bind valid-failure-body (await (bounded-json-body valid-failure "sync-valid-failure")))
+  (bind failure-outcome-a (await failure-a))
+  (bind failure-outcome-b (await failure-b))
+  (bind retired-failure-response (await (globalThis:fetch
+    (template base-url "/sync/view?runId=" failure-run "&mode=" mode "&nonce=" failure-nonce "&case=" failure-case)
+    (obj :signal (AbortSignal:timeout 1000)))))
+  (bind retired-failure (await (bounded-json-body retired-failure-response "sync-retired-failure-view")))
+  (bind failure-held-keys (Object:keys retired-failure:heldOrdinals))
+  (bind rejected-after-failure (await (globalThis:fetch
+    (template base-url "/sync/request?runId=" failure-run "&case=" failure-case "&slot=C")
+    (obj :method "POST" :headers (request-headers "button#sync-c"
+      (template base-url "/?mode=" mode "&runId=" failure-run "&nonce=" failure-nonce "&case=" failure-case)
+      "sync-v4") :body "probe=prepared" :signal (AbortSignal:timeout 1500)))))
+  (assert (and valid-failure:ok valid-failure-body:accepted valid-failure-body:failureOnly
+    (= failure-outcome-a:status 503) (= failure-outcome-b:status 503)
+    retired-failure:failed (= retired-failure:activeTimers 0)
+    (= failure-held-keys:length 0)
+    (= rejected-after-failure:status 422))
+    "terminal failure did not retire actual waiters and block later admission")
+  (results:push (obj :step "failure-only-held-retirement"
+    :wrongStatus wrong-failure:status :heldBefore unchanged:heldOrdinals
+    :validStatus valid-failure:status :aStatus failure-outcome-a:status
+    :bStatus failure-outcome-b:status :timersAfter retired-failure:activeTimers
+    :laterStatus rejected-after-failure:status))
   (bind final-response (await (globalThis:fetch (template base-url "/sync/receipts"))))
   (bind receipts (await (bounded-json-body final-response "sync-receipts")))
-  (assert (and final-response:ok (= receipts:arrivals:length 13)
-    (= receipts:attempts:length 14)) "raw receipt counts omitted an assigned real request")
+  (assert (and final-response:ok (= receipts:arrivals:length 16)
+    (= receipts:attempts:length 17)) "raw receipt counts omitted an assigned real request")
   (Deno:stdout:writeSync (encoder:encode (template (JSON:stringify (obj
     :status "protocol-pass" :results results :receipts receipts)) "\n")))
   null))

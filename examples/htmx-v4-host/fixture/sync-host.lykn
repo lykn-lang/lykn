@@ -38,10 +38,11 @@
     (set! trace:textContent (template trace:textContent (JSON:stringify item) "\n"))
     null)
 
-  (func fail
+  (async (func fail
     :args (:any error)
     :returns :void
     :body
+    (if (express failed) (return null) null)
     (reset! failed true)
     (set! terminal-status:textContent (template "FAILED: " (String error)))
     (for-of control (all-actions) (set! control:disabled true))
@@ -60,7 +61,32 @@
     (set! finalize-control:disabled true)
     (set! advance-kind:disabled true)
     (record "terminal-failure" (obj :message (String error)))
-    null)
+    (for-of saved (contexts:values)
+      (if (and saved:request saved:request:abort)
+        (try
+          (saved:request:abort)
+          (record "terminal-native-request-abort" (obj :source saved:sourceId :attempted true))
+          (catch abort-error
+            (record "terminal-native-request-abort-error"
+              (obj :source saved:sourceId :message (String abort-error)))))
+        null))
+    (try
+      (bind headers (new Headers))
+      (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+      (headers:set "X-Sync-Gate" "failure-retire")
+      (bind response (await (globalThis:fetch
+        (template "/sync/fail?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+        (obj :method "POST" :headers headers
+          :body (template "mode=" mode "&nonce=" nonce "&case=" case-id "&failure=true")
+          :signal (AbortSignal:timeout 3000)))))
+      (bind body (await (bounded-json-body response "sync-failure-retirement")))
+      (if (and response:ok body:accepted body:failureOnly
+          (= body:runId run-id) (= body:mode mode) (= body:nonce nonce) (= body:case case-id))
+        (record "terminal-failure-retirement-complete" body)
+        (record "terminal-failure-retirement-rejected" (obj :status response:status :body body)))
+      (catch cleanup-error
+        (record "terminal-failure-retirement-error" (obj :message (String cleanup-error)))))
+    null))
 
   (func all-actions
     :returns :array
@@ -214,6 +240,7 @@
   (async (func finalize-profile
     :returns :void
     :body
+    (if (express failed) (throw (new Error "terminal fixture failure prevents finalization")) null)
     (bind response (await (globalThis:fetch
       (template "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
       (obj :signal (AbortSignal:timeout 1500)))))
@@ -349,27 +376,40 @@
     :args (:string slot :string stage)
     :returns :void
     :body
+    (if (express failed) (throw (new Error "terminal fixture failure prevents advance")) null)
+    (bind live-response (await (globalThis:fetch
+      (template "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+      (obj :signal (AbortSignal:timeout 1500)))))
+    (bind live-view (await (bounded-json-body live-response "sync-current-held-view")))
+    (bind ordinal (cell null))
+    (bind cursor (cell 0))
+    (for-of actual-slot live-view:slots
+      (do
+        (if (= actual-slot slot) (reset! ordinal (get live-view:ordinals (express cursor))) null)
+        (reset! cursor (+ (express cursor) 1))))
+    (if (= (express ordinal) null) (throw (new Error "selected slot has no recorded occurrence")) null)
     (bind headers (new Headers))
     (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
     (headers:set "X-Sync-Gate" stage)
     (bind response (await (globalThis:fetch
       (template "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-        "&case=" case-id "&slot=" slot "&stage=" stage)
+        "&case=" case-id "&slot=" slot "&stage=" stage "&ordinal=" (express ordinal))
       (obj :method "POST" :headers headers
-        :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot)
+        :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot "&ordinal=" (express ordinal))
         :signal (AbortSignal:timeout 3000)))))
     (bind body (await (bounded-json-body response "sync-advance")))
     (if (and response:ok body:accepted (= body:runId run-id) (= body:mode mode)
       (= body:nonce nonce)
-      (= body:case case-id) (= body:slot slot) (= body:stage stage))
+      (= body:case case-id) (= body:slot slot) (= body:stage stage)
+      (= body:ordinal (express ordinal)))
       (do
         (if (stage:startsWith "retire-")
-          (await (wait-retirement-view slot (globalThis:performance:now))) null)
+          (await (wait-retirement-view slot (express ordinal) (globalThis:performance:now))) null)
         (record "held-request-stage-complete" body))
       (throw (new Error (template "advance rejected for " slot))))))
 
   (async (func wait-retirement-view
-    :args (:string slot :number started)
+    :args (:string slot :number ordinal :number started)
     :returns :any
     :body
     (bind response (await (globalThis:fetch
@@ -382,13 +422,14 @@
     (if (and (view:retiredSlots:includes slot) (> view:retirementResponses:length 0))
       (do
         (bind retirement-response (get view:retirementResponses (- view:retirementResponses:length 1)))
-        (if (and (= retirement-response:slot slot) (= retirement-response:status 204)) view
+        (if (and (= retirement-response:slot slot) (= retirement-response:ordinal ordinal)
+            (= retirement-response:status 204)) view
           (throw (new Error "actual retirement response creation mismatch"))))
       (if (> (- (globalThis:performance:now) started) 8000)
         (throw (new Error "actual terminal retirement receipt timed out"))
         (do
           (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 50))))
-          (await (wait-retirement-view slot started)))))))
+          (await (wait-retirement-view slot ordinal started)))))))
 
   (bind extension (obj
     :init (fn (:any api) (record "extension-init" (obj :keys (Object:keys api))))
@@ -409,6 +450,7 @@
         :declaringOwner (if owner owner:id null)))
       true)
     :htmx_before_request (fn (:any source :any detail)
+      (if (express failed) (return false) null)
       (bind ctx detail:ctx)
       (before-counts:set source:id (+ (?? (before-counts:get source:id) 0) 1))
       (bind saved (contexts:get ctx))
@@ -560,6 +602,7 @@
   (bind release-slot (document:getElementById "sync-release-slot"))
   (bind advance-kind (document:getElementById "sync-advance-kind"))
   (release:addEventListener "click" (fn ()
+    (if (express failed) (return null) null)
     (bind slot release-slot:value)
     (bind stage (template advance-kind:value "-" slot))
     (bind source-button (document:getElementById (template "sync-" (slot:toLowerCase))))
