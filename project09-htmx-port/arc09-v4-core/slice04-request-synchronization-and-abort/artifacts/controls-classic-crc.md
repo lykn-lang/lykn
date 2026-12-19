@@ -1,0 +1,37 @@
+# S04 classic prior-controls regression offline CRC
+
+No server, browser, or network replay was performed. This reconciles the small saved server receipt/state set with the primary operator report and selected excerpt; it does not reconstruct the complete in-app trace.
+
+## Identity and guards
+
+The served product was source `8edc648ff7e5cd96415bf9278939ee06696bd52c`, plain classic IIFE SHA-256 `8c56ceedc10cbac1f78677ccd8767df81648e812f7f747560f3e6b19dff6a301`. Owned root `/private/tmp/lykn-p09-s04-controls-classic.dhns8Yv7`; root manifest and post-stop manifest each have31 entries, SHA-256 `5d884d364e725c9c49dcc41bd5d496689f34ef3f18a029c6b362541a98dcef73`; parent reports their comparison exited0. The accepted historical controls host18/root03 and upstream SSE extension were served with the current IIFE.
+
+Before IAB, the initial guessed URL `runId=controls-candidate-classic` returned HTTP400. It did not start a browser action. The server only permits `controls` or `protocol`; the corrected `runId=controls` page was HTTP200 on the same process, after the zero-state guard. Initial and final guard health are each attempts0, arrivals0, controls0, ACKs0; receipt arrays empty. The initial rejection and corrected page are separately retained in root-guard. This is an operator URL correction, not an application run failure.
+
+Primary operator record `/private/tmp/lykn-p09-s04-controls-classic-iab-primary.md` SHA-256 `22a02a025a54368b8debd467fa28c29de8f165c6167e2e583cd2be5ff68152d4`; selected excerpt `/private/tmp/lykn-p09-s04-controls-classic-iab-excerpt.ndjson` SHA-256 `35b5ab93722881fbbf87c07d6ac0cee554200f50d3b89d18135c5041e3cbdde8`. It is a selected excerpt, not all60 primary trace records.
+
+## Retained server receipt reconciliation
+
+Final health `/private/tmp/lykn-p09-s04-stage.CBf9HG/controls-classic-run/final-health.json`, SHA-256 `8ac3d270c3a7b8e21c6e6c03fd8852381ee958a51770666c91fc672aede321e8`, records3 attempts/arrivals, 4 control attempts/ACKs and2 control states. Final receipts SHA-256 `efcf19dc051354a5b51e3de1b7ed98f1f89b5579266bd4e60a737248c10c59d3` contains exactly three ordered application POSTs:
+
+1. `/controls/abort?runId=controls&case=pre-header`, body `probe=abort`, source `form#abort-source`, target `div#abort-target`.
+2. `/controls/reject?runId=controls&case=after-header`, body `probe=reject`, source `form#reject-source`, target `div#reject-target`.
+3. `/controls/cleanup-stream?runId=controls&case=cleanup`, empty body, source `button#cleanup-source`, target `div#cleanup-target`.
+
+Each was received with expected form content type, `Accept: text/html, text/event-stream`, HX request true/partial, current URL containing corrected mode/runId/nonce, probe `probe-v4`, and ascending sequence0–2. The four actual accepted control ACK rows are sequence0 `pre-header/abort-retired`, then `cleanup/cleanup-first-seen`, `cleanup/cleanup-done`, `cleanup/cleanup-retire`; no after-header ACK is expected by this fixture. The saved controls array has pre-header and cleanup state only.
+
+Final pre-header view (`f39a9b4136c79f419cfc4f7905f084528ef5a10c9ed6b133b162961f842ddb85`) says actual handler held before headers, client request signal aborted, no first frame or late attempt, response created and still pending, retired, no timeout/failure/errors, ACK stage `abort-retired`. The browser excerpt separately records a real client Fetch `AbortError`, no client raw Response, no native response capture, and restored/finally before the ACK. The server's request-signal flag remains false; that is distinct from the client-side abort signal. These fields agree without inferring that the server saw a TCP abort.
+
+Final after-header view (`9d71eb008386ace9eee80c854c79da418991baffd7240858a6375d7cff6f1a1f`) carries only the shared3-attempt/arrival counts. The browser excerpt/primary supply the response-specific evidence: actual raw HTTP200 and unread body, then rejected extension ownership Promise on that same response and restored finally. The final aggregate does not independently preserve that case's per-run state fields.
+
+Final cleanup view (`cff99dadb7d6d47c398ec65fb3e41d33cb9bdb9d31728c7374048d536a0f374e`) records first frame sent, cancellation and retirement, no response creation, no timeout/failure, and late write failed with native `TypeError: The stream controller cannot close or enqueue`; its server error is `client-cancelled:resource closed`. The browser excerpt reports the ordered lifecycle close/finally, same original node reattached and clicked once with application attempts unchanged3→3, then late stream attempt and target text/node unchanged for about502.1ms before cleanup-done/retire ACKs. Browser event/timing ordering is the operator's actual observation; server signal, cancellation and late-writer fields are the separate raw server records. No general listener-order claim is made.
+
+The root report says exactly eight native controls were clicked, setup callbacks/body-process readiness were observed, final console warning/error log was empty, and the server was stopped with exit130 and port free. The 60-record complete browser trace was observed by the root but only the selected excerpt is retained here, so this offline review does not claim independent complete-trace replay.
+
+This covers the accepted S03 lifecycle-controls regression with classic delivery. It does not cover current S04 synchronization fixture behavior; all eight S04 RF rows remain OPEN.
+
+## Evidence-cutoff correction addendum
+
+Added 2026-12-18; original receipt text above is preserved. The server-signal sentence in the pre-header paragraph must be read as referring only to the browser excerpt's `abort-terminal-before-ack` observation, not the later final server view. Excerpt `/private/tmp/lykn-p09-s04-controls-classic-iab-excerpt.ndjson` SHA-256 `35b5ab93722881fbbf87c07d6ac0cee554200f50d3b89d18135c5041e3cbdde8` records, before the `abort-retired` ACK, client-side signal aborted=true, no client raw Response, server signal snapshot=false and responseCreated=false. This is a selected browser observation at that cutoff.
+
+The later saved final state `/private/tmp/lykn-p09-s04-stage.CBf9HG/controls-classic-run/final-pre-header.json` SHA-256 `f39a9b4136c79f419cfc4f7905f084528ef5a10c9ed6b133b162961f842ddb85` is after retirement/ACK and reports phase `retired-response-pending`, `retired=true`, `responseCreated=true`, and `requestSignalAborted=true`. The historical server snapshot implementation in `/private/tmp/lykn-p09-s04-controls-classic.dhns8Yv7/controls-server.js` SHA-256 `547f806608c5ec9ec2b3b154c4a3b46df43e514209ba2e8f51268c5453da6d0f` reads `state.requestSignal.aborted` directly; `newControlState` saves the server request's signal. Therefore the final true value is a later server-side Request.signal snapshot, not the earlier browser excerpt's client-side signal observation. The primary operator report `/private/tmp/lykn-p09-s04-controls-classic-iab-primary.md` SHA-256 `22a02a025a54368b8debd467fa28c29de8f165c6167e2e583cd2be5ff68152d4` remains unchanged; its “stayed false” statement is bounded to the excerpt's pre-ACK observation. These differently timed observations are retained as reported, with no inference about TCP disconnect or exact arrival time. No rerun or source/browser/server action was taken. The reconciliation verdict is unchanged: the selected excerpt and later server state are distinct, consistent evidence cutoffs; this classic controls regression does not close any S04 RF row.
