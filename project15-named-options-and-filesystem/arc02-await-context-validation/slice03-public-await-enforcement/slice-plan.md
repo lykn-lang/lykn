@@ -53,3 +53,9 @@ independent reviewer has main source/build lease.
 
 Original tracked-source diff retains its exact context whitespace;
 authored whitespace gate excludes only that raw capture.
+
+Sol independently held PA01–03 for one actual method-grammar
+authority gap: async wrapper grants authority to constructor and
+accessors. All prior canonical/104-route and positive gates pass.
+Activate [correction01](cc-prompt-correction01.md) from exact
+a5f44b3b after independent source lease release.
