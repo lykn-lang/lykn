@@ -1,0 +1,4 @@
+{
+  "license": "Apache-2.0",
+  "workspace": ["./lib/options-probe", "./lib/first-probe", "./lib/second-probe"]
+}

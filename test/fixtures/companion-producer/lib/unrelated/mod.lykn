@@ -1,0 +1,2 @@
+;; An unselected ordinary workspace sibling.
+(bind value 0)
