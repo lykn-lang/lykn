@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 slice: slice03-filesystem-book
-status: planned
-version: "1.1"
+status: active
+version: "1.2"
 depends-on: [slice02-await-and-named-options-book, arc02-await-context-validation, arc03-named-options-fs/slice04-write-file-and-composition]
 ---
 
@@ -29,3 +29,10 @@ accepted compiler/package pins. Full relevant chapter census,
 literal examples with native/public and physical file witnesses,
 normal Book fence/tool gates and actual HTML/EPUB plus independent
 review. No main merge, publication or deploy.
+
+BA-01 await-only leg activated after exact Arc02 independent
+acceptance `ff3617b8` and fresh Book main/task ancestry check
+at `181c5c00`. Use [await-only prompt](cc-prompt-await-only.md)
+and immutable copied CLI. This Book work is separable from the
+ongoing composed read/write source validation. BF-01–03 and
+whole S03 closure await actual accepted filesystem operations.
