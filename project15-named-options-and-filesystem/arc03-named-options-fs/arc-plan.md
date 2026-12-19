@@ -73,6 +73,14 @@ Producer/schema task branch is published. Actual fs read S03
 awaits completed Arc02 and independently validated linear
 source composition.
 
+S03's initial implementation and positive read/source-schema
+proof can advance on the isolated producer/schema branch
+without the await-policy change. Actual scratch read branches
+already worked on accepted Arc01. Preserve pre-composition pins
+and defer all RF acceptance until the accepted Arc02/producer/
+schema/read source is linearly composed and independently
+validated, including prohibited lexical await sites.
+
 As explicitly requested by Duncan, each delivered operation includes
 runnable `examples/surface` examples and an idiomatic guide update,
 with real native/source and package consumer execution. The final

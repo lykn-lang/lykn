@@ -29,3 +29,12 @@ Activated at accepted producer/schema source `5af89fb9` and
 accepted Arc01 compiler `ee3ee6e4`, Book task `755ac9f7`.
 This independent Book-only leg can advance during Arc02 S03.
 BA-01 await obligation moves to S03 Book in full.
+
+CC proposed BA-02/03 done at Book
+`181c5c00b4c4742d9bd3e7ce71611ad0dccc2332` /
+`2fb60c04a8e0caf13bc86c496b30a5f345367928`.
+Source hashes verified. See [CC evidence](artifacts/cc-results.md).
+Independent Sol Book source/build review lease active.
+
+Three original CC raw gate logs preserve their blank final lines;
+the authored whitespace gate excludes only those captures.

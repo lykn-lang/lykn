@@ -1,0 +1,2 @@
+b63dbbf0e9038c3b08142eb20a8f631366d09996fda19816a523d9d9a894e78d  src/part2/chapter7/6-parameters.md
+f3d7a0231edf76bc1a8ae06e15b1c935e6bbd6441a7f0e8bf4d4e9549245277f  src/part7/chapter33/3-macros.md

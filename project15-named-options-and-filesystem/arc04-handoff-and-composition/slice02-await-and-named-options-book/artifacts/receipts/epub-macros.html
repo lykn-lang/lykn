@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en" lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title>Macro Expansion</title>
+    <link rel="stylesheet" href="../../stylesheet.css" />
+</head>
+
+<body>
+    <h2>Macro Expansion</h2>
+<p>The three-pass pipeline (DD-13):</p>
+<h3>Pass 0: Import</h3>
+<p>Scan for <code>import-macros</code> declarations. Resolve the referenced modules and
+register the selected macros under their local names. A selection can rename
+a macro with <code>(alias original local)</code>. The older <code>as</code> spelling also works.</p>
+<h3>Pass 1: Define</h3>
+<p>Register and compile local macro definitions before expanding calls. A
+definition can therefore be used earlier in the module than it appears.</p>
+<h3>Pass 2: Expand</h3>
+<p>Walk the forms recursively. Expand a macro call and continue expanding the
+result when it introduces further calls. Expansion continues to a fixed point
+within the expansion limits, which protect against runaway macros.</p>
+<h3>How Macros Execute</h3>
+<p>The native compiler can compile macro bodies to JavaScript and evaluate them
+with <code>new Function()</code> synchronously. Surface macro implementations also run
+through the surface evaluator, with their own module identity and helpers.
+Expansion produces source forms for the later compilation phases.</p>
+<h3>User-Defined Macros</h3>
+<pre><code class="language-lisp">(macro unless (test (rest body))
+  `(if (not ,test) (block ,@body)))
+</code></pre>
+<p>The macro receives s-expression arguments and returns an s-expression
+expansion. Quasiquote, unquote and splicing build the template.</p>
+<h3>Share a macro between two files</h3>
+<p>Save this producer as <code>measure.lykn</code>. Its <code>secret</code> macro stays private.
+The explicit export makes <code>increment</code> available to consumers.</p>
+<pre><code class="language-lisp,skip">(macro secret () `99)
+(export (macro increment (value) `(+ ,value 1)))
+</code></pre>
+<p>Save the consumer beside it as <code>main.lykn</code>. The local spelling
+<code>math:increment</code> names the selected macro itself. No runtime <code>math</code>
+namespace is created.</p>
+<pre><code class="language-lisp,skip">(import-macros "./measure.lykn" ((alias increment math:increment)))
+(console:log (math:increment 41))
+</code></pre>
+<p>These fences need the two-file context and are marked to skip the isolated
+fence check. From that directory, run</p>
+<pre><code class="language-sh">lykn compile main.lykn -o main.js
+lykn run main.lykn
+</code></pre>
+<p>The generated call is <code>console.log(41 + 1);</code> and the program prints
+<code>42</code>. A request for <code>secret</code> from the consumer is rejected because this
+producer explicitly exports its public macro. Other local and imported
+macros remain private.</p>
+<p>For compatibility, the native compiler also accepts local macros from
+legacy modules with no explicit macro exports. The public compiler path
+requires explicit exports for those names. Use explicit exports for portable
+code. File-backed macro imports are unavailable in the browser adapter.</p>
+<h3>A library with named options</h3>
+<p>An opt-in macro can interpret keyword/value pairs during expansion. The
+<code>@lykn/named-options</code> helper accepts a schema of required expressions and
+finite literal choices. Each library declares its own names and defaults.
+Ordinary function calls still use their usual argument rules.</p>
+<p>Here is a small example. The macro returns an array containing the
+caller’s expression and the selected format spelling. The expression
+remains unevaluated until the generated program runs.</p>
+<p>Save this as <code>lib/shape-probe/deno.json</code> in a source workspace.</p>
+<pre><code class="language-json">{"name":"@lykn/shape-probe","version":"0.0.0","exports":"./mod.lykn","lykn":{"kind":"macro-module","macroEntry":"mod.lykn"}}
+</code></pre>
+<p>Save this as <code>lib/shape-probe/mod.lykn</code>.</p>
+<pre><code class="language-lisp,skip">(surface-macros "macros.js")
+</code></pre>
+<p>Save this as <code>lib/shape-probe/macros.lykn</code>.</p>
+<pre><code class="language-lisp,skip">(import "../named-options/mod.js" (required choice parse-options))
+
+(func preview :args (:array raw) :returns :object :body
+  (bind schema #a((required "value") (choice "format" #a("text" "bytes") "text")))
+  (bind parsed (parse-options raw schema "preview"))
+  (obj :type "list" :values
+    #a((obj :type "atom" :value "array")
+       (parsed:values:get "value")
+       (obj :type "string" :value (parsed:values:get "format")))))
+
+(macroEnv:set "preview" (fn ((rest :any raw)) (preview raw)))
+</code></pre>
+<p>Save this as <code>companion-workspace.json</code> at the workspace root.</p>
+<pre><code class="language-json">{"license":"Apache-2.0","workspace":["./lib/named-options","./lib/shape-probe"]}
+</code></pre>
+<p>Save the consumer as <code>consumer.lykn</code> at the same root.</p>
+<pre><code class="language-lisp,skip">(import-macros "./target/delivery/current/shape-probe/mod.lykn" ((alias preview inspect)))
+(console:log (JSON:stringify (inspect :value (+ 40 2))))
+(console:log (JSON:stringify (inspect :format :bytes :value 7)))
+</code></pre>
+<p>The workspace needs the accepted <code>lib/named-options</code> source package and
+the project’s <code>LICENSE</code>. Use the opt-in companion producer with the
+approved local compiler and native esbuild. Here <code>SOURCE</code> is the Lykn
+source checkout, <code>WORK</code> is the canonical absolute workspace path, and
+the tool variables contain the approved paths and SHA-256 values.</p>
+<pre><code class="language-sh">cp -R "$SOURCE/lib/named-options" "$WORK/lib/named-options"
+cp "$SOURCE/LICENSE" "$WORK/LICENSE"
+"$COMPILER" run --no-prompt --cached-only --allow-read --allow-write --allow-run \
+  "$SOURCE/lib/companion-producer/produce.lykn" -- \
+  "$WORK" delivery "$COMPILER" "$COMPILER_SHA256" ee3ee6e42f984605b121e0e45bed2694ef76b463 \
+  "$ESBUILD" "$ESBUILD_SHA256" ea453bf687c8e5cf3c5f11aae372c5ca33be0c98 \
+  darwin/aarch64 companion-workspace.json
+cd "$WORK"
+"$COMPILER" compile consumer.lykn -o consumer.js
+</code></pre>
+<p>The platform and source identities must match the tools supplied. The
+consumer prints <code>[42,"text"]</code> and <code>[7,"bytes"]</code>. Its generated code
+contains the expressions and strings without an import of the helper.
+An unknown option, a duplicate key, or a dynamic format such as
+<code>:format (get settings 0)</code> is rejected during expansion. The parser
+exposes supplied key order and the original expression nodes so a library
+can preserve evaluation order when it generates multiple expressions.</p>
+
+</body>
+
+</html>

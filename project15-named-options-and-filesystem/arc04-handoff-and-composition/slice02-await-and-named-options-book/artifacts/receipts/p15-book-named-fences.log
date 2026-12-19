@@ -1,0 +1,5 @@
+Generated 1 test file(s) with 4 block(s) (0 skipped)
+error: Error reading config file 'file:///Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/project.json'.
+
+Caused by:
+    No such file or directory (os error 2)

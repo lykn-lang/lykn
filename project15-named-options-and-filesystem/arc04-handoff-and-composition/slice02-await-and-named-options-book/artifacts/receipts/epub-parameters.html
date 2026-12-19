@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en" lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title>Parameters in Depth</title>
+    <link rel="stylesheet" href="../../stylesheet.css" />
+</head>
+
+<body>
+    <h2>Parameters in Depth</h2>
+<h3>Surface Parameters: Typed Pairs</h3>
+<p><code>func</code>'s <code>:args</code> list accepts strictly alternating type-name pairs: <code>:type name :type name</code>. This is by design — the surface language keeps parameter syntax simple and uniform.</p>
+<pre><code class="language-lisp">(func greet
+  :args (:string name :number age)
+  :returns :string
+  :body (template name " is " age " years old"))
+</code></pre>
+<h3>Default Values</h3>
+<p>Use <code>default</code> in the parameter list to provide fallback values with type checking:</p>
+<pre><code class="language-lisp">(func greet
+  :args (:string name (default :string greeting "Hello"))
+  :returns :string
+  :body (template greeting ", " name "!"))
+</code></pre>
+<pre><code class="language-javascript">function greet(name, greeting = "Hello") {
+  if (typeof name !== "string")
+    throw new TypeError("greet: arg 'name' expected string, got " + typeof name);
+  if (typeof greeting !== "string")
+    throw new TypeError("greet: arg 'greeting' expected string, got " + typeof greeting);
+  return `${greeting}, ${name}!`;
+}
+</code></pre>
+<p>The type check fires on the final value — after JavaScript applies the default. So if the caller omits <code>greeting</code>, it defaults to <code>"Hello"</code>, and the <code>:string</code> check passes.</p>
+<h3>Rest Parameters</h3>
+<p>Use <code>rest</code> to collect remaining arguments:</p>
+<pre><code class="language-lisp">(import "@lykn/consl" consl)
+(func log-all
+  :args (:string level (rest :any messages))
+  :body (consl:log level messages))
+</code></pre>
+<pre><code class="language-javascript">const lyknIntrinsicTypeError0 = TypeError;
+import consl from "@lykn/consl";
+function logAll(level, ...messages) {
+  if (typeof level !== "string") {
+    throw new lyknIntrinsicTypeError0("logAll: arg 'level' expected string, got " + typeof level);
+  }
+  return consl.log(level, messages);
+}
+</code></pre>
+<h3>Destructured Parameters</h3>
+<p><code>func</code> and <code>fn</code> accept destructuring patterns — an <code>(object ...)</code> or <code>(array ...)</code> list in <code>:args</code> — with per-field type annotations. This lets you type each destructured field individually:</p>
+<pre><code class="language-lisp">(func connect
+  :args ((object :string host :number port (default :boolean ssl true)))
+  :body (open-connection host port ssl))
+
+(connect (obj :host "localhost" :port 5432))
+</code></pre>
+<pre><code class="language-javascript">function connect({host, port, ssl = true}) {
+  if (typeof host !== "string")
+    throw new TypeError("connect: arg 'host' expected string, got " + typeof host);
+  if (typeof port !== "number" || Number.isNaN(port))
+    throw new TypeError("connect: arg 'port' expected number, got " + typeof port);
+  if (typeof ssl !== "boolean")
+    throw new TypeError("connect: arg 'ssl' expected boolean, got " + typeof ssl);
+  openConnection(host, port, ssl);
+}
+</code></pre>
+<p>This is the idiomatic "named parameters" pattern — the caller passes <code>(obj :key value ...)</code> and the function destructures with typed fields. Full coverage in Chapter 15, including nested patterns and the interaction with multi-clause dispatch.</p>
+<p>The object is an ordinary runtime argument. A macro library can also
+define its own compile-time keyword syntax. Such a macro receives raw
+forms and may validate a declared schema before producing code. See
+Chapter 33 for a staged example. Ordinary function calls acquire no
+additional keyword-pair rules.</p>
+
+</body>
+
+</html>

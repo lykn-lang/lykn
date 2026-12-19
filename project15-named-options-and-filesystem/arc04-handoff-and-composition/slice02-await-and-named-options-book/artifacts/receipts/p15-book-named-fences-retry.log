@@ -1,0 +1,3 @@
+Generated 1 test file(s) with 4 block(s) (0 skipped)
+error: Module not found "file:///private/tmp/p15-book-named-proof/packages/lang/mod.js".
+    at file:///private/tmp/p15-book-named-proof/target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part2__chapter7__6-parameters_md.test.js:2:22

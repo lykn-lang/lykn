@@ -1,0 +1,11 @@
+Generated 2 test file(s) with 5 block(s) (5 skipped)
+running 4 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part2__chapter7__6-parameters_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part2/chapter7/6-parameters.md block 1 ... ok (20ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part2/chapter7/6-parameters.md block 2 ... ok (2ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part2/chapter7/6-parameters.md block 3 ... ok (2ms)
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part2/chapter7/6-parameters.md block 4 ... ok (2ms)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__lykn___worktrees__book-named-options-fs__src__part7__chapter33__3-macros_md.test.js
+/Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part7/chapter33/3-macros.md block 1 ... ok (5ms)
+
+ok | 5 passed | 0 failed (79ms)
+

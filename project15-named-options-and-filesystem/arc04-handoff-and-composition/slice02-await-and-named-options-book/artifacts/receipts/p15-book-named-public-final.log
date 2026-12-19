@@ -1,0 +1,4 @@
+Error: error expanding macro 'preview': preview: invalid :format
+Error: error expanding macro 'preview': preview: duplicate :value
+Error: error expanding macro 'preview': preview: unknown :other
+Error: error expanding macro 'preview': preview: missing :value

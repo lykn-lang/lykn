@@ -1,0 +1,12 @@
+macro expansion error: preview: invalid :format at 0:0
+
+Error: error expanding macro 'preview': preview: invalid :format
+macro expansion error: preview: duplicate :value at 0:0
+
+Error: error expanding macro 'preview': preview: duplicate :value
+macro expansion error: preview: unknown :other at 0:0
+
+Error: error expanding macro 'preview': preview: unknown :other
+macro expansion error: preview: missing :value at 0:0
+
+Error: error expanding macro 'preview': preview: missing :value

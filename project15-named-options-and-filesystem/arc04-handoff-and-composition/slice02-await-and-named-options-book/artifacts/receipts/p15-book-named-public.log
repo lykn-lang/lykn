@@ -1,0 +1,4 @@
+9:1: warning: unused binding 'prefix'
+  suggestion: prefix with underscore: _prefix
+error: Module not found "file:///private/tmp/p15-book-named-proof/target/lykn/run/public/packages/lang/mod.js".
+    at file:///private/tmp/p15-book-named-proof/target/lykn/run/observe.js:2:37

@@ -1,0 +1,9 @@
+22:7: warning: unused binding 'local-js-target'
+  suggestion: prefix with underscore: _local-js-target
+7:7: warning: unused binding 'require-true'
+  suggestion: prefix with underscore: _require-true
+16:7: warning: unused binding 'exact-keys'
+  suggestion: prefix with underscore: _exact-keys
+10:7: warning: unused binding 'path-join'
+  suggestion: prefix with underscore: _path-join
+Tool source identities and matching host platform are required
