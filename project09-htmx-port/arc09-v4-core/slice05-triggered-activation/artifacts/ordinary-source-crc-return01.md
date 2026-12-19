@@ -1,0 +1,17 @@
+# S05 ordinary candidate CRC return 01
+
+## Pin and review scope
+
+- Assigned source: `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/work/codex-home/worktrees/project09-arc09-core/0.6.x`, clean commit `e100293ea374a1b34d21d26deb013e0280816f5f`, tree `1955ae388b83a6a1e57f0fd6050882e877a363f0`, parent `c7c7064e8c9e46f604854c210be465c3cc801176`.
+- Reviewed the exact eight authorized `trigger-*` source paths and their normal emitted chain. Source hashes: host `fce9fce1686bf06695f4782b00261a33dcb3cbed686911329c8baf7458aeb73d`; prelude `b1f2f61ccfef0e9195a59979c8f6bd7f8e0ea44e3173ac771e73c82be563cd26`; upstream entry `bc6edb5a5eb4c418c8d1c16357f579e97c6827fa6f033cba8787b13c66efb039`; candidate entry `3553fc37543a88ce6e3a19eceabc6c0a83cad40352ce52b652cae7eeea5f2d1e`; classic entry `c882acb253f69b3d8c56ffc2ec8576d2a187fb5068fd5728bd985d63b05055af`; server `95540e66620695e193aea5fa30e7bdeb7d552c827d37c8359a0375896578aaa4`; protocol `248063d96052aa55f099fabddd6a1405be2752e68648b4848663bdc27f3f5b17`; index `3ea253296aa93468c971c345b841c5a6598ac4df2bf44d7149a720346c91c9f6`.
+- Emitted host identity: `30c74c397f0ecf50c50f867b5bcc290501a9b1bab4e0dcd8ec7452850e2ae873`. The generated E2 finalizer repeats the source predicate, so this finding applies to both source and emitted behavior.
+
+## Confirmed finding: E2 blur/key counts conflict with validation sequence
+
+`fixture/trigger-index.html:68` configures `#e2-delayed` with `keydown changed delay:500ms, blur changed`. The operator packet’s E2 sequence in `/private/tmp/lykn-p09-s05-cc/ordinary-operator-packet02.md` currently ends after the delayed request and then asks the operator to validate. The finalizer in `fixture/trigger-host.lykn:1114-1119` requires two keydowns and one blur. Clicking Validate while the input remains focused causes the browser’s real focus transition to blur the input; after the delayed changed request, this blur should be unchanged-suppressed for requests but still increments the observed blur count. Thus the current action sequence can produce a second raw blur and fail its exact predicate despite correct trigger behavior.
+
+Recommended exact fixture/oracle correction: after the first keydown, use a real pointer action on the existing neutral `#trigger-runtime-status` and observe the actual blur plus the immediate blur request; do not synthesize blur. After the second delayed request has settled, Tab out once at the unchanged value, observe the second real blur and its real keydown, and require a measured `>500ms` quiet interval with unchanged config count and paired authoritative attempt/arrival views before Validate. This gives exact `keydown=3`, `blur=2`, and preserves the expected two app requests/arrivals. Update the host predicate to those exact event totals and the E2 packet to the same sequence. Retain the paired quiet-period cutoffs in the operator evidence; no new generic ACK or per-event protocol is needed.
+
+## Other scope disposition
+
+I found no additional confirmed source/emission contract blocker in the reviewed host, entries, prelude, HTML, parser and L1/L2/L3 paths. The real protocol/backend proof remains bounded to its prior frozen identities; this review does not claim any ordinary browser row passed. Pending upstream/candidate native rows, final package gates and all-row acceptance remain open. No tests, builds, servers or browser actions were run for this review.
