@@ -20,29 +20,27 @@ full extension API.
 The request path follows the pinned runtime source for its selected
 `hx-sync`, confirmation, timeout, cancellation, and resource-lifecycle
 behavior. The pinned upstream documentation describes `drop` as the default
-synchronization strategy; the pinned runtime source actually selects
-`queue first` when no recognized strategy is specified. The Lykn subset follows
-that runtime default. It also uses the runtime's queue admission and shared
-owner behavior for the selected strategies, rather than claiming complete
-`hx-sync` selector or lifecycle parity. If an `hx-sync` selector finds no
-owner, the local path falls back to the source element's queue and does not
-emit the upstream unmatched-selector warning; the diagnostic remains outside
-this slice.
+synchronization strategy. The pinned runtime source selects `queue first` when
+no recognized strategy is specified, and the Lykn subset follows that runtime
+default. The selected strategies use the runtime's queue admission and shared
+owner behavior. If an `hx-sync` selector finds no owner, the local path falls
+back to the source element's queue and does not emit the upstream
+unmatched-selector warning. S09 owns that diagnostic. S10 owns broader
+shared-selector variants.
 
-Event names below use canonical colon spelling; request events use the
+Event names below use canonical colon spelling. Request events use the
 configured meta-character. Queue admission precedes confirmation. Once
 admitted, a request can be decided through the real `htmx:confirm` event
 callbacks, an async `js:` expression, or the browser's native confirmation
 dialog. A listener that handles the event must cancel it and call
-`issueRequest` or `dropRequest`; without cancellation, the normal guest or
+`issueRequest` or `dropRequest`. Without cancellation, the normal guest or
 native confirmation path still runs even if a callback was called. Cancelling
 without calling a callback leaves the request pending. Timer selection and
 indicator/disable acquisition follow confirmation. A queued request reuses its
-prepared live context and request; it does not recollect form data when the
-queue admits it.
-The selected path preserves native timeout, abort and error values. It does not
-normalize all abort errors, promise rejection names, transport disconnects, or
-browser timing behavior.
+prepared live context and request. It does not recollect form data when the
+queue admits it. The selected path preserves native timeout, abort and error
+values. It does not normalize abort errors or promise rejection names, infer
+transport disconnects, or assert browser-wide timing parity.
 
 `request.timeout` and the context's `requestTimeout` are different values. A
 null or absent request timeout reads the live `config.defaultTimeout` after
@@ -52,7 +50,8 @@ and selected strings with `ms`, `s`, or `m` units. A parser-rejected string does
 not fall back to the default, and numeric zero starts no timer. `requestTimeout`
 is the native timer handle: it is absent when no timer starts and remains on
 the context after the timer is cleared. These statements describe the selected
-source path, not every malformed Boolean or object input or a public timer API.
+source path. S09 owns malformed Boolean/object timeout inputs and the public
+`timeout()` API. `requestTimeout` exposes the native context handle.
 
 On completion, the runtime awaits any existing extension promise, clears the
 timer, emits the configured form of `htmx:finally:request`, restores
@@ -60,11 +59,10 @@ request-owned indicator and disable resources unless `keepIndicators` applies,
 then continues the queue.
 The finally event therefore precedes resource restoration. Shared resource
 ownership persists while another admitted request still owns the same node.
-The literal `htmx:abort` listener is removed by cleanup; its one-time
-initialization marker is retained separately. Reprocess/force lifecycle
-behavior remains assigned to its later owner. A body-read failure after a real
-response arrives is distinct from Fetch rejecting before a response exists;
-this bounded behavior does not establish complete network-failure handling.
+Cleanup removes the literal `htmx:abort` listener while retaining its one-time
+initialization marker. S05 owns reprocess/force lifecycle behavior. A body-read
+failure after a real response arrives is distinct from Fetch rejecting before a
+response exists. S09 retains broader error-diagnostic and public-API scope.
 
 ## Registration return and evidence boundary
 
@@ -75,8 +73,9 @@ registration. Upstream `src/htmx.d.ts` types `registerExtension` as returning
 result. The type and guide therefore do not express the runtime's rejection
 value. Startup approval uses the configured extension-name allowlist snapshot,
 and an approved extension's `init` receives the actual four-field internal
-API object. This remains the S09/Arc05 owner alignment gap; it does not mean
-the pinned upstream runtime rejects registration with a different value.
+API object. The return-value alignment remains assigned to S09/Arc05. The
+pinned upstream runtime's `false` result is not expressed by its TypeScript
+declaration.
 
 The browser fixture loads the unchanged original-vendor SSE extension from the
 pinned upstream checkout as a finite consumer of the selected extension and

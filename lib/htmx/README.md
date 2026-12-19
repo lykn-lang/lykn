@@ -32,21 +32,23 @@ successful form value without being written back into that request field.
 
 `hx-sync` lets requests that resolve to the same owner share an admission
 queue. The current source defaults to `queue first`: one request runs and the
-first later request waits. This differs from the pinned upstream reference
-documentation, which describes `drop` as its default. The selected strategies
+first later request waits. The pinned upstream reference documentation
+describes `drop` as its default. This source selects `queue first` when no
+recognized strategy is specified. The selected strategies
 are `queue first`, `queue all`, `queue last`, `drop`, `abort`, and `replace`.
-`queue all` keeps each waiting request; `queue last` replaces the waiting
+`queue all` keeps each waiting request. `queue last` replaces the waiting
 request with the newest one. `drop` and `abort` do not admit a new request while
 an ordinary request owns the queue. `replace` clears waiting requests, aborts
 the current owner, and starts the replacement. If the current owner uses
 `abort`, a later non-`abort` strategy can also displace it, including `drop`.
-An unmatched `hx-sync` selector falls back to a queue on the request source;
-this subset does not emit the upstream unmatched-selector warning.
+An unmatched `hx-sync` selector falls back to a queue on the request source.
+This source does not emit the upstream unmatched-selector warning. S09 owns
+that diagnostic boundary.
 
-In the event names below, `:` is the canonical spelling; request events use the
-configured meta-character. Queue admission happens before confirmation. A
+The event names below use `:` as their canonical spelling. Request events use
+the configured meta-character. Queue admission happens before confirmation. A
 waiting request keeps its prepared live request context and does not collect
-form data a second time when it is admitted; the context and request remain
+form data a second time when it is admitted. The context and request remain
 mutable objects. Once admitted,
 `hx-confirm` dispatches the real confirmation event with `issueRequest` and
 `dropRequest` callbacks. To decide the request from a listener, call
@@ -55,40 +57,43 @@ cancelling the event, the source continues with its normal confirmation path
 even if a listener called a callback. If a listener cancels without calling a
 callback, the request remains pending. Otherwise a `js:` confirmation
 expression is evaluated as an async expression, or the browser's native
-`window.confirm` is used. A false
-guest result or `dropRequest` prevents Fetch; the admitted request still runs
-its finally path and releases its queue position. No timer or request indicator
-is acquired before confirmation. This selected `js:` path does not establish a
-complete guest-expression API or security policy.
+`window.confirm` is used. Calling `dropRequest` resolves that confirmation as
+false. If the listener leaves the event uncancelled, the guest or native
+fallback still runs, but its later result cannot replace the callback's first
+resolution. A false guest result also prevents Fetch.
+The admitted request still runs its finally path and releases its queue
+position. No timer or request indicator is acquired before confirmation. The
+selected `js:` expression path uses async guest handling. S09 owns broader
+guest-expression and security policy.
 
 After confirmation, a null or absent `request.timeout` uses the current
 `config.defaultTimeout` (60000 ms by default). A non-null value goes through the
-selected interval parser; a rejected string does not fall back to the default.
+selected interval parser. A rejected string does not fall back to the default.
 A numeric zero disables the timer. The runtime stores the native timer handle
 on the request context as `requestTimeout`: that field is absent when no timer
 starts, and its value remains after the timer is cleared. When a timer expires,
-the runtime aborts the current request with the `timeout` reason. It preserves
-the caught error and signal reason rather than normalizing errors to one name.
+the runtime aborts the current request with the `timeout` reason. The runtime
+exposes the caught error and signal reason and does not normalize them to one
+error name.
 
 Indicator and disable selectors are resolved when an admitted request is
 issued, after confirmation. The request context records the elements it
 acquires. Overlapping requests that use a shared indicator or control keep it
 active until the final owner releases it. `keepIndicators` can retain these
-resources. The `htmx:finally:request` event fires before the runtime restores
-those resources and advances the queue, so a listener should not assume that
-the controls are already restored inside that event handler.
+resources. The configured form of `htmx:finally:request` fires before the
+runtime restores those resources and advances the queue. Its listener sees
+the pre-restoration state.
 
 A Fetch rejection before a `Response` exists is distinct from a response-body
 read failure after headers and the raw `Response` have arrived. The selected
 path reports caught non-`AbortError` failures and timeout aborts through
-`htmx:error`; a caught `AbortError` with another signal reason is suppressed.
-These events preserve the actual caught error. This bounded path does not claim
-complete network-failure coverage or a normalized browser error name.
+`htmx:error`. A caught `AbortError` with another signal reason is suppressed.
+These events preserve the actual caught error. S09 owns broader error
+diagnostic coverage.
 
 The literal `htmx:abort` event is not changed by the configured event
 meta-character. Cleanup removes the actual listener. Its one-time initialization
-marker is separate retained state, so reprocess/force lifecycle behavior is
-outside this subset and remains assigned to its later owner.
+marker is separate retained state. S05 owns reprocess/force lifecycle behavior.
 
 The extension host is a finite four-field cut: `HCON`, `attributeValue`,
 `htmxProp`, and `triggerHtmxEvent`. It also exposes `registerExtension`,
