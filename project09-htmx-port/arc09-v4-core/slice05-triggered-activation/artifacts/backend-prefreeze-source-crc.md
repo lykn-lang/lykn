@@ -89,3 +89,93 @@ prove A2 was the request that propagated abort. Require that server-side
 prerequisite only if a separately issued source contract makes it explicit.
 The browser's actual abort outcome remains mandatory, and this correction does
 not weaken that native oracle.
+
+## Corrected immutable snapshot review — source/emission only
+
+The later immutable snapshot at `/private/tmp/lykn-p09-s05-backend06.56CEGaJf`
+addresses the confirmed stage/occurrence gap. `trigger-server.lykn` is now
+SHA-256 `95540e66620695e193aea5fa30e7bdeb7d552c827d37c8359a0375896578aaa4`;
+the paired `trigger-server.js` is
+`9fa5538e5bf4be182568577b6a36fa0325bfebff2a02acb7cf5039cd27bda76a`.
+`handle-advance` first confirms the actual waiter/current ordinal (409 on a
+missing or stale hold), then checks the exact allowed tuple before deleting
+the waiter or held ordinal: A/release-A/0, B/release-B/1, A/retire-A/2. The
+same check is present in emitted JS immediately before waiter deletion.
+Therefore a live held A2 cannot be released as 200, while the required A0/B1
+releases and A2 retirement remain reachable. The earlier Deno signal
+propagation concern remains withdrawn; the browser abort oracle supplies that
+evidence.
+
+The paired `trigger-protocol.lykn` is SHA-256
+`248063d96052aa55f099fabddd6a1405be2752e68648b4848663bdc27f3f5b17`; its
+emitted JS is
+`b9f1f12a916897811655b8d4c174a5733122eb1511e08cfd97d407eb6873f430`. It now
+holds A2, submits the wrong release-A/A2 tuple, reads before/after views and
+requires 400 plus unchanged phase, held ordinal, timer count, created/retired
+slots and app/global counters; it then runs the actual abort→retire-A/A2
+positive and requires the browser fetch rejection to be AbortError and the
+server retirement record/status 204. Static reachability and source/emission
+alignment are clear. The independent fresh protocol execution with matching
+pre/post source hashes is still pending; the earlier PASS output is not
+attributed to these exact snapshots until that run is retained.
+
+## Fresh protocol iteration 11 — bounded execution reconciliation
+
+The retained output now corresponds to the corrected backend06 source/emission
+hashes above. `/private/tmp/lykn-p09-s05-cc/protocol-iter11.stdout` is SHA-256
+`4c5a2005818bcfa014f995d8bd650c38f865ce0957ba5d515d1631b79791bf8f` and
+contains `protocol-pass`: 10 actual app attempts, 5 accepted arrivals, 36
+control attempts, 4 registered runs, and the wrong A2 release tuple at 400.
+The queue result records the wrong-A2-stage 400, ordinary A0/B1 release 200s,
+then actual Fetch `AbortError` and A2 retirement ordinal 2/status 204. The
+failure case records wrong nonce 400, actual held response 503, timer count 0,
+and later app 422. G4's early and four negative evidence requests are all 400;
+the correlated E6 wrong requests are 422 and its positive app request is 200.
+Protocol stderr is empty (SHA-256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`). Parent
+reports actual command exit 0.
+
+Server startup stdout is empty. `/private/tmp/lykn-p09-s05-cc/server-iter12.stderr`
+is SHA-256 `8b8601edcc3cbfea21749e2f3c623094c1a45862813c26aabc4011dfd64d9b7a`
+and records both listening on `127.0.0.1:8152` and Deno's legacy
+`Request.signal` warning. Preserve that warning; do not call server stderr
+quiet. Parent reports the owned server stopped with exit 130. The warning
+reinforces why this review does not require server-side request-signal
+propagation as a precondition for the browser's separately observed abort
+oracle.
+
+The parent supplied identical before/after hashes for the two Lykn sources,
+their two normal outputs, `trigger-index.html` and `controls-reader.js`, with
+the exact four source/output identities already listed. The raw protocol run
+is therefore linked to the corrected pair by the supplied hash checkpoint.
+The complete expanded actual argv/cwd/env packet was not included in this
+reviewer's retained message; preserve CDC's separate literal argv record
+rather than reconstructing it from the summary. The command shape supplied
+was pinned Deno `run` with network restricted to loopback port 8152 and read
+access limited to the host target, fixture, pinned upstream dist, staged
+candidate and classic bundle for the server; the protocol process had loopback
+network plus host-target read only. This is bounded backend proof, not a
+review of the still mutable host, whole ordinary freeze, native matrix, or RF
+closure.
+
+## Literal argv provenance and bounded gate disposition
+
+The full quoted actual argv and cwd are now preserved in
+`/private/tmp/lykn-p09-s05-backend06.56CEGaJf/execution-record.md`, SHA-256
+`34c337869a690bfc72e250c559d5ac121a3266a8f0cfb539bf6abdeb5d76a6fb`. That
+record attributes command exits, before/after hashes, and runtime ownership to
+CC's tool reports; my evidence is the direct source/emission inspection and
+the retained raw output hashes above. No inherited environment snapshot was
+provided, so none is claimed. It also preserves iter10's stale-hash handoff as
+provenance rather than treating it as exact-input proof.
+
+Bounded disposition: the corrected backend source and emitted output are
+statically aligned, and the fresh protocol's retained stdout is consistent
+with the assertions and corrected hashes. The run was reported as exit 0 with
+10 app attempts, 5 accepted arrivals, 36 controls and the A2 wrong-stage 400
+plus real abort/204 path. Protocol stderr is empty; server stderr contains the
+actual legacy request.signal warning. The complete argv/cwd and limits are
+now directly reviewable in the execution record. This is backend-only
+readiness: no independent re-execution, complete raw HTTP response archive,
+mutable-host review, browser/native acceptance, final makecheck, RF closure,
+or additional source-return accounting is claimed.
