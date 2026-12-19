@@ -1,0 +1,10 @@
+{
+  "program": "/private/tmp/p15-arc01-book-bin/lykn",
+  "args": [
+    "build"
+  ],
+  "cwd": "/private/tmp/p15-producer-broken-helper/target/delivery/runs/62a5ae93-89b4-432e-8d6d-dc5b41a2d82c/compile",
+  "code": 1,
+  "stdout": "",
+  "stderr": "error: error at ./lib/options-probe/mod.lykn: unterminated list at 1:1\n"
+}

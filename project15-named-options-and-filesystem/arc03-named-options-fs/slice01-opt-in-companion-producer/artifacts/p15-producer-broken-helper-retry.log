@@ -1,0 +1,11 @@
+7:7: warning: unused binding 'require-true'
+  suggestion: prefix with underscore: _require-true
+10:7: warning: unused binding 'path-join'
+  suggestion: prefix with underscore: _path-join
+22:7: warning: unused binding 'local-js-target'
+  suggestion: prefix with underscore: _local-js-target
+16:7: warning: unused binding 'exact-keys'
+  suggestion: prefix with underscore: _exact-keys
+/private/tmp/p15-arc01-book-bin/lykn exited 1
+error: error at ./lib/options-probe/mod.lykn: unterminated list at 1:1
+

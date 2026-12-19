@@ -1,0 +1,22 @@
+6:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+9:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+error: Uncaught (in promise) Error: stage failed to reject or left current: 7:7: warning: unused binding 'require-true'
+  suggestion: prefix with underscore: _require-true
+10:7: warning: unused binding 'path-join'
+  suggestion: prefix with underscore: _path-join
+22:7: warning: unused binding 'local-js-target'
+  suggestion: prefix with underscore: _local-js-target
+16:7: warning: unused binding 'exact-keys'
+  suggestion: prefix with underscore: _exact-keys
+/private/tmp/p15-arc01-book-bin/lykn exited 1
+error: invalid public exports for @lykn/options-probe at ./lib/options-probe/deno.json: declaration {".":"./missing.js"}: ./lib/options-probe/missing.js: missing export target: No such file or directory (os error 2)
+
+
+    throw new Error(message);
+          ^
+    at insist (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:10:11)
+    at negativeProof (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:220:10)
+    at async testSuite (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:259:5)
+    at async file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/run/tools/companion-producer-test.js:263:1

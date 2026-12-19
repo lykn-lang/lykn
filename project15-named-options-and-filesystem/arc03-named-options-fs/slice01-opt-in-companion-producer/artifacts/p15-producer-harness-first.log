@@ -1,0 +1,17 @@
+9:7: warning: unused binding 'join-path'
+  suggestion: prefix with underscore: _join-path
+6:7: warning: unused binding 'insist'
+  suggestion: prefix with underscore: _insist
+error: Uncaught (in promise) Error: expandExpr: unexpected node type 'undefined'
+    throw new Error(`expandExpr: unexpected node type '${form.type}'`);
+          ^
+    at expandExprInner (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:2399:11)
+    at expandAt (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:2348:18)
+    at expandExprInner (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:2714:12)
+    at expandAt (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:2348:18)
+    at expandChildrenPlan (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:1093:11)
+    at expandExprInner (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:2924:28)
+    at expandAt (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:2348:18)
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:1034:60
+    at Array.map (<anonymous>)
+    at expandChildrenPlan (file:///Users/oubiwann/lab/lykn/lang/.worktrees/named-options-fs-producer/target/lykn/build/lang/expander-core.js:1034:45)

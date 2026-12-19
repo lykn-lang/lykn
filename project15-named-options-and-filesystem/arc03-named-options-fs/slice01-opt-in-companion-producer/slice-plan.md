@@ -45,6 +45,19 @@ branch `codex/named-options-fs-producer`, Luna 6 High CC.
 Independent Sol 6.1 High CDC review queued; the main task source
 and its native candidate are exclusively leased to the CDC.
 
+CC proposed all four rows done at producer candidate
+`6dc9b1f1f004ee56877bb9ac706f113aca2b7799` /
+`aa08cf2b5a7a98771c755d6da47dfdd890d24ade`.
+The [CC report](artifacts/cc-results.md) includes exact canonical
+gate, opt-in fixture and failure evidence. Independent review has
+exclusive producer build/test lease. Actual repository-root
+selected-package composition and pinned producer input manifest
+semantics are being reviewed before accepting the delivery.
+
+Two raw gate logs retain their exact blank lines at EOF.
+The authored named-path whitespace check excludes those two
+unchanged receipts; source candidate whitespace check passed.
+
 Verify tool/version/digest, safe source and output paths, deterministic
 current-input inventory, actual generated companion and staged package,
 explicit failure readiness, portable consumer, shared helper change,
