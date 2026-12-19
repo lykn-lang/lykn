@@ -56,3 +56,11 @@ proposal](artifacts/ordinary-cap-approval-proposal.md) and preserved native/
 static/CRC originals name six host-only loci. No further edit, build, launch
 or replay is authorized, and no next CC prompt is issued. Sourcea8b25218 is
 clean, root03 is stopped, all RF/VC remain OPEN. No other case/mode ran.
+
+Operator subsequently approved one extra consolidated host-only corrective
+round against e3a181ad. [Iteration10](cc-prompt-iteration10.md) is active for
+exactly the six approved fixture loci, with original distinct Luna6/high
+roles and root-only IAB. The cap history is unchanged. All RF/VC remain OPEN,
+and the full fourteen-case/four-mode upstream-first matrix follows independent
+source/readiness and exact fresh guards. No other source, behavior ceiling,
+package input, publication or additional corrective round is authorized.

@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.11"
+version: "1.12"
 ---
 
 # Triggered activation and lifecycle
@@ -445,3 +445,37 @@ and the exact view adds a sixth. View is registered/failed=true/
 failureRetirements1/retired=false, with no holds/timers/errors. All old roots
 and coordinates remain retired. Arc09 is active with S05 execution blocked
 at this explicit decision gate.
+
+## Current assignment — Operator-approved cap recovery
+
+Operator explicitly approved the one-file/six-locus recovery proposal at
+planninge3a181adc71d1fb742421b8aeb15bd0cc6e75886. This approval lifts the preceding
+execution hold for one consolidated corrective round only. Historical cap
+accounting and all failed/clear/corrected receipts remain preserved. There is
+no budget reset or authority for another repair. Whole-Arc09 Autonomous Mode
+continues on independent pass with Sol6.1/high CDC and distinct explicitly
+selected Luna6/high author/CRC. Existing original author/reviewer contexts
+remain the first choice and have accepted availability messages.
+
+The current executable assignment is [iteration10](cc-prompt-iteration10.md).
+Only examples/htmx-v4-host/fixture/trigger-host.lykn may change in source from
+clean a8b2521807f97278f910765136a98382e8960d68,
+treed7d20050575ba3e8c8026d2e1bb40c681c3b362f. The approved six loci and bounded
+semantic checks are carried in the prompt. Every behavior ceiling, corpus
+literal/primitive/key oracle, actual event, app/ACK count, package input and
+other source path remains unchanged. New finally tracking observes actual
+saved ctx identities and keeps response success distinct from terminal abort
+and settled restoration. No product or backend modification is authorized.
+
+Independent source/normal-emission/copy review precedes the fresh rooted
+known-byte/zero guard. Root alone runs the complete fourteen-case matrix in
+upstream ESM, upstream classic, candidate ESM and candidate classic, with
+actual active-control admission and retained original cutoffs. Stop the first
+unexpected outcome and preserve it. No source/native replay beyond this
+approved round or publication/integration/rebase is implied. All RF and VC
+remain OPEN. Timed/viewport, ESM predecessor wiring, docs/finalmake and full
+owner reconciliation keep their recorded pending obligations.
+
+| Prompt | State |
+| --- | --- |
+|[Approved consolidated cap recovery](cc-prompt-iteration10.md)|Active single extra corrective round, one fixture source file/six approved loci, followed by independent full upstream-first matrix.|
