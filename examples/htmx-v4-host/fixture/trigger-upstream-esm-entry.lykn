@@ -1,0 +1,5 @@
+(import "/upstream/htmx.esm.js" upstream-htmx)
+(import "/assets/trigger-host.js" (activate-trigger))
+(if (!= globalThis:htmx upstream-htmx)
+  (throw (new Error "upstream ESM did not install its imported runtime globally")))
+(activate-trigger upstream-htmx "upstream-esm")

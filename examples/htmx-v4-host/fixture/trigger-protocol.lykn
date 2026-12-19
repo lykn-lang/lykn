@@ -1,0 +1,368 @@
+(import "./controls-reader.js" (bounded-json-body))
+
+(bind base-url (?? (get Deno.args 0) "http://127.0.0.1:8160"))
+(bind results (array))
+(bind encoder (new TextEncoder))
+
+(func assert
+  :args (:boolean condition :string message)
+  :returns :void
+  :body
+  (if condition null (throw (new Error message))))
+
+(func page-url
+  :args (:string run-id :string nonce :string case-id :string mode)
+  :returns :string
+  :body
+  (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+
+(func app-url
+  :args (:string path :string run-id :string nonce :string case-id :string mode)
+  :returns :string
+  :body
+  (template base-url "/trigger/app/" path "?runId=" run-id "&mode=" mode
+    "&nonce=" nonce "&case=" case-id))
+
+(func request-headers
+  :args (:string source :string current-url :boolean post?)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Accept" "text/html")
+  (if post? (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8") null)
+  (headers:set "HX-Request" "true")
+  (headers:set "HX-Request-Type" "partial")
+  (headers:set "HX-Source" source)
+  (headers:set "HX-Target" "div#trigger-result")
+  (headers:set "HX-Current-URL" current-url)
+  headers)
+
+(async (func register-case
+  :args (:string run-id :string nonce :string case-id :string mode)
+  :returns :void
+  :body
+  (bind response (await (globalThis:fetch (page-url run-id nonce case-id mode)
+    (obj :signal (AbortSignal:timeout 2000)))))
+  (assert (= response:status 200) (template "page registration failed: " case-id))
+  (bind html (await (response:text)))
+  (assert (and (html:includes (template "&amp;mode=" mode "&amp;nonce=" nonce "&amp;case=" case-id))
+      (not (html:includes (template "?runId=" run-id "&amp;case=" case-id))))
+    (template "served page retained an uncorrelated hx URL: " case-id))
+  null))
+
+(async (func read-view
+  :args (:string run-id :string nonce :string case-id :string mode)
+  :returns :any
+  :body
+  (bind response (await (globalThis:fetch
+    (template base-url "/trigger/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
+    (obj :signal (AbortSignal:timeout 1500)))))
+  (bind view (await (bounded-json-body response "trigger-protocol-view")))
+  (assert (and response:ok (= view:runId run-id) (= view:nonce nonce)
+      (= view:case case-id) (= view:mode mode))
+    (template "live view identity mismatch for " case-id))
+  view))
+
+(func app-request
+  :args (:string path :string run-id :string nonce :string case-id :string mode
+    :string source :string current-url :string method :string body)
+  :returns :any
+  :body
+  (bind headers (request-headers source current-url (= method "POST")))
+  (bind init (obj :method method :headers headers :signal (AbortSignal:timeout 5000)))
+  (if (= method "POST") (set! init:body body) null)
+  (globalThis:fetch (app-url path run-id nonce case-id mode) init))
+
+(async (func advance
+  :args (:string run-id :string nonce :string case-id :string mode :string slot
+    :number ordinal :string stage :string header-stage :string method)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Trigger-Gate" header-stage)
+  (bind url (template base-url "/trigger/advance?runId=" run-id "&mode=" mode
+    "&nonce=" nonce "&case=" case-id "&slot=" slot "&stage=" stage "&ordinal=" ordinal))
+  (bind body (template "mode=" mode "&nonce=" nonce "&stage=" stage
+    "&slot=" slot "&ordinal=" ordinal))
+  (bind response (await (globalThis:fetch url (obj :method method :headers headers
+    :body body :signal (AbortSignal:timeout 2500)))))
+  (bind ack (await (bounded-json-body response "trigger-stage-ack")))
+  (obj :status response:status :accepted ack:accepted :retired ack:retired
+    :runId ack:runId :mode ack:mode :nonce ack:nonce :case ack:case
+    :slot ack:slot :stage ack:stage :ordinal ack:ordinal)))
+
+(async (func wait-held
+  :args (:string run-id :string nonce :string case-id :string mode :string slot)
+  :returns :any
+  :body
+  (bind started (globalThis:performance:now))
+  (bind view (cell null))
+  (while (and (not (express view)) (< (- (globalThis:performance:now) started) 6000))
+    (bind current (await (read-view run-id nonce case-id mode)))
+    (bind held-ordinal (get current:heldOrdinals slot))
+    (if (Number:isSafeInteger held-ordinal) (reset! view current)
+      (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 25))))))
+  (if (not (express view)) (throw (new Error (template "request did not become held: " slot))))
+  (express view)))
+
+(func g4-evidence-request
+  :args (:string run-id :string nonce :string query-nonce :string case-id :string mode
+    :string method :string gate :string body)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Trigger-Gate" gate)
+  (bind url (template base-url "/trigger/evidence?runId=" run-id "&mode=" mode "&nonce="
+    query-nonce "&case=" case-id "&step=control-fallback"))
+  (bind init (obj :method method :headers headers :signal (AbortSignal:timeout 1500)))
+  (if (!= method "GET") (set! init:body body) null)
+  (globalThis:fetch url init))
+
+(async (func check-g4-evidence-negatives
+  :args (:string mode)
+  :returns :void
+  :body
+  (bind run-id "g4-run-000002")
+  (bind nonce "g4-nonce-000002")
+  (bind case-id "g4-modified-links")
+  (await (register-case run-id nonce case-id mode))
+  (bind before (await (read-view run-id nonce case-id mode)))
+  (bind body (template "mode=" mode "&nonce=" nonce "&case=" case-id
+    "&step=control-fallback&ctrlContextMenu=true&trustedCtrlClicks=0&quiet=true"))
+  (bind early (await (g4-evidence-request run-id nonce nonce case-id mode "POST" "g4-control-fallback" body)))
+  (bind wrong-method (await (g4-evidence-request run-id nonce nonce case-id mode "GET" "g4-control-fallback" body)))
+  (bind wrong-nonce (await (g4-evidence-request run-id nonce "wrong-nonce-000001" case-id mode "POST" "g4-control-fallback" body)))
+  (bind wrong-header (await (g4-evidence-request run-id nonce nonce case-id mode "POST" "wrong-gate" body)))
+  (bind wrong-body (await (g4-evidence-request run-id nonce nonce case-id mode "POST" "g4-control-fallback"
+    (template body "&duplicate=true"))))
+  (assert (and (= early:status 400) (= wrong-method:status 400)
+      (= wrong-nonce:status 400) (= wrong-header:status 400) (= wrong-body:status 400))
+    "G4 fallback evidence accepted an early, wrong-method, wrong-nonce, wrong-header or changed-body control")
+  (bind after (await (read-view run-id nonce case-id mode)))
+  (assert (and (= before:appAttemptCount 0) (= before:arrivalCount 0)
+      (= after:appAttemptCount 0) (= after:arrivalCount 0)
+      (= after:globalAttemptCount before:globalAttemptCount)
+      (= after:globalArrivalCount before:globalArrivalCount)
+      (not after:g4EvidenceAccepted))
+    "rejected G4 evidence controls changed app accounting or accepted state")
+  (results:push (obj :case case-id :earlyStatus early:status
+    :negativeStatuses (array wrong-method:status wrong-nonce:status wrong-header:status wrong-body:status)
+    :globalAttempts after:globalAttemptCount :globalArrivals after:globalArrivalCount))
+  null))
+
+(async (func run-protocol
+  :returns :void
+  :body
+  (bind mode "candidate-esm")
+  (bind run-id "e6-run-000002")
+  (bind nonce "e6-nonce-000002")
+  (bind case-id "e6-targetless-changed-load")
+  (await (register-case run-id nonce case-id mode))
+  (bind same-registration (await (globalThis:fetch (page-url run-id nonce case-id mode))))
+  (assert (= same-registration:status 200) "idempotent same page registration failed")
+  (bind replacement (await (globalThis:fetch
+    (template base-url "/?mode=" mode "&runId=" run-id "&nonce=other-nonce-00001&case=" case-id))))
+  (assert (= replacement:status 409) "different nonce replaced an active page registration")
+
+  (bind initial-view (await (read-view run-id nonce case-id mode)))
+  (bind page (page-url run-id nonce case-id mode))
+  (bind wrong-method (await (app-request "e6-plain" run-id nonce case-id mode
+    "button#e6-plain-control" page "POST" "")))
+  (bind wrong-url (await (app-request "e6-plain" run-id nonce case-id mode
+    "button#e6-plain-control" (template base-url "/wrong-current-url") "GET" "")))
+  (bind wrong-run (await (app-request "e6-plain" "missing-run-00001" nonce case-id mode
+    "button#e6-plain-control" (page-url "missing-run-00001" nonce case-id mode) "GET" "")))
+  (assert (and (= wrong-method:status 422) (= wrong-url:status 422) (= wrong-run:status 422))
+    "application validator accepted a wrong method, current URL or run")
+  (bind unchanged (await (read-view run-id nonce case-id mode)))
+  (assert (and (= unchanged:appAttemptCount (+ initial-view:appAttemptCount 2))
+      (= unchanged:arrivalCount initial-view:arrivalCount)
+      (= unchanged:globalAttemptCount (+ initial-view:globalAttemptCount 3))
+      (= unchanged:globalArrivalCount initial-view:globalArrivalCount))
+    "matched and uncorrelated rejected attempts did not remain distinct from accepted arrivals")
+  (results:push (obj :case case-id :wrongAppStatuses
+    (array wrong-method:status wrong-url:status wrong-run:status)
+    :acceptedBefore unchanged:arrivalCount))
+
+  (bind accepted (await (app-request "e6-plain" run-id nonce case-id mode
+    "button#e6-plain-control" page "GET" "")))
+  (bind accepted-text (await (accepted:text)))
+  (assert (and (= accepted:status 200) (accepted-text:includes case-id))
+    "real positive plain-load HTTP request did not return its case response")
+  (bind after-accepted (await (read-view run-id nonce case-id mode)))
+  (assert (and (= after-accepted:appAttemptCount (+ initial-view:appAttemptCount 3))
+      (= after-accepted:arrivalCount 1)
+      (= after-accepted:globalAttemptCount (+ initial-view:globalAttemptCount 4))
+      (= after-accepted:globalArrivalCount (+ initial-view:globalArrivalCount 1))
+      (= after-accepted:createdSlots:length 1))
+    "one real accepted app request did not produce exact authoritative counters")
+  (results:push (obj :case case-id :positiveStatus accepted:status
+    :attempts after-accepted:appAttemptCount :arrivals after-accepted:arrivalCount))
+
+  (await (check-g4-evidence-negatives mode))
+
+  (bind bad-control (await (globalThis:fetch (template base-url
+    "/trigger/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
+    "&case=" case-id "&slot=A&stage=release-A&ordinal=0")
+    (obj :method "PUT" :headers (new Headers) :body "" :signal (AbortSignal:timeout 1500)))))
+  (assert (= bad-control:status 400) "unknown/wrong-method advance control was accepted")
+
+  (bind queue-run "l3-run-000002")
+  (bind queue-nonce "l3-nonce-000002")
+  (bind queue-case "l3-force-held")
+  (await (register-case queue-run queue-nonce queue-case mode))
+  (bind queue-page (page-url queue-run queue-nonce queue-case mode))
+  (bind pending-a (app-request "l3-a" queue-run queue-nonce queue-case mode
+    "button#l3-a" queue-page "GET" ""))
+  (bind held-a (await (wait-held queue-run queue-nonce queue-case mode "A")))
+  (assert (and (= held-a:arrivalCount 1) (= held-a:heldOrdinals:A 0))
+    "first actual queue request was not held as ordinal zero")
+  (bind wrong-stage (await (advance queue-run queue-nonce queue-case mode "A" 0
+    "release-B" "release-B" "POST")))
+  (bind wrong-header (await (advance queue-run queue-nonce queue-case mode "A" 0
+    "release-A" "release-B" "POST")))
+  (bind wrong-advance-method (await (advance queue-run queue-nonce queue-case mode "A" 0
+    "release-A" "release-A" "PUT")))
+  (bind held-unchanged (await (read-view queue-run queue-nonce queue-case mode)))
+  (assert (and (= wrong-stage:status 400) (= wrong-header:status 400)
+      (= wrong-advance-method:status 400) (= held-unchanged:arrivalCount 1)
+      (= held-unchanged:heldOrdinals:A 0))
+    "rejected queue-control requests altered the real held occurrence")
+  (bind release-a (await (advance queue-run queue-nonce queue-case mode "A" 0
+    "release-A" "release-A" "POST")))
+  (bind response-a (await pending-a))
+  (bind response-a-text (await (response-a:text)))
+  (assert (and (= release-a:status 200) release-a:accepted (= response-a:status 200)
+      (response-a-text:includes "data-ordinal=\"0\""))
+    "ordinal-zero actual response did not follow its accepted release")
+  (bind stale-replay (await (advance queue-run queue-nonce queue-case mode "A" 0
+    "release-A" "release-A" "POST")))
+  (assert (= stale-replay:status 409) "consumed release ordinal replay was not rejected")
+  (bind pending-b (app-request "l3-b" queue-run queue-nonce queue-case mode
+    "button#l3-b" queue-page "GET" ""))
+  (bind held-b (await (wait-held queue-run queue-nonce queue-case mode "B")))
+  (assert (and (= held-b:arrivalCount 2) (= held-b:heldOrdinals:B 1))
+    "second actual queue request was not independently held as ordinal one")
+  (bind stale-ordinal (await (advance queue-run queue-nonce queue-case mode "B" 0
+    "release-B" "release-B" "POST")))
+  (bind unchanged-b (await (read-view queue-run queue-nonce queue-case mode)))
+  (assert (and (= stale-ordinal:status 409) (= unchanged-b:heldOrdinals:B 1)
+      (= unchanged-b:createdSlots:length 1))
+    "stale ordinal changed second held request or created its response")
+  (bind release-b (await (advance queue-run queue-nonce queue-case mode "B" 1
+    "release-B" "release-B" "POST")))
+  (bind response-b (await pending-b))
+  (assert (and (= release-b:status 200) release-b:accepted (= response-b:status 200))
+    "actual ordinal-one request failed after strict release")
+  (bind final-queue (await (read-view queue-run queue-nonce queue-case mode)))
+  (bind held-final-keys (Object:keys final-queue:heldOrdinals))
+  (assert (and (= final-queue:arrivalCount 2) (= final-queue:createdSlots:length 2)
+      (= held-final-keys:length 0) (= final-queue:activeTimers 0))
+    "released queue did not settle with no held ordinal or active timer")
+  (bind abort-controller (new AbortController))
+  (bind abort-headers (request-headers "button#l3-a" queue-page false))
+  (bind pending-abort (globalThis:fetch (app-url "l3-a" queue-run queue-nonce queue-case mode)
+    (obj :method "GET" :headers abort-headers :signal abort-controller:signal)))
+  (bind abort-outcome (pending-abort:then
+    (fn (:any response) (return (obj :kind "resolved" :status response:status)))
+    (fn (:any error) (return (obj :kind "rejected" :name error:name :message error:message)))))
+  (bind held-abort (await (wait-held queue-run queue-nonce queue-case mode "A")))
+  (assert (and (= held-abort:arrivalCount 3) (= held-abort:heldOrdinals:A 2))
+    "later A occurrence was not held at its actual distinct ordinal")
+  (bind before-wrong-a2 (await (read-view queue-run queue-nonce queue-case mode)))
+  (bind wrong-release-a2 (await (advance queue-run queue-nonce queue-case mode "A" 2
+    "release-A" "release-A" "POST")))
+  (bind after-wrong-a2 (await (read-view queue-run queue-nonce queue-case mode)))
+  (assert (and (= wrong-release-a2:status 400) (not wrong-release-a2:accepted)
+      (= before-wrong-a2:phase after-wrong-a2:phase)
+      (= before-wrong-a2:heldOrdinals:A 2) (= after-wrong-a2:heldOrdinals:A 2)
+      (= before-wrong-a2:activeTimers after-wrong-a2:activeTimers)
+      (= (JSON:stringify before-wrong-a2:createdSlots) (JSON:stringify after-wrong-a2:createdSlots))
+      (= (JSON:stringify before-wrong-a2:retiredSlots) (JSON:stringify after-wrong-a2:retiredSlots))
+      (= before-wrong-a2:appAttemptCount after-wrong-a2:appAttemptCount)
+      (= before-wrong-a2:arrivalCount after-wrong-a2:arrivalCount)
+      (= before-wrong-a2:globalAttemptCount after-wrong-a2:globalAttemptCount)
+      (= before-wrong-a2:globalArrivalCount after-wrong-a2:globalArrivalCount))
+    "wrong release-A stage consumed or changed the actual held A2 occurrence")
+  (abort-controller:abort)
+  (bind retire-a (await (advance queue-run queue-nonce queue-case mode "A" 2
+    "retire-A" "retire-A" "POST")))
+  (bind abort-result (await abort-outcome))
+  (bind retired-view (await (read-view queue-run queue-nonce queue-case mode)))
+  (bind retired-held-keys (Object:keys retired-view:heldOrdinals))
+  (assert (and retire-a:accepted retire-a:retired (= abort-result:kind "rejected")
+      (= abort-result:name "AbortError") (= retired-view:arrivalCount 3)
+      (= retired-view:retiredSlots:length 1) (= retired-view:retiredOrdinals:length 1)
+      (= (get retired-view:retiredOrdinals 0) 2) (= retired-view:activeTimers 0)
+      (= retired-held-keys:length 0))
+    "actual aborted ordinal-two request did not reach explicit 204 retirement")
+  (results:push (obj :case queue-case :arrivals final-queue:slots
+    :ordinals final-queue:ordinals :created final-queue:createdSlots
+    :laterAbort (obj :kind abort-result:kind :name abort-result:name
+      :retiredOrdinals retired-view:retiredOrdinals :responseRecords retired-view:retirementResponses)
+    :negativeStatuses (array wrong-stage:status wrong-header:status
+      wrong-advance-method:status stale-replay:status stale-ordinal:status)
+    :wrongA2StageStatus wrong-release-a2:status
+    :releaseStatuses (array release-a:status release-b:status)))
+
+  (bind failure-run "fail-run-000002")
+  (bind failure-nonce "fail-nonce-000002")
+  (bind failure-case "l3-force-held")
+  (await (register-case failure-run failure-nonce failure-case mode))
+  (bind failure-page (page-url failure-run failure-nonce failure-case mode))
+  (bind failure-pending (app-request "l3-a" failure-run failure-nonce failure-case mode
+    "button#l3-a" failure-page "GET" ""))
+  (bind failure-held (await (wait-held failure-run failure-nonce failure-case mode "A")))
+  (bind fail-headers (new Headers))
+  (fail-headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (fail-headers:set "X-Trigger-Gate" "failure-retire")
+  (bind wrong-failure (await (globalThis:fetch (template base-url
+    "/trigger/fail?runId=" failure-run "&mode=" mode "&nonce=wrong-nonce-000001&case=" failure-case)
+    (obj :method "POST" :headers fail-headers
+      :body (template "mode=" mode "&nonce=wrong-nonce-000001&case=" failure-case "&failure=true")
+      :signal (AbortSignal:timeout 2000)))))
+  (bind failure-still-held (await (read-view failure-run failure-nonce failure-case mode)))
+  (assert (and (= wrong-failure:status 400) (= failure-held:arrivalCount 1)
+      (= failure-held:heldOrdinals:A 0) (not failure-still-held:failed)
+      (= failure-still-held:heldOrdinals:A 0) (= failure-still-held:activeTimers 1))
+    "wrong failure identity changed an actual held request")
+  (bind valid-failure (await (globalThis:fetch (template base-url
+    "/trigger/fail?runId=" failure-run "&mode=" mode "&nonce=" failure-nonce "&case=" failure-case)
+    (obj :method "POST" :headers fail-headers
+      :body (template "mode=" mode "&nonce=" failure-nonce "&case=" failure-case "&failure=true")
+      :signal (AbortSignal:timeout 2500)))))
+  (bind valid-failure-body (await (bounded-json-body valid-failure "trigger-failure-ack")))
+  (bind failed-request (await failure-pending))
+  (bind failed-view (await (read-view failure-run failure-nonce failure-case mode)))
+  (bind no-held-after-failure (Object:keys failed-view:heldOrdinals))
+  (assert (and valid-failure:ok valid-failure-body:accepted valid-failure-body:failureOnly
+      (= failed-request:status 503) failed-view:failed (= failed-view:activeTimers 0)
+      (= no-held-after-failure:length 0) (= failed-view:failureRetirements 1))
+    "failure-only control did not retire the actual held request and timer")
+  (bind after-failure-app (await (app-request "l3-b" failure-run failure-nonce failure-case mode
+    "button#l3-b" failure-page "GET" "")))
+  (bind after-failure-view (await (read-view failure-run failure-nonce failure-case mode)))
+  (assert (and (= after-failure-app:status 422)
+      (= after-failure-view:arrivalCount 1) after-failure-view:failed)
+    "terminal state admitted a later application arrival")
+  (results:push (obj :case failure-case :wrongStatus wrong-failure:status
+    :retirementStatus valid-failure:status :heldResponseStatus failed-request:status
+    :activeTimers after-failure-view:activeTimers :laterAppStatus after-failure-app:status))
+
+  (bind unknown (await (globalThis:fetch (template base-url "/not-static/trigger-probe")
+    (obj :signal (AbortSignal:timeout 1500)))))
+  (assert (= unknown:status 404) "unknown nonstatic path did not return an observed 404")
+  (bind health-response (await (globalThis:fetch (template base-url "/trigger/health"))))
+  (bind health (await (bounded-json-body health-response "trigger-health")))
+  (assert (and health-response:ok (> health:attempts 0)
+      (> health:arrivals 0) (> health:controlAttempts 0))
+    "actual server counters omitted app, control or unknown-path observations")
+  (results:push (obj :unknownStatus unknown:status :actualAppAttempts health:attempts
+    :actualAcceptedArrivals health:arrivals :controlAttempts health:controlAttempts))
+  (Deno:stdout:writeSync (encoder:encode (template (JSON:stringify (obj
+    :status "protocol-pass" :results results :health health)) "\n")))
+  null))
+
+(run-protocol)

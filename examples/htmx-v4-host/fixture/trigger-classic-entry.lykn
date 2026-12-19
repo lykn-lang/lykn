@@ -1,0 +1,4 @@
+(import "/assets/trigger-host.js" (activate-trigger))
+(if (not globalThis:htmx)
+  (throw (new Error "classic runtime did not install globalThis.htmx")))
+(activate-trigger globalThis:htmx document:body:dataset:mode)
