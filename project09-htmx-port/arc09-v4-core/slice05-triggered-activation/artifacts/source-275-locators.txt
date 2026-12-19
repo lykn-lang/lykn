@@ -1,0 +1,275 @@
+test/tests/end2end/cancel-behavior.js:11:    it('button inside htmx-enabled link prevents link navigation', async function() {
+test/tests/end2end/cancel-behavior.js:25:    it('htmx-enabled button inside link prevents link navigation', async function() {
+test/tests/end2end/cancel-behavior.js:39:    it('htmx-enabled button with sub-elements prevents form submission', async function() {
+test/tests/end2end/cancel-behavior.js:53:    it('htmx-enabled element inside form button prevents form submission', async function() {
+test/tests/end2end/cancel-behavior.js:67:    it('from: trigger on form prevents default form submission', async function() {
+test/tests/end2end/cancel-behavior.js:83:    it('from: trigger on button prevents default form submission', async function() {
+test/tests/end2end/cancel-behavior.js:99:    it('from: trigger on link prevents default navigation', async function() {
+test/tests/end2end/cancel-behavior.js:114:    it('modified click trigger on form does not prevent default on other elements', async function() {
+test/tests/end2end/cancel-behavior.js:131:    it('from:self trigger outside scope still prevents default navigation', function() {
+test/tests/end2end/cancel-behavior.js:145:    it('target trigger outside scope still prevents default navigation', function() {
+test/tests/end2end/cancel-behavior.js:159:    it('anchor with fragment identifier (#foo) does not prevent default', async function() {
+test/tests/end2end/cancel-behavior.js:174:    it('anchor with # alone prevents default', async function() {
+test/tests/end2end/cancel-behavior.js:190:    it('boosted anchor prevents default navigation', async function() {
+test/tests/end2end/cancel-behavior.js:207:    it('boosted form prevents default submission', async function() {
+test/tests/end2end/cancel-behavior.js:224:    it('delayed form submit prevents default submission immediately', async function() {
+test/tests/end2end/cancel-behavior.js:241:    it('does not submit with false condition on form', async function() {
+test/tests/end2end/cancel-behavior.js:259:    it('ctrl+click on link does not prevent default (allows open in new tab)', async function() {
+test/tests/end2end/cancel-behavior.js:277:    it('meta+click on link does not prevent default (allows open in new tab on Mac)', async function() {
+test/tests/end2end/cancel-behavior.js:295:    it('shift+click on link does not prevent default (allows open in new window)', async function() {
+test/tests/attributes/hx-trigger.js:9:    it('non-default triggers work', async function () {
+test/tests/attributes/hx-trigger.js:17:    it('works with multiple events', async function () {
+test/tests/attributes/hx-trigger.js:27:    it('filters properly with false expression filter spec', function() {
+test/tests/attributes/hx-trigger.js:36:    it('filters properly with false filter spec', function() {
+test/tests/attributes/hx-trigger.js:45:    it('filters properly with true filter spec', async function() {
+test/tests/attributes/hx-trigger.js:55:    it('filter does not throw when event has a non-identifier property', async function() {
+test/tests/attributes/hx-trigger.js:66:    it('filters properly with true expression filter spec', async function() {
+test/tests/attributes/hx-trigger.js:77:        it(`filters polling with \`${spec}\``, async function () {
+test/tests/attributes/hx-trigger.js:88:    it('can filter polling', async function () {
+test/tests/attributes/hx-trigger.js:103:    it('polling issues repeated requests', async function () {
+test/tests/attributes/hx-trigger.js:110:    it('removing the element stops polling', async function () {
+test/tests/attributes/hx-trigger.js:121:    it('removing the polling trigger and force processing the element stops polling', async function () {
+test/tests/attributes/hx-trigger.js:132:    it('polling does not fire after a swap replaces the element', async function () {
+test/tests/attributes/hx-trigger.js:141:        it(`submit cancels a pending delayed trigger ${sync}`, async function () {
+test/tests/attributes/hx-trigger.js:152:    it('an hx-on handler does not cancel a pending delayed trigger', async function () {
+test/tests/attributes/hx-trigger.js:163:    it('once modifier works', function () {
+test/tests/attributes/hx-trigger.js:172:    it('event listeners can filter on target', function() {
+test/tests/attributes/hx-trigger.js:194:    it('consume prevents event propagation', async function () {
+test/tests/attributes/hx-trigger.js:208:    it('changed modifier suppresses request when input value is unchanged', async function () {
+test/tests/attributes/hx-trigger.js:226:    it('changed modifier fires on form keydown when child input value changes', async function () {
+test/tests/attributes/hx-trigger.js:245:    it('changed modifier tracks each input independently', async function () {
+test/tests/attributes/hx-trigger.js:272:    it('changed modifier on checkbox fires on each click', async function () {
+test/tests/attributes/hx-trigger.js:288:    it('changed modifier on radio fires on each click', async function () {
+test/tests/attributes/hx-trigger.js:300:    it('changed modifier shared across specs — blur does not double-fire after input changed', async function () {
+test/tests/attributes/hx-trigger.js:312:    it('changed modifier with delay — blur fires immediately and pending timer does not double-fire', async function () {
+test/tests/attributes/hx-trigger.js:327:    it('load event triggers on element creation', async function () {
+test/tests/attributes/hx-on.js:11:    it('can handle basic events w/ no other attributes', function() {
+test/tests/attributes/hx-on.js:18:    it('can handle custom events w/ no other attributes', function() {
+test/tests/attributes/hx-on.js:25:    it('event symbol works', function() {
+test/tests/attributes/hx-on.js:33:    it('this symbol works', function() {
+test/tests/attributes/hx-on.js:41:    it('htmx API works', async function () {
+test/tests/attributes/hx-on.js:54:    it('htmx find works relative to element', async function () {
+test/tests/attributes/hx-on.js:69:    it('htmx find works relative to element passed in', async function () {
+test/tests/attributes/hx-on.js:85:    it('hx-on:: shorthand expands to htmx: event', function() {
+test/tests/attributes/hx-on.js:92:    it('hx-on:: shorthand does not fire on non-htmx event', function() {
+test/tests/attributes/hx-on.js:98:    it('event.detail keys are exposed as bare names in handler scope', function() {
+test/tests/attributes/hx-on.js:107:    it('hx-on:load fires immediately when element is processed', function() {
+test/tests/attributes/hx-on.js:114:    it('hx-on:load provides this as the element', function() {
+test/tests/attributes/hx-on.js:120:    it('hx-on:load fires on children inside a swap response', function() {
+test/tests/attributes/hx-on.js:135:    it('hx-on:load passes a CustomEvent as event', function() {
+test/tests/attributes/hx-on.js:150:    it('basic: fires handler on event', function() {
+test/tests/attributes/hx-on.js:157:    it('this refers to the element', function() {
+test/tests/attributes/hx-on.js:164:    it('event is available in handler', function() {
+test/tests/attributes/hx-on.js:171:    it('event.detail keys are exposed as bare names', function() {
+test/tests/attributes/hx-on.js:180:    it('once: removes listener after first fire', function() {
+test/tests/attributes/hx-on.js:192:    it('prevent: calls preventDefault before handler', function() {
+test/tests/attributes/hx-on.js:203:    it('stop: calls stopPropagation before handler', function() {
+test/tests/attributes/hx-on.js:216:    it('halt: preventDefault and stopPropagation', function() {
+test/tests/attributes/hx-on.js:231:    it('prevent stop: equivalent to halt', function() {
+test/tests/attributes/hx-on.js:246:    it('delay: debounces handler', async function() {
+test/tests/attributes/hx-on.js:262:    it('throttle: throttles handler with trailing edge', async function() {
+test/tests/attributes/hx-on.js:278:    it('changed: only fires when value changes', function() {
+test/tests/attributes/hx-on.js:298:    it('from:document: listens on document', function() {
+test/tests/attributes/hx-on.js:310:    it('from:self: only fires when event.target is the element', function() {
+test/tests/attributes/hx-on.js:324:    it('from:outside: fires only when event is outside the element', function() {
+test/tests/attributes/hx-on.js:340:    it('capture: fires during capture phase', function() {
+test/tests/attributes/hx-on.js:356:    it('passive: addEventListener is called with passive option', function() {
+test/tests/attributes/hx-on.js:368:    it('[filter]: only fires when filter expression is truthy', function() {
+test/tests/attributes/hx-on.js:380:    it('changed + delay: debounced changed-only handler', async function() {
+test/tests/attributes/hx-on.js:398:    it('once + from:self: only counts toward once when self matches', function() {
+test/tests/attributes/hx-on.js:414:    it('once + from:outside: only counts toward once when outside matches', function() {
+test/tests/attributes/hx-on.js:433:    it('multiple events: separated by semicolons', function() {
+test/tests/attributes/hx-on.js:449:    it('multi-statement JS works with braces', function() {
+test/tests/attributes/hx-on.js:457:    it('semicolons inside nested braces are preserved', function() {
+test/tests/attributes/hx-on.js:465:    it('semicolons inside parens are preserved', function() {
+test/tests/attributes/hx-on.js:475:    it('comma: multiple events fire the same handler', function() {
+test/tests/attributes/hx-on.js:486:    it('arrow functions in JS code do not break parsing', function() {
+test/tests/attributes/hx-on.js:495:    it('multi-statement and multi-event combined', function() {
+test/tests/attributes/hx-on.js:511:    it('from:.selector: listens on matching elements', function() {
+test/tests/attributes/hx-on.js:522:    it('hx-on: and hx-on= coexist on the same element', function() {
+test/tests/attributes/hx-on.js:536:    it('load: fires immediately when element is processed', function() {
+test/tests/attributes/hx-on.js:543:    it('load: works with modifiers', function() {
+test/tests/attributes/hx-on.js:550:    it('load: provides this and event', function() {
+test/tests/attributes/hx-on.js:558:    it('every: fires repeatedly on interval', async function() {
+test/tests/attributes/hx-on.js:572:    it('load: focuses first input when element is processed', function() {
+test/tests/attributes/hx-on.js:577:    it('revealed: adds class when element intersects', function() {
+test/tests/attributes/hx-on.js:591:    it('intersect once: adds class when element becomes visible', function() {
+test/tests/attributes/hx-on.js:605:    it('every: updates text content on interval', async function() {
+test/tests/attributes/hx-on.js:615:    it('hx-on:click still works (backward compat)', function() {
+test/tests/attributes/hx-on.js:622:    it('calling process() multiple times does not duplicate hx-on listeners', function() {
+test/tests/attributes/hx-on.js:633:    it('calling process() multiple times does not duplicate hx-on= listeners', function() {
+test/tests/attributes/hx-on.js:645:    it('triggers htmx:error when hx-on handler throws', function(done) {
+test/tests/attributes/hx-on.js:656:    it('skips hx-on attributes with wrong separator', function() {
+test/tests/unit/trigger.js:3:    it('triggers event on element', function () {
+test/tests/unit/trigger.js:11:    it('passes detail object', function () {
+test/tests/unit/trigger.js:19:    it('bubbles by default', function () {
+test/tests/unit/trigger.js:28:    it('can disable bubbling', function () {
+test/tests/unit/trigger.js:37:    it('returns true when not cancelled', function () {
+test/tests/unit/trigger.js:43:    it('returns false when event prevented', function () {
+test/tests/unit/trigger.js:50:    it('works with selector string', function () {
+test/tests/unit/trigger.js:58:    it('triggers on document when element not connected', function () {
+test/tests/unit/process.js:11:    it('initializes element with hx-get', function () {
+test/tests/unit/process.js:17:    it('initializes descendant elements', function () {
+test/tests/unit/process.js:24:    it('initializes boosted elements', function () {
+test/tests/unit/process.js:30:    it('processes hx-on attributes', function () {
+test/tests/unit/process.js:37:    it('ignores elements with hx-ignore', function () {
+test/tests/unit/process.js:44:    it('ignores descendants of hx-ignore', function () {
+test/tests/unit/process.js:51:    it('processes element itself if it matches', function () {
+test/tests/unit/process.js:57:    it('triggers htmx:before:process event', function () {
+test/tests/unit/process.js:65:    it('triggers htmx:after:process event', function () {
+test/tests/unit/process.js:73:    it('ignores hx-on: attributes under hx-ignore', function () {
+test/tests/unit/process.js:81:    it('hx-on:htmx:after:init fires during process', function () {
+test/tests/unit/process.js:87:    it('processes elements inside a ShadowRoot', function () {
+test/tests/unit/process.js:96:    it('skips processing if htmx:before:process is cancelled', function () {
+test/tests/unit/process.js:105:    it('hx-trigger="load" does not re-fire on re-process', function () {
+test/tests/unit/process.js:115:    it('process(elt, true) picks up a changed hx-trigger value', async function () {
+test/tests/unit/process.js:137:    it('process(parent, true) reprocesses descendants with mutated hx-on', function () {
+test/tests/unit/process.js:149:    it('process(elt, true) unwires a removed hx-on attribute', function () {
+test/tests/unit/process.js:160:    it('process(elt, true) mid-request keeps the indicator wired to the running request', async function () {
+test/tests/unit/process.js:170:    it('cleanup fires before:cleanup and after:cleanup exactly once per element', async function () {
+test/tests/unit/process.js:179:    it('cleanup fires exactly once per element in nested tree (no double-fire)', async function () {
+test/tests/unit/process.js:204:    it('initialize() processes document.body', function() {
+test/tests/unit/process.js:212:    it('initialize() is idempotent - calling twice does not double-register history listeners', function() {
+test/tests/unit/__trigger.js:11:    it('triggers event on element', function () {
+test/tests/unit/__trigger.js:19:    it('passes detail object', function () {
+test/tests/unit/__trigger.js:27:    it('bubbles by default', function () {
+test/tests/unit/__trigger.js:36:    it('can disable bubbling', function () {
+test/tests/unit/__trigger.js:45:    it('returns true when not cancelled', function () {
+test/tests/unit/__trigger.js:51:    it('returns false when event prevented', function () {
+test/tests/unit/__trigger.js:58:    it('works with selector string', function () {
+test/tests/unit/__trigger.js:66:    it('handles colon in event name', function () {
+test/tests/unit/__trigger.js:74:    it('adjusts meta character when configured', function () {
+test/tests/unit/__trigger.js:85:    it('handles empty detail object by default', function () {
+test/tests/unit/__trigger.js:93:    it('works with document element', function () {
+test/tests/unit/__trigger.js:101:    it('preserves detail properties', function () {
+test/tests/unit/__trigger.js:116:    it('event is composed', function () {
+test/tests/unit/__trigger.js:132:    it('event is cancelable', function () {
+test/tests/unit/__shouldCancel.js:3:    it('anchor with href should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:9:    it('anchor with # href should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:15:    it('anchor with #foo href should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:20:    it('div should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:25:    it('form should cancel submit event', function() {
+test/tests/unit/__shouldCancel.js:30:    it('button inside form should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:36:    it('submit button inside form should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:42:    it('input type=submit inside form should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:48:    it('input type=image inside form should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:54:    it('button type=reset inside form should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:60:    it('button type=button inside form should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:66:    it('button with form attribute should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:76:    it('button with form attribute and type=submit should cancel click event', function() {
+test/tests/unit/__shouldCancel.js:86:    it('button with form attribute and type=button should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:96:    it('button with form attribute and type=reset should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:106:    it('button without form should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:111:    it('disabled button should not cancel click event', function() {
+test/tests/unit/__shouldCancel.js:117:    it('right-click (button !== 0) should not cancel', function() {
+test/tests/unit/__shouldCancel.js:122:    it('middle-click (button !== 0) should not cancel', function() {
+test/tests/unit/__shouldCancel.js:127:    it('button inside htmx-enabled link should cancel', function() {
+test/tests/unit/__shouldCancel.js:133:    it('htmx-enabled button inside link should cancel', function() {
+test/tests/unit/__shouldCancel.js:139:    it('span inside button in form should cancel', function() {
+test/tests/unit/__shouldCancel.js:145:    it('element inside form button should cancel', function() {
+test/tests/unit/__shouldCancel.js:151:    it('submit button with form attribute outside form should cancel', function() {
+test/tests/unit/__shouldCancel.js:161:    it('input type=submit with form attribute outside form should cancel', function() {
+test/tests/unit/__parseTriggerSpecs.js:3:    it('parses single event', function () {
+test/tests/unit/__parseTriggerSpecs.js:9:    it('parses multiple events with comma', function () {
+test/tests/unit/__parseTriggerSpecs.js:16:    it('parses event with modifier value', function () {
+test/tests/unit/__parseTriggerSpecs.js:23:    it('parses event with boolean modifier', function () {
+test/tests/unit/__parseTriggerSpecs.js:30:    it('parses event with multiple modifiers', function () {
+test/tests/unit/__parseTriggerSpecs.js:39:    it('parses event with from modifier', function () {
+test/tests/unit/__parseTriggerSpecs.js:46:    it('parses event with target modifier', function () {
+test/tests/unit/__parseTriggerSpecs.js:53:    it('parses event with consume modifier', function () {
+test/tests/unit/__parseTriggerSpecs.js:60:    it('parses event with changed modifier', function () {
+test/tests/unit/__parseTriggerSpecs.js:67:    it('parses event with filter', function () {
+test/tests/unit/__parseTriggerSpecs.js:73:    it('parses event with filter containing spaces', function () {
+test/tests/unit/__parseTriggerSpecs.js:79:    it('preserves whitespace in string literals in filters', function () {
+test/tests/unit/__parseTriggerSpecs.js:85:    it('parses multiple events with different modifiers', function () {
+test/tests/unit/__parseTriggerSpecs.js:94:    it('parses every trigger', function () {
+test/tests/unit/__parseTriggerSpecs.js:101:    it('parses every trigger with a filter after the interval', function () {
+test/tests/unit/__parseTriggerSpecs.js:110:    it('handles empty string', function () {
+test/tests/unit/__parseTriggerSpecs.js:115:    it('handles whitespace only', function () {
+test/tests/unit/__parseTriggerSpecs.js:120:    it('throws on unterminated filter', function () {
+test/tests/unit/__parseTriggerSpecs.js:126:    it('preserves commas inside filter', function () {
+test/tests/unit/__parseTriggerSpecs.js:133:    it('parses complex trigger spec', function () {
+test/tests/unit/__parseTriggerSpecs.js:146:    it('parses double-quoted value with comma', function () {
+test/tests/unit/__parseTriggerSpecs.js:153:    it('parses single-quoted value with comma', function () {
+test/tests/unit/__parseTriggerSpecs.js:159:    it('parses quoted value with trailing modifier', function () {
+test/tests/unit/__parseTriggerSpecs.js:166:    it('parses quoted value among multiple specs', function () {
+test/tests/unit/__parseTriggerSpecs.js:174:    it('parses quoted value combined with filter', function () {
+test/tests/unit/__parseTriggerSpecs.js:181:    it('parses mixed double and single quoted specs', function () {
+test/tests/unit/__parseTriggerSpecs.js:190:    it('parses double-quoted key', function () {
+test/tests/unit/__parseTriggerSpecs.js:195:    it('parses single-quoted key', function () {
+test/tests/unit/__parseTriggerSpecs.js:200:    it('parses quoted key with space', function () {
+test/tests/unit/__parseTriggerSpecs.js:205:    it('parses quoted dotted key literally', function () {
+test/tests/unit/__parseTriggerSpecs.js:211:    it('parses single-quoted dotted key literally', function () {
+test/tests/unit/__parseTriggerSpecs.js:217:    it('parses bare dotted key as nested', function () {
+test/tests/unit/__parseTriggerSpecs.js:224:    it('preserves commas inside parens in filter', function () {
+test/tests/unit/__parseTriggerSpecs.js:231:    it('preserves commas inside braces in filter', function () {
+test/tests/unit/__parseTriggerSpecs.js:237:    it('preserves commas inside regex in filter', function () {
+test/tests/unit/__parseTriggerSpecs.js:245:    it('skips leading commas', function () {
+test/tests/unit/__parseTriggerSpecs.js:251:    it('skips trailing commas', function () {
+test/tests/unit/__parseTriggerSpecs.js:257:    it('skips multiple consecutive commas', function () {
+test/tests/unit/__parseTriggerSpecs.js:266:    it('preserves > inside hyperscript value (CSS child combinator)', function () {
+test/tests/unit/__parseTriggerSpecs.js:273:    it('preserves comma inside hyperscript value', function () {
+test/tests/unit/__parseTriggerSpecs.js:280:    it('preserves comma inside from:<.../> selector list', function () {
+test/tests/unit/__parseTriggerSpecs.js:287:    it('preserves comma and space inside from:<.../> selector list', function () {
+test/tests/unit/__parseTriggerSpecs.js:294:    it('preserves both > and comma in hyperscript value', function () {
+test/tests/unit/__parseTriggerSpecs.js:302:    it('parses two specs each with hyperscript value', function () {
+test/tests/unit/__initializeTriggers.js:17:    it('basic trigger should work', function() {
+test/tests/unit/__initializeTriggers.js:24:    it('once should only trigger once', function() {
+test/tests/unit/__initializeTriggers.js:33:    it('default trigger for button is click', function() {
+test/tests/unit/__initializeTriggers.js:40:    it('default trigger for form is submit', function() {
+test/tests/unit/__initializeTriggers.js:47:    it('default trigger for input is change', function() {
+test/tests/unit/__initializeTriggers.js:54:    it('default trigger for select is change', function() {
+test/tests/unit/__initializeTriggers.js:61:    it('default trigger for textarea is change', function() {
+test/tests/unit/__initializeTriggers.js:68:    it('delay modifier delays execution', function(done) {
+test/tests/unit/__initializeTriggers.js:79:    it('delay modifier resets on subsequent triggers', function(done) {
+test/tests/unit/__initializeTriggers.js:90:    it('throttle modifier limits execution frequency', function(done) {
+test/tests/unit/__initializeTriggers.js:103:    it('target modifier filters events by target selector', function() {
+test/tests/unit/__initializeTriggers.js:113:    it('consume modifier stops event propagation', function() {
+test/tests/unit/__initializeTriggers.js:128:    it('changed modifier only triggers when value changes', function() {
+test/tests/unit/__initializeTriggers.js:144:    it('event filter evaluates condition', function() {
+test/tests/unit/__initializeTriggers.js:159:    it('from modifier listens on different element', function() {
+test/tests/unit/__initializeTriggers.js:177:    it('multiple triggers separated by comma', function() {
+test/tests/unit/__initializeTriggers.js:188:    it('a trigger cancels a pending delayed trigger', async function() {
+test/tests/unit/__initializeTriggers.js:200:    it('a trigger cancels a pending throttled trigger', async function() {
+test/tests/unit/__initializeTriggers.js:210:    it('a filtered trigger does not cancel a pending delayed trigger', async function() {
+test/tests/unit/__initializeTriggers.js:219:    it('polling does not cancel a pending delayed trigger', async function() {
+test/tests/unit/__initializeTriggers.js:230:    it('every trigger polls at interval', async function () {
+test/tests/unit/__initializeTriggers.js:237:    it('revealed trigger fires once on revealed', function() {
+test/tests/unit/__initializeTriggers.js:245:    it('revealed trigger fires multiple times on on intersection', function() {
+test/tests/unit/__initializeTriggers.js:272:        it('passes threshold modifier to IntersectionObserver', function() {
+test/tests/unit/__initializeTriggers.js:278:        it('passes root modifier to IntersectionObserver', function() {
+test/tests/unit/__initializeTriggers.js:285:        it('passes both root and threshold modifiers', function() {
+test/tests/unit/__initializeTriggers.js:293:        it('passes empty options when no modifiers given', function() {
+test/tests/unit/__initializeTriggers.js:300:        it('from: modifier observes the from element, not the trigger element', function() {
+test/tests/unit/__initializeTriggers.js:317:        it('from: modifier with threshold passes both to IntersectionObserver', function() {
+test/tests/unit/__handleTriggerEvent.js:11:    it('returns early if element not connected', async function () {
+test/tests/unit/__handleTriggerEvent.js:19:    it('returns early if modifier key click on a link', async function () {
+test/tests/unit/__handleTriggerEvent.js:28:    it('does not return early if modifier key click on a non-link', async function () {
+test/tests/unit/__handleTriggerEvent.js:37:    it('prevents default when shouldCancel returns true', async function () {
+test/tests/unit/__handleTriggerEvent.js:46:    it('resolves target from ctx.target', async function () {
+test/tests/unit/__handleTriggerEvent.js:54:    it('collects form data from element', async function () {
+test/tests/unit/__handleTriggerEvent.js:62:    it('applies hx-vals to body', async function () {
+test/tests/unit/__handleTriggerEvent.js:70:    it('applies ctx.values to body', async function () {
+test/tests/unit/__handleTriggerEvent.js:79:    it('ctx.values override form data', async function () {
+test/tests/unit/__handleTriggerEvent.js:88:    it('strips anchor from action', async function () {
+test/tests/unit/__handleTriggerEvent.js:95:    it('stores anchor separately from action', async function () {
+test/tests/unit/__handleTriggerEvent.js:102:    it('returns early if htmx:config:request cancelled', async function () {
+test/tests/unit/__handleTriggerEvent.js:110:    it('executes javascript when action starts with js:', async function () {
+test/tests/unit/__handleTriggerEvent.js:118:    it('executes javascript when action starts with javascript:', async function () {
+test/tests/unit/__handleTriggerEvent.js:127:    it('GET on form element includes form data in query params', async function () {
+test/tests/unit/__handleTriggerEvent.js:134:    it('DELETE on form element includes form data in query params', async function () {
+test/tests/unit/__handleTriggerEvent.js:142:    it('GET on element inside form excludes enclosing form data', async function () {
+test/tests/unit/__handleTriggerEvent.js:151:    it('DELETE on element inside form excludes enclosing form data', async function () {
+test/tests/unit/__handleTriggerEvent.js:160:    it('sets body to null for GET requests', async function () {
+test/tests/unit/__handleTriggerEvent.js:167:    it('sets body to null for DELETE requests', async function () {
+test/tests/unit/__handleTriggerEvent.js:175:    it('POST on element inside form includes form data in body', async function () {
+test/tests/unit/__handleTriggerEvent.js:183:    it('PUT on element inside form includes form data in body', async function () {
+test/tests/unit/__handleTriggerEvent.js:191:    it('PATCH on element inside form includes form data in body', async function () {
+test/tests/unit/__handleTriggerEvent.js:199:    it('converts body to URLSearchParams for POST', async function () {
+test/tests/unit/__handleTriggerEvent.js:209:    it('keeps multipart form data as FormData', async function () {
+test/tests/unit/__handleTriggerEvent.js:217:    it('stores form in ctx.request', async function () {
+test/tests/unit/__handleTriggerEvent.js:225:    it('stores submitter in ctx.request', async function () {
+test/tests/unit/__handleTriggerEvent.js:234:    it('keeps multipart form data as FormData when form enctype is multipart/form-data', async function () {
+test/tests/unit/__handleTriggerEvent.js:242:    it('hx-encoding takes precedence over form enctype', async function () {
+test/tests/unit/__handleTriggerEvent.js:251:    it('sets credentials to same-origin', async function () {
+test/tests/unit/__handleTriggerEvent.js:258:    it('appends to existing query string with &', async function () {
