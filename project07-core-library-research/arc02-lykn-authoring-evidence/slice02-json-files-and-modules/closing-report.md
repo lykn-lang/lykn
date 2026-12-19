@@ -3,6 +3,13 @@
 CC proposes done for independent review. No CDC acceptance or operator
 source-shape approval is claimed.
 
+Closure update, 2026-12-18. The original CC report below is retained.
+Sol 6.1 High subsequently accepted all three active rows in
+[independent verification](cdc-verification.md), with a second
+66/66 final replay in the requested formatter sequence. The
+[retrospective](cdc-retrospective.md) carries the observed method
+limitations and source-review responsibility into Arc02.
+
 ## Scope and pins
 
 AT-01 uses release/0.6.x source

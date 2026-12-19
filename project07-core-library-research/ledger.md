@@ -1,5 +1,12 @@
 # Project07 ledger
 
+2026-12-18: [Arc02 S02](arc02-lykn-authoring-evidence/slice02-json-files-and-modules/cdc-verification.md)
+independently accepts FM-01/02/05F on the refreshed compiler/Book
+condition, including 66/66 final evaluations and the ordered
+independent repeat. S03 owns queued original module rows. Full
+AE/P criteria, YAML document and resource gates, research synthesis,
+guide/book/human judgments and library handoffs remain open.
+
 2026-11-20. The native compiler binding prerequisite has independent
 source and runtime evidence at `698a6ece`. Public Source parity,
 qualified ADT composition, decoder re-pin, JSON/YAML research, guides,

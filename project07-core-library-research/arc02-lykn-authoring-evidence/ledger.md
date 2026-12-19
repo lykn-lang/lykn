@@ -4,6 +4,14 @@
 module/async evidence. AE-02 requires both deliveries, and AE-03/04
 require their original evidence components. AE-05/06 remain open.
 
+2026-12-18: [S02 independently closed](slice02-json-files-and-modules/cdc-verification.md)
+all three file criteria. The replacement specimen passes 66/66 and
+the ordered independent repeat. Original interface, reference loading,
+formatter and harness observations remain recorded. AE-02 requires
+queued S03, AE-03/04 retain the remaining tasks and overall synthesis,
+AE-05 retains the actual operator disposition, and AE-06 the full
+finding/owner walk. No new AE row changes status.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | AE-01 | JSON value, domain decoder and guard behavior are characterized | S01 native and public probes, typed controls, explicit limitations and diagnostics | correctness-grade | L-01–04, AT-02 | done | [Reproduced S01](slice01-json-value-and-decoder/cdc-verification.md), including six actual nested failures and open correction owners |

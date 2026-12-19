@@ -2,8 +2,8 @@
 project: project07-core-library-research
 arc: arc02-lykn-authoring-evidence
 slice: slice02-json-files-and-modules
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: [slice01-json-value-and-decoder]
 ---
 
@@ -46,6 +46,19 @@ the original nine without changing them. The
 amendment and distinct first-authoring versus stronger replacement
 condition. [Iteration02](cc-prompt-iteration02.md) owns actual first
 answer evaluation, formatting, correction and final file evidence.
+
+2026-12-18 independent closure. CC evidence is committed at `732a3d5d`.
+Sol 6.1 High [accepted FM-01, FM-02 and FM-05F](cdc-verification.md)
+for the exact replacement specimen. Both independently replayed
+final conditions pass 66/66, including the supplementary ordered
+formatter replay. The initial exclusive-create answer passes 54/66
+against the stronger matrix and all 54 applicable original-interface
+cells; both initial and final observations remain retained.
+See the [closing report](closing-report.md) and
+[retrospective](cdc-retrospective.md). Partial first reference
+loading, the actual formatter sequence and retained harness limitations
+remain evidence for Arc02. S03 and all higher-scale and human gates
+remain open.
 
 This open set is prepared and unissued. Qualified ADT design now proceeds
 in Project03 Arc04 following operator source review. Before activating this

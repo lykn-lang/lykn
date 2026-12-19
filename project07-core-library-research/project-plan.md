@@ -1,7 +1,7 @@
 ---
 project: project07-core-library-research
 status: active
-version: "1.37"
+version: "1.38"
 planned-release: null
 depends-on: []
 blocks: []
@@ -18,6 +18,15 @@ uses refreshed toolchain and Book pins. The
 remains queued for imported ADT work, preserving its original FM rows
 and denominator. Project03 retains compiler/ADT and selective-emission
 responsibilities, and all eight P criteria remain open.
+
+2026-12-18 closure: [Arc02 S02](arc02-lykn-authoring-evidence/slice02-json-files-and-modules/closing-report.md)
+is independently accepted for AT-01 JSON file research. Existing
+and new distinct destinations, the exact key/value edit, and all
+seven read/parse failure cases compose across both native modes,
+public Source and both formatter forms. The first response and all
+observed limitations survive. The separate S03 module trial, YAML
+document research, final synthesis, reference and human review and
+the subsequent library projects retain their existing gates.
 
 Final compiler prerequisite checkpoint2026-11-14: Arc05 S10 all six TK/BS-10
 independently accepted at a170, including separate root metadata PASS. All
@@ -538,6 +547,13 @@ CDC records CC's Python aggregation deviation and supplies an independent Lykn a
 authoring evaluation remains Arc02.
 
 ## Version History
+
+- 2026-12-18 v1.38: Arc02 S02 closes independently with a replacement
+  specimen and original authoring observations. File research advances;
+  no project-level row or module/document gate closes.
+- 2026-12-18 v1.37: Operator-authorized split of Arc02 S02 into active
+  AT-01 file research and queued S03 AT-04 module research. Pin current
+  release, Deno and Book; retain all original commitments.
 
 - 2026-11-14 v1.36: Carry S10 a170 independently validated native keyword
   prerequisite repair and separate root metadata PASS; preserve actual research/JSON/
