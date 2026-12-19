@@ -1,5 +1,18 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**Parametric roadmap added, 2026-12-19.** The later library candidates below
+now have concrete Project11 planning owners:
+[Arc03 type contract](../arc03-parametric-type-contract/arc-plan.md),
+[Arc04 local parametric ADTs](../arc04-local-parametric-adts/arc-plan.md),
+[Arc05 parametric callables and module interfaces](../arc05-parametric-callables-and-modules/arc-plan.md),
+and [Arc06 Option/Result and propagation](../arc06-option-result-and-propagation/arc-plan.md).
+The last arc preserves the existing Arc02 API proposal and adds a concrete
+local propagation proof that can proceed before generics. Its typed shared
+library and imported propagation consume the applicable Arcs04–05 results.
+The original compiler sequence and accepted local/imported-ADT work remain
+inputs. Project03 owns receiving compiler scopes; Project11 owns design and
+composed acceptance. All four new arcs are planned.
+
 **S26 compiler and Book promoted, 2026-12-15.**
 The [promotion receipt](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/promotion-receipt.md)
 records release `425d4c2d` and Book `72fd7b4b` for the direct `:any`
