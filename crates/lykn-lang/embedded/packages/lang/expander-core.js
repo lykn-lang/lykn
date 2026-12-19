@@ -36,6 +36,7 @@ import {
   kernelParameterNames,
 } from './binding.js';
 import { atOccurrencePath } from './lexical-regions.js';
+import { copySourceFormalOrigin, markSourceFormalOrigins, sourceFormalNames } from './source-formal-origins.js';
 import { createGeneratedNameAllocator, physicalIdentifierKeys } from './identifier.js';
 import { consumeFunctionBody, deferredFunctionBody, deferFunctionBody } from './deferred-function-body.js';
 import { markGroupedMutationStatement } from './grouped-mutation-statement.js';
@@ -895,9 +896,11 @@ function cloneOccurrenceSyntax(node) {
       isExpandedHostCall(node) || directResultBlocks.has(node) ||
       returnOperandValues.has(node)) return node;
   if (Array.isArray(node)) return node.map(cloneOccurrenceSyntax);
-  if (node.type === "list") return { ...node, values: node.values.map(cloneOccurrenceSyntax) };
-  if (node.type === "cons") return { ...node, car: cloneOccurrenceSyntax(node.car), cdr: cloneOccurrenceSyntax(node.cdr) };
-  return { ...node };
+  const copy = node.type === "list" ? { ...node, values: node.values.map(cloneOccurrenceSyntax) }
+    : node.type === "cons" ? { ...node, car: cloneOccurrenceSyntax(node.car), cdr: cloneOccurrenceSyntax(node.cdr) }
+    : { ...node };
+  copySourceFormalOrigin(node, copy);
+  return copy;
 }
 
 /** Materialize one deferred input occurrence without lending its capabilities
@@ -911,6 +914,7 @@ function cloneDeferredOccurrenceSyntax(root) {
     const cloned = node.type === "list" ? { ...node, values: node.values.map(copy) }
       : node.type === "cons" ? { ...node, car: copy(node.car), cdr: copy(node.cdr) }
       : { ...node };
+    copySourceFormalOrigin(node, cloned);
     const host = hostReferenceOf(node);
     if (host !== undefined) markHostReference(cloned, host);
     const privateAtom = compilerPrivateAtomInfo(node);
@@ -2339,6 +2343,10 @@ export function expandExpr(form, env = EMPTY_ENV) {
 
 function expandAt(form, env, use, computedMemberCallRequest = null,
   directCallArgumentRequest = null, resultSlot = RESULT_SLOT.SINGLE) {
+  // A lowered default or computed binding key still executes in the source
+  // clause's parameter scope, even when its generated parent is a block.
+  const formalNames = sourceFormalNames(form);
+  const occurrenceEnv = formalNames ? extendEnv(env, formalNames) : env;
   // Propagate the sanctioned-kernel mark across expansion: if the input was
   // sanctioned (compiler-produced kernel), so is the output — even though the
   // inner walk rebuilds nodes (e.g. `expand-binding` returns a fresh list).
@@ -2347,7 +2355,7 @@ function expandAt(form, env, use, computedMemberCallRequest = null,
   const sanctioned = isKernel(form);
   const result = expandExprInner(
     form,
-    env,
+    occurrenceEnv,
     use,
     computedMemberCallRequest,
     directCallArgumentRequest,
@@ -2440,10 +2448,13 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         (hint ? `; did you mean '${hint}'?` : ''),
       );
     }
-    const stripped = prepareSourceDiscardBindings({
+    let stripped = prepareSourceDiscardBindings({
       type: 'list',
       values: [{ type: 'atom', value: kernelForm }, ...form.values.slice(1)],
     });
+    if (["function", "function*", "=>"].includes(kernelForm)) {
+      stripped = markSourceFormalOrigins(stripped, cloneOccurrenceSyntax, replaceArrayPath);
+    }
     markKernel(stripped);
     const kernelEnv = env.qualifiedCallValidation
       ? { ...env, qualifiedCallValidation: false }
@@ -2496,6 +2507,9 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   // the kernel form directly and skip macro expansion.
   const surfaceHead = formHead(head);
   if (surfaceHead !== null && !isKernel(form)) {
+    if (FUNCTION_FAMILY.has(surfaceHead)) {
+      form = markSourceFormalOrigins(form, cloneOccurrenceSyntax, replaceArrayPath);
+    }
     const astNode = classifySurfaceForm(surfaceHead, form.values.slice(1));
     if (astNode) {
       if ((astNode.type === "MultiSet" || astNode.type === "MultiSwap") &&

@@ -1,0 +1,5 @@
+(macro suspend (value) `(await ,value))
+(async (func choose
+  (:args ((object (default :any value (suspend (Promise:resolve 7))))) :body value)
+  (:args (:string value :string other) :body value)))
+(console:log (await (choose (obj))))

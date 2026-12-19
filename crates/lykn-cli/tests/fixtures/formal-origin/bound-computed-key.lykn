@@ -1,0 +1,2 @@
+(kernel:function lookup (async (object (alias (computed (async 5)) answer))) (return answer))
+(console:log (lookup (fn (:number ignored) "answer") (obj :answer 41)))

@@ -696,6 +696,11 @@ function paramListNames(list) {
   return out;
 }
 
+/** Typed source parameter-list projection shared with formal expansion. */
+export function sourceParameterNames(list) {
+  return paramListNames(list);
+}
+
 function kernelFunctionNames(args) {
   if (args[0]?.type === "list") return kernelParamNames(args[0]);
   const out = args[0]?.type === "atom" && args[0].value !== "_"

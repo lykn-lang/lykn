@@ -1,0 +1,2 @@
+(bind run (fn () (obj :await 7)))
+(console:log (JSON:stringify (run)))

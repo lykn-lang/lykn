@@ -1,0 +1,5 @@
+(async (func choose
+  (:args ((array (default :any value (async (fn () (await (Promise:resolve 7)))))) :function async) :body value)
+  (:args (:string value :string other :string third) :body value)))
+(bind selected (await (choose #a() (fn (:function f) f))))
+(console:log (selected))

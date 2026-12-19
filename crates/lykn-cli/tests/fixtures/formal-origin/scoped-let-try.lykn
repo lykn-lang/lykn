@@ -1,0 +1,4 @@
+(bind run (async (fn ()
+  (let (value (await (Promise:resolve 7)))
+    (try value (finally (console:log "cleanup")))))))
+(console:log (await (run)))

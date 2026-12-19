@@ -1,0 +1,5 @@
+(async (func choose
+  (:args ((object (default :function value (async (fn () (await (Promise:resolve 7))))))) :body value)
+  (:args (:function async :string other) :body other)))
+(bind run (await (choose (obj))))
+(console:log (await (run)))
