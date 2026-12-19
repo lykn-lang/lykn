@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice04-request-synchronization-and-abort
 status: active
-version: "1.6"
+version: "1.7"
 ---
 
 # Request synchronization, cancellation and resource ownership
@@ -18,6 +18,14 @@ remains the only source home. No new worktree, push, integration, rebase, remote
 CI, dependency/tool repin, other arc or Arc04 execution.
 
 ## Current assignment and staged delivery
+
+Timing source82edfaa is now frozen with successful exact-tree make check0
+(1784 tests/486 documentation blocks,15 doc skips). Independent source/normal
+chain review and actual backend protocol reproduction pass at bounded scope;
+root's first upstream ESM15-profile native run passed. Three timing modes remain
+due; all eight RF stay OPEN. [Two-doc preparation](cc-prompt-iteration07.md) owns
+scratch replacements only until all dependent native/doc review is clear, then
+only README.md/UPSTREAM.md. Source/product code and every served root stay frozen.
 
 Production source8edc648f/treea2c16768 now has independently reviewed confirmation/
 timeout/error/finally source and normal emission; no code return requested.
@@ -178,6 +186,10 @@ IAB dialog API and directed marker/reprocess and live-resource boundaries. Same
 source-only/closure/cell/async/lint disciplines apply; no compiler change assumed.
 
 ## Version history
+
+- 2026-12-18 v1.7 — Freeze82edfaa, record actual exact-tree full check0 and first
+  timing native mode while other three remain due; prepare only two source docs
+  in scratch in parallel. No row closure, return-budget change or publication.
 
 - 2026-12-18 v1.6 — Preserve the completed four-mode queue native matrix while
   final raw reconciliation proceeds; root requests all prior candidate ESM
