@@ -1,0 +1,3 @@
+a615a252207cda37cce7df0c75f3b39977fca9be9b03c5b58b5c75b25a6ec4a9  /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part3/chapter17/4-error-handling.md
+46e5bf8890e38ac955d101130fbc50f5e568c555281d14da7c95d3067b219ff1  /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part5/chapter25/2-json.md
+b1c7881c5d1b49f82632adbade37745f844b4f91171c52e584f88ae40f3215da  /Users/oubiwann/lab/lykn/.worktrees/book-named-options-fs/src/part6/chapter28/3-file-system.md

@@ -74,3 +74,12 @@ The source example contract assumes distinct files. It does not
 establish identity checks, symlink protection, atomicity or durability.
 The async macros insert await in the caller and cannot provide a
 first-class host promise. Use direct Deno calls for that purpose.
+
+## Correction to the fence count
+
+The earlier 25-skipped statement used the prior await-only count.
+The final independent extractor reports 185 files, 484 executable
+blocks and 29 skipped blocks. The runner reports 484 passed and zero
+failed. Four new contextual listings account for the increase in skips.
+The independent reviewer verified all four literal extracts. The
+original statement and raw receipts remain preserved above.

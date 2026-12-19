@@ -1,0 +1,24 @@
+# Independent Book filesystem execution receipt
+
+Book HEAD 33abd0697ae2aba797a30240b2accbb018ab1ee6; tree d633af445d756a89134210fcd94f3851e5279fc0; tracked clean before/after.
+Source archive 77db2b42e51b0acbcc1eafeb650a7155a8baf489; tree 91cb356fdf7b6c42f23e768e37a0a96ae6a626cc. Created with git archive into this isolated scratch; own actual producer stages target/fs/current/fs.
+CLI /private/tmp/p15-final-fs-book-bin/lykn SHA256 336897eadf4849f7526fbb071da47eb53ae7056c98f5c7188f9a188a76b3b911.
+Esbuild /Users/oubiwann/lab/lykn/lang/.worktrees/native-esbuild-controls/target/lykn/tools/esbuild-0.25.5/bin/esbuild SHA256 b26c07a69bc734c1661ee3180bc2a8b71ee860826a866393e94c519cda46fe1f; source ea453bf687c8e5cf3c5f11aae372c5ca33be0c98.
+Deno2.9.6; V8 15.0.245.2-rusty; TS6.0.3; mdbook0.5.3; Lykn0.6.0; darwin/aarch64.
+
+Literal extraction: awk each lisp,skip fence in JSON lesson => examples/surface/book-json-{1,2}.lykn; filesystem lesson => book-fs-{1,2}.lykn. Both JSON extractions cmp equal accepted increment-json-{sync,async}.lykn. Native compile command: CLI compile examples/surface/NAME.lykn -o NAME.native.mjs. Public driver is Lykn-authored and native-compiled, imports actual archive packages/lang/mod.js and expander.js. Deno --no-prompt --cached-only --config project.json --allow-read --allow-write public-driver.mjs ABS_SOURCE ABS_OUTPUT. All four extracts compile by both paths.
+
+Producer command uses documented recipe with these pins and darwin/aarch64; producer-retry.log proves actual current delivery. Original archive project config retained as project.original.json; scratch project.json maps source lang/browser/testing entries for whole-Book fences, not a replacement producer/library.
+Whole Book: CLI test --docs ABS_BOOK/src --fence lisp from this scratch => 185 files, 484 blocks, 29 skip markers; 484 pass/0 fail.
+Book checkout: make test-build => fmt/clippy plus 15 tests pass. mdbook build -d ABS_SCRATCH/render => actual configured EPUB and HTML. Six excerpts and navigation retained.
+Observer: CLI compile observer.lykn -o observer.mjs; deno run --no-prompt --cached-only --config project.json --allow-read --allow-write observer.mjs. Four routes each complete recursive tree/own-key, original source bytes, return destination; five failure cases malformed/array/null/nonnumeric/missing each checks observed failure, both paths, original cause and sentinel preservation. Two negative controls ensure equality oracle rejects missing keys and unchanged n. Observer emitted JS inspected for actual loops.
+CLI controls: bash cli-controls.sh. Exact documented narrow permissions for sync+async positive and denied read/write; byte native/public and actual CLI exact byte copy plus existing-destination refusal and unchanged destination; read alias native/public/CLI fixture outputs equal. Two additional public read-denial controls retain sentinel, log NotCapable.
+
+# Failure provenance
+
+1. Initial full fence invoked in Book checkout produced all fences then failed because no project.json; fences.log retained. Corrected invocation from owned archive scratch mapped actual source packages; fences-retry.log is successful full gate. No Book config/source mutation.
+2. Initial producer supplied aarch64-apple-darwin instead of documented Deno darwin/aarch64; rejected before delivery, producer.log retained. Successful retry uses darwin/aarch64.
+3. Native macro compilation in scratch initially returned I/O error: Operation not permitted (os error 1). Plain driver compile worked. Same four literal native/public compile loop passed with sandbox escalation. No source change or weaker compiler path substituted.
+4. Initial configured EPUB render failed downloading existing Creative Commons badge DNS in sandbox; render.log retained. Unchanged configured render passed with network escalation; render-retry.log retained. Both real outputs inspected.
+5. Reviewer-created observer initial fn and func arguments omitted required :any annotations; initial source and compiler retry logs retained. Next bare set! binding rejected; replaced with local object state. Next reviewer used JavaScript-like .sort/.every/.includes and C-style for: emitted syntax error observed in observer-retry3.log. Corrected observer uses colon methods, for-of, typed formals and property assignment. observer-retry4.log and observer-final.log pass; final adds two equality negative controls. These are reviewer harness setup failures, not accepted Book defects. Native analyzer unused warnings on names used inside for-of remain warnings; emitted loops and filesystem sentinels inspected.
+6. The CC narrative originally reports 25 skipped; exact final source extractor reports 29 (four added contextual listings). Notified parent for append-only evidence correction. CDC uses 29, and executes all four added listings independently.

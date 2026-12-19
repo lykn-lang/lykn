@@ -1,0 +1,12 @@
+d7e39a9d38618500aa5b08a932c97524751160cacb27221915abcf72eb19c0ef  cdc-source-api-cc-hashes.log
+bb7f9b1c45e546dc4f21e35f97e8e29b037e97ae2e2dc692f714ddc4613dfe0c  cdc-source-api-changed-paths.log
+07bf6b4daf61c14bdcc1963e316672617e0ea8bbc8329b79b8c5ddb2e587b448  cdc-source-api-cited-paths.log
+03f67cd2873cb2454bd9004788d63e6f1e638cb1d96b3aeb2d0810559767637c  cdc-source-api-command-proof.tar.gz
+4f3bf1c7b8e421329a06f98729335907d816d117199be64fa9f52b9894acc769  cdc-source-api-doc-hashes.log
+fbf60d7965e9f87e86de21483faae86c6766513316fbd78866d8687a1c01f95a  cdc-source-api-files-after.log
+b858799031bc57fe1b61da6bedd81bd39852812cfc1b1845e182bb3436b989ee  cdc-source-api-input-before.log
+1e4a6f3712abd50dfe103df72ee61cb00ecc627e1d645a424d1f6fef5b47cb31  cdc-source-api-make-check.log
+50c044c4814e7b92885fcfe75bbd22f61d8edb5f0e6a8343bd74637aadec903f  cdc-source-api-package-proof.tar.gz
+791b6b388193ad0a6df967b647210ab5ee64f5950255b1794cb8f9a4293a3ccf  cdc-source-api-payload-size.log
+849e0209dbeb72405c94e127be562a5aa85cf918b46af99a83cfb46bbd7d239b  cdc-source-api-representative.log
+c05cd1e0576412c2a727c1a3e619b6b24e9c910f7b0d1e0f5fa154f1cd4600c9  cdc-source-api-tool-hashes.log

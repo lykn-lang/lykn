@@ -1,0 +1,4 @@
+22:1: warning: unused binding 'before'
+  suggestion: prefix with underscore: _before
+sync literal source passed, all keys retained
+async literal source passed, all keys retained

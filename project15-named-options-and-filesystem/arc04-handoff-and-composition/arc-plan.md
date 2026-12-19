@@ -90,3 +90,9 @@ Activate BF-01–03 on that actual source and final Book branch.
 S04 source API-documentation leg can advance separately with
 accepted compiler/library source before final Book completion.
 Final handoff and project closure wait for both.
+
+Final Book S03 closed at `33abd069`, source/API component
+accepted at `746202ca`, both published on dedicated task branches.
+The [final Project07 handoff](slice04-composition-handoff/project07-handoff.md)
+and [API impact](slice04-composition-handoff/api-impact.md) are
+prepared for independent exact final review.

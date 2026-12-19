@@ -1,0 +1,3 @@
+b2bc30ebcd2ceebc00abd54a5cf075d8586bdcd8ee384498afeadd675869ddde  cdc-raw-proof.tar.gz
+1bc578772becff98ffc4932eae4b9dac3098de8fdd0f3fdd71b59795cbbd62b6  cdc-execution-receipt.md
+dbdf9a2c3d9b74d7c26227d57ed3ca32bcb8b333306064a708296caed277d2fe  cdc-source-sha256.txt

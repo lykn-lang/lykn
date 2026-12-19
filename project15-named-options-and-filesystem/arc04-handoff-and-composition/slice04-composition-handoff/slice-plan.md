@@ -38,6 +38,17 @@ harnesses. Independent source/API review active.
 Original source API diff retains context whitespace; the
 authored whitespace gate excludes that raw capture only.
 
+Exact source documentation component independently accepted and
+task branch published at `746202ca`. See
+[source API verification](cdc-source-api-verification.md).
+Final filesystem Book independently accepted and published at
+`33abd069`; [Book closure](../slice03-filesystem-book/closing-report.md).
+The final [API impact](api-impact.md) and [Project07 handoff](project07-handoff.md)
+are prepared from these exact accepted refs; final independent
+handoff/closure review remains.
+Current independent source canonical raw log retains its original
+blank line at EOF; authored whitespace gate excludes that capture.
+
 Produce actionable handoff addressed to the conversation
 `Investigate Deno JSON YAML support`, explaining how to use the
 actual optional fs package in its Project07 JSON authoring work.

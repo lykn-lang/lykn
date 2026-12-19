@@ -2,8 +2,8 @@
 project: project15-named-options-and-filesystem
 arc: arc04-handoff-and-composition
 slice: slice03-filesystem-book
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 depends-on: [slice02-await-and-named-options-book, arc02-await-context-validation, arc03-named-options-fs/slice04-write-file-and-composition]
 ---
 
@@ -64,3 +64,6 @@ CC proposed BF-01–03 done at exact Book
 Three source hashes matched; [actual BF report](artifacts/filesystem-final/cc-results.md)
 contains literal staged file/JSON and full Book/cold render evidence.
 Independent Sol Book review lease active.
+
+Exact final Book independently accepted and task branch
+published. See [closing report](closing-report.md).
