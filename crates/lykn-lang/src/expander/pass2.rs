@@ -136,7 +136,7 @@ fn expand_expr(
                 if !bound && let Some(macro_def) = env.get(head_name) {
                     let args = &current_values[1..];
                     current = if macro_def.js_body.starts_with("__surface_macro__") {
-                        deno.eval_surface_macro(head_name, args)?
+                        deno.eval_surface_macro(&macro_def.name, args)?
                     } else {
                         deno.eval_macro(&macro_def.js_body, args)?
                     };

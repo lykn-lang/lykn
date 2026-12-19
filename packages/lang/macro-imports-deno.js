@@ -414,8 +414,9 @@ export function pass0ImportMacros(forms, { filePath, compilationStack, resolveSp
       if (binding.type === 'atom') {
         importedName = binding.value;
         localName = binding.value;
-      } else if (binding.type === 'list' && binding.values.length >= 2 &&
-                 binding.values[0].type === 'atom' && binding.values[0].value === 'as') {
+      } else if (binding.type === 'list' && binding.values.length === 3 &&
+                 binding.values[0].type === 'atom' && ['alias', 'as'].includes(binding.values[0].value) &&
+                 binding.values[1].type === 'atom' && binding.values[2].type === 'atom') {
         importedName = binding.values[1].value;
         localName = binding.values[2].value;
       } else {

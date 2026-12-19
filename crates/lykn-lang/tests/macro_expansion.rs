@@ -100,6 +100,93 @@ fn expand_local_macro_from_encoded_file_url_path() {
 }
 
 #[test]
+fn explicit_macro_exports_preserve_alias_identity_and_private_scope() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    std::fs::write(
+        dir.join("a.lykn"),
+        "(macro helper () `40)\n(export (macro echo () `40))\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("b.lykn"), "(export (macro echo () `42))\n").unwrap();
+    let source = dir.join("main.lykn");
+    let forms = reader::read("(import-macros \"./a.lykn\" ((alias echo fs:echo)))\n(import-macros \"./b.lykn\" ((as echo other)))\n(fs:echo) (other)").unwrap();
+    let result = expander::expand(forms, Some(&source), None).unwrap();
+    assert!(matches!(
+        &result[..],
+        [
+            SExpr::Number { value: 40.0, .. },
+            SExpr::Number { value: 42.0, .. }
+        ]
+    ));
+    for name in ["helper", "missing"] {
+        let forms = reader::read(&format!("(import-macros \"./a.lykn\" ({name}))")).unwrap();
+        assert!(
+            expander::expand(forms, Some(&source), None).is_err(),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn explicit_macro_exports_hide_imported_helpers_and_validate_cached_bindings() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    std::fs::write(dir.join("helper.lykn"), "(export (macro helper () `41))\n").unwrap();
+    std::fs::write(
+        dir.join("a.lykn"),
+        "(import-macros \"./helper.lykn\" (helper))\n(export (macro echo () `41))\n",
+    )
+    .unwrap();
+    let source = dir.join("main.lykn");
+    let forms = reader::read("(import-macros \"./a.lykn\" ((alias echo first)))\n(import-macros \"./a.lykn\" ((as echo second)))\n(first) (second)").unwrap();
+    let result = expander::expand(forms, Some(&source), None).unwrap();
+    assert!(matches!(
+        &result[..],
+        [
+            SExpr::Number { value: 41.0, .. },
+            SExpr::Number { value: 41.0, .. }
+        ]
+    ));
+    let forms = reader::read("(import-macros \"./a.lykn\" (helper))").unwrap();
+    assert!(expander::expand(forms, Some(&source), None).is_err());
+    let forms = reader::read("(import-macros \"./a.lykn\" ((alias echo first)))\n(import-macros \"./a.lykn\" ((as absent second)))").unwrap();
+    assert!(expander::expand(forms, Some(&source), None).is_err());
+}
+
+#[test]
+fn surface_macro_alias_uses_registered_name() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let source = root.join("test/regression/surface-macros/main.lykn");
+    let forms = reader::read(
+        "(import-macros \"./bundled-impl/mod.lykn\" ((as greet hello)))\n(hello name)",
+    )
+    .unwrap();
+    let result = expander::expand(forms, Some(&source), None).unwrap();
+    assert_eq!(result.len(), 1);
+    assert!(
+        matches!(&result[0], SExpr::List { values, .. } if values[0].as_atom() == Some("console.log"))
+    );
+}
+
+#[test]
+fn qualified_macro_alias_leaves_ordinary_member_calls_unchanged() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    std::fs::write(dir.join("fs.lykn"), "(export (macro echo () `41))\n").unwrap();
+    let source = dir.join("main.lykn");
+    let forms = reader::read(
+        "(import-macros \"./fs.lykn\" ((alias echo fs:echo)))\n(fs:echo) (console:log 7)",
+    )
+    .unwrap();
+    let result = expander::expand(forms, Some(&source), None).unwrap();
+    assert!(matches!(&result[0], SExpr::Number { value: 41.0, .. }));
+    assert!(
+        matches!(&result[1], SExpr::List { values, .. } if values[0].as_atom() == Some("console:log"))
+    );
+}
+
+#[test]
 fn expand_deeply_nested_no_macros() {
     let deep = list(vec![
         atom("let"),

@@ -136,7 +136,14 @@ fn convert_runtime_import(form: SExpr) -> SExpr {
 /// the module path string and binding names.
 ///
 /// Returns `(module_path, binding_names)` on success.
-fn validate_import_form(values: &[SExpr]) -> Result<(String, Vec<String>), LyknError> {
+#[derive(Debug, PartialEq, Eq)]
+struct MacroBinding {
+    imported: String,
+    local: String,
+    location: SourceLoc,
+}
+
+fn validate_import_form(values: &[SExpr]) -> Result<(String, Vec<MacroBinding>), LyknError> {
     if values.len() < 3 {
         return Err(LyknError::Read {
             message: "import-macros requires a path and a binding list".to_string(),
@@ -154,9 +161,47 @@ fn validate_import_form(values: &[SExpr]) -> Result<(String, Vec<String>), LyknE
         }
     };
 
-    let binding_names = extract_binding_names(&values[2]);
+    let bindings = parse_macro_bindings(&values[2])?;
 
-    Ok((module_path, binding_names))
+    Ok((module_path, bindings))
+}
+
+fn parse_macro_bindings(form: &SExpr) -> Result<Vec<MacroBinding>, LyknError> {
+    let invalid = |node: &SExpr| LyknError::Read {
+        message: "import-macros: invalid binding form".to_string(),
+        location: node.span().start,
+    };
+    let SExpr::List { values, .. } = form else {
+        return Err(invalid(form));
+    };
+    let mut bindings: Vec<MacroBinding> = Vec::new();
+    for value in values {
+        let (imported, local) = if let Some(name) = value.as_atom() {
+            (name, name)
+        } else if let SExpr::List { values: alias, .. } = value {
+            if alias.len() != 3 || !matches!(alias[0].as_atom(), Some("alias" | "as")) {
+                return Err(invalid(value));
+            }
+            (
+                alias[1].as_atom().ok_or_else(|| invalid(value))?,
+                alias[2].as_atom().ok_or_else(|| invalid(value))?,
+            )
+        } else {
+            return Err(invalid(value));
+        };
+        if bindings.iter().any(|binding| binding.local == local) {
+            return Err(LyknError::Read {
+                message: format!("macro '{local}' already defined"),
+                location: value.span().start,
+            });
+        }
+        bindings.push(MacroBinding {
+            imported: imported.to_string(),
+            local: local.to_string(),
+            location: value.span().start,
+        });
+    }
+    Ok(bindings)
 }
 
 /// A registry/remote scheme whose resolution is owned by Deno / the JSR fetch —
@@ -498,18 +543,9 @@ fn process_single_import(
         });
     }
 
-    // If the module is already cached, pull from the cache.
+    // A cached module uses the same binding validation as a fresh one.
     if let Some(cached) = cache.get(&canonical) {
-        for name in &binding_names {
-            if let Some(m) = cached.macros.get(name) {
-                env.insert(name.clone(), m.clone());
-            } else {
-                return Err(LyknError::Read {
-                    message: format!("import-macros: macro '{name}' not found in module"),
-                    location: SourceLoc::default(),
-                });
-            }
-        }
+        bind_macros(&binding_names, &cached.macros, env, &module_path)?;
         return Ok(cached.runtime_imports.clone());
     }
 
@@ -540,9 +576,12 @@ fn process_single_import(
     // local macros and the caller.
     let module_dir = canonical.parent().unwrap_or(Path::new("."));
     let mut non_surface_forms = Vec::new();
+    let mut surface_exports = std::collections::HashSet::new();
+    let mut has_surface_directive = false;
     for form in &module_forms {
         match extract_surface_macros_directive(form) {
             SurfaceMacrosDirective::Valid { js_rel_path, span } => {
+                has_surface_directive = true;
                 let registered_names =
                     deno.load_surface_macros(module_dir, &js_rel_path)
                         .map_err(|e| LyknError::Read {
@@ -556,6 +595,7 @@ fn process_single_import(
                             location: span.start,
                         })?;
                 for name in registered_names {
+                    surface_exports.insert(name.clone());
                     module_env.insert(
                         name.clone(),
                         super::CompiledMacro {
@@ -587,64 +627,106 @@ fn process_single_import(
     // These are converted to (import ...) and emitted in the consuming file.
     let mut runtime_imports = Vec::new();
     let mut macro_forms = Vec::new();
+    let mut explicit_exports = std::collections::HashSet::new();
+    let mut local_macros = std::collections::HashSet::new();
     for form in non_surface_forms {
         if is_runtime_import(&form) {
             runtime_imports.push(convert_runtime_import(form));
+        } else if let Some(inner) = exported_macro(&form) {
+            if let Some(name) = inner
+                .as_list()
+                .and_then(|v| v.get(1))
+                .and_then(SExpr::as_atom)
+            {
+                explicit_exports.insert(name.to_string());
+            }
+            macro_forms.push(inner.clone());
         } else {
+            if let Some(values) = form.as_list()
+                && values.first().and_then(SExpr::as_atom) == Some("macro")
+                && let Some(name) = values.get(1).and_then(SExpr::as_atom)
+            {
+                local_macros.insert(name.to_string());
+            }
             macro_forms.push(form);
         }
     }
 
     let _remaining = super::pass1::compile_local_macros(macro_forms, deno, &mut module_env)?;
 
+    // Surface registrations are public. In modules with explicit macro exports,
+    // keep local and imported helpers private. Bare-only modules retain the
+    // historical native import behavior.
+    let public_macros = module_env
+        .into_iter()
+        .filter(|(name, _)| {
+            surface_exports.contains(name)
+                || explicit_exports.contains(name)
+                || (explicit_exports.is_empty()
+                    && !has_surface_directive
+                    && local_macros.contains(name))
+        })
+        .collect();
     // Cache the compiled macros and runtime imports for this module.
+    bind_macros(&binding_names, &public_macros, env, &module_path)?;
     cache.insert(
         canonical,
         super::cache::CachedModule {
-            macros: module_env.clone(),
+            macros: public_macros,
             runtime_imports: runtime_imports.clone(),
         },
     );
-
-    // Register the requested macros.
-    for name in &binding_names {
-        if let Some(m) = module_env.get(name) {
-            env.insert(name.clone(), m.clone());
-        } else {
-            return Err(LyknError::Read {
-                message: format!("import-macros: macro '{name}' not found in module"),
-                location: SourceLoc::default(),
-            });
-        }
-    }
-
     Ok(runtime_imports)
 }
 
-/// Extract binding names from the import binding list.
-///
-/// Supports:
-/// - Simple names: `(name1 name2)`
-/// - Aliased names: `((as original alias))` — extracts `alias`
-fn extract_binding_names(bindings: &SExpr) -> Vec<String> {
-    let mut names = Vec::new();
-    if let SExpr::List { values, .. } = bindings {
-        for val in values {
-            match val {
-                a @ SExpr::Atom { .. } => names.push(a.as_atom().unwrap().to_string()),
-                SExpr::List { values: inner, .. } => {
-                    // (as original alias) — extract the alias name.
-                    if inner.len() == 3
-                        && let Some(value) = inner.last().and_then(|e| e.as_atom())
-                    {
-                        names.push(value.to_string());
-                    }
-                }
-                _ => {}
-            }
+fn exported_macro(form: &SExpr) -> Option<&SExpr> {
+    let values = form.as_list()?;
+    let inner = values.get(1)?;
+    let nested = inner.as_list()?;
+    (values.len() == 2
+        && values[0].as_atom() == Some("export")
+        && nested.len() >= 3
+        && nested[0].as_atom() == Some("macro"))
+    .then_some(inner)
+}
+
+fn bind_macros(
+    bindings: &[MacroBinding],
+    macros: &MacroEnv,
+    env: &mut MacroEnv,
+    module_path: &str,
+) -> Result<(), LyknError> {
+    for binding in bindings {
+        if !macros.contains_key(&binding.imported) {
+            let mut available: Vec<_> = macros.keys().cloned().collect();
+            available.sort();
+            let suffix = if available.is_empty() {
+                String::new()
+            } else {
+                format!(" (available: {})", available.join(", "))
+            };
+            return Err(LyknError::Read {
+                message: format!(
+                    "macro '{}' not exported by {module_path}{suffix}",
+                    binding.imported
+                ),
+                location: binding.location,
+            });
+        }
+        if env.contains_key(&binding.local) {
+            return Err(LyknError::Read {
+                message: format!(
+                    "macro '{}' already defined (imported from {module_path})",
+                    binding.local
+                ),
+                location: binding.location,
+            });
         }
     }
-    names
+    for binding in bindings {
+        env.insert(binding.local.clone(), macros[&binding.imported].clone());
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -694,73 +776,6 @@ mod tests {
     }
 
     #[test]
-    fn test_extract_binding_names_simple() {
-        let bindings = SExpr::List {
-            values: vec![
-                SExpr::atom("when".to_string(), s()),
-                SExpr::atom("unless".to_string(), s()),
-            ],
-            span: s(),
-        };
-        let names = extract_binding_names(&bindings);
-        assert_eq!(names, vec!["when", "unless"]);
-    }
-
-    #[test]
-    fn test_extract_binding_names_aliased() {
-        let bindings = SExpr::List {
-            values: vec![SExpr::List {
-                values: vec![
-                    SExpr::atom("as".to_string(), s()),
-                    SExpr::atom("original-name".to_string(), s()),
-                    SExpr::atom("my-alias".to_string(), s()),
-                ],
-                span: s(),
-            }],
-            span: s(),
-        };
-        let names = extract_binding_names(&bindings);
-        assert_eq!(names, vec!["my-alias"]);
-    }
-
-    #[test]
-    fn test_extract_binding_names_mixed() {
-        let bindings = SExpr::List {
-            values: vec![
-                SExpr::atom("when".to_string(), s()),
-                SExpr::List {
-                    values: vec![
-                        SExpr::atom("as".to_string(), s()),
-                        SExpr::atom("unless".to_string(), s()),
-                        SExpr::atom("my-unless".to_string(), s()),
-                    ],
-                    span: s(),
-                },
-            ],
-            span: s(),
-        };
-        let names = extract_binding_names(&bindings);
-        assert_eq!(names, vec!["when", "my-unless"]);
-    }
-
-    #[test]
-    fn test_extract_binding_names_empty() {
-        let bindings = SExpr::List {
-            values: vec![],
-            span: s(),
-        };
-        let names = extract_binding_names(&bindings);
-        assert!(names.is_empty());
-    }
-
-    #[test]
-    fn test_extract_binding_names_non_list() {
-        let bindings = SExpr::atom("foo".to_string(), s());
-        let names = extract_binding_names(&bindings);
-        assert!(names.is_empty());
-    }
-
-    #[test]
     fn test_process_import_macros_no_imports() {
         // When there are no import-macros forms, all forms pass through.
         let forms = [
@@ -798,44 +813,6 @@ mod tests {
             .cloned()
             .collect();
         assert_eq!(remaining.len(), 2);
-    }
-
-    #[test]
-    fn test_extract_binding_names_ignores_non_atom_non_list() {
-        // Keywords and numbers in the binding list should be skipped
-        let bindings = SExpr::List {
-            values: vec![
-                SExpr::Keyword {
-                    value: "name".to_string(),
-                    span: s(),
-                    annotation_occurrence: None,
-                },
-                SExpr::Number {
-                    value: 42.0,
-                    span: s(),
-                },
-            ],
-            span: s(),
-        };
-        let names = extract_binding_names(&bindings);
-        assert!(names.is_empty());
-    }
-
-    #[test]
-    fn test_extract_binding_names_short_inner_list_ignored() {
-        // An inner list with only 2 elements (not a valid `as` form) should be skipped
-        let bindings = SExpr::List {
-            values: vec![SExpr::List {
-                values: vec![
-                    SExpr::atom("as".to_string(), s()),
-                    SExpr::atom("original".to_string(), s()),
-                ],
-                span: s(),
-            }],
-            span: s(),
-        };
-        let names = extract_binding_names(&bindings);
-        assert!(names.is_empty());
     }
 
     #[test]
@@ -914,7 +891,13 @@ mod tests {
         ];
         let (path, names) = validate_import_form(&values).unwrap();
         assert_eq!(path, "./macros.lykn");
-        assert_eq!(names, vec!["when", "unless"]);
+        assert_eq!(
+            names
+                .iter()
+                .map(|b| (b.imported.as_str(), b.local.as_str()))
+                .collect::<Vec<_>>(),
+            vec![("when", "when"), ("unless", "unless")]
+        );
     }
 
     #[test]
@@ -1001,29 +984,27 @@ mod tests {
         ];
         let (path, names) = validate_import_form(&values).unwrap();
         assert_eq!(path, "./m.lykn");
-        assert_eq!(names, vec!["alias"]);
+        assert_eq!(names[0].imported, "original");
+        assert_eq!(names[0].local, "alias");
     }
 
     #[test]
-    fn test_extract_binding_names_inner_list_non_atom_last() {
-        // An inner list with 3 elements but the last element is NOT an atom
-        // should be skipped by the guard.
-        let bindings = SExpr::List {
-            values: vec![SExpr::List {
-                values: vec![
-                    SExpr::atom("as".to_string(), s()),
-                    SExpr::atom("original".to_string(), s()),
-                    SExpr::Number {
-                        value: 99.0,
-                        span: s(),
-                    },
-                ],
-                span: s(),
-            }],
-            span: s(),
-        };
-        let names = extract_binding_names(&bindings);
-        assert!(names.is_empty());
+    fn macro_bindings_reject_malformed_and_duplicate_locals() {
+        for source in [
+            "(x (wrong a b))",
+            "((as a))",
+            "((as a 3))",
+            "((as a b extra))",
+            "((alias a))",
+            "((alias a 3))",
+            "((alias a b extra))",
+            "(1)",
+            "(x (as y x))",
+            "x",
+        ] {
+            let form = crate::reader::read(source).unwrap().remove(0);
+            assert!(parse_macro_bindings(&form).is_err(), "{source}");
+        }
     }
 
     // ---------------------------------------------------------------

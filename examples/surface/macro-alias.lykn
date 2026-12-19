@@ -1,0 +1,5 @@
+;; Import an explicitly exported macro under an exact local name.
+;; This example uses the repository's test/fixtures/macros/basic-control.lykn module.
+(import-macros "../../test/fixtures/macros/basic-control.lykn" ((alias when guard-when)))
+
+(guard-when true (console:log "The guard passed."))

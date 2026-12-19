@@ -1362,6 +1362,18 @@ Define compile-time macros with quasiquote templates:
   `(if ,test (block ,@body)))
 ```
 
+To make a macro available to another file, wrap its definition in
+`export`:
+
+```lykn,skip
+(export (macro answer () `41))
+```
+
+An explicitly exporting module keeps its other local and imported macros
+private. Surface macros registered by `surface-macros` remain available.
+The native compiler also accepts local macros from legacy modules with no
+explicit macro exports. Use explicit exports for portable modules.
+
 After definition, `when` expands at compile time:
 
 ```lykn
@@ -1385,6 +1397,14 @@ macros are imported.
 
 ```lykn,skip
 (import-macros "./lib.lykn" (when unless))
+```
+
+Rename a macro with `(alias original local)`. The older `as` spelling
+is also accepted. Names retain their exact spelling.
+
+```lykn,skip
+(import-macros "./lib.lykn" ((alias answer fs:answer)))
+(fs:answer)
 ```
 
 **Published package** via `jsr:` or `npm:` specifier (DD-34):

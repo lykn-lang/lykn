@@ -1,4 +1,4 @@
-import { assertEquals } from "https://deno.land/std/assert/mod.ts";
+import { assertEquals, assertThrows } from "https://deno.land/std/assert/mod.ts";
 import { read } from "lang/reader.js";
 import { expand, resetGensym, resetMacros, resetModuleCache } from "lang/expander.js";
 import { compile } from "lang/compiler.js";
@@ -31,4 +31,18 @@ Deno.test("integration: cross-module macro chain", () => {
     (when-not false (console:log "works"))
   `);
   assertEquals(result.includes("if (!false)"), true);
+});
+
+Deno.test("integration: explicit macro aliases preserve exact local names", () => {
+  for (const spelling of ["alias", "as"]) {
+    const result = lykn(`
+      (import-macros "./basic-control.lykn" ((${spelling} when fs:when)))
+      (fs:when true (console:log "aliased"))
+    `);
+    assertEquals(result.includes("aliased"), true);
+    assertThrows(() => lykn(`(import-macros "./basic-control.lykn" ((${spelling} when)))`),
+      Error, "invalid binding form");
+    assertThrows(() => lykn(`(import-macros "./basic-control.lykn" ((${spelling} when x extra)))`),
+      Error, "invalid binding form");
+  }
 });
