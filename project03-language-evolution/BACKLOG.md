@@ -66,6 +66,14 @@ counterparts have a distinct async-wrapper binding outcome. Retain
 the [frozen and corrected S02 evidence](../project15-named-options-and-filesystem/arc02-await-context-validation/slice02-public-await-authority/slice-plan.md);
 general malformed-reader termination belongs in its own repair.
 
+Project15 S02 canonical attempt 2 also recorded four false
+`no-method-on-expression` lint diagnostics on valid nested typed
+parameter lists. The source compiler regression inputs now live
+in the established non-lint fixture corpus; the precise original
+diagnostics remain in the
+[S02 CC gate archive](../project15-named-options-and-filesystem/arc02-await-context-validation/slice02-public-await-authority/artifacts/formal-origin-closing-report.md#findings-and-corrections).
+Revisit actual lint roles for typed formals separately.
+
 ### Native await of a conditional — 2026-12-17
 
 Arc04 S14's independent generator witness exposed incorrect grouping

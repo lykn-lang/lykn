@@ -76,3 +76,10 @@ Activated after independent native S01 acceptance at
 `eb8315ebe9ff34444f63568939f99bec8efe6a1d` and source task
 publication. Luna 6 High CC owns main source/build lease;
 Sol 6.1 High independently reviews exact candidate after CC.
+
+CC proposed PO-01–03 done at
+`8c6699085ad4e8a723808bdd0d72bcd8edbe91e2` /
+`6410122c861da149c1b8f974b0abbfe82bfaea83`.
+All 22 final source hashes match. See
+[CC evidence](artifacts/formal-origin-closing-report.md).
+Independent review now has exclusive main source/build lease.
