@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.9"
+version: "1.10"
 ---
 
 # Triggered activation and lifecycle
@@ -360,3 +360,43 @@ release. Every RF and Arc09 VC stays OPEN.
 | Date | Prompt | State |
 | --- | --- | --- |
 |2026-12-19|[Finalizer trace-cycle correction](cc-prompt-iteration08.md)|Active actual return3 of5. One host-only payload/order repair, no native case claim and no product/backend change.|
+
+## Current assignment amendment — native startup return04
+
+2026-12-19 v1.10. Iteration08 corrected the finalizer at clean sourceed6f832b,
+treef596c958, with focused actual gates. Its [author return](artifacts/ordinary-iteration08-author-return.md),
+[source review](artifacts/s05-ordinary-iteration08-crc-readiness.md) and
+[copied-root review](artifacts/s05-ordinary-iteration08-nativecopy-crc.md)
+preserve that limited proof. Root independently guarded all32 copied bytes,
+five live assets, exact page and zero-app/read-count state before IAB release.
+
+At tab305 root observed actual ready/15 init fields/empty console, but the
+selected active parser control was absent. The stage contained only fourteen
+TEMPLATE nodes. This is an actual unmet native fixture startup prerequisite.
+No parser/control/Validate click, reload or application action occurred. The
+[operator primary](artifacts/ordinary-missing-template-iab-primary.md) is separate
+from the preceding source-only finalizer stop. CDC preserved raw health0/0/
+control3/runs1, full empty app arrays with its own fourth read, and exact
+registered/no-hold/no-timer/no-error view with a fifth read. PID98828/session56158
+was stopped by Ctrl-C, actual tool exit1. Subsequent lsof8161 was empty and all32
+root bytes still matched. Root02 and its coordinates remain retired.
+
+The [consolidated call-shape review](artifacts/trigger-emission-callshape-crc-return04.md)
+confirms prelude source28 emits a multiargument getElementById rather than a
+separate native append. Its bounded scan covered all eight emitted modules
+and found no other confirmed call-shape defect. It is not a general compiler
+AST proof. Prior readiness missed this authored source-form defect.
+
+The current assignment is [iteration09](cc-prompt-iteration09.md), actual S05
+return4 of5. Only trigger-prelude.lykn binds the real stage Element before
+calling append with the actual cloned fragment. Host23fbb and all case
+predicates remain unchanged. Every future native case must show its actual
+connected control within the live stage and outside inert TEMPLATE content
+before its first action. Body-process/ready text and template presence alone
+do not establish that prerequisite. The full fourteen-case/four-mode matrix
+remains open. No predecessor ESM wiring has been issued or authored. Every
+RF and Arc09 VC remains OPEN.
+
+| Date | Prompt | State |
+| --- | --- | --- |
+|2026-12-19|[Selected-template append correction](cc-prompt-iteration09.md)|Active actual return4 of5 after the complete bounded emitted-call review. One prelude source repair, no product/backend or case-oracle change.|
