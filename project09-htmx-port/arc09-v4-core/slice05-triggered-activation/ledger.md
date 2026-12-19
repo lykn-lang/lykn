@@ -39,3 +39,12 @@ repairs only final trace payload/order, actual return3 of5. No ordinary case
 has a native pass or failure, and all RF stay OPEN. Old process is stopped,
 raw zero-app cutoffs and immutable root bytes are preserved, and all unchanged
 backend/product proof retains its exact historical applicability.
+
+2026-12-19 actual native startup return04: tab305 reached runtime readiness but
+its active parser/onTrigger controls were absent because the emitted prelude
+never appended the selected template. No case action ran. The [operator primary](artifacts/ordinary-missing-template-iab-primary.md)
+and [complete bounded call-shape review](artifacts/trigger-emission-callshape-crc-return04.md)
+preserve the exact defect and prior review limitation. [Iteration09](cc-prompt-iteration09.md)
+fixes only the prelude receiver binding, actual return4 of5. Root02 is stopped,
+zero-app originals remain, and future native admission checks actual live
+case controls. Every RF and Arc09 VC stays OPEN.
