@@ -26,8 +26,19 @@
   (bind finally-counts (new Map))
   (bind prepared-bodies (new Map))
   (bind failed (cell false))
+  (bind body-processed (cell (if prestate:bodyProcessSeen true false)))
+  (bind handlers-installed (cell false))
+  (bind controls-enabled (cell false))
+  (bind readiness-callback (cell null))
   (bind identity-failure (cell false))
   (bind queue-failure (cell false))
+
+  (func set-disabled
+    :args (:any element :boolean disabled)
+    :returns :void
+    :body
+    (if element (set! element:disabled disabled) null)
+    null)
 
   (func record
     :args (:string kind :any value)
@@ -45,7 +56,7 @@
     (if (express failed) (return null) null)
     (reset! failed true)
     (set! terminal-status:textContent (template "FAILED: " (String error)))
-    (for-of control (all-actions) (set! control:disabled true))
+    (for-of control (all-actions) (set-disabled control true))
     (bind release-control (document:getElementById "sync-release"))
     (bind mutate-control (document:getElementById "sync-mutate"))
     (bind abort-control (document:getElementById "sync-abort"))
@@ -53,16 +64,17 @@
     (bind reattach-control (document:getElementById "sync-reattach"))
     (bind finalize-control (document:getElementById "sync-finalize"))
     (bind advance-kind (document:getElementById "sync-advance-kind"))
-    (set! release-control:disabled true)
-    (set! mutate-control:disabled true)
-    (set! abort-control:disabled true)
-    (set! cleanup-control:disabled true)
-    (set! reattach-control:disabled true)
-    (set! finalize-control:disabled true)
-    (set! advance-kind:disabled true)
+    (set-disabled release-control true)
+    (set-disabled mutate-control true)
+    (set-disabled abort-control true)
+    (set-disabled cleanup-control true)
+    (set-disabled reattach-control true)
+    (set-disabled finalize-control true)
+    (set-disabled advance-kind true)
     (record "terminal-failure" (obj :message (String error)))
     (for-of saved (contexts:values)
-      (if (and saved:request saved:request:abort)
+      (if (and saved:request saved:signal (not saved:signal:aborted)
+          saved:request:abort)
         (try
           (saved:request:abort)
           (record "terminal-native-request-abort" (obj :source saved:sourceId :attempted true))
@@ -244,9 +256,13 @@
     (bind response (await (globalThis:fetch
       (template "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
       (obj :signal (AbortSignal:timeout 1500)))))
+    (if (express failed) (throw (new Error "terminal fixture failure during finalization")) null)
     (bind view (await (bounded-json-body response "sync-view")))
+    (if (express failed) (throw (new Error "terminal fixture failure during finalization readback")) null)
+    (bind held-slot-keys (Object:keys view:heldOrdinals))
     (if (or (not response:ok) (!= view:runId run-id) (!= view:mode mode)
-      (!= view:nonce nonce) (!= view:case case-id))
+      (!= view:nonce nonce) (!= view:case case-id) view:failed view:retired
+      (!= view:activeTimers 0) (!= held-slot-keys:length 0))
       (throw (new Error "strict final live-state echo failed")) null)
     (bind expected-app view:expectedSlots)
     (bind expected-response (expected-created))
@@ -266,7 +282,9 @@
     (bind late-indicator-final (element-snapshot late-indicator))
     (bind shared-control-final (element-snapshot shared-control))
     (bind late-control-final (element-snapshot late-control))
-    (if (or view:retired (!= view:appAttemptCount expected-app:length)
+    (if (or (express failed) view:failed view:retired (!= view:activeTimers 0)
+      (!= held-slot-keys:length 0)
+      (!= view:appAttemptCount expected-app:length)
       (not (Number:isSafeInteger view:appAttemptCount)) (< view:appAttemptCount 0)
       (!= view:arrivalCount expected-app:length) (!= view:slots:length expected-app:length)
       (!= view:createdSlots:length expected-response:length)
@@ -338,6 +356,7 @@
     (for-of item records
       (if (= item:kind "post-finally-settled-resources")
         (settled-snapshots:push item:value) null))
+    (if (express failed) (throw (new Error "terminal fixture failure before final PASS")) null)
     (set! terminal-status:textContent (template "PASS: " mode " / " case-id))
     (set! finalize-button:disabled true)
     (record "profile-passed" (obj :mode mode :case case-id
@@ -351,7 +370,7 @@
     :returns :void
     :body
     (for-of control (all-actions)
-      (set! control:disabled false))
+      (set-disabled control false))
     (bind release-button (document:getElementById "sync-release"))
     (bind mutate-button (document:getElementById "sync-mutate"))
     (bind abort-button (document:getElementById "sync-abort"))
@@ -361,16 +380,40 @@
     (bind abort-slot (document:getElementById "sync-abort-slot"))
     (bind advance-kind (document:getElementById "sync-advance-kind"))
     (bind finalize-control (document:getElementById "sync-finalize"))
-    (set! release-button:disabled false)
-    (set! mutate-button:disabled false)
-    (set! abort-button:disabled false)
-    (set! cleanup-button:disabled false)
-    (set! reattach-button:disabled false)
-    (set! release-slot:disabled false)
-    (set! abort-slot:disabled false)
-    (set! advance-kind:disabled false)
-    (set! finalize-control:disabled false)
+    (set-disabled release-button false)
+    (set-disabled mutate-button false)
+    (set-disabled abort-button false)
+    (set-disabled cleanup-button false)
+    (set-disabled reattach-button false)
+    (set-disabled release-slot false)
+    (set-disabled abort-slot false)
+    (set-disabled advance-kind false)
+    (set-disabled finalize-control false)
     null)
+
+  (func refresh-ready
+    :returns :void
+    :body
+    (if (and (express body-processed) (express handlers-installed)
+        (not (express controls-enabled)) (not (express failed)))
+      (do
+        (reset! controls-enabled true)
+        (enable-actions)
+        (set! runtime-status:textContent (template "ready: " mode " / " htmx:version))
+        (set! terminal-status:textContent (template "ready; profile=" case-id))
+        (record "ready" (obj :mode mode :case case-id :bodyProcessSeen true
+          :priorGlobalPresent prestate:priorGlobalPresent :preGlobalSame (= prestate:priorHtmx htmx)
+          :metaCharacter htmx:config:metaCharacter :defaultTimeout htmx:config:defaultTimeout)))
+      null)
+    null)
+
+  (reset! readiness-callback refresh-ready)
+  (document:addEventListener "htmx@after@process" (fn (:any event)
+    (if (= event:target document:body)
+      (do
+        (reset! body-processed true)
+        (if (express readiness-callback) ((express readiness-callback)) null))
+      null)))
 
   (async (func post-advance
     :args (:string slot :string stage)
@@ -380,31 +423,36 @@
     (bind live-response (await (globalThis:fetch
       (template "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
       (obj :signal (AbortSignal:timeout 1500)))))
+    (if (express failed) (throw (new Error "terminal fixture failure during held-state request")) null)
     (bind live-view (await (bounded-json-body live-response "sync-current-held-view")))
-    (bind ordinal (cell null))
-    (bind cursor (cell 0))
-    (for-of actual-slot live-view:slots
-      (do
-        (if (= actual-slot slot) (reset! ordinal (get live-view:ordinals (express cursor))) null)
-        (reset! cursor (+ (express cursor) 1))))
-    (if (= (express ordinal) null) (throw (new Error "selected slot has no recorded occurrence")) null)
+    (if (express failed) (throw (new Error "terminal fixture failure during held-state readback")) null)
+    (if (or (not live-response:ok) (!= live-view:runId run-id) (!= live-view:mode mode)
+        (!= live-view:nonce nonce) (!= live-view:case case-id)
+        live-view:failed live-view:retired)
+      (throw (new Error "authoritative held-state identity or terminal state mismatch")) null)
+    (bind ordinal (get live-view:heldOrdinals slot))
+    (if (not (Number:isSafeInteger ordinal))
+      (throw (new Error "selected slot has no safe current held ordinal")) null)
     (bind headers (new Headers))
     (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
     (headers:set "X-Sync-Gate" stage)
     (bind response (await (globalThis:fetch
       (template "/sync/advance?runId=" run-id "&mode=" mode "&nonce=" nonce
-        "&case=" case-id "&slot=" slot "&stage=" stage "&ordinal=" (express ordinal))
+        "&case=" case-id "&slot=" slot "&stage=" stage "&ordinal=" ordinal)
       (obj :method "POST" :headers headers
-        :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot "&ordinal=" (express ordinal))
+        :body (template "mode=" mode "&nonce=" nonce "&stage=" stage "&slot=" slot "&ordinal=" ordinal)
         :signal (AbortSignal:timeout 3000)))))
+    (if (express failed) (throw (new Error "terminal fixture failure during advance request")) null)
     (bind body (await (bounded-json-body response "sync-advance")))
+    (if (express failed) (throw (new Error "terminal fixture failure during advance acknowledgement")) null)
     (if (and response:ok body:accepted (= body:runId run-id) (= body:mode mode)
       (= body:nonce nonce)
       (= body:case case-id) (= body:slot slot) (= body:stage stage)
-      (= body:ordinal (express ordinal)))
+      (= body:ordinal ordinal))
       (do
         (if (stage:startsWith "retire-")
-          (await (wait-retirement-view slot (express ordinal) (globalThis:performance:now))) null)
+          (await (wait-retirement-view slot ordinal (globalThis:performance:now))) null)
+        (if (express failed) (throw (new Error "terminal fixture failure after advance completion")) null)
         (record "held-request-stage-complete" body))
       (throw (new Error (template "advance rejected for " slot))))))
 
@@ -412,12 +460,15 @@
     :args (:string slot :number ordinal :number started)
     :returns :any
     :body
+    (if (express failed) (throw (new Error "terminal fixture failure before retirement readback")) null)
     (bind response (await (globalThis:fetch
       (template "/sync/view?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id)
       (obj :signal (AbortSignal:timeout 1500)))))
+    (if (express failed) (throw (new Error "terminal fixture failure during retirement readback")) null)
     (bind view (await (bounded-json-body response "sync-retirement-view")))
+    (if (express failed) (throw (new Error "terminal fixture failure during retirement body")) null)
     (if (or (not response:ok) (!= view:runId run-id) (!= view:mode mode)
-        (!= view:nonce nonce) (!= view:case case-id))
+        (!= view:nonce nonce) (!= view:case case-id) view:failed view:retired)
       (throw (new Error "retirement readback identity mismatch")) null)
     (if (and (view:retiredSlots:includes slot) (> view:retirementResponses:length 0))
       (do
@@ -429,6 +480,7 @@
         (throw (new Error "actual terminal retirement receipt timed out"))
         (do
           (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 50))))
+          (if (express failed) (throw (new Error "terminal fixture failure after retirement wait")) null)
           (await (wait-retirement-view slot ordinal started)))))))
 
   (bind extension (obj
@@ -588,15 +640,7 @@
       true)))
 
   (htmx:registerExtension "sync-observer" extension)
-  (bind body-processed prestate:bodyProcessSeen)
-  (if (not body-processed)
-    (throw (new Error "actual htmx@after@process body event was not observed")) null)
-  (enable-actions)
-  (set! runtime-status:textContent (template "ready: " mode " / " htmx:version))
-  (set! terminal-status:textContent (template "ready; profile=" case-id))
-  (record "ready" (obj :mode mode :case case-id :bodyProcessSeen body-processed
-    :priorGlobalPresent prestate:priorGlobalPresent :preGlobalSame (= prestate:priorHtmx htmx)
-    :metaCharacter htmx:config:metaCharacter :defaultTimeout htmx:config:defaultTimeout))
+  (set! runtime-status:textContent "waiting for actual body processing and host handlers")
 
   (bind release (document:getElementById "sync-release"))
   (bind release-slot (document:getElementById "sync-release-slot"))
@@ -606,9 +650,11 @@
     (bind slot release-slot:value)
     (bind stage (template advance-kind:value "-" slot))
     (bind source-button (document:getElementById (template "sync-" (slot:toLowerCase))))
-    (if (stage:startsWith "retire-") (set! source-button:disabled true) null)
+    (if (stage:startsWith "retire-") (set-disabled source-button true) null)
     (-> (post-advance slot stage)
-      (:then (fn () (if (stage:startsWith "retire-") (set! source-button:disabled false) null)))
+      (:then (fn ()
+        (if (and (not (express failed)) (stage:startsWith "retire-"))
+          (set-disabled source-button false) null)))
       (:catch (fn (:any error) (fail error))))))
   (bind mutate (document:getElementById "sync-mutate"))
   (mutate:addEventListener "click" (fn ()
@@ -672,6 +718,8 @@
   (document:addEventListener "htmx@error" (fn (:any event)
     (fail (obj :event "htmx@error" :source event:target:id
       :errorName event:detail:error:name))))
+  (reset! handlers-installed true)
+  (refresh-ready)
   null)
 
 (exports activate-sync)
