@@ -20,6 +20,76 @@ selected `innerHTML` and `none` swaps, including the default 204/304 no-swap
 behavior and ordinary error-status body swaps. `process(root)` avoids duplicate
 listeners and activates inserted nodes.
 
+The context and nested request object are live mutable objects. The request
+body is a native `FormData` during `htmx:config:request`, before GET/DELETE
+query encoding or URL-encoded body encoding. Request events use v4 names and
+details; v2 `configRequest` and `beforeSwap` aliases are not provided.
+`ctx.request.submitter` retains the native source-event submitter value; when
+the event has no submitter, a named submit control can still be included as a
+successful form value without being written back into that request field.
+
+## Request synchronization, confirmation and cleanup
+
+`hx-sync` lets requests that resolve to the same owner share an admission
+queue. The current source defaults to `queue first`: one request runs and the
+first later request waits. This differs from the pinned upstream reference
+documentation, which describes `drop` as its default. The selected strategies
+are `queue first`, `queue all`, `queue last`, `drop`, `abort`, and `replace`.
+`queue all` keeps each waiting request; `queue last` replaces the waiting
+request with the newest one. `drop` and `abort` do not admit a new request while
+an ordinary request owns the queue. `replace` clears waiting requests, aborts
+the current owner, and starts the replacement. If the current owner uses
+`abort`, a later non-`abort` strategy can also displace it, including `drop`.
+An unmatched `hx-sync` selector falls back to a queue on the request source;
+this subset does not emit the upstream unmatched-selector warning.
+
+In the event names below, `:` is the canonical spelling; request events use the
+configured meta-character. Queue admission happens before confirmation. A
+waiting request keeps its prepared live request context and does not collect
+form data a second time when it is admitted; the context and request remain
+mutable objects. Once admitted,
+`hx-confirm` dispatches the real confirmation event with `issueRequest` and
+`dropRequest` callbacks. To decide the request from a listener, call
+`preventDefault()` on the event and then call one of those callbacks. Without
+cancelling the event, the source continues with its normal confirmation path
+even if a listener called a callback. If a listener cancels without calling a
+callback, the request remains pending. Otherwise a `js:` confirmation
+expression is evaluated as an async expression, or the browser's native
+`window.confirm` is used. A false
+guest result or `dropRequest` prevents Fetch; the admitted request still runs
+its finally path and releases its queue position. No timer or request indicator
+is acquired before confirmation. This selected `js:` path does not establish a
+complete guest-expression API or security policy.
+
+After confirmation, a null or absent `request.timeout` uses the current
+`config.defaultTimeout` (60000 ms by default). A non-null value goes through the
+selected interval parser; a rejected string does not fall back to the default.
+A numeric zero disables the timer. The runtime stores the native timer handle
+on the request context as `requestTimeout`: that field is absent when no timer
+starts, and its value remains after the timer is cleared. When a timer expires,
+the runtime aborts the current request with the `timeout` reason. It preserves
+the caught error and signal reason rather than normalizing errors to one name.
+
+Indicator and disable selectors are resolved when an admitted request is
+issued, after confirmation. The request context records the elements it
+acquires. Overlapping requests that use a shared indicator or control keep it
+active until the final owner releases it. `keepIndicators` can retain these
+resources. The `htmx:finally:request` event fires before the runtime restores
+those resources and advances the queue, so a listener should not assume that
+the controls are already restored inside that event handler.
+
+A Fetch rejection before a `Response` exists is distinct from a response-body
+read failure after headers and the raw `Response` have arrived. The selected
+path reports caught non-`AbortError` failures and timeout aborts through
+`htmx:error`; a caught `AbortError` with another signal reason is suppressed.
+These events preserve the actual caught error. This bounded path does not claim
+complete network-failure coverage or a normalized browser error name.
+
+The literal `htmx:abort` event is not changed by the configured event
+meta-character. Cleanup removes the actual listener. Its one-time initialization
+marker is separate retained state, so reprocess/force lifecycle behavior is
+outside this subset and remains assigned to its later owner.
+
 The extension host is a finite four-field cut: `HCON`, `attributeValue`,
 `htmxProp`, and `triggerHtmxEvent`. It also exposes `registerExtension`,
 `trigger`, `swap`, and `parseInterval` on the actual `htmx` object for the
@@ -29,14 +99,6 @@ eleven deferred to their assigned owners. The selected response path supports
 `innerHTML`, `none`, and registered `handle_swap` callbacks. Other swap styles,
 full task scheduling, persistent SSE connection handling, and the wider
 extension API are not implemented here.
-
-The context and nested request object are live mutable objects. The request
-body is a native `FormData` during `htmx:config:request`, before GET/DELETE
-query encoding or URL-encoded body encoding. Request events use v4 names and
-details; v2 `configRequest` and `beforeSwap` aliases are not provided.
-`ctx.request.submitter` retains the native source-event submitter value; when
-the event has no submitter, a named submit control can still be included as a
-successful form value without being written back into that request field.
 
 This is a development subset, not a complete htmx port. Extended triggers,
 full configuration and extension APIs, advanced swaps, history, SSE, broad
