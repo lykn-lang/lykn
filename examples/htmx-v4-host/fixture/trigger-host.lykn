@@ -89,6 +89,7 @@
   (bind before-process-counts (new Map))
   (bind after-process-counts (new Map))
   (bind settle-counts (new Map))
+  (bind terminal-counts (new WeakMap))
   (bind arrival-ordinals (new Map))
   (bind request-contexts (new Map))
   (bind instrumented-events (new Set))
@@ -280,6 +281,19 @@
     (if (= (?? (settle-counts:get source-id) 0) prior-count)
       (throw (new Error (template "request did not settle for " source-id))))
     (?? (settle-counts:get source-id) 0)))
+
+  (async (func l3-wait-terminal
+    :args (:any ctx :number prior-count)
+    :returns :number
+    :body
+    (bind started (globalThis:performance:now))
+    (while (and (= (?? (terminal-counts:get ctx) 0) prior-count)
+        (< (- (globalThis:performance:now) started) 6000))
+      (if (express failed) (throw (new Error "failure became terminal while awaiting request finally")))
+      (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 25)))))
+    (if (= (?? (terminal-counts:get ctx) 0) prior-count)
+      (throw (new Error "request did not reach finally:request for its saved context")))
+    (?? (terminal-counts:get ctx) 0)))
 
   (func dispatch-g4-comparison
     :args (:any button :string key)
@@ -499,8 +513,11 @@
         (do
           (if (and source (= source:id "l3-a"))
             (do
-              (if (express l3-a-context) (reset! l3-a-second-context (obj :ctx ctx :request ctx:request :signal ctx:request:signal))
-                (reset! l3-a-context (obj :ctx ctx :request ctx:request :signal ctx:request:signal)))
+              (bind saved-a (express l3-a-context))
+              (if (not saved-a)
+                (reset! l3-a-context (obj :ctx ctx :request ctx:request :signal ctx:request:signal))
+                (if (and (!= ctx saved-a:ctx) (>= (?? (arrival-ordinals:get source-id) 0) 2))
+                  (reset! l3-a-second-context (obj :ctx ctx :request ctx:request :signal ctx:request:signal)) null))
               (reset! l3-a-state source:_htmx_state)
               (reset! l3-a-prop source:_htmx)
               (bind owner (document:getElementById "l3-owner"))
@@ -529,6 +546,8 @@
       (bind detail event:detail)
       (bind ctx (if detail detail:ctx null))
       (bind source (if ctx ctx:sourceElement null))
+      (if (and (= case-id "l3-force-held") ctx)
+        (terminal-counts:set ctx (+ (?? (terminal-counts:get ctx) 0) 1)) null)
       (record "finally-request" (safe-event event))
       (if (and (= case-id "l3-force-held") source)
         (record "l3-finally-immediate" (l3-resource-snapshot "finally-immediate" source ctx)) null)))
@@ -829,12 +848,11 @@
             (do
               (if (or (not (express thrown)) (!= (typeof (express thrown)) "string")
                   (!= (express thrown) "unterminated:click[ctrlKey"))
-                (throw (new Error (template "parser exact primitive error mismatch at " test-case:locator)))
+                (throw (new Error (template "parser exact primitive error mismatch at " test-case:locator))) null)
               (reset! accepted-outcomes (+ (express accepted-outcomes) 1))
               (record "parser-corpus-case" (obj :locator test-case:locator :input test-case:input
-                :threw true :errorType (typeof (express thrown)) :error (express thrown))))
-            null)
-          (if (!= test-case:expected null)
+                :threw true :errorType (typeof (express thrown)) :error (express thrown)))
+              null)
             (do
               (bind actual-result (express actual))
               (bind expected-result test-case:expected)
@@ -865,8 +883,8 @@
               (reset! accepted-outcomes (+ (express accepted-outcomes) 1))
               (record "parser-corpus-case" (obj :locator test-case:locator :input test-case:input
                 :threw false :actual actual-result :actualKeys actual-key-arrays
-                :expected expected-result)))
-            null))
+                :expected expected-result))
+              null)))
         (if (or (!= corpus:length 45) (!= (express passed) 44) (!= (express accepted-outcomes) 45))
           (throw (new Error "pinned parser corpus must accept 45 literal outcomes across 44 source declarations")))
         (reset! parser-complete true)
@@ -903,7 +921,7 @@
         (reset! on-trigger-armed true)
         (set! on-trigger-button:disabled false)
       (set! terminal-status:textContent "44 parser tests complete: click the onTrigger control twice")
-      null))))
+      null)))
   (parser-button:addEventListener "click" (fn ()
     (bind run-promise (run-parser-corpus))
     (run-promise:catch fail)))
@@ -938,7 +956,7 @@
               (!= (?? (before-counts:get "l1-parent") 0) 1)
               (!= (?? (after-init-counts:get "l1-parent") 0) 1)
               (!= (?? (settle-counts:get "l1-parent") 0) 1)
-              (!= (globalThis:__triggerL1GuestCount) 1)
+              (!= globalThis:__triggerL1GuestCount 1)
               (!= (click-count-for "l1-parent") 1)
               (not (express l1-veto-seen))
               (!= (express l1-guest-error-count) 1)
@@ -974,8 +992,9 @@
                     (reset! trigger-valid false) null)) null))
             (if (or (!= view:appAttemptCount 1) (!= view:arrivalCount 1)
               (!= (?? (config-counts:get "g1-owner") 0) 1)
-              (get request-form-presence "g1-owner")
-              (!= (get request-submitter-ids "g1-owner") "g1-submit")
+              (!= (typeof (request-form-presence:get "g1-owner")) "boolean")
+              (!= (request-form-presence:get "g1-owner") false)
+              (!= (request-submitter-ids:get "g1-owner") "g1-submit")
               (!= native-submit-records:length 1) (!= submit-row:targetId "native-form")
               (!= submit-row:submitterId "g1-submit") (not submit-row:currentTargetWindow)
               (not submit-row:isTrusted) (not submit-row:cancelable) (not submit-row:defaultPrevented)
@@ -1084,7 +1103,7 @@
                   (if (= click:scriptedComparison "Shift")
                     (if (and (not click:isTrusted) (not click:cancelable) (not click:defaultPrevented) click:shiftKey)
                       (reset! scripted-shift (+ (express scripted-shift) 1))
-                      (reset! link-valid false)) null)) null)
+                      (reset! link-valid false)) null)) null))
             (if (or (!= view:appAttemptCount 1) (!= view:arrivalCount 1)
                 (!= (?? (config-counts:get "g4-link") 0) 1)
                 (!= (?? (config-counts:get "g4-scripted-comparator") 0) 0)
@@ -1103,6 +1122,7 @@
                   (and (= (express trusted-control) 0) (= (express fallback-count) 1)
                     (express g4-evidence-accepted) (= g4-contextmenu-records:length 1)))))
               (throw (new Error "G4 requires ordinary and filtered controls, native Meta/Shift, and one authorized platform-specific Control comparison")) null) null)
+          null))
         (if (= case-id "e1-changed-blur")
           (if (or (!= view:appAttemptCount 4) (!= view:arrivalCount 4)
               (!= (?? (config-counts:get "e1-form") 0) 2)
@@ -1167,6 +1187,12 @@
             (bind retired (get view:retirementResponses 0))
             (bind source-a (document:getElementById "l3-a"))
             (bind owner (document:getElementById "l3-owner"))
+            (bind saved-a0 (express l3-a-context))
+            (bind saved-a2 (express l3-a-second-context))
+            (bind saved-b1 (express l3-b-context))
+            (bind ctx-a0 (if saved-a0 saved-a0:ctx null))
+            (bind ctx-a2 (if saved-a2 saved-a2:ctx null))
+            (bind ctx-b1 (if saved-b1 saved-b1:ctx null))
             (if (or (not (express l3-started)) (not (express l3-force-complete))
                 (not (express l3-old-click-seen)) (not (express l3-replaced-click-seen))
                 (not (express l3-removed-click-seen)) (not (express l3-release-a-complete))
@@ -1176,8 +1202,12 @@
                 (!= (?? (config-counts:get "l3-b") 0) 1)
                 (!= (?? (before-counts:get "l3-a") 0) 2)
                 (!= (?? (before-counts:get "l3-b") 0) 1)
-                (!= (?? (settle-counts:get "l3-a") 0) 2)
+                (!= (?? (settle-counts:get "l3-a") 0) 1)
                 (!= (?? (settle-counts:get "l3-b") 0) 1)
+                (not saved-a0) (not saved-a2) (not saved-b1) (= ctx-a0 ctx-a2)
+                (!= (?? (terminal-counts:get ctx-a0) 0) 1)
+                (!= (?? (terminal-counts:get ctx-a2) 0) 1)
+                (!= (?? (terminal-counts:get ctx-b1) 0) 1)
                 (!= view:createdSlots:length 2) (!= view:retiredSlots:length 1)
                 (!= view:retiredOrdinals:length 1) (!= (get view:ordinals 0) 0)
                 (!= (get view:ordinals 1) 1) (!= (get view:ordinals 2) 2)
@@ -1204,6 +1234,8 @@
             (bind fetch-error (express l3-fetch-rejection))
             (record "l3-force-held-complete" (obj :view view :forceSnapshot force-data
               :afterForce after-force :heldB held-b :afterB after-b :afterA2 after-a2
+              :ctxA0SameAsA2 (= ctx-a0 ctx-a2) :terminalA0 (?? (terminal-counts:get ctx-a0) 0)
+              :terminalA2 (?? (terminal-counts:get ctx-a2) 0) :terminalB1 (?? (terminal-counts:get ctx-b1) 0)
               :fetchRejectionName (if fetch-error fetch-error:name null)
               :queueSame true :retirement retired)))
           null)
@@ -1218,7 +1250,7 @@
         (if (express failed) (throw (new Error "failure prevents final PASS")) null)
         (record "case-passed" (obj :view view :recordCount records:length))
         (set! terminal-status:textContent (template "PASS: " mode " / " case-id)))
-      null)))))
+      null))
   (finalize-button:addEventListener "click" (fn ()
     (bind finalize-promise (run-finalizer))
     (finalize-promise:catch fail)))
@@ -1495,7 +1527,7 @@
           :parentEventMarker l1-parent-marker:textContent
           :connected parent:isConnected :mutatedTrigger (parent:getAttribute "hx-trigger")
           :quietElapsedMilliseconds (- (globalThis:performance:now) quiet-start)
-          :guestCounter (globalThis:__triggerL1GuestCount)))
+          :guestCounter globalThis:__triggerL1GuestCount))
         (reset! l1-ready true)
         (set! l1-button:disabled true)
         (set! terminal-status:textContent "L1 ready: click the connected action once, then validate")
@@ -1616,7 +1648,7 @@
             (not (= after-state (express l3-a-state)))
             (not (= owner:_htmx_state (express l3-owner-state)))
             (not (= owner:_htmx_state:rq (express l3-owner-queue)))
-            (not (and (express cleanup) cleanup:propPresent cleanup:sameState
+            (not (and cleanup cleanup:propPresent cleanup:sameState
               cleanup:ownerStateSame cleanup:ownerQueueSame)))
           (throw (new Error "L3 forced owner process did not preserve cleanup witness, source state and queue identity")))
         (reset! l3-force-complete true)
@@ -1726,8 +1758,12 @@
       (try
         (bind source-a (document:getElementById "l3-a"))
         (bind saved (express l3-a-second-context))
-        (bind prior (?? (settle-counts:get "l3-a") 0))
-        (if (or (not source-a) (not saved)) (throw (new Error "L4 abort requires the actual held A2 context")))
+        (bind saved-a0 (express l3-a-context))
+        (bind prior-after (?? (settle-counts:get "l3-a") 0))
+        (bind prior-terminal (if saved (?? (terminal-counts:get saved:ctx) 0) 0))
+        (if (or (not source-a) (not saved) (not saved-a0)
+            (= saved:ctx saved-a0:ctx) (!= prior-after 1) (!= prior-terminal 0))
+          (throw (new Error "L4 abort requires the distinct actual A2 context before its terminal event")))
         (source-a:dispatchEvent (new Event "htmx:abort"))
         (bind started (globalThis:performance:now))
         (while (and (not (express l3-fetch-rejection))
@@ -1738,11 +1774,12 @@
         (if (or (not rejection) (!= (typeof rejection) "object")
             (!= rejection:name "AbortError") (not saved:signal:aborted))
           (throw (new Error "L4 literal abort did not reject the forwarded actual Fetch with AbortError")))
-        (bind settled (await (l3-wait-settled "l3-a" prior)))
+        (bind terminal (await (l3-wait-terminal saved:ctx prior-terminal)))
         (bind settled-resources (l3-resource-snapshot "A2-aborted-settled-before-retire" source-a saved:ctx))
         (bind response-present (if saved:ctx:response true false))
         (bind raw-response-present (if (and saved:ctx:response saved:ctx:response:raw) true false))
-        (if (or (= settled (?? (settle-counts:get "l3-a") prior)) response-present
+        (if (or (!= terminal (+ prior-terminal 1))
+            (!= (?? (settle-counts:get "l3-a") 0) prior-after) response-present
             raw-response-present settled-resources:indicatorClass
             (!= settled-resources:indicatorRC 0) settled-resources:controlDisabled
             (!= settled-resources:controlDC 0))
@@ -1751,14 +1788,16 @@
         (bind view (await (l3-read-view)))
         (if (or (not ack:accepted) (not ack:retired) (!= view:arrivalCount 3)
             (!= view:retiredOrdinals:length 1) (!= (get view:retiredOrdinals 0) 2)
-            (!= view:activeTimers 0) (!= settled (?? (settle-counts:get "l3-a") 0)))
+            (!= view:activeTimers 0) (!= terminal (?? (terminal-counts:get saved:ctx) 0))
+            (!= (?? (settle-counts:get "l3-a") 0) prior-after))
           (throw (new Error "L4 A2 was not retired at its exact ordinal after native abort")))
         (reset! l3-abort-complete true)
         (l3-transition-snapshots:push (l3-resource-snapshot "after-A2-retirement" source-a saved:ctx))
         (set! l4-abort-button:disabled true)
         (record "l4-a2-aborted-and-retired" (obj :fetchErrorName rejection:name
           :signalAborted saved:signal:aborted :ack ack :arrivalCount view:arrivalCount
-          :retiredOrdinals view:retiredOrdinals :settledCount settled
+          :retiredOrdinals view:retiredOrdinals :terminalCount terminal
+          :afterRequestCount (?? (settle-counts:get "l3-a") 0)
           :settledResources settled-resources :responsePresent response-present
           :rawResponsePresent raw-response-present))
         (catch error (await (fail error))))
