@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: active
-version: "1.28"
+status: blocked
+version: "1.29"
 ---
 
 # Triggered activation and lifecycle
@@ -835,3 +835,23 @@ S signal identity/state, same-call force sequence and independent retained
 cleanup refs to be established before freeze, with complete normal emission
 review. Fresh gates, served/copy review, root-only guard and all four full
 upstream-first modes remain required. No new source scope or next slice.
+
+## Current gate — iteration18 complete-path readiness stop
+
+Returned source 256e3599 is clean and changes only the approved timed host.
+The five approved observer proofs reconcile statically in the complete 14-row
+[CRC](artifacts/timed-load-iteration18-source-readiness-crc.md). Its specific
+false-PASS suspicion was withdrawn on actual finalizer error-record evidence.
+The [addendum](artifacts/timed-load-iteration18-init-api-cleanup-addendum.md)
+confirms the deterministic global init-oracle error and startup guest re-init
+during failure cleanup, alongside the real post-await continuation/lockout gap.
+
+[Stopped handoff](artifacts/timed-load-iteration18-stopped-handoff.md) preserves
+the exact candidate, actual timed-output binding correction, gates and raw
+evidence. Isolated served check passed and owner retired with all 32 hashes
+intact. No native process, guard or timed IAB action ever ran.
+The [single host-only proposal](artifacts/timed-load-iteration18-host-recovery-proposal.md)
+contains the complete effect-boundary register and ready-to-first-case audit,
+with unchanged 14 programs/29 normal apps and explicit in-flight/teardown scope.
+It awaits Operator authorization at the preserved cap. No next prompt/patch
+is issued. All RF/VC, remaining S05 obligations and S06 entrance stay OPEN.
