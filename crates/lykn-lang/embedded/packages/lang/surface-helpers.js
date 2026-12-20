@@ -1867,6 +1867,9 @@ export function compilePattern(pattern, targetSym, {
   const declarations = [];
   const checks = [];
   const bindings = [];
+  const rootObjectFields = [];
+  let nestedObservation = false;
+  let qualifiedRootRequest = null;
   const member = (target, key) => kernelArray(sym("get"), target,
     key && typeof key === "object" ? key : { type: "string", value: toJsIdentifier(key) });
   const capture = (target, key) => {
@@ -1901,6 +1904,7 @@ export function compilePattern(pattern, targetSym, {
     }
     const qualified = qualifiedParts(node);
     if (qualified && qualifiedPatternsEnabled && typeContext?.qualifiedPatternsEnabled?.()) {
+      if (node !== pattern) nestedObservation = true;
       const children = node.type === "list" ? node.values.slice(1) : [];
       const identity = {};
       const tokenPlaceholder = compilerPrivateAtom(identity, "adtOwnerToken");
@@ -1918,11 +1922,15 @@ export function compilePattern(pattern, targetSym, {
           parentRequest,
           parentFieldIndex,
           fieldCount: children.length,
+          wholeCase: children.every((child) => child?.type === "atom" &&
+            (child.value === "_" || (!literal(child) && !isPascalCase(child.value) &&
+              !qualifiedParts(child)))),
           fieldKeyNodes,
           tagNode,
           tokenPlaceholder,
         },
       );
+      if (node === pattern && parentRequest === null) qualifiedRootRequest = request;
       if (request) {
         const qualifierTemp = compilerPrivateAtom(identity, "adtQualifier");
         declarations.push(kernelArray(sym("let"), compilerPrivateAtom(identity, "adtQualifier")));
@@ -1952,6 +1960,7 @@ export function compilePattern(pattern, targetSym, {
       }
     }
     if (node.type === "atom" && isPascalCase(node.value)) {
+      if (node !== pattern) nestedObservation = true;
       typeContext?.captureCaseRequest?.(
         node.value,
         semanticScope,
@@ -1969,6 +1978,11 @@ export function compilePattern(pattern, targetSym, {
     if (node.type !== "list" || !node.values.length) throw new Error(`match: unrecognized pattern: ${formatSExpr(node)}`);
     const head = node.values[0];
     if (head.type === "atom" && head.value === "obj") {
+      if (node === pattern) {
+        for (let index = 1; index < node.values.length; index += 2) {
+          if (node.values[index]?.type === "keyword") rootObjectFields.push(node.values[index].value);
+        }
+      } else nestedObservation = true;
       checks.push(array(sym("==="), array(sym("typeof"), target), { type: "string", value: "object" }));
       checks.push(array(sym("!=="), target, sym("null")));
       for (let i = 1; i < node.values.length; i += 2) {
@@ -2025,7 +2039,7 @@ export function compilePattern(pattern, targetSym, {
     throw new Error(`match: unrecognized pattern: ${formatSExpr(node)}`);
   };
   visit(pattern, targetSym);
-  return { checks, bindings, declarations };
+  return { checks, bindings, declarations, qualifiedRootRequest, rootObjectFields, nestedObservation };
 }
 
 export function compileLetPattern(pattern, tempVar, {

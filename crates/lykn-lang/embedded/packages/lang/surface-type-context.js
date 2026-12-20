@@ -66,12 +66,38 @@ export function createSurfaceTypeContext() {
   const moduleExports = [];
   const activeNamespaceNames = new Map();
   const requests = [];
+  const requestsByOccurrence = new WeakMap();
+  const expandedValuesByOccurrence = new WeakMap();
+  const occurrenceAliases = new WeakMap();
+  const outputRequestOrigins = new WeakMap();
+  const groupedEffects = new WeakMap();
+  const matchWitnesses = new Map();
+  const witnessesBySubject = new WeakMap();
+  const invalidatedOrigins = new Map();
+  const branchAlternatives = [];
+  const aliasEquivalents = new Map();
+  const derivedOriginSources = new Map();
+  const bindingOriginCache = new Map();
+  let flowOrder = 0;
+  let callFrame = null;
+  const deferredReads = [];
+  let opaque = false;
+
+  const linkAliasOrigin = (left, right) => {
+    const leftSet = aliasEquivalents.get(left) ?? new Set();
+    leftSet.add(right);
+    aliasEquivalents.set(left, leftSet);
+    const rightSet = aliasEquivalents.get(right) ?? new Set();
+    rightSet.add(left);
+    aliasEquivalents.set(right, rightSet);
+  };
   const annotationChecksByPrefix = new Map();
   let sealed = false;
   let qualifiedPatternsEnabled = false;
   let publicTypeExportsEnabled = false;
   const rootScope = Object.freeze(Object.create(null));
-  scopeFacts.set(rootScope, { parent: null, entries: new Map() });
+  callFrame = { parent: null, decls: new Map(), order: 0, occurrence: null, scope: rootScope };
+  scopeFacts.set(rootScope, { parent: null, entries: new Map(), callFrame });
 
   const requireOpen = () => {
     if (sealed) throw new TypeError("surface type context is sealed");
@@ -90,8 +116,19 @@ export function createSurfaceTypeContext() {
       ...metadata,
       slot: Array.isArray(metadata.slot) ? Object.freeze([...metadata.slot]) : metadata.slot,
     });
-    requestFacts.set(handle, { rawName, scope, metadata: metadataSnapshot, resolution: undefined });
+    requestFacts.set(handle, { rawName, scope, metadata: metadataSnapshot, resolution: undefined, order: flowOrder });
     requests.push(handle);
+    const bindingEvent = metadata.occurrence && typeof metadata.occurrence === "object"
+      ? bindingValueEvents.get(metadata.occurrence)
+      : null;
+    if (bindingEvent && ["qualified-call", "qualified-value"].includes(metadata.kind)) {
+      const bindingFact = bindingEventFacts.get(bindingEvent);
+      if (bindingFact) bindingFact.directOriginRequest = handle;
+    }
+    if (metadata.occurrence && typeof metadata.occurrence === "object") {
+      const occurrences = requestsByOccurrence.get(metadata.occurrence) ?? [];
+      requestsByOccurrence.set(metadata.occurrence, [...occurrences, handle]);
+    }
     return handle;
   };
 
@@ -132,7 +169,7 @@ export function createSurfaceTypeContext() {
 
   const linkEventToResult = (event, result) => {
     const eventFact = bindingEventFacts.get(event);
-    if (!eventFact?.request) return;
+    if (!eventFact) return;
     const outputs = Array.isArray(result) ? result : [result];
     const output = outputs.find((candidate) => candidate && typeof candidate === "object");
     if (!output) return;
@@ -146,10 +183,93 @@ export function createSurfaceTypeContext() {
     const result = new Map();
     for (const name of names) {
       if (name === fact.name && fact.request) {
-        result.set(name, { kind: "owner-alias", request: fact.request });
+        result.set(name, { kind: "owner-alias", request: fact.request, subjectEvent: event });
+      } else if (name === fact.name) {
+        result.set(name, { kind: "subject-origin", subjectEvent: event });
       }
     }
     return result;
+  };
+
+  const sourceTokensFor = (node, scope, seen = new Set(), localOrigins = new Map()) => {
+    if (!node || typeof node !== "object" || seen.has(node)) return new Set();
+    seen.add(node);
+    const requestOccurrence = occurrenceAliases.get(node) ?? node;
+    const handles = requestsByOccurrence.get(requestOccurrence) ?? [];
+    const tokens = new Set(handles.filter((handle) =>
+      ["qualified-call", "qualified-value"].includes(requestFacts.get(handle)?.metadata.kind)
+    ));
+    if (node.type === "atom" && typeof node.value === "string") {
+      if (localOrigins.has(node.value)) {
+        const local = localOrigins.get(node.value);
+        return local.tokens ??= sourceTokensFor(local.node, local.scope, seen, local.locals);
+      }
+      const lookupName = node.value;
+      let frame = scope;
+      while (frame) {
+        const fact = scopeFacts.get(frame);
+        if (!fact) break;
+        if (fact.entries.has(lookupName)) {
+          const event = fact.entries.get(lookupName)?.subjectEvent;
+          const eventFact = event && bindingEventFacts.get(event);
+          if (eventFact) {
+            tokens.add(event);
+            if (eventFact.directOriginRequest) tokens.add(eventFact.directOriginRequest);
+            if (eventFact.valueNode) {
+              eventFact.references ??= sourceTokensFor(
+                eventFact.valueNode,
+                eventFact.scope,
+                seen,
+              );
+              for (const reference of eventFact.references) tokens.add(reference);
+            }
+          }
+          break;
+        }
+        frame = fact.parent;
+      }
+    } else if (node.type === "list" && node.values.length > 0) {
+      const headNode = node.values[0];
+      const head = headNode?.value;
+      const coreHead = headNode?.binding !== "ref" && !isKernel(node);
+      let results = [];
+      if (coreHead && (head === "if" || head === "?")) results = node.values.slice(2, 4);
+      else if (coreHead && head === "cond") results = node.values.slice(1).flatMap((clause) =>
+        clause?.type === "list" && clause.values.length === 2 ? [clause.values[1]] : []
+      );
+      else if (coreHead && (head === "do" || head === "block")) results = node.values.slice(-1);
+      else if (coreHead && head === "let") {
+        const bindings = node.values[1];
+        if (bindings?.type === "list" && bindings.values.length % 2 === 0) {
+          let locals = new Map(localOrigins);
+          for (let index = 0; index < bindings.values.length; index += 2) {
+            const name = bindings.values[index];
+            if (name?.type !== "atom") continue;
+            locals.set(name.value, {
+              node: bindings.values[index + 1],
+              scope,
+              locals: new Map(locals),
+            });
+          }
+          const tail = node.values.at(-1);
+          return tail ? sourceTokensFor(tail, scope, seen, locals) : tokens;
+        }
+      }
+      for (const child of results) {
+        for (const token of sourceTokensFor(child, scope, new Set(seen), localOrigins)) {
+          tokens.add(token);
+        }
+      }
+    }
+    return tokens;
+  };
+
+  const recordExposure = (value, scope, occurrence) => {
+    for (const token of sourceTokensFor(value, scope)) {
+      const effects = invalidatedOrigins.get(token) ?? [];
+      effects.push({ order: flowOrder, occurrence });
+      invalidatedOrigins.set(token, effects);
+    }
   };
 
   for (const [rawName, fields] of PRELUDE_CASES) {
@@ -195,7 +315,7 @@ export function createSurfaceTypeContext() {
       }
       if (entries.size === 0) return parent;
       const frame = Object.freeze(Object.create(null));
-      scopeFacts.set(frame, { parent, entries });
+      scopeFacts.set(frame, { parent, entries, callFrame });
       return frame;
     },
 
@@ -232,7 +352,15 @@ export function createSurfaceTypeContext() {
         ? nameNode.value
         : null;
       const event = Object.freeze(Object.create(null));
-      bindingEventFacts.set(event, { name, scope, metadata, request: null, valueObserved: false });
+      bindingEventFacts.set(event, {
+        name,
+        scope,
+        metadata,
+        valueNode,
+        request: null,
+        valueObserved: false,
+      });
+      if (name && metadata.kind !== "scoped-let-initializer") callFrame.decls.set(name, event);
       if (name && valueNode && typeof valueNode === "object") bindingValueEvents.set(valueNode, event);
       return event;
     },
@@ -267,15 +395,186 @@ export function createSurfaceTypeContext() {
       linkEventToResult(event, result);
     },
 
+    registerClause(kernel, values, occurrence) {
+      requireOpen();
+      if (kernel && typeof kernel === "object") groupedEffects.set(kernel, { values, occurrence });
+    },
+
     updatesForBindingEvent(event, names) {
       requireOpen();
       return updatesForEvent(event, names);
     },
 
-    linkExpansion(form, result) {
+    enterCallable(node, scope) {
+      callFrame = { parent: callFrame, decls: new Map(), order: flowOrder,
+        occurrence: node, scope, abrupt: false };
+    },
+
+    leaveCallable() {
+      callFrame = callFrame.parent;
+    },
+
+    /** Retain the original subject and clauses before match lowering erases them. */
+    captureMatchWitness(subject, clauses, scope, occurrence) {
       requireOpen();
+      if (!occurrence || typeof occurrence !== "object" || !scopeFacts.has(scope)) return;
+      const witness = {
+        subject,
+        clauses: [...clauses],
+        scope,
+        order: flowOrder,
+      };
+      matchWitnesses.set(occurrence, witness);
+      if (subject && typeof subject === "object") {
+        const witnesses = witnessesBySubject.get(subject) ?? [];
+        witnesses.push(witness);
+        witnessesBySubject.set(subject, witnesses);
+      }
+    },
+
+    /** Preserve the pattern compiler's exact row classification for coverage. */
+    recordMatchClause(occurrence, pattern, guard, catchall, request, rootObjectFields = [], nestedObservation = false) {
+      requireOpen();
+      const witness = matchWitnesses.get(occurrence);
+      if (!witness) return;
+      witness.compiledClauses ??= [];
+      const guarded = guard !== null;
+      const literalGuard = guard?.type === "atom"
+        ? ["true", "false"].includes(guard.value)
+        : false;
+      witness.compiledClauses.push({
+        pattern,
+        guarded,
+        suppressesCoverage: guarded && !literalGuard,
+        catchall,
+        request,
+        rootObjectFields: [...rootObjectFields],
+        nestedObservation,
+      });
+    },
+
+    linkExpansion(form, result, scope = rootScope, occurrence = form, sourceAuthored = true) {
+      requireOpen();
+      if (form && typeof form === "object") occurrenceAliases.set(form, occurrence);
+      expandedValuesByOccurrence.set(occurrence, result);
+      for (const handle of requestsByOccurrence.get(occurrence) ?? []) {
+        const request = requestFacts.get(handle);
+        if (!["qualified-call", "qualified-value"].includes(request?.metadata.kind)) continue;
+        const outputs = Array.isArray(result) ? result : [result];
+        for (const output of outputs) {
+          if (output && typeof output === "object") outputRequestOrigins.set(output, handle);
+        }
+      }
       const event = form && typeof form === "object" ? sourceBindingEvents.get(form) : null;
       if (event) linkEventToResult(event, result);
+      const grouped = groupedEffects.get(form);
+      if (grouped) {
+        for (const value of grouped.values) recordExposure(value, scope, grouped.occurrence);
+      }
+      if (sourceAuthored && callFrame.parent) {
+        const name = form?.type === "atom"
+          ? form.value
+          : form?.values?.[0]?.value?.split?.(":")[0];
+        if (typeof name === "string") deferredReads.push({
+          name: name.split(":")[0], scope, frame: callFrame,
+        });
+      }
+      if (sourceAuthored && form?.type === "list" && form.values.length > 0) {
+        const head = form.values[0]?.value;
+        const coreHead = form.values[0]?.binding !== "ref" && !isKernel(form);
+        if (coreHead && head === "eval") opaque = true;
+        if (coreHead && (head === "if" || head === "?")) {
+          branchAlternatives.push(form.values.slice(2, 4));
+        } else if (coreHead && head === "cond") {
+          branchAlternatives.push(form.values.slice(1).map((clause) => clause?.values?.[1]));
+        }
+        const qualifiedConstructor = (requestsByOccurrence.get(occurrence) ?? []).some((handle) =>
+          requestFacts.get(handle)?.metadata.kind === "qualified-call" &&
+            ownerFacts.has(resolveRequest(handle))
+        );
+        const children = form.values.slice(1);
+        let escapingValues = [];
+        if (coreHead && (head === "obj" || head === "array" || head === "cell")) {
+          escapingValues = children;
+        } else if (coreHead && ["set!", "reset!", "set-symbol!"].includes(head)) {
+          escapingValues = head === "set!" && children[0]?.type === "atom" &&
+              children[0].value.includes(":")
+            ? children.slice(-1)
+            : children.slice(1);
+        } else if (coreHead && (head === "swap!" || head === "multi-swap!")) {
+          escapingValues = children.slice(2);
+        } else if (coreHead && ["func", "genfunc", "fn", "genfn", "function", "function*", "=>"].includes(head)) {
+          escapingValues = [];
+        } else if (!qualifiedConstructor && !(coreHead && ["if", "?", "cond", "do", "block", "let", "bind",
+          "type", "match", "exports", "export", "quote", "quasiquote", "unquote",
+          "unquote-splicing", "throw", "return", "and", "or", "not", "=", "!=", "+",
+          "-", "*", "/", "%", "<", ">", "<=", ">=", "===", "!=="].includes(head))) {
+          escapingValues = children;
+        }
+        if (!qualifiedConstructor && typeof head === "string" && head.includes(":")) {
+          escapingValues = [{ type: "atom", value: head.split(":")[0] }, ...escapingValues];
+        }
+        for (const value of escapingValues) {
+          recordExposure(value, scope, occurrence);
+        }
+        const definitelyAbrupt = (node) => {
+          if (node?.type !== "list" || node.values.length === 0) return false;
+          const headNode = node.values[0];
+          if (headNode?.binding === "ref" || isKernel(node)) return false;
+          const head = headNode?.value;
+          if (head === "throw") return true;
+          if (head === "do" || head === "block") {
+            return node.values.slice(1, -1).some(definitelyAbrupt) ||
+              definitelyAbrupt(node.values.at(-1));
+          }
+          if (head === "let") return node.values.slice(2).some(definitelyAbrupt);
+          if (head === "if" || head === "?") {
+            return node.values.length >= 4 && node.values.slice(2, 4).every(definitelyAbrupt);
+          }
+          if (head === "cond") {
+            const clauses = node.values.slice(1);
+            return clauses.length > 0 && clauses.at(-1)?.values?.[0]?.value === "else" &&
+              clauses.every((clause) => definitelyAbrupt(clause.values?.[1]));
+          }
+          return false;
+        };
+        const containsOccurrence = (node, target) => {
+          if (node === target) return true;
+          if (!node || typeof node !== "object") return false;
+          if (node.type === "list") return node.values.some((child) => containsOccurrence(child, target));
+          if (node.type === "cons") return containsOccurrence(node.car, target) ||
+            containsOccurrence(node.cdr, target);
+          return false;
+        };
+        const discardEffectsWithin = (branch) => {
+          for (const [token, effects] of invalidatedOrigins) {
+            const remaining = effects.filter((effect) =>
+              !containsOccurrence(branch, effect.occurrence)
+            );
+            if (remaining.length === 0) invalidatedOrigins.delete(token);
+            else invalidatedOrigins.set(token, remaining);
+          }
+          for (const { frame } of deferredReads) {
+            if (containsOccurrence(branch, frame.occurrence)) frame.abrupt = true;
+          }
+        };
+        if (head === "if" || head === "?") {
+          for (const branch of form.values.slice(2, 4)) {
+            if (definitelyAbrupt(branch)) discardEffectsWithin(branch);
+          }
+        } else if (head === "cond") {
+          for (const clause of form.values.slice(1)) {
+            if (definitelyAbrupt(clause?.values?.[1])) discardEffectsWithin(clause.values[1]);
+          }
+        } else if ((head === "do" || head === "block" || head === "let") &&
+          definitelyAbrupt(form)) {
+          discardEffectsWithin(form);
+        }
+      }
+      for (const witness of witnessesBySubject.get(occurrence) ?? []) {
+        witness.order = flowOrder + 1;
+      }
+      flowOrder++;
       if (form?.type === "list" && form.values?.[0]?.type === "atom" &&
           form.values[0].value === "exports" && form.values[0].binding !== "ref" &&
           !isKernel(form)) {
@@ -566,6 +865,321 @@ export function createSurfaceTypeContext() {
             if (keyNode) keyNode.value = toJsIdentifier(caseFact.fields[index]);
           }
           if (fact.metadata.tagNode) fact.metadata.tagNode.value = caseFact.normalizedName;
+        }
+      }
+      this.validateMatchCoverage();
+    },
+
+    /** Check only a subject whose owner and value origin are both proved. */
+    validateMatchCoverage() {
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      const singletonReads = new Map();
+      if (opaque) return;
+      for (const { name, scope, frame } of deferredReads) {
+        if (frame.abrupt) continue;
+        let found;
+        let env = scope;
+        while (env) {
+          const fact = scopeFacts.get(env);
+          if (fact.entries.has(name)) {
+            found = fact;
+            break;
+          }
+          env = fact.parent;
+        }
+        if (found?.callFrame === frame) continue;
+        let event;
+        for (let parent = frame.parent; parent; parent = parent.parent) {
+          if (found?.callFrame === parent) {
+            event = found.entries.get(name)?.subjectEvent;
+            break;
+          }
+          if (parent.decls.has(name)) {
+            event = parent.decls.get(name);
+            break;
+          }
+        }
+        if (!event) continue;
+        const binding = bindingEventFacts.get(event);
+        const sources = binding?.valueNode ? sourceTokensFor(binding.valueNode, binding.scope) : new Set();
+        for (const token of [event, ...sources]) {
+          const effects = invalidatedOrigins.get(token) ?? [];
+          effects.push({ order: frame.order, occurrence: frame.occurrence });
+          invalidatedOrigins.set(token, effects);
+        }
+      }
+      for (const handle of requests) {
+        const request = requestFacts.get(handle);
+        if (request?.metadata.kind !== "qualified-value" ||
+            request.caseResolution?.fields.length !== 0) continue;
+        const reads = singletonReads.get(request.caseResolution) ?? [];
+        reads.push(handle);
+        singletonReads.set(request.caseResolution, reads);
+      }
+      for (const reads of singletonReads.values()) {
+        const exposures = reads.flatMap((read) => invalidatedOrigins.get(read) ?? []);
+        for (const read of reads) {
+          const effects = exposures.filter((effect) => effect.order >= requestFacts.get(read).order);
+          if (effects.length) invalidatedOrigins.set(read, effects);
+        }
+      }
+      const originFor = (node, scope, seen = new Set(), localOrigins = new Map()) => {
+        if (!node || typeof node !== "object" || seen.has(node)) return null;
+        seen.add(node);
+        const requestsAtNode = requestsByOccurrence.get(node) ?? [];
+        for (const handle of requestsAtNode) {
+          const request = requestFacts.get(handle);
+          if (["qualified-call", "qualified-value"].includes(request?.metadata.kind) &&
+              request.ownerResolution && request.caseResolution &&
+              (request.metadata.kind !== "qualified-value" ||
+                request.caseResolution.fields.length === 0)) {
+            return {
+              owner: request.ownerResolution,
+              cases: new Set([request.caseResolution]),
+              sources: new Set([handle]),
+            };
+          }
+        }
+        const outputRequest = outputRequestOrigins.get(node);
+        if (outputRequest) {
+          const request = requestFacts.get(outputRequest);
+          if (request?.ownerResolution && request.caseResolution &&
+              (request.metadata.kind !== "qualified-value" ||
+                request.caseResolution.fields.length === 0)) {
+            return {
+              owner: request.ownerResolution,
+              cases: new Set([request.caseResolution]),
+              sources: new Set([outputRequest]),
+            };
+          }
+        }
+        if (expandedValuesByOccurrence.has(node)) {
+          const expanded = expandedValuesByOccurrence.get(node);
+          if (expanded && expanded !== node && !Array.isArray(expanded)) {
+            const linked = originFor(expanded, scope, new Set(seen), localOrigins);
+            if (linked) return linked;
+          }
+        }
+        if (node.type === "atom" && typeof node.value === "string") {
+          if (localOrigins.has(node.value)) {
+            const local = localOrigins.get(node.value);
+            if (!("origin" in local)) local.origin = originFor(local.node, local.scope, seen, local.locals);
+            return local.origin;
+          }
+          let frame = scope;
+          while (frame) {
+            const fact = scopeFacts.get(frame);
+            if (!fact) return null;
+            if (fact.entries.has(node.value)) {
+              const entry = fact.entries.get(node.value);
+              const event = entry?.subjectEvent;
+              if (!event) return null;
+              if (bindingOriginCache.has(event)) {
+                const cachedOrigin = bindingOriginCache.get(event);
+                if (!cachedOrigin) return null;
+                return {
+                  owner: cachedOrigin.owner,
+                  cases: new Set(cachedOrigin.cases),
+                  sources: new Set(cachedOrigin.sources),
+                };
+              }
+              const eventFact = bindingEventFacts.get(event);
+              const directRequest = requestFacts.get(eventFact?.directOriginRequest);
+              if (directRequest?.ownerResolution && directRequest.caseResolution &&
+                  (directRequest.metadata.kind !== "qualified-value" ||
+                    directRequest.caseResolution.fields.length === 0)) {
+                linkAliasOrigin(eventFact.directOriginRequest, event);
+                const directOrigin = { owner: directRequest.ownerResolution,
+                  cases: new Set([directRequest.caseResolution]),
+                  sources: new Set([event, eventFact.directOriginRequest]) };
+                bindingOriginCache.set(event, directOrigin);
+                return directOrigin;
+              }
+              if (!eventFact?.valueNode) {
+                bindingOriginCache.set(event, null);
+                return null;
+              }
+              const valueOrigin = originFor(eventFact.valueNode, eventFact.scope, seen);
+              if (!valueOrigin) {
+                bindingOriginCache.set(event, null);
+                return null;
+              }
+              for (const source of valueOrigin.sources) linkAliasOrigin(source, event);
+              const aliasOrigin = { ...valueOrigin, sources: new Set([...valueOrigin.sources, event]) };
+              bindingOriginCache.set(event, aliasOrigin);
+              return aliasOrigin;
+            }
+            frame = fact.parent;
+          }
+          return null;
+        }
+        if (node.type !== "list" || node.values.length === 0) return null;
+        const headNode = node.values[0];
+        const head = headNode?.value;
+        const coreHead = headNode?.binding !== "ref" && !isKernel(node);
+        let branches = [];
+        if (coreHead && head === "if") {
+          if (node.values.length < 4) return null;
+          branches = node.values.slice(2, 4);
+        } else if (coreHead && head === "?") {
+          if (node.values.length !== 4) return null;
+          branches = node.values.slice(2, 4);
+        } else if (coreHead && head === "cond") {
+          const clauses = node.values.slice(1);
+          branches = clauses.flatMap((clause) => {
+            if (clause?.type !== "list" || clause.values.length < 2) return [];
+            return [clause.values[1]];
+          });
+          if (branches.length === 0 || !node.values.slice(1).some((clause) =>
+            clause?.type === "list" && clause.values[0]?.type === "keyword" &&
+            clause.values[0].value === "else")) return null;
+        } else if (coreHead && (head === "do" || head === "block")) {
+          const body = node.values.slice(1);
+          const definitelyAbrupt = (branch) => {
+            if (branch?.type !== "list" || branch.values[0]?.binding === "ref" || isKernel(branch)) return false;
+            const branchHead = branch.values[0]?.value;
+            return branchHead === "throw" || (["do", "block"].includes(branchHead) &&
+              branch.values.slice(1).some(definitelyAbrupt));
+          };
+          if (body.slice(0, -1).some(definitelyAbrupt)) return null;
+          const tail = node.values.at(-1);
+          return tail ? originFor(tail, scope, seen, localOrigins) : null;
+        } else if (coreHead && head === "throw") {
+          return null;
+        } else if (coreHead && head === "let") {
+          const bindings = node.values[1];
+          if (bindings?.type !== "list" || bindings.values.length % 2 !== 0) return null;
+          let locals = new Map(localOrigins);
+          for (let index = 0; index < bindings.values.length; index += 2) {
+            const name = bindings.values[index];
+            if (name?.type !== "atom") return null;
+            locals.set(name.value, {
+              node: bindings.values[index + 1],
+              scope,
+              locals: new Map(locals),
+            });
+          }
+          const tail = node.values.at(-1);
+          return tail ? originFor(tail, scope, seen, locals) : null;
+        } else {
+          return null;
+        }
+        const definitelyAbrupt = (branch) => {
+          if (branch?.type !== "list" || branch.values[0]?.binding === "ref" || isKernel(branch)) return false;
+          const branchHead = branch.values[0]?.value;
+          return branchHead === "throw" || (["do", "block"].includes(branchHead) &&
+            branch.values.slice(1).some(definitelyAbrupt));
+        };
+        const origins = branches.map((branch) => ({
+          branch,
+          origin: originFor(branch, scope, new Set(seen), localOrigins),
+        })).filter(({ branch, origin }) => origin || !definitelyAbrupt(branch));
+        if (origins.length === 0 || origins.some((item) => !item.origin)) return null;
+        const owner = origins[0].origin.owner;
+        if (origins.some((item) => item.origin.owner !== owner)) return null;
+        const join = {};
+        derivedOriginSources.set(join, origins.flatMap(({ branch, origin }) =>
+          [...origin.sources].map((source) => ({ source, branch }))));
+        return {
+          owner,
+          cases: new Set(origins.flatMap((item) => [...item.origin.cases])),
+          sources: new Set([join]),
+        };
+      };
+
+      const rootRowsFor = (matchOccurrence) => requests.filter((handle) => {
+        const metadata = requestFacts.get(handle)?.metadata;
+        return metadata?.kind === "qualified-pattern" && metadata.isRoot &&
+          metadata.matchOccurrence === matchOccurrence;
+      }).map((handle) => requestFacts.get(handle));
+
+      const containsOccurrence = (node, target, seen = new Set()) => {
+        if (node === target) return true;
+        if (!node || typeof node !== "object" || seen.has(node)) return false;
+        seen.add(node);
+        if (node.type === "list") return node.values.some((child) => containsOccurrence(child, target, seen));
+        if (node.type === "cons") return containsOccurrence(node.car, target, seen) ||
+          containsOccurrence(node.cdr, target, seen);
+        return false;
+      };
+
+      const mutuallyExclusive = (effectOccurrence, matchOccurrence) => branchAlternatives.some((branches) => {
+        const effectIndex = branches.findIndex((branch) => containsOccurrence(branch, effectOccurrence));
+        const matchIndex = branches.findIndex((branch) => containsOccurrence(branch, matchOccurrence));
+        return effectIndex >= 0 && matchIndex >= 0 && effectIndex !== matchIndex;
+      });
+
+      const reaches = (source, target, effect, seen = new Set()) => {
+        if (source === target) return true;
+        if (seen.has(source)) return false;
+        seen.add(source);
+        return [...(aliasEquivalents.get(source) ?? [])].some((related) =>
+          reaches(related, target, effect, seen)
+        ) || (derivedOriginSources.get(source) ?? []).some((edge) =>
+          (!edge.branch || !mutuallyExclusive(effect, edge.branch)) &&
+            reaches(edge.source, target, effect, seen)
+        );
+      };
+
+      for (const [matchOccurrence, witness] of matchWitnesses) {
+        const origin = originFor(witness.subject, witness.scope);
+        if (!origin) continue;
+        if ([...invalidatedOrigins].some(([target, effects]) => effects.some((effect) =>
+          effect.order < witness.order && !mutuallyExclusive(effect.occurrence, witness.subject) &&
+            [...origin.sources].some((source) => reaches(source, target, effect.occurrence))
+        ))) continue;
+        const ownerFact = ownerFacts.get(origin.owner);
+        if (!ownerFact) continue;
+        const rootRows = rootRowsFor(matchOccurrence);
+        const cases = new Set();
+        let fallback = false;
+        let suppressCoverage = false;
+        let wrongOwner = null;
+        const clauses = witness.compiledClauses ?? [];
+        for (const clause of clauses) {
+          if (clause.nestedObservation) suppressCoverage = true;
+          if (clause.suppressesCoverage) suppressCoverage = true;
+          for (const field of clause.rootObjectFields) {
+            const emittedField = toJsIdentifier(field);
+            if (field === "__proto__" || emittedField === "__proto__") {
+              suppressCoverage = true;
+            } else if (field !== "tag" && [...origin.cases].some((caseFact) =>
+              !caseFact?.fields.some((rawField) => toJsIdentifier(rawField) === emittedField)
+            )) suppressCoverage = true;
+          }
+          const pattern = clause.pattern;
+          if (clause.catchall) {
+            if (!clause.guarded) fallback = true;
+            continue;
+          }
+          const row = clause.request
+            ? requestFacts.get(clause.request)
+            : rootRows.find((candidate) => candidate.metadata.occurrence === pattern);
+          if (!row?.ownerResolution || !row.caseResolution) continue;
+          if (row.ownerResolution !== origin.owner) {
+            const expected = ownerFacts.get(origin.owner)?.rawName ?? "<unknown>";
+            const actual = row.caseResolution.rawName;
+            wrongOwner ??= `constructor '${actual}' belongs to a different type; expected a constructor from '${expected}'`;
+            continue;
+          }
+          if (clause.guarded) continue;
+          if (row.metadata.wholeCase) cases.add(row.caseResolution);
+        }
+        if (wrongOwner && !suppressCoverage) throw new Error(wrongOwner);
+        if (!fallback && !suppressCoverage) {
+          const missing = [...ownerFact.casesByRawName.values()]
+            .map((handle) => caseFacts.get(handle))
+            .filter((caseFact) => !cases.has(caseFact));
+          if (missing.length > 0) {
+            const names = missing.map((caseFact) => {
+              const fields = Array.from({ length: caseFact.fields.length }, () => "_").join(" ");
+              const pattern = fields.length > 0
+                ? `(${ownerFact.rawName}:${caseFact.rawName} ${fields})`
+                : `(${ownerFact.rawName}:${caseFact.rawName})`;
+              return `'${pattern}'`;
+            });
+            throw new Error(`non-exhaustive match: missing ${names.join(", ")}`);
+          }
         }
       }
     },

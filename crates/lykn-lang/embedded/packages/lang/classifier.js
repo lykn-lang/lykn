@@ -1720,6 +1720,7 @@ export function emitMatchMacro(args, {
   if (args.length < 2) {
     throw new Error("match requires an expression and at least one clause");
   }
+  typeContext?.captureMatchWitness?.(args[0], args.slice(1), semanticScope, args);
   const expr = args[0];
   const clauses = args.slice(1);
   generatedNames = allocatorFor(args, generatedNames);
@@ -1731,13 +1732,15 @@ export function emitMatchMacro(args, {
   for (let i = 0; i < clauses.length; i++) {
     const { pattern, guard, bodyForms } = parseMatchClause(clauses[i], i);
 
-    const { checks, bindings, declarations } = compilePattern(pattern, targetVar, {
+    const { checks, bindings, declarations, qualifiedRootRequest, rootObjectFields, nestedObservation } = compilePattern(pattern, targetVar, {
       typeContext,
       qualifiedPatternsEnabled,
       semanticScope,
       patternOccurrence: pattern,
       matchOccurrence: args,
     });
+    typeContext?.recordMatchClause?.(args, pattern, guard, checks.length === 0,
+      qualifiedRootRequest, rootObjectFields, nestedObservation);
     lastClauseIrrefutable = !guard && checks.length === 0;
     stmts.push(...declarations);
 
@@ -1846,6 +1849,7 @@ export function emitMatchStatementMacro(args, {
   const provisional = gensym("target");
   const header = expandHeader ?? ((form, scope) => ({ prefix: [], value: expandValue(form, scope) }));
   const subject = header(args[0], env);
+  typeContext?.captureMatchWitness?.(args[0], args.slice(1), semanticScope, args);
   const clauses = [];
   for (let i = 0; i < args.length - 1; i++) {
     const { pattern, guard, bodyForms } = parseMatchClause(args[i + 1], i);
@@ -1856,6 +1860,9 @@ export function emitMatchStatementMacro(args, {
       patternOccurrence: pattern,
       matchOccurrence: args,
     });
+    typeContext?.recordMatchClause?.(args, pattern, guard,
+      compiled.checks.length === 0, compiled.qualifiedRootRequest, compiled.rootObjectFields,
+      compiled.nestedObservation);
     const names = compiled.bindings.flatMap((binding) =>
       binding?.type === "list" && binding.values[0]?.value === "const" &&
         binding.values[1]?.type === "atom" ? [binding.values[1].value] : []
