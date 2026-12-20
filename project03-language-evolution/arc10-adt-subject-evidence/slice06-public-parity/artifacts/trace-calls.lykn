@@ -1,0 +1,3 @@
+(import "lang/mod.js" (lykn))
+(bind source "(type Choice (Alpha :number value) (Beta :number value))\n(bind value (Choice:Alpha 17))\n(console:log (match value ((Choice:Alpha n) n)))\n")
+(lykn source)

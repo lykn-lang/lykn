@@ -1,0 +1,31 @@
+(bind root (get Deno:args 0) deno (get Deno:args 1) workspace (get Deno:args 2)
+      phase (get Deno:args 3) label (get Deno:args 4)
+      input (JSON:parse (Deno:read-text-file-sync (template root "/target/" phase "-" label "-receipt.json")))
+      decoder (new TextDecoder) results #a() failures #a())
+(for-of row input:results
+  (for-of route row:routes
+    (if route:ok
+      (do
+        (bind file (template root "/target/" phase "-" label "-" row:index "-" route:route ".js")
+              child (new Deno:Command deno (obj :args #a("run" "--no-config" file)
+                                              :cwd workspace :stdout "piped" :stderr "piped"))
+              output (child:output-sync)
+              observed (obj :id row:id :index row:index :route route:route :code output:code
+                            :stdout (decoder:decode output:stdout) :stderr (decoder:decode output:stderr)))
+        (results:push observed)))))
+(if (not (= phase "before"))
+  (do
+    (bind before (JSON:parse (Deno:read-text-file-sync (template root "/target/before-" label "-runtime.json"))))
+    (for-of current results
+      (bind prior (before:results:find (fn (:any item) (and (= item:index current:index) (= item:route current:route)))))
+      (if (not prior) (throw (new Error "runtime baseline missing")))
+      (if (not (and (= prior:code current:code) (= prior:stdout current:stdout)))
+        (failures:push (template current:id " " current:route " runtime changed")))
+      ; Runtime error stacks contain the output filename. Compare their first line only.
+      (bind before-lines (prior:stderr:split "\n") current-lines (current:stderr:split "\n"))
+      (if (not (= (get before-lines 0) (get current-lines 0)))
+        (failures:push (template current:id " " current:route " runtime error changed"))))))
+(Deno:write-text-file-sync (template root "/target/" phase "-" label "-runtime.json")
+  (JSON:stringify (obj :executions results:length :failures failures :results results) null 2))
+(console:log phase label "runtime executions" results:length "failures" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))

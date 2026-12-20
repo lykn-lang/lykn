@@ -1,0 +1,4 @@
+(type R (A :number value) B)
+(type Other (Z :number value) Y)
+(bind x (R:A 1))
+(console:log (match x ((Other:Z n) :when true n) (_ 0)))

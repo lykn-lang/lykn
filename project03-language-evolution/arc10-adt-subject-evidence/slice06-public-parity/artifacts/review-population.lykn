@@ -1,0 +1,15 @@
+;; Preserve the original ordering of the 584 decisions and append both
+;; eight-example review populations. The IDs remain visible on failures.
+(bind combined (array) counts (obj :accept 0 :missing 0 :owner 0))
+(for-of path (Deno:args:slice 0 3)
+  (for-of row (JSON:parse (Deno:read-text-file-sync path))
+    (bind id (get row 0) decision (get row 2))
+    (if (not (Object:has-own counts decision))
+      (throw (new Error (template "invalid case " id))))
+    ;; Different suites reuse filenames. Keep every case addressable.
+    (Reflect:set row 0 (template combined:length "/" id))
+    (Reflect:set counts decision (+ 1 (get counts decision)))
+    (combined:push row)))
+(if (!= combined:length 600) (throw (new Error "incomplete population")))
+(console:log combined:length (JSON:stringify counts))
+(Deno:write-text-file-sync (get Deno:args 3) (JSON:stringify combined))

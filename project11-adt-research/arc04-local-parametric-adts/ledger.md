@@ -1,5 +1,13 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-20. Private compiler `29fd099b` and Book `5d259dc4` are the
+[S05 reference pair](../../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/closing-report.md).
+For PA-03, carry the resolved arguments through a completed immutable
+alias. For PA-05, vary one argument while keeping the family the same
+in the two normal alternatives. For PA-06, use the changed payload,
+stored alias, updater order and independent reconstruction examples.
+Proving a tag still leaves every type argument to justify.
+
 2026-12-19. PA-03 and PA-06 consume the relevant
 [Arc10 proof and counterexamples](../../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
 Record the accepted slice and revision for each fact used. The design

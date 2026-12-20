@@ -1,0 +1,27 @@
+;; Vary only the observation or guard. A fully covered match would hide
+;; whether an observable row correctly suppresses a provisional diagnostic.
+(bind cli (get Deno:args 0) dir (get Deno:args 1) observations (array)
+      prefix "(type R (A :number value) B)\n(bind x (R:A 1))\n"
+      checks #a(
+        #a("plain" "((R:A n) n)")
+        #a("literal" "((R:A n) :when true n) (R:B 0)")
+        #a("guard" "((R:A n) :when (> n 0) n) (R:B 0)")
+        #a("observable" "((R:A n) :when (do (console:log n) true) n) (R:B 0)")
+        #a("guarded-wild" "((R:A n) n) (_ :when true 0)")
+        #a("fallback" "((R:A n) :when true n) (rest 0)")
+        #a("safe-field" "((obj :value n) n) ((R:A n) n)")
+        #a("unproved-field" "((obj :other n) n) ((R:A n) n)"))
+      decoder (new TextDecoder))
+(for-of pair checks
+  (bind id (get pair 0) source (template prefix "(console:log (match x " (get pair 1) "))\n")
+        path (template dir "/" id ".lykn"))
+  (Deno:write-text-file-sync path source)
+  (bind cmd (new Deno:Command cli (obj :args #a("check" path) :stdout "piped" :stderr "piped"))
+        run (cmd:output-sync) msg (decoder:decode run:stderr)
+        decision (cond ((= run:code 0) "accept")
+                       ((msg:includes "non-exhaustive match: missing") "missing")
+                       (:else (throw (new Error msg))))
+        names (cond ((msg:includes "(A _)") #a("A")) ((msg:includes "'B'") #a("B")) (:else #a())))
+  (console:log id decision names)
+  (observations:push #a(id source decision names decision)))
+(Deno:write-text-file-sync (template dir "/contract.json") (JSON:stringify observations))

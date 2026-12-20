@@ -1,5 +1,14 @@
 # Arc03 parametric type contract ledger
 
+2026-12-20. [Singletons](../../project03-language-evolution/arc10-adt-subject-evidence/slice03-qualified-singletons/closing-report.md),
+[choices](../../project03-language-evolution/arc10-adt-subject-evidence/slice04-same-owner-joins/closing-report.md)
+and [mutation](../../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/closing-report.md)
+are available together on private compiler `29fd099b`, Book `5d259dc4`.
+The contract still needs to say where the absent argument of a singleton
+comes from, when two alternatives establish the same instance, and
+what a payload write invalidates. Preserve the normal-exit distinction
+in those examples. A throwing branch produces no instance to reconcile.
+
 2026-12-20. [Arc10 S02](../../project03-language-evolution/arc10-adt-subject-evidence/slice02-immutable-local-bindings/closing-report.md)
 preserves the whole owner family through supported immutable local
 aliases. A checked or stripped payload write does not establish any

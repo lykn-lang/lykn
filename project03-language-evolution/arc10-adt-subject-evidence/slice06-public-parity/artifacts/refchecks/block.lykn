@@ -1,0 +1,4 @@
+(type R (A :number value) B)
+(func block :args (:any v) :body v)
+(bind x (R:A 1))
+(console:log (match (block x) ((R:A n) n)))
