@@ -285,3 +285,11 @@ ran. Backend/protocol and other unchanged evidence retain component scope.
 The [host-only proposal](artifacts/timed-load-iteration17-host-only-proposal.md)
 is a single decision package, not an issued correction. Preserved cap requires
 Operator approval before any source action. All RF/VC/final gates remain OPEN.
+
+2026-12-20 Operator disposition: exact proposal e444913d…e970e approved
+as one bounded host-only [iteration18](cc-prompt-iteration18.md) round.
+Clean baseline c314f912/tree92c1b5f3. All five proofs are assigned, with actual
+phase/generation/retained-ref readback and whole emission checks before freeze.
+Original CRC pre-dispatch review confirms source-grounded coherence. No source
+change, served check or native action is claimed by issue. Existing input and
+backend evidence remains qualified. All RF/VC and final obligations stay OPEN.

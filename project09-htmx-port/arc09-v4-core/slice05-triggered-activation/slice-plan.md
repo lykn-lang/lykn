@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.27"
+status: active
+version: "1.28"
 ---
 
 # Triggered activation and lifecycle
@@ -817,3 +817,21 @@ awaits explicit Operator disposition at the preserved cap. It retains actual
 raw deletion, one force generation, independent retained nodes and S signal
 evidence without normalization or new stimuli. No patch/prompt is issued.
 All RF/VC and remaining S05 obligations stay OPEN. No S06 or Arc04 activation.
+
+## Current assignment — approved host-only iteration18
+
+2026-12-20: Operator explicitly approved the exact host-only proposal
+SHA e444913df913cfc1c8eecd87820a0aa3c3a2d0140117aaa30c067ae552fe970e
+at planning41841b18. [Iteration18](cc-prompt-iteration18.md) is active,
+succeeding returned iteration17. Only trigger-timed-host.lykn may change.
+The five proofs retain all 14 programs, 29 normal apps, corrected prelude and
+all other frozen inputs. Same original Sol6.1/high CDC and distinct original
+explicit Luna/high CC/CRC continue. The cap remains, with one bounded approval.
+
+Before dispatch, CDC directly read actual signal creation/config/issue paths
+in both implementations and pinned cleanup/process. Original CRC preflight
+found no consequential contradiction. The prompt requires actual five-phase
+S signal identity/state, same-call force sequence and independent retained
+cleanup refs to be established before freeze, with complete normal emission
+review. Fresh gates, served/copy review, root-only guard and all four full
+upstream-first modes remain required. No new source scope or next slice.
