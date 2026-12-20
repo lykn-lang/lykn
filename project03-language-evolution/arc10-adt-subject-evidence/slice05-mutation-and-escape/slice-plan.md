@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice05-mutation-and-escape
-status: active
-version: "1.1"
+status: complete
+version: "1.2"
 ---
 
 # Mutation, escape and fresh evidence

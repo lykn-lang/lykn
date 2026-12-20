@@ -1,0 +1,27 @@
+   Compiling lykn-cli v0.6.0 (/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.28s
+     Running tests/native_semantic_preparation.rs (/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/cargo/debug/deps/native_semantic_preparation-b96b7838b56b2b42)
+
+running 20 tests
+test workspace_dist_compiles_an_inline_exported_type_package ... ok
+test repeated_owner_key_is_rejected_at_later_declaration_before_emission ... ok
+test origin_only_conditional_alias_expires_only_its_tracked_source ... ok
+test nested_fresh_constructor_match_requires_the_full_owner_family ... ok
+test explicit_throw_ends_surface_sequence_before_dead_tail ... ok
+test conditional_join_checks_shapes_for_every_actual_case ... ok
+test conditional_join_effects_reach_all_sources_without_crossing_siblings ... ok
+test inline_exported_type_is_registered_for_matching_emission_and_dts ... ok
+test check_and_compile_routes_share_semantic_rejections_without_output ... ok
+test mixed_conditional_reset_value_keeps_native_emission_and_effects ... ok
+test call_argument_effects_follow_evaluation_order_and_keep_fresh_origins ... ok
+test payload_writes_preserve_owner_proof_but_not_payload_type ... ok
+test raw_kernel_and_macro_produced_export_controls_stay_on_the_same_path ... ok
+test cells_and_reset_expire_stored_subject_origins_in_both_modes ... ok
+test named_fielded_values_require_complete_owner_family_in_retained_positions ... ok
+test same_owner_conditional_results_join_without_leaking_branch_effects ... ok
+test statement_let_dispatch_and_scope_are_preserved_in_both_modes ... ok
+test resolved_singleton_values_prove_the_local_zero_field_case_family ... ok
+test named_fielded_value_evidence_respects_lexical_capture_and_escape ... ok
+test storage_and_updater_effects_resolve_the_actual_value_origin ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s

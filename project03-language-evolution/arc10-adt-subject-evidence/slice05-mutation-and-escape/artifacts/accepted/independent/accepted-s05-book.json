@@ -1,0 +1,614 @@
+{
+  "cases": 8,
+  "failures": [],
+  "results": [
+    {
+      "id": "retained-delivery-now-run",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Collected parcel-code)\n      named original)\n(consl:log\n  (match named\n    ((Delivery:Collected code) (template \"Collected: \" code))\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-retained-delivery-now-run.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-retained-delivery-now-run-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-retained-delivery-now-run-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-retained-delivery-now-run.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-retained-delivery-now-run-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-retained-delivery-now-run-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-retained-delivery-now-run.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-retained-delivery-now-run.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-retained-delivery-now-run-public.js"
+        ],
+        "code": 0,
+        "stdout": "Collected: PKG-2048\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cell",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(bind store (cell (Reading:Value 23)))\n(reset! store Reading:Missing)\n(bind current (express store))\n(consl:log\n  (match current\n    ((Reading:Value amount) (template \"value \" amount))\n    (Reading:Missing \"empty\")\n    (_ \"not a Reading\")))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-checked.js"
+            ],
+            "code": 0,
+            "stdout": "empty\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "empty\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell.lykn: ok (6 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-public.js"
+        ],
+        "code": 0,
+        "stdout": "empty\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cell-without-defensive-rows",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(bind store (cell (Reading:Value 23)))\n(reset! store Reading:Missing)\n(bind current (express store))\n(consl:log\n  (match current\n    ((Reading:Value amount) (template \"value \" amount))))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell-without-defensive-rows.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-checked.js:34:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-checked.js:35:3\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell-without-defensive-rows.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-stripped.js:29:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-stripped.js:30:3\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell-without-defensive-rows.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-cell-without-defensive-rows.lykn: ok (6 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-public.js:101:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-cell-without-defensive-rows-public.js:102:3\n"
+      }
+    },
+    {
+      "id": "recovery",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 5,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(func overwrite :args (:any data) :body\n  (set! data:amount \"changed\"))\n\n(bind reading (Reading:Value 23))\n(overwrite reading)\n(bind observed\n  (match reading\n    ((Reading:Value amount)\n      (if (= (typeof amount) \"number\") amount 41))\n    (Reading:Missing 41)\n    (_ 41)))\n(bind fresh (Reading:Value observed))\n(consl:log\n  (match fresh\n    ((Reading:Value amount) amount)\n    (Reading:Missing 0)))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-checked.js"
+            ],
+            "code": 0,
+            "stdout": "41\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "41\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery.lykn: ok (8 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-public.js"
+        ],
+        "code": 0,
+        "stdout": "41\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "recovery-omitted-sibling",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 5,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(func overwrite :args (:any data) :body\n  (set! data:amount \"changed\"))\n\n(bind reading (Reading:Value 23))\n(overwrite reading)\n(bind observed\n  (match reading\n    ((Reading:Value amount)\n      (if (= (typeof amount) \"number\") amount 41))\n    (Reading:Missing 41)\n    (_ 41)))\n(bind fresh (Reading:Value observed))\n(consl:log\n  (match fresh\n    ((Reading:Value amount) amount)))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery-omitted-sibling.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-omitted-sibling-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "20:3: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery-omitted-sibling.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-omitted-sibling-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "20:3: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery-omitted-sibling.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-recovery-omitted-sibling.lykn: error: 20:3: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-recovery-omitted-sibling-public.js"
+        ],
+        "code": 0,
+        "stdout": "41\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "exact-native-specimen",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 7,
+      "source": "(type Reading (Value :number amount) Missing)\n(bind fresh (Reading:Value 41))\n(match fresh\n  ((Reading:Value amount) amount))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-exact-native-specimen.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-exact-native-specimen-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-exact-native-specimen.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-exact-native-specimen-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-exact-native-specimen.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-exact-native-specimen.lykn: error: 3:1: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-exact-native-specimen-public.js"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "payload",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter14/4-interop-spectrum.md",
+      "block": 1,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(func overwrite :args (:any data) :body\n  (set! data:amount \"changed\"))\n(func display :args (:number amount) :returns :string :body\n  (template \"value \" amount))\n\n(bind reading (Reading:Value 23))\n(overwrite reading)\n\n(try\n  (consl:log\n    (match reading\n      ((Reading:Value amount) (display amount))\n      (Reading:Missing \"empty\")\n      (_ \"not a Reading\")))\n  (catch problem (consl:log problem:message)))\n\n(consl:log\n  (match reading\n    ((Reading:Value amount)\n      (if (= (typeof amount) \"number\")\n        (display amount)\n        \"invalid amount\"))\n    (Reading:Missing \"empty\")\n    (_ \"not a Reading\")))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-checked.js"
+            ],
+            "code": 0,
+            "stdout": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "value changed\ninvalid amount\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload.lykn: ok (8 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-public.js"
+        ],
+        "code": 0,
+        "stdout": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "payload-number",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter14/4-interop-spectrum.md",
+      "block": 1,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(func overwrite :args (:any data) :body\n  (set! data:amount 29))\n(func display :args (:number amount) :returns :string :body\n  (template \"value \" amount))\n\n(bind reading (Reading:Value 23))\n(overwrite reading)\n\n(try\n  (consl:log\n    (match reading\n      ((Reading:Value amount) (display amount))\n      (Reading:Missing \"empty\")\n      (_ \"not a Reading\")))\n  (catch problem (consl:log problem:message)))\n\n(consl:log\n  (match reading\n    ((Reading:Value amount)\n      (if (= (typeof amount) \"number\")\n        (display amount)\n        \"invalid amount\"))\n    (Reading:Missing \"empty\")\n    (_ \"not a Reading\")))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload-number.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-number-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-number-checked.js"
+            ],
+            "code": 0,
+            "stdout": "value 29\nvalue 29\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload-number.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-number-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-number-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "value 29\nvalue 29\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload-number.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/s05-book-payload-number.lykn: ok (8 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-s05-book-payload-number-public.js"
+        ],
+        "code": 0,
+        "stdout": "value 29\nvalue 29\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

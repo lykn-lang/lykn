@@ -1,0 +1,275 @@
+{
+  "failures": [],
+  "results": [
+    {
+      "id": "runtime-mixed-reset-direct",
+      "source": "(type Reading (Value :number amount) Missing)\n(type Other (Value :number amount) Missing)\n(func send :args (:any input) :body input)\n(func sink :args (:any first :any second) :body second)\n(bind x (Reading:Value 17) alias x y (Reading:Value 41))\n(bind holder (cell null))\n(reset! holder (if true x null))\n(console:log (match alias ((Reading:Value n) n)))\n(console:log (match y ((Reading:Value n) n) (Reading:Missing 0)))\n",
+      "native": [
+        {
+          "pin": "before",
+          "check": {
+            "args": [
+              "check",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          },
+          "routes": [
+            {
+              "mode": "checked",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-runtime-mixed-reset-direct-before-checked.js"
+                ],
+                "code": 1,
+                "stdout": "",
+                "stderr": "8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+              }
+            },
+            {
+              "mode": "stripped",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-runtime-mixed-reset-direct-before-stripped.js",
+                  "--strip-assertions"
+                ],
+                "code": 1,
+                "stdout": "",
+                "stderr": "8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+              }
+            }
+          ]
+        },
+        {
+          "pin": "candidate",
+          "check": {
+            "args": [
+              "check",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn: ok (9 top-level expressions)\n"
+          },
+          "routes": [
+            {
+              "mode": "checked",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-runtime-mixed-reset-direct-candidate-checked.js"
+                ],
+                "code": 0,
+                "stdout": "",
+                "stderr": "4:24: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n2:7: warning: unused binding 'Other'\n  suggestion: prefix with underscore: _Other\n4:7: warning: unused binding 'sink'\n  suggestion: prefix with underscore: _sink\n3:7: warning: unused binding 'send'\n  suggestion: prefix with underscore: _send\n"
+              },
+              "emitted": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Reading = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(amount) {\n    if (typeof amount !== \"number\" || lyknIntrinsicNumberIsNaN0(amount)) {\n      throw new lyknIntrinsicTypeError0(\"Value: field 'amount' expected number, got \" + typeof amount);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Value\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"amount\"]: { \"__proto__\": null, [\"value\"]: amount, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Missing\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Value\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Missing\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction Value(amount) {\n  if (typeof amount !== \"number\" || lyknIntrinsicNumberIsNaN0(amount)) {\n    throw new lyknIntrinsicTypeError0(\"Value: field 'amount' expected number, got \" + typeof amount);\n  }\n  return { tag: \"Value\", amount: amount };\n}\nconst Missing = { tag: \"Missing\" };\nfunction send(input) {\n  return input;\n}\nfunction sink(first, second) {\n  return second;\n}\nconst x = Reading.Value(17);\nconst alias = x;\nconst y = Reading.Value(41);\nconst holder = { value: null };\nholder.value = true ? x : null;\nconsole.log((() => {\n  const target__gensym6 = alias;\n  let pattern_field__gensym7;\n  if ((((((Reading, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Value\") && (pattern_field__gensym7 = target__gensym6[\"amount\"], true)) {\n    const n = pattern_field__gensym7;\n    return n;\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\nconsole.log((() => {\n  const target__gensym8 = y;\n  let pattern_field__gensym9;\n  if ((((((Reading, true) && target__gensym8 != null) && typeof target__gensym8 === \"object\") && target__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym8.tag === \"Value\") && (pattern_field__gensym9 = target__gensym8[\"amount\"], true)) {\n    const n = pattern_field__gensym9;\n    return n;\n  }\n  if (((((Reading, true) && target__gensym8 != null) && typeof target__gensym8 === \"object\") && target__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym8.tag === \"Missing\") {\n    return 0;\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+              "runtime": {
+                "args": [
+                  "run",
+                  "--no-config",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-runtime-mixed-reset-direct-candidate-checked.js"
+                ],
+                "code": 0,
+                "stdout": "17\n41\n",
+                "stderr": ""
+              }
+            },
+            {
+              "mode": "stripped",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/effect-runtime-mixed-reset-direct.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-runtime-mixed-reset-direct-candidate-stripped.js",
+                  "--strip-assertions"
+                ],
+                "code": 0,
+                "stdout": "",
+                "stderr": "4:24: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n2:7: warning: unused binding 'Other'\n  suggestion: prefix with underscore: _Other\n4:7: warning: unused binding 'sink'\n  suggestion: prefix with underscore: _sink\n3:7: warning: unused binding 'send'\n  suggestion: prefix with underscore: _send\n"
+              },
+              "emitted": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Reading = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(amount) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Value\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"amount\"]: { \"__proto__\": null, [\"value\"]: amount, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Missing\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Value\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Missing\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction Value(amount) {\n  return { tag: \"Value\", amount: amount };\n}\nconst Missing = { tag: \"Missing\" };\nfunction send(input) {\n  return input;\n}\nfunction sink(first, second) {\n  return second;\n}\nconst x = Reading.Value(17);\nconst alias = x;\nconst y = Reading.Value(41);\nconst holder = { value: null };\nholder.value = true ? x : null;\nconsole.log((() => {\n  const target__gensym6 = alias;\n  let pattern_field__gensym7;\n  if ((((((Reading, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Value\") && (pattern_field__gensym7 = target__gensym6[\"amount\"], true)) {\n    const n = pattern_field__gensym7;\n    return n;\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\nconsole.log((() => {\n  const target__gensym8 = y;\n  let pattern_field__gensym9;\n  if ((((((Reading, true) && target__gensym8 != null) && typeof target__gensym8 === \"object\") && target__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym8.tag === \"Value\") && (pattern_field__gensym9 = target__gensym8[\"amount\"], true)) {\n    const n = pattern_field__gensym9;\n    return n;\n  }\n  if (((((Reading, true) && target__gensym8 != null) && typeof target__gensym8 === \"object\") && target__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym8.tag === \"Missing\") {\n    return 0;\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+              "runtime": {
+                "args": [
+                  "run",
+                  "--no-config",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-runtime-mixed-reset-direct-candidate-stripped.js"
+                ],
+                "code": 0,
+                "stdout": "17\n41\n",
+                "stderr": ""
+              }
+            }
+          ]
+        }
+      ],
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-runtime-mixed-reset-direct-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n41\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimal",
+      "source": "(bind holder (cell null))\n(reset! holder (if true 1 null))\n(console:log (express holder))\n",
+      "native": [
+        {
+          "pin": "before",
+          "check": {
+            "args": [
+              "check",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn: ok (3 top-level expressions)\n"
+          },
+          "routes": [
+            {
+              "mode": "checked",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-before-checked.js"
+                ],
+                "code": 0,
+                "stdout": "",
+                "stderr": ""
+              },
+              "emitted": "const holder = { value: null };\nholder.value = true ? 1 : null;\nconsole.log(holder.value);\n",
+              "runtime": {
+                "args": [
+                  "run",
+                  "--no-config",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-before-checked.js"
+                ],
+                "code": 0,
+                "stdout": "1\n",
+                "stderr": ""
+              }
+            },
+            {
+              "mode": "stripped",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-before-stripped.js",
+                  "--strip-assertions"
+                ],
+                "code": 0,
+                "stdout": "",
+                "stderr": ""
+              },
+              "emitted": "const holder = { value: null };\nholder.value = true ? 1 : null;\nconsole.log(holder.value);\n",
+              "runtime": {
+                "args": [
+                  "run",
+                  "--no-config",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-before-stripped.js"
+                ],
+                "code": 0,
+                "stdout": "1\n",
+                "stderr": ""
+              }
+            }
+          ]
+        },
+        {
+          "pin": "candidate",
+          "check": {
+            "args": [
+              "check",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn: ok (3 top-level expressions)\n"
+          },
+          "routes": [
+            {
+              "mode": "checked",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-candidate-checked.js"
+                ],
+                "code": 0,
+                "stdout": "",
+                "stderr": ""
+              },
+              "emitted": "const holder = { value: null };\nholder.value = true ? 1 : null;\nconsole.log(holder.value);\n",
+              "runtime": {
+                "args": [
+                  "run",
+                  "--no-config",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-candidate-checked.js"
+                ],
+                "code": 0,
+                "stdout": "1\n",
+                "stderr": ""
+              }
+            },
+            {
+              "mode": "stripped",
+              "compile": {
+                "args": [
+                  "compile",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/fixtures/limitation-reset-if-value-minimal.lykn",
+                  "-o",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-candidate-stripped.js",
+                  "--strip-assertions"
+                ],
+                "code": 0,
+                "stdout": "",
+                "stderr": ""
+              },
+              "emitted": "const holder = { value: null };\nholder.value = true ? 1 : null;\nconsole.log(holder.value);\n",
+              "runtime": {
+                "args": [
+                  "run",
+                  "--no-config",
+                  "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-candidate-stripped.js"
+                ],
+                "code": 0,
+                "stdout": "1\n",
+                "stderr": ""
+              }
+            }
+          ]
+        }
+      ],
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/target/s05-final/target/reset-if-minimal-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

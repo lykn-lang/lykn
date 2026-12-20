@@ -1,0 +1,650 @@
+{
+  "cases": 9,
+  "failures": [],
+  "results": [
+    {
+      "id": "nested-storage-0",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder #a(x))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "accept",
+      "s06_public_decision": "accept",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-0.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-0-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-0-checked.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-0.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-0-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-0-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-0.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-0.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-0-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-1",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder (if true #a(x) null))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "accept",
+      "s06_public_decision": "accept",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-1.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-1-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-1-checked.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-1.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-1-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-1-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-1.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-1.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-1-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-2",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder (let (y x) #a(y)))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "accept",
+      "s06_public_decision": "accept",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-2.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-2-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-2-checked.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-2.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-2-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-2-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-2.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-2.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-2-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-3",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder (if true (obj :key x) null))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "accept",
+      "s06_public_decision": "accept",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-3.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-3-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-3-checked.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-3.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-3-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-3-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-3.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-3.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-3-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-4",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder #a((let (x (R:A 2)) x)))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "missing",
+      "s06_public_decision": "missing",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-4.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-4-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-4.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-4-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-4.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-4.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-4-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-5",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder (if true #a((let (x (R:A 2)) x)) null))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "missing",
+      "s06_public_decision": "missing",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-5.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-5-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-5.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-5-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-5.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-5.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-5-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-6",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder #a((if true x null)))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "accept",
+      "s06_public_decision": "accept",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-6.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-6-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-6-checked.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-6.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-6-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-6-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-6.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-6.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-6-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-7",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder (obj :nested #a(x)))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "accept",
+      "s06_public_decision": "accept",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-7.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-7-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-7-checked.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-7.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-7-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-7-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-7.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-7.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-7-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-storage-8",
+      "source": "(type R (A :number v) B)\n(bind x (R:A 1))\n(bind holder #a((obj :nested x)))\n(console:log (match x ((R:A n) n)))\n",
+      "native_decision": "accept",
+      "s06_public_decision": "accept",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-8.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-8-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-8-checked.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-8.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-8-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'holder'\n  suggestion: prefix with underscore: _holder\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-8-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "1\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-8.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures/annex-nested-storage-8.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-annex-nested-storage-8-public.js"
+        ],
+        "code": 0,
+        "stdout": "1\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

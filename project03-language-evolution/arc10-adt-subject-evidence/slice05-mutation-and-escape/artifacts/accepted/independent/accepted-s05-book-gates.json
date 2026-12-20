@@ -1,0 +1,35 @@
+{
+  "failures": [],
+  "results": [
+    {
+      "path": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/2-type.md",
+      "code": 0,
+      "stdout": "running 3 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p03-a10_ibqxv6jL__s02__cdc__book__src__part2__chapter10__2-type_md.test.js\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/2-type.md block 1 ... ok (19ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/2-type.md block 2 ... ok (4ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/2-type.md block 3 ... ok (3ms)\n\nok | 3 passed | 0 failed (29ms)\n\n",
+      "stderr": "Generated 1 test file(s) with 3 block(s) (0 skipped)\n"
+    },
+    {
+      "path": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "code": 0,
+      "stdout": "running 6 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p03-a10_ibqxv6jL__s02__cdc__book__src__part2__chapter10__7-exhaustiveness_md.test.js\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md block 1 ... ok (33ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md block 2 ... ok (8ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md block 3 ... ok (12ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md block 4 ... ok (21ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md block 5 ... ok (10ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md block 6 ... ok (1ms)\n\nok | 6 passed | 0 failed (90ms)\n\n",
+      "stderr": "Generated 1 test file(s) with 6 block(s) (0 skipped)\n"
+    },
+    {
+      "path": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter14/4-interop-spectrum.md",
+      "code": 0,
+      "stdout": "running 1 test from ./target/lykn/test/doctest/__private__tmp__lykn-p03-a10_ibqxv6jL__s02__cdc__book__src__part3__chapter14__4-interop-spectrum_md.test.js\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter14/4-interop-spectrum.md block 1 ... ok (39ms)\n\nok | 1 passed | 0 failed (42ms)\n\n",
+      "stderr": "Generated 1 test file(s) with 1 block(s) (0 skipped)\n"
+    },
+    {
+      "path": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "code": 0,
+      "stdout": "running 2 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p03-a10_ibqxv6jL__s02__cdc__book__src__part3__chapter13__2-cells_md.test.js\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md block 1 ... ok (14ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md block 2 ... ok (18ms)\n\nok | 2 passed | 0 failed (35ms)\n\n",
+      "stderr": "Generated 1 test file(s) with 2 block(s) (0 skipped)\n"
+    },
+    {
+      "path": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md",
+      "code": 0,
+      "stdout": "running 30 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p03-a10_ibqxv6jL__s02__cdc__candidate__docs__guides__05-type-discipline_md.test.js\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 1 ... ok (23ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 2 ... ok (5ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 3 ... ok (10ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 4 ... ok (17ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 5 ... ok (24ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 6 ... ok (2ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 7 ... ok (625µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 8 ... ok (400µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 9 ... ok (441µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 10 ... ok (493µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 11 ... ok (415µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 12 ... ok (297µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 13 ... ok (509µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 14 ... ok (340µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 15 ... ok (924µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 16 ... ok (241µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 17 ... ok (1ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 18 ... ok (1ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 19 ... ok (2ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 20 ... ok (8ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 21 ... ok (2ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 22 ... ok (7ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 23 ... ok (1ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 24 ... ok (577µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 25 ... ok (12ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 26 ... ok (830µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 27 ... ok (855µs)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 28 ... ok (2ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 29 ... ok (2ms)\n/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/docs/guides/05-type-discipline.md block 30 ... ok (1ms)\n\nok | 30 passed | 0 failed (140ms)\n\n",
+      "stderr": "Generated 1 test file(s) with 30 block(s) (0 skipped)\n"
+    }
+  ]
+}

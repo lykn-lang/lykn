@@ -1,0 +1,74 @@
+(import "lang/mod.js" (lykn))
+(bind root (get Deno:args 0) cli (get Deno:args 1) deno (get Deno:args 2)
+      workspace (get Deno:args 3) phase (get Deno:args 4)
+      extracted (JSON:parse (Deno:read-text-file-sync (template root "/target/s05-book-doc-report.json")))
+      cases #a() results #a() failures #a() decoder (new TextDecoder))
+(func add :args (:string id :string source :string checked :string stripped :boolean reject :boolean runtime-error :string document :number block) :body
+  (cases:push (obj :id id :source source :checked checked :stripped stripped :reject reject :runtime-error runtime-error :document document :block block)))
+(for-of unit extracted:units
+  (for-of block unit:observation:blocks
+    (if (and (unit:id:includes "/src/part") (= (typeof block:compiler_source) "string"))
+      (do
+        (bind source block:compiler_source)
+        (cond
+          ((source:includes "(func display :args (:number amount)")
+           (do
+            (add "payload" source "display: arg 'amount' expected number, got string\ninvalid amount\n" "value changed\ninvalid amount\n" false false unit:id block:number)
+            (bind needle "(set! data:amount \"changed\")")
+            (if (not (source:includes needle)) (throw (new Error "exact payload mutation row absent")))
+            (add "payload-number" (source:replace needle "(set! data:amount 29)") "value 29\nvalue 29\n" "value 29\nvalue 29\n" false false unit:id block:number)))
+          ((and (source:includes "(bind observed") (source:includes "(bind fresh (Reading:Value observed))"))
+           (do
+            (add "recovery" source "41\n" "41\n" false false unit:id block:number)
+            (bind needle "\n    (Reading:Missing 0)")
+            (if (not (source:includes needle)) (throw (new Error "exact recovery sibling absent")))
+            (add "recovery-omitted-sibling" (source:replace needle "") "41\n" "41\n" true false unit:id block:number)))
+          ((source:includes "(bind store (cell (Reading:Value 23)))")
+           (do
+            (add "cell" source "empty\n" "empty\n" false false unit:id block:number)
+            (bind only-value (-> source (:replace "\n    (Reading:Missing \"empty\")" "") (:replace "\n    (_ \"not a Reading\")" "")))
+            (if (= only-value source) (throw (new Error "cell row mutation absent")))
+            (add "cell-without-defensive-rows" only-value "" "" false true unit:id block:number)))
+          ((and (source:includes "(bind fresh (Reading:Value 41))") (not (source:includes "(import")))
+            (add "exact-native-specimen" source "" "" true false unit:id block:number))
+          ((and (source:includes "(Delivery:Collected parcel-code)") (source:includes "(consl:log") (source:includes "(import"))
+            (add "retained-delivery-now-run" source "Collected: PKG-2048\n" "Collected: PKG-2048\n" false false unit:id block:number)))))))
+(if (not (= cases:length 8)) (throw (new Error (template "expected8 exact/controlled Book cases, got" cases:length))))
+(func demand :args (:boolean ok :string message) :body (if (not ok) (failures:push message)))
+(func run :args (:string file :array args) :body
+  (bind child (new Deno:Command file (obj :args args :cwd workspace :stdout "piped" :stderr "piped")) observed (child:output-sync))
+  (obj :args args :code observed:code :stdout (decoder:decode observed:stdout) :stderr (decoder:decode observed:stderr)))
+(func status :args (:any observed :any item :string label) :body
+  (demand (= observed:code (? item:reject 1 0)) (template item:id " " label " status"))
+  (if item:reject
+    (do
+      (bind diagnostics (observed:stderr:split "non-exhaustive match: missing 'Missing'") errors (observed:stderr:split "error: "))
+      (demand (and (= diagnostics:length 2) (= errors:length (? (= label "check") 3 2))) (template item:id " " label " exact only diagnostic")))))
+(func runtime :args (:any observed :any item :string mode) :body
+  (if item:runtime-error
+    (demand (and (= observed:code 1) (observed:stderr:includes "match: no matching pattern")) (template item:id " " mode " defensive throw"))
+    (demand (and (= observed:code 0) (= observed:stdout (? (= mode "stripped") item:stripped item:checked))) (template item:id " " mode " exact output"))))
+(for-of item cases
+  (bind path (template root "/fixtures/s05-book-" item:id ".lykn") prefix (template root "/target/" phase "-s05-book-" item:id)
+        row (obj :id item:id :document item:document :block item:block :source item:source :routes #a()))
+  (Deno:write-text-file-sync path item:source)
+  (bind checked (run cli #a("check" path))) (set! row:check checked) (status checked item "check")
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-" mode ".js") args #a("compile" path "-o" output))
+    (if (= mode "stripped") (args:push "--strip-assertions"))
+    (bind built (run cli args) route (obj :mode mode :compile built))
+    (status built item mode)
+    (if (= built:code 0)
+      (do (bind observed (run deno #a("run" "--cached-only" "--config" (template workspace "/project.json") output)))
+          (set! route:runtime observed) (runtime observed item mode)))
+    (row:routes:push route))
+  (try
+    (bind output (template prefix "-public.js")) (Deno:write-text-file-sync output (lykn item:source))
+    (bind observed (run deno #a("run" "--cached-only" "--config" (template workspace "/project.json") output)))
+    (set! row:public observed) (runtime observed item "public")
+    (catch error (set! row:public-error error:message) (failures:push (template item:id " Public compile"))))
+  (results:push row))
+(Deno:write-text-file-sync (template root "/target/" phase "-s05-book.json")
+  (JSON:stringify (obj :cases cases:length :failures failures :results results) null 2))
+(console:log phase "S05 Book cases" cases:length "failed assertions" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))

@@ -1,0 +1,39 @@
+{
+  "before": 982,
+  "after": 985,
+  "retained": 981,
+  "removed": [
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#1",
+      "index": 543,
+      "kind": "compile",
+      "exit": 0
+    }
+  ],
+  "added": [
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#1",
+      "index": 543,
+      "kind": "run",
+      "exit": 0
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#2",
+      "index": 544,
+      "kind": "run",
+      "exit": 0
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#3",
+      "index": 545,
+      "kind": "run",
+      "exit": 0
+    },
+    {
+      "id": "book/src/part3/chapter14/4-interop-spectrum.md#1",
+      "index": 710,
+      "kind": "run",
+      "exit": 0
+    }
+  ]
+}

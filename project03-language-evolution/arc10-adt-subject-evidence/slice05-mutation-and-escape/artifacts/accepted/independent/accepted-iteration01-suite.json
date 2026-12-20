@@ -1,0 +1,358 @@
+{
+  "failures": [],
+  "results": [
+    {
+      "helper": "replay-effects-iteration01",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/replay-effects-iteration01.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-effects-iteration01.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "105:7: warning: unused binding 'run'\n  suggestion: prefix with underscore: _run\n12:7: warning: unused binding 'choose'\n  suggestion: prefix with underscore: _choose\n15:7: warning: unused binding 'store'\n  suggestion: prefix with underscore: _store\n2:30: warning: unused binding 'cli'\n  suggestion: prefix with underscore: _cli\n2:52: warning: unused binding 'deno'\n  suggestion: prefix with underscore: _deno\n108:7: warning: unused binding 'status'\n  suggestion: prefix with underscore: _status\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-effects-iteration01.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+          "accepted"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted effect cases 91 failed assertions 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "replay-storage-supplement",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/replay-storage-supplement.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-storage-supplement.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "82:7: warning: unused binding 'run'\n  suggestion: prefix with underscore: _run\n2:30: warning: unused binding 'cli'\n  suggestion: prefix with underscore: _cli\n12:7: warning: unused binding 'store'\n  suggestion: prefix with underscore: _store\n9:7: warning: unused binding 'kinds'\n  suggestion: prefix with underscore: _kinds\n2:52: warning: unused binding 'deno'\n  suggestion: prefix with underscore: _deno\n85:7: warning: unused binding 'status'\n  suggestion: prefix with underscore: _status\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-storage-supplement.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+          "accepted"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted storage supplement cases 72 failed assertions 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "replay-array-annex",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/replay-array-annex.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-array-annex.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "2:52: warning: unused binding 'deno'\n  suggestion: prefix with underscore: _deno\n11:7: warning: unused binding 'status'\n  suggestion: prefix with underscore: _status\n2:30: warning: unused binding 'cli'\n  suggestion: prefix with underscore: _cli\n8:7: warning: unused binding 'run'\n  suggestion: prefix with underscore: _run\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-array-annex.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+          "accepted"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted array annex cases 9 failed assertions 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "replay-mutations",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/replay-mutations.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-mutations.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "108:7: warning: unused binding 'run'\n  suggestion: prefix with underscore: _run\n19:7: warning: unused binding 'finish'\n  suggestion: prefix with underscore: _finish\n2:52: warning: unused binding 'deno'\n  suggestion: prefix with underscore: _deno\n12:7: warning: unused binding 'initial'\n  suggestion: prefix with underscore: _initial\n2:30: warning: unused binding 'cli'\n  suggestion: prefix with underscore: _cli\n107:7: warning: unused binding 'demand'\n  suggestion: prefix with underscore: _demand\n7:7: warning: unused binding 'mutation'\n  suggestion: prefix with underscore: _mutation\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-mutations.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+          "accepted"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted mutation cases 69 failed assertions 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "replay-mutation-book",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/replay-mutation-book.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-mutation-book.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "2:30: warning: unused binding 'cli'\n  suggestion: prefix with underscore: _cli\n16:1: warning: unused binding 'default-case'\n  suggestion: prefix with underscore: _default-case\n26:7: warning: unused binding 'run'\n  suggestion: prefix with underscore: _run\n2:52: warning: unused binding 'deno'\n  suggestion: prefix with underscore: _deno\n4:7: warning: unused binding 'extracted'\n  suggestion: prefix with underscore: _extracted\n25:7: warning: unused binding 'demand'\n  suggestion: prefix with underscore: _demand\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-mutation-book.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+          "accepted"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted mutation Book cases 6 failures 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "replay-s05-book",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/replay-s05-book.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-s05-book.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "41:7: warning: unused binding 'status'\n  suggestion: prefix with underscore: _status\n6:7: warning: unused binding 'add'\n  suggestion: prefix with underscore: _add\n38:7: warning: unused binding 'run'\n  suggestion: prefix with underscore: _run\n2:52: warning: unused binding 'deno'\n  suggestion: prefix with underscore: _deno\n47:7: warning: unused binding 'runtime'\n  suggestion: prefix with underscore: _runtime\n2:30: warning: unused binding 'cli'\n  suggestion: prefix with underscore: _cli\n4:7: warning: unused binding 'extracted'\n  suggestion: prefix with underscore: _extracted\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/replay-s05-book.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+          "accepted"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted S05 Book cases 8 failed assertions 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "run-suite",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/run-suite.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/run-suite.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "4:7: warning: unused binding 'run'\n  suggestion: prefix with underscore: _run\n2:59: warning: unused binding 'reader'\n  suggestion: prefix with underscore: _reader\n1:52: warning: unused binding 'deno'\n  suggestion: prefix with underscore: _deno\n1:30: warning: unused binding 'cli'\n  suggestion: prefix with underscore: _cli\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/run-suite.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+          "accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted join cases 87 failed assertions 0\n\naccepted cases 65 failed assertions 0\n\naccepted singleton cases 63 failed assertions 0\n\naccepted escape cases 18 failed assertions 0\n\nrepair-accepted cases 23 failed semantic assertions 0\n[]\n\naccepted Book cases 6 failed assertions 0\n\naccepted suite failures 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "reset-values",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/reset-values.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/reset-values.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/reset-values.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-dispatch"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "42 observations\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "verify-dispatch",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/verify-dispatch.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/verify-dispatch.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": "4:7: warning: unused binding 'broken'\n  suggestion: prefix with underscore: _broken\n4:58: warning: unused binding 'routes'\n  suggestion: prefix with underscore: _routes\n3:7: warning: unused binding 'ids'\n  suggestion: prefix with underscore: _ids\n"
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "--allow-read=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc,/private/tmp/lykn-p03-a10.ibqxv6jL/s04/reader/fixtures",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/fixtures,/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/verify-dispatch.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-dispatch/observations.tsv",
+          "accepted"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "accepted dispatch observations 42 unexpected 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "helper": "frozen27",
+      "compile": {
+        "args": [
+          "compile",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/frozen/effect-controls.lykn",
+          "-o",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/frozen-controls.js"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source",
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "replay": {
+        "args": [
+          "run",
+          "--no-config",
+          "--allow-write=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target",
+          "--allow-run=/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted,/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/frozen-controls.js",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/lykn-accepted",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/tools/deno",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/target/accepted-frozen27",
+          "5"
+        ],
+        "cwd": "/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/frozen",
+        "code": 0,
+        "stdout": "27 effect observations, unexpected []\n",
+        "stderr": ""
+      }
+    }
+  ]
+}
