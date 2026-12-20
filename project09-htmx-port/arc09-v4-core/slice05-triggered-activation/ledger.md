@@ -263,3 +263,12 @@ The [two-file proposal](artifacts/timed-load-iteration16-bounded-correction-prop
 awaits the Operator at the preserved cap. No source edit, patch issuance,
 next implementation prompt or S06 activation is authorized. All RF/VC and
 remaining S05/Arc09 acceptance obligations remain OPEN.
+
+2026-12-20 Operator disposition: exact two-file proposal24c0a221…fa1707
+approved as one bounded [iteration17](cc-prompt-iteration17.md) round.
+Current source baseline clean3c1bd9c1. Timed host/prelude only, all five
+requirements and full event-reference map, unchanged14 programs/29 apps.
+Original CRC pre-dispatch audit confirms coherence with actual per-arm
+cleanup deadline clarification in the prompt. Source/emission/native proof
+is pending. Keep exact-HTML backend evidence subject to unchanged identities.
+No other source, integration, push, cap reset, S06 or Arc04 is authorized.
