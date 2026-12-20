@@ -1,0 +1,13 @@
+example	route	status	output
+effects	check	1	"effects.lykn: error: 8:16: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n9:16: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+effects	compile	1	"8:16: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n9:16: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+effects	stripped	1	"8:16: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n9:16: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+exclusive	check	0	"exclusive.lykn: ok (4 top-level expressions)\n"
+exclusive	compile	0	"23\n"
+exclusive	stripped	0	"23\n"
+conditional-effect	check	0	"conditional-effect.lykn: ok (4 top-level expressions)\n"
+conditional-effect	compile	0	"23\n"
+conditional-effect	stripped	0	"23\n"
+abrupt-effect	check	0	"abrupt-effect.lykn: ok (4 top-level expressions)\n"
+abrupt-effect	compile	0	"23\n"
+abrupt-effect	stripped	0	"23\n"

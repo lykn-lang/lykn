@@ -1,0 +1,9 @@
+(type Reading (Value :number amount) Fault)
+(func describe :args (:number n) :returns :string
+  :body
+  (let (first (Reading:Value n)
+        source (if (>= n 0) first Reading:Fault)
+        sample source)
+    (match sample
+      ((Reading:Value amount) (template "value " amount)))))
+(exports describe)

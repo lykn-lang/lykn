@@ -1,0 +1,7 @@
+(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(func describe :args (:boolean pick) :body
+  (bind x (Reading:Value 23))
+  (if pick (do (send x) (throw (new Error "abort"))))
+  (console:log (match x ((Reading:Value n) n))))
+(describe false)
