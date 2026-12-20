@@ -1,0 +1,70 @@
+(bind root (get Deno:args 0) cases #a()
+      family "(type Ring (Full :number value) Empty)\n"
+      partial "((Ring:Full n) n)"
+      complete "((Ring:Full n) n) (Ring:Empty 0)")
+(func add :args (:string id :string body :string decision :array names) :body
+  (cases:push #a(id (template family body) decision names decision)))
+; Dynamic dictionary keys must neither inherit evidence nor hide real binders.
+(for-of name #a("constructor" "to-string" "__proto__" "has-own-property")
+  (add (template "dictionary-key-proved-" name)
+       (template "(bind " name " (Ring:Full 23))\n(console:log (match " name " " partial "))\n")
+       "missing" #a("Empty"))
+  (add (template "dictionary-key-unproved-" name)
+       (template "(bind " name " (obj :tag \"Full\" :value 23))\n(console:log (match " name " " partial " (_ 23)))\n")
+       "accept" #a()))
+(add "namespace-shadow-cannot-rebrand-origin"
+  "(type Other (Full :number value) Empty)\n(bind x (Ring:Full 23))\n(let (Ring Other) (console:log (match x ((Ring:Full n) n) (_ 17))))\n"
+  "owner" #a("Ring"))
+(add "namespace-shadow-cannot-rebrand-pattern"
+  "(type Other (Full :number value) Empty)\n(bind Original Ring)\n(let (Ring Other x (Ring:Full 23)) (console:log (match x ((Original:Full n) n) (_ 17))))\n"
+  "owner" #a("Other"))
+(add "namespace-alias-survives-unrelated-local-shadow"
+  "(bind Family Ring)\n(let (Ring (obj :Full Number) x (Family:Full 23)) (console:log (match x ((Family:Full n) n))))\n"
+  "missing" #a("Empty"))
+(add "property-retrieved-namespace-is-unproved"
+  "(bind holder (obj :family Ring) Family holder:family x (Family:Full 23))\n(console:log (match x ((Ring:Full n) n) (_ 17)))\n"
+  "accept" #a())
+(add "helper-returned-namespace-is-unproved"
+  "(func select :args () :body Ring)\n(bind Family (select) x (Family:Full 23))\n(console:log (match x ((Ring:Full n) n) (_ 17)))\n"
+  "accept" #a())
+(add "fielded-function-remains-unproved"
+  "(bind x Ring:Full)\n(console:log (match x ((Ring:Full n) n) (_ 23)))\n"
+  "accept" #a())
+(add "uninvoked-capture-with-local-prototype-key"
+  "(bind constructor (Ring:Full 23))\n(func hold :args () :body constructor)\n(console:log (match constructor ((Ring:Full n) n)))\n"
+  "accept" #a())
+(add "parameter-prototype-key-shadows-outer"
+  "(bind constructor (Ring:Full 23))\n(func hold :args (:any constructor) :body constructor)\n(console:log (match constructor ((Ring:Full n) n)))\n"
+  "missing" #a("Empty"))
+(add "forward-unrelated-inner-shadow-does-not-expire-outer"
+  "(bind outer (Ring:Full 23))\n(func nested :args () :body (func hold :args () :body outer) (bind outer (Ring:Full 29)) outer)\n(console:log (match outer ((Ring:Full n) n)))\n"
+  "missing" #a("Empty"))
+(add "namespace-read-recovery-with-expired-alias"
+  "(func send :args (:any value) :body 0)\n(bind Family Ring old Family:Empty alias old)\n(send old)\n(bind fresh Family:Empty)\n(console:log (match fresh (Ring:Empty 23)))\n"
+  "missing" #a("Full"))
+(add "expired-namespace-alias-escape-expires-recovery"
+  "(func send :args (:any value) :body 0)\n(bind Family Ring old Family:Empty alias old)\n(send old)\n(bind fresh Family:Empty)\n(send alias)\n(console:log (match fresh (Ring:Empty 23)))\n"
+  "accept" #a())
+(add "complete-direct-unchanged"
+  (template "(console:log (match (Ring:Full 23) " complete "))\n") "accept" #a())
+(add "complete-let-unchanged"
+  (template "(console:log (let (first (Ring:Full 23) x first) (match x " complete ")))\n") "accept" #a())
+(add "literal-guard-is-still-a-guard"
+  "(bind x (Ring:Full 23))\n(console:log (match x ((Ring:Full n) :when true n) (Ring:Empty 0)))\n"
+  "missing" #a("Full"))
+(for-of reverse #a(false true)
+  (bind foreign "(let (Ring (obj :Full Number)) (console:log (placed)))\n"
+        real "(console:log (placed))\n")
+  (add (template "macro-same-call-distinct-lexical-owner-" reverse)
+    (template "(bind Original Ring)\n(macro placed () `(let (x (Ring:Full 23)) (match x ((Original:Full n) n) (_ 23))))\n"
+       (? reverse real foreign) (? reverse foreign real))
+    "accept" #a()))
+(for-of reverse #a(false true)
+  (bind foreign "(let (Ring (obj :Full Number)) (try (console:log (placed)) (catch problem (console:log \"foreign\"))))\n"
+        real "(console:log (placed))\n")
+  (add (template "macro-same-call-one-genuine-obligation-" reverse)
+    (template "(bind Original Ring)\n(macro placed () `(let (x (Ring:Full 23)) (match x ((Original:Full n) n))))\n"
+       (? reverse real foreign) (? reverse foreign real))
+    "missing" #a("Empty")))
+(Deno:write-text-file-sync (template root "/supplement.json") (JSON:stringify cases null 2))
+(console:log "fresh S06 controls" cases:length)

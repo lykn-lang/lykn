@@ -1,0 +1,48 @@
+{
+  "cases": 7,
+  "failures": [],
+  "results": [
+    {
+      "id": "first-owner",
+      "ok": false,
+      "message": "non-exhaustive match: missing '(R:B)'",
+      "output": ""
+    },
+    {
+      "id": "second-owner-same-spelling",
+      "ok": false,
+      "message": "non-exhaustive match: missing '(R:C)'",
+      "output": ""
+    },
+    {
+      "id": "complete-after-errors",
+      "ok": true,
+      "message": "",
+      "output": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adtOwner__gensym3 = lyknIntrinsicSymbol0();\nconst R = (() => {\n  const adtBrandKey__gensym4 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adtNamespaceDescriptors__gensym5 = {\n    \"__proto__\": null\n  };\n  const adtConstructor__gensym6 = function (value) {\n    if (typeof value !== \"number\" || lyknIntrinsicNumberIsNaN0(value)) {\n      throw new lyknIntrinsicTypeError0(\"A: field 'value' expected number, got \" + typeof value);\n    }\n    return (() => {\n      const adtValue__gensym7 = {};\n      const adtDescriptors__gensym8 = {\n        \"__proto__\": null\n      };\n      adtDescriptors__gensym8[\"tag\"] = {\n        \"__proto__\": null,\n        value: \"A\",\n        writable: false,\n        enumerable: true,\n        configurable: false\n      };\n      adtDescriptors__gensym8[adtBrandKey__gensym4] = {\n        \"__proto__\": null,\n        value: adtOwner__gensym3,\n        writable: false,\n        enumerable: false,\n        configurable: false\n      };\n      adtDescriptors__gensym8[\"value\"] = {\n        \"__proto__\": null,\n        value: value,\n        writable: true,\n        enumerable: true,\n        configurable: true\n      };\n      lyknIntrinsicObjectDefineProperties0(adtValue__gensym7, adtDescriptors__gensym8);\n      return adtValue__gensym7;\n    })();\n  };\n  adtNamespaceDescriptors__gensym5[\"A\"] = {\n    \"__proto__\": null,\n    value: adtConstructor__gensym6,\n    writable: false,\n    enumerable: true,\n    configurable: false\n  };\n  const adtSingleton__gensym9 = (() => {\n    const adtValue__gensym10 = {};\n    const adtDescriptors__gensym11 = {\n      \"__proto__\": null\n    };\n    adtDescriptors__gensym11[\"tag\"] = {\n      \"__proto__\": null,\n      value: \"C\",\n      writable: false,\n      enumerable: true,\n      configurable: false\n    };\n    adtDescriptors__gensym11[adtBrandKey__gensym4] = {\n      \"__proto__\": null,\n      value: adtOwner__gensym3,\n      writable: false,\n      enumerable: false,\n      configurable: false\n    };\n    lyknIntrinsicObjectDefineProperties0(adtValue__gensym10, adtDescriptors__gensym11);\n    return lyknIntrinsicObjectFreeze0(adtValue__gensym10);\n  })();\n  adtNamespaceDescriptors__gensym5[\"C\"] = {\n    \"__proto__\": null,\n    value: adtSingleton__gensym9,\n    writable: false,\n    enumerable: true,\n    configurable: false\n  };\n  const adtNamespace__gensym12 = lyknIntrinsicObjectDefineProperties0({}, adtNamespaceDescriptors__gensym5);\n  return lyknIntrinsicObjectFreeze0(adtNamespace__gensym12);\n})();\nconst x = R.A(23);\nconsole.log((() => {\n  const target__gensym2 = x;\n  let adtQualifier__gensym0;\n  let patternField__gensym1;\n  if ((adtQualifier__gensym0 = R, true) && target__gensym2 !== null && typeof target__gensym2 === \"object\" && target__gensym2[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adtOwner__gensym3 && target__gensym2[\"tag\"] === \"A\" && (patternField__gensym1 = target__gensym2[\"value\"], true)) {\n    const n = patternField__gensym1;\n    return n;\n  }\n  let adtQualifier__gensym2;\n  if ((adtQualifier__gensym2 = R, true) && target__gensym2 !== null && typeof target__gensym2 === \"object\" && target__gensym2[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adtOwner__gensym3 && target__gensym2[\"tag\"] === \"C\") {\n    return 0;\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n"
+    },
+    {
+      "id": "no-inherited-owner",
+      "ok": true,
+      "message": "",
+      "output": "const R = {\n  A: Number\n};\nconst x = R.A(23);\nconsole.log((() => {\n  const target__gensym13 = x;\n  {\n    return 23;\n  }\n})());\n"
+    },
+    {
+      "id": "first-owner-again",
+      "ok": false,
+      "message": "non-exhaustive match: missing '(R:B)'",
+      "output": ""
+    },
+    {
+      "id": "macro-request-one",
+      "ok": false,
+      "message": "non-exhaustive match: missing '(R:B)'",
+      "output": ""
+    },
+    {
+      "id": "macro-request-two",
+      "ok": false,
+      "message": "non-exhaustive match: missing '(R:C)'",
+      "output": ""
+    }
+  ]
+}

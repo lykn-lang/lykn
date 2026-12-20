@@ -1,5 +1,17 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-20. Use [the S05 storage and escape evidence](../../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/closing-report.md)
+on compiler `29fd099b` and Book `5d259dc4` for PG-03 and PG-07.
+An opaque call can invalidate what is known about an argument. Inferring
+anything about its result requires a separate trusted signature and
+module identity. Repeat the control across a real package boundary
+when Project03 Arc06 LI-01 supplies that evidence.
+
+2026-12-19. PG-03 and PG-07 consume the relevant
+[Arc10 proof and counterexamples](../../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
+Record the accepted slice and revision for each fact used. The design
+and any local proof leave separate generic delivery criteria open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | PG-01 | Generic callable signatures preserve accepted parameter/return relationships | Positive and discriminating incompatible-call tests, explicit/inferred instances and dynamic boundary controls | correctness-grade | Arc03 contract, Option/Result proposal | open | — |

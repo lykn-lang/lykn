@@ -1,0 +1,3 @@
+(bind root (get Deno:args 0) cases (JSON:parse (Deno:read-text-file-sync (template root "/let-abrupt-controls.json")))
+      live (cases:filter (fn (:array item) (= (get item 2) "accept"))))
+(Deno:write-text-file-sync (template root "/let-live-baseline.json") (JSON:stringify live null 2))

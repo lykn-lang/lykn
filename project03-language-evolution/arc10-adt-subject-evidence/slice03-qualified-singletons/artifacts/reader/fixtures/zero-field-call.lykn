@@ -1,0 +1,2 @@
+(type Reading (Value :number amount) Missing)
+(bind invalid (Reading:Missing))

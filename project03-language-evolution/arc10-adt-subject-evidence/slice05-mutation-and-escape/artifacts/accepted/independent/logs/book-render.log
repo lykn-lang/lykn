@@ -1,0 +1,9 @@
+ INFO Book building has started
+epub-image-paths: running preprocessor pass
+ INFO Running the epub backend
+ INFO Invoking the "epub" renderer
+Running mdbook-epub 'v0.5.4' as plugin waiting on the STDIN input. If you wanted to process the files in the current folder, use the -s flag from documentation, See: mdbook-epub --help
+Book is READY in directory: '/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/render/epub'
+Warning: The mdbook-mermaid preprocessor was built against version 0.5.0 of mdbook, but we're being called from version 0.5.4
+ INFO Running the html backend
+ INFO HTML book written to `/private/tmp/lykn-p03-a10.ibqxv6jL/s05/cdc/render/html`

@@ -1,0 +1,4297 @@
+{
+  "cases": 613,
+  "failures": [],
+  "results": [
+    {
+      "id": "0/bind-call-complete.lykn",
+      "index": 0,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-0.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "1/bind-call-missing.lykn",
+      "index": 1,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-1.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "2/bind-initializer-complete.lykn",
+      "index": 2,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-2.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "3/bind-initializer-missing.lykn",
+      "index": 3,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-3.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "4/bind-return-complete.lykn",
+      "index": 4,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-4.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "5/bind-return-missing.lykn",
+      "index": 5,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-5.lykn: error: 3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "6/alias-call-complete.lykn",
+      "index": 6,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-6.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "7/alias-call-missing.lykn",
+      "index": 7,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-7.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "8/alias-initializer-complete.lykn",
+      "index": 8,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-8.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "9/alias-initializer-missing.lykn",
+      "index": 9,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-9.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "10/alias-return-complete.lykn",
+      "index": 10,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-10.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "11/alias-return-missing.lykn",
+      "index": 11,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-11.lykn: error: 4:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "12/group-call-complete.lykn",
+      "index": 12,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-12.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "13/group-call-missing.lykn",
+      "index": 13,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-13.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "14/group-initializer-complete.lykn",
+      "index": 14,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-14.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "15/group-initializer-missing.lykn",
+      "index": 15,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-15.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "16/group-return-complete.lykn",
+      "index": 16,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-16.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "17/group-return-missing.lykn",
+      "index": 17,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-17.lykn: error: 3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "18/let-call-complete.lykn",
+      "index": 18,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-18.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "19/let-call-missing.lykn",
+      "index": 19,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-19.lykn: error: 2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "20/let-initializer-complete.lykn",
+      "index": 20,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-20.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "21/let-initializer-missing.lykn",
+      "index": 21,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-21.lykn: error: 2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "22/let-return-complete.lykn",
+      "index": 22,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-22.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "23/let-return-missing.lykn",
+      "index": 23,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-23.lykn: error: 2:74: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "24/omitted-Beta-runtime.lykn",
+      "index": 24,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-24.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "25/omitted-Alpha.lykn",
+      "index": 25,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-25.lykn: error: 3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "26/outer-name-initializer.lykn",
+      "index": 26,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-26.lykn: error: 3:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "27/scope-restore.lykn",
+      "index": 27,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-27.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "28/shadowed-parameter.lykn",
+      "index": 28,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-28.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "29/shadowed-inner-value.lykn",
+      "index": 29,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-29.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "30/deferred-capture.lykn",
+      "index": 30,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-30.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "31/unknown-result.lykn",
+      "index": 31,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-31.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "32/copied-tag.lykn",
+      "index": 32,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-32.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "33/annotation-only.lykn",
+      "index": 33,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-33.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "34/singleton-origin.lykn",
+      "index": 34,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-34.lykn: error: 4:14: error: non-exhaustive match: missing 'Off'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "35/same-owner-join.lykn",
+      "index": 35,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-35.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "36/payload-only-write.lykn",
+      "index": 36,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-36.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "37/payload-only-write-complete.lykn",
+      "index": 37,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-37.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "38/literal-payload-is-partial.lykn",
+      "index": 38,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-38.lykn: error: 3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "39/guard-only.lykn",
+      "index": 39,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-39.lykn: error: 3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "40/guard-plus-fallback.lykn",
+      "index": 40,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-40.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "41/unknown-call-before-construction.lykn",
+      "index": 41,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-41.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "42/unrelated-call.lykn",
+      "index": 42,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-42.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "43/payload-member-read.lykn",
+      "index": 43,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-43.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "44/call-body-after-argument.lykn",
+      "index": 44,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-44.lykn: error: 4:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "45/first-argument-before-escape.lykn",
+      "index": 45,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-45.lykn: error: 5:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "46/second-argument-after-escape.lykn",
+      "index": 46,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-46.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "47/escape-all-aliases.lykn",
+      "index": 47,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-47.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "48/escape-independent-origin.lykn",
+      "index": 48,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-48.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "49/receiver-call-expires-aliases.lykn",
+      "index": 49,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-49.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "50/opaque-eval.lykn",
+      "index": 50,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-50.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "51/raw-mutable-declaration.lykn",
+      "index": 51,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-51.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "52/mutable-cell-result.lykn",
+      "index": 52,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-52.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "53/loop-binder-shadow.lykn",
+      "index": 53,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-53.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "54/catch-binder-shadow.lykn",
+      "index": 54,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-54.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "55/pattern-binder-shadow.lykn",
+      "index": 55,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-55.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "56/destructure-binder-shadow.lykn",
+      "index": 56,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-56.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "57/unrelated-getter.lykn",
+      "index": 57,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-57.lykn: error: 6:23: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "58/getter-forward-capture.lykn",
+      "index": 58,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-58.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "59/getter-existing-capture.lykn",
+      "index": 59,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-59.lykn: ok (6 top-level expressions)\n"
+    },
+    {
+      "id": "60/direct-any-policy.lykn",
+      "index": 60,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-60.lykn: error: 2:53: error: non-exhaustive match: an explicit :any subject requires an unguarded fallback\n  suggestion: add an unguarded wildcard `_` or binding clause\n"
+    },
+    {
+      "id": "61/legacy-origin.lykn",
+      "index": 61,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-61.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "62/root-compatibility.lykn",
+      "index": 62,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-62.lykn: error: 3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "63/same-case-wrong-owner.lykn",
+      "index": 63,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-63.lykn: error: 5:27: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+    },
+    {
+      "id": "64/macro-shadow-shared-span.lykn",
+      "index": 64,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-64.lykn: ok (6 top-level expressions)\n"
+    },
+    {
+      "id": "65/singleton-direct-call-complete.lykn",
+      "index": 65,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-65.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "66/singleton-direct-call-missing.lykn",
+      "index": 66,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-66.lykn: error: 2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "67/singleton-direct-initializer-complete.lykn",
+      "index": 67,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-67.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "68/singleton-direct-initializer-missing.lykn",
+      "index": 68,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-68.lykn: error: 2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "69/singleton-direct-return-complete.lykn",
+      "index": 69,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-69.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "70/singleton-direct-return-missing.lykn",
+      "index": 70,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-70.lykn: error: 2:39: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "71/singleton-bind-call-complete.lykn",
+      "index": 71,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-71.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "72/singleton-bind-call-missing.lykn",
+      "index": 72,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-72.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "73/singleton-bind-initializer-complete.lykn",
+      "index": 73,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-73.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "74/singleton-bind-initializer-missing.lykn",
+      "index": 74,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-74.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "75/singleton-bind-return-complete.lykn",
+      "index": 75,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-75.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "76/singleton-bind-return-missing.lykn",
+      "index": 76,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-76.lykn: error: 3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "77/singleton-alias-call-complete.lykn",
+      "index": 77,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-77.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "78/singleton-alias-call-missing.lykn",
+      "index": 78,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-78.lykn: error: 4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "79/singleton-alias-initializer-complete.lykn",
+      "index": 79,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-79.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "80/singleton-alias-initializer-missing.lykn",
+      "index": 80,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-80.lykn: error: 4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "81/singleton-alias-return-complete.lykn",
+      "index": 81,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-81.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "82/singleton-alias-return-missing.lykn",
+      "index": 82,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-82.lykn: error: 4:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "83/singleton-group-call-complete.lykn",
+      "index": 83,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-83.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "84/singleton-group-call-missing.lykn",
+      "index": 84,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-84.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "85/singleton-group-initializer-complete.lykn",
+      "index": 85,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-85.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "86/singleton-group-initializer-missing.lykn",
+      "index": 86,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-86.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "87/singleton-group-return-complete.lykn",
+      "index": 87,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-87.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "88/singleton-group-return-missing.lykn",
+      "index": 88,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-88.lykn: error: 3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "89/singleton-let-call-complete.lykn",
+      "index": 89,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-89.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "90/singleton-let-call-missing.lykn",
+      "index": 90,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-90.lykn: error: 2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "91/singleton-let-initializer-complete.lykn",
+      "index": 91,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-91.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "92/singleton-let-initializer-missing.lykn",
+      "index": 92,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-92.lykn: error: 2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "93/singleton-let-return-complete.lykn",
+      "index": 93,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-93.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "94/singleton-let-return-missing.lykn",
+      "index": 94,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-94.lykn: error: 2:80: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "95/singleton-namespace-call-complete.lykn",
+      "index": 95,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-95.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "96/singleton-namespace-call-missing.lykn",
+      "index": 96,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-96.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "97/singleton-namespace-initializer-complete.lykn",
+      "index": 97,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-97.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "98/singleton-namespace-initializer-missing.lykn",
+      "index": 98,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-98.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "99/singleton-namespace-return-complete.lykn",
+      "index": 99,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-99.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "100/singleton-namespace-return-missing.lykn",
+      "index": 100,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-100.lykn: error: 3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "101/singleton-frozen-identity.lykn",
+      "index": 101,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-101.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "102/singleton-same-name-wrong-owner.lykn",
+      "index": 102,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-102.lykn: error: 4:27: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Reading'\n  suggestion: use a constructor declared by 'Reading'\n"
+    },
+    {
+      "id": "103/singleton-omitted-selected.lykn",
+      "index": 103,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-103.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "104/singleton-fielded-function-is-not-value.lykn",
+      "index": 104,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-104.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "105/singleton-namespace-is-not-value.lykn",
+      "index": 105,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-105.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "106/singleton-copied-shape.lykn",
+      "index": 106,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-106.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "107/singleton-shadowed-namespace.lykn",
+      "index": 107,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-107.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "108/singleton-legacy-origin.lykn",
+      "index": 108,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-108.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "109/singleton-all-zero-family.lykn",
+      "index": 109,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-109.lykn: error: 4:14: error: non-exhaustive match: missing 'Off'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "110/singleton-list-zero-spelling.lykn",
+      "index": 110,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-110.lykn: error: 4:14: error: non-exhaustive match: missing 'BareZero'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "111/singleton-guard-stays-partial.lykn",
+      "index": 111,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-111.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "112/singleton-same-read-alias-escape.lykn",
+      "index": 112,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-112.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "113/singleton-separate-reads-one-instance.lykn",
+      "index": 113,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-113.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "114/singleton-namespace-reads-one-instance.lykn",
+      "index": 114,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-114.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "115/singleton-immediate-qualified-read-escape.lykn",
+      "index": 115,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-115.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "116/singleton-fresh-read-recovery.lykn",
+      "index": 116,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-116.lykn: error: 6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "117/singleton-old-alias-remains-expired.lykn",
+      "index": 117,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-117.lykn: ok (6 top-level expressions)\n"
+    },
+    {
+      "id": "118/singleton-expired-alias-expires-fresh-read.lykn",
+      "index": 118,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-118.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "119/singleton-different-owner-independent.lykn",
+      "index": 119,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-119.lykn: error: 6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "120/singleton-different-sibling-independent.lykn",
+      "index": 120,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-120.lykn: error: 6:14: error: non-exhaustive match: missing 'On'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "121/singleton-function-local-capture.lykn",
+      "index": 121,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-121.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "122/singleton-forward-capture.lykn",
+      "index": 122,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-122.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "123/singleton-direct-argument-before-body.lykn",
+      "index": 123,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-123.lykn: error: 4:26: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "124/singleton-qualified-argument-before-body.lykn",
+      "index": 124,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-124.lykn: error: 4:36: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "125/singleton-nested-call-before-later-argument.lykn",
+      "index": 125,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-125.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "126/singleton-expanded-singleton-origin.lykn",
+      "index": 126,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-126.lykn: error: 0:0: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "127/singleton-expanded-shadowed-singleton.lykn",
+      "index": 127,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-127.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "128/join-if-direct-call-complete.lykn",
+      "index": 128,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-128.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "129/join-if-direct-call-missing.lykn",
+      "index": 129,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-129.lykn: error: 2:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "130/join-if-direct-initializer-complete.lykn",
+      "index": 130,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-130.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "131/join-if-direct-initializer-missing.lykn",
+      "index": 131,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-131.lykn: error: 2:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "132/join-if-direct-return-complete.lykn",
+      "index": 132,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-132.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "133/join-if-direct-return-missing.lykn",
+      "index": 133,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-133.lykn: error: 2:39: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "134/join-if-bind-complete.lykn",
+      "index": 134,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-134.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "135/join-if-bind-missing.lykn",
+      "index": 135,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-135.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "136/join-if-alias-complete.lykn",
+      "index": 136,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-136.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "137/join-if-alias-missing.lykn",
+      "index": 137,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-137.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "138/join-if-group-complete.lykn",
+      "index": 138,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-138.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "139/join-if-group-missing.lykn",
+      "index": 139,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-139.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "140/join-if-let-complete.lykn",
+      "index": 140,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-140.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "141/join-if-let-missing.lykn",
+      "index": 141,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-141.lykn: error: 2:84: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "142/join-if-namespace-complete.lykn",
+      "index": 142,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-142.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "143/join-if-namespace-missing.lykn",
+      "index": 143,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-143.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "144/join-cond-direct-call-complete.lykn",
+      "index": 144,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-144.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "145/join-cond-direct-call-missing.lykn",
+      "index": 145,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-145.lykn: error: 2:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "146/join-cond-direct-initializer-complete.lykn",
+      "index": 146,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-146.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "147/join-cond-direct-initializer-missing.lykn",
+      "index": 147,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-147.lykn: error: 2:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "148/join-cond-direct-return-complete.lykn",
+      "index": 148,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-148.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "149/join-cond-direct-return-missing.lykn",
+      "index": 149,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-149.lykn: error: 2:39: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "150/join-cond-bind-complete.lykn",
+      "index": 150,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-150.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "151/join-cond-bind-missing.lykn",
+      "index": 151,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-151.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "152/join-cond-alias-complete.lykn",
+      "index": 152,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-152.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "153/join-cond-alias-missing.lykn",
+      "index": 153,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-153.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "154/join-cond-group-complete.lykn",
+      "index": 154,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-154.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "155/join-cond-group-missing.lykn",
+      "index": 155,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-155.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "156/join-cond-let-complete.lykn",
+      "index": 156,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-156.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "157/join-cond-let-missing.lykn",
+      "index": 157,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-157.lykn: error: 2:97: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "158/join-cond-namespace-complete.lykn",
+      "index": 158,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-158.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "159/join-cond-namespace-missing.lykn",
+      "index": 159,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-159.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "160/join-?-direct-call-complete.lykn",
+      "index": 160,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-160.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "161/join-?-direct-call-missing.lykn",
+      "index": 161,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-161.lykn: error: 2:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "162/join-?-direct-initializer-complete.lykn",
+      "index": 162,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-162.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "163/join-?-direct-initializer-missing.lykn",
+      "index": 163,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-163.lykn: error: 2:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "164/join-?-direct-return-complete.lykn",
+      "index": 164,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-164.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "165/join-?-direct-return-missing.lykn",
+      "index": 165,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-165.lykn: error: 2:39: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "166/join-?-bind-complete.lykn",
+      "index": 166,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-166.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "167/join-?-bind-missing.lykn",
+      "index": 167,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-167.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "168/join-?-alias-complete.lykn",
+      "index": 168,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-168.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "169/join-?-alias-missing.lykn",
+      "index": 169,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-169.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "170/join-?-group-complete.lykn",
+      "index": 170,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-170.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "171/join-?-group-missing.lykn",
+      "index": 171,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-171.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "172/join-?-let-complete.lykn",
+      "index": 172,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-172.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "173/join-?-let-missing.lykn",
+      "index": 173,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-173.lykn: error: 2:83: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "174/join-?-namespace-complete.lykn",
+      "index": 174,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-174.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "175/join-?-namespace-missing.lykn",
+      "index": 175,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-175.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "176/join-literal-mixed-owner.lykn",
+      "index": 176,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-176.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "177/join-literal-foreign-branch.lykn",
+      "index": 177,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-177.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "178/join-helper-result-unproved.lykn",
+      "index": 178,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-178.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "179/join-throw-is-not-a-normal-owner.lykn",
+      "index": 179,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-179.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "180/join-no-normal-result.lykn",
+      "index": 180,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-180.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "181/join-selected-throw-is-abrupt.lykn",
+      "index": 181,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-181.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "182/join-do-tail-partial.lykn",
+      "index": 182,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-182.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "183/join-do-tail-complete.lykn",
+      "index": 183,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-183.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "184/join-let-tail-alias.lykn",
+      "index": 184,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-184.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "185/join-nested-choices.lykn",
+      "index": 185,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-185.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "186/join-singleton-selected.lykn",
+      "index": 186,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-186.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "187/join-exclusive-escape-before-alternative.lykn",
+      "index": 187,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-187.lykn: error: 3:103: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "188/join-exclusive-escape-after-alternative.lykn",
+      "index": 188,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-188.lykn: error: 3:94: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "189/join-normal-conditional-escape.lykn",
+      "index": 189,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-189.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "190/join-abrupt-escape-does-not-reach-match.lykn",
+      "index": 190,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-190.lykn: error: 5:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "191/join-test-effects-precede-alternatives.lykn",
+      "index": 191,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-191.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "192/join-opaque-eval-stays-whole-unit.lykn",
+      "index": 192,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-192.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "193/join-joined-escape-all-sources.lykn",
+      "index": 193,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-193.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "194/join-joined-alias-delegated-escape.lykn",
+      "index": 194,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-194.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "195/join-joined-receiver-escape.lykn",
+      "index": 195,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-195.lykn: ok (6 top-level expressions)\n"
+    },
+    {
+      "id": "196/join-nested-joins-keep-three-origins.lykn",
+      "index": 196,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-196.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "197/join-escape-preserves-independent-source.lykn",
+      "index": 197,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-197.lykn: error: 6:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "198/join-correlated-result-survives-past-effects.lykn",
+      "index": 198,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-198.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "199/join-source-escape-is-not-equivalence.lykn",
+      "index": 199,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-199.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "200/join-expired-source-reescape-expires-derived.lykn",
+      "index": 200,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-200.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "201/join-all-case-shape-safe-first.lykn",
+      "index": 201,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-201.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "202/join-all-case-shape-safe-second.lykn",
+      "index": 202,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-202.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "203/join-all-actual-cases-have-field.lykn",
+      "index": 203,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-203.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "204/join-all-case-tag-safe.lykn",
+      "index": 204,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-204.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "205/join-legacy-alternative-is-unproved.lykn",
+      "index": 205,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-205.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "206/join-guard-stays-partial.lykn",
+      "index": 206,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-206.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "207/join-local-shadow-mixed-owner.lykn",
+      "index": 207,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-207.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "208/join-explicit-throw-before-do-tail.lykn",
+      "index": 208,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-208.lykn: error: 5:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "209/join-explicit-throw-before-foreign-tail.lykn",
+      "index": 209,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-209.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "210/join-explicit-throw-before-let-tail.lykn",
+      "index": 210,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-210.lykn: error: 5:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "211/join-normal-branch-capture-expires.lykn",
+      "index": 211,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-211.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "212/join-abrupt-branch-capture-does-not-reach.lykn",
+      "index": 212,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-212.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "213/join-capture-in-exclusive-alternative.lykn",
+      "index": 213,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-213.lykn: error: 3:46: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "214/join-abrupt-forward-capture-does-not-reach.lykn",
+      "index": 214,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-214.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "215/escape-storage-object-alias.lykn",
+      "index": 215,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-215.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "216/escape-storage-object-independent.lykn",
+      "index": 216,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-216.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "217/escape-storage-array-alias.lykn",
+      "index": 217,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-217.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "218/escape-storage-array-independent.lykn",
+      "index": 218,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-218.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "219/escape-storage-field-alias.lykn",
+      "index": 219,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-219.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "220/escape-storage-field-independent.lykn",
+      "index": 220,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-220.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "221/escape-extracted-object.lykn",
+      "index": 221,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-221.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "222/escape-extracted-array.lykn",
+      "index": 222,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-222.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "223/escape-uninvoked-capture.lykn",
+      "index": 223,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-223.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "224/escape-forward-uninvoked-capture.lykn",
+      "index": 224,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-224.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "225/escape-member-only-capture.lykn",
+      "index": 225,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-225.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "226/escape-member-call-only-capture.lykn",
+      "index": 226,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-226.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "227/escape-parameter-shadow-is-unrelated.lykn",
+      "index": 227,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-227.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "228/escape-local-shadow-is-unrelated.lykn",
+      "index": 228,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-228.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "229/escape-direct-first-argument-is-not-escape.lykn",
+      "index": 229,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-229.lykn: error: 4:26: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "230/escape-forward-local-shadow-is-unrelated.lykn",
+      "index": 230,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-230.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "231/escape-capture-through-self-initializer.lykn",
+      "index": 231,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-231.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "232/escape-function-local-existing-capture.lykn",
+      "index": 232,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-232.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "233/complete-no-keepalive.lykn",
+      "index": 233,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-233.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "234/complete-keepalive.lykn",
+      "index": 234,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-234.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "235/reverse-arms.lykn",
+      "index": 235,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-235.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "236/fallback.lykn",
+      "index": 236,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-236.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "237/payload.lykn",
+      "index": 237,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-237.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "238/namespace-chain.lykn",
+      "index": 238,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-238.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "239/value-shadow-reentry.lykn",
+      "index": 239,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-239.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "240/default-after-namespace.lykn",
+      "index": 240,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-240.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "241/destructure.lykn",
+      "index": 241,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-241.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "242/typed-binding.lykn",
+      "index": 242,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-242.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "243/typed-alias-binding.lykn",
+      "index": 243,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-243.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "244/typed-foreign.lykn",
+      "index": 244,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-244.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "245/typed-foreign-alias.lykn",
+      "index": 245,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-245.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "246/sequential-effects.lykn",
+      "index": 246,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-246.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "247/payload-getter.lykn",
+      "index": 247,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-247.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "248/guard-effects.lykn",
+      "index": 248,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-248.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "249/partial-defensive.lykn",
+      "index": 249,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-249.lykn: error: 2:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "250/expression-control.lykn",
+      "index": 250,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-250.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "251/block-control.lykn",
+      "index": 251,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-251.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "252/direct-control.lykn",
+      "index": 252,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-252.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "253/same-case-other-owner.lykn",
+      "index": 253,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-253.lykn: error: 3:61: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+    },
+    {
+      "id": "254/namespace-scope-reentry.lykn",
+      "index": 254,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-254.lykn: error: 3:76: error: constructor 'Node' belongs to a different type; expected a constructor from 'Right'\n  suggestion: use a constructor declared by 'Right'\n"
+    },
+    {
+      "id": "255/fresh-wrong-owner.lykn",
+      "index": 255,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-255.lykn: error: 3:47: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+    },
+    {
+      "id": "256/alias-after-call.lykn",
+      "index": 256,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-256.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "257/cell-read.lykn",
+      "index": 257,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-257.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "258/cell.lykn",
+      "index": 258,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-258.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "259/foreign-write.lykn",
+      "index": 259,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-259.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "260/mixed-escape.lykn",
+      "index": 260,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-260.lykn: ok (6 top-level expressions)\n"
+    },
+    {
+      "id": "261/payload.lykn",
+      "index": 261,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-261.lykn: ok (6 top-level expressions)\n"
+    },
+    {
+      "id": "262/reconstructed.lykn",
+      "index": 262,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-262.lykn: error: 6:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "263/reset-escape.lykn",
+      "index": 263,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-263.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "264/shadow-escape.lykn",
+      "index": 264,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-264.lykn: error: 5:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "265/declared.lykn",
+      "index": 265,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-265.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "266/colliding.lykn",
+      "index": 266,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-266.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "267/local.lykn",
+      "index": 267,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-267.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "268/foreign.lykn",
+      "index": 268,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-268.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "269/repeated.lykn",
+      "index": 269,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-269.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "270/param.lykn",
+      "index": 270,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-270.lykn: error: 4:14: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "271/sibling.lykn",
+      "index": 271,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-271.lykn: error: 5:16: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "272/effect-if-same-call-direct.lykn",
+      "index": 272,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-272.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "273/effect-if-same-call-bound.lykn",
+      "index": 273,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-273.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "274/effect-if-same-cell-direct.lykn",
+      "index": 274,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-274.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "275/effect-if-same-cell-bound.lykn",
+      "index": 275,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-275.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "276/effect-if-same-reset-direct.lykn",
+      "index": 276,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-276.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "277/effect-if-same-reset-bound.lykn",
+      "index": 277,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-277.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "278/effect-if-open-call-direct.lykn",
+      "index": 278,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-278.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "279/effect-if-open-call-bound.lykn",
+      "index": 279,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-279.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "280/effect-if-open-cell-direct.lykn",
+      "index": 280,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-280.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "281/effect-if-open-cell-bound.lykn",
+      "index": 281,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-281.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "282/effect-if-open-reset-direct.lykn",
+      "index": 282,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-282.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "283/effect-if-open-reset-bound.lykn",
+      "index": 283,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-283.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "284/effect-if-other-owner-call-direct.lykn",
+      "index": 284,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-284.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "285/effect-if-other-owner-call-bound.lykn",
+      "index": 285,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-285.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "286/effect-if-other-owner-cell-direct.lykn",
+      "index": 286,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-286.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "287/effect-if-other-owner-cell-bound.lykn",
+      "index": 287,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-287.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "288/effect-if-other-owner-reset-direct.lykn",
+      "index": 288,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-288.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "289/effect-if-other-owner-reset-bound.lykn",
+      "index": 289,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-289.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "290/effect-if-shadow-call.lykn",
+      "index": 290,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-290.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "291/effect-if-shadow-cell.lykn",
+      "index": 291,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-291.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "292/effect-if-shadow-reset.lykn",
+      "index": 292,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-292.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "293/effect-cond-same-call-direct.lykn",
+      "index": 293,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-293.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "294/effect-cond-same-call-bound.lykn",
+      "index": 294,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-294.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "295/effect-cond-same-cell-direct.lykn",
+      "index": 295,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-295.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "296/effect-cond-same-cell-bound.lykn",
+      "index": 296,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-296.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "297/effect-cond-same-reset-direct.lykn",
+      "index": 297,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-297.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "298/effect-cond-same-reset-bound.lykn",
+      "index": 298,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-298.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "299/effect-cond-open-call-direct.lykn",
+      "index": 299,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-299.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "300/effect-cond-open-call-bound.lykn",
+      "index": 300,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-300.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "301/effect-cond-open-cell-direct.lykn",
+      "index": 301,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-301.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "302/effect-cond-open-cell-bound.lykn",
+      "index": 302,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-302.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "303/effect-cond-open-reset-direct.lykn",
+      "index": 303,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-303.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "304/effect-cond-open-reset-bound.lykn",
+      "index": 304,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-304.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "305/effect-cond-other-owner-call-direct.lykn",
+      "index": 305,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-305.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "306/effect-cond-other-owner-call-bound.lykn",
+      "index": 306,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-306.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "307/effect-cond-other-owner-cell-direct.lykn",
+      "index": 307,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-307.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "308/effect-cond-other-owner-cell-bound.lykn",
+      "index": 308,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-308.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "309/effect-cond-other-owner-reset-direct.lykn",
+      "index": 309,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-309.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "310/effect-cond-other-owner-reset-bound.lykn",
+      "index": 310,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-310.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "311/effect-cond-shadow-call.lykn",
+      "index": 311,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-311.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "312/effect-cond-shadow-cell.lykn",
+      "index": 312,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-312.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "313/effect-cond-shadow-reset.lykn",
+      "index": 313,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-313.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "314/effect-?-same-call-direct.lykn",
+      "index": 314,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-314.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "315/effect-?-same-call-bound.lykn",
+      "index": 315,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-315.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "316/effect-?-same-cell-direct.lykn",
+      "index": 316,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-316.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "317/effect-?-same-cell-bound.lykn",
+      "index": 317,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-317.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "318/effect-?-same-reset-direct.lykn",
+      "index": 318,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-318.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "319/effect-?-same-reset-bound.lykn",
+      "index": 319,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-319.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "320/effect-?-open-call-direct.lykn",
+      "index": 320,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-320.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "321/effect-?-open-call-bound.lykn",
+      "index": 321,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-321.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "322/effect-?-open-cell-direct.lykn",
+      "index": 322,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-322.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "323/effect-?-open-cell-bound.lykn",
+      "index": 323,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-323.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "324/effect-?-open-reset-direct.lykn",
+      "index": 324,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-324.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "325/effect-?-open-reset-bound.lykn",
+      "index": 325,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-325.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "326/effect-?-other-owner-call-direct.lykn",
+      "index": 326,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-326.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "327/effect-?-other-owner-call-bound.lykn",
+      "index": 327,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-327.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "328/effect-?-other-owner-cell-direct.lykn",
+      "index": 328,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-328.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "329/effect-?-other-owner-cell-bound.lykn",
+      "index": 329,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-329.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "330/effect-?-other-owner-reset-direct.lykn",
+      "index": 330,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-330.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "331/effect-?-other-owner-reset-bound.lykn",
+      "index": 331,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-331.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "332/effect-?-shadow-call.lykn",
+      "index": 332,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-332.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "333/effect-?-shadow-cell.lykn",
+      "index": 333,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-333.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "334/effect-?-shadow-reset.lykn",
+      "index": 334,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-334.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "335/effect-payload-read-is-not-owner-escape-call.lykn",
+      "index": 335,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-335.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "336/effect-fresh-independent-after-call.lykn",
+      "index": 336,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-336.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "337/effect-payload-read-is-not-owner-escape-cell.lykn",
+      "index": 337,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-337.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "338/effect-fresh-independent-after-cell.lykn",
+      "index": 338,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-338.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "339/effect-payload-read-is-not-owner-escape-reset.lykn",
+      "index": 339,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-339.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "340/effect-fresh-independent-after-reset.lykn",
+      "index": 340,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-340.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "341/effect-direct-conditional-argument-evaluates-before-call.lykn",
+      "index": 341,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-341.lykn: error: 6:37: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "342/effect-completed-earlier-argument-call.lykn",
+      "index": 342,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-342.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "343/effect-completed-earlier-argument-cell.lykn",
+      "index": 343,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-343.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "344/effect-completed-earlier-argument-reset.lykn",
+      "index": 344,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-344.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "345/effect-canonical-alias-cell.lykn",
+      "index": 345,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-345.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "346/effect-canonical-alias-reset.lykn",
+      "index": 346,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-346.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "347/effect-constructor-argument-effects-precede-fresh-result.lykn",
+      "index": 347,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-347.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "348/effect-payload-only-write-keeps-owner-not-field-type.lykn",
+      "index": 348,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-348.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "349/effect-protected-tag-write-still-throws.lykn",
+      "index": 349,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-349.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "350/effect-copy-result-stays-unproved.lykn",
+      "index": 350,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-350.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "351/effect-cell-read-keeps-defensive-fallback.lykn",
+      "index": 351,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-351.lykn: error: 11:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "352/effect-runtime-mixed-call-direct.lykn",
+      "index": 352,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-352.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "353/effect-runtime-mixed-call-bound.lykn",
+      "index": 353,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-353.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "354/effect-runtime-mixed-cell-direct.lykn",
+      "index": 354,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-354.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "355/effect-runtime-mixed-cell-bound.lykn",
+      "index": 355,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-355.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "356/effect-runtime-mixed-reset-direct.lykn",
+      "index": 356,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-356.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "357/effect-runtime-mixed-reset-bound.lykn",
+      "index": 357,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-357.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "358/effect-guarded-fresh-reconstruction-true.lykn",
+      "index": 358,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-358.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "359/effect-guarded-fresh-reconstruction-false.lykn",
+      "index": 359,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-359.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "360/effect-payload-guard-does-not-recover-escaped-origin.lykn",
+      "index": 360,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-360.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "361/effect-reset-value-completed-cell-before-match.lykn",
+      "index": 361,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-361.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "362/effect-cell-value-completed-call-before-match.lykn",
+      "index": 362,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-362.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "363/alias-effect-if-same-call-bound.lykn",
+      "index": 363,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-363.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "364/sibling-effect-if-same-call-bound.lykn",
+      "index": 364,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-364.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "365/alias-effect-if-same-call-direct.lykn",
+      "index": 365,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-365.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "366/sibling-effect-if-same-call-direct.lykn",
+      "index": 366,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-366.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "367/alias-effect-if-same-cell-bound.lykn",
+      "index": 367,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-367.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "368/sibling-effect-if-same-cell-bound.lykn",
+      "index": 368,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-368.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "369/alias-effect-if-same-cell-direct.lykn",
+      "index": 369,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-369.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "370/sibling-effect-if-same-cell-direct.lykn",
+      "index": 370,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-370.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "371/alias-effect-if-same-reset-bound.lykn",
+      "index": 371,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-371.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "372/sibling-effect-if-same-reset-bound.lykn",
+      "index": 372,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-372.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "373/alias-effect-if-same-reset-direct.lykn",
+      "index": 373,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-373.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "374/sibling-effect-if-same-reset-direct.lykn",
+      "index": 374,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-374.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "375/alias-effect-if-open-call-bound.lykn",
+      "index": 375,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-375.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "376/sibling-effect-if-open-call-bound.lykn",
+      "index": 376,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-376.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "377/alias-effect-if-open-call-direct.lykn",
+      "index": 377,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-377.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "378/sibling-effect-if-open-call-direct.lykn",
+      "index": 378,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-378.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "379/alias-effect-if-open-cell-bound.lykn",
+      "index": 379,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-379.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "380/sibling-effect-if-open-cell-bound.lykn",
+      "index": 380,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-380.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "381/alias-effect-if-open-cell-direct.lykn",
+      "index": 381,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-381.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "382/sibling-effect-if-open-cell-direct.lykn",
+      "index": 382,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-382.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "383/alias-effect-if-open-reset-bound.lykn",
+      "index": 383,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-383.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "384/sibling-effect-if-open-reset-bound.lykn",
+      "index": 384,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-384.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "385/alias-effect-if-open-reset-direct.lykn",
+      "index": 385,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-385.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "386/sibling-effect-if-open-reset-direct.lykn",
+      "index": 386,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-386.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "387/alias-effect-if-other-owner-call-bound.lykn",
+      "index": 387,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-387.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "388/sibling-effect-if-other-owner-call-bound.lykn",
+      "index": 388,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-388.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "389/alias-effect-if-other-owner-call-direct.lykn",
+      "index": 389,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-389.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "390/sibling-effect-if-other-owner-call-direct.lykn",
+      "index": 390,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-390.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "391/alias-effect-if-other-owner-cell-bound.lykn",
+      "index": 391,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-391.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "392/sibling-effect-if-other-owner-cell-bound.lykn",
+      "index": 392,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-392.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "393/alias-effect-if-other-owner-cell-direct.lykn",
+      "index": 393,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-393.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "394/sibling-effect-if-other-owner-cell-direct.lykn",
+      "index": 394,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-394.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "395/alias-effect-if-other-owner-reset-bound.lykn",
+      "index": 395,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-395.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "396/sibling-effect-if-other-owner-reset-bound.lykn",
+      "index": 396,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-396.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "397/alias-effect-if-other-owner-reset-direct.lykn",
+      "index": 397,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-397.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "398/sibling-effect-if-other-owner-reset-direct.lykn",
+      "index": 398,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-398.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "399/alias-effect-cond-same-call-bound.lykn",
+      "index": 399,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-399.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "400/sibling-effect-cond-same-call-bound.lykn",
+      "index": 400,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-400.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "401/alias-effect-cond-same-call-direct.lykn",
+      "index": 401,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-401.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "402/sibling-effect-cond-same-call-direct.lykn",
+      "index": 402,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-402.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "403/alias-effect-cond-same-cell-bound.lykn",
+      "index": 403,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-403.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "404/sibling-effect-cond-same-cell-bound.lykn",
+      "index": 404,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-404.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "405/alias-effect-cond-same-cell-direct.lykn",
+      "index": 405,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-405.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "406/sibling-effect-cond-same-cell-direct.lykn",
+      "index": 406,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-406.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "407/alias-effect-cond-same-reset-bound.lykn",
+      "index": 407,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-407.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "408/sibling-effect-cond-same-reset-bound.lykn",
+      "index": 408,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-408.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "409/alias-effect-cond-same-reset-direct.lykn",
+      "index": 409,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-409.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "410/sibling-effect-cond-same-reset-direct.lykn",
+      "index": 410,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-410.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "411/alias-effect-cond-open-call-bound.lykn",
+      "index": 411,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-411.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "412/sibling-effect-cond-open-call-bound.lykn",
+      "index": 412,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-412.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "413/alias-effect-cond-open-call-direct.lykn",
+      "index": 413,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-413.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "414/sibling-effect-cond-open-call-direct.lykn",
+      "index": 414,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-414.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "415/alias-effect-cond-open-cell-bound.lykn",
+      "index": 415,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-415.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "416/sibling-effect-cond-open-cell-bound.lykn",
+      "index": 416,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-416.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "417/alias-effect-cond-open-cell-direct.lykn",
+      "index": 417,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-417.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "418/sibling-effect-cond-open-cell-direct.lykn",
+      "index": 418,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-418.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "419/alias-effect-cond-open-reset-bound.lykn",
+      "index": 419,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-419.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "420/sibling-effect-cond-open-reset-bound.lykn",
+      "index": 420,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-420.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "421/alias-effect-cond-open-reset-direct.lykn",
+      "index": 421,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-421.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "422/sibling-effect-cond-open-reset-direct.lykn",
+      "index": 422,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-422.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "423/alias-effect-cond-other-owner-call-bound.lykn",
+      "index": 423,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-423.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "424/sibling-effect-cond-other-owner-call-bound.lykn",
+      "index": 424,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-424.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "425/alias-effect-cond-other-owner-call-direct.lykn",
+      "index": 425,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-425.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "426/sibling-effect-cond-other-owner-call-direct.lykn",
+      "index": 426,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-426.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "427/alias-effect-cond-other-owner-cell-bound.lykn",
+      "index": 427,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-427.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "428/sibling-effect-cond-other-owner-cell-bound.lykn",
+      "index": 428,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-428.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "429/alias-effect-cond-other-owner-cell-direct.lykn",
+      "index": 429,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-429.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "430/sibling-effect-cond-other-owner-cell-direct.lykn",
+      "index": 430,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-430.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "431/alias-effect-cond-other-owner-reset-bound.lykn",
+      "index": 431,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-431.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "432/sibling-effect-cond-other-owner-reset-bound.lykn",
+      "index": 432,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-432.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "433/alias-effect-cond-other-owner-reset-direct.lykn",
+      "index": 433,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-433.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "434/sibling-effect-cond-other-owner-reset-direct.lykn",
+      "index": 434,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-434.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "435/alias-effect-?-same-call-bound.lykn",
+      "index": 435,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-435.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "436/sibling-effect-?-same-call-bound.lykn",
+      "index": 436,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-436.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "437/alias-effect-?-same-call-direct.lykn",
+      "index": 437,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-437.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "438/sibling-effect-?-same-call-direct.lykn",
+      "index": 438,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-438.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "439/alias-effect-?-same-cell-bound.lykn",
+      "index": 439,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-439.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "440/sibling-effect-?-same-cell-bound.lykn",
+      "index": 440,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-440.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "441/alias-effect-?-same-cell-direct.lykn",
+      "index": 441,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-441.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "442/sibling-effect-?-same-cell-direct.lykn",
+      "index": 442,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-442.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "443/alias-effect-?-same-reset-bound.lykn",
+      "index": 443,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-443.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "444/sibling-effect-?-same-reset-bound.lykn",
+      "index": 444,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-444.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "445/alias-effect-?-same-reset-direct.lykn",
+      "index": 445,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-445.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "446/sibling-effect-?-same-reset-direct.lykn",
+      "index": 446,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-446.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "447/alias-effect-?-open-call-bound.lykn",
+      "index": 447,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-447.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "448/sibling-effect-?-open-call-bound.lykn",
+      "index": 448,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-448.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "449/alias-effect-?-open-call-direct.lykn",
+      "index": 449,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-449.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "450/sibling-effect-?-open-call-direct.lykn",
+      "index": 450,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-450.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "451/alias-effect-?-open-cell-bound.lykn",
+      "index": 451,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-451.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "452/sibling-effect-?-open-cell-bound.lykn",
+      "index": 452,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-452.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "453/alias-effect-?-open-cell-direct.lykn",
+      "index": 453,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-453.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "454/sibling-effect-?-open-cell-direct.lykn",
+      "index": 454,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-454.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "455/alias-effect-?-open-reset-bound.lykn",
+      "index": 455,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-455.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "456/sibling-effect-?-open-reset-bound.lykn",
+      "index": 456,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-456.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "457/alias-effect-?-open-reset-direct.lykn",
+      "index": 457,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-457.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "458/sibling-effect-?-open-reset-direct.lykn",
+      "index": 458,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-458.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "459/alias-effect-?-other-owner-call-bound.lykn",
+      "index": 459,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-459.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "460/sibling-effect-?-other-owner-call-bound.lykn",
+      "index": 460,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-460.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "461/alias-effect-?-other-owner-call-direct.lykn",
+      "index": 461,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-461.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "462/sibling-effect-?-other-owner-call-direct.lykn",
+      "index": 462,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-462.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "463/alias-effect-?-other-owner-cell-bound.lykn",
+      "index": 463,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-463.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "464/sibling-effect-?-other-owner-cell-bound.lykn",
+      "index": 464,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-464.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "465/alias-effect-?-other-owner-cell-direct.lykn",
+      "index": 465,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-465.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "466/sibling-effect-?-other-owner-cell-direct.lykn",
+      "index": 466,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-466.lykn: error: 7:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "467/alias-effect-?-other-owner-reset-bound.lykn",
+      "index": 467,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-467.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "468/sibling-effect-?-other-owner-reset-bound.lykn",
+      "index": 468,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-468.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "469/alias-effect-?-other-owner-reset-direct.lykn",
+      "index": 469,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-469.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "470/sibling-effect-?-other-owner-reset-direct.lykn",
+      "index": 470,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-470.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "471/object-direct-x",
+      "index": 471,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-471.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "472/object-direct-y",
+      "index": 472,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-472.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "473/object-bound-x",
+      "index": 473,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-473.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "474/object-bound-y",
+      "index": 474,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-474.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "475/object-shadow-direct-x",
+      "index": 475,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-475.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "476/object-shadow-direct-y",
+      "index": 476,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-476.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "477/object-shadow-bound-x",
+      "index": 477,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-477.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "478/object-shadow-bound-y",
+      "index": 478,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-478.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "479/object-condition-read-does-not-escape-y",
+      "index": 479,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-479.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "480/object-shadow-runtime-complete",
+      "index": 480,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-480.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "481/array-direct-x",
+      "index": 481,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-481.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "482/array-direct-y",
+      "index": 482,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-482.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "483/array-bound-x",
+      "index": 483,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-483.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "484/array-bound-y",
+      "index": 484,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-484.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "485/array-shadow-direct-x",
+      "index": 485,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-485.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "486/array-shadow-direct-y",
+      "index": 486,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-486.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "487/array-shadow-bound-x",
+      "index": 487,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-487.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "488/array-shadow-bound-y",
+      "index": 488,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-488.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "489/array-condition-read-does-not-escape-y",
+      "index": 489,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-489.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "490/array-shadow-runtime-complete",
+      "index": 490,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-490.lykn: ok (8 top-level expressions)\n"
+    },
+    {
+      "id": "491/symbol-direct-x",
+      "index": 491,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-491.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "492/symbol-direct-y",
+      "index": 492,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-492.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "493/symbol-bound-x",
+      "index": 493,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-493.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "494/symbol-bound-y",
+      "index": 494,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-494.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "495/symbol-shadow-direct-x",
+      "index": 495,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-495.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "496/symbol-shadow-direct-y",
+      "index": 496,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-496.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "497/symbol-shadow-bound-x",
+      "index": 497,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-497.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "498/symbol-shadow-bound-y",
+      "index": 498,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-498.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "499/symbol-condition-read-does-not-escape-y",
+      "index": 499,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-499.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "500/symbol-shadow-runtime-complete",
+      "index": 500,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-500.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "501/grouped-set-direct-x",
+      "index": 501,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-501.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "502/grouped-set-direct-y",
+      "index": 502,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-502.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "503/grouped-set-bound-x",
+      "index": 503,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-503.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "504/grouped-set-bound-y",
+      "index": 504,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-504.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "505/grouped-set-shadow-direct-x",
+      "index": 505,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-505.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "506/grouped-set-shadow-direct-y",
+      "index": 506,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-506.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "507/grouped-set-shadow-bound-x",
+      "index": 507,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-507.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "508/grouped-set-shadow-bound-y",
+      "index": 508,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-508.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "509/grouped-set-condition-read-does-not-escape-y",
+      "index": 509,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-509.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "510/grouped-set-shadow-runtime-complete",
+      "index": 510,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-510.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "511/swap-direct-x",
+      "index": 511,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-511.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "512/swap-direct-y",
+      "index": 512,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-512.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "513/swap-bound-x",
+      "index": 513,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-513.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "514/swap-bound-y",
+      "index": 514,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-514.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "515/swap-shadow-direct-x",
+      "index": 515,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-515.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "516/swap-shadow-direct-y",
+      "index": 516,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-516.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "517/swap-shadow-bound-x",
+      "index": 517,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-517.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "518/swap-shadow-bound-y",
+      "index": 518,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-518.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "519/swap-condition-read-does-not-escape-y",
+      "index": 519,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-519.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "520/swap-shadow-runtime-complete",
+      "index": 520,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-520.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "521/grouped-swap-direct-x",
+      "index": 521,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-521.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "522/grouped-swap-direct-y",
+      "index": 522,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-522.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "523/grouped-swap-bound-x",
+      "index": 523,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-523.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "524/grouped-swap-bound-y",
+      "index": 524,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-524.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "525/grouped-swap-shadow-direct-x",
+      "index": 525,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-525.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "526/grouped-swap-shadow-direct-y",
+      "index": 526,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-526.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "527/grouped-swap-shadow-bound-x",
+      "index": 527,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-527.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "528/grouped-swap-shadow-bound-y",
+      "index": 528,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-528.lykn: error: 10:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "529/grouped-swap-condition-read-does-not-escape-y",
+      "index": 529,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-529.lykn: error: 9:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "530/grouped-swap-shadow-runtime-complete",
+      "index": 530,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-530.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "531/swap-direct-extra-before-invocation",
+      "index": 531,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-531.lykn: error: 8:44: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "532/swap-completed-nested-call",
+      "index": 532,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-532.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "533/grouped-swap-direct-extra-before-invocation",
+      "index": 533,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-533.lykn: error: 8:52: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "534/grouped-swap-clause-boundary",
+      "index": 534,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-534.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "535/grouped-set-clause-boundary",
+      "index": 535,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-535.lykn: ok (10 top-level expressions)\n"
+    },
+    {
+      "id": "536/symbol-key-before-value-escape",
+      "index": 536,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-536.lykn: error: 8:38: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "537/object-completed-call-before-next-field",
+      "index": 537,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-537.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "538/array-completed-call-before-next-element",
+      "index": 538,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-538.lykn: ok (9 top-level expressions)\n"
+    },
+    {
+      "id": "539/symbol-mixed-singleton-fresh-recovery",
+      "index": 539,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-539.lykn: error: 11:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "540/symbol-mixed-singleton-reescape",
+      "index": 540,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-540.lykn: ok (12 top-level expressions)\n"
+    },
+    {
+      "id": "541/swap-mixed-singleton-fresh-recovery",
+      "index": 541,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-541.lykn: error: 11:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "542/swap-mixed-singleton-reescape",
+      "index": 542,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-542.lykn: ok (12 top-level expressions)\n"
+    },
+    {
+      "id": "543/nested-storage-0",
+      "index": 543,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-543.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "544/nested-storage-1",
+      "index": 544,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-544.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "545/nested-storage-2",
+      "index": 545,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-545.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "546/nested-storage-3",
+      "index": 546,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-546.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "547/nested-storage-4",
+      "index": 547,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-547.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "548/nested-storage-5",
+      "index": 548,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-548.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "549/nested-storage-6",
+      "index": 549,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-549.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "550/nested-storage-7",
+      "index": 550,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-550.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "551/nested-storage-8",
+      "index": 551,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-551.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "552/dictionary-key-proved-constructor",
+      "index": 552,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-552.lykn: error: 3:14: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "553/dictionary-key-unproved-constructor",
+      "index": 553,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-553.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "554/dictionary-key-proved-to-string",
+      "index": 554,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-554.lykn: error: 3:14: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "555/dictionary-key-unproved-to-string",
+      "index": 555,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-555.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "556/dictionary-key-proved-__proto__",
+      "index": 556,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-556.lykn: error: 3:14: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "557/dictionary-key-unproved-__proto__",
+      "index": 557,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-557.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "558/dictionary-key-proved-has-own-property",
+      "index": 558,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-558.lykn: error: 3:14: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "559/dictionary-key-unproved-has-own-property",
+      "index": 559,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-559.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "560/namespace-shadow-cannot-rebrand-origin",
+      "index": 560,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-560.lykn: error: 4:41: error: constructor 'Full' belongs to a different type; expected a constructor from 'Ring'\n  suggestion: use a constructor declared by 'Ring'\n"
+    },
+    {
+      "id": "561/namespace-shadow-cannot-rebrand-pattern",
+      "index": 561,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-561.lykn: error: 4:58: error: constructor 'Full' belongs to a different type; expected a constructor from 'Other'\n  suggestion: use a constructor declared by 'Other'\n"
+    },
+    {
+      "id": "562/namespace-alias-survives-unrelated-local-shadow",
+      "index": 562,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-562.lykn: error: 3:64: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "563/property-retrieved-namespace-is-unproved",
+      "index": 563,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-563.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "564/helper-returned-namespace-is-unproved",
+      "index": 564,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-564.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "565/fielded-function-remains-unproved",
+      "index": 565,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-565.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "566/uninvoked-capture-with-local-prototype-key",
+      "index": 566,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-566.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "567/parameter-prototype-key-shadows-outer",
+      "index": 567,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-567.lykn: error: 4:14: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "568/forward-unrelated-inner-shadow-does-not-expire-outer",
+      "index": 568,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-568.lykn: error: 4:14: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "569/namespace-read-recovery-with-expired-alias",
+      "index": 569,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-569.lykn: error: 6:14: error: non-exhaustive match: missing '(Full _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "570/expired-namespace-alias-escape-expires-recovery",
+      "index": 570,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-570.lykn: ok (7 top-level expressions)\n"
+    },
+    {
+      "id": "571/complete-direct-unchanged",
+      "index": 571,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-571.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "572/complete-let-unchanged",
+      "index": 572,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-572.lykn: ok (2 top-level expressions)\n"
+    },
+    {
+      "id": "573/literal-guard-is-still-a-guard",
+      "index": 573,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-573.lykn: error: 3:14: error: non-exhaustive match: missing '(Full _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "574/macro-same-call-distinct-lexical-owner-false",
+      "index": 574,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-574.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "575/macro-same-call-distinct-lexical-owner-true",
+      "index": 575,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-575.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "576/macro-same-call-one-genuine-obligation-false",
+      "index": 576,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-576.lykn: error: 0:0: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "577/macro-same-call-one-genuine-obligation-true",
+      "index": 577,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-577.lykn: error: 0:0: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "578/fielded",
+      "index": 578,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-578.lykn: error: 2:61: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "579/singleton",
+      "index": 579,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-579.lykn: error: 2:60: error: non-exhaustive match: missing '(Full _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "580/direct",
+      "index": 580,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-580.lykn: error: 2:45: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "581/foreign",
+      "index": 581,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-581.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "582/identity",
+      "index": 582,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-582.lykn: error: 2:71: error: non-exhaustive match: missing 'Empty'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "583/complete",
+      "index": 583,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-583.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "584/plain",
+      "index": 584,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-584.lykn: error: 3:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "585/literal",
+      "index": 585,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-585.lykn: error: 3:14: error: non-exhaustive match: missing '(A _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "586/guard",
+      "index": 586,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-586.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "587/observable",
+      "index": 587,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-587.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "588/guarded-wild",
+      "index": 588,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-588.lykn: error: 3:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "589/fallback",
+      "index": 589,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-589.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "590/safe-field",
+      "index": 590,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-590.lykn: error: 3:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "591/unproved-field",
+      "index": 591,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-591.lykn: ok (3 top-level expressions)\n"
+    },
+    {
+      "id": "592/block",
+      "index": 592,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-592.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "593/not",
+      "index": 593,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-593.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "594/nested",
+      "index": 594,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-594.lykn: ok (5 top-level expressions)\n"
+    },
+    {
+      "id": "595/guard-owner",
+      "index": 595,
+      "category": "owner",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-595.lykn: error: 4:23: error: constructor 'Z' belongs to a different type; expected a constructor from 'R'\n  suggestion: use a constructor declared by 'R'\n"
+    },
+    {
+      "id": "596/direct",
+      "index": 596,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-596.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "597/inner",
+      "index": 597,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-597.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "598/both",
+      "index": 598,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-598.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "599/same-path",
+      "index": 599,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-599.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "600/capture-shadow",
+      "index": 600,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-600.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "601/capture-shadow-after",
+      "index": 601,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-601.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "602/capture-shadow-before",
+      "index": 602,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-602.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "603/capture-repeated-name",
+      "index": 603,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-603.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "604/capture-deferred-only",
+      "index": 604,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-604.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "605/capture-ordinary-key",
+      "index": 605,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-605.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "606/capture-quoted",
+      "index": 606,
+      "category": "missing",
+      "code": 1,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-606.lykn: error: 4:14: error: non-exhaustive match: missing 'B'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+    },
+    {
+      "id": "607/capture-member",
+      "index": 607,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-607.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "608/prototype",
+      "index": 608,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-608.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "609/number",
+      "index": 609,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-609.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "610/string",
+      "index": 610,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-610.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "611/foreign-effect",
+      "index": 611,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-611.lykn: ok (4 top-level expressions)\n"
+    },
+    {
+      "id": "612/later-observation",
+      "index": 612,
+      "category": "accept",
+      "code": 0,
+      "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/delivery-612.lykn: ok (4 top-level expressions)\n"
+    }
+  ]
+}

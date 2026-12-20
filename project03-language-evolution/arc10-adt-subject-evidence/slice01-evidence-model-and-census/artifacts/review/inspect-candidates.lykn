@@ -1,0 +1,6 @@
+(bind report (JSON:parse (Deno:read-text-file-sync (get Deno:args 0))))
+(for-of unit report:units
+  (if (unit:id:ends-with "/docs/guides/00-lykn-surface-forms.md")
+    (for-of block unit:observation:blocks
+      (if (= block:number 46)
+        (console:log unit:id "#46" block:compiler_source)))))

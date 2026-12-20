@@ -1,0 +1,6 @@
+fixture	entry	exit	output
+partial	build	1	"error: error at ./example/mod.lykn: 7:5: error: non-exhaustive match: missing 'Fault'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+dist-only	dist	1	"error: error at ./example/mod.lykn: 7:5: error: non-exhaustive match: missing 'Fault'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+complete	build	0	"@lykn/adt-flow-example built in target/lykn/build/adt-flow-example/\n"
+complete	dist	0	"@lykn/adt-flow-example staged in target/lykn/dist/adt-flow-example/\n"
+complete	run consumer.lykn	0	"value 23\n"

@@ -1,0 +1,5 @@
+(type R (A :number value) B)
+(func not :args (:any v) :body v)
+(bind x (R:A 1))
+(not x)
+(console:log (match x ((R:A n) n)))

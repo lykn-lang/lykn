@@ -1,0 +1,4 @@
+(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 23) store (cell null))
+(reset! store x)
+(console:log (match x ((Reading:Value n) n)))

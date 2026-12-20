@@ -1,0 +1,10 @@
+(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(func describe :args (:boolean pick) :body
+  (bind x (Reading:Value 23)
+        y (Reading:Value 41)
+        result (if pick x y))
+  (send result)
+  (console:log (match x ((Reading:Value n) n)))
+  (console:log (match y ((Reading:Value n) n))))
+(describe true)

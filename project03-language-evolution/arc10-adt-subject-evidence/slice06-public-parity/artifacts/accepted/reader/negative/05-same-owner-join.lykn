@@ -1,0 +1,11 @@
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code)
+  Waiting)
+(bind selected
+  (if true
+    (Delivery:Shipped "PKG-2048")
+    Delivery:Waiting))
+(bind label
+  (match selected
+    ((Delivery:Shipped code) (template "Shipped: " code))))

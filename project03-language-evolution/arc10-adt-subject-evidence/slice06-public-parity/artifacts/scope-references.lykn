@@ -1,0 +1,25 @@
+;; Preserve lexical ownership across a closure and a second region.
+(bind cli (get Deno:args 0) dir (get Deno:args 1) data (array) decoder (new TextDecoder)
+      prefix "(type R (A :number value) B)\n(bind x (R:A 1))\n"
+      checks #a(
+        #a("capture-shadow" "(func hold :args () :body (let (x 0) x))")
+        #a("capture-shadow-after" "(func outer :args () :body (func hold :args () :body x) (let (x 0) x))")
+        #a("capture-shadow-before" "(func outer :args () :body (let (x 0) x) (func hold :args () :body x) 0)")
+        #a("capture-repeated-name" "(func outer :args () :body (bind x 0) (func hold :args () :body x) 0)")
+        #a("capture-deferred-only" "(func outer :args () :body (func hold :args () :body x) 0)")
+        #a("capture-ordinary-key" "(func hold :args () :body (obj :x 0))")
+        #a("capture-quoted" "(func hold :args () :body (quote x))")
+        #a("capture-member" "(func hold :args () :body x:value)")))
+(for-of pair checks
+  (bind id (get pair 0) path (template dir "/" id ".lykn")
+        source (template prefix (get pair 1) "\n(console:log (match x ((R:A n) n)))\n"))
+  (Deno:write-text-file-sync path source)
+  (bind run (new Deno:Command cli (obj :args #a("check" path) :stdout "piped" :stderr "piped"))
+        result (run:output-sync) diagnostic (decoder:decode result:stderr)
+        decision (cond ((= result:code 0) "accept")
+                       ((diagnostic:includes "non-exhaustive match: missing") "missing")
+                       (:else "unsupported")))
+  (if (!= decision "unsupported")
+    (data:push #a(id source decision (? (= decision "missing") #a("B") #a()) decision)))
+  (console:log id decision))
+(Deno:write-text-file-sync (template dir "/scope.json") (JSON:stringify data))

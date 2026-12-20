@@ -1,0 +1,6 @@
+Generated 1 test file(s) with 2 block(s) (0 skipped)
+running 2 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p03-a10_ibqxv6jL__s02__cdc__book__src__part2__chapter10__6-match-expression_md.test.js
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md block 1 ... ok (39ms)
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md block 2 ... ok (9ms)
+
+ok | 2 passed | 0 failed (56ms)

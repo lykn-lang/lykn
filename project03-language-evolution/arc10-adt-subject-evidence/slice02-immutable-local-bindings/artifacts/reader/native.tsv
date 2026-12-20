@@ -1,0 +1,13 @@
+example	route	status	message
+initializer	check	1	"<scratch>/initializer.lykn: error: 9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+initializer	ordinary	1	"9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+initializer	stripped	1	"9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+omitted	check	1	"<scratch>/omitted.lykn: error: 9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+omitted	ordinary	1	"9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+omitted	stripped	1	"9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+function	check	1	"<scratch>/function.lykn: error: 10:7: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+function	ordinary	1	"10:7: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+function	stripped	1	"10:7: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+argument	check	1	"<scratch>/argument.lykn: error: 12:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+argument	ordinary	1	"12:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+argument	stripped	1	"12:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"

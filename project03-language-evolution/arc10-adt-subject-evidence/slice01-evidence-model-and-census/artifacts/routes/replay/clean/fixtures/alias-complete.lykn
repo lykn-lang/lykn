@@ -1,0 +1,6 @@
+(type Choice (Alpha :number n) (Beta :number n))
+(bind x (Choice:Beta 17))
+(bind y x)
+(console:log (match y
+  ((Choice:Alpha n) n)
+  ((Choice:Beta n) n)))

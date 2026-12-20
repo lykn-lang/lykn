@@ -1,0 +1,8 @@
+fixture	entry	exit	output
+partial	build	0	"@lykn/adt-flow-example built in target/lykn/build/adt-flow-example/\n"
+dist-only	dist	0	"@lykn/adt-flow-example staged in target/lykn/dist/adt-flow-example/\n"
+partial	dist	0	"@lykn/adt-flow-example staged in target/lykn/dist/adt-flow-example/\n"
+partial	run consumer.lykn	0	"value 23\n"
+complete	build	0	"@lykn/adt-flow-example built in target/lykn/build/adt-flow-example/\n"
+complete	dist	0	"@lykn/adt-flow-example staged in target/lykn/dist/adt-flow-example/\n"
+complete	run consumer.lykn	0	"value 23\n"

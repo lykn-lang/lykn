@@ -1,0 +1,25 @@
+; Reconcile exact source/decision tuples; do not identify compiler behavior by fixture name.
+(bind root (get Deno:args 0) known (new Map) additional #a() failures #a()
+      reviewed (JSON:parse (Deno:read-text-file-sync (template root "/reviewed.json")))
+      scope (JSON:parse (Deno:read-text-file-sync (template root "/scope.json"))))
+(for-of file #a("decisions.json" "arrays.json" "supplement.json" "macro-values.json")
+  (bind cases (JSON:parse (Deno:read-text-file-sync (template root "/" file))))
+  (for-of item cases
+    (bind source (get item 1) prior (known:get source))
+    (if (and prior (not (and (= (get prior 2) (get item 2)) (= (get prior 4) (get item 4)))))
+      (failures:push (template "prior decision conflict: " (get item 0))))
+    (known:set source item)))
+(for-of item reviewed
+  (bind source (get item 1) prior (known:get source))
+  (if prior
+    (if (not (and (= (get prior 2) (get item 2)) (= (get prior 4) (get item 4))))
+      (failures:push (template "reviewed decision conflict: " (get item 0))))
+    (additional:push item)))
+(if (not (= reviewed:length 600)) (failures:push "600 reviewed entries required"))
+(if (not (= scope:length 8)) (failures:push "eight scope entries required"))
+(Deno:write-text-file-sync (template root "/additional-reviewed.json") (JSON:stringify additional null 2))
+(Deno:write-text-file-sync (template root "/target/reviewed-reconciliation.json")
+  (JSON:stringify (obj :reviewed reviewed:length :scope scope:length :known_unique_sources known:size
+                      :additional additional:length :failures failures) null 2))
+(console:log "reviewed" reviewed:length "additional" additional:length "scope" scope:length "failures" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))

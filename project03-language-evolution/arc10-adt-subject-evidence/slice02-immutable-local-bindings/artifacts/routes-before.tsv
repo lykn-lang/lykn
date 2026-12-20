@@ -1,0 +1,91 @@
+example	route	phase	exit	observed	pass
+selected	check	compile	0	"<dir>/selected.lykn: ok (3 top-level expressions)"	true
+selected	checked	compile	0	""	true
+selected	checked	runtime	0	"23"	true
+selected	stripped	compile	0	""	true
+selected	stripped	runtime	0	"23"	true
+selected	public	compile	0	""	true
+selected	public	runtime	0	"23"	true
+selected	browser-entry	compile	0	""	true
+selected	browser-entry	runtime	0	"23"	true
+omitted	check	compile	0	"<dir>/omitted.lykn: ok (4 top-level expressions)"	true
+omitted	checked	compile	0	""	true
+omitted	checked	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+omitted	stripped	compile	0	""	true
+omitted	stripped	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+omitted	public	compile	0	""	true
+omitted	public	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+omitted	browser-entry	compile	0	""	true
+omitted	browser-entry	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+local	check	compile	0	"<dir>/local.lykn: ok (2 top-level expressions)"	true
+local	checked	compile	0	""	true
+local	checked	runtime	0	"23"	true
+local	stripped	compile	0	""	true
+local	stripped	runtime	0	"23"	true
+local	public	compile	0	""	true
+local	public	runtime	0	"23"	true
+local	browser-entry	compile	0	""	true
+local	browser-entry	runtime	0	"23"	true
+initializer	check	compile	0	"<dir>/initializer.lykn: ok (4 top-level expressions)"	true
+initializer	checked	compile	0	""	true
+initializer	checked	runtime	0	"23"	true
+initializer	stripped	compile	0	""	true
+initializer	stripped	runtime	0	"23"	true
+initializer	public	compile	0	""	true
+initializer	public	runtime	0	"23"	true
+initializer	browser-entry	compile	0	""	true
+initializer	browser-entry	runtime	0	"23"	true
+return	check	compile	0	"<dir>/return.lykn: ok (3 top-level expressions)"	true
+return	checked	compile	0	""	true
+return	checked	runtime	0	"23"	true
+return	stripped	compile	0	""	true
+return	stripped	runtime	0	"23"	true
+return	public	compile	0	""	true
+return	public	runtime	0	"23"	true
+return	browser-entry	compile	0	""	true
+return	browser-entry	runtime	0	"23"	true
+complete	check	compile	0	"<dir>/complete.lykn: ok (2 top-level expressions)"	true
+complete	checked	compile	0	""	true
+complete	checked	runtime	0	"ok"	true
+complete	stripped	compile	0	""	true
+complete	stripped	runtime	0	"ok"	true
+complete	public	compile	0	""	true
+complete	public	runtime	0	"ok"	true
+complete	browser-entry	compile	0	""	true
+complete	browser-entry	runtime	0	"ok"	true
+fallback	check	compile	0	"<dir>/fallback.lykn: ok (3 top-level expressions)"	true
+fallback	checked	compile	0	""	true
+fallback	checked	runtime	0	"42"	true
+fallback	stripped	compile	0	""	true
+fallback	stripped	runtime	0	"42"	true
+fallback	public	compile	0	""	true
+fallback	public	runtime	0	"42"	true
+fallback	browser-entry	compile	0	""	true
+fallback	browser-entry	runtime	0	"42"	true
+foreign	check	compile	0	"<dir>/foreign.lykn: ok (3 top-level expressions)"	true
+foreign	checked	compile	0	"2:35: warning: binding 'x' shadows an outer binding\n2:1: warning: unused binding 'x'\n  suggestion: prefix with underscore: _x"	true
+foreign	checked	runtime	0	"7"	true
+foreign	stripped	compile	0	"2:35: warning: binding 'x' shadows an outer binding\n2:1: warning: unused binding 'x'\n  suggestion: prefix with underscore: _x"	true
+foreign	stripped	runtime	0	"7"	true
+foreign	public	compile	0	""	true
+foreign	public	runtime	0	"7"	true
+foreign	browser-entry	compile	0	""	true
+foreign	browser-entry	runtime	0	"7"	true
+payload	check	compile	0	"<dir>/payload.lykn: ok (4 top-level expressions)"	true
+payload	checked	compile	0	""	true
+payload	checked	runtime	0	"new"	true
+payload	stripped	compile	0	""	true
+payload	stripped	runtime	0	"new"	true
+payload	public	compile	0	""	true
+payload	public	runtime	0	"new"	true
+payload	browser-entry	compile	0	""	true
+payload	browser-entry	runtime	0	"new"	true
+defensive	check	compile	0	"<dir>/defensive.lykn: ok (3 top-level expressions)"	true
+defensive	checked	compile	0	""	true
+defensive	checked	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+defensive	stripped	compile	0	""	true
+defensive	stripped	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+defensive	public	compile	0	""	true
+defensive	public	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+defensive	browser-entry	compile	0	""	true
+defensive	browser-entry	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true

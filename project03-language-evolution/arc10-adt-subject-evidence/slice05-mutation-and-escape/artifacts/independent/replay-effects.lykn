@@ -1,0 +1,147 @@
+(import "lang/mod.js" (lykn))
+(bind root (get Deno:args 0) cli (get Deno:args 1) deno (get Deno:args 2)
+      workspace (get Deno:args 3) phase (get Deno:args 4)
+      decoder (new TextDecoder) cases #a() results #a() failures #a()
+      family "(type Reading (Value :number amount) Missing)\n(type Other (Value :number amount) Missing)\n"
+      helpers "(func send :args (:any input) :body input)\n(func sink :args (:any first :any second) :body second)\n"
+      origins "(bind x (Reading:Value 17) alias x y (Reading:Value 41))\n"
+      partial "((Reading:Value n) n)" missing "non-exhaustive match: missing 'Missing'")
+(func add :args (:string id :string body :number before :number after :string target :string output) :body
+  (cases:push (obj :id id :source (template family helpers body) :before before :after after :target target :output output)))
+(func choose :args (:string form :string selected :string alternate) :body
+  (? (= form "cond") (template "(cond (false " alternate ") (:else " selected "))")
+     (template "(" form " true " selected " " alternate ")")))
+(func store :args (:string kind :string value) :body
+  (cond ((= kind "call") (template "(send " value ")\n"))
+        ((= kind "cell") (template "(bind holder (cell " value "))\n"))
+        (:else (template "(bind holder (cell null))\n(reset! holder " value ")\n"))))
+(for-of form #a("if" "cond" "?")
+  (for-of alternative #a("same" "open" "other-owner")
+    (bind other (cond ((= alternative "same") "Reading:Missing") ((= alternative "open") "null") (:else "Other:Missing"))
+          choice (choose form "x" other))
+    (for-of kind #a("call" "cell" "reset")
+      (for-of position #a("direct" "bound")
+        (bind bound (= position "bound")
+              body (template origins (? bound (template "(bind joined " choice " forwarded joined)\n") "")
+                     (store kind (? bound "forwarded" choice))
+                     "(console:log (match alias " partial "))\n(console:log (match y " partial "))\n")
+              before (? (and bound (= kind "call") (= alternative "same")) 1 2))
+        (add (template form "-" alternative "-" kind "-" position) body before 1 "y" "17\n41\n"))))
+  (for-of kind #a("call" "cell" "reset")
+    (add (template form "-shadow-" kind)
+      (template origins (store kind (choose form "(let (x (Reading:Value 29)) x)" "null"))
+        "(console:log (match x " partial "))\n") 1 1 "x" "17\n")))
+(for-of kind #a("call" "cell" "reset")
+  (add (template "payload-read-is-not-owner-escape-" kind)
+    (template origins (store kind "(if true x:amount null)") "(console:log (match x " partial "))\n")
+    1 1 "x" "17\n")
+  (add (template "fresh-independent-after-" kind)
+    (template origins (store kind "(if true x null)")
+      "(bind fresh (Reading:Value 29))\n(console:log (match fresh " partial "))\n(console:log (match alias " partial "))\n")
+    2 1 "fresh" "29\n17\n"))
+(add "direct-conditional-argument-evaluates-before-call"
+  (template origins "(console:log (sink (if true x null) (match x " partial ")))\n(console:log (match x " partial "))\n")
+  2 1 "x" "17\n17\n")
+(for-of kind #a("call" "cell" "reset")
+  (bind nested (cond ((= kind "call") "(send (if true x null))")
+                    ((= kind "cell") "(cell (if true x null))")
+                    (:else "(reset! holder (if true x null))")))
+  (add (template "completed-earlier-argument-" kind)
+    (template origins (? (= kind "reset") "(bind holder (cell null))\n" "")
+      "(console:log (sink " nested " (match x " partial ")))\n"
+      "(console:log (match x " partial "))\n(console:log (match y " partial "))\n")
+    3 1 "y" "17\n17\n41\n"))
+(for-of kind #a("cell" "reset")
+  (add (template "canonical-alias-" kind)
+    (template origins (store kind "alias") "(console:log (match x " partial "))\n(console:log (match y " partial "))\n")
+    2 1 "y" "17\n41\n"))
+(add "constructor-argument-effects-precede-fresh-result"
+  (template origins "(bind fresh (Reading:Value (do (send (if true x null)) 29)))\n"
+    "(console:log (match fresh " partial "))\n(console:log (match alias " partial "))\n")
+  2 1 "fresh" "29\n17\n")
+(add "payload-only-write-keeps-owner-not-field-type"
+  (template origins "(set! alias:amount \"changed\")\n(console:log (match x " partial "))\n")
+  1 1 "x" "changed\n")
+(add "protected-tag-write-still-throws"
+  (template origins "(try (set! alias:tag \"Missing\") (catch problem (console:log problem:name)))\n(console:log (match x " partial "))\n")
+  1 1 "x" "TypeError\n17\n")
+(add "copy-result-stays-unproved"
+  (template origins "(bind copied (Object:assign (obj) x))\n(console:log (match copied " partial "))\n(console:log (match y " partial "))\n")
+  1 1 "y" "")
+(add "cell-read-keeps-defensive-fallback"
+  (template origins "(bind holder (cell x))\n(reset! holder Reading:Missing)\n(bind current (express holder))\n"
+    "(console:log (match current ((Reading:Value n) n) (_ \"empty\")))\n"
+    "(console:log (match x " partial "))\n(console:log (match y " partial "))\n")
+  2 1 "y" "empty\n17\n41\n")
+(for-of kind #a("call" "cell" "reset")
+  (for-of position #a("direct" "bound")
+    (bind bound (= position "bound"))
+    (add (template "runtime-mixed-" kind "-" position)
+      (template origins (? bound "(bind joined (if true x null) forwarded joined)\n" "")
+        (store kind (? bound "forwarded" "(if true x null)"))
+        "(console:log (match alias " partial "))\n(console:log (match y " partial " (Reading:Missing 0)))\n")
+      1 0 "alias" "17\n41\n")))
+(for-of valid #a(true false)
+  (add (template "guarded-fresh-reconstruction-" valid)
+    (template origins "(func overwrite :args (:any value) :body (set! value:amount " (? valid "29" "\"changed\"") "))\n"
+      "(overwrite alias)\n(bind amount x:amount)\n"
+      "(if (= (typeof amount) \"number\")\n"
+      "  (let (fresh (Reading:Value amount)) (console:log (match fresh " partial " (Reading:Missing 0))))\n"
+      "  (console:log \"invalid amount\"))\n")
+    0 0 "fresh" (? valid "29\n" "invalid amount\n")))
+(add "payload-guard-does-not-recover-escaped-origin"
+  (template origins "(send (if true x null))\n(if (= (typeof x:amount) \"number\") (console:log (match x " partial ")) 0)\n")
+  1 0 "x" "17\n")
+(add "reset-value-completed-cell-before-match"
+  (template origins "(bind holder (cell null))\n(reset! holder (do (cell (if true x null)) (match x " partial ")))\n"
+    "(console:log (match y " partial "))\n")
+  2 1 "y" "41\n")
+(add "cell-value-completed-call-before-match"
+  (template origins "(bind holder (cell (do (send (if true x null)) (match x " partial "))))\n"
+    "(console:log (match y " partial "))\n")
+  2 1 "y" "41\n")
+(func demand :args (:boolean ok :string message) :body (if (not ok) (failures:push message)))
+(func run :args (:string executable :array args) :body
+  (bind child (new Deno:Command executable (obj :args args :cwd workspace :stdout "piped" :stderr "piped")) observed (child:output-sync))
+  (obj :args args :code observed:code :stdout (decoder:decode observed:stdout) :stderr (decoder:decode observed:stderr)))
+(func status :args (:any observed :any item :number count :string label) :body
+  (demand (= observed:code (? (> count 0) 1 0)) (template item:id " " label " status"))
+  (if (> count 0)
+    (do
+      (bind parts (observed:stderr:split missing) errors (observed:stderr:split "error: ") wanted (template "(match " item:target " ")
+            lines (item:source:split "\n") index (lines:find-index (fn (:string line) (line:includes wanted))))
+      (demand (= parts:length (+ count 1)) (template item:id " " label " diagnostic count"))
+      (demand (= errors:length (+ count (? (= label "check") 2 1))) (template item:id " " label " no unrelated errors"))
+      (if (< index 0) (throw (new Error (template "fixture target missing: " item:id))))
+      (bind line (get lines index) prefix (template (+ index 1) ":" (+ (line:index-of wanted) 1) ": error: " missing))
+      (demand (observed:stderr:includes prefix) (template item:id " " label " exact target")))))
+(for-of item cases
+  (bind path (template root "/fixtures/effect-" item:id ".lykn") prefix (template root "/target/" phase "-effect-" item:id)
+        expected (? (= phase "before") item:before item:after) row (obj :id item:id :before item:before :after item:after :source item:source :routes #a()))
+  (Deno:write-text-file-sync path item:source)
+  (bind checked (run cli #a("check" path)))
+  (set! row:check checked) (status checked item expected "check")
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-" mode ".js") args #a("compile" path "-o" output))
+    (if (= mode "stripped") (args:push "--strip-assertions"))
+    (bind compiled (run cli args) route (obj :mode mode :compile compiled))
+    (status compiled item expected mode)
+    (if (= compiled:code 0)
+      (do (bind observed (run deno #a("run" "--no-config" output)))
+          (set! route:runtime observed)
+          (demand (and (= observed:code 0) (= observed:stdout item:output)) (template item:id " " mode " runtime"))))
+    (row:routes:push route))
+  (try
+    (bind output (template prefix "-public.js"))
+    (Deno:write-text-file-sync output (lykn item:source))
+    (bind observed (run deno #a("run" "--no-config" output)))
+    (set! row:public observed)
+    (if (= item:id "copy-result-stays-unproved")
+      (demand (and (= observed:code 1) (observed:stderr:includes "match: no matching pattern")) (template item:id " Public defensive throw"))
+      (demand (and (= observed:code 0) (= observed:stdout item:output)) (template item:id " Public runtime")))
+    (catch error (set! row:public-error error:message) (failures:push (template item:id " Public compile"))))
+  (results:push row))
+(Deno:write-text-file-sync (template root "/target/" phase "-effects.json")
+  (JSON:stringify (obj :cases cases:length :failures failures :results results) null 2))
+(console:log phase "effect cases" cases:length "failed assertions" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))

@@ -1,0 +1,7 @@
+(type Reading (Value :number amount) Missing)
+(bind family Reading
+      none family:Missing
+      reading none)
+(bind label
+  (match reading
+    (Reading:Missing "no reading")))

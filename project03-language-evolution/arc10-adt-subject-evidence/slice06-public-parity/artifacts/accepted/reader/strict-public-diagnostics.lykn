@@ -1,0 +1,16 @@
+(import "lang/mod.js" (lykn))
+(import "lang/expander.js" (reset-macros reset-module-cache reset-gensym))
+
+(bind _accepted (cell false)
+      _message (cell ""))
+(for-of path Deno:args
+  (reset-macros)
+  (reset-module-cache)
+  (reset-gensym)
+  (reset! _accepted false)
+  (reset! _message "")
+  (bind source (Deno:read-text-file-sync path))
+  (try
+    (do (lykn source) (reset! _accepted true))
+    (catch problem (reset! _message problem:message)))
+  (console:log path (express _accepted) (express _message)))

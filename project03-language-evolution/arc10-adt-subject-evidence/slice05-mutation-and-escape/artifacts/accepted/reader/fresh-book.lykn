@@ -1,0 +1,11 @@
+(import "@lykn/consl" consl)
+
+(type Reading
+  (Value :number amount)
+  Missing)
+
+(bind fresh (Reading:Value 41))
+(consl:log
+  (match fresh
+    ((Reading:Value amount) amount)
+    (Reading:Missing 0)))

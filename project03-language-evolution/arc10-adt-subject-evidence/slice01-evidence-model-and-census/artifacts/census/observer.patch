@@ -1,0 +1,643 @@
+diff --git a/crates/lykn-lang/src/analysis/lexical_owners.rs b/crates/lykn-lang/src/analysis/lexical_owners.rs
+index 2bb865a5..fdb5c0c5 100644
+--- a/crates/lykn-lang/src/analysis/lexical_owners.rs
++++ b/crates/lykn-lang/src/analysis/lexical_owners.rs
+@@ -205,6 +205,29 @@ impl LexicalOwners {
+             .map(|(name, fact)| (name.as_str(), fact.span))
+     }
+
++    /// Returns the captured local case for a unique real qualified call at a
++    /// source span. Duplicate spans, including macro-expanded occurrences
++    /// without distinct source coordinates, deliberately remain unknown.
++    #[cfg(test)]
++    pub(super) fn census_qualified_case_at_span(
++        &self,
++        span: Span,
++        local_types: &LocalTypes,
++        forms: &[SurfaceForm],
++    ) -> Option<CaseRef> {
++        if span.start.line == 0 || span.start.column == 0 {
++            return None;
++        }
++        let mut calls = self.qualified_calls.iter().filter(|call| call.span == span);
++        let call = calls.next()?;
++        if calls.next().is_some() {
++            return None;
++        }
++        local_types
++            .case_for_owner(&call.owner, &call.case_spelling, forms)
++            .cloned()
++    }
++
+     pub(super) fn validate_qualified_calls(
+         &self,
+         local_types: &LocalTypes,
+diff --git a/crates/lykn-lang/src/analysis/match_subject.rs b/crates/lykn-lang/src/analysis/match_subject.rs
+index 99071bcc..7d3f873a 100644
+--- a/crates/lykn-lang/src/analysis/match_subject.rs
++++ b/crates/lykn-lang/src/analysis/match_subject.rs
+@@ -4,6 +4,8 @@
+ //! native census seam. Diagnostics remain provisional until whole-unit
+ //! invalidation has finished.
+
++#[cfg(test)]
++use std::collections::HashMap;
+ use std::{
+     cell::{Cell, RefCell},
+     collections::HashSet,
+@@ -67,6 +69,228 @@ pub(super) struct MatchObservation {
+     pub(super) wrong_owner: Option<WrongOwnerArm>,
+     pub(super) pending_diagnostics: Vec<crate::diagnostics::Diagnostic>,
+     pub(super) explicit_any_diagnostic: Option<crate::diagnostics::Diagnostic>,
++    #[cfg(test)]
++    census_subject_origin: CensusSubjectOrigin,
++    #[cfg(test)]
++    source_fallbacks: Vec<CensusFallbackFact>,
++}
++
++#[cfg(test)]
++#[derive(Clone, Debug, PartialEq)]
++struct CensusFallbackFact {
++    kind: &'static str,
++    guarded: bool,
++    span: crate::reader::source_loc::Span,
++}
++
++/// Test-only account of the lexical value supplying a match subject. This is
++/// deliberately not consumed by the production proof or diagnostic path.
++#[cfg(test)]
++#[derive(Clone, Debug, Default, PartialEq)]
++enum CensusSubjectOrigin {
++    #[default]
++    Other,
++    DirectQualifiedConstructor(CensusValueOrigin),
++    DirectLegacyConstructor,
++    ConstructorBinding(CensusValueOrigin),
++    UnprovedBinding,
++    UnresolvedQualifiedBinding,
++    UnresolvedQualifiedCall,
++    Call,
++    Literal,
++}
++
++#[cfg(test)]
++#[derive(Clone, Debug, PartialEq)]
++struct CensusValueOrigin {
++    constructor_root: usize,
++    constructor_path: Vec<usize>,
++    binding_paths: Vec<(usize, Vec<usize>)>,
++    owner: OwnerRef,
++    case: CaseRef,
++    qualified_local: bool,
++}
++
++#[cfg(test)]
++fn census_subject_origin(
++    target: &SExpr,
++    root: usize,
++    path: &[usize],
++    scope: &ProducerScope,
++    forms: &[SurfaceForm],
++    collected: &CollectedAnalysisInputs,
++) -> CensusSubjectOrigin {
++    if let Some(name) = target.as_atom() {
++        if scope.census_unresolved_qualified_values.contains(name) {
++            return CensusSubjectOrigin::UnresolvedQualifiedBinding;
++        }
++        return scope.census_values.get(name).cloned().map_or(
++            CensusSubjectOrigin::UnprovedBinding,
++            CensusSubjectOrigin::ConstructorBinding,
++        );
++    }
++    if let Some(origin) = census_constructor_origin(target, root, path, forms, collected) {
++        return if origin.qualified_local {
++            CensusSubjectOrigin::DirectQualifiedConstructor(origin)
++        } else {
++            CensusSubjectOrigin::DirectLegacyConstructor
++        };
++    }
++    if matches!(
++        target,
++        SExpr::String { .. }
++            | SExpr::Number { .. }
++            | SExpr::Bool { .. }
++            | SExpr::Null { .. }
++            | SExpr::Keyword { .. }
++    ) {
++        return CensusSubjectOrigin::Literal;
++    }
++    if target
++        .as_list()
++        .and_then(|values| values.first())
++        .and_then(|head| crate::codegen::names::direct_member_call_parts(head))
++        .is_some()
++    {
++        return CensusSubjectOrigin::UnresolvedQualifiedCall;
++    }
++    if target.as_list().is_some() {
++        return CensusSubjectOrigin::Call;
++    }
++    CensusSubjectOrigin::Other
++}
++
++#[cfg(test)]
++fn census_value_origin(
++    value: &SExpr,
++    scope: &ProducerScope,
++    path: &[usize],
++    root: usize,
++    forms: &[SurfaceForm],
++    collected: &CollectedAnalysisInputs,
++) -> Option<CensusValueOrigin> {
++    if let Some(name) = value.as_atom() {
++        let mut origin = scope.census_values.get(name)?.clone();
++        origin.binding_paths.push((root, path.to_vec()));
++        return Some(origin);
++    }
++    census_constructor_origin(value, root, path, forms, collected)
++}
++
++#[cfg(test)]
++fn census_unresolved_qualified_value(value: &SExpr, scope: &ProducerScope) -> bool {
++    value
++        .as_atom()
++        .is_some_and(|name| scope.census_unresolved_qualified_values.contains(name))
++        || value
++            .as_list()
++            .and_then(|values| values.first())
++            .and_then(|head| crate::codegen::names::direct_member_call_parts(head))
++            .is_some()
++}
++
++#[cfg(test)]
++fn census_constructor_origin(
++    value: &SExpr,
++    root: usize,
++    path: &[usize],
++    forms: &[SurfaceForm],
++    collected: &CollectedAnalysisInputs,
++) -> Option<CensusValueOrigin> {
++    let values = value.as_list()?;
++    let head = values.first()?;
++    let (owner, case, qualified_local) = if let Some((_owner_spelling, case_spelling)) =
++        crate::codegen::names::direct_member_call_parts(head)
++    {
++        let case = collected.lexical_owners.census_qualified_case_at_span(
++            value.span(),
++            &collected.local_types,
++            forms,
++        )?;
++        if collected.local_types.case_name(&case, forms) != Some(case_spelling) {
++            return None;
++        }
++        let owner = case.owner.clone();
++        (owner, case, true)
++    } else {
++        let case_name = head.as_atom()?;
++        let case = collected.registry.local_case(case_name)?.clone();
++        (case.owner.clone(), case, false)
++    };
++    let constructor_root = root;
++    let constructor_path = path.to_vec();
++    Some(CensusValueOrigin {
++        constructor_root,
++        constructor_path,
++        binding_paths: Vec::new(),
++        owner,
++        case,
++        qualified_local,
++    })
++}
++
++#[cfg(test)]
++fn census_subject_origin_json(
++    origin: &CensusSubjectOrigin,
++    collected: &CollectedAnalysisInputs,
++    forms: &[SurfaceForm],
++) -> serde_json::Value {
++    let origin_json = |value: &CensusValueOrigin, kind: &str| {
++        let owner = collected
++            .local_types
++            .owner_name(&value.owner, forms)
++            .unwrap_or("<missing-owner>");
++        let case = collected
++            .local_types
++            .case_name(&value.case, forms)
++            .unwrap_or("<missing-case>");
++        let has_tag_field = collected
++            .local_types
++            .owner_source_ordinal(&value.owner)
++            .and_then(|ordinal| collected.local_types.declaration_at_forms(forms, ordinal))
++            .is_some_and(|declaration| {
++                declaration.constructors.iter().any(|constructor| {
++                    constructor
++                        .fields
++                        .iter()
++                        .any(|field| to_js_identifier(&field.name) == "tag")
++                })
++            });
++        serde_json::json!({
++            "kind": kind,
++            "constructor_root": value.constructor_root,
++            "constructor_path": value.constructor_path,
++            "binding_paths": value.binding_paths,
++            "owner": owner,
++            "case": case,
++            "field_count": collected.local_types.case_field_count(&value.case, forms),
++            "owner_has_tag_field": has_tag_field,
++            "qualified_local": value.qualified_local,
++        })
++    };
++    match origin {
++        CensusSubjectOrigin::Other => serde_json::json!({"kind": "other"}),
++        CensusSubjectOrigin::DirectQualifiedConstructor(value) => {
++            origin_json(value, "direct-qualified-constructor")
++        }
++        CensusSubjectOrigin::DirectLegacyConstructor => {
++            serde_json::json!({"kind": "direct-legacy-constructor"})
++        }
++        CensusSubjectOrigin::ConstructorBinding(value) => {
++            origin_json(value, "immutable-constructor-binding")
++        }
++        CensusSubjectOrigin::UnprovedBinding => {
++            serde_json::json!({"kind": "unproved-binding"})
++        }
++        CensusSubjectOrigin::UnresolvedQualifiedBinding => {
++            serde_json::json!({"kind": "unresolved-qualified-binding"})
++        }
++        CensusSubjectOrigin::UnresolvedQualifiedCall => {
++            serde_json::json!({"kind": "unresolved-qualified-call"})
++        }
++        CensusSubjectOrigin::Call => serde_json::json!({"kind": "call"}),
++        CensusSubjectOrigin::Literal => serde_json::json!({"kind": "literal"}),
++    }
+ }
+
+ #[derive(Clone, Debug, Default)]
+@@ -76,12 +300,20 @@ pub(super) struct ProducerScope {
+     opaque_eval: Rc<Cell<bool>>,
+     invalidated_producers: Rc<RefCell<HashSet<String>>>,
+     deferred_callables: Vec<HashSet<String>>,
++    #[cfg(test)]
++    census_values: HashMap<String, CensusValueOrigin>,
++    #[cfg(test)]
++    census_unresolved_qualified_values: HashSet<String>,
+ }
+
+ impl ProducerScope {
+     pub(super) fn shadow(&mut self, name: impl Into<String>) {
+         let name = name.into();
+         self.explicit_any_formals.remove(&name);
++        #[cfg(test)]
++        self.census_values.remove(&name);
++        #[cfg(test)]
++        self.census_unresolved_qualified_values.remove(&name);
+         self.shadowed.insert(name);
+     }
+
+@@ -95,6 +327,10 @@ impl ProducerScope {
+             callable.shadowed.extend(declarations.iter().cloned());
+             for name in declarations {
+                 callable.explicit_any_formals.remove(name);
++                #[cfg(test)]
++                callable.census_values.remove(name);
++                #[cfg(test)]
++                callable.census_unresolved_qualified_values.remove(name);
+             }
+         }
+         callable.deferred_callables.clear();
+@@ -125,6 +361,9 @@ pub(super) fn observe_match(
+         && target
+             .as_atom()
+             .is_some_and(|name| scope.explicit_any_formals.contains(name));
++    #[cfg(test)]
++    let census_subject_origin =
++        census_subject_origin(target, root_ordinal, &path, scope, forms, collected);
+     let explicit_any_diagnostic = explicit_any_subject
+         .then(|| super::match_check::check_explicit_any_fallback(form))
+         .flatten();
+@@ -169,6 +408,24 @@ pub(super) fn observe_match(
+         wrong_owner,
+         pending_diagnostics: Vec::new(),
+         explicit_any_diagnostic,
++        #[cfg(test)]
++        census_subject_origin,
++        #[cfg(test)]
++        source_fallbacks: clauses
++            .iter()
++            .filter_map(|clause| {
++                let kind = match &clause.pattern {
++                    Pattern::Wildcard(_) => "wildcard",
++                    Pattern::Binding { name, .. } if name != "_" => "binding",
++                    _ => return None,
++                };
++                Some(CensusFallbackFact {
++                    kind,
++                    guarded: clause.guard.is_some(),
++                    span: clause.span,
++                })
++            })
++            .collect(),
+     };
+     if matches!(observation.proof, SubjectProof::Proven { .. }) {
+         observation.pending_diagnostics = super::match_check::check_proved_match(
+@@ -208,7 +465,13 @@ pub(super) fn observe_forms(
+             &visitor,
+             &mut observations,
+         );
++        #[cfg(test)]
++        let census_values = module_scope.census_values.clone();
++        #[cfg(test)]
++        let census_unresolved = module_scope.census_unresolved_qualified_values.clone();
+         shadow_surface_declaration(form, &mut module_scope);
++        #[cfg(test)]
++        restore_census_bindings(form, &mut module_scope, &census_values, &census_unresolved);
+     }
+     if module_scope.opaque_eval.get() {
+         for observation in &mut observations {
+@@ -332,6 +595,11 @@ fn visit_surface(
+         }
+         SurfaceForm::Bind { name, value, .. } => {
+             path.push(2);
++            #[cfg(test)]
++            let value_origin = census_value_origin(value, scope, path, root, forms, collected);
++            #[cfg(test)]
++            let unresolved_qualified =
++                value_origin.is_none() && census_unresolved_qualified_value(value, scope);
+             visit_expr(
+                 value,
+                 root,
+@@ -347,10 +615,28 @@ fn visit_surface(
+             visit_pattern_expressions(name, root, path, scope, forms, collected, out);
+             path.pop();
+             introduce_raw_pattern(name, scope);
++            #[cfg(test)]
++            if let (Some(name), Some(origin)) = (name.as_atom(), value_origin) {
++                scope.census_values.insert(name.to_owned(), origin);
++            }
++            #[cfg(test)]
++            if let Some(name) = name.as_atom()
++                && unresolved_qualified
++            {
++                scope
++                    .census_unresolved_qualified_values
++                    .insert(name.to_owned());
++            }
+         }
+         SurfaceForm::BindGroup { bindings, .. } => {
+             for (index, binding) in bindings.iter().enumerate() {
+                 path.extend([1, index, 2]);
++                #[cfg(test)]
++                let value_origin =
++                    census_value_origin(&binding.value, scope, path, root, forms, collected);
++                #[cfg(test)]
++                let unresolved_qualified = value_origin.is_none()
++                    && census_unresolved_qualified_value(&binding.value, scope);
+                 visit_expr(
+                     &binding.value,
+                     root,
+@@ -366,6 +652,18 @@ fn visit_surface(
+                 visit_pattern_expressions(&binding.name, root, path, scope, forms, collected, out);
+                 path.truncate(path.len().saturating_sub(3));
+                 introduce_raw_pattern(&binding.name, scope);
++                #[cfg(test)]
++                if let (Some(name), Some(origin)) = (binding.name.as_atom(), value_origin) {
++                    scope.census_values.insert(name.to_owned(), origin);
++                }
++                #[cfg(test)]
++                if let Some(name) = binding.name.as_atom()
++                    && unresolved_qualified
++                {
++                    scope
++                        .census_unresolved_qualified_values
++                        .insert(name.to_owned());
++                }
+             }
+         }
+         SurfaceForm::Let { bindings, body, .. } => {
+@@ -373,6 +671,12 @@ fn visit_surface(
+             for (index, binding) in bindings.iter().enumerate() {
+                 let mark = path.len();
+                 path.extend([0, index]);
++                #[cfg(test)]
++                let value_origin =
++                    census_value_origin(&binding.value, &let_scope, path, root, forms, collected);
++                #[cfg(test)]
++                let unresolved_qualified = value_origin.is_none()
++                    && census_unresolved_qualified_value(&binding.value, &let_scope);
+                 visit_expr(
+                     &binding.value,
+                     root,
+@@ -396,6 +700,18 @@ fn visit_surface(
+                 );
+                 path.truncate(path.len().saturating_sub(2));
+                 introduce_raw_pattern(&binding.name, &mut let_scope);
++                #[cfg(test)]
++                if let (Some(name), Some(origin)) = (binding.name.as_atom(), value_origin) {
++                    let_scope.census_values.insert(name.to_owned(), origin);
++                }
++                #[cfg(test)]
++                if let Some(name) = binding.name.as_atom()
++                    && unresolved_qualified
++                {
++                    let_scope
++                        .census_unresolved_qualified_values
++                        .insert(name.to_owned());
++                }
+             }
+             path.push(2);
+             visit_sequence(
+@@ -1300,11 +1616,19 @@ fn visit_sequence<'a>(
+         if let Some(name) = raw_function_name(expression) {
+             scope.shadow(name.to_string());
+         }
++        #[cfg(test)]
++        let census_values = scope.census_values.clone();
++        #[cfg(test)]
++        let census_unresolved = scope.census_unresolved_qualified_values.clone();
+         for binding in crate::resolver::enclosing_declaration_sites_if(expression, &|name| {
+             scope.shadowed.contains(name)
+         }) {
+             scope.shadow(binding.name);
+         }
++        #[cfg(test)]
++        if let Some(form) = crate::classifier::classify_nested_statement(expression) {
++            restore_census_bindings(&form, scope, &census_values, &census_unresolved);
++        }
+         path.pop();
+     }
+     scope.deferred_callables.pop();
+@@ -1966,6 +2290,45 @@ fn shadow_surface_declaration(form: &SurfaceForm, scope: &mut ProducerScope) {
+     }
+ }
+
++#[cfg(test)]
++fn restore_census_bindings(
++    form: &SurfaceForm,
++    scope: &mut ProducerScope,
++    saved_values: &HashMap<String, CensusValueOrigin>,
++    saved_unresolved: &HashSet<String>,
++) {
++    let mut names = Vec::new();
++    match form {
++        SurfaceForm::Bind { name, .. } => {
++            if let Some(name) = name.as_atom() {
++                names.push(name.to_owned());
++            }
++        }
++        SurfaceForm::BindGroup { bindings, .. } => {
++            names.extend(
++                bindings
++                    .iter()
++                    .filter_map(|binding| binding.name.as_atom().map(str::to_owned)),
++            );
++        }
++        SurfaceForm::Async { inner, .. } | SurfaceForm::Export { inner, .. } => {
++            restore_census_bindings(inner, scope, saved_values, saved_unresolved);
++            return;
++        }
++        _ => return,
++    }
++    for name in names {
++        if let Some(origin) = saved_values.get(&name) {
++            scope.census_values.insert(name.clone(), origin.clone());
++        }
++        if saved_unresolved.contains(&name) {
++            scope
++                .census_unresolved_qualified_values
++                .insert(name.clone());
++        }
++    }
++}
++
+ #[allow(clippy::too_many_arguments)]
+ fn visit_pattern_expressions(
+     pattern: &SExpr,
+@@ -2520,6 +2883,58 @@ mod tests {
+             .unwrap_or_else(|error| panic!("write S25 native report {report_path}: {error}"));
+     }
+
++    #[test]
++    fn census_retains_qualified_constructor_bind_alias_group_and_let_origins() {
++        let source = "(type Shape (Filled :number amount) Empty)\n\
++            (bind direct (Shape:Filled 1))\n\
++            (bind alias direct)\n\
++            (match alias ((Shape:Filled value) value) (Shape:Empty 0))\n\
++            (bind grouped (Shape:Filled 2) chained grouped)\n\
++            (match chained ((Shape:Filled value) value) (Shape:Empty 0))\n\
++            (bind let-result\n\
++              (let (local (Shape:Filled 3) copied local)\n\
++                (match copied ((Shape:Filled value) value) (Shape:Empty 0))))";
++        let parsed = reader::read(source).expect("fixture parses");
++        let resolved = resolver::resolve(&parsed);
++        let forms = classifier::classify_with_options(
++            &resolved,
++            classifier::ClassifierOptions {
++                strict: true,
++                kernel_only: false,
++            },
++        )
++        .expect("fixture classifies in strict source mode");
++        let collected = super::super::collect_analysis_inputs(&forms, true);
++        let observations = observe_forms(&forms, &collected);
++        let aliases: Vec<_> = observations
++            .iter()
++            .filter(|observation| {
++                matches!(
++                    &observation.census_subject_origin,
++                    CensusSubjectOrigin::ConstructorBinding(origin) if origin.qualified_local
++                )
++            })
++            .collect();
++        assert_eq!(aliases.len(), 3, "bind alias, grouped bind, and scoped let");
++        for observation in aliases {
++            let CensusSubjectOrigin::ConstructorBinding(origin) =
++                &observation.census_subject_origin
++            else {
++                unreachable!()
++            };
++            assert!(origin.qualified_local);
++            assert_eq!(
++                collected.local_types.owner_name(&origin.owner, &forms),
++                Some("Shape")
++            );
++            assert_eq!(
++                collected.local_types.case_name(&origin.case, &forms),
++                Some("Filled")
++            );
++            assert!(!origin.binding_paths.is_empty());
++        }
++    }
++
+     fn observe_request_unit(unit: &serde_json::Value) -> serde_json::Value {
+         let id = unit
+             .get("id")
+@@ -2586,10 +3001,11 @@ mod tests {
+         let is_lyk = source_path
+             .and_then(std::path::Path::extension)
+             .is_some_and(|extension| extension == "lyk");
++        let strict_source = !is_lyk;
+         let forms = match classifier::classify_with_options(
+             &resolved,
+             classifier::ClassifierOptions {
+-                strict: !is_lyk,
++                strict: strict_source,
+                 kernel_only: false,
+             },
+         ) {
+@@ -2603,11 +3019,16 @@ mod tests {
+                 });
+             }
+         };
+-        let collected = super::super::collect_analysis_inputs(&forms, false);
++        let collected = super::super::collect_analysis_inputs(&forms, strict_source);
+         let observations = observe_forms(&forms, &collected);
+         // This is the current analysis result; the Gate A census is a frozen
+         // historical artifact and must not be inferred from this live seam.
+-        let analysis = match super::super::analyze(forms.clone()) {
++        let analysis_result = if strict_source {
++            super::super::analyze_strict_source(forms.clone())
++        } else {
++            super::super::analyze(forms.clone())
++        };
++        let analysis = match analysis_result {
+             Ok(analyzed) => serde_json::json!({
+                 "status": "accepted",
+                 "diagnostics": analyzed
+@@ -2655,6 +3076,27 @@ mod tests {
+                         (format!("unproved:{reason:?}"), String::new(), String::new())
+                     }
+                 };
++                let census_origin = census_subject_origin_json(
++                    &observation.census_subject_origin,
++                    &collected,
++                    &forms,
++                );
++                let source_fallbacks = observation
++                    .source_fallbacks
++                    .iter()
++                    .map(|fallback| {
++                        serde_json::json!({
++                            "kind": fallback.kind,
++                            "guarded": fallback.guarded,
++                            "span": {
++                                "start_line": fallback.span.start.line,
++                                "start_column": fallback.span.start.column,
++                                "end_line": fallback.span.end.line,
++                                "end_column": fallback.span.end.column,
++                            },
++                        })
++                    })
++                    .collect::<Vec<_>>();
+                 serde_json::json!({
+                     "root": observation.root_ordinal,
+                     "path": observation.path,
+@@ -2671,6 +3113,8 @@ mod tests {
+                     "wrong_owner": observation.wrong_owner.as_ref().map(|arm| {
+                         serde_json::json!({ "index": arm.index, "name": arm.name })
+                     }),
++                    "census_subject_origin": census_origin,
++                    "source_fallbacks": source_fallbacks,
+                 })
+             })
+             .collect();

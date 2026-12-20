@@ -1,0 +1,52 @@
+[
+  [
+    "dead-foreign-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (throw (new Error \"abort\")) Other:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "missing",
+    [
+      "Missing"
+    ],
+    "missing"
+  ],
+  [
+    "dead-unknown-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (throw (new Error \"abort\")) (unknown))))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "missing",
+    [
+      "Missing"
+    ],
+    "missing"
+  ],
+  [
+    "normal-foreign-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) Other:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "normal-unknown-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (unknown))))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "normal-same-owner-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) Reading:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "missing",
+    [
+      "Missing"
+    ],
+    "missing"
+  ],
+  [
+    "only-throw-body",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (throw (new Error \"abort\")))))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "missing",
+    [
+      "Missing"
+    ],
+    "missing"
+  ]
+]

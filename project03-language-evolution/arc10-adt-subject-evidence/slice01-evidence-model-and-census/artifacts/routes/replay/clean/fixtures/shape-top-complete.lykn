@@ -1,0 +1,4 @@
+(type Shape (Filled :number value) Empty)
+(match (Filled 7)
+  ((Filled value) value)
+  (Empty 0))

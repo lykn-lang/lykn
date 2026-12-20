@@ -1,0 +1,5 @@
+(type Inner Ready Other)
+(type Outer (Wrapped :any child) Empty)
+(bind inner Inner)
+(bind x (Outer:Wrapped inner:Ready))
+(console:log (match x ((Outer:Wrapped inner:Ready) 17) (Outer:Empty 0)))

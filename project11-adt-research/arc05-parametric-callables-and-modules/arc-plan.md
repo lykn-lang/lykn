@@ -2,13 +2,17 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: planned
-version: "0.2"
+version: "0.3"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric callables and module interfaces
+
+**Coordination with [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
+Local propagation can preserve a fact after a call only when the callable contract establishes it. Prove the actual producer and result using Project03 Arc06 LI-01 before carrying imported evidence through an alias. A declaration-only JavaScript helper remains unproved. Keep rejection and valid re-export controls.
+This dependency concerns PG-03 and PG-07. Contract design can proceed in parallel.
 
 Deliver type relationships across generic function calls, typed callbacks
 and real module boundaries. A consumer must be able to transform the
@@ -71,6 +75,8 @@ Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
 boundary. Cover the first callable change when S01 ships.
 
 ## Version history
+
+- 2026-12-19 v0.3 — Coordinate PG-03 and PG-07 with the local subject evidence work.
 
 - 2026-12-19 v0.2 — Separate definition checking, versioned type metadata,
   runtime ABI and the evidence for closing an imported helper result.

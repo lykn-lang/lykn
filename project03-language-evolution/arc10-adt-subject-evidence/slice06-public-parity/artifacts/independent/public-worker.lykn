@@ -1,0 +1,14 @@
+; A thin call to the maintained APIs. The caller owns expectations and process isolation.
+(import "lang/mod.js" (lykn))
+(import "browser/mod.js" (compile))
+(bind source (Deno:read-text-file-sync (get Deno:args 0))
+      route (get Deno:args 1) destination (get Deno:args 2)
+      receipt (get Deno:args 3) result (obj :ok false :message "" :name "")
+      emitted (obj :source ""))
+(try
+  (set! emitted:source (? (= route "public") (lykn source) (compile source)))
+  (set! result:ok true)
+  (catch problem (set! result:message problem:message) (set! result:name problem:name)))
+; Infrastructure failures must remain process failures, never compiler diagnostics.
+(if result:ok (Deno:write-text-file-sync destination emitted:source))
+(Deno:write-text-file-sync receipt (JSON:stringify result null 2))

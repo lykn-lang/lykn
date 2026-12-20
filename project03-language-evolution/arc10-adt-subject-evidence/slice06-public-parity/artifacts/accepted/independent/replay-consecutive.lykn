@@ -1,0 +1,30 @@
+(import "lang/mod.js" (lykn))
+(import "browser/mod.js" (compile))
+(bind root (get Deno:args 0) phase (get Deno:args 1) route (get Deno:args 2)
+      results #a() failures #a()
+      cases #a(
+        #a("first-owner" "(type R (A :number value) B) (bind x (R:A 23)) (console:log (match x ((R:A n) n)))" "missing" "B" "C")
+        #a("second-owner-same-spelling" "(type R (A :number value) C) (bind x (R:A 23)) (console:log (match x ((R:A n) n)))" "missing" "C" "B")
+        #a("complete-after-errors" "(type R (A :number value) C) (bind x (R:A 23)) (console:log (match x ((R:A n) n) (R:C 0)))" "accept" "" "")
+        #a("no-inherited-owner" "(bind R (obj :A Number) x (R:A 23)) (console:log (match x (_ 23)))" "accept" "" "")
+        #a("first-owner-again" "(type R (A :number value) B) (bind x (R:A 23)) (console:log (match x ((R:A n) n)))" "missing" "B" "C")
+        #a("macro-request-one" "(type R (A :number value) B) (macro prior-macro () `(R:A 23)) (bind x (prior-macro)) (console:log (match x ((R:A n) n)))" "missing" "B" "C")
+        #a("macro-request-two" "(type R (A :number value) C) (macro next-macro () `(R:A 23)) (bind x (next-macro)) (console:log (match x ((R:A n) n)))" "missing" "C" "B")))
+; No expander reset calls: every API invocation must own its evidence state.
+(for-of item cases
+  (bind row (obj :id (get item 0) :ok false :message "" :output ""))
+  (try
+    (set! row:output (? (= route "public") (lykn (get item 1)) (compile (get item 1))))
+    (set! row:ok true)
+    (catch problem (set! row:message problem:message)))
+  (bind expected (? (= phase "before") "accept" (get item 2)))
+  (if (not (= row:ok (= expected "accept"))) (failures:push (template row:id " acceptance")))
+  (if (and (not row:ok) (= expected "missing"))
+    (do
+      (if (not (row:message:includes (template "(R:" (get item 3) ")"))) (failures:push (template row:id " correct sibling")))
+      (if (row:message:includes (template "(R:" (get item 4) ")")) (failures:push (template row:id " stale sibling")))))
+  (results:push row))
+(Deno:write-text-file-sync (template root "/target/" phase "-consecutive-" route ".json")
+  (JSON:stringify (obj :cases cases:length :failures failures :results results) null 2))
+(console:log phase route "consecutive" cases:length "failures" failures:length)
+(if (> failures:length 0) (Deno:exit 1))

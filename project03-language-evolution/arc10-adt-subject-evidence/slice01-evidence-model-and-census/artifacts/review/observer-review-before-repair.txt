@@ -1,0 +1,33 @@
+Alpha-alias-missing.lykn [{"root":3,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+census-same-spelling-two-bindings.lykn [{"root":2,"path":[1,2,0],"origin":{"kind":"unproved-binding"},"fallbacks":[{"guarded":false,"kind":"wildcard","span":{"end_column":53,"end_line":3,"start_column":48,"start_line":3}}]},{"root":3,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+Alpha-group-missing.lykn [{"root":2,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+census-namespace-let-shadow.lykn [{"root":1,"path":[2,1],"origin":{"kind":"unproved-binding"},"fallbacks":[{"guarded":false,"kind":"wildcard","span":{"end_column":101,"end_line":2,"start_column":96,"start_line":2}}]}]
+Alpha-alias-complete.lykn [{"root":3,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+two-owner-bound.lykn [{"root":5,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+Alpha-bind-complete.lykn [{"root":2,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+census-raw-mutable.lykn []
+Alpha-direct-missing.lykn [{"root":1,"path":[1],"origin":{"binding_paths":[],"case":"Alpha","constructor_path":[1],"constructor_root":1,"field_count":1,"kind":"direct-qualified-constructor","owner":"Choice","owner_has_tag_field":false,"qualified_local":true},"fallbacks":[]}]
+census-namespace-param-shadow.lykn [{"root":1,"path":[0,0,4,1],"origin":{"kind":"unproved-binding"},"fallbacks":[{"guarded":false,"kind":"wildcard","span":{"end_column":85,"end_line":2,"start_column":80,"start_line":2}}]}]
+Alpha-let-complete.lykn [{"root":1,"path":[1,2,0],"origin":{"binding_paths":[[1,[1,0,1]]],"case":"Alpha","constructor_path":[1,0,0],"constructor_root":1,"field_count":1,"kind":"immutable-constructor-binding","owner":"Choice","owner_has_tag_field":false,"qualified_local":true},"fallbacks":[]}]
+census-pattern-shadow.lykn [{"root":2,"path":[1],"origin":{"kind":"literal"},"fallbacks":[{"guarded":false,"kind":"binding","span":{"end_column":42,"end_line":3,"start_column":23,"start_line":3}}]},{"root":2,"path":[1,1,0,4,0],"origin":{"kind":"unproved-binding"},"fallbacks":[{"guarded":false,"kind":"wildcard","span":{"end_column":40,"end_line":3,"start_column":35,"start_line":3}}]}]
+Alpha-group-complete.lykn [{"root":2,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+Alpha-bind-missing.lykn [{"root":2,"path":[1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+Alpha-let-missing.lykn [{"root":1,"path":[1,2,0],"origin":{"binding_paths":[[1,[1,0,1]]],"case":"Alpha","constructor_path":[1,0,0],"constructor_root":1,"field_count":1,"kind":"immutable-constructor-binding","owner":"Choice","owner_has_tag_field":false,"qualified_local":true},"fallbacks":[]}]
+Alpha-direct-complete.lykn [{"root":1,"path":[1],"origin":{"binding_paths":[],"case":"Alpha","constructor_path":[1],"constructor_root":1,"field_count":1,"kind":"direct-qualified-constructor","owner":"Choice","owner_has_tag_field":false,"qualified_local":true},"fallbacks":[]}]
+census-namespace-local-alias.lykn [{"root":1,"path":[0,0,4,2,1],"origin":{"kind":"unproved-binding"},"fallbacks":[]}]
+census-deferred-shadow.lykn [{"root":2,"path":[0,0,4,0,0,0,4,0],"origin":{"kind":"unproved-binding"},"fallbacks":[{"guarded":false,"kind":"wildcard","span":{"end_column":69,"end_line":3,"start_column":64,"start_line":3}}]}]
+origin counts Map(6) {
+  "unproved-binding" => 35,
+  "immutable-constructor-binding" => 5,
+  "direct-qualified-constructor" => 9,
+  "unresolved-qualified-binding" => 8,
+  "literal" => 1,
+  "direct-legacy-constructor" => 17
+} unique retained occurrences 75
+FAIL [
+  "known qualified immutable origin lost: Alpha-bind-missing.lykn",
+  "known qualified immutable origin lost: Alpha-alias-missing.lykn",
+  "known qualified immutable origin lost: Alpha-group-missing.lykn",
+  "known qualified immutable origin lost: two-owner-bound.lykn",
+  "known qualified immutable origin lost: census-namespace-local-alias.lykn"
+]

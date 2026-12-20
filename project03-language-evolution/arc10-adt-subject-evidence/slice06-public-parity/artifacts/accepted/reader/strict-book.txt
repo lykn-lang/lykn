@@ -1,0 +1,8 @@
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/01-fielded-direct.lykn false non-exhaustive match: missing '(Delivery:Collected _)'
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/02-fielded-alias.lykn false non-exhaustive match: missing '(Delivery:Collected _)'
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/03-singleton-missing.lykn false non-exhaustive match: missing '(Reading:Value _)'
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/04-wrong-owner.lykn false constructor 'Missing' belongs to a different type; expected a constructor from 'Record'
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/05-same-owner-join.lykn false non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/06-abrupt-join.lykn false non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/07-fresh-recovery.lykn false non-exhaustive match: missing '(Reading:Missing)'
+/private/tmp/lykn-p03-a10.ibqxv6jL/s06/reader/negative/08-direct-any-policy.lykn true

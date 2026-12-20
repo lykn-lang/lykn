@@ -1,12 +1,21 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.23"
+version: "1.27"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
 
 # Lykn ADT research
+
+## Local ADT evidence for the parametric contract
+
+2026-12-20. [Project03 Arc10](../project03-language-evolution/arc10-adt-subject-evidence/closing-report.md)
+establishes the local family proof on compiler `c2fdff16` and Book
+`262e1d3e`. Use the [implementation sequence](artifacts/implementation-sequence.md)
+to carry its examples into PT-04/07, PA-03/06 and PG-03/07. Keep the
+original release baseline for comparisons. No generic delivery criterion
+closes with this work.
 
 ## Parametric types and Result propagation roadmap — 2026-12-19
 
@@ -311,6 +320,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-20 v1.27 — Record Arc10's verified baseline and its consumer obligations.
+- 2026-12-19 v1.26 — Register the Project03 Arc10 dependency and its limits.
 
 - 2026-12-19 v1.23 — Incorporate the approved first type-system scope,
   inference, runtime, interface and propagation controls. Tie the shared

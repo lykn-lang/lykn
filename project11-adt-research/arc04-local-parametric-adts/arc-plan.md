@@ -2,13 +2,17 @@
 project: project11-adt-research
 arc: arc04-local-parametric-adts
 status: planned
-version: "0.2"
+version: "0.3"
 planned-release: null
 depends-on: [arc03-parametric-type-contract]
 related: [project03-language-evolution]
 ---
 
 # Local parametric ADTs
+
+**Coordination with [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
+Apply substitution only where the static instance is proved. Repeat the S02 binding chain, S03 singleton and S04 mixed joins with parameterized owners. Use S05 foreign writes to show why an intact owner and tag cannot certify a nested payload. Require only the accepted checkpoints used by each case.
+This dependency concerns PA-03 and PA-06. Contract design can proceed in parallel.
 
 Deliver parameterized type declarations and concrete instantiations usable
 in a single Lykn compilation unit. This is the first engineering milestone
@@ -67,6 +71,8 @@ output. Pair the first delivered construction and matching examples with
 Book Chapters 10 and 14, including a failed inference and a foreign write.
 
 ## Version history
+
+- 2026-12-19 v0.3 — Coordinate PA-03 and PA-06 with the local subject evidence work.
 
 - 2026-12-19 v0.2 — Require contextual construction, mutable-alias
   rejection, foreign revalidation and concrete erased-output checks.

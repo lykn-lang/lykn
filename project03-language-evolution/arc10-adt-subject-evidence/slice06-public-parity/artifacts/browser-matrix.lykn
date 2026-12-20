@@ -1,0 +1,42 @@
+;; Fresh iframe per macro definition so macro registries cannot leak between units.
+(bind summary (document:get-element-by-id "matrix")
+      element (document:get-element-by-id "cases")
+      cases (JSON:parse element:text-content)
+      counts (obj :accept 0 :missing 0 :owner 0 :other 0)
+      errors (array))
+(func observe :args (:any compiler :any entry)
+  :body
+  (bind source (get entry 1))
+  (try
+    (compiler:compile source)
+    "accept"
+    (catch problem
+      (bind detail problem:message names (?? (get entry 3) (array)))
+      (cond ((names:some (fn (:string name) (not (detail:includes name)))) "other")
+            ((detail:includes "non-exhaustive match") "missing")
+            ((or (detail:includes "different type") (detail:includes "different owner")) "owner")
+            (:else "other")))))
+(func advance :args (:number i)
+  :body
+  (if (= i cases:length)
+    (set! summary:text-content
+      (template "Completed " i " decisions " (JSON:stringify counts) ". Differences from the scoped contract "
+        errors:length ". " (JSON:stringify (errors:slice 0 5))))
+    (do
+      (bind entry (get cases i) source (get entry 1))
+      (bind finished (fn (:any compiler)
+        (bind result (observe compiler entry))
+        (Reflect:set counts result (+ 1 (get counts result)))
+        (if (!= result (get entry 2)) (errors:push #a((get entry 0) result)))
+        (advance (+ i 1))))
+      (if (source:includes "(macro ")
+        (do
+          (bind frame (document:create-element "iframe"))
+          (set! frame:hidden true)
+          (set! frame:onload (fn ()
+            (finished frame:content-window:lykn)
+            (frame:remove)))
+          (set! frame:src "/compiler.html")
+          (document:body:append-child frame))
+        (finished lykn)))))
+(advance 0)

@@ -1,0 +1,8 @@
+(bind root (get Deno:args 0)
+      original (get Deno:args 1))
+(for-of population #a("source" "doc")
+  (bind leaf (template "population-" population "-native")
+        request (JSON:parse (Deno:read-text-file-sync (template original "/target/" leaf "-request.json"))))
+  (set! request:report_path (template root "/target/" leaf "-report.json"))
+  (Deno:write-text-file-sync (template root "/target/" leaf "-request.json") (JSON:stringify request))
+  (console:log population request:units:length))

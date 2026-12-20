@@ -1,0 +1,6 @@
+(type Shape (Filled :number amount) Empty)
+(match (Filled 7)
+  (whole :when (and (Reflect:set whole "tag" "Foreign") false)
+    (console:log "guard result"))
+  ((Filled amount) (console:log amount))
+  (Empty (console:log 0)))

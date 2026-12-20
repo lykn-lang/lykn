@@ -1,0 +1,22 @@
+;; The original test deliberately includes an independent, still-provable sibling.
+;; Split the two matches so either kind of false positive becomes visible.
+(bind base (get Deno:args 0) dest (get Deno:args 1)
+      alias "(console:log (match alias ((Reading:Value n) n)))\n"
+      sibling "(console:log (match y ((Reading:Value n) n)))\n"
+      tail (template alias sibling)
+      catalog (array))
+(Deno:mkdir-sync dest)
+(for-of op #a("if" "cond" "?")
+  (for-of owner #a("same" "open" "other-owner")
+    (for-of action #a("call" "cell" "reset")
+      (for-of position #a("bound" "direct")
+        (bind name (template "effect-" op "-" owner "-" action "-" position)
+              source (Deno:read-text-file-sync (template base "/" name ".lykn")))
+        (if (not (source:ends-with tail)) (throw (new Error (template "Unexpected source " name))))
+        (for-of only #a("alias" "sibling")
+          (bind path (template dest "/" only "-" name ".lykn")
+                prefix (source:slice 0 (- source:length tail:length)))
+          (Deno:write-text-file-sync path (template prefix (? (= only "alias") alias sibling)))
+          (catalog:push path))))))
+(Deno:write-text-file-sync (template dest "/inputs.json") (JSON:stringify catalog))
+(console:log catalog:length "individual matches")

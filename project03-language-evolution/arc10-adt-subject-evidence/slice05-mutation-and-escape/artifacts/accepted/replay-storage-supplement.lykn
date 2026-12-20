@@ -1,0 +1,122 @@
+(import "lang/mod.js" (lykn))
+(bind root (get Deno:args 0) cli (get Deno:args 1) deno (get Deno:args 2)
+      workspace (get Deno:args 3) phase (get Deno:args 4)
+      decoder (new TextDecoder) cases #a() results #a() failures #a()
+      family "(type Reading (Value :number amount) Missing)\n"
+      helpers "(func send :args (:any input) :body input)\n(func keep-first :args (:any current :any extra) :body current)\n(func use-extra :args (:any current :any extra) :body extra)\n(func keep-second :args (:any current :any first :any second) :body second)\n"
+      origins "(bind x (Reading:Value 17) y (Reading:Value 41))\n"
+      partial "((Reading:Value n) n)" missing "non-exhaustive match: missing 'Missing'"
+      kinds #a("object" "array" "symbol" "grouped-set" "swap" "grouped-swap"))
+(func add :args (:string id :string body :number before :number after :string target :string output) :body
+  (cases:push (obj :id id :source (template family helpers origins body) :before before :after after :target target :output output)))
+(func store :args (:string kind :string value) :body
+  (cond ((= kind "object") (template "(bind stored (obj :value " value "))\n"))
+        ((= kind "array") (template "(bind stored #a(" value "))\n"))
+        ((= kind "symbol") (template "(bind stored (obj) key (Symbol \"stored\"))\n(set-symbol! stored key " value ")\n"))
+        ((= kind "grouped-set") (template "(bind stored (obj :value null))\n(multi-set! ((stored:value " value ")))\n"))
+        ((= kind "swap") (template "(bind stored (cell null))\n(swap! stored keep-first " value ")\n"))
+        (:else (template "(bind stored (cell null))\n(multi-swap! ((stored keep-first " value ")))\n"))))
+(for-of kind kinds
+  (bind old-scan (not (or (= kind "swap") (= kind "grouped-swap"))))
+  (for-of shape #a("direct" "bound" "shadow-direct" "shadow-bound")
+    (bind shadow (shape:starts-with "shadow") bound (shape:ends-with "bound")
+          choice (? shadow "(if true (let (x (Reading:Value 29)) x) null)" "(if true x null)")
+          body (template (? bound (template "(bind joined " choice " forwarded joined)\n") "")
+                 (store kind (? bound "forwarded" choice))))
+    (for-of target #a("x" "y")
+      (bind before (? (and (= target "x") (not bound) old-scan) 0 1)
+            after (? (and (= target "x") (not shadow)) 0 1))
+      (add (template kind "-" shape "-" target)
+        (template body "(console:log (match " target " " partial "))\n")
+        before after target (? (= target "x") "17\n" "41\n"))))
+  (add (template kind "-condition-read-does-not-escape-y")
+    (template (store kind "(if y x null)") "(console:log (match y " partial "))\n")
+    (? old-scan 0 1) 1 "y" "41\n")
+  (add (template kind "-shadow-runtime-complete")
+    (template (store kind "(if true (let (x (Reading:Value 29)) x) null)")
+      "(console:log (match x " partial " (Reading:Missing 0)))\n")
+    0 0 "x" "17\n"))
+(add "swap-direct-extra-before-invocation"
+  (template "(bind stored (cell null))\n(swap! stored keep-second (if true x null) (match x " partial "))\n"
+    "(console:log (express stored))\n(console:log (match x " partial "))\n")
+  2 1 "x" "17\n17\n")
+(add "swap-completed-nested-call"
+  (template "(bind stored (cell null))\n(swap! stored keep-second (send (if true x null)) (match x " partial "))\n"
+    "(console:log (express stored))\n(console:log (match x " partial "))\n")
+  2 0 "x" "17\n17\n")
+(add "grouped-swap-direct-extra-before-invocation"
+  (template "(bind stored (cell null))\n(multi-swap! ((stored keep-second (if true x null) (match x " partial "))))\n"
+    "(console:log (express stored))\n(console:log (match x " partial "))\n")
+  2 1 "x" "17\n17\n")
+(add "grouped-swap-clause-boundary"
+  (template "(bind stored (cell null))\n(multi-swap! ((stored keep-first (if true x null)) (stored use-extra (match x " partial "))))\n"
+    "(console:log (express stored))\n(console:log (match x " partial "))\n")
+  2 0 "x" "17\n17\n")
+(add "grouped-set-clause-boundary"
+  (template "(bind stored (obj :first null :second null))\n(multi-set! ((stored:first (if true x null)) (stored:second (match x " partial "))))\n"
+    "(console:log stored:second)\n(console:log (match x " partial "))\n")
+  0 0 "x" "17\n17\n")
+(add "symbol-key-before-value-escape"
+  (template "(bind stored (obj) key (Symbol \"stored\"))\n(set-symbol! stored (do (console:log (match x " partial ")) key) (if true x null))\n"
+    "(console:log (match x " partial "))\n")
+  1 1 "x" "17\n17\n")
+(add "object-completed-call-before-next-field"
+  (template "(bind stored (obj :first (send (if true x null)) :second (match x " partial ")))\n"
+    "(console:log stored:second)\n(console:log (match x " partial "))\n")
+  1 0 "x" "17\n17\n")
+(add "array-completed-call-before-next-element"
+  (template "(bind stored #a((send (if true x null)) (match x " partial ")))\n"
+    "(console:log (get stored 1))\n(console:log (match x " partial "))\n")
+  1 0 "x" "17\n17\n")
+(for-of kind #a("symbol" "swap")
+  (for-of again #a(false true)
+    (add (template kind "-mixed-singleton-" (? again "reescape" "fresh-recovery"))
+      (template "(bind singleton Reading:Missing joined (if true singleton null))\n"
+        (store kind "joined") "(bind fresh Reading:Missing)\n"
+        (? again (? (= kind "symbol") "(set-symbol! stored key joined)\n" "(swap! stored keep-first joined)\n") "")
+        "(console:log (match fresh (Reading:Missing 23)))\n")
+      1 (? again 0 1) "fresh" "23\n")
+    (bind added (get cases (- cases:length 1)))
+    (set! added:diagnostic "non-exhaustive match: missing '(Value _)'")))
+(func demand :args (:boolean ok :string message) :body (if (not ok) (failures:push message)))
+(func run :args (:string file :array args) :body
+  (bind child (new Deno:Command file (obj :args args :cwd workspace :stdout "piped" :stderr "piped")) observed (child:output-sync))
+  (obj :args args :code observed:code :stdout (decoder:decode observed:stdout) :stderr (decoder:decode observed:stderr)))
+(func status :args (:any observed :any item :number count :string label) :body
+  (demand (= observed:code (? (> count 0) 1 0)) (template item:id " " label " status"))
+  (if (> count 0)
+    (do
+      (bind diagnostic (? item:diagnostic item:diagnostic missing)
+            parts (observed:stderr:split diagnostic) errors (observed:stderr:split "error: ")
+            needle (template "(match " item:target " ") lines (item:source:split "\n")
+            index (lines:find-index (fn (:string line) (line:includes needle))))
+      (demand (= parts:length (+ count 1)) (template item:id " " label " exact count"))
+      (demand (= errors:length (+ count (? (= label "check") 2 1))) (template item:id " " label " no unrelated error"))
+      (if (< index 0) (throw (new Error (template "target missing: " item:id))))
+      (bind line (get lines index) prefix (template (+ index 1) ":" (+ (line:index-of needle) 1) ": error: " diagnostic))
+      (demand (observed:stderr:includes prefix) (template item:id " " label " exact location")))))
+(for-of item cases
+  (bind path (template root "/fixtures/storage-" item:id ".lykn") prefix (template root "/target/" phase "-storage-" item:id)
+        expected (? (= phase "before") item:before item:after)
+        row (obj :id item:id :source item:source :before item:before :after item:after :routes #a()))
+  (Deno:write-text-file-sync path item:source)
+  (bind checked (run cli #a("check" path))) (set! row:check checked) (status checked item expected "check")
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-" mode ".js") args #a("compile" path "-o" output))
+    (if (= mode "stripped") (args:push "--strip-assertions"))
+    (bind built (run cli args) route (obj :mode mode :compile built))
+    (status built item expected mode)
+    (if (= built:code 0)
+      (do (bind observed (run deno #a("run" "--no-config" output))) (set! route:runtime observed)
+          (demand (and (= observed:code 0) (= observed:stdout item:output)) (template item:id " " mode " exact runtime"))))
+    (row:routes:push route))
+  (try
+    (bind output (template prefix "-public.js")) (Deno:write-text-file-sync output (lykn item:source))
+    (bind observed (run deno #a("run" "--no-config" output))) (set! row:public observed)
+    (demand (and (= observed:code 0) (= observed:stdout item:output)) (template item:id " Public exact runtime"))
+    (catch error (set! row:public-error error:message) (failures:push (template item:id " Public compile"))))
+  (results:push row))
+(Deno:write-text-file-sync (template root "/target/" phase "-storage-supplement.json")
+  (JSON:stringify (obj :cases cases:length :failures failures :results results) null 2))
+(console:log phase "storage supplement cases" cases:length "failed assertions" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))

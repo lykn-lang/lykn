@@ -1,0 +1,14 @@
+(import "@lykn/consl" consl)
+
+(type Reading
+  (Value :number amount)
+  Missing)
+
+(bind store (cell (Reading:Value 23)))
+(reset! store Reading:Missing)
+(bind current (express store))
+(consl:log
+  (match current
+    ((Reading:Value amount) (template "value " amount))
+    (Reading:Missing "empty")
+    (_ "not a Reading")))

@@ -1,0 +1,40 @@
+{
+  "cases": 80,
+  "panic_cases": [
+    "if-let-complete",
+    "if-let-missing",
+    "cond-let-complete",
+    "cond-let-missing",
+    "?-let-complete",
+    "?-let-missing",
+    "do-tail-partial",
+    "do-tail-complete",
+    "let-tail-alias",
+    "correlated-result-survives-past-effects",
+    "expired-source-reescape-expires-derived",
+    "local-shadow-mixed-owner"
+  ],
+  "other_cases": [
+    "nested-joins-keep-three-origins",
+    "all-actual-cases-have-field",
+    "all-case-tag-safe"
+  ],
+  "panic_assertions": 57,
+  "other_assertions": [
+    "nested-joins-keep-three-origins check status",
+    "nested-joins-keep-three-origins checked status",
+    "nested-joins-keep-three-origins stripped status",
+    "all-actual-cases-have-field check status",
+    "all-actual-cases-have-field check exact diagnostic multiplicity",
+    "all-actual-cases-have-field checked status",
+    "all-actual-cases-have-field checked exact diagnostic multiplicity",
+    "all-actual-cases-have-field stripped status",
+    "all-actual-cases-have-field stripped exact diagnostic multiplicity",
+    "all-case-tag-safe check status",
+    "all-case-tag-safe check exact diagnostic multiplicity",
+    "all-case-tag-safe checked status",
+    "all-case-tag-safe checked exact diagnostic multiplicity",
+    "all-case-tag-safe stripped status",
+    "all-case-tag-safe stripped exact diagnostic multiplicity"
+  ]
+}

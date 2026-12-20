@@ -1,0 +1,398 @@
+{
+  "cases": 8,
+  "failures": [],
+  "results": [
+    {
+      "id": "declared",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/declared.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-declared.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-declared-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-declared.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-declared-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-declared.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-declared.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      }
+    },
+    {
+      "id": "local",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/local.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-local.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-local-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-local.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-local-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-local.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-local.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      }
+    },
+    {
+      "id": "colliding",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/colliding.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-colliding.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-colliding-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-colliding.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-colliding-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-colliding.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-colliding.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      }
+    },
+    {
+      "id": "repeated",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/repeated.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-repeated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-repeated-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-repeated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-repeated-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-repeated.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-repeated.lykn: error: 0:0: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      }
+    },
+    {
+      "id": "param",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/param.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-param.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-param-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-param.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-param-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-param.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-param.lykn: error: 4:14: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      }
+    },
+    {
+      "id": "sibling",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/sibling.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-sibling.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-sibling-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:16: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-sibling.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-sibling-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:16: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-sibling.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-sibling.lykn: error: 5:16: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      }
+    },
+    {
+      "id": "foreign",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/foreign.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-foreign.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-foreign-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "6:7: warning: binding 'Reading' shadows an outer binding\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-foreign-checked.js"
+            ],
+            "code": 0,
+            "stdout": "match: no matching pattern\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-foreign.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-foreign-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "6:7: warning: binding 'Reading' shadows an outer binding\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-foreign-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "match: no matching pattern\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-foreign.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-foreign.lykn: ok (4 top-level expressions)\n"
+      }
+    },
+    {
+      "id": "shadow",
+      "original": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/expansion/shadow.lykn",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-shadow-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "7:7: warning: binding 'Reading' shadows an outer binding\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-shadow-checked.js"
+            ],
+            "code": 0,
+            "stdout": "foreign\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-shadow-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "7:7: warning: binding 'Reading' shadows an outer binding\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/identity-shadow-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "foreign\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-shadow.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/identity-shadow.lykn: ok (4 top-level expressions)\n"
+      }
+    }
+  ]
+}

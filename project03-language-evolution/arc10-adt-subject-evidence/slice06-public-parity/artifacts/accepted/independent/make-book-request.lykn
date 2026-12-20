@@ -1,0 +1,12 @@
+(bind root (get Deno:args 0) book (get Deno:args 1) lang (get Deno:args 2) units #a())
+(for-of page #a("part2/chapter10/2-type.md" "part2/chapter10/6-match-expression.md"
+               "part2/chapter10/7-exhaustiveness.md" "part2/chapter6/5-conditional.md"
+               "part3/chapter13/2-cells.md" "part3/chapter14/4-interop-spectrum.md"
+               "part3/chapter16/6-module-design.md" "part7/chapter33/4-three-phases.md"
+               "part7/chapter33/5-maranget.md" "part7/chapter33/6-parallel-compiler.md")
+  (bind path (template book "/src/" page))
+  (units:push (obj :id path :source (Deno:read-text-file-sync path) :html false :fence_tags #a("lisp" "lykn" "text"))))
+(bind guide (template lang "/docs/guides/05-type-discipline.md"))
+(units:push (obj :id guide :source (Deno:read-text-file-sync guide) :html false :fence_tags #a("lisp" "lykn" "text")))
+(Deno:write-text-file-sync (template root "/target/book-doc-request.json")
+  (JSON:stringify (obj :report_path (template root "/target/book-doc-report.json") :units units) null 2))

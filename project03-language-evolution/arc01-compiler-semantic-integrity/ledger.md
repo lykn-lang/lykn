@@ -1,5 +1,9 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-19. The [Arc10 ledger](../arc10-adt-subject-evidence/ledger.md)
+receives the subject evidence explicitly deferred by S25 NC-01. No S25
+row reopens. S26's narrow direct-parameter policy remains separate.
+
 2026-12-15 [S26 local close](slice26-explicit-any-match-fallback-census/closing-report.md)
 completes PE-01 through PE-08 at source `425d4c2d` and Book `72fd7b4b`. All 25 sites
 are migrated and independent gates pass. Broader policy, CI-04/05, composition

@@ -1,0 +1,6 @@
+(import "../release/packages/lang/mod.js" (lykn))
+(bind source-path (get Deno:args 0))
+(bind output-path (get Deno:args 1))
+(bind source (Deno:read-text-file-sync source-path))
+(bind javascript (lykn source))
+(Deno:write-text-file-sync output-path javascript)

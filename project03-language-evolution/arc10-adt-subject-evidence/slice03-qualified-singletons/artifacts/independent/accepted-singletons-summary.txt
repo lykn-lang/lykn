@@ -1,0 +1,1 @@
+accepted singleton cases 63 failed assertions 0

@@ -1,0 +1,7 @@
+(type Reading (Value :number amount) Missing)
+(func send :args (:any value) :body value)
+(bind family Reading first Reading:Missing second family:Missing)
+(send first)
+(bind newest Reading:Missing)
+(console:log (match second (Reading:Missing "expired")))
+(console:log (match newest (Reading:Missing "fresh")))

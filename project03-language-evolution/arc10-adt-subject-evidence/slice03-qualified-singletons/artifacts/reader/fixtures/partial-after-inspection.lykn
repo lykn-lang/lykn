@@ -1,0 +1,26 @@
+(import "@lykn/consl" consl)
+
+(type Reading
+  (Value :number amount)
+  Missing)
+(type Record
+  (Value :string id)
+  Missing)
+
+(bind family Reading
+      none family:Missing
+      reading none
+      record-end Record:Missing)
+
+(bind label
+  (match reading
+    (Reading:Missing "no reading")))
+(consl:log
+  (match record-end
+    (Record:Missing "no record")
+    ((Record:Value id) (template "record " id))))
+(consl:log
+  (Object:is-frozen family)
+  (Object:is-frozen none)
+  (Object:is none Reading:Missing)
+  (Object:is none Record:Missing))

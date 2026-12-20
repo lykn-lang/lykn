@@ -1,0 +1,16 @@
+[
+  [
+    "normal-foreign-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) Other:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "normal-unknown-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (unknown))))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ]
+]

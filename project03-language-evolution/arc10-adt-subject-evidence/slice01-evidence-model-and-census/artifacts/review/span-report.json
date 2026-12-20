@@ -1,0 +1,52 @@
+{
+  "units": [
+    {
+      "analysis": {
+        "diagnostics": [
+          "0:0: warning: binding 'Choice' shadows an outer binding",
+          "0:0: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first"
+        ],
+        "status": "accepted"
+      },
+      "classified_forms": 3,
+      "expanded_forms": 3,
+      "id": "macro-span-shadow",
+      "observations": [
+        {
+          "census_subject_origin": {
+            "kind": "unresolved-qualified-binding"
+          },
+          "missing": [],
+          "owner": "",
+          "path": [
+            2,
+            1
+          ],
+          "producer_case": "",
+          "proof": "unproved:NotFreshConstructorCall",
+          "root": 2,
+          "source_fallbacks": [
+            {
+              "guarded": false,
+              "kind": "wildcard",
+              "span": {
+                "end_column": 0,
+                "end_line": 0,
+                "start_column": 0,
+                "start_line": 0
+              }
+            }
+          ],
+          "span": {
+            "end_column": 0,
+            "end_line": 0,
+            "start_column": 0,
+            "start_line": 0
+          },
+          "wrong_owner": null
+        }
+      ],
+      "stage": "complete"
+    }
+  ]
+}

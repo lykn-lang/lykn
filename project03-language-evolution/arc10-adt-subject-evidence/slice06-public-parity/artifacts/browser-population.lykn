@@ -1,0 +1,13 @@
+;; Include the two separately frozen challenges on the same real browser page.
+(bind all (array) counts (obj :accept 0 :missing 0 :owner 0) parts #a(543 9 26 6))
+(for-of pair (parts:entries)
+  (bind path (get Deno:args (get pair 0))
+        rows (JSON:parse (Deno:read-text-file-sync path)))
+  (if (!= rows:length (get pair 1)) (throw (new Error path)))
+  (for-of row rows
+    (bind decision (get row 2))
+    (if (not (Object:has-own counts decision)) (throw (new Error (get row 0))))
+    (Reflect:set counts decision (+ 1 (get counts decision)))
+    (all:push row)))
+(Deno:write-text-file-sync (get Deno:args 4) (JSON:stringify all))
+(console:log all:length (JSON:stringify counts))

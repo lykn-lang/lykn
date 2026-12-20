@@ -1,0 +1,30 @@
+(import "@lykn/consl" consl)
+
+(type Reading
+  (Value :number amount)
+  Missing)
+
+(func overwrite :args (:any data) :body
+  (set! data:amount "changed"))
+(func display :args (:number amount) :returns :string :body
+  (template "value " amount))
+
+(bind reading (Reading:Value 23))
+(overwrite reading)
+
+(try
+  (consl:log
+    (match reading
+      ((Reading:Value amount) (display amount))
+      (Reading:Missing "empty")
+      (_ "not a Reading")))
+  (catch problem (consl:log problem:message)))
+
+(consl:log
+  (match reading
+    ((Reading:Value amount)
+      (if (= (typeof amount) "number")
+        (display amount)
+        "invalid amount"))
+    (Reading:Missing "empty")
+    (_ "not a Reading")))

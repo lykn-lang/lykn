@@ -2104,6 +2104,13 @@ verify grouping without involving generators.
   Establish intended object-expression/function-body lowering and exact backend
   applicability with real receipts before repair; retain original-input caveat.
 
+2026-12-19 · Arc10 S01 adds a [typed one-argument control](../project03-language-evolution/arc10-adt-subject-evidence/slice01-evidence-model-and-census/artifacts/review/review-note-typed-arrow-object.md).
+At native release/0.6.x 746202ca the object-returning callback in a map
+compiles but Deno 2.9.6 rejects the unparenthesized output at 2:55.
+CDC and arbiter reproduced this independently. Keep the original
+zero-argument observation and the new typed example distinct. The
+diagnosis and repair remain open outside the ADT work.
+
 ## Full-stack intake — 2026-12-16
 
 From Mycelium Project07, planning commit `c578864`. Native lang baseline:
@@ -2571,3 +2578,134 @@ typed/async subclass diagnosis. A3-04 remains open; its concrete reentry require
 this exact input/lexical negatives and a bounded source/Book assignment before
 any wider repair claim. P12 keeps calls/assertions and its current proof; no
 suppression, Book-runtime change or broader compiler work is authorized here.
+
+## D-2612-QLTM — native statement let can select the wrong qualified arm
+
+2026-12-19 · **Kind** bug · **Guess** high, silent incorrect result ·
+**How found** CDC review and independent release probes · **Status** fixed locally, integration pending.
+At lang release/0.6.x 746202ca a statement-position surface let containing
+a complete qualified match on Beta prints the Alpha result in both native
+modes when another use activates the namespace. A wildcard also loses.
+Without the outer use the namespace can be absent. Strict Public selects
+correctly. See the [pinned inputs and replay](../project03-language-evolution/arc10-adt-subject-evidence/slice01-evidence-model-and-census/artifacts/statement-let.md).
+Project03 Arc10 AE-02 must resolve this prerequisite before accepting
+scoped transfer. Project11 parametric tests must distinguish wrong dispatch
+from missing static evidence. No claim of a general let failure.
+
+2026-12-19 · Operator approved a focused prerequisite in
+[Project03 Arc10 S01a](../project03-language-evolution/arc10-adt-subject-evidence/slice01a-statement-let-dispatch/slice-plan.md),
+committed at 656d8e02. QL-01 through QL-05 own the repair and independent
+runtime evidence. Preserve S01 and the expanded evidence boundary for S02.
+
+2026-12-19 · [Independent review and local close](../project03-language-evolution/arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
+at compiler `4c39dd12` and Book `948f2436`. Qualified dispatch, payloads,
+wildcard and checked annotation owners now pass. The original release
+still requires integration. Value-flow exhaustiveness remains with AE-02.
+
+## D-2612-QKEY — literal keyword in a quasiquoted object
+
+2026-12-20 · **Kind** macro and diagnostic gap · **How found** CDC review
+of Project03 Arc10 S02 shared-span controls, minimized independently ·
+**Guess** medium, pre-existing behaviour with a working alternative · **Status** open.
+
+On private lang 4c39dd12, run `lykn check` then `lykn compile` on this file.
+
+```lisp
+(macro make-box () `(obj :count 1))
+(console:log (make-box))
+```
+
+Check accepts it. Native compile in both modes reports
+`0:0: error: obj: expected keyword at position 0`. Strict Public reports
+an expected keyword at the same position. A direct object works. Passing
+the keyword as syntax works in both compilers and prints `{ count: 1 }`.
+
+```lisp
+(macro make-box (key) `(obj ,key 1))
+(console:log (make-box :count))
+```
+
+Determine whether this needs keyword preservation during expansion, an
+earlier diagnostic or a documented restriction. Earlier
+[Arc04 observations](../project03-language-evolution/arc04-qualified-adts/slice11-local-qualified-nominal-activation/artifacts/d07-independent-preflight.md)
+mention literal type keywords. No ADT is needed to reproduce this example.
+Keep it separate from Arc10 and use a runnable macro for the binding test.
+
+## D-2612-MIXZ — bare singleton reference beside a qualified pattern
+
+2026-12-20 · Open · Project03 Arc04 qualified activation follow-up.
+Found while isolating the Arc10 singleton control on the repaired private
+compiler `4c39dd12`. This needs a separate mixed-layout diagnostic or
+compatibility decision. Keep the legacy and qualified controls distinct.
+
+```lisp
+(type Reading (Value :number amount) Missing)
+(bind x Missing)
+(console:log (match x (Reading:Missing 23)))
+```
+
+Native check accepts. Native ordinary and stripped, strict Public and the
+browser entry all emit code that raises `ReferenceError: Missing is not
+defined` on line 2 of the source when run with Deno 2.9.6. The qualified
+namespace exists in native output, but there is no bare singleton binding.
+Changing the pattern to `(Missing 23)` in this otherwise legacy module
+prints 23 on all four paths. Using `Reading:Missing` consistently also
+works. This local declaration distinguishes it from D-2612-SOME. Check
+ordinary lexical shadows, mixed fielded cases and the existing case-export
+policy before deciding whether to reject an unresolved reference.
+
+## D-2612-LTHR — statement throw in a let initializer
+
+2026-12-20 · Open · Project03 Arc07 scoped let follow-up, both emitters.
+Reproduced on the Arc10 S03 private predecessor `1cd0abf8` during the
+S04 abrupt branch review. No ADT is needed.
+
+```lisp
+(if false
+  (let (stopped (throw (new Error "abort"))) stopped))
+```
+
+Both native compile modes and strict Public accept the source and emit
+`const let_init__gensym0 = throw new Error("abort");` on line 2.
+Deno 2.9.6 reports `SyntaxError: Expression expected` before the false
+condition can protect the branch. Choose between a source diagnostic
+and supported expression lowering. Test selected and skipped branches,
+exceptions and evaluation order in both compilers. This is separate from
+the supported statement throw in a conditional branch body in Arc10.
+
+## D-2612-RSET — native accepts a non-symbol reset! target
+
+2026-12-20 · Open · Project03 binding semantics (Arc05 follow-up).
+Found by Arc10 S05 independent review. Reproduced without ADTs on the
+private S04 predecessor `a38dcf43`.
+
+```lisp
+(bind holder (cell 0))
+(reset! (do (console:log "target") holder) 7)
+(console:log (express holder))
+```
+
+Strict Public rejects the first argument with `reset!: first argument
+must be a symbol`. Native check and both compile modes accept it, but
+the emitted `["value"] = 7;` is a separate invalid assignment. Deno
+2.9.6 reports `SyntaxError: Invalid destructuring assignment target`
+at 6:2. Align native validation with the supported symbol grammar or
+decide explicitly to support expression targets in both compilers.
+Retain positive tests for normal cell variables and effectful values.
+Arc10 covers escape through storage using a named cell.
+
+## D-2612-MVAL — native mutation expressions inherit statement context
+
+2026-12-20 · Open and blocking Project03 Arc10 S05.
+[Diagnosis, receipts and proposed prerequisite](../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/dispatch-gate.md).
+The normal symbol-target form `(reset! holder (if true 1 null))`
+produces invalid JavaScript in both native modes. Strict Public runs
+correctly. Reproduced on S04 and the S05 draft. Value positions in
+`set!`, `set-symbol!` and `swap!` share the failure. Both grouped
+mutation controls run correctly. Hold new escape decisions until this
+has a verified repair. Keep D-2612-RSET and D-2612-LTHR separate.
+
+2026-12-20 · [Resolved locally by S04a](../project03-language-evolution/arc10-adt-subject-evidence/slice04a-mutation-value-emission/closing-report.md)
+on compiler `e699e8ee`. The 42 cross-route outcomes, 69 mutation
+challenges and isolated composition with the held S05 change all pass.
+The original witness prints 17 then 41. Delivery remains separate.

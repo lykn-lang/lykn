@@ -1,0 +1,7 @@
+(type Reading (Fault :string reason) Missing)
+(func describe :args (:number n) :returns :string
+  :body
+  (let (source Reading:Missing sample source)
+    (match sample
+      (Reading:Missing (template "value " n)))))
+(exports describe)

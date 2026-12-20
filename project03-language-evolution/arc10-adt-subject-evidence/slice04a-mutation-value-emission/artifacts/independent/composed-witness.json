@@ -1,0 +1,125 @@
+{
+  "source": "(type Reading (Value :number amount) Missing)\n(type Other (Value :number amount) Missing)\n(func send :args (:any input) :body input)\n(func sink :args (:any first :any second) :body second)\n(bind x (Reading:Value 17) alias x y (Reading:Value 41))\n(bind holder (cell null))\n(reset! holder (if true x null))\n(console:log (match alias ((Reading:Value n) n)))\n(console:log (match y ((Reading:Value n) n) (Reading:Missing 0)))\n",
+  "failures": [],
+  "results": [
+    {
+      "pin": "s04a",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn: error: 8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/composed-witness-s04a-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/composed-witness-s04a-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "8:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ]
+    },
+    {
+      "pin": "composed",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn: ok (9 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/composed-witness-composed-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:24: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n3:7: warning: unused binding 'send'\n  suggestion: prefix with underscore: _send\n2:7: warning: unused binding 'Other'\n  suggestion: prefix with underscore: _Other\n4:7: warning: unused binding 'sink'\n  suggestion: prefix with underscore: _sink\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/composed-witness-composed-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n41\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/composed-s05-witness.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/composed-witness-composed-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:24: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n2:7: warning: unused binding 'Other'\n  suggestion: prefix with underscore: _Other\n3:7: warning: unused binding 'send'\n  suggestion: prefix with underscore: _send\n4:7: warning: unused binding 'sink'\n  suggestion: prefix with underscore: _sink\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/composed-witness-composed-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n41\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "pin": "strict-Public",
+      "runtime": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/composed-witness-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n41\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

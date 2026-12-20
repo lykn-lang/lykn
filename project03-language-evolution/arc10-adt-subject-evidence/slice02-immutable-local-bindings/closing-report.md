@@ -1,0 +1,11 @@
+# Slice 02 · Naming a value preserves its local family
+
+2026-12-20. The verified private pair is compiler `c63d5f8bbccd21be502a674738a712ef936c2a0b` and Book `2070462cf7d5d9321889fc7aa6af8a7667883bd2`. The canonical local repositories retain these on `codex/p03-a10-adt-subject-evidence` and `codex/p03-a10-adt-subject-book`. Release, Book main and remote branches remain unchanged by this delivery.
+
+A local qualified fielded constructor can now be named, grouped and aliased through a scoped let. The native compiler checks the full declared family even when the chosen variant happens to succeed. The [verification record](artifacts/verification.md) explains lexical identity, the two call orders, the late completed-local capture correction and the limits of this guarantee. See the [original census](artifacts/census.md), [independent review](cdc-verification.md) and [retrospective](cdc-retrospective.md).
+
+**IB-01–03.** All 430 sources and 976 old documentation inputs retained their outcomes, including existing failures. No caller needed migration. Re-extraction gave 978 examples with the paired additions. The clean independent build exercised 65 primary, 18 boundary and 23 statement-let controls plus seven Book and exercise cases. The penultimate candidate passed the full suite but failed the added function-local capture control. Both the permanent regression and the complete gate passed after correction.
+
+**IB-04–05.** Guide 05 and the Book's binding lesson, §§10.6–7, HTML and EPUB are paired. The real chapter runner passed 7 + 2 + 2 blocks. Twelve native checks verified the exact missing-case diagnostics. Two negative lessons await the JavaScript compiler in S06. On the corrected compiler, `make check` passed including the real macro fixture, Clippy, 1,818 language tests with 121 steps and 491 documentation checks. The real build and dist succeeded. Deno checked the staged htmx module. The built and staged route receipts matched across all 80 observations.
+
+**Handoff.** S03 begins from this pair with four direct member candidates and a real singleton identity probe. Keep D-2612-MIXZ separate. Secondary policy for generic payloads, typed imports and arbitrary open subjects stays with its existing owners. Nothing here authorizes release promotion.

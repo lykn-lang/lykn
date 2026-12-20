@@ -1,0 +1,6 @@
+(type Reading (Value :number amount) Missing)
+(func keep :args (:any input) :body input)
+(bind x (Reading:Value 23))
+(keep x)
+(bind again (Reading:Value x:amount))
+(console:log (match again ((Reading:Value n) n)))

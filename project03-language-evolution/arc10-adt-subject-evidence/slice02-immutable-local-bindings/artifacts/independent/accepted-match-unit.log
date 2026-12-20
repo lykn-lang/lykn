@@ -1,0 +1,33 @@
+   Compiling lykn-lang v0.6.0 (/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/crates/lykn-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.76s
+     Running unittests src/lib.rs (/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/cargo/debug/deps/lykn_lang-acd79b76ebf8b533)
+
+running 26 tests
+test analysis::match_subject::tests::s25_native_observation_request_report ... ok
+test analysis::match_subject::tests::fresh_local_fielded_constructor_uses_full_declared_owner_family ... ok
+test analysis::match_subject::tests::explicit_any_match_with_constructor_rows_requires_source_fallback ... ok
+test analysis::match_subject::tests::live_proved_match_emits_one_authoritative_wrong_owner_error ... ok
+test analysis::match_subject::tests::live_proved_match_requires_an_unguarded_full_owner_family ... ok
+test analysis::match_subject::tests::qualified_direct_producer_uses_captured_pattern_linkage ... ok
+test analysis::match_subject::tests::pattern_rows_do_not_change_the_proved_full_owner_domain ... ok
+test analysis::match_subject::tests::explicit_any_requirement_survives_closed_proof_invalidation ... ok
+test analysis::match_subject::tests::class_expression_field_match_remains_a_retained_region ... ok
+test analysis::match_subject::tests::later_opaque_effect_discards_provisional_nested_diagnostics ... ok
+test analysis::match_subject::tests::statement_class_field_match_is_observed_but_has_a_writer_runtime_boundary ... ok
+test analysis::match_subject::tests::strict_fielded_binding_carries_qualified_owner_to_its_match ... ok
+test analysis::match_subject::tests::full_owner_query_pads_omitted_payload_and_rejects_zero_field_producers ... ok
+test analysis::match_subject::tests::native_visitor_keeps_sibling_and_nested_occurrences_unique ... ok
+test analysis::match_subject::tests::explicit_any_guarded_catchall_is_partial_but_binding_is_a_fallback ... ok
+test analysis::match_subject::tests::explicit_any_formal_survives_lexical_capture_but_not_local_shadowing ... ok
+test analysis::match_subject::tests::emitted_raw_compound_assignment_invalidates_constructor_proofs ... ok
+test analysis::match_subject::tests::aliases_shadowed_producers_and_tag_collisions_are_unproved ... ok
+test analysis::match_subject::tests::genuine_eval_in_nested_executable_regions_is_a_unit_wide_barrier ... ok
+test analysis::match_subject::tests::verified_own_tag_and_payload_observations_preserve_proof_without_coverage_credit ... ok
+test analysis::match_subject::tests::visitor_ignores_raw_default_but_visits_contracts_and_opaque_guard_children ... ok
+test analysis::match_subject::tests::visitor_reaches_let_loop_function_and_class_regions ... ok
+test analysis::match_subject::tests::later_same_region_bindings_shadow_captured_closures_but_not_defaults_or_escaped_names ... ok
+test analysis::match_subject::tests::visitor_paths_separate_form_call_and_conditional_children ... ok
+test analysis::match_subject::tests::canonical_retained_region_suite_has_only_proven_complete_occurrences ... ok
+test analysis::match_subject::tests::actual_macro_expansion_keeps_zero_span_occurrences_distinct ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 1343 filtered out; finished in 0.06s

@@ -1,0 +1,1675 @@
+{
+  "phase": "repair-accepted",
+  "cases": 23,
+  "failures": [],
+  "records": [
+    {
+      "id": "complete-no-keepalive",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-no-keepalive.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-no-keepalive.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-no-keepalive.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-no-keepalive-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-no-keepalive-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-no-keepalive.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-no-keepalive-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-no-keepalive-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-no-keepalive-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "complete-keepalive",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-keepalive.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-keepalive.lykn: ok (3 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-keepalive.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-keepalive-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-keepalive-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/complete-keepalive.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-keepalive-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-keepalive-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-complete-keepalive-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "reverse-arms",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/reverse-arms.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/reverse-arms.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/reverse-arms.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-reverse-arms-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-reverse-arms-checked.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/reverse-arms.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-reverse-arms-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-reverse-arms-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-reverse-arms-public.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fallback.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fallback.lykn: ok (3 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fallback.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fallback-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fallback-checked.js"
+            ],
+            "code": 0,
+            "stdout": "fallback\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fallback.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fallback-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fallback-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "fallback\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fallback-public.js"
+            ],
+            "code": 0,
+            "stdout": "fallback\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "payload",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-checked.js"
+            ],
+            "code": 0,
+            "stdout": "29\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "29\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-public.js"
+            ],
+            "code": 0,
+            "stdout": "29\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "namespace-chain",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-chain.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-chain.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-chain.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-chain-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-chain-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-chain.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-chain-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-chain-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-chain-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "value-shadow-reentry",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/value-shadow-reentry.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/value-shadow-reentry.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/value-shadow-reentry.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-value-shadow-reentry-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-value-shadow-reentry-checked.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\nbeta\nalpha\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/value-shadow-reentry.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-value-shadow-reentry-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-value-shadow-reentry-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\nbeta\nalpha\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-value-shadow-reentry-public.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\nbeta\nalpha\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "default-after-namespace",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/default-after-namespace.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/default-after-namespace.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/default-after-namespace.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-default-after-namespace-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'C'\n  suggestion: prefix with underscore: _C\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-default-after-namespace-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/default-after-namespace.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-default-after-namespace-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'C'\n  suggestion: prefix with underscore: _C\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-default-after-namespace-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-default-after-namespace-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "destructure",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-destructure-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-destructure-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-destructure-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-destructure-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-destructure-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-binding",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-binding.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-binding.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-binding.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-binding-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-binding-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-binding.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-binding-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-binding-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-binding-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-alias-binding",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-alias-binding.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-alias-binding.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-alias-binding.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-alias-binding-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'C'\n  suggestion: prefix with underscore: _C\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-alias-binding-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-alias-binding.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-alias-binding-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'C'\n  suggestion: prefix with underscore: _C\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-alias-binding-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-alias-binding-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-foreign",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign.lykn: ok (4 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:15: warning: unused binding 'picked'\n  suggestion: prefix with underscore: _picked\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) TypeError: bind: binding 'picked' expected Choice, got object\n        throw new lyknIntrinsicTypeError0(\"bind: binding 'picked' expected Choice, got \" + typeof picked);\n              ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-checked.js:43:15\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:15: warning: unused binding 'picked'\n  suggestion: prefix with underscore: _picked\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "passed\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-public.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) TypeError: bind 'picked': expected Choice, got object\n          throw new lyknIntrinsicTypeError0(\"bind 'picked': expected Choice, got \" + typeof adtAnnotationValue__gensym162);\n                ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-public.js:116:17\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-foreign-alias",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign-alias.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign-alias.lykn: ok (4 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-alias-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:19: warning: unused binding 'picked'\n  suggestion: prefix with underscore: _picked\n4:7: warning: unused binding 'C'\n  suggestion: prefix with underscore: _C\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-alias-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) TypeError: bind: binding 'picked' expected C, got object\n            throw new lyknIntrinsicTypeError0(\"bind: binding 'picked' expected C, got \" + typeof picked);\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-alias-checked.js:47:19\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/typed-foreign-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-alias-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:7: warning: unused binding 'C'\n  suggestion: prefix with underscore: _C\n4:19: warning: unused binding 'picked'\n  suggestion: prefix with underscore: _picked\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-alias-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "passed\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-alias-public.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) TypeError: bind 'picked': expected C, got object\n              throw new lyknIntrinsicTypeError0(\"bind 'picked': expected C, got \" + typeof adtAnnotationValue__gensym178);\n                    ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-typed-foreign-alias-public.js:120:21\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sequential-effects",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/sequential-effects.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/sequential-effects.lykn: ok (4 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/sequential-effects.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-sequential-effects-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-sequential-effects-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\nfield,alias\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/sequential-effects.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-sequential-effects-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-sequential-effects-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\nfield,alias\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-sequential-effects-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\nfield,alias\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "payload-getter",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-getter.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-getter.lykn: ok (3 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-getter.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-getter-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-getter-checked.js"
+            ],
+            "code": 0,
+            "stdout": "31\nread\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-getter.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-getter-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-getter-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "31\nread\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-payload-getter-public.js"
+            ],
+            "code": 0,
+            "stdout": "31\nread\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "guard-effects",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-effects.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-effects.lykn: ok (3 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-effects.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-guard-effects-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-guard-effects-checked.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\nguard\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-effects.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-guard-effects-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-guard-effects-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\nguard\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-guard-effects-public.js"
+            ],
+            "code": 0,
+            "stdout": "alpha\nguard\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial-defensive",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/partial-defensive.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/partial-defensive.lykn: error: 2:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/partial-defensive.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-partial-defensive-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/partial-defensive.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-partial-defensive-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-partial-defensive-public.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n            throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-partial-defensive-public.js:124:19\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "expression-control",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/expression-control.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/expression-control.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/expression-control.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-expression-control-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-expression-control-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/expression-control.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-expression-control-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-expression-control-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-expression-control-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "block-control",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/block-control.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/block-control.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/block-control.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-block-control-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-block-control-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/block-control.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-block-control-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-block-control-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-block-control-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "direct-control",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-control.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-control.lykn: ok (2 top-level expressions)\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-control.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-direct-control-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-direct-control-checked.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-control.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-direct-control-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-direct-control-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-direct-control-public.js"
+            ],
+            "code": 0,
+            "stdout": "beta\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-case-other-owner",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-other-owner.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-other-owner.lykn: error: 3:61: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-other-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-same-case-other-owner-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:61: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-other-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-same-case-other-owner-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:61: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-same-case-other-owner-public.js"
+            ],
+            "code": 0,
+            "stdout": "foreign\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "namespace-scope-reentry",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-scope-reentry.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-scope-reentry.lykn: error: 3:76: error: constructor 'Node' belongs to a different type; expected a constructor from 'Right'\n  suggestion: use a constructor declared by 'Right'\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-scope-reentry.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-scope-reentry-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:76: error: constructor 'Node' belongs to a different type; expected a constructor from 'Right'\n  suggestion: use a constructor declared by 'Right'\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/namespace-scope-reentry.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-scope-reentry-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:76: error: constructor 'Node' belongs to a different type; expected a constructor from 'Right'\n  suggestion: use a constructor declared by 'Right'\n"
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-namespace-scope-reentry-public.js"
+            ],
+            "code": 0,
+            "stdout": "foreign\n17\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "fresh-wrong-owner",
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fresh-wrong-owner.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fresh-wrong-owner.lykn: error: 3:47: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+      },
+      "routes": [
+        {
+          "route": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fresh-wrong-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fresh-wrong-owner-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:47: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/fresh-wrong-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fresh-wrong-owner-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:47: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+          }
+        },
+        {
+          "route": "public",
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fresh-wrong-owner-public.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n            throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/repair-accepted-fresh-wrong-owner-public.js:198:19\n"
+          }
+        }
+      ]
+    }
+  ]
+}

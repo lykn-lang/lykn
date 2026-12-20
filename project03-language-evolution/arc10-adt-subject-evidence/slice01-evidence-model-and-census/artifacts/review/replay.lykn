@@ -1,0 +1,143 @@
+(import "lang/mod.js" (lykn))
+
+;; Real compiler/CLI observations; no emulated language behavior.
+(bind root (get Deno:args 0)
+      native (get Deno:args 1)
+      runtime (get Deno:args 2)
+      selected-filter (get Deno:args 3)
+      release (template root "/release")
+      decoder (new TextDecoder)
+      family "(type Choice (Alpha :number value) (Beta :number value))\n"
+      complete "((Choice:Alpha n) n) ((Choice:Beta n) n)"
+      alpha-only "((Choice:Alpha n) n)"
+      beta-only "((Choice:Beta n) n)"
+      results #a())
+
+(async (func command
+  :args (:string exe :array argv :string receipt)
+  :body
+  (bind child (new Deno:Command exe
+    (obj :args argv :cwd release :stdout "piped" :stderr "piped")))
+  (bind outcome (await (child:output)))
+  (bind record (obj :executable exe :args argv :code outcome:code
+    :stdout (decoder:decode outcome:stdout) :stderr (decoder:decode outcome:stderr)))
+  (Deno:write-text-file-sync receipt (JSON:stringify record null 2))
+  record))
+
+(async (func observe
+  :args (:string name :string source :number expected-native)
+  :body
+  (if (and selected-filter (not (name:starts-with selected-filter))) (return null))
+  (if (and (not selected-filter) (name:starts-with "let-emission")) (return null))
+  (bind input (template root "/fixtures/" name ".lykn")
+        prefix (template root "/target/" name))
+  (Deno:write-text-file-sync input source)
+  (bind check (await (command native #a("check" input) (template prefix "-check.json"))))
+  (bind row (obj :name name :expected-native expected-native :check check:code :emissions #a()))
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-" mode ".js")
+          argv #a("compile" input "-o" output))
+    (if (= mode "stripped") (argv:push "--strip-assertions"))
+    (bind compiled (await (command native argv (template prefix "-" mode "-compile.json"))))
+    (bind emission (obj :mode mode :compile compiled:code))
+    (if (= compiled:code 0)
+      (do
+        (bind ran (await (command runtime
+          #a("run" "--cached-only" "--config" (template release "/project.json") output)
+          (template prefix "-" mode "-run.json"))))
+        (Object:assign emission (obj :run ran:code :stdout ran:stdout :stderr ran:stderr))))
+    (row:emissions:push emission))
+  (try
+    (bind emitted (lykn source))
+    (bind output (template prefix "-public.js"))
+    (Deno:write-text-file-sync output emitted)
+    (Deno:write-text-file-sync (template prefix "-public-compile.json") "{\"code\":0}\n")
+    (bind ran (await (command runtime
+      #a("run" "--cached-only" "--config" (template release "/project.json") output)
+      (template prefix "-public-run.json"))))
+    (Object:assign row (obj :public-compile 0 :public-run ran:code :public-stdout ran:stdout :public-stderr ran:stderr))
+    (catch error
+      (bind failure (obj :code 1 :name error:name :message error:message))
+      (Deno:write-text-file-sync (template prefix "-public-compile.json") (JSON:stringify failure null 2))
+      (Object:assign row (obj :public-compile 1 :public-error failure))))
+  (results:push row)
+  (console:log name "native" row:check "public" row:public-compile row:public-run)
+  row))
+
+(for-of selected #a("Alpha" "Beta")
+  (for-of flow #a("direct" "bind" "alias" "group" "let")
+    (for-of coverage #a("complete" "missing")
+      (bind value (template "(Choice:" selected " 17)")
+            arms (? (= coverage "complete") complete alpha-only)
+            missing? (= coverage "missing")
+            prefix (? (= flow "bind") (template "(bind value " value ")\n")
+              (? (= flow "alias") (template "(bind value " value ")\n(bind alias value)\n")
+                (? (= flow "group") (template "(bind value " value " alias value)\n") "")))
+            target (? (= flow "direct") value (? (= flow "bind") "value" "alias"))
+            matched (template "(match " target " " arms ")")
+            body (? (= flow "let") (template "(let (value " value " alias value) " matched ")") matched)
+            source (template family prefix "(console:log " body ")\n")
+            expected (? (and (= flow "direct") missing?) 1 0))
+      (await (observe (template selected "-" flow "-" coverage) source expected)))))
+
+;; These contrast proof creation, retained old root policy and S26's boundary.
+(await (observe "direct-beta-only" (template family "(console:log (match (Choice:Beta 17) " beta-only "))\n") 1))
+(await (observe "root-alias-missing" (template family "(bind v (Choice:Alpha 17))\n(match v " alpha-only ")\n") 1))
+(await (observe "literal-true-guard" (template family "(console:log (match (Choice:Alpha 17) ((Choice:Alpha n) :when true n) ((Choice:Beta n) n)))\n") 1))
+(await (observe "guard-fallback" (template family "(console:log (match (Choice:Alpha 17) ((Choice:Alpha n) :when true n) ((Choice:Alpha n) n) ((Choice:Beta n) n)))\n") 0))
+(await (observe "plain-any" (template family "(func pick :args (:any v) :body (console:log (match v " alpha-only ")))\n(pick (Choice:Alpha 17))\n") 1))
+(await (observe "alias-any" (template family "(func pick :args (:any v) :body (bind local v) (console:log (match local " alpha-only ")))\n(pick (Choice:Alpha 17))\n") 0))
+(await (observe "typed-annotation" (template family "(func pick :args (:Choice v) :body (console:log (match v " alpha-only ")))\n(pick (Choice:Alpha 17))\n") 0))
+(await (observe "copied-value" (template family "(bind original (Choice:Alpha 17))\n(bind copy (assoc original :value 18))\n(console:log (match copy " alpha-only "))\n") 0))
+(await (observe "foreign-tag" (template family "(bind copy (obj :tag \"Alpha\" :value 18))\n(console:log (match copy " alpha-only "))\n") 0))
+(await (observe "shadow-value" (template family "(bind v (Choice:Alpha 17))\n(let (v (Choice:Beta 29)) (console:log (match v " alpha-only ")))\n") 0))
+(await (observe "owner-alias" (template family "(bind C Choice)\n(console:log (match (C:Alpha 17) " alpha-only "))\n") 1))
+
+(await (observe "two-owner-bound"
+  "(type Left (Node :number n) Other)\n(type Right (Node :number n) Other)\n(bind family Left)\n(bind original (family:Node 17))\n(bind alias original)\n(console:log (match alias ((Right:Node n) n) (Right:Other 0)))\n" 0))
+(await (observe "two-owner-fresh"
+  "(type Left (Node :number n) Other)\n(type Right (Node :number n) Other)\n(bind family Left)\n(console:log (match (family:Node 17) ((Right:Node n) n) (Right:Other 0)))\n" 1))
+(await (observe "payload-write"
+  "(type Choice (Alpha :number value) Beta)\n(bind x (Choice:Alpha 17))\n(bind y x)\n(set! y:value \"new\")\n(console:log (match x ((Choice:Alpha n) n) (Choice:Beta \"empty\")))\n(console:log (Object:is-frozen Choice:Beta) (Object:is-frozen x) (Object:get-own-property-descriptor x \"tag\") (Object:get-own-property-descriptor x \"value\"))\n" 0))
+(await (observe "tag-write"
+  "(type Choice (Alpha :number value) Beta)\n(bind x (Choice:Alpha 17))\n(bind y x)\n(set! y:tag \"Beta\")\n(console:log x:tag)\n" 0))
+(await (observe "outer-name-initializer"
+  (template family "(bind v (Choice:Alpha 17))\n(console:log (let (v v alias v) (match alias " alpha-only ")))\n") 0))
+(await (observe "foreign-inner-scope"
+  (template family "(bind v (Choice:Alpha 17))\n(func other :args (:object v) :body (console:log (match v " alpha-only ")))\n(other (obj :tag \"Alpha\" :value 90))\n") 0))
+(await (observe "same-owner-join"
+  (template family "(bind v (? true (Choice:Alpha 17) (Choice:Beta 29)))\n(console:log (match v " alpha-only "))\n") 0))
+(await (observe "guarded-alias"
+  (template family "(bind v (Choice:Alpha 17))\n(console:log (match v ((Choice:Alpha n) :when false n) ((Choice:Beta n) n)))\n") 0))
+(await (observe "legacy-bound"
+  "(type Legacy (Old :number value) Missing)\n(bind x (Old 17))\n(console:log (match x ((Old n) n)))\n" 0))
+(await (observe "legacy-mutated-tag"
+  "(type Legacy (Old :number value) Missing)\n(bind x (Old 17))\n(set! x:tag \"Missing\")\n(console:log (match x ((Old n) n) (Missing 0)))\n" 0))
+(await (observe "legacy-foreign-tag"
+  "(type Choice (Alpha :number n) (Beta :number n))\n(bind original (Alpha 17))\n(bind alias original)\n(console:log (Object:get-own-property-descriptor original \"tag\"))\n(set! alias:tag \"Other\")\n(console:log (match original ((Alpha n) n) ((Beta n) n)))\n" 0))
+(await (observe "let-emission-unshadowed"
+  (template family "(let (v (Choice:Beta 29)) (console:log (match v " alpha-only ")))\n") 0))
+(await (observe "let-emission-complete"
+  (template family "(let (v (Choice:Beta 29)) (console:log (match v " complete ")))\n") 0))
+(await (observe "let-emission-expression"
+  (template family "(console:log (let (v (Choice:Beta 29)) (match v " complete ")))\n") 0))
+(await (observe "let-emission-block"
+  (template family "(block (bind v (Choice:Beta 29)) (console:log (match v " complete ")))\n") 0))
+(await (observe "let-emission-keepalive-complete"
+  (template family "(bind x (Choice:Alpha 17))\n(let (v (Choice:Beta 29)) (console:log (match v " complete ")))\n") 0))
+(await (observe "let-emission-fallback"
+  (template family "(bind x (Choice:Alpha 17))\n(let (v (Choice:Beta 29)) (console:log (match v " alpha-only " (_ 99))))\n") 0))
+(await (observe "let-emission-fallback-only"
+  (template family "(bind x (Choice:Alpha 17))\n(let (v (Choice:Beta 29)) (console:log (match v (_ 99))))\n") 0))
+(await (observe "let-emission-silent-complete"
+  (template family "(bind first (Choice:Alpha 17))\n(let (picked (Choice:Beta 29)) (console:log (match picked ((Choice:Alpha a) \"alpha\") ((Choice:Beta b) \"beta\"))))\n") 0))
+(await (observe "let-emission-silent-fallback"
+  (template family "(bind first (Choice:Alpha 17))\n(let (picked (Choice:Beta 29)) (console:log (match picked ((Choice:Alpha a) \"alpha\") (_ \"fallback\"))))\n") 0))
+
+(Deno:write-text-file-sync (template root "/target/" (?? selected-filter "summary") ".json") (JSON:stringify results null 2))
+(bind mismatches (results:filter (fn (:any row)
+  (or (!= row:check row:expected-native)
+    (row:emissions:some (fn (:any entry) (!= entry:compile row:expected-native)))))))
+(console:log "native expectation mismatches" mismatches:length)
+(if (> mismatches:length 0)
+  (do (console:log (JSON:stringify mismatches null 2)) (Deno:exit 1)))

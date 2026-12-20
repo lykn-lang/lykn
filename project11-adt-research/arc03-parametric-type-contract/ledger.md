@@ -1,5 +1,41 @@
 # Arc03 parametric type contract ledger
 
+2026-12-20. [Singletons](../../project03-language-evolution/arc10-adt-subject-evidence/slice03-qualified-singletons/closing-report.md),
+[choices](../../project03-language-evolution/arc10-adt-subject-evidence/slice04-same-owner-joins/closing-report.md)
+and [mutation](../../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/closing-report.md)
+are available together on private compiler `29fd099b`, Book `5d259dc4`.
+The contract still needs to say where the absent argument of a singleton
+comes from, when two alternatives establish the same instance, and
+what a payload write invalidates. Preserve the normal-exit distinction
+in those examples. A throwing branch produces no instance to reconcile.
+
+2026-12-20. [Arc10 S02](../../project03-language-evolution/arc10-adt-subject-evidence/slice02-immutable-local-bindings/closing-report.md)
+preserves the whole owner family through supported immutable local
+aliases. A checked or stripped payload write does not establish any
+type argument. Repeat the alias, capture and changed-payload controls
+when parametric evidence becomes available. No PT row closes here.
+
+2026-12-19. [Project03 Arc10 S01a](../../project03-language-evolution/arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
+supersedes the runtime warning below on private compiler `4c39dd12`
+and Book `948f2436`. Retain literal, fallback, payload and unbranded
+object controls for PT-04/07. The checked guard now rejects the foreign
+object through direct and aliased annotations. Stripping still removes
+that check. Neither observation proves a type argument or the continued
+validity of a mutable payload. PT, PA and PG criteria remain separate.
+
+2026-12-19. [Project03 Arc10 S01](../../project03-language-evolution/arc10-adt-subject-evidence/slice01-evidence-model-and-census/closing-report.md)
+records the qualified owner/tag and mutable payload distinction for PT-07.
+Include a complete Beta match with literal arms and an explicit fallback
+control when testing instantiated results. D-2612-QLTM can make a native
+statement let return Alpha with exit 0. Do not count that as type inference
+or coverage evidence. PT design can continue. The runtime control and
+separate PA/PG implementation obligations remain open.
+
+2026-12-19. PT-04 and PT-07 consume the relevant
+[Arc10 proof and counterexamples](../../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
+Record the accepted slice and revision for each fact used. The design
+and any local proof leave separate generic delivery criteria open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | PT-01 | Current type capabilities and gaps are reproducibly characterized | Exact compiler/Book/guide pins, real positive and negative cases and links to receiving owners | correctness-grade | DD-17/DD-21 deferrals, Project11 Arc01, Project07 | open | — |

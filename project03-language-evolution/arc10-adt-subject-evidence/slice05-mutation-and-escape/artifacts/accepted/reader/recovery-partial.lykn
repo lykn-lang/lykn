@@ -1,0 +1,21 @@
+(import "@lykn/consl" consl)
+
+(type Reading
+  (Value :number amount)
+  Missing)
+
+(func overwrite :args (:any data) :body
+  (set! data:amount "changed"))
+
+(bind reading (Reading:Value 23))
+(overwrite reading)
+(bind observed
+  (match reading
+    ((Reading:Value amount)
+      (if (= (typeof amount) "number") amount 41))
+    (Reading:Missing 41)
+    (_ 41)))
+(bind fresh (Reading:Value observed))
+(consl:log
+  (match fresh
+    ((Reading:Value amount) amount)))

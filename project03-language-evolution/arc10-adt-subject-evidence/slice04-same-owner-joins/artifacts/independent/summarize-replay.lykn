@@ -1,0 +1,17 @@
+(bind path (get Deno:args 0) report (JSON:parse (Deno:read-text-file-sync path))
+      panics #a() other #a() panic-cases (new Set) other-cases (new Set))
+(for-of failure report:failures
+  (bind item (report:results:find (fn (:any row) (failure:starts-with (template row:id " ")))))
+  (if (not item) (throw (new Error (template "unmatched failure: " failure))))
+  (bind rest (failure:slice (+ item:id:length 1)) label (get (rest:split " ") 0)
+        route (? (= label "check") item:check
+                (? (= label "Public") item:public
+                   (get (item:routes:filter (fn (:any observed) (= observed:mode label))) 0)))
+        observed (? (or (= label "check") (= label "Public")) route route:compile)
+        panic (and observed (= (typeof observed:stderr) "string")
+                   (or (observed:stderr:includes "panicked") (observed:stderr:includes "stack overflow"))))
+  (if panic (do (panics:push failure) (panic-cases:add item:id))
+            (do (other:push failure) (other-cases:add item:id))))
+(console:log (JSON:stringify (obj :cases report:cases :panic_cases (Array:from panic-cases)
+                                :other_cases (Array:from other-cases)
+                                :panic_assertions panics:length :other_assertions other) null 2))

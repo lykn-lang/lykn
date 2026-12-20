@@ -1,0 +1,33 @@
+{
+  "before": 976,
+  "after": 978,
+  "retained": 975,
+  "removed": [
+    {
+      "id": "book/src/part2/chapter10/6-match-expression.md#1",
+      "index": 541,
+      "kind": "compile",
+      "exit": 0
+    }
+  ],
+  "added": [
+    {
+      "id": "book/src/part2/chapter10/6-match-expression.md#1",
+      "index": 541,
+      "kind": "compile",
+      "exit": 0
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#1",
+      "index": 543,
+      "kind": "compile",
+      "exit": 0
+    },
+    {
+      "id": "book/src/part2/chapter4/1-bind.md#6",
+      "index": 554,
+      "kind": "compile",
+      "exit": 0
+    }
+  ]
+}

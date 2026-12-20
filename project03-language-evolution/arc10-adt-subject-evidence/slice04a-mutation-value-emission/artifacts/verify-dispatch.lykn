@@ -1,0 +1,19 @@
+;; Check every cell against a fixed reader outcome, including the skipped branch.
+(bind file (get Deno:args 0)
+      rows (-> (Deno:read-text-file-sync file) (:trim-end) (:split "\n") (:slice 1))
+      required (new Set)
+      failures (array))
+(for-of name #a("simple" "if" "question" "cond" "let" "do" "expression"
+                "initial" "field" "bound" "grouped" "swap" "grouped-swap" "symbol")
+  (for-of mode #a("checked" "stripped" "public")
+    (required:add (template name "/" mode))))
+(for-of line rows
+  (bind fields (line:split "\t") name (get fields 0)
+        key (template name "/" (get fields 1))
+        expected (? (= name "do") "once\n7\n" "7\n"))
+  (if (or (!= fields:length 5) (not (required:delete key))
+          (!= (get fields 2) "0") (!= (get fields 3) "0")
+          (!= (JSON:parse (get fields 4)) expected))
+    (failures:push key)))
+(console:log rows:length "program runs," required:size "missing," failures:length "unexpected" failures)
+(if (or (> required:size 0) (> failures:length 0)) (Deno:exit 1))

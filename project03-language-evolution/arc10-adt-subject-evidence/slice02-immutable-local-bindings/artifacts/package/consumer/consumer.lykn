@@ -1,0 +1,2 @@
+(import "@lykn/adt-flow-example" (describe))
+(console:log (describe 23))

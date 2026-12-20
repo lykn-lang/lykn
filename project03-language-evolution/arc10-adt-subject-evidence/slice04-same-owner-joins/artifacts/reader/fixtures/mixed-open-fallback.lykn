@@ -1,0 +1,21 @@
+(import "@lykn/consl" consl)
+
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code)
+  Waiting)
+(type Record
+  (Archived :string id)
+  Missing)
+
+(bind use-record true
+      use-open false
+      selected
+        (if use-record
+          Record:Missing
+          (if use-open null Delivery:Waiting)))
+
+(consl:log
+  (match selected
+    (Delivery:Waiting "waiting for a parcel")
+    (_ "outside Delivery")))

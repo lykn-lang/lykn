@@ -1,0 +1,5 @@
+draft1 effect cases 91 failed assertions 2
+[
+  "runtime-mixed-reset-direct checked runtime",
+  "runtime-mixed-reset-direct stripped runtime"
+]

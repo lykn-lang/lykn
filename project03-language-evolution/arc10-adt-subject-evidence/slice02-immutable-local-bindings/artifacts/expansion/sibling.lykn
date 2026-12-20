@@ -1,0 +1,6 @@
+(type Reading (Value :number amount) (Fault :string reason))
+(func first :args (:any item) :body (console:log item))
+(func second :args () :body
+  (bind item (Reading:Value 9))
+  (console:log (match item ((Reading:Value n) n))))
+(second)

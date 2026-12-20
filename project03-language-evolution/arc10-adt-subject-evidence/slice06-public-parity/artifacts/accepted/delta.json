@@ -1,0 +1,50 @@
+{
+  "before": 985,
+  "after": 992,
+  "retained": 985,
+  "removed": [],
+  "added": [
+    {
+      "id": "book/src/part2/chapter10/6-match-expression.md#2",
+      "index": 542,
+      "kind": "compile-fail",
+      "exit": 1
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#1",
+      "index": 544,
+      "kind": "compile-fail",
+      "exit": 1
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#5",
+      "index": 548,
+      "kind": "compile-fail",
+      "exit": 1
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#7",
+      "index": 550,
+      "kind": "compile-fail",
+      "exit": 1
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#8",
+      "index": 551,
+      "kind": "compile-fail",
+      "exit": 1
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#10",
+      "index": 553,
+      "kind": "compile-fail",
+      "exit": 1
+    },
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#11",
+      "index": 554,
+      "kind": "compile-fail",
+      "exit": 1
+    }
+  ]
+}

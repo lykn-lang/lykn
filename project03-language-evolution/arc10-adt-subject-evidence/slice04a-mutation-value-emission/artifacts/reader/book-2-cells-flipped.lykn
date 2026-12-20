@@ -1,0 +1,43 @@
+(import "@lykn/consl" consl)
+
+(bind shipment (obj :status "packed"))
+(bind destination-key (Symbol "destination"))
+(bind progress (cell "packed"))
+(bind scans (cell 2))
+(bind dispatch-now false)
+(bind use-courier true)
+(bind use-locker false)
+(bind add-bonus false)
+
+(func announce-text :args (:string message :string value) :returns :string :body
+  (consl:log message)
+  value)
+(func announce-number :args (:string message :number value) :returns :number :body
+  (consl:log message)
+  value)
+(func add-scans :args (:number current :number extra) :returns :number :body
+  (+ current extra))
+
+(reset! progress
+  (if dispatch-now
+    (announce-text "Dispatch branch selected" "in transit")
+    (announce-text "Hold branch selected" "queued")))
+(consl:log "progress" (express progress))
+
+(set! shipment:status
+  (if use-courier
+    (announce-text "Courier option selected" "delivered")
+    (announce-text "Pickup option selected" "awaiting collection")))
+(consl:log "shipment" shipment:status)
+
+(set-symbol! shipment destination-key
+  (if use-locker
+    (announce-text "Locker option selected" "Locker 12")
+    (announce-text "Counter option selected" "Main desk")))
+(consl:log "destination" (get shipment destination-key))
+
+(swap! scans add-scans
+  (if add-bonus
+    (announce-number "Bonus scan selected" 3)
+    (announce-number "No bonus selected" 0)))
+(consl:log "scans" (express scans))

@@ -1,0 +1,11 @@
+(import "@lykn/consl" consl)
+
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code))
+
+(let (parcel-code "PKG-2048"
+      delivery (Delivery:Collected parcel-code))
+  (consl:log
+    (match delivery
+      ((Delivery:Shipped code) (template "Shipped: " code)))))

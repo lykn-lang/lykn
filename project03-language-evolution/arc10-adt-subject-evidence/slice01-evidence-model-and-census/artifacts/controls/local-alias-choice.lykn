@@ -1,0 +1,5 @@
+(type Choice (Alpha :number value) (Beta :number value))
+(let (family Choice picked (family:Beta 29))
+  (console:log (match picked
+    ((family:Alpha a) "alpha")
+    ((family:Beta b) "beta"))))

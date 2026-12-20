@@ -1,0 +1,13 @@
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code)
+  Waiting)
+(func describe :args (:boolean ship-now) :returns :string :body
+  (bind selected
+    (if ship-now
+      (Delivery:Shipped "PKG-2048")
+      (throw (new Error "shipment stopped"))))
+  (bind label
+    (match selected
+      ((Delivery:Shipped code) code)))
+  label)

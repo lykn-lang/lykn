@@ -1,0 +1,157 @@
+{
+  "cases": 6,
+  "executions": 18,
+  "failures": [],
+  "results": [
+    {
+      "id": "dead-foreign-tail",
+      "source": "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (throw (new Error \"abort\")) Other:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+      "expected": "missing",
+      "routes": [
+        {
+          "mode": "check",
+          "code": 1,
+          "category": "missing",
+          "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/let-abrupt-dead-foreign-tail.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "checked",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "stripped",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        }
+      ]
+    },
+    {
+      "id": "dead-unknown-tail",
+      "source": "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (throw (new Error \"abort\")) (unknown))))\n(console:log (match value ((Reading:Value n) n)))\n",
+      "expected": "missing",
+      "routes": [
+        {
+          "mode": "check",
+          "code": 1,
+          "category": "missing",
+          "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/let-abrupt-dead-unknown-tail.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "checked",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "stripped",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        }
+      ]
+    },
+    {
+      "id": "normal-foreign-tail",
+      "source": "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) Other:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+      "expected": "accept",
+      "routes": [
+        {
+          "mode": "check",
+          "code": 0,
+          "category": "accept",
+          "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/let-abrupt-normal-foreign-tail.lykn: ok (4 top-level expressions)\n"
+        },
+        {
+          "mode": "checked",
+          "code": 0,
+          "category": "accept",
+          "stderr": ""
+        },
+        {
+          "mode": "stripped",
+          "code": 0,
+          "category": "accept",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "normal-unknown-tail",
+      "source": "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (unknown))))\n(console:log (match value ((Reading:Value n) n)))\n",
+      "expected": "accept",
+      "routes": [
+        {
+          "mode": "check",
+          "code": 0,
+          "category": "accept",
+          "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/let-abrupt-normal-unknown-tail.lykn: ok (4 top-level expressions)\n"
+        },
+        {
+          "mode": "checked",
+          "code": 0,
+          "category": "accept",
+          "stderr": "2:7: warning: unused binding 'Other'\n  suggestion: prefix with underscore: _Other\n"
+        },
+        {
+          "mode": "stripped",
+          "code": 0,
+          "category": "accept",
+          "stderr": "2:7: warning: unused binding 'Other'\n  suggestion: prefix with underscore: _Other\n"
+        }
+      ]
+    },
+    {
+      "id": "normal-same-owner-tail",
+      "source": "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) Reading:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+      "expected": "missing",
+      "routes": [
+        {
+          "mode": "check",
+          "code": 1,
+          "category": "missing",
+          "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/let-abrupt-normal-same-owner-tail.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "checked",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "stripped",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        }
+      ]
+    },
+    {
+      "id": "only-throw-body",
+      "source": "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value (if true (Reading:Value 17) (let (stopped 0) (throw (new Error \"abort\")))))\n(console:log (match value ((Reading:Value n) n)))\n",
+      "expected": "missing",
+      "routes": [
+        {
+          "mode": "check",
+          "code": 1,
+          "category": "missing",
+          "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/let-abrupt-only-throw-body.lykn: error: 4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "checked",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        {
+          "mode": "stripped",
+          "code": 1,
+          "category": "missing",
+          "stderr": "4:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        }
+      ]
+    }
+  ]
+}

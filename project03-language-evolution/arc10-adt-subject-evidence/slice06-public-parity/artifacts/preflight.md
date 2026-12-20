@@ -1,0 +1,13 @@
+# Browser and Public baseline
+
+The S05 native matrix has 471 entries. Its first 471 [replay records](decisions.json) include an observed native decision in the last column. The independent supplement adds 72 storage programs. [The nested arrays](arrays.json) form a separate nine-program check.
+
+The [contract extractor](coverage-contract.lykn) identifies one explicit `:any` fallback diagnostic before any implementation work. This is the native S26 rule for an open formal. That negative remains a recorded Public acceptance control. Each entry gives the label, exact input, Public expectation, required diagnostic names and native outcome. Use the expected Public category only at the verification boundary. No compiler sees these labels or expectations.
+
+On 2026-12-20 the real in-app browser accepted all 543 main inputs on the production IIFE (SHA-256 `c1e25725af004452bac37452d46bcf26f41a529c9f810678b339f8fbed750f8b`). That left 305 differences against the scoped contract. The [thirteen runtime examples](baseline.md) reproduced their original outcomes. The expected composition has 238 accepts, 300 missing-coverage errors and five owner errors. The independent nine have seven accepts and two missing-coverage errors. Test both names and outcomes, and compare runtime behavior separately.
+
+Use the real compiler to compile [replay-public.lykn](replay-public.lykn) and pass the manifest, output JSON path and `before` or `after` to the emitted driver via Deno with the real workspace or dist project config. The browser entry under Deno is a separate check from the actual browser. For the latter, compile [reader-web.lykn](reader-web.lykn), [browser-check.lykn](browser-check.lykn), [browser-matrix.lykn](browser-matrix.lykn) and [serve.lykn](serve.lykn) under ignored target directories. Run the page writer with the exact manifest, place the two page scripts and production bundle beside its HTML, serve the five files on loopback and inspect the completed results. Macro inputs receive a fresh browser realm.
+
+The [pre-change Public replay](before.json) checks the baseline acceptance on the real JS and browser entries. Two [frozen corpus runs](public-baseline.json) agreed on 430 sources and 985 documentation programs, including 179 pre-existing rejections. Preserve every decision, diagnostic and emitted result on these inputs. The [reader inventory](reader-inventory.md) separates displayed diagnostics from previously executable fences.
+
+Before this change the pinned bundle measured 86,799 gzip bytes. Deno 2.9.6 and esbuild 0.27.4 must use the same historical DD-37 source for comparison. The unchanged limit is 92,160 bytes.

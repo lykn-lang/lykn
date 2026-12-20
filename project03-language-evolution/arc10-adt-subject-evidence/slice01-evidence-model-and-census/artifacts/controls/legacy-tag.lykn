@@ -1,0 +1,6 @@
+(type Choice (Alpha :number n) (Beta :number n))
+(bind original (Alpha 17))
+(bind alias original)
+(console:log (Object:get-own-property-descriptor original "tag"))
+(set! alias:tag "Other")
+(console:log (match original ((Alpha n) n) ((Beta n) n)))

@@ -1,0 +1,11 @@
+docs part2/chapter10/2-type.md expected 3 status 0
+docs part2/chapter10/6-match-expression.md expected 3 status 0
+docs part2/chapter10/7-exhaustiveness.md expected 12 status 0
+docs part2/chapter6/5-conditional.md expected 6 status 0
+docs part3/chapter13/2-cells.md expected 2 status 0
+docs part3/chapter14/4-interop-spectrum.md expected 1 status 0
+docs part3/chapter16/6-module-design.md expected 4 status 0
+docs part7/chapter33/4-three-phases.md expected 1 status 0
+docs part7/chapter33/5-maranget.md expected 0 status 0
+docs part7/chapter33/6-parallel-compiler.md expected 0 status 0
+docs guide expected 30 status 0

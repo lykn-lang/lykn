@@ -1,0 +1,79 @@
+(import "lang/mod.js" (lykn))
+(bind root (get Deno:args 0) cli (get Deno:args 1) deno (get Deno:args 2)
+      workspace (get Deno:args 3) phase (get Deno:args 4)
+      extracted (JSON:parse (Deno:read-text-file-sync (template root "/target/book-doc-report.json")))
+      decoder (new TextDecoder) cases #a() results #a() failures #a())
+;; The real repository extractor owns fence recognition. This table selects
+;; only the exact Reading singleton lesson blocks from its actual output.
+(for-of unit extracted:units
+  (for-of block unit:observation:blocks
+    (if (and (= (typeof block:compiler_source) "string") (block:compiler_source:includes "(type Reading"))
+      (do
+        (bind source block:compiler_source
+              negative (not (source:includes "(import"))
+              wrong-owner (and negative (source:includes "(type Record"))
+              diagnostic (? wrong-owner "belongs to a different type; expected a constructor from 'Record'" "non-exhaustive match: missing '(Value _)'")
+              output (? negative "" "no reading\nno record\ntrue true true false\n")
+              item (obj :id (template "lesson-" cases:length) :document unit:id :block block:number
+                        :source source :negative negative :diagnostic diagnostic :output output :runtime-error false))
+        (cases:push item)
+        (if (not negative)
+          (do
+            (bind row "    ((Reading:Value amount) (template \"reading \" amount))")
+            (if (not (source:includes row)) (throw (new Error "exact Book mutation row not found")))
+            (cases:push (obj :id "omitted-from-complete" :document unit:id :block block:number
+                            :source (source:replace row "") :negative true :diagnostic diagnostic
+                            :output output :runtime-error false))))
+        (if wrong-owner
+          (cases:push (obj :id "wrong-owner-runtime" :document unit:id :block block:number
+                          :source (template (source:replace "(match record-end" "(console:log (match record-end") ")")
+                          :negative true :diagnostic diagnostic :output "fallback\n" :runtime-error false)))))))
+(func demand :args (:boolean ok :string message) :body
+  (if (not ok) (failures:push message)))
+(demand (= cases:length 5) "three exact singleton blocks and two controlled contrasts selected")
+(func run :args (:string executable :array args) :body
+  (bind child (new Deno:Command executable (obj :args args :cwd workspace :stdout "piped" :stderr "piped"))
+        observed (child:output-sync))
+  (obj :args args :code observed:code :stdout (decoder:decode observed:stdout) :stderr (decoder:decode observed:stderr)))
+(func verify-runtime :args (:any observed :any item :string label) :body
+  (if item:runtime-error
+    (demand (and (= observed:code 1) (observed:stderr:includes "match: no matching pattern")) (template item:id " " label " defensive runtime throw"))
+    (demand (and (= observed:code 0) (= observed:stdout item:output)) (template item:id " " label " output"))))
+(for-of item cases
+  (bind path (template root "/fixtures/book-" item:id ".lykn")
+        prefix (template root "/target/" phase "-book-" item:id)
+        expected (? (and item:negative (not (= phase "before"))) 1 0)
+        row (obj :id item:id :document item:document :block item:block :source item:source :routes #a()))
+  (Deno:write-text-file-sync path item:source)
+  (bind checked (run cli #a("check" path)))
+  (Object:assign row (obj :check checked))
+  (demand (= checked:code expected) (template item:id " native check"))
+  (if (and (= expected 1) (= checked:code 1))
+    (demand (checked:stderr:includes item:diagnostic) (template item:id " check exact diagnostic")))
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-" mode ".js") argv #a("compile" path "-o" output))
+    (if (= mode "stripped") (argv:push "--strip-assertions"))
+    (bind compiled (run cli argv) route (obj :mode mode :compile compiled))
+    (demand (= compiled:code expected) (template item:id " " mode " compile"))
+    (if (and (= expected 1) (= compiled:code 1))
+      (demand (compiled:stderr:includes item:diagnostic) (template item:id " " mode " exact diagnostic")))
+    (if (= compiled:code 0)
+      (do
+        (bind observed (run deno #a("run" "--cached-only" "--config" (template workspace "/project.json") output)))
+        (Object:assign route (obj :runtime observed))
+        (verify-runtime observed item mode)))
+    (row:routes:push route))
+  (try
+    (bind output (template prefix "-public.js"))
+    (Deno:write-text-file-sync output (lykn item:source))
+    (bind observed (run deno #a("run" "--cached-only" "--config" (template workspace "/project.json") output)))
+    (Object:assign row (obj :public observed))
+    (verify-runtime observed item "Public")
+    (catch error
+      (Object:assign row (obj :public-error error:message))
+      (failures:push (template item:id " Public compile"))))
+  (results:push row))
+(Deno:write-text-file-sync (template root "/target/" phase "-book.json")
+  (JSON:stringify (obj :phase phase :cases cases:length :failures failures :results results) null 2))
+(console:log phase "Book cases" cases:length "failed assertions" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))

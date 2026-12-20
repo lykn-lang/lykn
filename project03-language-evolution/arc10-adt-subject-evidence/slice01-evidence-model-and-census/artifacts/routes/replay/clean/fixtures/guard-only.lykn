@@ -1,0 +1,4 @@
+(type Shape (Filled :number amount) Empty)
+(match (Filled 5)
+  ((Filled amount) :when false (console:log "guard"))
+  ((Empty) (console:log "empty")))

@@ -1,0 +1,382 @@
+[
+  {
+    "input": "crates/lykn-cli/tests/fixtures/async-formal-duplicate-function-invalid-earlier.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/await-authority/async-wrapper-descendant.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/await-authority/computed-key.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/await-authority/fragment-sync.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/await-authority/kernel-raw.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/await-authority/lax-sync.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/await-authority/macro-computed-key.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/computed-key.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/iterator-default.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/iterator-parameter-visibility.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/iterator-shadow-async.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/macro-formal.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/multi-default.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/multi-parameter-visibility.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/formal-origin/multi-shadow-async.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "crates/lykn-cli/tests/fixtures/generator-rest-arguments-name.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "examples/surface/fs-read-file.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "examples/surface/increment-json-async.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "examples/surface/increment-json-sync.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/async-await-default-control.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/await-computed-key/bind-computed-sync.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/await-computed-key/catch-computed-key.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/await-computed-key/computed-formal.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/await-computed-key/const-computed-sync.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/await-computed-key/loop-computed-key.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/await-computed-key/macro-computed-formal.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/await-computed-key/method-computed-formal.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/companion-producer/consumer.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/fs-read/errors.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/fs-read/matrix.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/fs-read/mock.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/fs-read/pending-sync-default.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/fs-read/pending-sync-explicit.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/fs-write/matrix.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/fs-write/mock.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/macros/advanced-control.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/macros/basic-control.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/macros/circular-a.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/macros/circular-b.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/macros/unexported.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/named-options/file-consumer.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/fixtures/named-options/palette-consumer.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "test/integration/publishing/fixtures/synthetic/pkg-macro-module/mod.lykn",
+    "category": "language",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/00-lykn-surface-forms.md#24",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/01-core-idioms.md#20",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/01-core-idioms.md#49",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/01-core-idioms.md#51",
+    "category": "source-compile-fail",
+    "exit": 0
+  },
+  {
+    "input": "docs/guides/01-core-idioms.md#55",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/02-api-design.md#28",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/03-error-handling.md#13",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/06-functions-closures.md#6",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/06-functions-closures.md#9",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/06-functions-closures.md#14",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/08-performance.md#24",
+    "category": "source-compile",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/09-anti-patterns.md#21",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/17-template-and-i18n.md#8",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/17-template-and-i18n.md#9",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/17-template-and-i18n.md#10",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/17-template-and-i18n.md#11",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/17-template-and-i18n.md#12",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "docs/guides/17-template-and-i18n.md#13",
+    "category": "source-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part2/chapter10/4-guards.md#2",
+    "category": "book-compile",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part2/chapter6/5-conditional.md#4",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part2/chapter8/4-overlap.md#1",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part2/chapter8/4-overlap.md#2",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part2/chapter8/4-overlap.md#3",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part2/chapter8/4-overlap.md#4",
+    "category": "book-compile",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part2/chapter9/5-exceptions.md#5",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part3/chapter15/3-parameter-destructuring.md#1",
+    "category": "book-compile",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part3/chapter15/6-edge-cases.md#2",
+    "category": "book-compile-fail",
+    "exit": 0
+  },
+  {
+    "input": "book/src/part3/chapter15/6-edge-cases.md#3",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part3/chapter15/6-edge-cases.md#4",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part4/chapter18/6-obj-vs-type.md#4",
+    "category": "book-compile",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part6/chapter29/7-running-tests.md#1",
+    "category": "book-compile",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part7/chapter33/2-classifier.md#2",
+    "category": "book-compile-fail",
+    "exit": 1
+  },
+  {
+    "input": "book/src/part8/chapter37/4-codes.md#1",
+    "category": "book-compile",
+    "exit": 1
+  }
+]

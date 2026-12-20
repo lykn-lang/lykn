@@ -1,0 +1,3 @@
+(if false
+  (let (stopped (throw (new Error "abort")))
+    stopped))

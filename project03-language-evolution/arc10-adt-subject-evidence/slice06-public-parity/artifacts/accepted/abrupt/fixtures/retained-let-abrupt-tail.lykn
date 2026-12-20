@@ -1,0 +1,9 @@
+(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value
+  (if true
+    (Reading:Value 17)
+    (let (stopped 0)
+      (throw (new Error "abort"))
+      Other:Missing)))
+(console:log (match value ((Reading:Value n) n)))

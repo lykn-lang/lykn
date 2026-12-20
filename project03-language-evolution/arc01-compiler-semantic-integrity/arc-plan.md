@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.46"
+version: "0.47"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,13 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## Slice 25 follow-through · 2026-12-19
+
+[Arc10](../arc10-adt-subject-evidence/arc-plan.md) receives local subject
+evidence through bindings, qualified singletons, joins and mutation, plus
+cross-route parity. Preserve the S25 and S26 historical gates and
+diagnostics. Imported producer resolution remains with Arc06.
 
 ## S28 scoped let await completion — 2026-12-17
 
@@ -804,6 +811,8 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+- 2026-12-19 v0.47 — Route the broader subject proof from S25 to Arc10.
 
 2026-12-15 v0.41 — Record verified compiler and Book promotion for S26.
 

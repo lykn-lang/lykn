@@ -1,0 +1,6 @@
+(type Choice (Alpha :number value) (Beta :number value))
+(bind first (Choice:Alpha 17))
+(let (picked (Choice:Beta 29))
+  (console:log (match picked
+    ((Choice:Alpha a) "alpha")
+    ((Choice:Beta b) "beta"))))
