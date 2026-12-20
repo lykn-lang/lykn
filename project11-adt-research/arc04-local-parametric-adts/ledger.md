@@ -1,5 +1,10 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-19. PA-03 and PA-06 consume the relevant
+[Arc10 proof and counterexamples](../../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
+Record the accepted slice and revision for each fact used. The design
+and any local proof leave separate generic delivery criteria open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | PA-01 | Parameterized declarations resolve and diagnose consistently | Native/public actual declarations, parameter scopes, arity and compatibility controls | correctness-grade | Arc03 contract, DD-17 | open | — |

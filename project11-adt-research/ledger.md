@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-19 v1.26. AD-04 and AD-06–09 now have a receiving
+[Project03 local evidence arc](../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
+Recheck which facts survive naming, mutation, calls and imports for each
+consumer. Preserve the paired AD-05 Book obligation. No parent row closes.
+
 2026-12-19 v1.25. [Arc03 S01](arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
 supplies independently reviewed PT-01 evidence for AD-06. Earlier rejection
 of the historical example does not fix missing prelude bindings. Keep

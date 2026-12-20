@@ -2,6 +2,22 @@
 
 ## Current opening order
 
+**2026-12-19 · [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
+The [Arc03 S01 baseline](../arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
+is accepted. Arc10 investigates local evidence beside the S02–04 design.
+Use this order to keep generic design independent from local proof delivery.
+
+| Project03 checkpoint | Project11 consumer | What still needs proof |
+| --- | --- | --- |
+| S01 evidence model, S02 bind/let | PT-04/07, PA-03 | Bind the family by lexical identity. A parameterized use also needs substitution. |
+| S03 singleton, S04 same-owner joins | PT-06, PA-05 | A shared token does not resolve the absent argument of None or determine one generic instance at a join. |
+| S05 mutations and escapes | PA-06, PG-07 | Revalidate payloads independently of the tag. Imported helpers require Arc06 LI-01 and a trusted callable result. |
+| S06 parity | PA-04, PG-04, Arc06 Result consumer | Repeat actual diagnostics across routes and show a named Result in the Book after the relevant typed consumer is accepted. |
+
+The S13 [composed private candidate](../../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/artifacts/release-composition.md)
+supersedes the historical pre-composition note below. It is outside the
+Arc10 release baseline. Keep the top-level TDZ decision separate.
+
 **2026-12-19.** [Project03 S12](../../project03-language-evolution/arc04-qualified-adts/slice12-public-adt-exports-and-declarations/closing-report.md)
 shipped explicit public exports and declarations, including S11's qualified
 use path. S11 default activation remains separate. [S13](../../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/ledger.md)

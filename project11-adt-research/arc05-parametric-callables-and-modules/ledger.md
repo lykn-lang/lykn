@@ -1,5 +1,10 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-19. PG-03 and PG-07 consume the relevant
+[Arc10 proof and counterexamples](../../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
+Record the accepted slice and revision for each fact used. The design
+and any local proof leave separate generic delivery criteria open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | PG-01 | Generic callable signatures preserve accepted parameter/return relationships | Positive and discriminating incompatible-call tests, explicit/inferred instances and dynamic boundary controls | correctness-grade | Arc03 contract, Option/Result proposal | open | — |

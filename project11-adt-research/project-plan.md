@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.25"
+version: "1.26"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -9,6 +9,11 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+[Project03 Arc10](../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md) now owns the local match evidence
+needed after naming a value. Coordinate its acceptance examples with
+PT-04/07, PA-03/06 and PG-03/07 through the [implementation sequence](artifacts/implementation-sequence.md).
+The Project11 contract discussion can proceed independently.
 
 2026-12-19. [Arc03 S01](arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
 closes the baseline audit on release 746202ca and Book 33abd069. The next
@@ -318,6 +323,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-19 v1.26 — Register the Project03 Arc10 dependency and its limits.
 
 - 2026-12-19 v1.25 — Accept the Arc03 S01 research handoff and retain the
   design, implementation and paired Book obligations.

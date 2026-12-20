@@ -2,12 +2,16 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "0.4"
+version: "0.5"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
+
+**Coordination with [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
+Decide how lexical type parameters, joins and writable payloads consume or invalidate a fact. Keep owner membership, discriminant stability, instantiated arguments and current payload validity distinct. An immutable value binding may carry a proved family even when no type arguments can be recovered.
+This dependency concerns PT-04 and PT-07. Contract design can proceed in parallel.
 
 2026-12-19. [S01 baseline](slice01-current-types-and-consumer-witnesses/closing-report.md)
 is independently verified and closed locally. PT-01 supplies the inputs
@@ -103,6 +107,8 @@ and the [file application](../arc06-option-result-and-propagation/arc-plan.md#re
 in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
+
+- 2026-12-19 v0.5 — Coordinate PT-04 and PT-07 with the local subject evidence work.
 
 - 2026-12-19 v0.4 — Accept S01 evidence and hand off the contract questions.
 

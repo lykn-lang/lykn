@@ -1,5 +1,10 @@
 # Arc03 parametric type contract ledger
 
+2026-12-19. PT-04 and PT-07 consume the relevant
+[Arc10 proof and counterexamples](../../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
+Record the accepted slice and revision for each fact used. The design
+and any local proof leave separate generic delivery criteria open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | PT-01 | Current type capabilities and gaps are reproducibly characterized | Exact compiler/Book/guide pins, real positive and negative cases and links to receiving owners | correctness-grade | DD-17/DD-21 deferrals, Project11 Arc01, Project07 | done | [S01 close](slice01-current-types-and-consumer-witnesses/closing-report.md) and [independent replay](slice01-current-types-and-consumer-witnesses/cdc-verification.md) at 746202ca / 33abd069. |

@@ -1,0 +1,11 @@
+# Arc10 verification ledger
+
+| ID | Criterion | Evidence required for composition | Status |
+| --- | --- | --- | --- |
+| AE-01 | First safe proof and migration baseline | S01 model, original negative replay, corpus inputs and exclusions, policy decisions | open |
+| AE-02 | Naming a safe constructor preserves family checks | S02 direct/bind/group/let chains, shadowing and stale-evidence negatives, whole-family diagnostics in retained positions and both modes | open |
+| AE-03 | Stable qualified singletons participate | S03 frozen owner/case evidence against legacy, foreign and copied controls | open |
+| AE-04 | Joins respect normal flow | S04 same-owner, mixed, abrupt, deferred and effectful branch controls | open |
+| AE-05 | Mutable aliases never manufacture evidence | S05 mutation/escape and validation controls separating family, tag and payload. Hand off PA-03/06 and PG-07 | open |
+| AE-06 | Supported routes agree | S06 native, Public, staged, embedded, macro and actual browser decisions, runtime, build/dist and budget | open |
+| AE-07 | Existing callers and readers can migrate | Each production slice inventories new diagnostics, resolves each owned change and verifies paired Book/guide changes. Reconcile integrated tips, independent checks and remaining owners at arc close. | open |
