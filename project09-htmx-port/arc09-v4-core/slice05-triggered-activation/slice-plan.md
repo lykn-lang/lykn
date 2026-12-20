@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.23"
+version: "1.24"
 ---
 
 # Triggered activation and lifecycle
@@ -735,3 +735,32 @@ within Arc09 using actual new trigger-timed-* files for the next planned
 initial fixture tranche. Existing timing-* S04 and accepted ordinary inputs
 remain intact. No new implementation prompt or source mutation is issued by
 this checkpoint alone. Every RF/VC stays OPEN until its complete acceptance.
+
+## Current assignment — initial timed/load fixture tranche
+
+[Iteration16](cc-prompt-iteration16.md) is the planned initial timed/poll/load
+proof after ordinary matrix acceptance c8fc1808. The
+[worked contract](artifacts/timed-load-contract.md) freezes14 cases/29 apps
+per full mode, exact stimuli/markup/wire/response/DOM/counter and clock oracles,
+two held ordinal0 advances and the pre-core startup witness. Only eight new
+trigger-timed-* files are owned, with actual absence checked in the assigned
+source. Existing timing-* S04, ordinary trigger-* and product/package bytes
+remain intact. Baseline clean29588dc9/tree5f369acf. Same original selected
+roles, no cap reset or implied post-return repair allowance.
+
+Author readiness: CDC read current source timer/cleanup/process/entry/counter
+seams and pinned upstream timer/form/trigger/process witnesses, applied native
+identity/cell/receiver/async guidance and preserved reader bounds. Independent
+CRC reviewed the complete14-case design before issue and found no remaining
+material contradiction after explicit B inputs, gate presence/deletion,
+non-bubbling every, undispatched load, exact replacement HTML and one-program
+pending-cleanup arm/advance ordering were fixed in the unissued draft.
+Each actual source→markup→wire→observer row must be materialized and reviewed
+before native release. This is executable fixture authoring, not another
+production design or investigation. Actual focused gates/protocol/frozen
+source review and root's fresh guard remain mandatory before all four modes.
+
+S5-RF02/03/05/06 receive this proof. Viewport RF04, remaining affected ESM
+regressions, source/package/docs/finalmake and whole-owner close remain open.
+No IAB, other source or next slice is activated by authoring alone. Stop a
+material ambiguity or actual independent defect under preserved cap rules.
