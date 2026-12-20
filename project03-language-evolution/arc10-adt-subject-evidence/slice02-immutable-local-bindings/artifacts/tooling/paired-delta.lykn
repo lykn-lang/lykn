@@ -1,0 +1,60 @@
+;; Account for every real example even when adding a fence shifts its block ID.
+;; Match within a document, preserving annotation and duplicate multiplicity.
+(bind original (get Deno:args 0)
+      current (get Deno:args 1)
+      lang (get Deno:args 2)
+      book (get Deno:args 3)
+      previous (new Map)
+      retained (array)
+      removed (array)
+      added (array)
+      inputs (array))
+(func label :args (:string path) :returns :string
+  :body
+  (cond
+    ((path:starts-with (template lang "/")) (template "lang/" (path:slice (+ lang:length 1))))
+    ((path:starts-with (template book "/")) (template "book/" (path:slice (+ book:length 1))))
+    (:else (throw (new Error (template "unknown document " path))))))
+(func read-json :args (:string dir :string name) :returns :any
+  :body (JSON:parse (Deno:read-text-file-sync (template dir "/" name ".json"))))
+(func corpus :args (:string dir :boolean baseline) :returns :number
+  :body
+  (bind report (read-json dir "population-doc-report")
+        results (read-json dir "base-docs/results")
+        seen (new Set)
+        ids (array))
+  (for-of unit report:units
+    (for-of block unit:observation:blocks
+      (if (!= block:compiler_source null)
+        (do
+          (bind id (template unit:id "#" block:number)
+                row (get results ids:length)
+                short (label id)
+                key (JSON:stringify #a(unit:id block:annotation block:compiler_source))
+                slot (?? (previous:get key) (array)))
+          (if (or (seen:has id) (!= row:id id) (!= row:kind block:annotation))
+            (throw (new Error (template "misaligned extraction " id))))
+          (ids:push short)
+          (seen:add id)
+          (bind record (obj :id short :index ids:length :kind row:kind :exit row:exit))
+          (cond
+            (baseline (do (slot:push record) (previous:set key slot)))
+            ((> slot:length 0)
+             (do
+               (bind before (slot:shift))
+               (if (!= before:exit row:exit) (throw (new Error (template "decision drift " id))))
+               (retained:push #a(before:id short))))
+            (:else (do (added:push record) (inputs:push block:compiler_source))))))))
+  (if (!= ids:length results:length) (throw (new Error "population length drift")))
+  ids:length)
+(bind old-count (corpus original true)
+      new-count (corpus current false))
+(for-of values (previous:values)
+  (for-of row values (removed:push row)))
+(if (or (!= old-count (+ retained:length removed:length))
+        (!= new-count (+ retained:length added:length)))
+  (throw (new Error "unaccounted examples")))
+(bind summary (obj :before old-count :after new-count :retained retained:length :removed removed :added added))
+(console:log (JSON:stringify summary null 2))
+(Deno:write-text-file-sync (template current "/delta.json") (JSON:stringify summary null 2))
+(Deno:write-text-file-sync (template current "/new-inputs.json") (JSON:stringify inputs null 2))

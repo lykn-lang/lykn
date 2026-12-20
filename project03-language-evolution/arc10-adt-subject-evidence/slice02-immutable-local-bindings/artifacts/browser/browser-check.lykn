@@ -1,0 +1,19 @@
+;; The real browser bundle supplies the lykn global. Display each decision
+;; and runtime outcome so the browser check can inspect the actual result.
+(bind report (document:get-element-by-id "outcomes")
+      partial "(type Reading (Value :number amount) (Fault :string reason))\n(bind x (Reading:Value 23) y x)\n(set! globalThis:sample-answer (match y ((Reading:Value n) n)))"
+      complete "(type Reading (Value :number amount) (Fault :string reason))\n(bind x (Reading:Fault \"ok\") y x)\n(set! globalThis:sample-answer (match y ((Reading:Value n) n) ((Reading:Fault r) r)))")
+(func examine :args (:string title :string input)
+  :body
+  (bind line (document:create-element "li"))
+  (try
+    (lykn:compile input)
+    (try
+      (set! globalThis:sample-answer "no result")
+      (lykn:run input)
+      (set! line:text-content (template title " accepted and selected " globalThis:sample-answer))
+      (catch failure (set! line:text-content (template title " runtime " failure:message))))
+    (catch problem (set! line:text-content (template title " rejected " problem:message))))
+  (report:append-child line))
+(examine "Complete family" complete)
+(examine "Omitted Fault" partial)

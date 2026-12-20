@@ -1,0 +1,6 @@
+{
+  "name": "@lykn/adt-flow-example",
+  "version": "0.0.0",
+  "exports": "./mod.js",
+  "lykn": { "kind": "runtime" }
+}
