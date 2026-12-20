@@ -113,3 +113,13 @@ oracle preservation, original cutoffs and separate browser/server outcomes.
 Root05 stopped,32 hashes intact and source clean. The new bounded round is
 consumed. No further edit/replay/prompt is authorized without Operator
 disposition. All RF/VC and other S05 obligations remain OPEN.
+
+Operator approves the exact single guest comparison from73c48f78.
+[Iteration12](cc-prompt-iteration12.md) changes only this===elt to
+this===event.target in the existing host guest literal, source4fe7f72e
+baseline, same distinct original selected roles. This is one separate bounded
+authorization with no cap reset. Actual await/identity/type/detail and every
+other oracle/action/ceiling stay intact. Focused raw gates and independent
+source/copy/known-route guard precede a fresh full four-mode upstream-first
+matrix. Stop unexpected results. No other edit or later repair is authorized.
+All RF/VC and other S05 acceptance obligations remain OPEN.
