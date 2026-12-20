@@ -2672,3 +2672,24 @@ condition can protect the branch. Choose between a source diagnostic
 and supported expression lowering. Test selected and skipped branches,
 exceptions and evaluation order in both compilers. This is separate from
 the supported statement throw in a conditional branch body in Arc10.
+
+## D-2612-RSET — native accepts a non-symbol reset! target
+
+2026-12-20 · Open · Project03 binding semantics (Arc05 follow-up).
+Found by Arc10 S05 independent review. Reproduced without ADTs on the
+private S04 predecessor `a38dcf43`.
+
+```lisp
+(bind holder (cell 0))
+(reset! (do (console:log "target") holder) 7)
+(console:log (express holder))
+```
+
+Strict Public rejects the first argument with `reset!: first argument
+must be a symbol`. Native check and both compile modes accept it, but
+the emitted `["value"] = 7;` is a separate invalid assignment. Deno
+2.9.6 reports `SyntaxError: Invalid destructuring assignment target`
+at 6:2. Align native validation with the supported symbol grammar or
+decide explicitly to support expression targets in both compilers.
+Retain positive tests for normal cell variables and effectful values.
+Arc10 covers escape through storage using a named cell.
