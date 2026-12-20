@@ -5,6 +5,7 @@
 
 use std::{
     collections::{HashMap, HashSet},
+    hash::{Hash, Hasher},
     sync::Arc,
 };
 
@@ -35,6 +36,13 @@ impl PartialEq for OwnerRef {
 
 impl Eq for OwnerRef {}
 
+impl Hash for OwnerRef {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        (Arc::as_ptr(&self.unit) as usize).hash(state);
+        self.declaration.hash(state);
+    }
+}
+
 #[derive(Debug, Clone)]
 pub(super) struct CaseRef {
     pub(super) owner: OwnerRef,
@@ -49,6 +57,13 @@ impl PartialEq for CaseRef {
 }
 
 impl Eq for CaseRef {}
+
+impl Hash for CaseRef {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.owner.hash(state);
+        self.key.hash(state);
+    }
+}
 
 #[derive(Debug, Clone)]
 struct LocalDeclaration {

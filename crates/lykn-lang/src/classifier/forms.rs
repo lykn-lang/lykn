@@ -58,6 +58,14 @@ pub(crate) fn mark_qualified_call_occurrences(forms: &mut [SExpr]) {
 
     fn walk(expression: &mut SExpr, next: &mut u64) {
         match expression {
+            SExpr::Atom(_) => {
+                if direct_member_call_parts(expression).is_some()
+                    && expression.qualified_call_id().is_none()
+                {
+                    expression.mark_qualified_call(QualifiedCallId::new(*next));
+                    *next = next.checked_add(1).expect("qualified call ID overflow");
+                }
+            }
             SExpr::List { values, .. } => {
                 let head_name = values
                     .first()
@@ -67,13 +75,6 @@ pub(crate) fn mark_qualified_call_occurrences(forms: &mut [SExpr]) {
                     || head_name.starts_with("kernel:")
                 {
                     return;
-                }
-                if let Some(head) = values.first_mut()
-                    && direct_member_call_parts(head).is_some()
-                    && head.qualified_call_id().is_none()
-                {
-                    head.mark_qualified_call(QualifiedCallId::new(*next));
-                    *next = next.checked_add(1).expect("qualified call ID overflow");
                 }
                 for child in values {
                     walk(child, next);
@@ -4366,6 +4367,43 @@ mod tests {
             value: v.to_string(),
             span: s(),
         }
+    }
+
+    #[test]
+    fn qualified_occurrence_markers_cover_values_and_reserve_existing_ids() {
+        let value = atom("Reading:Missing");
+        let mut other = atom("Other:Missing");
+        other.mark_qualified_call(QualifiedCallId::new(8));
+        let mut forms = vec![
+            SExpr::List {
+                values: vec![atom("match"), value.clone(), other.clone()],
+                span: s(),
+            },
+            value.clone(),
+        ];
+
+        mark_qualified_call_occurrences(&mut forms);
+
+        let list = forms[0].as_list().expect("list form");
+        let first = list[1].qualified_call_id().expect("marked value");
+        let existing = list[2]
+            .qualified_call_id()
+            .expect("existing qualified ID remains");
+        let standalone = forms[1]
+            .qualified_call_id()
+            .expect("standalone value is marked");
+        assert_ne!(first, existing);
+        assert_ne!(first, standalone);
+        assert_ne!(existing, standalone);
+        assert_eq!(first, list[1].clone().qualified_call_id().unwrap());
+
+        mark_qualified_call_occurrences(&mut forms);
+        assert_eq!(
+            first,
+            forms[0].as_list().unwrap()[1]
+                .qualified_call_id()
+                .expect("reclassification preserves occurrence")
+        );
     }
 
     fn boolean(v: bool) -> SExpr {

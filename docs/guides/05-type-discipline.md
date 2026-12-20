@@ -188,6 +188,14 @@ constructor occurrence, so another local type with the same case name does
 not become interchangeable. An explicit `:any` subject still needs a source
 fallback.
 
+A qualified zero-field case is a frozen value, so the native compiler can also
+prove the complete local owner family when that exact value initializes an
+immutable binding. Immutable aliases preserve the evidence. This applies to
+the zero-field case only: a fielded case name is a constructor function, and a
+zero-argument call of a zero-field case is invalid. A direct `:any` parameter
+still needs an unguarded fallback because its runtime value may come from
+outside the declared family.
+
 The compiler drops that named-value evidence when the value escapes through a
 call argument, a member-call receiver, an object or array, a property store, or
 a deferred callable capture. Rebinding or other unsupported flows also leave

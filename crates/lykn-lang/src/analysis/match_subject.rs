@@ -76,7 +76,8 @@ pub(super) struct ProducerScope {
     producer_bindings: std::collections::HashMap<String, ProducerBindingId>,
     producer_facts: std::collections::HashMap<ProducerBindingId, ProducerFact>,
     invalidated_value_origins: Rc<RefCell<HashSet<QualifiedCallId>>>,
-    capture_origins: std::collections::HashMap<String, QualifiedCallId>,
+    singleton_representatives: Rc<RefCell<std::collections::HashMap<CaseRef, QualifiedCallId>>>,
+    capture_origins: std::collections::HashMap<String, ProducerFact>,
     pending_captures: std::collections::HashMap<String, Rc<Cell<bool>>>,
     in_deferred_callable: bool,
     opaque_eval: Rc<Cell<bool>>,
@@ -95,6 +96,7 @@ struct ProducerBindingId {
 struct ProducerFact {
     origin: QualifiedCallId,
     case: CaseRef,
+    singleton: bool,
 }
 
 impl ProducerScope {
@@ -110,13 +112,17 @@ impl ProducerScope {
     }
 
     fn producer_fact(&self, name: &str) -> Option<ProducerFact> {
-        let binding = self.producer_bindings.get(name)?;
-        let fact = self.producer_facts.get(binding)?;
+        let fact = self.tracked_producer_fact(name)?;
         (!self
             .invalidated_value_origins
             .borrow()
             .contains(&fact.origin))
-        .then(|| fact.clone())
+        .then_some(fact)
+    }
+
+    fn tracked_producer_fact(&self, name: &str) -> Option<ProducerFact> {
+        let binding = self.producer_bindings.get(name)?;
+        self.producer_facts.get(binding).cloned()
     }
 
     fn install_producer_fact(
@@ -142,11 +148,31 @@ impl ProducerScope {
     }
 
     fn escape_producer(&self, name: &str) {
-        if let Some(fact) = self.producer_fact(name) {
-            self.invalidated_value_origins
-                .borrow_mut()
-                .insert(fact.origin);
+        if let Some(fact) = self.tracked_producer_fact(name) {
+            self.expire_fact(&fact);
         }
+    }
+
+    fn expire_fact(&self, fact: &ProducerFact) {
+        let mut invalidated = self.invalidated_value_origins.borrow_mut();
+        invalidated.insert(fact.origin);
+        if fact.singleton
+            && let Some(origin) = self.singleton_representatives.borrow().get(&fact.case)
+        {
+            invalidated.insert(*origin);
+        }
+    }
+
+    fn singleton_origin(&self, occurrence: QualifiedCallId, case: &CaseRef) -> QualifiedCallId {
+        let invalidated = self.invalidated_value_origins.borrow();
+        let mut representatives = self.singleton_representatives.borrow_mut();
+        if let Some(origin) = representatives.get(case)
+            && !invalidated.contains(origin)
+        {
+            return *origin;
+        }
+        representatives.insert(case.clone(), occurrence);
+        occurrence
     }
 
     fn invalidate_producer(&self, name: impl Into<String>) {
@@ -158,11 +184,10 @@ impl ProducerScope {
         callable.in_deferred_callable = true;
         callable.capture_origins.extend(
             self.producer_bindings
-                .iter()
-                .filter_map(|(name, binding)| {
-                    self.producer_facts
-                        .get(binding)
-                        .map(|fact| (name.clone(), fact.origin))
+                .keys()
+                .filter_map(|name| {
+                    self.tracked_producer_fact(name)
+                        .map(|fact| (name.clone(), fact))
                 })
                 .collect::<std::collections::HashMap<_, _>>(),
         );
@@ -714,7 +739,7 @@ fn visit_surface(
                     );
                     path.truncate(path.len().saturating_sub(2));
                 }
-                observe_storage_escape(value, scope);
+                observe_storage_escape(value, scope, collected, forms);
             }
         }
         SurfaceForm::MultiSwap { clauses, .. } => {
@@ -784,7 +809,7 @@ fn visit_surface(
             );
             path.pop();
             if matches!(form, SurfaceForm::Set { .. }) {
-                observe_storage_escape(value, scope);
+                observe_storage_escape(value, scope, collected, forms);
             }
         }
         SurfaceForm::SetSymbol {
@@ -826,7 +851,7 @@ fn visit_surface(
                 Retention::Executable,
             );
             path.pop();
-            observe_storage_escape(value, scope);
+            observe_storage_escape(value, scope, collected, forms);
         }
         SurfaceForm::ThreadFirst { initial, steps, .. }
         | SurfaceForm::ThreadLast { initial, steps, .. }
@@ -1160,7 +1185,6 @@ fn visit_surface(
             if let Some((receiver, _)) = crate::codegen::names::direct_member_call_parts(head) {
                 scope.escape_producer(receiver);
             }
-            let mut escaped_arguments = Vec::new();
             for (index, arg) in args.iter().enumerate() {
                 path.push(index + 1);
                 visit_expr(
@@ -1174,16 +1198,9 @@ fn visit_surface(
                     Retention::Executable,
                 );
                 path.pop();
-                if arg.name_res() == NameRes::BindingRef
-                    && let Some(name) = arg.as_atom()
-                {
-                    escaped_arguments.push(name.to_owned());
-                } else if is_storage_expression(arg) {
-                    observe_storage_escape(arg, scope);
-                }
             }
-            for name in escaped_arguments {
-                scope.escape_producer(&name);
+            for arg in args {
+                expire_escaped_argument(arg, scope, collected, forms);
             }
             if head.as_form_head() == Some("eval") && !scope.shadowed.contains("eval") {
                 scope.opaque_eval.set(true);
@@ -1810,7 +1827,6 @@ fn visit_expr(
                 observe_callable_capture(receiver, scope);
                 scope.escape_producer(receiver);
             }
-            let mut escaped_arguments = Vec::new();
             for (index, child) in values.iter().enumerate().skip(1) {
                 path.push(index);
                 visit_expr(
@@ -1824,21 +1840,14 @@ fn visit_expr(
                     Retention::Executable,
                 );
                 path.pop();
-                if child.name_res() == NameRes::BindingRef
-                    && let Some(name) = child.as_atom()
-                {
-                    escaped_arguments.push(name.to_owned());
-                } else if is_storage_expression(child) {
-                    observe_storage_escape(child, scope);
-                }
             }
-            for name in escaped_arguments {
-                scope.escape_producer(&name);
+            for child in values.iter().skip(1) {
+                expire_escaped_argument(child, scope, collected, forms);
             }
             if head == Some("set!")
                 && let Some(value) = values.get(2)
             {
-                observe_storage_escape(value, scope);
+                observe_storage_escape(value, scope, collected, forms);
             }
         }
         crate::resolver::ScopePlan::SourceFunction(None)
@@ -2082,12 +2091,6 @@ fn observe_assignment(expression: &SExpr, scope: &mut ProducerScope) {
     let Some(operator) = values.first().and_then(SExpr::as_form_head) else {
         return;
     };
-    if operator == "set!" {
-        if let Some(value) = values.get(2) {
-            observe_storage_escape(value, scope);
-        }
-        return;
-    }
     if !matches!(
         operator,
         "++" | "--"
@@ -2259,7 +2262,7 @@ fn introduce_value_binding(
     forms: &[SurfaceForm],
 ) {
     if is_storage_expression(value) {
-        observe_storage_escape(value, scope);
+        observe_storage_escape(value, scope, collected, forms);
     }
     let candidate = if let Some(name) = value.as_atom()
         && value.name_res() == NameRes::BindingRef
@@ -2275,6 +2278,16 @@ fn introduce_value_binding(
         Some(ProducerFact {
             origin: occurrence,
             case: case.clone(),
+            singleton: false,
+        })
+    } else if let Some(occurrence) = value.qualified_call_id()
+        && let Some(case) = collected.lexical_owners.qualified_value_case(occurrence)
+        && safe_singleton_case(case, forms, collected)
+    {
+        Some(ProducerFact {
+            origin: scope.singleton_origin(occurrence, case),
+            case: case.clone(),
+            singleton: true,
         })
     } else {
         None
@@ -2316,12 +2329,59 @@ fn is_storage_expression(expression: &SExpr) -> bool {
         .is_some_and(|head| matches!(head, "obj" | "object" | "array" | "array-literal"))
 }
 
-fn observe_storage_escape(expression: &SExpr, scope: &mut ProducerScope) {
+fn expire_escaped_argument(
+    expression: &SExpr,
+    scope: &mut ProducerScope,
+    collected: &CollectedAnalysisInputs,
+    forms: &[SurfaceForm],
+) {
     if expression.name_res() == NameRes::BindingRef
         && let Some(name) = expression.as_atom()
         && scope.producer_bindings.contains_key(name)
     {
         scope.escape_producer(name);
+        return;
+    }
+    if let Some(occurrence) = expression.qualified_call_id()
+        && let Some(case) = collected.lexical_owners.qualified_value_case(occurrence)
+        && safe_singleton_case(case, forms, collected)
+    {
+        let fact = ProducerFact {
+            origin: scope.singleton_origin(occurrence, case),
+            case: case.clone(),
+            singleton: true,
+        };
+        scope.expire_fact(&fact);
+        return;
+    }
+    if is_storage_expression(expression) {
+        observe_storage_escape(expression, scope, collected, forms);
+    }
+}
+
+fn observe_storage_escape(
+    expression: &SExpr,
+    scope: &mut ProducerScope,
+    collected: &CollectedAnalysisInputs,
+    forms: &[SurfaceForm],
+) {
+    if expression.name_res() == NameRes::BindingRef
+        && let Some(name) = expression.as_atom()
+        && scope.producer_bindings.contains_key(name)
+    {
+        scope.escape_producer(name);
+        return;
+    }
+    if let Some(occurrence) = expression.qualified_call_id()
+        && let Some(case) = collected.lexical_owners.qualified_value_case(occurrence)
+        && safe_singleton_case(case, forms, collected)
+    {
+        let fact = ProducerFact {
+            origin: scope.singleton_origin(occurrence, case),
+            case: case.clone(),
+            singleton: true,
+        };
+        scope.expire_fact(&fact);
         return;
     }
     let Some(values) = expression.as_list() else {
@@ -2337,7 +2397,7 @@ fn observe_storage_escape(expression: &SExpr, scope: &mut ProducerScope) {
         return;
     }
     for child in values.iter().skip(1) {
-        observe_storage_escape(child, scope);
+        observe_storage_escape(child, scope, collected, forms);
     }
 }
 
@@ -2361,8 +2421,8 @@ fn observe_callable_capture(atom: &str, scope: &mut ProducerScope) {
     let Some(name) = producer_reference_name(atom, scope) else {
         return;
     };
-    if let Some(origin) = scope.capture_origins.get(&name) {
-        scope.invalidated_value_origins.borrow_mut().insert(*origin);
+    if let Some(fact) = scope.capture_origins.get(&name) {
+        scope.expire_fact(fact);
     } else if let Some(captured) = scope.pending_captures.get(&name) {
         captured.set(true);
     }
@@ -2377,18 +2437,43 @@ fn safe_fielded_case(
         .local_types
         .case_field_count(case, forms)
         .is_some_and(|field_count| field_count > 0)
-        && collected
-            .local_types
-            .owner_source_ordinal(&case.owner)
-            .and_then(|ordinal| collected.local_types.declaration_at_forms(forms, ordinal))
-            .is_some_and(|declaration| {
-                !declaration.constructors.iter().any(|constructor| {
-                    constructor
-                        .fields
-                        .iter()
-                        .any(|field| to_js_identifier(&field.name) == "tag")
-                })
+        && safe_case_owner(case, forms, collected)
+}
+
+fn safe_singleton_case(
+    case: &CaseRef,
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+) -> bool {
+    collected.local_types.case_field_count(case, forms) == Some(0)
+        && safe_case_owner(case, forms, collected)
+}
+
+fn safe_case_owner(
+    case: &CaseRef,
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+) -> bool {
+    collected
+        .local_types
+        .owner_source_ordinal(&case.owner)
+        .and_then(|ordinal| collected.local_types.declaration_at_forms(forms, ordinal))
+        .is_some_and(|declaration| {
+            !declaration.constructors.iter().any(|constructor| {
+                constructor
+                    .fields
+                    .iter()
+                    .any(|field| to_js_identifier(&field.name) == "tag")
             })
+        })
+}
+
+fn safe_producer_case(
+    case: &CaseRef,
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+) -> bool {
+    safe_fielded_case(case, forms, collected) || safe_singleton_case(case, forms, collected)
 }
 
 fn introduce_surface_pattern(pattern: &Pattern, scope: &mut ProducerScope) {
@@ -2461,11 +2546,20 @@ fn prove_subject(
     if target.name_res() == NameRes::BindingRef
         && let Some(name) = target.as_atom()
         && let Some(fact) = scope.producer_fact(name)
-        && safe_fielded_case(&fact.case, forms, collected)
+        && safe_producer_case(&fact.case, forms, collected)
     {
         return SubjectProof::Proven {
             owner: fact.case.owner.clone(),
             producer_case: fact.case,
+        };
+    }
+    if let Some(occurrence) = target.qualified_call_id()
+        && let Some(case) = collected.lexical_owners.qualified_value_case(occurrence)
+        && safe_singleton_case(case, forms, collected)
+    {
+        return SubjectProof::Proven {
+            owner: case.owner.clone(),
+            producer_case: case.clone(),
         };
     }
     let Some(values) = target.as_list() else {

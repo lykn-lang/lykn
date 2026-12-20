@@ -107,6 +107,7 @@ pub(super) struct LexicalOwners {
     qualified_calls: Vec<QualifiedCall>,
     qualified_call_cases: HashMap<QualifiedCallId, CaseRef>,
     qualified_values: Vec<QualifiedValue>,
+    qualified_value_cases: HashMap<QualifiedCallId, CaseRef>,
     qualified_patterns: Vec<QualifiedPatternUse>,
     resolved_pattern_cases: HashMap<u64, CaseRef>,
     qualified_pattern_producers: HashMap<u64, (OwnerRef, String)>,
@@ -127,6 +128,7 @@ struct QualifiedCall {
 
 #[derive(Debug)]
 struct QualifiedValue {
+    occurrence: Option<QualifiedCallId>,
     owner: OwnerRef,
     case_spelling: String,
     span: Span,
@@ -178,6 +180,7 @@ impl LexicalOwners {
             qualified_calls: Vec::new(),
             qualified_call_cases: HashMap::new(),
             qualified_values: Vec::new(),
+            qualified_value_cases: HashMap::new(),
             qualified_patterns: Vec::new(),
             resolved_pattern_cases: HashMap::new(),
             qualified_pattern_producers: HashMap::new(),
@@ -197,6 +200,10 @@ impl LexicalOwners {
 
     pub(super) fn qualified_call_case(&self, id: QualifiedCallId) -> Option<&CaseRef> {
         self.qualified_call_cases.get(&id)
+    }
+
+    pub(super) fn qualified_value_case(&self, id: QualifiedCallId) -> Option<&CaseRef> {
+        self.qualified_value_cases.get(&id)
     }
 
     /// Returns the exact module-scope source binding occurrence and, for a
@@ -262,10 +269,8 @@ impl LexicalOwners {
             let Some(owner_name) = local_types.owner_name(&value.owner, forms) else {
                 continue;
             };
-            if local_types
-                .case_for_owner(&value.owner, &value.case_spelling, forms)
-                .is_none()
-            {
+            let Some(case) = local_types.case_for_owner(&value.owner, &value.case_spelling, forms)
+            else {
                 diagnostics.push(qualified_call_diagnostic(
                     format!(
                         "unknown case '{}' for type '{owner_name}'",
@@ -273,6 +278,12 @@ impl LexicalOwners {
                     ),
                     value.span,
                 ));
+                continue;
+            };
+            if local_types.case_field_count(case, forms) == Some(0)
+                && let Some(occurrence) = value.occurrence
+            {
+                self.qualified_value_cases.insert(occurrence, case.clone());
             }
         }
         diagnostics
@@ -552,6 +563,7 @@ impl LexicalOwners {
             return;
         }
         self.qualified_values.push(QualifiedValue {
+            occurrence: expression.qualified_call_id(),
             owner,
             case_spelling: case_spelling.to_owned(),
             span: expression.span(),

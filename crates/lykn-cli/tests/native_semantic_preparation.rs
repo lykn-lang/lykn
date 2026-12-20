@@ -429,6 +429,180 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
 }
 
 #[test]
+fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
+    let complete = [
+        (
+            "direct singleton subject",
+            "(type Reading (Value :number amount) Missing)\n\
+             (console:log (match Reading:Missing\n\
+               ((Reading:Value n) (+ n 1))\n\
+               (Reading:Missing \"empty\")))",
+            b"empty\n".as_slice(),
+        ),
+        (
+            "namespace alias and S02 value alias",
+            "(type Reading (Value :number amount) Missing)\n\
+             (bind family Reading none family:Missing alias none)\n\
+             (console:log (match alias\n\
+               ((Reading:Value n) (+ n 1))\n\
+               (Reading:Missing \"empty\")))",
+            b"empty\n".as_slice(),
+        ),
+    ];
+    for (name, source, expected) in complete {
+        let outcomes: Vec<_> = [false, true]
+            .into_iter()
+            .map(|stripped| (stripped, compile_and_run_statement_let(source, stripped)))
+            .collect();
+        for (stripped, output) in outcomes {
+            assert!(
+                output.status.success(),
+                "complete singleton match {name} failed in stripped={stripped}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert_eq!(output.stdout, expected, "wrong output for {name}");
+        }
+    }
+
+    for (name, source) in [
+        (
+            "direct singleton",
+            "(type Reading (Fault :string reason) Missing)\n\
+             (func inspect :args () :body\n\
+               (console:log (match Reading:Missing (Reading:Missing \"empty\"))))",
+        ),
+        (
+            "immutable alias chain",
+            "(type Reading (Fault :string reason) Missing)\n\
+             (bind source Reading:Missing first source second first)\n\
+             (console:log (match second (Reading:Missing \"empty\")))",
+        ),
+    ] {
+        for stripped in [false, true] {
+            let (checked, compiled) = check_and_compile_named_match(source, stripped);
+            let check_stderr = String::from_utf8_lossy(&checked.stderr);
+            let compile_stderr = String::from_utf8_lossy(&compiled.stderr);
+            assert!(!checked.status.success(), "check accepted {name}");
+            assert!(check_stderr.contains("non-exhaustive match: missing '(Fault _)'"));
+            assert!(!compiled.status.success(), "compile accepted {name}");
+            assert!(compile_stderr.contains("non-exhaustive match: missing '(Fault _)'"));
+        }
+    }
+
+    let foreign = "(type Left (Node :number value) Missing)\n\
+                   (type Right (Node :number value) Missing)\n\
+                   (console:log (match Left:Missing\n\
+                     (Right:Missing \"wrong\")\n\
+                     (_ \"fallback\")))";
+    let (checked, compiled) = check_and_compile_named_match(foreign, false);
+    let check_stderr = String::from_utf8_lossy(&checked.stderr);
+    let compile_stderr = String::from_utf8_lossy(&compiled.stderr);
+    assert!(!checked.status.success());
+    assert!(
+        check_stderr.contains("belongs to a different type; expected a constructor from 'Left'")
+    );
+    assert!(!compiled.status.success());
+    assert!(
+        compile_stderr.contains("belongs to a different type; expected a constructor from 'Left'")
+    );
+
+    let fielded_function = "(type Reading (Value :number amount) Missing)\n\
+                            (bind constructor Reading:Value)\n\
+                            (console:log (match constructor (Reading:Missing \"empty\")))";
+    let (checked, compiled) = check_and_compile_named_match(fielded_function, false);
+    assert!(
+        checked.status.success(),
+        "fielded constructor function was incorrectly proved: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    assert!(compiled.status.success());
+
+    let zero_argument_call = "(type Reading (Value :number amount) Missing)\n\
+                             (console:log (match (Reading:Missing) (Reading:Missing \"empty\")))";
+    let (checked, compiled) = check_and_compile_named_match(zero_argument_call, false);
+    for result in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success());
+        assert!(
+            stderr.contains("zero-field case 'Reading:Missing' is a value and cannot be called"),
+            "zero-argument call did not retain its distinct diagnostic: {stderr}"
+        );
+    }
+
+    let shared = "(type Reading (Value :number amount) Missing)\n\
+                  (func send :args (:any value) :body value)\n\
+                  (bind family Reading first Reading:Missing second family:Missing)\n\
+                  (send first)\n\
+                  (bind newest Reading:Missing)\n\
+                  (console:log (match second (Reading:Missing \"expired\")))\n\
+                  (console:log (match newest (Reading:Missing \"fresh\")))";
+    let (checked, compiled) = check_and_compile_named_match(shared, false);
+    let check_stderr = String::from_utf8_lossy(&checked.stderr);
+    let compile_stderr = String::from_utf8_lossy(&compiled.stderr);
+    assert!(!checked.status.success());
+    assert_eq!(check_stderr.matches("non-exhaustive match").count(), 1);
+    assert!(check_stderr.contains("non-exhaustive match: missing '(Value _)'"));
+    assert!(!compiled.status.success());
+    assert_eq!(compile_stderr.matches("non-exhaustive match").count(), 1);
+    assert!(compile_stderr.contains("non-exhaustive match: missing '(Value _)'"));
+    assert!(
+        check_stderr.contains("7:14: error: non-exhaustive match: missing '(Value _)'"),
+        "wrong match was rejected: {check_stderr}"
+    );
+    assert!(
+        compile_stderr.contains("7:14: error: non-exhaustive match: missing '(Value _)'"),
+        "wrong match was rejected: {compile_stderr}"
+    );
+
+    let reescaped_old_alias = "(type Reading (Value :number amount) Missing)\n\
+                              (func send :args (:any value) :body value)\n\
+                              (bind old Reading:Missing)\n\
+                              (send old)\n\
+                              (bind newest Reading:Missing)\n\
+                              (send old)\n\
+                              (console:log (match newest (Reading:Missing \"fresh\")))";
+    let (checked, compiled) = check_and_compile_named_match(reescaped_old_alias, false);
+    for result in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(
+            result.status.success(),
+            "re-escaping an old alias retained proof of the shared singleton: {stderr}"
+        );
+    }
+
+    let direct_argument_then_match = "(type Reading (Value :number amount) Missing)\n\
+                                     (func send :args (:any value) :body value)\n\
+                                     (bind alias Reading:Missing)\n\
+                                     (send Reading:Missing\n\
+                                       (console:log (match alias\n\
+                                         (Reading:Missing \"seen\"))))";
+    let (checked, compiled) = check_and_compile_named_match(direct_argument_then_match, false);
+    for result in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing '(Value _)'"));
+    }
+
+    let nested_escape_before_match = "(type Reading (Value :number amount) Missing)\n\
+                                      (func send :args (:any value) :body value)\n\
+                                      (bind alias Reading:Missing)\n\
+                                      (send (send alias)\n\
+                                        (console:log (match alias\n\
+                                          (Reading:Missing \"seen\"))))";
+    let (checked, compiled) = check_and_compile_named_match(nested_escape_before_match, false);
+    assert!(
+        checked.status.success(),
+        "completed nested call should expire singleton evidence before later arguments: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    assert!(
+        compiled.status.success(),
+        "completed nested call should expire singleton evidence before later arguments: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+}
+
+#[test]
 fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
     let temp = TempDir::new().expect("create inline export fixture");
     let source = write_source(
