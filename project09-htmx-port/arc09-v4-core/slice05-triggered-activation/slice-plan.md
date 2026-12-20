@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.16"
+version: "1.17"
 ---
 
 # Triggered activation and lifecycle
@@ -592,3 +592,27 @@ Independent source/copy review and fresh exact known-asset/accounted-zero guard
 precede the complete fourteen-case four-mode upstream-first matrix. Stop the
 first unexpected result. Prior positives keep historical attribution. All
 RF/VC and remaining timed/viewport/regression/docs/closing gates stay OPEN.
+
+## Current execution checkpoint — checked-radio oracle stop
+
+2026-12-19 v1.17. Iteration12 returned at clean sourcecf1637e2/tree29f49a5a,
+only the approved guest comparison changed. Focused check/lint and the exact
+successful escalated normal build/fresh module checks passed. The first EPERM
+build and preimage-only checks stay separately recorded. Independent source/
+copy and root06 guard cleared before native execution.
+
+Upstream ESM Y01–Y10 fully passed with original cutoffs/prefixes through18/18.
+Y11's first three checkbox clicks passed. Its first radio click correctly
+sent the checked named value e3-radio=yes, but the backend's route-wide
+four-field identity query predicate returned422. No second radio click,
+Validate, later case or other mode ran. [Stopped handoff](artifacts/ordinary-iteration12-stopped-handoff.md)
+preserves the exact native/static distinctions and prospective two-fixture-
+path boundary: route-specific strict five-field radio oracle in trigger-server,
+plus a real valid/wrong-value discriminator in existing Surface protocol.
+Keep HTML/name/value, host, product and all other oracle strength unchanged.
+
+Root06 is stopped, all32 hashes remain and sourcecf1637e2 is clean. Original
+Y11 health22/21/control46/runs11 and scoped4/3 with failed=false/no retirement
+or holds/timers are preserved. This bounded round is consumed. Further edit,
+test, launch or replay requires explicit Operator disposition. No next prompt
+is issued. Every RF/VC and remaining S05 obligation stays OPEN.
