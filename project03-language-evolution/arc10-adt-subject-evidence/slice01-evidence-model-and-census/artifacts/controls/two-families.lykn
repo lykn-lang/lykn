@@ -1,0 +1,8 @@
+(type Left (Node :number n) Other)
+(type Right (Node :number n) Other)
+(bind family Left)
+(bind original (family:Node 17))
+(bind alias original)
+(console:log (match alias
+  ((Right:Node n) n)
+  (Right:Other 0)))

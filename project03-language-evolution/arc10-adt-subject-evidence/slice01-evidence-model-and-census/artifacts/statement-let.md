@@ -37,12 +37,23 @@ condition. The first wins. This is observable even with a complete match.
 | [Fallback with payload](controls/let-emission-fallback.lykn) | ReferenceError, n undefined | 99 |
 | [Shadowing, genuinely partial](controls/shadow-value.lykn) | ReferenceError, n undefined | unmatched-pattern error |
 | [Expression let](controls/let-emission-expression.lykn) and [block](controls/let-emission-block.lykn) | 29 | 29 |
+| [Sequential namespace alias inside statement let](controls/local-alias-choice.lykn) | ReferenceError, Choice undefined | beta |
+| [Function result let](controls/returned-choice.lykn) | beta | beta |
 
 All these observations concern successfully compiled inputs. Without the
 outer binding the native output declares legacy functions, then refers to
 an undeclared Choice. With it, the native output lacks qualified
 owner/tag comparisons and payload capture inside the statement. These are
 symptoms. Whether they share an implementation cause requires a source trace.
+
+The release's `analysis/lexical_owners.rs` gives a concrete place to start.
+`observe_form` handles top-level bindings via `observe_top_level_bindings`
+and delegates other non-function statements to `observe_surface_children`.
+The latter has no `SurfaceForm::Let` branch and ends in a catch-all.
+Expression let has a separate raw traversal. The match-subject walker
+does visit surface let. Check the owner, pattern and lowering locators
+together before selecting a repair. Top-level grouped bind has its own
+explicit handling and passed the complete control.
 
 ## Replay and exit conditions
 

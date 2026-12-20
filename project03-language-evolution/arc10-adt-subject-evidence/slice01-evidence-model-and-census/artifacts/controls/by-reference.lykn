@@ -1,0 +1,11 @@
+(type Choice (Alpha :number value) Beta)
+(bind x (Choice:Alpha 17))
+(bind y x)
+(set! y:value "new")
+(console:log (match x
+  ((Choice:Alpha n) n)
+  (Choice:Beta "empty")))
+(console:log (Object:is-frozen Choice:Beta)
+             (Object:is-frozen x)
+             (Object:get-own-property-descriptor x "tag")
+             (Object:get-own-property-descriptor x "value"))

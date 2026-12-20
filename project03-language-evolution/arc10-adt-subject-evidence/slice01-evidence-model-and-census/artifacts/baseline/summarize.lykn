@@ -1,0 +1,28 @@
+;; Join actual CLI outcomes by tracked path and extractor block. Preserve
+;; previous rejects independently of any prospective change in coverage.
+(bind directory (get Deno:args 0))
+(func load-json :args (:string file) :returns :any
+  :body (JSON:parse (Deno:read-text-file-sync (template directory "/" file))))
+(bind sources (load-json "source-cli.json")
+      docs (load-json "base-docs/results.json")
+      extraction (load-json "population-doc-report.json")
+      exceptions (array)
+      counts (new Map))
+(func record :args (:string category :string id :number code) :returns :void
+  :body
+  (bind key (template category "-" code))
+  (counts:set key (+ (?? (counts:get key) 0) 1))
+  (if (or (!= code 0) (category:ends-with "-fail"))
+    (exceptions:push (obj :input id :category category :exit code))))
+(for-of unit sources:units
+  (record "language" unit:path unit:exit))
+(for-of unit docs
+  (bind book (not (unit:id:starts-with (template sources:source_root "/"))))
+  (record (template (? book "book-" "source-") unit:kind)
+    (? book (template "book/" (unit:id:slice (+ 1 (unit:id:index-of "/src/"))))
+      (unit:id:slice (+ 1 sources:source_root:length)))
+    unit:exit))
+(console:log "input counts" counts)
+(console:log "documents" extraction:units:length)
+(Deno:write-text-file-sync (template directory "/rejections.json")
+  (JSON:stringify exceptions null 2))

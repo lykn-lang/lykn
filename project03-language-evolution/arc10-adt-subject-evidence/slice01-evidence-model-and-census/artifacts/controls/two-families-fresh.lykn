@@ -1,0 +1,6 @@
+(type Left (Node :number n) Other)
+(type Right (Node :number n) Other)
+(bind family Left)
+(console:log (match (family:Node 17)
+  ((Right:Node n) n)
+  (Right:Other 0)))

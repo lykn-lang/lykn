@@ -1,0 +1,3 @@
+(type Choice (Alpha :number n) (Beta :number n))
+(console:log (match (Choice:Beta 17)
+  ((Choice:Alpha n) n)))

@@ -1,0 +1,16 @@
+(func match-default :args (:any response) :returns :any
+  :body (match response
+          ((obj :code code) code)
+          (_ "default")))
+
+(func match-bind :args (:any response) :returns :any
+  :body (match response
+          ((obj :code code) code)
+          (rest (= rest null))))
+
+(func match-guard :args (:any response) :returns :any
+  :body (match response
+          ((obj :code code) code)
+          (rest :when true "guarded")))
+
+(console:log (match-default null) (match-bind null) (match-guard null))

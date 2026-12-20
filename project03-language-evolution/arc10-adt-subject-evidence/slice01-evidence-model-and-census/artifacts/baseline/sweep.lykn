@@ -1,0 +1,35 @@
+;; Compile extracted documentation with the official CLI in its original
+;; source context. Record every result, including expected-failure inputs.
+(bind root (get Deno:args 0)
+      cli (get Deno:args 1)
+      output (get Deno:args 2)
+      extraction (JSON:parse (Deno:read-text-file-sync (get Deno:args 3)))
+      decoder (new TextDecoder)
+      results (array)
+      ids (new Set)
+      counts (new Map))
+(Deno:mkdir-sync output (obj :recursive true))
+(for-of document extraction:units
+  (bind source document:id)
+  (bind parent (source:slice 0 (source:last-index-of "/")))
+  (for-of fragment document:observation:blocks
+    (bind kind fragment:annotation)
+    (counts:set kind (+ 1 (?? (counts:get kind) 0)))
+    (if (!= fragment:compiler_source null)
+      (do
+        (bind id (template source "#" fragment:number))
+        (if (ids:has id) (throw (new Error (template "Duplicate compiler input " id))))
+        (ids:add id)
+        (bind path (template output "/block-" ids:size))
+        (bind file (template path ".lykn"))
+        (Deno:write-text-file-sync file fragment:compiler_source)
+        (bind command (new Deno:Command cli
+          (obj :args #a("compile" file "--source-context-path" parent "-o" (template path ".js"))
+               :cwd root :stdout "piped" :stderr "piped")))
+        (bind result (command:output-sync))
+        (bind stderr (decoder:decode result:stderr))
+        (results:push (obj :id id :kind kind :exit result:code :stderr stderr))
+        (if (!= result:code 0)
+          (console:log kind result:code id (stderr:slice 0 125)))))))
+(console:log "documents" extraction:units:length "annotations" counts "compiled" results:length)
+(Deno:write-text-file-sync (template output "/results.json") (JSON:stringify results null 2))

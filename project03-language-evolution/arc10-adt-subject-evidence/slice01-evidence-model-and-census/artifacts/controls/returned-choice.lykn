@@ -1,0 +1,7 @@
+(type Choice (Alpha :number value) (Beta :number value))
+(func which :args () :returns :string
+  :body (let (picked (Choice:Beta 29))
+    (match picked
+      ((Choice:Alpha a) "alpha")
+      ((Choice:Beta b) "beta"))))
+(console:log (which))
