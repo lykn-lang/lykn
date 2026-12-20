@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.18"
+version: "1.19"
 ---
 
 # Triggered activation and lifecycle
@@ -632,3 +632,27 @@ both native radio clicks and all matrix ceilings. Focused fresh gates, real
 owned protocol process and independent review precede root's fresh four-mode
 upstream-first matrix. Original positive/failure cutoffs remain. Stop unexpected
 results. Every RF/VC and remaining S05 closing obligation stays OPEN.
+
+## Current execution checkpoint — E4 fixture label stop
+
+2026-12-20 v1.19. Iteration13 returned as clean source82eb5c2f/treed9579dba,
+exactly the two authorized fixture files. Strict radio query and real yes200/
+no422 protocol/count proof passed with focused fresh gates. Setup read-grant
+failure and transcript/process metadata limits stay separately preserved.
+Independent source/copy/protocol review and root07 guard cleared before IAB.
+
+Upstream ESM R01–R11 passed through23/23 applications, including both real
+named-radio GET200s. R12's three trusted clicks showed losing silence, one
+winner GET200 and later-source silence, then Validate failed the E4 predicate.
+The producer349 labels the first-peer bubble e4-first-bubble, but consumer1163
+expects e4-first with phase3. The [stopped handoff](artifacts/ordinary-iteration13-stopped-handoff.md)
+preserves the narrow one-consumer-string proposal, all phase/count/oracle
+strength, observed/static distinction and unprinted private-row limitation.
+No native full capture-order or candidate result is inferred. No patch or
+next prompt is issued.
+
+Original R12 totals24/24/control51/runs12, scoped1/1/ordinal0, failed=true/
+failureRetirements1 with no holds/timers/errors are retained. Root07 is stopped,
+all32 hashes intact and source82eb5c2f clean. R13/R14 and the other three modes
+are unrun. This bounded approval is consumed. Further edit or replay requires
+Operator disposition. Every RF/VC and other S05 obligation remains OPEN.
