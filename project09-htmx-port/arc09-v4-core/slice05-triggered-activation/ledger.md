@@ -155,3 +155,12 @@ rows. R12 total24/24/scoped1/1/failureRetirements1, root07 stopped/32 hashes
 intact/source clean. R13/R14 and other modes unrun, approval consumed. No
 further source edit/replay/prompt is authorized without Operator disposition.
 All RF/VC and remaining S05 obligations stay OPEN.
+
+Operator approves the exact one-literal E4 expected-label proposal.
+[Iteration14](cc-prompt-iteration14.md) changes only peer-bubble's expected
+e4-first to e4-first-bubble in existing host source82eb5c2f. Same original
+selected distinct roles, no cap reset. Preserve phase/count/assertion strength
+and all native actions. Verify exact unchanged real-protocol inputs and retain
+its limits without rerun, then focused host gates/independent review/fresh
+known-route guard/full four-mode upstream-first root-only IAB. No replay before
+readiness or later correction is authorized. Every RF/VC stays OPEN.
