@@ -222,3 +222,14 @@ receipts/wire/quiet/terminal evidence. All owned processes stopped exit1,
 listeners absent/32 hashes0/source29588dc9 clean. Continue planned timed/load
 work within existing Arc09 authority after its precise prompt. All RF/VC and
 other S05 obligations remain OPEN, with no cap reset or early S06 activation.
+
+Initial timed/load [iteration16](cc-prompt-iteration16.md) is issued after
+ordinary acceptance c8fc1808. The binding
+[14-case contract](artifacts/timed-load-contract.md) supplies exact stimuli,
+markup/request/response/DOM/count/quiet identities and startup observation.
+Only eight verified-new trigger-timed-* fixture paths may change, baseline
+29588dc9. Existing S04 timing-* and accepted ordinary/product inputs remain.
+Independent preissue design review found no remaining material contradiction.
+Actual source/lint/build/emitted/real-protocol and frozen14-row materialization
+review precede root-only fresh four-mode IAB. This is initial planned proof,
+not a correction-cap reset. All RF/VC and later gates remain OPEN.
