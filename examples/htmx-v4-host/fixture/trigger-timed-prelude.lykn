@@ -65,8 +65,13 @@
       (if (and (not saved) (= phase "config"))
         (do
           (bind original-raw (if ctx:response ctx:response:raw null))
+          (bind startup-load? (or (= (source-name source) "tt-load-immediate")
+            (= (source-name source) "tt-load-delayed")))
           (bind original (obj :ctx ctx :request ctx:request :source source
-            :sourceId (source-name source) :sourceEvent ctx:sourceEvent :raw original-raw))
+            :sourceId (source-name source) :sourceEvent ctx:sourceEvent :raw original-raw
+            :startupLoadType (if startup-load? ctx:sourceEvent:type null)
+            :startupLoadTargetNull (if startup-load? (= ctx:sourceEvent:target null) false)
+            :startupLoadCurrentTargetNull (if startup-load? (= ctx:sourceEvent:currentTarget null) false)))
           (refs:set ctx original)
           (source-events:set ctx ctx:sourceEvent)) null)
       (if (= phase "config")
