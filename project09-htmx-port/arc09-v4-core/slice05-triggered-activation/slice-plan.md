@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.17"
+version: "1.18"
 ---
 
 # Triggered activation and lifecycle
@@ -616,3 +616,19 @@ Y11 health22/21/control46/runs11 and scoped4/3 with failed=false/no retirement
 or holds/timers are preserved. This bounded round is consumed. Further edit,
 test, launch or replay requires explicit Operator disposition. No next prompt
 is issued. Every RF/VC and remaining S05 obligation stays OPEN.
+
+## Current assignment — approved strict radio-query recovery
+
+Operator explicitly approved the exact two-path fixture proposal from
+planningf57ddaff. [Iteration13](cc-prompt-iteration13.md) is active on clean
+sourcecf1637e2/tree29f49a5a, same original explicit Sol6.1/high CDC and
+distinct Luna6/high author/CRC. This is one distinct bounded authorization,
+no cap reset or later corrective authority. Root remains sole IAB operator.
+
+Only trigger-server.lykn's exact radio-route fifth field and the existing
+trigger-protocol.lykn real registered yes200/no422 proof may change. Preserve
+all other query/identity/header/body/counter predicates, host/HTML/product,
+both native radio clicks and all matrix ceilings. Focused fresh gates, real
+owned protocol process and independent review precede root's fresh four-mode
+upstream-first matrix. Original positive/failure cutoffs remain. Stop unexpected
+results. Every RF/VC and remaining S05 closing obligation stays OPEN.
