@@ -1,0 +1,8 @@
+(type Packet (Yes :number n) No)
+(bind events (array))
+(let (family Packet
+      (array (default x (family:Yes (events:push "default")))) #a()
+      (array (default y (family:Yes (events:push "dead")))) #a(family:No))
+  (console:log (match x ((family:Yes n) n) (_ 0))
+               (match y (family:No "empty") (_ "wrong"))
+               events:length))

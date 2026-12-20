@@ -1,0 +1,14 @@
+(type Left (Node :number value) Empty)
+(type Right (Node :number value) Empty)
+(bind picks (array)
+      foreign (Right:Node 8)
+      family Left)
+(let (value (family:Node (picks:push "once")))
+  (console:log (match value
+    ((family:Node k) :when (> k 1) "wrong")
+    ((family:Node n) (template "own " n))
+    (_ "miss")))
+  (console:log (match foreign
+    ((family:Node n) "incorrect owner")
+    (_ "foreign"))))
+(console:log picks:length)

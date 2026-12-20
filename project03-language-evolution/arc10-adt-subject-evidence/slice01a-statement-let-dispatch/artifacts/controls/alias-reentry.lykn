@@ -1,0 +1,8 @@
+(type Choice (Alpha :number v) (Beta :number v))
+(bind Family Choice)
+(let (First Family
+      Family (obj :Beta Number)
+      plain (Family:Beta "5")
+      picked (First:Beta 9))
+  (console:log plain (match picked ((First:Alpha x) 0) ((First:Beta y) y))))
+(console:log (match (Family:Beta 42) ((Choice:Alpha x) 0) ((Choice:Beta y) y)))

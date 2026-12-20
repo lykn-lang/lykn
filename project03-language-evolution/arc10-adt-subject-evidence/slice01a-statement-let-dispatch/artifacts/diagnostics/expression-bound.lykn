@@ -1,0 +1,2 @@
+(type Motion (Step :number count) Stop)
+(console:log (let (move (Motion:Step 2)) (match move ((Motion:Step a) a))))

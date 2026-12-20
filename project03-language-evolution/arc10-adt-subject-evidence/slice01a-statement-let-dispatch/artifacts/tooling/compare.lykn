@@ -1,0 +1,60 @@
+;; Compare the same inputs in the same source context, including failures.
+(bind before (get Deno:args 0)
+      after (get Deno:args 1)
+      issues (array)
+      counts (new Map))
+(func count :args (:string key) :returns :void
+  :body (counts:set key (+ 1 (?? (counts:get key) 0))))
+(func load-json :args (:string root :string leaf) :returns :any
+  :body (JSON:parse (Deno:read-text-file-sync (template root "/" leaf ".json"))))
+(func record :args (:string id :string field) :returns :void
+  :body (issues:push (obj :id id :field field)))
+(func normalize :args (:string root :string text) :returns :string
+  :body (-> text (:replace-all (template root "/base-docs/") "<block>/")
+                 (:trim-end)))
+(func compare-stream :args (:string id :string label :string a :string b) :returns :void
+  :body
+  (bind left (normalize before a) right (normalize after b))
+  (if (!= left right)
+    (do
+      ;; Diagnostic groups can be emitted in different order. Keep suggestions
+      ;; attached to their parent and preserve duplicates and source locations.
+      (bind group-separator (new RegExp "\\n(?=[^ \\t\\n])" "g")
+            old-groups (-> left (:split group-separator) (:sort))
+            new-groups (-> right (:split group-separator) (:sort)))
+      (if (= (JSON:stringify old-groups) (JSON:stringify new-groups))
+        (count (template label "-reordered"))
+        (record id label)))))
+(func compare-rows :args (:string kind :array prior :array later) :returns :void
+  :body
+  (bind seen (new Set))
+  (if (!= prior:length later:length) (throw (new Error (template kind " population changed"))))
+  (for-of pair (prior:entries)
+    (bind index (get pair 0) a (get pair 1) b (get later index))
+    (if (or (!= a:id b:id) (seen:has a:id)) (throw (new Error (template "input drift " a:id))))
+    (seen:add a:id)
+    (count kind)
+    (if (!= a:exit b:exit) (record a:id "exit"))
+    (compare-stream a:id (template kind "-stderr") a:stderr b:stderr)
+    (if (= kind "source")
+      (do
+        (if (!= a:sha256 b:sha256) (record a:id "source hash"))
+        (compare-stream a:id "source-stdout" a:stdout b:stdout))
+      (do
+        (if (!= a:kind b:kind) (record a:id "annotation"))
+        (bind stem (template "/base-docs/block-" (+ index 1)))
+        (for-of ext (if (and (= a:exit 0) (= b:exit 0)) #a(".lykn" ".js") #a(".lykn"))
+          (bind name (template stem ext)
+                left (Deno:read-text-file-sync (template before name))
+                right (Deno:read-text-file-sync (template after name)))
+          (count ext)
+          (if (!= left right) (record a:id ext)))))))
+(bind original (load-json before "source-cli")
+      candidate (load-json after "source-cli"))
+(if (!= original:project_json_sha256 candidate:project_json_sha256)
+  (throw (new Error "project config drift")))
+(compare-rows "source" original:units candidate:units)
+(compare-rows "docs" (load-json before "base-docs/results") (load-json after "base-docs/results"))
+(console:log counts "differences" issues:length)
+(Deno:write-text-file-sync (template after "/changes.json") (JSON:stringify issues null 2))
+(if (> issues:length 0) (Deno:exit 1))

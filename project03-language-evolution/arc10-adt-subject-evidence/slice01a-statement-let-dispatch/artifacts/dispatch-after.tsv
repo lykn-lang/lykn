@@ -1,0 +1,43 @@
+fixture	route	check	compile	run	actual	expected	pass
+active-choice	checked	0	0	0	"beta"	"beta"	true
+active-choice	stripped	0	0	0	"beta"	"beta"	true
+active-choice	public	-	0	0	"beta"	"beta"	true
+active-fallback	checked	0	0	0	"fallback"	"fallback"	true
+active-fallback	stripped	0	0	0	"fallback"	"fallback"	true
+active-fallback	public	-	0	0	"fallback"	"fallback"	true
+scoped-choice	checked	0	0	0	"beta"	"beta"	true
+scoped-choice	stripped	0	0	0	"beta"	"beta"	true
+scoped-choice	public	-	0	0	"beta"	"beta"	true
+scoped-fallback	checked	0	0	0	"fallback"	"fallback"	true
+scoped-fallback	stripped	0	0	0	"fallback"	"fallback"	true
+scoped-fallback	public	-	0	0	"fallback"	"fallback"	true
+let-emission-keepalive-complete	checked	0	0	0	"29"	"29"	true
+let-emission-keepalive-complete	stripped	0	0	0	"29"	"29"	true
+let-emission-keepalive-complete	public	-	0	0	"29"	"29"	true
+let-emission-fallback	checked	0	0	0	"99"	"99"	true
+let-emission-fallback	stripped	0	0	0	"99"	"99"	true
+let-emission-fallback	public	-	0	0	"99"	"99"	true
+shadow-value	checked	0	0	1	"error: Uncaught (in promise) Error: match: no matching pattern"	"match: no matching pattern"	true
+shadow-value	stripped	0	0	1	"error: Uncaught (in promise) Error: match: no matching pattern"	"match: no matching pattern"	true
+shadow-value	public	-	0	1	"error: Uncaught (in promise) Error: match: no matching pattern"	"match: no matching pattern"	true
+let-emission-expression	checked	0	0	0	"29"	"29"	true
+let-emission-expression	stripped	0	0	0	"29"	"29"	true
+let-emission-expression	public	-	0	0	"29"	"29"	true
+let-emission-block	checked	0	0	0	"29"	"29"	true
+let-emission-block	stripped	0	0	0	"29"	"29"	true
+let-emission-block	public	-	0	0	"29"	"29"	true
+local-alias-choice	checked	0	0	0	"beta"	"beta"	true
+local-alias-choice	stripped	0	0	0	"beta"	"beta"	true
+local-alias-choice	public	-	0	0	"beta"	"beta"	true
+returned-choice	checked	0	0	0	"beta"	"beta"	true
+returned-choice	stripped	0	0	0	"beta"	"beta"	true
+returned-choice	public	-	0	0	"beta"	"beta"	true
+guarded-same-name	checked	0	0	0	"own 1\nforeign\n1"	"own 1\nforeign\n1"	true
+guarded-same-name	stripped	0	0	0	"own 1\nforeign\n1"	"own 1\nforeign\n1"	true
+guarded-same-name	public	-	0	0	"own 1\nforeign\n1"	"own 1\nforeign\n1"	true
+default-inner	checked	0	0	0	"1 empty 1"	"1 empty 1"	true
+default-inner	stripped	0	0	0	"1 empty 1"	"1 empty 1"	true
+default-inner	public	-	0	0	"1 empty 1"	"1 empty 1"	true
+alias-reentry	checked	0	0	0	"5 9\n42"	"5 9\n42"	true
+alias-reentry	stripped	0	0	0	"5 9\n42"	"5 9\n42"	true
+alias-reentry	public	-	0	0	"5 9\n42"	"5 9\n42"	true

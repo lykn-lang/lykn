@@ -1,0 +1,4 @@
+(import "lang/mod.js" (lykn))
+(for-of source Deno:args
+  (bind text (Deno:read-text-file-sync source))
+  (Deno:write-text-file-sync (template source ".public.js") (lykn text)))

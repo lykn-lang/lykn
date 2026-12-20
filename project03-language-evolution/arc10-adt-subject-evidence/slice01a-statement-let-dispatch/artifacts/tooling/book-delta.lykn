@@ -1,0 +1,37 @@
+;; The paired chapter should add exactly one compiler input. Compare the
+;; compiler-visible text of every other example, retaining its own context.
+(bind original (JSON:parse (Deno:read-text-file-sync (get Deno:args 0)))
+      current (JSON:parse (Deno:read-text-file-sync (get Deno:args 1)))
+      root (get Deno:args 2)
+      prior (new Map)
+      additions (array))
+(func blocks :args (:any unit) :returns :array
+  :body (unit:observation:blocks:filter (fn (:any b) (!= b:compiler_source null))))
+(for-of unit original:units
+  (for-of block (blocks unit)
+    (bind id (template unit:id "#" block:number))
+    (if (prior:has id) (throw (new Error (template "duplicate " id))))
+    (prior:set id block)))
+(if (!= prior:size 975) (throw (new Error "incorrect input population")))
+(for-of unit current:units
+  (for-of block (blocks unit)
+    (bind id (template unit:id "#" block:number)
+          old (prior:get id))
+    (if old
+      (do
+        (if (or (!= old:compiler_source block:compiler_source) (!= old:annotation block:annotation))
+          (throw (new Error (template "existing block changed " id))))
+        (prior:delete id))
+      (do
+        (if (not (unit:id:ends-with "/part2/chapter10/6-match-expression.md"))
+          (throw (new Error (template "unexpected example " id))))
+        (additions:push block:compiler_source)
+        (console:log "new input" id block:annotation)))))
+(if (or (!= prior:size 0) (!= additions:length 1) (!= original:units:length current:units:length))
+  (throw (new Error "unexpected Book delta")))
+(bind code (get additions 0)
+      alternate (code:replace "(Delivery:Shipped parcel-code)" "(Delivery:Collected parcel-code)"))
+(if (= code alternate) (throw (new Error "exercise would be identical")))
+(Deno:write-text-file-sync (template root "/shipped.lykn") code)
+(Deno:write-text-file-sync (template root "/collected.lykn") alternate)
+(console:log "975 original inputs preserved, 1 new example plus its exercise")
