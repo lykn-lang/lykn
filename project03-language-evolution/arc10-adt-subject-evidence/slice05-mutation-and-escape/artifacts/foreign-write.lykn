@@ -1,0 +1,15 @@
+(type Reading (Value :number amount) Missing)
+(func overwrite :args (:any data) :body (set! data:amount "changed"))
+(func display :args (:number n) :returns :string :body (template "value " n))
+(bind x (Reading:Value 23) alias x)
+(overwrite alias)
+(try
+  (console:log (match x
+    ((Reading:Value n) (display n))
+    (Reading:Missing "empty")
+    (_ "not a reading")))
+  (catch problem (console:log problem:message)))
+(console:log (match x
+  ((Reading:Value n) (if (= (typeof n) "number") (display n) "invalid amount"))
+  (Reading:Missing "empty")
+  (_ "not a reading")))

@@ -1,0 +1,6 @@
+(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(bind x (Reading:Value 23) y (Reading:Value 41))
+(send (if true x (obj :tag "Value")))
+(console:log (match x ((Reading:Value n) n)))
+(console:log (match y ((Reading:Value n) n) (Reading:Missing 0)))
