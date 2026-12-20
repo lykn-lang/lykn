@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.22"
+version: "1.23"
 ---
 
 # Triggered activation and lifecycle
@@ -713,3 +713,25 @@ precede a fresh full four-mode upstream-first root-only IAB matrix. Retain
 unchanged backend protocol only by exact source/output/HTML identities. No
 other source correction, runtime/startup change or replay before release is
 authorized. All RF/VC and other S05/Arc09 acceptance obligations remain OPEN.
+
+## Ordinary native batch independently accepted
+
+Iteration15 source29588dc9/normalc110a0d0 and exact root09 passed the full
+four-mode ordinary matrix: all56 actual fresh browser cases, each mode
+27/27/67/14 and all14 original strict app prefixes. Independent CRC reconciled
+all56 views/prefixes, browser primaries, detailed wire and terminal boundaries.
+Candidate ESM E4 now passes with owner after-init0 through the approved ready
+catch-up, while the other modes show after-init1. All three trusted actions,
+one winner GET200 and complete predicate remain. Private phase tuples remain
+unprinted. All four processes stopped,32 post-stop hashes0 and source clean.
+[Batch acceptance](artifacts/ordinary-iteration15-native-matrix-acceptance.md)
+and [independent matrix receipt](artifacts/ordinary-iteration15-native-matrix-crc.md)
+preserve all positives/failures and explicit evidence limits.
+
+This accepts the ordinary batch, with no review-cap reset or S05 close. The
+planned timed/poll/load and viewport fixtures, affected ESM predecessor lanes,
+package/docs/finalmake and whole-owner acceptance remain binding. Continue
+within Arc09 using actual new trigger-timed-* files for the next planned
+initial fixture tranche. Existing timing-* S04 and accepted ordinary inputs
+remain intact. No new implementation prompt or source mutation is issued by
+this checkpoint alone. Every RF/VC stays OPEN until its complete acceptance.
