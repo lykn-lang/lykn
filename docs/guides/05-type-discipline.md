@@ -180,6 +180,21 @@ matched value. A direct `:any` parameter can also receive a value outside
 the ADT, so its source match needs an unguarded fallback. Adding a local
 variant is checked in those proved closed matches.
 
+For a named subject, the native compiler can prove the complete local owner family
+when an immutable `bind`, grouped `bind`, or sequential `let` value comes
+directly from a qualified, fielded constructor. Simple immutable aliases keep
+that evidence in their lexical scope. The proof follows the binding and
+constructor occurrence, so another local type with the same case name does
+not become interchangeable. An explicit `:any` subject still needs a source
+fallback.
+
+The compiler drops that named-value evidence when the value escapes through a
+call argument, a member-call receiver, an object or array, a property store, or
+a deferred callable capture. Rebinding or other unsupported flows also leave
+the subject unproved. In those cases the source match remains responsible for
+handling every runtime value; a missing runtime case still throws. Payload
+reads and writes do not establish or remove owner membership.
+
 ---
 
 ## ID-05: Use `:pre`/`:post` Contracts for Domain Constraints

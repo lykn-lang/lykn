@@ -1,4 +1,5 @@
 use crate::reader::source_loc::Span;
+use std::num::NonZeroU64;
 
 /// Name-resolution tag carried *in* an atom (DD-61 §A1, "resolve once").
 ///
@@ -58,19 +59,42 @@ pub struct AtomData {
     /// after macro expansion. Clones preserve the occurrence through nested
     /// classification and emission.
     qualified_pattern: Option<QualifiedPatternId>,
+    /// Per-unit identity assigned to a qualified call head after expansion.
+    /// Clones preserve the exact call occurrence for lexical owner resolution.
+    qualified_call: Option<QualifiedCallId>,
 }
 
 /// Identity for one qualified pattern occurrence in one expanded source unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(crate) struct QualifiedPatternId(u64);
+pub(crate) struct QualifiedPatternId(NonZeroU64);
 
 impl QualifiedPatternId {
     pub(crate) fn new(value: u64) -> Self {
-        Self(value)
+        Self(
+            NonZeroU64::new(value.checked_add(1).expect("qualified pattern ID overflow"))
+                .expect("qualified pattern IDs start at zero"),
+        )
     }
 
     pub(crate) fn value(self) -> u64 {
-        self.0
+        self.0.get() - 1
+    }
+}
+
+/// Identity for one qualified value or constructor-call head in expanded Source.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) struct QualifiedCallId(NonZeroU64);
+
+impl QualifiedCallId {
+    pub(crate) fn new(value: u64) -> Self {
+        Self(
+            NonZeroU64::new(value.checked_add(1).expect("qualified call ID overflow"))
+                .expect("qualified call IDs start at zero"),
+        )
+    }
+
+    pub(crate) fn value(self) -> u64 {
+        self.0.get() - 1
     }
 }
 
@@ -298,6 +322,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: false,
             qualified_pattern: None,
+            qualified_call: None,
         })
     }
 
@@ -312,6 +337,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: true,
             qualified_pattern: None,
+            qualified_call: None,
         })
     }
 
@@ -327,6 +353,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: false,
             qualified_pattern: None,
+            qualified_call: None,
         })
     }
 
@@ -342,6 +369,7 @@ impl SExpr {
             kernel_escape: false,
             compiler_undefined: false,
             qualified_pattern: None,
+            qualified_call: None,
         })
     }
 
@@ -369,6 +397,19 @@ impl SExpr {
     pub(crate) fn qualified_pattern_id(&self) -> Option<QualifiedPatternId> {
         match self {
             SExpr::Atom(atom) => atom.qualified_pattern,
+            _ => None,
+        }
+    }
+
+    pub(crate) fn mark_qualified_call(&mut self, id: QualifiedCallId) {
+        if let SExpr::Atom(atom) = self {
+            atom.qualified_call = Some(id);
+        }
+    }
+
+    pub(crate) fn qualified_call_id(&self) -> Option<QualifiedCallId> {
+        match self {
+            SExpr::Atom(atom) => atom.qualified_call,
             _ => None,
         }
     }

@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::{
     ast::{
-        sexpr::{AnnotationOccurrenceId, SExpr},
+        sexpr::{AnnotationOccurrenceId, QualifiedCallId, SExpr},
         surface::{ArrayParamElement, DestructuredField, ParamShape, SurfaceForm, TypeAnnotation},
     },
     binding::{BindingKind, binding_names_in_pattern, binding_occurrences, kernel_param_names},
@@ -105,6 +105,7 @@ pub(super) struct LexicalOwners {
     root_bindings: HashMap<String, RootBindingFact>,
     capture_qualified_calls: bool,
     qualified_calls: Vec<QualifiedCall>,
+    qualified_call_cases: HashMap<QualifiedCallId, CaseRef>,
     qualified_values: Vec<QualifiedValue>,
     qualified_patterns: Vec<QualifiedPatternUse>,
     resolved_pattern_cases: HashMap<u64, CaseRef>,
@@ -116,6 +117,7 @@ pub(super) struct LexicalOwners {
 
 #[derive(Debug)]
 struct QualifiedCall {
+    occurrence: Option<QualifiedCallId>,
     owner: OwnerRef,
     case_spelling: String,
     argument_count: usize,
@@ -174,6 +176,7 @@ impl LexicalOwners {
             root_bindings: HashMap::new(),
             capture_qualified_calls,
             qualified_calls: Vec::new(),
+            qualified_call_cases: HashMap::new(),
             qualified_values: Vec::new(),
             qualified_patterns: Vec::new(),
             resolved_pattern_cases: HashMap::new(),
@@ -192,6 +195,10 @@ impl LexicalOwners {
         self.resolved_pattern_producers.get(&id)
     }
 
+    pub(super) fn qualified_call_case(&self, id: QualifiedCallId) -> Option<&CaseRef> {
+        self.qualified_call_cases.get(&id)
+    }
+
     /// Returns the exact module-scope source binding occurrence and, for a
     /// direct namespace alias, its independently resolved ADT owner.
     pub(super) fn root_binding(&self, name: &str) -> Option<(usize, Span, Option<&OwnerRef>)> {
@@ -206,7 +213,7 @@ impl LexicalOwners {
     }
 
     pub(super) fn validate_qualified_calls(
-        &self,
+        &mut self,
         local_types: &LocalTypes,
         forms: &[SurfaceForm],
     ) -> Vec<Diagnostic> {
@@ -245,6 +252,10 @@ impl LexicalOwners {
                     ),
                     call.span,
                 ));
+            } else if !call.has_spread
+                && let Some(occurrence) = call.occurrence
+            {
+                self.qualified_call_cases.insert(occurrence, case.clone());
             }
         }
         for value in &self.qualified_values {
@@ -503,6 +514,7 @@ impl LexicalOwners {
             return;
         }
         self.qualified_calls.push(QualifiedCall {
+            occurrence: head.qualified_call_id(),
             owner,
             case_spelling: case_spelling.to_owned(),
             argument_count: args.len(),

@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use crate::ast::sexpr::{AnnotationOccurrenceId, QualifiedPatternId, SExpr};
+use crate::ast::sexpr::{AnnotationOccurrenceId, QualifiedCallId, QualifiedPatternId, SExpr};
 use crate::ast::surface::*;
 use crate::binding::{
     BindingKind, BindingOccurrence, binding_names_in_pattern, bindings_introduced,
@@ -40,6 +40,63 @@ fn closest_kernel_form(name: &str) -> Option<&'static str> {
         }
     }
     if best_dist <= 2 { best } else { None }
+}
+
+/// Assign stable per-unit identities to qualified call heads after expansion.
+/// The marker follows cloned source through classification into owner analysis.
+pub(crate) fn mark_qualified_call_occurrences(forms: &mut [SExpr]) {
+    fn existing_max(expression: &SExpr) -> Option<u64> {
+        match expression {
+            SExpr::Atom(_) => expression.qualified_call_id().map(QualifiedCallId::value),
+            SExpr::List { values, .. } => values.iter().filter_map(existing_max).max(),
+            SExpr::Cons { car, cdr, .. } => {
+                existing_max(car).into_iter().chain(existing_max(cdr)).max()
+            }
+            _ => None,
+        }
+    }
+
+    fn walk(expression: &mut SExpr, next: &mut u64) {
+        match expression {
+            SExpr::List { values, .. } => {
+                let head_name = values
+                    .first()
+                    .and_then(SExpr::as_form_head)
+                    .unwrap_or_default();
+                if matches!(head_name, "quote" | "quasiquote" | "syntax-quote")
+                    || head_name.starts_with("kernel:")
+                {
+                    return;
+                }
+                if let Some(head) = values.first_mut()
+                    && direct_member_call_parts(head).is_some()
+                    && head.qualified_call_id().is_none()
+                {
+                    head.mark_qualified_call(QualifiedCallId::new(*next));
+                    *next = next.checked_add(1).expect("qualified call ID overflow");
+                }
+                for child in values {
+                    walk(child, next);
+                }
+            }
+            SExpr::Cons { car, cdr, .. } => {
+                walk(car, next);
+                walk(cdr, next);
+            }
+            _ => {}
+        }
+    }
+
+    let mut next = forms
+        .iter()
+        .filter_map(existing_max)
+        .max()
+        .map_or(0, |max| {
+            max.checked_add(1).expect("qualified call ID overflow")
+        });
+    for form in forms {
+        walk(form, &mut next);
+    }
 }
 
 /// Assign stable per-unit identities to qualified pattern heads after macro

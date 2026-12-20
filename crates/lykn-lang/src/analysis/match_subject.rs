@@ -12,7 +12,7 @@ use std::{
 
 use crate::analysis::pattern::{DeconPattern, deconstruct_pattern};
 use crate::ast::{
-    sexpr::{NameRes, SExpr},
+    sexpr::{NameRes, QualifiedCallId, SExpr},
     surface::{MatchClause, Pattern, SurfaceForm},
 };
 use crate::codegen::names::to_js_identifier;
@@ -73,16 +73,80 @@ pub(super) struct MatchObservation {
 pub(super) struct ProducerScope {
     shadowed: HashSet<String>,
     explicit_any_formals: HashSet<String>,
+    producer_bindings: std::collections::HashMap<String, ProducerBindingId>,
+    producer_facts: std::collections::HashMap<ProducerBindingId, ProducerFact>,
+    invalidated_value_origins: Rc<RefCell<HashSet<QualifiedCallId>>>,
+    capture_origins: std::collections::HashMap<String, QualifiedCallId>,
+    pending_captures: std::collections::HashMap<String, Rc<Cell<bool>>>,
+    in_deferred_callable: bool,
     opaque_eval: Rc<Cell<bool>>,
     invalidated_producers: Rc<RefCell<HashSet<String>>>,
     deferred_callables: Vec<HashSet<String>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct ProducerBindingId {
+    root: usize,
+    path: Vec<usize>,
+    slot: usize,
+}
+
+#[derive(Clone, Debug)]
+struct ProducerFact {
+    origin: QualifiedCallId,
+    case: CaseRef,
 }
 
 impl ProducerScope {
     pub(super) fn shadow(&mut self, name: impl Into<String>) {
         let name = name.into();
         self.explicit_any_formals.remove(&name);
+        self.capture_origins.remove(&name);
+        self.pending_captures.remove(&name);
+        if let Some(binding) = self.producer_bindings.remove(&name) {
+            self.producer_facts.remove(&binding);
+        }
         self.shadowed.insert(name);
+    }
+
+    fn producer_fact(&self, name: &str) -> Option<ProducerFact> {
+        let binding = self.producer_bindings.get(name)?;
+        let fact = self.producer_facts.get(binding)?;
+        (!self
+            .invalidated_value_origins
+            .borrow()
+            .contains(&fact.origin))
+        .then(|| fact.clone())
+    }
+
+    fn install_producer_fact(
+        &mut self,
+        name: &str,
+        binding: ProducerBindingId,
+        fact: ProducerFact,
+    ) {
+        if !self
+            .invalidated_value_origins
+            .borrow()
+            .contains(&fact.origin)
+        {
+            self.producer_facts.insert(binding.clone(), fact);
+            self.producer_bindings.insert(name.to_owned(), binding);
+        }
+    }
+
+    fn is_completed_producer_binding(&self, name: &str, root: usize, path: &[usize]) -> bool {
+        self.producer_bindings
+            .get(name)
+            .is_some_and(|binding| binding.root == root && binding.path.as_slice() == path)
+    }
+
+    fn escape_producer(&self, name: &str) {
+        if let Some(fact) = self.producer_fact(name) {
+            self.invalidated_value_origins
+                .borrow_mut()
+                .insert(fact.origin);
+        }
     }
 
     fn invalidate_producer(&self, name: impl Into<String>) {
@@ -91,9 +155,35 @@ impl ProducerScope {
 
     fn callable_scope(&self) -> Self {
         let mut callable = self.clone();
+        callable.in_deferred_callable = true;
+        callable.capture_origins.extend(
+            self.producer_bindings
+                .iter()
+                .filter_map(|(name, binding)| {
+                    self.producer_facts
+                        .get(binding)
+                        .map(|fact| (name.clone(), fact.origin))
+                })
+                .collect::<std::collections::HashMap<_, _>>(),
+        );
+        callable.producer_bindings.clear();
+        callable.producer_facts.clear();
+        if let Some(declarations) = self.deferred_callables.last() {
+            for name in declarations {
+                callable
+                    .pending_captures
+                    .entry(name.clone())
+                    .or_insert_with(|| Rc::new(Cell::new(false)));
+            }
+        }
         for declarations in &self.deferred_callables {
             callable.shadowed.extend(declarations.iter().cloned());
             for name in declarations {
+                callable.capture_origins.remove(name);
+                callable
+                    .pending_captures
+                    .entry(name.clone())
+                    .or_insert_with(|| Rc::new(Cell::new(false)));
                 callable.explicit_any_formals.remove(name);
             }
         }
@@ -195,6 +285,13 @@ pub(super) fn observe_forms(
     for form in forms {
         shadow_surface_declaration(form, &mut module_scope);
     }
+    for form in forms {
+        for name in surface_declared_names(form) {
+            module_scope
+                .pending_captures
+                .insert(name, Rc::new(Cell::new(false)));
+        }
+    }
     for (root_ordinal, form) in forms.iter().enumerate() {
         let visitor = VisitContext {
             root: root_ordinal,
@@ -208,7 +305,9 @@ pub(super) fn observe_forms(
             &visitor,
             &mut observations,
         );
-        shadow_surface_declaration(form, &mut module_scope);
+        if !surface_binding_is_visited(form) {
+            shadow_surface_declaration(form, &mut module_scope);
+        }
     }
     if module_scope.opaque_eval.get() {
         for observation in &mut observations {
@@ -251,6 +350,14 @@ pub(super) fn observe_forms(
         }
     }
     observations
+}
+
+fn surface_binding_is_visited(form: &SurfaceForm) -> bool {
+    match form {
+        SurfaceForm::Bind { .. } | SurfaceForm::BindGroup { .. } => true,
+        SurfaceForm::Export { inner, .. } => surface_binding_is_visited(inner),
+        _ => false,
+    }
 }
 
 struct VisitContext<'a> {
@@ -331,6 +438,7 @@ fn visit_surface(
             }
         }
         SurfaceForm::Bind { name, value, .. } => {
+            let binding_path = path.clone();
             path.push(2);
             visit_expr(
                 value,
@@ -346,10 +454,11 @@ fn visit_surface(
             path.push(1);
             visit_pattern_expressions(name, root, path, scope, forms, collected, out);
             path.pop();
-            introduce_raw_pattern(name, scope);
+            introduce_value_binding(name, value, root, &binding_path, 0, scope, collected, forms);
         }
         SurfaceForm::BindGroup { bindings, .. } => {
             for (index, binding) in bindings.iter().enumerate() {
+                let binding_path = path.clone();
                 path.extend([1, index, 2]);
                 visit_expr(
                     &binding.value,
@@ -365,7 +474,16 @@ fn visit_surface(
                 path.extend([1, index, 1]);
                 visit_pattern_expressions(&binding.name, root, path, scope, forms, collected, out);
                 path.truncate(path.len().saturating_sub(3));
-                introduce_raw_pattern(&binding.name, scope);
+                introduce_value_binding(
+                    &binding.name,
+                    &binding.value,
+                    root,
+                    &binding_path,
+                    index,
+                    scope,
+                    collected,
+                    forms,
+                );
             }
         }
         SurfaceForm::Let { bindings, body, .. } => {
@@ -395,7 +513,16 @@ fn visit_surface(
                     out,
                 );
                 path.truncate(path.len().saturating_sub(2));
-                introduce_raw_pattern(&binding.name, &mut let_scope);
+                introduce_value_binding(
+                    &binding.name,
+                    &binding.value,
+                    root,
+                    path,
+                    index,
+                    &mut let_scope,
+                    collected,
+                    forms,
+                );
             }
             path.push(2);
             visit_sequence(
@@ -584,6 +711,7 @@ fn visit_surface(
                     );
                     path.truncate(path.len().saturating_sub(2));
                 }
+                observe_storage_escape(value, scope);
             }
         }
         SurfaceForm::MultiSwap { clauses, .. } => {
@@ -652,6 +780,9 @@ fn visit_surface(
                 Retention::Executable,
             );
             path.pop();
+            if matches!(form, SurfaceForm::Set { .. }) {
+                observe_storage_escape(value, scope);
+            }
         }
         SurfaceForm::SetSymbol {
             obj, key, value, ..
@@ -692,6 +823,7 @@ fn visit_surface(
                 Retention::Executable,
             );
             path.pop();
+            observe_storage_escape(value, scope);
         }
         SurfaceForm::ThreadFirst { initial, steps, .. }
         | SurfaceForm::ThreadLast { initial, steps, .. }
@@ -1022,6 +1154,10 @@ fn visit_surface(
                 Retention::Executable,
             );
             path.pop();
+            if let Some((receiver, _)) = crate::codegen::names::direct_member_call_parts(head) {
+                scope.escape_producer(receiver);
+            }
+            let mut escaped_arguments = Vec::new();
             for (index, arg) in args.iter().enumerate() {
                 path.push(index + 1);
                 visit_expr(
@@ -1035,6 +1171,16 @@ fn visit_surface(
                     Retention::Executable,
                 );
                 path.pop();
+                if arg.name_res() == NameRes::BindingRef
+                    && let Some(name) = arg.as_atom()
+                {
+                    escaped_arguments.push(name.to_owned());
+                } else if is_storage_expression(arg) {
+                    observe_storage_escape(arg, scope);
+                }
+            }
+            for name in escaped_arguments {
+                scope.escape_producer(&name);
             }
             if head.as_form_head() == Some("eval") && !scope.shadowed.contains("eval") {
                 scope.opaque_eval.set(true);
@@ -1289,6 +1435,13 @@ fn visit_sequence<'a>(
         }
     }
     scope.deferred_callables.push(deferred);
+    if let Some(declarations) = scope.deferred_callables.last() {
+        for name in declarations {
+            scope
+                .pending_captures
+                .insert(name.clone(), Rc::new(Cell::new(false)));
+        }
+    }
     for (index, expression) in expressions.enumerate() {
         path.push(index);
         visit_expr(
@@ -1303,7 +1456,9 @@ fn visit_sequence<'a>(
         for binding in crate::resolver::enclosing_declaration_sites_if(expression, &|name| {
             scope.shadowed.contains(name)
         }) {
-            scope.shadow(binding.name);
+            if !scope.is_completed_producer_binding(&binding.name, root, path) {
+                scope.shadow(binding.name);
+            }
         }
         path.pop();
     }
@@ -1321,6 +1476,11 @@ fn visit_expr(
     out: &mut Vec<MatchObservation>,
     retention: Retention,
 ) {
+    if scope.in_deferred_callable
+        && let Some(atom) = expression.as_atom()
+    {
+        observe_callable_capture(atom, scope);
+    }
     if retention == Retention::RawPatternExpression {
         observe_raw_default_assignment(expression, scope);
         let first_observation = out.len();
@@ -1471,8 +1631,9 @@ fn visit_expr(
         }
         crate::resolver::ScopePlan::GroupedBind { slots } => {
             let mut binding_scope = scope.clone();
-            for slot in slots {
-                if let Some(value) = values.get(slot.value_index) {
+            for (pair, slot) in slots.into_iter().enumerate() {
+                let value = values.get(slot.value_index);
+                if let Some(value) = value {
                     path.push(slot.value_index);
                     visit_expr(
                         value,
@@ -1486,7 +1647,7 @@ fn visit_expr(
                     );
                     path.pop();
                 }
-                if let Some(pattern) = values.get(slot.name_index) {
+                if let (Some(pattern), Some(value)) = (values.get(slot.name_index), value) {
                     path.push(slot.name_index);
                     visit_pattern_expressions(
                         pattern,
@@ -1498,15 +1659,25 @@ fn visit_expr(
                         out,
                     );
                     path.pop();
-                    introduce_raw_pattern(pattern, &mut binding_scope);
+                    introduce_value_binding(
+                        pattern,
+                        value,
+                        root,
+                        path,
+                        pair,
+                        &mut binding_scope,
+                        collected,
+                        forms,
+                    );
                 }
             }
         }
         crate::resolver::ScopePlan::ScopedLet { slots } => {
             if let Some(items) = values.get(1).and_then(SExpr::as_list) {
                 let mut let_scope = scope.clone();
-                for slot in slots {
-                    if let Some(value) = items.get(slot.value_index) {
+                for (pair, slot) in slots.into_iter().enumerate() {
+                    let value = items.get(slot.value_index);
+                    if let Some(value) = value {
                         path.extend([1, slot.value_index]);
                         visit_expr(
                             value,
@@ -1520,7 +1691,7 @@ fn visit_expr(
                         );
                         path.truncate(path.len().saturating_sub(2));
                     }
-                    if let Some(pattern) = items.get(slot.name_index) {
+                    if let (Some(pattern), Some(value)) = (items.get(slot.name_index), value) {
                         path.extend([1, slot.name_index]);
                         visit_pattern_expressions(
                             pattern,
@@ -1532,7 +1703,16 @@ fn visit_expr(
                             out,
                         );
                         path.truncate(path.len().saturating_sub(2));
-                        introduce_raw_pattern(pattern, &mut let_scope);
+                        introduce_value_binding(
+                            pattern,
+                            value,
+                            root,
+                            path,
+                            pair,
+                            &mut let_scope,
+                            collected,
+                            forms,
+                        );
                     }
                 }
                 visit_sequence(
@@ -1620,6 +1800,14 @@ fn visit_expr(
                 );
                 path.pop();
             }
+            if let Some((receiver, _)) = values
+                .first()
+                .and_then(|head| crate::codegen::names::direct_member_call_parts(head))
+            {
+                observe_callable_capture(receiver, scope);
+                scope.escape_producer(receiver);
+            }
+            let mut escaped_arguments = Vec::new();
             for (index, child) in values.iter().enumerate().skip(1) {
                 path.push(index);
                 visit_expr(
@@ -1633,6 +1821,21 @@ fn visit_expr(
                     Retention::Executable,
                 );
                 path.pop();
+                if child.name_res() == NameRes::BindingRef
+                    && let Some(name) = child.as_atom()
+                {
+                    escaped_arguments.push(name.to_owned());
+                } else if is_storage_expression(child) {
+                    observe_storage_escape(child, scope);
+                }
+            }
+            for name in escaped_arguments {
+                scope.escape_producer(&name);
+            }
+            if head == Some("set!")
+                && let Some(value) = values.get(2)
+            {
+                observe_storage_escape(value, scope);
             }
         }
         crate::resolver::ScopePlan::SourceFunction(None)
@@ -1869,13 +2072,19 @@ fn is_direct_eval(expression: &SExpr, scope: &ProducerScope) -> bool {
         && !scope.shadowed.contains("eval")
 }
 
-fn observe_assignment(expression: &SExpr, scope: &ProducerScope) {
+fn observe_assignment(expression: &SExpr, scope: &mut ProducerScope) {
     let Some(values) = expression.as_list() else {
         return;
     };
     let Some(operator) = values.first().and_then(SExpr::as_form_head) else {
         return;
     };
+    if operator == "set!" {
+        if let Some(value) = values.get(2) {
+            observe_storage_escape(value, scope);
+        }
+        return;
+    }
     if !matches!(
         operator,
         "++" | "--"
@@ -1966,6 +2175,37 @@ fn shadow_surface_declaration(form: &SurfaceForm, scope: &mut ProducerScope) {
     }
 }
 
+fn surface_declared_names(form: &SurfaceForm) -> Vec<String> {
+    match form {
+        SurfaceForm::Bind { name, .. } => {
+            crate::binding::binding_names_in_pattern(name, crate::binding::BindingKind::Bind)
+                .into_iter()
+                .filter(|site| site.kind.shadows_values())
+                .map(|site| site.name)
+                .collect()
+        }
+        SurfaceForm::BindGroup { bindings, .. } => bindings
+            .iter()
+            .flat_map(|binding| {
+                crate::binding::binding_names_in_pattern(
+                    &binding.name,
+                    crate::binding::BindingKind::Bind,
+                )
+            })
+            .filter(|site| site.kind.shadows_values())
+            .map(|site| site.name)
+            .collect(),
+        SurfaceForm::Func { name, .. } | SurfaceForm::Genfunc { name, .. } => {
+            vec![name.clone()]
+        }
+        SurfaceForm::Class { name, .. } => name.as_atom().map(str::to_owned).into_iter().collect(),
+        SurfaceForm::Async { inner, .. } | SurfaceForm::Export { inner, .. } => {
+            surface_declared_names(inner)
+        }
+        _ => Vec::new(),
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn visit_pattern_expressions(
     pattern: &SExpr,
@@ -2002,6 +2242,150 @@ fn introduce_raw_pattern(pattern: &SExpr, scope: &mut ProducerScope) {
             scope.shadow(site.name);
         }
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn introduce_value_binding(
+    pattern: &SExpr,
+    value: &SExpr,
+    root: usize,
+    path: &[usize],
+    slot: usize,
+    scope: &mut ProducerScope,
+    collected: &CollectedAnalysisInputs,
+    forms: &[SurfaceForm],
+) {
+    if is_storage_expression(value) {
+        observe_storage_escape(value, scope);
+    }
+    let candidate = if let Some(name) = value.as_atom()
+        && value.name_res() == NameRes::BindingRef
+    {
+        scope.producer_fact(name)
+    } else if let Some(occurrence) = value
+        .as_list()
+        .and_then(|values| values.first())
+        .and_then(SExpr::qualified_call_id)
+        && let Some(case) = collected.lexical_owners.qualified_call_case(occurrence)
+        && safe_fielded_case(case, forms, collected)
+    {
+        Some(ProducerFact {
+            origin: occurrence,
+            case: case.clone(),
+        })
+    } else {
+        None
+    };
+
+    let Some(name) = pattern.as_atom().filter(|name| *name != "_") else {
+        introduce_raw_pattern(pattern, scope);
+        return;
+    };
+    let captured_forward = scope
+        .pending_captures
+        .get(name)
+        .is_some_and(|captured| captured.get());
+    introduce_raw_pattern(pattern, scope);
+    if let Some(candidate) = candidate {
+        if captured_forward {
+            scope
+                .invalidated_value_origins
+                .borrow_mut()
+                .insert(candidate.origin);
+        }
+        scope.install_producer_fact(
+            name,
+            ProducerBindingId {
+                root,
+                path: path.to_vec(),
+                slot,
+            },
+            candidate,
+        );
+    }
+}
+
+fn is_storage_expression(expression: &SExpr) -> bool {
+    expression
+        .as_list()
+        .and_then(|values| values.first())
+        .and_then(SExpr::as_form_head)
+        .is_some_and(|head| matches!(head, "obj" | "object" | "array" | "array-literal"))
+}
+
+fn observe_storage_escape(expression: &SExpr, scope: &mut ProducerScope) {
+    if expression.name_res() == NameRes::BindingRef
+        && let Some(name) = expression.as_atom()
+        && scope.producer_bindings.contains_key(name)
+    {
+        scope.escape_producer(name);
+        return;
+    }
+    let Some(values) = expression.as_list() else {
+        return;
+    };
+    let Some(head) = values.first().and_then(SExpr::as_form_head) else {
+        return;
+    };
+    if matches!(
+        head,
+        "quote" | "quasiquote" | "syntax-quote" | "fn" | "function" | "function*"
+    ) {
+        return;
+    }
+    for child in values.iter().skip(1) {
+        observe_storage_escape(child, scope);
+    }
+}
+
+fn producer_reference_name(atom: &str, scope: &ProducerScope) -> Option<String> {
+    scope
+        .producer_bindings
+        .keys()
+        .map(String::as_str)
+        .chain(scope.capture_origins.keys().map(String::as_str))
+        .chain(scope.pending_captures.keys().map(String::as_str))
+        .find(|name| {
+            atom == *name
+                || atom
+                    .strip_prefix(*name)
+                    .is_some_and(|suffix| suffix.starts_with(':'))
+        })
+        .map(str::to_owned)
+}
+
+fn observe_callable_capture(atom: &str, scope: &mut ProducerScope) {
+    let Some(name) = producer_reference_name(atom, scope) else {
+        return;
+    };
+    if let Some(origin) = scope.capture_origins.get(&name) {
+        scope.invalidated_value_origins.borrow_mut().insert(*origin);
+    } else if let Some(captured) = scope.pending_captures.get(&name) {
+        captured.set(true);
+    }
+}
+
+fn safe_fielded_case(
+    case: &CaseRef,
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+) -> bool {
+    collected
+        .local_types
+        .case_field_count(case, forms)
+        .is_some_and(|field_count| field_count > 0)
+        && collected
+            .local_types
+            .owner_source_ordinal(&case.owner)
+            .and_then(|ordinal| collected.local_types.declaration_at_forms(forms, ordinal))
+            .is_some_and(|declaration| {
+                !declaration.constructors.iter().any(|constructor| {
+                    constructor
+                        .fields
+                        .iter()
+                        .any(|field| to_js_identifier(&field.name) == "tag")
+                })
+            })
 }
 
 fn introduce_surface_pattern(pattern: &Pattern, scope: &mut ProducerScope) {
@@ -2069,6 +2453,16 @@ fn prove_subject(
         return SubjectProof::Proven {
             owner: producer_case.owner.clone(),
             producer_case: producer_case.clone(),
+        };
+    }
+    if target.name_res() == NameRes::BindingRef
+        && let Some(name) = target.as_atom()
+        && let Some(fact) = scope.producer_fact(name)
+        && safe_fielded_case(&fact.case, forms, collected)
+    {
+        return SubjectProof::Proven {
+            owner: fact.case.owner.clone(),
+            producer_case: fact.case,
         };
     }
     let Some(values) = target.as_list() else {
@@ -2388,6 +2782,34 @@ mod tests {
         let resolved = resolver::resolve(&parsed);
         let forms = classifier::classify(&resolved).expect("source classifies");
         super::super::analyze(forms)
+    }
+
+    #[test]
+    fn strict_fielded_binding_carries_qualified_owner_to_its_match() {
+        let source = "(type Choice (Alpha :number value) (Beta :number value))\n\
+                     (func partial :args () :returns :any :body\n\
+                       (do (bind selected (Choice:Beta 29))\n\
+                           (match selected ((Choice:Alpha value) value))))";
+        let parsed = reader::read(source).expect("source parses");
+        let resolved = resolver::resolve(&parsed);
+        let forms = classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("source classifies");
+        let collected = super::super::collect_analysis_inputs(&forms, true);
+        let observations = observe_forms(&forms, &collected);
+        let proof = observations
+            .iter()
+            .find(|observation| matches!(observation.proof, SubjectProof::Proven { .. }))
+            .map(|observation| &observation.proof);
+        assert!(
+            proof.is_some(),
+            "qualified fielded binding did not carry an owner fact: {observations:?}"
+        );
     }
 
     #[test]

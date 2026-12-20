@@ -51,6 +51,20 @@ fn compile_and_run_statement_let(source: &str, stripped: bool) -> Output {
     )
 }
 
+fn check_and_compile_named_match(source: &str, stripped: bool) -> (Output, Output) {
+    let temp = TempDir::new().expect("create named-match fixture");
+    let input = write_source(&temp, "named-match.lykn", source);
+    let checked = execute(cli().current_dir(temp.path()).arg("check").arg(&input));
+    let output = temp.path().join("named-match.js");
+    let mut compile = cli();
+    compile.current_dir(temp.path()).arg("compile").arg(&input);
+    if stripped {
+        compile.arg("--strip-assertions");
+    }
+    let compiled = execute(compile.arg("-o").arg(output));
+    (checked, compiled)
+}
+
 fn semantic_errors() -> [(&'static str, &'static str); 2] {
     [
         (
@@ -212,6 +226,194 @@ fn statement_let_dispatch_and_scope_are_preserved_in_both_modes() {
                 output.stdout, expected,
                 "wrong statement-let {name} output in stripped={stripped}"
             );
+        }
+    }
+}
+
+#[test]
+fn named_fielded_values_require_complete_owner_family_in_retained_positions() {
+    let cases = [
+        (
+            "alpha selected",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func partial :args () :returns :any :body\n\
+               (do (bind selected (Choice:Alpha 17))\n\
+                   (match selected ((Choice:Alpha value) value))))",
+        ),
+        (
+            "beta selected",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func partial :args () :returns :any :body\n\
+               (do (bind selected (Choice:Beta 29))\n\
+                   (match selected ((Choice:Alpha value) value))))",
+        ),
+        (
+            "transitive aliases",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func partial :args () :returns :any :body\n\
+               (do (bind selected (Choice:Beta 29))\n\
+                   (bind first selected second first)\n\
+                   (match second ((Choice:Alpha value) value))))",
+        ),
+        (
+            "scoped let aliases",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func partial :args () :returns :any :body\n\
+               (let (selected (Choice:Beta 29) first selected second first)\n\
+                 (match second ((Choice:Alpha value) value))))",
+        ),
+        (
+            "call argument position",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func partial :args () :returns :any :body\n\
+               (do (bind selected (Choice:Beta 29))\n\
+                   (console:log (match selected ((Choice:Alpha value) value)))))",
+        ),
+        (
+            "initializer position",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func partial :args () :returns :any :body\n\
+               (do (bind selected (Choice:Beta 29))\n\
+                   (bind result (match selected ((Choice:Alpha value) value)))\n\
+                   result))",
+        ),
+        (
+            "explicit return position",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func partial :args () :returns :any :body\n\
+               (do (bind selected (Choice:Beta 29))\n\
+                   (return (match selected ((Choice:Alpha value) value)))))",
+        ),
+    ];
+
+    for (name, source) in cases {
+        for stripped in [false, true] {
+            let (checked, compiled) = check_and_compile_named_match(source, stripped);
+            let check_stderr = String::from_utf8_lossy(&checked.stderr);
+            let compile_stderr = String::from_utf8_lossy(&compiled.stderr);
+            assert!(
+                !checked.status.success(),
+                "check accepted {name}: {check_stderr}"
+            );
+            assert!(
+                check_stderr.contains("non-exhaustive match: missing '(Beta _)'"),
+                "missing exact full-family diagnostic for {name}: {check_stderr}"
+            );
+            assert!(
+                !compiled.status.success(),
+                "compile accepted {name} in stripped={stripped}: {compile_stderr}"
+            );
+            assert!(
+                compile_stderr.contains("non-exhaustive match: missing '(Beta _)'"),
+                "missing exact compile diagnostic for {name} in stripped={stripped}: {compile_stderr}"
+            );
+            assert!(compiled.stdout.is_empty());
+        }
+    }
+}
+
+#[test]
+fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
+    let cases = [
+        (
+            "local parameter shadow preserves the outer alias",
+            true,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind value (Choice:Alpha 17) alias value)\n\
+             (func ignored :args (:any value) :body 0)\n\
+             (console:log (match alias ((Choice:Alpha n) n)))",
+        ),
+        (
+            "stored object expires its aliases",
+            false,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind value (Choice:Alpha 17) alias value)\n\
+             (bind box (obj :selected value))\n\
+             (console:log (match alias ((Choice:Alpha n) n)))",
+        ),
+        (
+            "existing deferred capture expires its origin",
+            false,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind value (Choice:Alpha 17) alias value)\n\
+             (func hold :args () :body value)\n\
+             (console:log (match alias ((Choice:Alpha n) n)))",
+        ),
+        (
+            "forward deferred capture expires its origin",
+            false,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func hold :args () :body value)\n\
+             (bind value (Choice:Alpha 17) alias value)\n\
+             (console:log (match alias ((Choice:Alpha n) n)))",
+        ),
+        (
+            "qualified member read in stored closure captures origin",
+            false,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind value (Choice:Alpha 17) alias value)\n\
+             (bind callback (fn () value:value))\n\
+             (console:log (match alias ((Choice:Alpha n) n)))",
+        ),
+        (
+            "qualified member call in stored closure captures origin",
+            false,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind value (Choice:Alpha 17) alias value)\n\
+             (bind callback (fn () (value:to-string)))\n\
+             (console:log (match alias ((Choice:Alpha n) n)))",
+        ),
+        (
+            "nested forward local does not shadow outer alias",
+            true,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind value (Choice:Alpha 17) alias value)\n\
+             (func outer :args () :body\n\
+               (func hold :args () :body value)\n\
+               (bind value (Choice:Beta 29))\n\
+               0)\n\
+             (console:log (match alias ((Choice:Alpha n) n)))",
+        ),
+        (
+            "direct first argument escapes after later arguments evaluate",
+            true,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func sink :args (:any ignored :any selected) :body selected)\n\
+             (bind value (Choice:Alpha 17))\n\
+             (console:log (sink value (match value ((Choice:Alpha n) n))))",
+        ),
+        (
+            "completed nested escape invalidates the following argument",
+            false,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func sink :args (:any ignored :any selected) :body selected)\n\
+             (func escape :args (:any selected) :body 0)\n\
+             (bind value (Choice:Alpha 17))\n\
+             (console:log (sink (escape value) (match value ((Choice:Alpha n) n))))",
+        ),
+    ];
+
+    for (name, expect_diagnostic, source) in cases {
+        for stripped in [false, true] {
+            let (checked, compiled) = check_and_compile_named_match(source, stripped);
+            let check_stderr = String::from_utf8_lossy(&checked.stderr);
+            let compile_stderr = String::from_utf8_lossy(&compiled.stderr);
+            assert_eq!(
+                checked.status.success(),
+                !expect_diagnostic,
+                "unexpected check result for {name}: {check_stderr}"
+            );
+            assert_eq!(
+                compiled.status.success(),
+                !expect_diagnostic,
+                "unexpected compile result for {name} in stripped={stripped}: {compile_stderr}"
+            );
+            if expect_diagnostic {
+                assert!(
+                    check_stderr.contains("non-exhaustive match: missing '(Beta _)'")
+                        && compile_stderr.contains("non-exhaustive match: missing '(Beta _)'")
+                );
+            }
         }
     }
 }

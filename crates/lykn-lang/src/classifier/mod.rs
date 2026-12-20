@@ -33,6 +33,7 @@ pub fn classify_with_options(
     // occurrence identity without changing reader-facing syntax.
     let mut prepared = forms.to_vec();
     if opts.strict && !opts.kernel_only {
+        forms::mark_qualified_call_occurrences(&mut prepared);
         forms::mark_qualified_pattern_occurrences(&mut prepared);
         forms::mark_annotation_occurrences(&mut prepared);
     }
