@@ -491,7 +491,7 @@ fn emit_form_inner(
             vec![list(vec![
                 atom("="),
                 emit_expr(target, ctx, registry),
-                emit_expr(value, ctx, registry),
+                emit_in_context(value, ExprContext::Value, ctx, registry),
             ])]
         }
         SurfaceForm::SetSymbol {
@@ -502,10 +502,10 @@ fn emit_form_inner(
                 atom("="),
                 list(vec![
                     atom("get"),
-                    emit_expr(obj, ctx, registry),
-                    emit_expr(key, ctx, registry),
+                    emit_in_context(obj, ExprContext::Value, ctx, registry),
+                    emit_in_context(key, ExprContext::Value, ctx, registry),
                 ]),
-                emit_expr(value, ctx, registry),
+                emit_in_context(value, ExprContext::Value, ctx, registry),
             ])]
         }
         SurfaceForm::ThreadFirst { initial, steps, .. } => {
@@ -3734,9 +3734,12 @@ fn emit_swap(
 ) -> SExpr {
     let target_val = resolve_cell_target(target, ctx, registry);
 
-    let mut call_args = vec![emit_expr(func, ctx, registry), target_val.clone()];
+    let mut call_args = vec![
+        emit_in_context(func, ExprContext::Value, ctx, registry),
+        target_val.clone(),
+    ];
     for arg in extra_args {
-        call_args.push(emit_expr(arg, ctx, registry));
+        call_args.push(emit_in_context(arg, ExprContext::Value, ctx, registry));
     }
 
     list(vec![atom("="), target_val, list(call_args)])
@@ -3749,7 +3752,11 @@ fn emit_reset(
     registry: &TypeRegistry,
 ) -> SExpr {
     let target_val = resolve_cell_target(target, ctx, registry);
-    list(vec![atom("="), target_val, emit_expr(value, ctx, registry)])
+    list(vec![
+        atom("="),
+        target_val,
+        emit_in_context(value, ExprContext::Value, ctx, registry),
+    ])
 }
 
 // ---------------------------------------------------------------------------
@@ -9254,6 +9261,29 @@ mod tests {
             assert_eq!(values[1].as_atom(), Some("counter:value"));
         } else {
             panic!("expected list");
+        }
+    }
+
+    #[test]
+    fn single_mutation_rhs_and_operands_use_value_context() {
+        let sources = [
+            "(reset! holder (if true 7 9))",
+            "(set! holder:value (if true 7 9))",
+            "(set-symbol! holder key (if true 7 9))",
+            "(swap! holder updater (if true 7 9))",
+        ];
+        for source in sources {
+            let forms = crate::reader::read(source).expect("mutation source reads");
+            let form =
+                crate::classifier::classify_expr(&forms[0]).expect("mutation source classifies");
+            let mut context = ctx();
+            let emitted = emit_form(&form, &mut context, &reg()).expect("mutation emits");
+            let javascript = crate::codegen::emit_module_js(&emitted).expect("JavaScript emits");
+            assert!(
+                !javascript.contains("= if ("),
+                "conditional RHS remained a statement in {source}: {javascript}"
+            );
+            assert_eq!(context.expr_context, ExprContext::Statement);
         }
     }
 

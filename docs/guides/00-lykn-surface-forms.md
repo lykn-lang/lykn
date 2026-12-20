@@ -232,6 +232,10 @@ points.
 (reset! counter 0)
 ```
 
+Single mutation forms accept value expressions in their operand positions, so
+conditionals and scoped computations can produce the value being written.
+Only the selected conditional branch runs.
+
 **multi-set!** — apply related ordinary field writes in order:
 
 ```lykn
