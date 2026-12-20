@@ -123,3 +123,14 @@ other oracle/action/ceiling stay intact. Focused raw gates and independent
 source/copy/known-route guard precede a fresh full four-mode upstream-first
 matrix. Stop unexpected results. No other edit or later repair is authorized.
 All RF/VC and other S05 acceptance obligations remain OPEN.
+
+Iteration12 sourcecf1637e2/normalc58d10e3 changed only the approved comparison.
+Actual focused gates and independent source/copy/guard cleared, with initial
+EPERM and stale-output checks preserved separately. Upstream ESM Y01–Y10
+fully passed through18/18. Y11 three checkbox requests passed, then correct
+first checked-radio e3-radio=yes was rejected422 by the four-query-field
+backend oracle. Scoped4/3, global22/21, failed=false, no retirement/holds/timers.
+No second radio/Validate/later case/mode. [Stopped handoff](artifacts/ordinary-iteration12-stopped-handoff.md)
+proposes only strict radio-route query and real Surface protocol valid/wrong-
+value checks. No implementation or replay is issued. Root06 stopped/source
+clean/32 hashes intact, approval consumed, all RF/VC OPEN pending disposition.
