@@ -293,3 +293,18 @@ phase/generation/retained-ref readback and whole emission checks before freeze.
 Original CRC pre-dispatch review confirms source-grounded coherence. No source
 change, served check or native action is claimed by issue. Existing input and
 backend evidence remains qualified. All RF/VC and final obligations stay OPEN.
+
+Iteration18 returned 256e3599/tree a2b44828, clean exact one host path. Actual
+timed output ab297…f92c was independently bound after an ordinary-output
+inspection was disclosed/excluded. Fresh actual timed gates and served graph
+passed. [CRC](artifacts/timed-load-iteration18-source-readiness-crc.md) verifies
+the five approved proofs and 14 rows. The false-PASS claim is withdrawn.
+[Addendum](artifacts/timed-load-iteration18-init-api-cleanup-addendum.md) adds
+the real init API oracle mismatch and failure-cleanup startup guest re-init.
+Real terminal-continuation/lockout gaps remain at awaited views/held effects.
+[Handoff](artifacts/timed-load-iteration18-stopped-handoff.md) retains exact
+scope/evidence and the [one host-only proposal](artifacts/timed-load-iteration18-host-recovery-proposal.md)
+with full effect register/first-case audit. All 32 copied inputs remain intact,
+isolated 8192 retired, and all native timed/guard work NEVER ran. Preserved cap
+requires Operator disposition. No source correction, next prompt, integration,
+push, S06 or Arc04 is authorized. Every RF/VC/final gate remains OPEN.
