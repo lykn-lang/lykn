@@ -1,0 +1,12 @@
+(bind input (?? (get Deno:args 0) "target/observations.json"))
+(bind observations (JSON:parse (Deno:read-text-file-sync input)))
+(for-of item observations
+  (console:log item:name)
+  (for-of row item:routes
+    (console:log row:route "compile" row:compile:code
+      "run" (if row:run row:run:code "none")
+      "out" (if row:run (JSON:stringify row:run:out) ""))
+    (if (!= row:compile:code 0)
+      (console:log (get (row:compile:err:split "\n") 0)))
+    (if (and row:run (!= row:run:code 0))
+      (console:log (get (row:run:err:split "\n") 0)))))

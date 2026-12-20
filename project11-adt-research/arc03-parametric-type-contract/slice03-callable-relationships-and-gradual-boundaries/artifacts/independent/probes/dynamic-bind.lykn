@@ -1,0 +1,3 @@
+(func identity :args (:any value) :returns :any :body value)
+(bind :number count (identity "bad"))
+(console:log count)

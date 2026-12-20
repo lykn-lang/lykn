@@ -2733,3 +2733,15 @@ where the active named owner rejects it. This concerns unsupported
 syntax that a proposed application form would occupy. It does not
 establish a defect in a valid generic program. Require an explicit
 migration policy and test the negative controls before changing it.
+
+## D-2612-FHED — list-shaped function names panic in the native binder
+
+2026-12-20 · Probe · Kind: bug · Severity guess: medium now, high for
+callable syntax migration. Status: routed to
+[Project11 Arc05 PG-01/05](../project11-adt-research/arc05-parametric-callables-and-modules/ledger.md)
+for the Project03 compiler intake. On `c2fdff16` change just `f` to
+`(f A)` in an uncalled numeric function. Native check and both compiles
+exit 101 at `crates/lykn-lang/src/binding.rs:207`. Public rejects the
+function name. [Minimal pair and route evidence](../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md).
+Require a diagnostic for malformed heads independent of the eventual
+generic syntax choice. No current generic support is implied.

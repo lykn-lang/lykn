@@ -1,0 +1,9 @@
+(type Choice (Alpha :number value) Beta)
+(bind original (Choice:Alpha 17))
+(bind alias original)
+(func invoke-captured :args (:function callback :Choice source) :returns :any :body
+  (callback source:value)
+  source:value)
+(console:log (invoke-captured
+  (fn (:number n) (set! alias:value "captured") (+ n 1))
+  original))

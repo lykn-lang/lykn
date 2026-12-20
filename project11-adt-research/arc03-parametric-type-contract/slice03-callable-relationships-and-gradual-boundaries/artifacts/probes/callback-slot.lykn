@@ -1,0 +1,2 @@
+(func apply-one :args ((:function (:number) :string) f) :returns :string :body (f 1))
+(console:log (apply-one (fn (:number n) (String n))))

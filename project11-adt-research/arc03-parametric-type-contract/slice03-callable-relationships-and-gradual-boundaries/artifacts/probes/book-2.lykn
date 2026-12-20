@@ -1,0 +1,13 @@
+(type Result (Ok :number port) (Err :string reason))
+(func parse-port
+  :args (:string input)
+  :returns :Result
+  :body
+  (bind port (Number input))
+  (if (and (Number:is-integer port) (> port 0) (<= port 65535))
+    (Result:Ok port)
+    (Result:Err "Expected a port from 1 to 65535")))
+
+(match (parse-port "8080")
+  ((Result:Ok p) (console:log "port" p))
+  ((Result:Err e) (console:log "error" e)))

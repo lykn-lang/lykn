@@ -1,0 +1,821 @@
+[
+  {
+    "name": "valid",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/valid.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "7\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "7\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "7\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "wrong",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/wrong.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: anonymous: arg 'text' expected string, got number\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'text' expected string, got \" + typeof text);\n          ^\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/target/wrong-checked.js:14:11\n    at invoke (file:///private/tmp/lykn-pt03.bHRIcEB1/target/wrong-checked.js:10:10)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/target/wrong-checked.js:12:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "6\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: anonymous: arg 'text' expected string, got number\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'text' expected string, got \" + typeof text);\n          ^\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/target/wrong-public.js:14:11\n    at invoke (file:///private/tmp/lykn-pt03.bHRIcEB1/target/wrong-public.js:10:10)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/target/wrong-public.js:12:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "uncalled",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/uncalled.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'wrong-return'\n  suggestion: prefix with underscore: _wrong-return\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'wrong-return'\n  suggestion: prefix with underscore: _wrong-return\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "called",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/called.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: wrongReturn: return value expected string, got number\n    throw new lyknIntrinsicTypeError0(\"wrongReturn: return value expected string, got \" + typeof result__gensym0);\n          ^\n    at wrongReturn (file:///private/tmp/lykn-pt03.bHRIcEB1/target/called-checked.js:9:11)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/target/called-checked.js:13:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: wrongReturn: return value expected string, got number\n    throw new lyknIntrinsicTypeError0(\"wrongReturn: return value expected string, got \" + typeof result__gensym1);\n          ^\n    at wrongReturn (file:///private/tmp/lykn-pt03.bHRIcEB1/target/called-public.js:9:11)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/target/called-public.js:13:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "head",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 101,
+          "out": "",
+          "err": "\nthread 'main' (4105903) panicked at crates/lykn-lang/src/binding.rs:207:14:\nbinding occurrence is an atom\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 101,
+          "out": "",
+          "err": "\nthread 'main' (4105906) panicked at crates/lykn-lang/src/binding.rs:207:14:\nbinding occurrence is an atom\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 101,
+          "out": "",
+          "err": "\nthread 'main' (4105909) panicked at crates/lykn-lang/src/binding.rs:207:14:\nbinding occurrence is an atom\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "callback-slot",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/callback-slot.lykn: error: 1:24: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got 'list'"
+        }
+      }
+    ]
+  },
+  {
+    "name": "callback-bind",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/callback-bind.lykn: error: 1:1: error: bind with 3 arguments requires a type keyword as first argument\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: bind with 3 arguments requires a type keyword as first argument\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: bind with 3 arguments requires a type keyword as first argument\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "bind requires 2 arguments, 3 typed arguments, or grouped name/value pairs"
+        }
+      }
+    ]
+  },
+  {
+    "name": "callable-return",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/callable-return.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: makeF: return value expected undefined, got number\n    throw new lyknIntrinsicTypeError0(\"makeF: return value expected undefined, got \" + typeof result__gensym2);\n          ^\n    at makeF (file:///private/tmp/lykn-pt03.bHRIcEB1/target/callable-return-public.js:5:11)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/target/callable-return-public.js:9:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "mutation",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/mutation.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "5:73: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "changed\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "5:73: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "changed\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "changed\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "keyword",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/keyword.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "shelf\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "shelf\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "shelf\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "plain-name",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/plain-name.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'f'\n  suggestion: prefix with underscore: _f\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'f'\n  suggestion: prefix with underscore: _f\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "list-name",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 101,
+          "out": "",
+          "err": "\nthread 'main' (4106088) panicked at crates/lykn-lang/src/binding.rs:207:14:\nbinding occurrence is an atom\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 101,
+          "out": "",
+          "err": "\nthread 'main' (4106091) panicked at crates/lykn-lang/src/binding.rs:207:14:\nbinding occurrence is an atom\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 101,
+          "out": "",
+          "err": "\nthread 'main' (4106094) panicked at crates/lykn-lang/src/binding.rs:207:14:\nbinding occurrence is an atom\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-1",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-1.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Hello, Alice\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Hello, Alice\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "Hello, Alice\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-2",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-2.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "port 8080\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "port 8080\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "port 8080\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-3",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-3.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-4",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-4.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-5",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-5.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 changed\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 changed\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42 changed\n",
+          "err": ""
+        }
+      }
+    ]
+  }
+]

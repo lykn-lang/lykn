@@ -1,0 +1,2 @@
+(func identity :args (:any value) :returns :any :body value)
+(console:log (identity 42) (identity "text") (identity false) (identity null))

@@ -1,0 +1,8 @@
+(type Choice (Alpha :number value) Beta)
+(func rebuild :args (:any input) :returns :any :body
+  (bind observed input:value)
+  (? (and (= (typeof observed) "number") (not (Number:isNaN observed)))
+     (Choice:Alpha observed)
+     Choice:Beta))
+(console:log (JSON:stringify (rebuild (obj :tag "Alpha" :value 17))))
+(console:log (JSON:stringify (rebuild (obj :tag "Alpha" :value "wrong"))))

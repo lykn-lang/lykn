@@ -1,0 +1,32 @@
+(import "lang/mod.js" (lykn))
+(bind native (get Deno:args 0))
+(bind decoder (new TextDecoder))
+(bind observations #a())
+(func invoke :args (:string exe :array args) :returns :any :body
+  (bind process (new Deno:Command exe (obj :args args :stdout "piped" :stderr "piped")))
+  (bind result (process:output-sync))
+  (obj :code result:code :out (decoder:decode result:stdout) :err (decoder:decode result:stderr)))
+(func run-output :args (:string file) :returns :any :body
+  (invoke (Deno:exec-path) #a("run" "--no-config" "--cached-only" file)))
+(for-of name #a("foreign-write" "identity-dynamic" "bad-uncalled" "bad-called"
+                "callback-good" "callback-mismatch" "callback-result" "dynamic-bind"
+                "mutation-read" "foreign-consumer" "reconstruct" "unbranded")
+  (bind source-path (template "probes/" name ".lykn"))
+  (bind source (Deno:read-text-file-sync source-path))
+  (bind routes #a())
+  (routes:push (obj :route "check" :compile (invoke native #a("check" source-path))))
+  (for-of mode #a("checked" "stripped")
+    (bind output (template "target/" mode "/" name ".js"))
+    (bind args #a("compile" source-path "-o" output))
+    (if (= mode "stripped") (args:push "--strip-assertions"))
+    (bind compiled (invoke native args))
+    (routes:push (obj :route mode :compile compiled :run (? (= compiled:code 0) (run-output output) null))))
+  (try
+    (bind js (lykn source))
+    (bind output (template "target/public/" name ".js"))
+    (Deno:write-text-file-sync output js)
+    (routes:push (obj :route "public" :compile (obj :code 0) :run (run-output output)))
+    (catch problem (routes:push (obj :route "public" :compile (obj :code 1 :err problem:message)))))
+  (observations:push (obj :name name :routes routes))
+  (console:log name (routes:map (fn (:any row) row:compile:code))))
+(Deno:write-text-file-sync "target/observations.json" (JSON:stringify observations null 2))

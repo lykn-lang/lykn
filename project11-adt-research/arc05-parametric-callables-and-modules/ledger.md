@@ -1,5 +1,10 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-20. PG-01/05 take [D-2612-FHED](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md)
+as a migration prerequisite. Check unsupported and malformed list heads
+without a panic in native and Public. Preserve the primitive control and
+repeat D-2612-RLST with callback returns before enabling new slots.
+
 2026-12-20. Use [the S05 storage and escape evidence](../../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/closing-report.md)
 on compiler `29fd099b` and Book `5d259dc4` for PG-03 and PG-07.
 An opaque call can invalidate what is known about an argument. Inferring
