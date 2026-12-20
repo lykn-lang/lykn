@@ -1,0 +1,20 @@
+{
+  "before": 979,
+  "after": 981,
+  "retained": 979,
+  "removed": [],
+  "added": [
+    {
+      "id": "book/src/part2/chapter10/7-exhaustiveness.md#3",
+      "index": 545,
+      "kind": "compile",
+      "exit": 0
+    },
+    {
+      "id": "book/src/part2/chapter6/5-conditional.md#6",
+      "index": 593,
+      "kind": "compile",
+      "exit": 0
+    }
+  ]
+}

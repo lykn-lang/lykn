@@ -1,0 +1,140 @@
+example	route	phase	exit	observed	pass
+direct	check	compile	1	"<dir>/direct.lykn: error: 2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+direct	checked	compile	1	"2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+direct	stripped	compile	1	"2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+direct	public	compile	0	""	true
+direct	public	runtime	0	"23"	true
+direct	browser-entry	compile	0	""	true
+direct	browser-entry	runtime	0	"23"	true
+alias	check	compile	1	"<dir>/alias.lykn: error: 2:47: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+alias	checked	compile	1	"2:47: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+alias	stripped	compile	1	"2:47: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+alias	public	compile	0	""	true
+alias	public	runtime	0	"23"	true
+alias	browser-entry	compile	0	""	true
+alias	browser-entry	runtime	0	"23"	true
+omitted	check	compile	1	"<dir>/omitted.lykn: error: 2:39: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+omitted	checked	compile	1	"2:39: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+omitted	stripped	compile	1	"2:39: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+omitted	public	compile	0	""	true
+omitted	public	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+omitted	browser-entry	compile	0	""	true
+omitted	browser-entry	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+complete	check	compile	0	"<dir>/complete.lykn: ok (2 top-level expressions)"	true
+complete	checked	compile	0	""	true
+complete	checked	runtime	0	"23"	true
+complete	stripped	compile	0	""	true
+complete	stripped	runtime	0	"23"	true
+complete	public	compile	0	""	true
+complete	public	runtime	0	"23"	true
+complete	browser-entry	compile	0	""	true
+complete	browser-entry	runtime	0	"23"	true
+foreign	check	compile	0	"<dir>/foreign.lykn: ok (2 top-level expressions)"	true
+foreign	checked	compile	0	"2:7: warning: binding 'Reading' shadows an outer binding\n1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading"	true
+foreign	checked	runtime	0	"7"	true
+foreign	stripped	compile	0	"2:7: warning: binding 'Reading' shadows an outer binding\n1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading"	true
+foreign	stripped	runtime	0	"7"	true
+foreign	public	compile	0	""	true
+foreign	public	runtime	0	"7"	true
+foreign	browser-entry	compile	0	""	true
+foreign	browser-entry	runtime	0	"7"	true
+fielded-function	check	compile	0	"<dir>/fielded-function.lykn: ok (3 top-level expressions)"	true
+fielded-function	checked	compile	0	""	true
+fielded-function	checked	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+fielded-function	stripped	compile	0	""	true
+fielded-function	stripped	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+fielded-function	public	compile	0	""	true
+fielded-function	public	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+fielded-function	browser-entry	compile	0	""	true
+fielded-function	browser-entry	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+bare	check	compile	0	"<dir>/bare.lykn: ok (3 top-level expressions)"	true
+bare	checked	compile	0	"1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading"	true
+bare	checked	runtime	0	"23"	true
+bare	stripped	compile	0	"1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading"	true
+bare	stripped	runtime	0	"23"	true
+bare	public	compile	0	""	true
+bare	public	runtime	0	"23"	true
+bare	browser-entry	compile	0	""	true
+bare	browser-entry	runtime	0	"23"	true
+copy	check	compile	0	"<dir>/copy.lykn: ok (3 top-level expressions)"	true
+copy	checked	compile	0	""	true
+copy	checked	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+copy	stripped	compile	0	""	true
+copy	stripped	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+copy	public	compile	0	""	true
+copy	public	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+copy	browser-entry	compile	0	""	true
+copy	browser-entry	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+if-direct	check	compile	1	"<dir>/if-direct.lykn: error: 2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+if-direct	checked	compile	1	"2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+if-direct	stripped	compile	1	"2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+if-direct	public	compile	0	""	true
+if-direct	public	runtime	0	"23"	true
+if-direct	browser-entry	compile	0	""	true
+if-direct	browser-entry	runtime	0	"23"	true
+cond-alias	check	compile	1	"<dir>/cond-alias.lykn: error: 2:84: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+cond-alias	checked	compile	1	"2:84: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+cond-alias	stripped	compile	1	"2:84: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+cond-alias	public	compile	0	""	true
+cond-alias	public	runtime	0	"7"	true
+cond-alias	browser-entry	compile	0	""	true
+cond-alias	browser-entry	runtime	0	"7"	true
+if-abrupt	check	compile	1	"<dir>/if-abrupt.lykn: error: 2:75: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+if-abrupt	checked	compile	1	"2:75: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+if-abrupt	stripped	compile	1	"2:75: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+if-abrupt	public	compile	0	""	true
+if-abrupt	public	runtime	0	"7"	true
+if-abrupt	browser-entry	compile	0	""	true
+if-abrupt	browser-entry	runtime	0	"7"	true
+cond-open	check	compile	0	"<dir>/cond-open.lykn: ok (3 top-level expressions)"	true
+cond-open	checked	compile	0	""	true
+cond-open	checked	runtime	0	"7"	true
+cond-open	stripped	compile	0	""	true
+cond-open	stripped	runtime	0	"7"	true
+cond-open	public	compile	0	""	true
+cond-open	public	runtime	0	"7"	true
+cond-open	browser-entry	compile	0	""	true
+cond-open	browser-entry	runtime	0	"7"	true
+mixed	check	compile	0	"<dir>/mixed.lykn: ok (4 top-level expressions)"	true
+mixed	checked	compile	0	""	true
+mixed	checked	runtime	0	"7"	true
+mixed	stripped	compile	0	""	true
+mixed	stripped	runtime	0	"7"	true
+mixed	public	compile	0	""	true
+mixed	public	runtime	0	"7"	true
+mixed	browser-entry	compile	0	""	true
+mixed	browser-entry	runtime	0	"7"	true
+complete-join	check	compile	0	"<dir>/complete-join.lykn: ok (3 top-level expressions)"	true
+complete-join	checked	compile	0	""	true
+complete-join	checked	runtime	0	"23"	true
+complete-join	stripped	compile	0	""	true
+complete-join	stripped	runtime	0	"23"	true
+complete-join	public	compile	0	""	true
+complete-join	public	runtime	0	"23"	true
+complete-join	browser-entry	compile	0	""	true
+complete-join	browser-entry	runtime	0	"23"	true
+open	check	compile	0	"<dir>/open.lykn: ok (3 top-level expressions)"	true
+open	checked	compile	0	""	true
+open	checked	runtime	0	"7"	true
+open	stripped	compile	0	""	true
+open	stripped	runtime	0	"7"	true
+open	public	compile	0	""	true
+open	public	runtime	0	"7"	true
+open	browser-entry	compile	0	""	true
+open	browser-entry	runtime	0	"7"	true
+payload-only	check	compile	1	"<dir>/payload-only.lykn: error: 2:67: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+payload-only	checked	compile	1	"2:67: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+payload-only	stripped	compile	1	"2:67: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+payload-only	public	compile	0	""	true
+payload-only	public	runtime	0	"new"	true
+payload-only	browser-entry	compile	0	""	true
+payload-only	browser-entry	runtime	0	"new"	true
+escape	check	compile	0	"<dir>/escape.lykn: ok (5 top-level expressions)"	true
+escape	checked	compile	0	""	true
+escape	checked	runtime	0	"7"	true
+escape	stripped	compile	0	""	true
+escape	stripped	runtime	0	"7"	true
+escape	public	compile	0	""	true
+escape	public	runtime	0	"7"	true
+escape	browser-entry	compile	0	""	true
+escape	browser-entry	runtime	0	"7"	true

@@ -1,0 +1,31 @@
+(import "@lykn/consl" consl)
+
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code)
+  Waiting)
+
+(bind parcel-code "PKG-2048"
+      ship-now true
+      dispatch true
+      delayed false
+      hold false
+      first-choice
+        (? ship-now
+          (Delivery:Shipped parcel-code)
+          (Delivery:Collected parcel-code))
+      route
+        (if dispatch
+          (do
+            (consl:log "checking route")
+            (if delayed Delivery:Waiting first-choice))
+          first-choice)
+      selected
+        (cond
+          (hold Delivery:Waiting)
+          (:else route)))
+
+(consl:log
+  (match selected
+    ((Delivery:Shipped code) (template "Shipped: " code))
+    (Delivery:Waiting "waiting for a parcel")))

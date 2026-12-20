@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice04-same-owner-joins
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 ---
 
 # Normal results of local conditionals

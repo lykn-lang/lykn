@@ -1,0 +1,74 @@
+(import "lang/mod.js" (lykn))
+(bind root (get Deno:args 0) cli (get Deno:args 1) deno (get Deno:args 2)
+      workspace (get Deno:args 3) phase (get Deno:args 4)
+      reader (get Deno:args 5) decoder (new TextDecoder)
+      extracted (JSON:parse (Deno:read-text-file-sync (template root "/target/book-doc-report.json")))
+      results #a() failures #a()
+      cases #a(
+        (obj :id "conditional-choice" :negative false :output "checking route\nShipped: PKG-2048\n")
+        (obj :id "conditional-choice-collected" :negative false :output "checking route\nCollected: PKG-2048\n")
+        (obj :id "conditional-choice-missing" :negative true :output "checking route\nShipped: PKG-2048\n" :diagnostic "non-exhaustive match: missing '(Collected _)'")
+        (obj :id "join-missing" :negative true :output "" :diagnostic "non-exhaustive match: missing '(Collected _)'" :second "non-exhaustive match: missing 'Waiting'")
+        (obj :id "join-abrupt" :negative true :output "" :diagnostic "non-exhaustive match: missing '(Collected _)'" :second "non-exhaustive match: missing 'Waiting'")
+        (obj :id "mixed-open-fallback" :negative false :output "outside Delivery\n")))
+(func demand :args (:boolean ok :string message) :body
+  (if (not ok) (failures:push message)))
+(func run :args (:string executable :array args) :body
+  (bind child (new Deno:Command executable (obj :args args :cwd workspace :stdout "piped" :stderr "piped"))
+        observed (child:output-sync))
+  (obj :args args :code observed:code :stdout (decoder:decode observed:stdout) :stderr (decoder:decode observed:stderr)))
+(func runtime :args (:string output :any item :string label) :body
+  (bind observed (run deno #a("run" "--cached-only" "--config" (template workspace "/project.json") output)))
+  (demand (and (= observed:code 0) (= observed:stdout item:output)) (template item:id " " label " output"))
+  observed)
+(func status :args (:any observed :any item :string label) :body
+  (bind expected (? (and item:negative (not (= phase "before"))) 1 0))
+  (demand (= observed:code expected) (template item:id " " label " status"))
+  (if (= expected 1)
+    (do
+      (bind parts (observed:stderr:split item:diagnostic))
+      (demand (= parts:length 2) (template item:id " " label " exact diagnostic"))
+      (if item:second
+        (do
+          (bind second-parts (observed:stderr:split item:second))
+          (demand (= second-parts:length 2) (template item:id " " label " exact second diagnostic")))))))
+(for-of item cases
+  (bind source (Deno:read-text-file-sync (template reader "/" item:id ".lykn"))
+        path (template root "/fixtures/book-" item:id ".lykn")
+        prefix (template root "/target/" phase "-book-" item:id)
+        row (obj :id item:id :source source :routes #a()))
+  (if (or (= item:id "conditional-choice-collected") (= item:id "conditional-choice-missing"))
+    (do
+      (bind original (Deno:read-text-file-sync (template reader "/conditional-choice.lykn"))
+            expected (? (= item:id "conditional-choice-collected")
+              (original:replace "ship-now true" "ship-now false")
+              (original:replace "    ((Delivery:Collected code) (template \"Collected: \" code))\n" "")))
+      (demand (= source expected) (template item:id " exact controlled mutation")))
+    (do
+      (bind matches #a())
+      (for-of unit extracted:units
+        (for-of block unit:observation:blocks
+          (if (and (= (typeof block:compiler_source) "string") (= (block:compiler_source:trim) (source:trim)))
+            (matches:push (obj :document unit:id :block block:number)))))
+      (demand (= matches:length 1) (template item:id " exact frozen Book block"))
+      (set! row:extracted matches)))
+  (Deno:write-text-file-sync path source)
+  (bind checked (run cli #a("check" path)))
+  (set! row:check checked) (status checked item "check")
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-" mode ".js") argv #a("compile" path "-o" output))
+    (if (= mode "stripped") (argv:push "--strip-assertions"))
+    (bind compiled (run cli argv) route (obj :mode mode :compile compiled))
+    (status compiled item mode)
+    (if (= compiled:code 0) (set! route:runtime (runtime output item mode)))
+    (row:routes:push route))
+  (try
+    (bind output (template prefix "-public.js"))
+    (Deno:write-text-file-sync output (lykn source))
+    (set! row:public (runtime output item "Public"))
+    (catch error (set! row:public-error error:message) (failures:push (template item:id " Public compile"))))
+  (results:push row))
+(Deno:write-text-file-sync (template root "/target/" phase "-book.json")
+  (JSON:stringify (obj :cases cases:length :failures failures :results results) null 2))
+(console:log phase "Book cases" cases:length "failed assertions" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))
