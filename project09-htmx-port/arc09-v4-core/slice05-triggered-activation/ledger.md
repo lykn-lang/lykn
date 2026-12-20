@@ -134,3 +134,12 @@ No second radio/Validate/later case/mode. [Stopped handoff](artifacts/ordinary-i
 proposes only strict radio-route query and real Surface protocol valid/wrong-
 value checks. No implementation or replay is issued. Root06 stopped/source
 clean/32 hashes intact, approval consumed, all RF/VC OPEN pending disposition.
+
+Operator approves the exact f57ddaff two-fixture radio recovery.
+[Iteration13](cc-prompt-iteration13.md) changes only the strict radio-route
+fifth-field predicate and existing Surface protocol real yes200/no422 proof
+with exact accepted/attempted deltas. Sourcecf1637e2 baseline, original
+distinct selected roles, no cap reset. Host/HTML/product and all other
+oracles/actions/ceilings remain. Focused real gates/protocol and independent
+review precede four fresh upstream-first modes, root-only IAB. Stop unexpected
+results. No other edit or later repair is authorized. All RF/VC remain OPEN.
