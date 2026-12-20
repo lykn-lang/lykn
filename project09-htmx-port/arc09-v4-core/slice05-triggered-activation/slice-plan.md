@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.19"
+version: "1.20"
 ---
 
 # Triggered activation and lifecycle
@@ -656,3 +656,20 @@ failureRetirements1 with no holds/timers/errors are retained. Root07 is stopped,
 all32 hashes intact and source82eb5c2f clean. R13/R14 and the other three modes
 are unrun. This bounded approval is consumed. Further edit or replay requires
 Operator disposition. Every RF/VC and other S05 obligation remains OPEN.
+
+## Current assignment — approved E4 expected label
+
+Operator approves only the existing peer-bubble consumer expected string
+e4-first to e4-first-bubble. [Iteration14](cc-prompt-iteration14.md) is active
+on clean source82eb5c2f/treed9579dba. Same original explicit Sol6.1/high CDC
+and distinct Luna6/high author/CRC, one bounded authorization, no cap reset.
+Only trigger-host.lykn's one literal changes. All phases/counts/other assertions,
+inputs and ceilings remain. Existing real protocol proof applies only after
+exact source/output/HTML identity verification. No protocol rerun is required.
+
+Focused real host gates and independent review precede a fresh guarded full
+four-mode upstream-first matrix. Root alone IAB, with natural input/held/quiet
+boundaries retained. No replay before readiness. Preserve prior private-row
+limits and every actual stop/positive. Stop unexpected results. All RF/VC and
+other S05 obligations stay OPEN pending acceptance. No later repair or push/
+integration authority is created.
