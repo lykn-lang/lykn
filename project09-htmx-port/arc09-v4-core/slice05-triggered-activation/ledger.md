@@ -164,3 +164,14 @@ and all native actions. Verify exact unchanged real-protocol inputs and retain
 its limits without rerun, then focused host gates/independent review/fresh
 known-route guard/full four-mode upstream-first root-only IAB. No replay before
 readiness or later correction is authorized. Every RF/VC stays OPEN.
+
+Iteration14 source62a7f808/normalbc3272db contains exactly the approved host
+consumer-label correction. Focused source/build/emitted gates returned0.
+[Readiness](artifacts/ordinary-iteration14-readiness.md) and the separate
+[CRC source-copy receipt](artifacts/ordinary-iteration14-source-copy-crc.md)
+bind the clean source and32 unchanged-or-exactly-updated served inputs. The
+iteration13 real protocol applies by exact unchanged backend/HTML identity,
+with its original provenance limits retained and no rerun. Root08's independent
+five-asset/accounted-zero GET guard passed. Upstream ESM full14 is released,
+native outcomes pending. Other fresh modes and all remaining S05 obligations
+stay open. No additional corrective source round is authorized.
