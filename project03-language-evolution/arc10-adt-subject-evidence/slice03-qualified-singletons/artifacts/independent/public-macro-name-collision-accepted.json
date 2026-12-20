@@ -1,0 +1,4081 @@
+{
+  "cases": 63,
+  "failures": [
+    "expanded-shadowed-singleton Public compile"
+  ],
+  "results": [
+    {
+      "id": "direct-call-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-complete.lykn: ok (2 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-call-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-call-missing.lykn: error: 2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-initializer-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-initializer-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-initializer-missing.lykn: error: 2:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-return-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-return-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:39: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:39: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-return-missing.lykn: error: 2:39: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-call-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-call-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-call-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-initializer-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-initializer-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-initializer-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-return-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-return-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-bind-return-missing.lykn: error: 3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-bind-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-call-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-call-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-call-missing.lykn: error: 4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-initializer-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-complete.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-initializer-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-initializer-missing.lykn: error: 4:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-return-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-return-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-alias-return-missing.lykn: error: 4:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-alias-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-call-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-call-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-call-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-initializer-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-initializer-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-initializer-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-return-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-return-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-group-return-missing.lykn: error: 3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-group-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-call-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-complete.lykn: ok (2 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-call-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-call-missing.lykn: error: 2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-initializer-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-initializer-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-initializer-missing.lykn: error: 2:55: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-return-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-return-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:80: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:80: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-let-return-missing.lykn: error: 2:80: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-let-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "namespace-call-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "namespace-call-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-call-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "namespace-initializer-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "namespace-initializer-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-initializer-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "namespace-return-complete",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "namespace-return-missing",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-return-missing.lykn: error: 3:9: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "frozen-identity",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-frozen-identity.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-frozen-identity-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-frozen-identity-checked.js"
+            ],
+            "code": 0,
+            "stdout": "true true true false\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-frozen-identity.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-frozen-identity-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-frozen-identity-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "true true true false\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-frozen-identity.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-frozen-identity.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-frozen-identity-public.js"
+        ],
+        "code": 0,
+        "stdout": "true true true false\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same-name-wrong-owner",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-name-wrong-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-name-wrong-owner-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:27: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Reading'\n  suggestion: use a constructor declared by 'Reading'\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-name-wrong-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-name-wrong-owner-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:27: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Reading'\n  suggestion: use a constructor declared by 'Reading'\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-name-wrong-owner.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-name-wrong-owner.lykn: error: 4:27: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Reading'\n  suggestion: use a constructor declared by 'Reading'\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-name-wrong-owner-public.js"
+        ],
+        "code": 0,
+        "stdout": "9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "omitted-selected",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-omitted-selected.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-omitted-selected-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-omitted-selected.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-omitted-selected-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-omitted-selected.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-omitted-selected.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-omitted-selected-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-omitted-selected-public.js:96:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-omitted-selected-public.js:97:3\n"
+      }
+    },
+    {
+      "id": "fielded-function-is-not-value",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fielded-function-is-not-value.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-checked.js:29:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-checked.js:30:3\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fielded-function-is-not-value.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-stripped.js:24:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-stripped.js:25:3\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fielded-function-is-not-value.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fielded-function-is-not-value.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-public.js:94:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fielded-function-is-not-value-public.js:95:3\n"
+      }
+    },
+    {
+      "id": "namespace-is-not-value",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-is-not-value.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-is-not-value-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-is-not-value-checked.js"
+            ],
+            "code": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-is-not-value.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-is-not-value-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-is-not-value-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-is-not-value.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-is-not-value.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-is-not-value-public.js"
+        ],
+        "code": 0,
+        "stdout": "7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "copied-shape",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-copied-shape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-checked.js:29:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-checked.js:30:3\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-copied-shape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-stripped.js:24:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-stripped.js:25:3\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-copied-shape.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-copied-shape.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-public.js:94:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-copied-shape-public.js:95:3\n"
+      }
+    },
+    {
+      "id": "shadowed-namespace",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-shadowed-namespace.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-shadowed-namespace-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-shadowed-namespace-checked.js"
+            ],
+            "code": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-shadowed-namespace.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-shadowed-namespace-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-shadowed-namespace-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-shadowed-namespace.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-shadowed-namespace.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-shadowed-namespace-public.js"
+        ],
+        "code": 0,
+        "stdout": "7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "legacy-origin",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-legacy-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-legacy-origin-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-legacy-origin-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-legacy-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-legacy-origin-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-legacy-origin-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-legacy-origin.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-legacy-origin.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-legacy-origin-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all-zero-family",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-all-zero-family.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-all-zero-family-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'Off'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-all-zero-family.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-all-zero-family-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'Off'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-all-zero-family.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-all-zero-family.lykn: error: 4:14: error: non-exhaustive match: missing 'Off'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-all-zero-family-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "list-zero-spelling",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-list-zero-spelling.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-list-zero-spelling-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'BareZero'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-list-zero-spelling.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-list-zero-spelling-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing 'BareZero'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-list-zero-spelling.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-list-zero-spelling.lykn: error: 4:14: error: non-exhaustive match: missing 'BareZero'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-list-zero-spelling-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "guard-stays-partial",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-guard-stays-partial.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-guard-stays-partial-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-guard-stays-partial.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-guard-stays-partial-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-guard-stays-partial.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-guard-stays-partial.lykn: error: 3:14: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-guard-stays-partial-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same-read-alias-escape",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-read-alias-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-read-alias-escape-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-read-alias-escape-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-read-alias-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-read-alias-escape-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-read-alias-escape-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-read-alias-escape.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-same-read-alias-escape.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-same-read-alias-escape-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "separate-reads-one-instance",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-separate-reads-one-instance.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-separate-reads-one-instance-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-separate-reads-one-instance-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-separate-reads-one-instance.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-separate-reads-one-instance-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-separate-reads-one-instance-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-separate-reads-one-instance.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-separate-reads-one-instance.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-separate-reads-one-instance-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "namespace-reads-one-instance",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-reads-one-instance.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-reads-one-instance-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-reads-one-instance-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-reads-one-instance.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-reads-one-instance-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-reads-one-instance-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-reads-one-instance.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-namespace-reads-one-instance.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-namespace-reads-one-instance-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "immediate-qualified-read-escape",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-immediate-qualified-read-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-immediate-qualified-read-escape-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-immediate-qualified-read-escape-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-immediate-qualified-read-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-immediate-qualified-read-escape-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-immediate-qualified-read-escape-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-immediate-qualified-read-escape.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-immediate-qualified-read-escape.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-immediate-qualified-read-escape-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "fresh-read-recovery",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fresh-read-recovery.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fresh-read-recovery-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fresh-read-recovery.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fresh-read-recovery-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fresh-read-recovery.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-fresh-read-recovery.lykn: error: 6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-fresh-read-recovery-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "old-alias-remains-expired",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-old-alias-remains-expired.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-old-alias-remains-expired-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n5:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-old-alias-remains-expired-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-old-alias-remains-expired.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-old-alias-remains-expired-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n5:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-old-alias-remains-expired-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-old-alias-remains-expired.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-old-alias-remains-expired.lykn: ok (6 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-old-alias-remains-expired-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "expired-alias-expires-fresh-read",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expired-alias-expires-fresh-read.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expired-alias-expires-fresh-read-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expired-alias-expires-fresh-read-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expired-alias-expires-fresh-read.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expired-alias-expires-fresh-read-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expired-alias-expires-fresh-read-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expired-alias-expires-fresh-read.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expired-alias-expires-fresh-read.lykn: ok (7 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expired-alias-expires-fresh-read-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "different-owner-independent",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-owner-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-different-owner-independent-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-owner-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-different-owner-independent-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-owner-independent.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-owner-independent.lykn: error: 6:14: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-different-owner-independent-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "different-sibling-independent",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-sibling-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-different-sibling-independent-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:14: error: non-exhaustive match: missing 'On'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-sibling-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-different-sibling-independent-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:14: error: non-exhaustive match: missing 'On'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-sibling-independent.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-different-sibling-independent.lykn: error: 6:14: error: non-exhaustive match: missing 'On'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-different-sibling-independent-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "function-local-capture",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-function-local-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-function-local-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-function-local-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-function-local-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-function-local-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-function-local-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-function-local-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-function-local-capture.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-function-local-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "forward-capture",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-forward-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-forward-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'hold'\n  suggestion: prefix with underscore: _hold\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-forward-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-forward-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-forward-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'hold'\n  suggestion: prefix with underscore: _hold\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-forward-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-forward-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-forward-capture.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-forward-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-argument-before-body",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-argument-before-body.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-argument-before-body-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:26: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-argument-before-body.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-argument-before-body-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:26: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-argument-before-body.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-direct-argument-before-body.lykn: error: 4:26: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-direct-argument-before-body-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "qualified-argument-before-body",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-qualified-argument-before-body.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-qualified-argument-before-body-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:36: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-qualified-argument-before-body.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-qualified-argument-before-body-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:36: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-qualified-argument-before-body.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-qualified-argument-before-body.lykn: error: 4:36: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-qualified-argument-before-body-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested-call-before-later-argument",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-nested-call-before-later-argument.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-nested-call-before-later-argument-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n3:24: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-nested-call-before-later-argument-checked.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-nested-call-before-later-argument.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-nested-call-before-later-argument-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'input'\n  suggestion: prefix with underscore: _input\n3:24: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-nested-call-before-later-argument-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "23\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-nested-call-before-later-argument.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-nested-call-before-later-argument.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-nested-call-before-later-argument-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "expanded-singleton-origin",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-singleton-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-singleton-origin-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-singleton-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-singleton-origin-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "0:0: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-singleton-origin.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-singleton-origin.lykn: error: 0:0: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-singleton-origin-public.js"
+        ],
+        "code": 0,
+        "stdout": "23\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "expanded-shadowed-singleton",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-shadowed-singleton.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:7: warning: binding 'Reading' shadows an outer binding\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n                      throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                            ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-checked.js:51:29\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-checked.js:52:23\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-shadowed-singleton.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "4:7: warning: binding 'Reading' shadows an outer binding\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n                      throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                            ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-stripped.js:46:29\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-singleton-expanded-shadowed-singleton-stripped.js:47:23\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-shadowed-singleton.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/singleton-expanded-shadowed-singleton.lykn: ok (4 top-level expressions)\n"
+      },
+      "publicError": "duplicate macro definition: 'placed'"
+    }
+  ]
+}

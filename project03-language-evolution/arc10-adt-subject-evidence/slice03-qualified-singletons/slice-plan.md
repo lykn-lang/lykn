@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice03-qualified-singletons
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 ---
 
 # Stable qualified singleton subjects

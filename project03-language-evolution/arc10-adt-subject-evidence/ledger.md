@@ -5,7 +5,7 @@
 | AE-01 | First safe proof and migration baseline | S01 model, original negative replay, corpus inputs and exclusions, policy decisions | [done](slice01-evidence-model-and-census/closing-report.md) |
 | AE-01a | Qualified statement let selects the correct arm | [QL-01–05](slice01a-statement-let-dispatch/ledger.md), paired evidence and independent replay before S02 | [done locally](slice01a-statement-let-dispatch/closing-report.md) |
 | AE-02 | Naming a safe constructor preserves family checks | S02 direct/bind/group/let chains, shadowing and stale-evidence negatives, whole-family diagnostics in retained positions and both modes | [done locally](slice02-immutable-local-bindings/closing-report.md) |
-| AE-03 | Stable qualified singletons participate | S03 frozen owner/case evidence against legacy, foreign and copied controls | open |
+| AE-03 | Stable qualified singletons participate | S03 frozen owner/case evidence against legacy, foreign and copied controls | [done locally](slice03-qualified-singletons/closing-report.md) |
 | AE-04 | Joins respect normal flow | S04 same-owner, mixed, abrupt, deferred and effectful branch controls | open |
 | AE-05 | Mutable aliases never manufacture evidence | S05 mutation/escape and validation controls separating family, tag and payload. Hand off PA-03/06 and PG-07 | open |
 | AE-06 | Supported routes agree | S06 native, Public, staged, embedded, macro and actual browser decisions, runtime, build/dist and budget | open |

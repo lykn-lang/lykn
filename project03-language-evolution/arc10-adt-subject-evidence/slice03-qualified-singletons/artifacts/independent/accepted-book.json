@@ -1,0 +1,321 @@
+{
+  "phase": "accepted",
+  "cases": 5,
+  "failures": [],
+  "results": [
+    {
+      "id": "lesson-0",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n(type Record\n  (Value :string id)\n  Missing)\n\n(bind family Reading\n      none family:Missing\n      reading none\n      record-end Record:Missing)\n\n(consl:log\n  (match reading\n    (Reading:Missing \"no reading\")\n    ((Reading:Value amount) (template \"reading \" amount))))\n(consl:log\n  (match record-end\n    (Record:Missing \"no record\")\n    ((Record:Value id) (template \"record \" id))))\n(consl:log\n  (Object:is-frozen family)\n  (Object:is-frozen none)\n  (Object:is none Reading:Missing)\n  (Object:is none Record:Missing))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-0.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-0-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-0-checked.js"
+            ],
+            "code": 0,
+            "stdout": "no reading\nno record\ntrue true true false\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-0.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-0-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-0-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "no reading\nno record\ntrue true true false\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-0.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-0.lykn: ok (7 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-0-public.js"
+        ],
+        "code": 0,
+        "stdout": "no reading\nno record\ntrue true true false\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "omitted-from-complete",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n(type Record\n  (Value :string id)\n  Missing)\n\n(bind family Reading\n      none family:Missing\n      reading none\n      record-end Record:Missing)\n\n(consl:log\n  (match reading\n    (Reading:Missing \"no reading\")\n))\n(consl:log\n  (match record-end\n    (Record:Missing \"no record\")\n    ((Record:Value id) (template \"record \" id))))\n(consl:log\n  (Object:is-frozen family)\n  (Object:is-frozen none)\n  (Object:is none Reading:Missing)\n  (Object:is none Record:Missing))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-omitted-from-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-omitted-from-complete-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "16:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-omitted-from-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-omitted-from-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "16:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-omitted-from-complete.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-omitted-from-complete.lykn: error: 16:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-omitted-from-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "no reading\nno record\ntrue true true false\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "lesson-2",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 4,
+      "source": "(type Reading (Value :number amount) Missing)\n(bind family Reading\n      none family:Missing\n      reading none)\n(bind label\n  (match reading\n    (Reading:Missing \"no reading\")))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-2.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-2-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-2.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-2-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-2.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-2.lykn: error: 6:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-2-public.js"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "lesson-3",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 5,
+      "source": "(type Reading (Value :number amount) Missing)\n(type Record (Value :string id) Missing)\n(bind record-end Record:Missing)\n(match record-end\n  (Reading:Missing \"not a Reading\")\n  (_ \"fallback\"))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-3.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-3-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-3.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-3-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-3.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-lesson-3.lykn: error: 5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-lesson-3-public.js"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wrong-owner-runtime",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 5,
+      "source": "(type Reading (Value :number amount) Missing)\n(type Record (Value :string id) Missing)\n(bind record-end Record:Missing)\n(console:log (match record-end\n  (Reading:Missing \"not a Reading\")\n  (_ \"fallback\")))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-wrong-owner-runtime.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-wrong-owner-runtime-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-wrong-owner-runtime.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-wrong-owner-runtime-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-wrong-owner-runtime.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/fixtures/book-wrong-owner-runtime.lykn: error: 5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s03/cdc/target/accepted-book-wrong-owner-runtime-public.js"
+        ],
+        "code": 0,
+        "stdout": "fallback\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

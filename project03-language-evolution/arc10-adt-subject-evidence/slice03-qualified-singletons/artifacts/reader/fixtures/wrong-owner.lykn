@@ -1,0 +1,6 @@
+(type Reading (Value :number amount) Missing)
+(type Record (Value :string id) Missing)
+(bind record-end Record:Missing)
+(match record-end
+  (Reading:Missing "not a Reading")
+  (_ "fallback"))
