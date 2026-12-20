@@ -1460,7 +1460,7 @@
           " hx-on@click=\"globalThis.__triggerL1GuestCount = (globalThis.__triggerL1GuestCount || 0) + 1\">"
           "L1 real action</button><span id=\"l1-descendant\""
           " hx-on=\"htmx@after@init from:#l1-parent -&gt; document.getElementById('l1-parent-marker').textContent = event.target.id\"></span>"
-          "<span id=\"l1-guest-async\" hx-on@l1-async=\"await Promise.resolve(); globalThis.__triggerL1AsyncResult = { sameThis: this === elt, eventType: event.type, detailValue: value }\"></span>"
+          "<span id=\"l1-guest-async\" hx-on@l1-async=\"await Promise.resolve(); globalThis.__triggerL1AsyncResult = { sameThis: this === event.target, eventType: event.type, detailValue: value }\"></span>"
           "<span id=\"l1-guest-error\" hx-on@l1-error=\"throw globalThis.__triggerL1Error\"></span>"
           "<span id=\"l1-guest-symbol\" hx-on@l1-symbol=\"throw globalThis.__triggerL1Symbol\"></span>"))
         (bind parent (document:getElementById "l1-parent"))
