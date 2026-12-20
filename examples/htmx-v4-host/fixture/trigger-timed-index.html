@@ -1,0 +1,183 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="htmx-config" content='{"metaCharacter":"@","extensions":"trigger-timed"}'>
+  <title>S05 timed trigger fixture</title>
+</head>
+<body data-mode="__MODE__" data-run-id="__RUN_ID__" data-nonce="__NONCE__" data-case="__CASE__">
+  <div id="tt-prestate" hidden></div>
+  <p id="tt-status" role="status" aria-live="polite">Waiting for the actual body process and fixture observers.</p>
+  <pre id="tt-trace" aria-live="polite"></pre>
+  <main id="tt-stage"></main>
+  <div id="tt-templates" hidden>
+    <template id="tt-template-delay-reset">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start delay-reset</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/delay-reset?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=delay-reset" hx-trigger="input delay:1000ms" hx-target="#tt-result">
+          <input id="tt-delay-input" name="value" value="seed">
+        </form>
+        <input id="tt-delay-statement" value="seed" hx-on="input delay:1000ms -> this.dispatchEvent(new CustomEvent('tt-statement-diagnostic', { bubbles: true, detail: { source: this, original: event } }))">
+        <form id="tt-changed-form" method="POST" hx-post="/trigger-timed/app/delay-reset?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=delay-reset" hx-trigger="input changed delay:1000ms" hx-target="#tt-result">
+          <input id="tt-changed-input" name="value" value="seed">
+        </form>
+        <input id="tt-changed-statement" value="seed" hx-on="input changed delay:1000ms -> this.dispatchEvent(new CustomEvent('tt-statement-diagnostic', { bubbles: true, detail: { source: this, original: event } }))">
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-throttle-tail">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start throttle-tail</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/throttle-tail?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=throttle-tail" hx-trigger="input throttle:1000ms" hx-sync="this:queue all" hx-target="#tt-result">
+          <input id="tt-input" name="value" value="seed">
+        </form>
+        <input id="tt-statement" value="seed" hx-on="input throttle:1000ms -> this.dispatchEvent(new CustomEvent('tt-statement-diagnostic', { bubbles: true, detail: { source: this, original: event } }))">
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-throttle-submit">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start throttle-submit</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/throttle-submit?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=throttle-submit" hx-trigger="input throttle:1000ms, submit" hx-sync="this:queue all" hx-target="#tt-result">
+          <input id="tt-input" name="value" value="seed">
+          <button id="tt-submit" type="button">submit event</button>
+        </form>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-cross-default">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start cross-default</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/cross-default?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=cross-default" hx-trigger="input delay:1000ms, submit" hx-target="#tt-result">
+          <input id="tt-input" name="value" value="seed">
+          <button id="tt-submit" type="button">submit event</button>
+        </form>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-cross-replace">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start cross-replace</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/cross-replace?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=cross-replace" hx-trigger="input delay:1000ms, submit" hx-sync="this:replace" hx-target="#tt-result">
+          <input id="tt-input" name="value" value="seed">
+          <button id="tt-submit" type="button">submit event</button>
+        </form>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-cross-filter">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start cross-filter</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/cross-filter?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=cross-filter" hx-trigger="input delay:1000ms, submit[false]" hx-target="#tt-result">
+          <input id="tt-input" name="value" value="seed">
+          <button id="tt-submit" type="button">filtered submit event</button>
+        </form>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-hx-on-independent">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start hx-on-independent</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/hx-on-independent?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=hx-on-independent" hx-trigger="input delay:1000ms" hx-target="#tt-result" hx-on="keyup -> this.dataset.value = event.key; this.dispatchEvent(new CustomEvent('tt-statement-diagnostic', { bubbles: true, detail: { source: this, original: event } }))">
+          <input id="tt-input" name="value" value="seed">
+        </form>
+        <div id="tt-probe-parent">
+          <div id="tt-normal" hx-on="tt-probe -> this.dispatchEvent(new CustomEvent('tt-guest-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+          <div id="tt-prevent" hx-on="tt-probe prevent -> this.dispatchEvent(new CustomEvent('tt-guest-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+          <div id="tt-stop" hx-on="tt-probe stop -> this.dispatchEvent(new CustomEvent('tt-guest-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+          <div id="tt-consume" hx-on="tt-probe consume -> this.dispatchEvent(new CustomEvent('tt-guest-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+          <div id="tt-halt" hx-on="tt-probe halt -> this.dispatchEvent(new CustomEvent('tt-guest-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+          <div id="tt-prevent-stop" hx-on="tt-probe prevent stop -> this.dispatchEvent(new CustomEvent('tt-guest-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+        </div>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-every-preserves-delay">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start every-preserves-delay</button>
+        <form id="tt-form" method="POST" hx-post="/trigger-timed/app/every-preserves-delay?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=every-preserves-delay" hx-trigger="input delay:1000ms, every 150ms[this.dataset.go]" hx-sync="this:queue all" hx-target="#tt-result">
+          <input id="tt-input" name="value" value="seed">
+        </form>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-poll-adjacent-direct">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start poll-adjacent-direct</button>
+        <div id="tt-poller" hx-get="/trigger-timed/app/poll-adjacent-direct?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=poll-adjacent-direct" hx-trigger="every 150ms[this.dataset.go]" hx-sync="this:queue all" hx-target="#tt-result"></div>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-poll-spaced-force">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start poll-spaced-force</button>
+        <div id="tt-poller" hx-get="/trigger-timed/app/poll-spaced-force?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=poll-spaced-force" hx-trigger="every 150ms [this.dataset.go]" hx-sync="this:queue all" hx-target="#tt-result"></div>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-poll-swap">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start poll-swap</button>
+        <button id="tt-release" type="button" hidden disabled>Release poll</button>
+        <div id="tt-region">
+          <div id="tt-poller" hx-get="/trigger-timed/app/poll-swap?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=poll-swap" hx-trigger="every 150ms[this.dataset.go]" hx-sync="this:queue all" hx-target="#tt-region"></div>
+        </div>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-startup-load">
+      <section id="tt-root">
+        <div id="tt-load-immediate" hx-get="/trigger-timed/app/startup-load?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=startup-load" hx-trigger="load" hx-target="#tt-result"></div>
+        <div id="tt-load-delayed" hx-get="/trigger-timed/app/startup-load?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=startup-load" hx-trigger="load delay:1000ms" hx-target="#tt-result"></div>
+        <div id="tt-load-statement" hx-on="load -> this.dispatchEvent(new CustomEvent('tt-load-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-pending-force">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start pending-force</button>
+        <div id="tt-force-owner">
+          <form id="tt-form" method="POST" hx-post="/trigger-timed/app/pending-force?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=pending-force" hx-trigger="input delay:1000ms" hx-sync="this:queue all" hx-target="#tt-result">
+            <input id="tt-input" name="value" value="seed">
+          </form>
+        <input id="tt-statement" value="seed" hx-on="input delay:1000ms -> this.dispatchEvent(new CustomEvent('tt-statement-diagnostic', { bubbles: true, detail: { source: this, original: event } }))">
+        </div>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+    <template id="tt-template-pending-cleanup">
+      <section id="tt-root">
+        <button id="tt-start" type="button" disabled>Start pending-cleanup</button>
+        <button id="tt-release" type="button" hidden disabled>Arm and release cleanup</button>
+        <div id="tt-region">
+          <div id="tt-cleanup-parent" hx-on="tt-parent-probe -> this.dataset.probed = 'true'">
+            <form id="tt-cleanup-form" method="POST" hx-post="/trigger-timed/app/pending-cleanup?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=pending-cleanup" hx-trigger="input delay:1000ms" hx-sync="this:queue all" hx-target="#tt-result">
+              <input id="tt-cleanup-input" name="value" value="seed">
+              <div id="tt-cleanup-statement" hx-on="input delay:1000ms -> this.dataset.value = event.target.value; this.dispatchEvent(new CustomEvent('tt-statement-diagnostic', { bubbles: true, detail: { source: this, original: event } }))"></div>
+            </form>
+          </div>
+        </div>
+        <button id="tt-cleanup-swap" type="button" hx-get="/trigger-timed/app/pending-cleanup?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=pending-cleanup" hx-trigger="click" hx-target="#tt-region">held cleanup swap</button>
+        <div id="tt-result"><span id="tt-output">initial</span></div>
+        <div id="tt-outside">outside-original</div>
+      </section>
+    </template>
+  </div>
+  <script src="/assets/trigger-timed-prelude.js"></script>
+  __CORE_SCRIPT__
+  <script type="module" src="__ENTRY_SCRIPT__"></script>
+</body>
+</html>

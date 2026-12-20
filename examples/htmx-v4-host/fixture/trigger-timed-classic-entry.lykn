@@ -1,0 +1,4 @@
+(import "/assets/trigger-timed-host.js" (activate-timed))
+(if (not globalThis:htmx)
+  (throw (new Error "classic timed runtime did not install globalThis.htmx")))
+(activate-timed globalThis:htmx document:body:dataset:mode)

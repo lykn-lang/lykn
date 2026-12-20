@@ -1,0 +1,879 @@
+(import "./controls-reader.js" (bounded-json-body))
+(exports activate-timed)
+(func assert
+  :args (:boolean condition :string message)
+  :returns :void
+  :body
+  (if condition null (throw (new Error message))))
+(async (func pause
+  :args (:number milliseconds)
+  :returns :void
+  :body
+  (await (new Promise (fn (:any resolve)
+    (globalThis:setTimeout resolve milliseconds))))
+  null))
+(async (func pause-live
+  :args (:any state :number milliseconds)
+  :returns :void
+  :body
+  (if state:failed (throw (new Error "timed case already failed")) null)
+  (await (pause milliseconds))
+  (if state:failed (throw (new Error "timed case failed during wait")) null)
+  null))
+(func record
+  :args (:any state :string kind :any value)
+  :returns :void
+  :body
+  (bind item (obj :kind kind :value value :at (globalThis:performance:now)))
+  (state:records:push item)
+  (bind trace (document:getElementById "tt-trace"))
+  (if trace (set! trace:textContent (template trace:textContent (JSON:stringify item) "\n")) null)
+  null)
+(func record-count
+  :args (:any records :string kind :string source-id)
+  :returns :number
+  :body
+  (bind count (cell 0))
+  (for-of item records
+    (if (and (= item:kind kind) (or (= source-id "") (= item:value:sourceId source-id)))
+      (reset! count (+ (express count) 1)) null))
+  (express count))
+(async (func read-view
+  :args (:string run-id :string mode :string nonce :string case-id)
+  :returns :any
+  :body
+  (bind url (template "/trigger-timed/view?runId=" run-id "&mode=" mode
+    "&nonce=" nonce "&case=" case-id))
+  (bind response (await (globalThis:fetch url (obj :signal (AbortSignal:timeout 2000)))))
+  (bind view (await (bounded-json-body response "timed-live-view")))
+  (assert (and response:ok (= view:runId run-id) (= view:mode mode)
+      (= view:nonce nonce) (= view:case case-id)) "timed live view identity mismatch")
+  view))
+(async (func wait-arrival
+  :args (:any state :number count)
+  :returns :any
+  :body
+  (bind started (globalThis:performance:now))
+  (bind latest (cell null))
+  (while (and (not state:failed) (< (- (globalThis:performance:now) started) 7000))
+    (bind view (await (read-view state:runId state:mode state:nonce state:caseId)))
+    (reset! latest view)
+    (if (>= view:arrivalCount count) (return view))
+    (await (pause-live state 25)))
+  (assert false (template "timed arrival deadline " state:caseId " expected " count))
+  (express latest)))
+(async (func quiet-view
+  :args (:any state :number milliseconds :number expected-attempts :number expected-arrivals)
+  :returns :any
+  :body
+  (bind before (await (read-view state:runId state:mode state:nonce state:caseId)))
+  (assert (and (= before:appAttemptCount expected-attempts) (= before:arrivalCount expected-arrivals))
+    (template "quiet starting vector mismatch " state:caseId))
+  (bind start (globalThis:performance:now))
+  (await (pause-live state milliseconds))
+  (if state:failed (throw (new Error "timed program failed during quiet wait")))
+  (bind after (await (read-view state:runId state:mode state:nonce state:caseId)))
+  (assert (and (= after:appAttemptCount expected-attempts) (= after:arrivalCount expected-arrivals)
+      (= after:globalAttemptCount before:globalAttemptCount)
+      (= after:globalArrivalCount before:globalArrivalCount))
+    (template "paired timed quiet vector changed " state:caseId))
+  (record state "quiet" (obj :milliseconds (- (globalThis:performance:now) start)
+    :attempts after:appAttemptCount :arrivals after:arrivalCount))
+  after))
+(async (func app-settled
+  :args (:any state :number count)
+  :returns :void
+  :body
+  (await (wait-arrival state count))
+  (bind start (globalThis:performance:now))
+  (while (and (< (record-count state:records "after" "") count)
+      (< (- (globalThis:performance:now) start) 4000))
+    (if state:failed (throw (new Error "timed response wait canceled")))
+    (await (pause-live state 10)))
+  (assert (>= (record-count state:records "after" "") count)
+    (template "after-request missing " state:caseId))
+  null))
+(func dispatch-input
+  :args (:any state :any input :string value :string label)
+  :returns :any
+  :body
+  (set! input:value value)
+  (bind event (new Event "input" (obj :bubbles true :cancelable true)))
+  (record state "stimulus" (obj :label label :sourceId input:id :eventType event:type
+    :bubbles event:bubbles :cancelable event:cancelable :value value))
+  (state:stimuli:set label event)
+  (input:dispatchEvent event)
+  event)
+(func dispatch-submit
+  :args (:any state :any form :string value :string label)
+  :returns :any
+  :body
+  (bind event (new Event "submit" (obj :bubbles true :cancelable true)))
+  (record state "stimulus" (obj :label label :sourceId form:id :eventType event:type
+    :bubbles event:bubbles :cancelable event:cancelable :value value))
+  (state:stimuli:set label event)
+  (form:dispatchEvent event)
+  event)
+(func context-uses-event?
+  :args (:any state :any expected-event)
+  :returns :boolean
+  :body
+  (bind found (cell false))
+  (for-of pair state:contextRefs
+    (bind snapshot (get pair 1))
+    (if (= snapshot:sourceEvent expected-event) (reset! found true) null))
+  (express found))
+(func every-count
+  :args (:any state :any source)
+  :returns :number
+  :body
+  (bind events (state:everyEvents:get source))
+  (if events events:length 0))
+(func run-guest-modifiers
+  :args (:any state)
+  :returns :void
+  :body
+  (bind parent (document:getElementById "tt-probe-parent"))
+  (bind parent-count (cell 0))
+  (bind parent-last (cell null))
+  (parent:addEventListener "tt-probe" (fn (:any event)
+    (reset! parent-count (+ (express parent-count) 1))
+    (reset! parent-last (obj :target event:target :currentTarget event:currentTarget :type event:type))))
+  (for-of id (array "tt-normal" "tt-prevent" "tt-stop" "tt-consume" "tt-halt" "tt-prevent-stop")
+    (bind node (document:getElementById id))
+    (bind late-count (cell 0))
+    (bind late (obj :defaultPrevented false :cancelBubble false))
+    (node:addEventListener "tt-probe" (fn (:any event)
+      (reset! late-count (+ (express late-count) 1))
+      (set! late:defaultPrevented event:defaultPrevented)
+      (set! late:cancelBubble event:cancelBubble)))
+    (bind before-parent (express parent-count))
+    (bind event (new CustomEvent "tt-probe" (obj :bubbles true :cancelable true
+      :detail (obj :source node :original null))))
+    (set! event:detail:original event)
+    (node:dispatchEvent event)
+    (bind wants-prevent (or (= id "tt-prevent") (= id "tt-halt") (= id "tt-prevent-stop")))
+    (bind wants-stop (or (= id "tt-stop") (= id "tt-consume") (= id "tt-halt") (= id "tt-prevent-stop")))
+    (bind originals (state:diagnostics:get node))
+    (bind original (if originals (get originals (- originals:length 1)) null))
+    (bind parent-event (express parent-last))
+    (assert (and (= (express late-count) 1) (= event:defaultPrevented wants-prevent)
+        (= late:defaultPrevented wants-prevent) (= late:cancelBubble wants-stop)
+        (= (express parent-count) (+ before-parent (if wants-stop 0 1)))
+        (or wants-stop (and parent-event (= parent-event:target node)
+          (= parent-event:currentTarget parent) (= parent-event:type "tt-probe")))
+        original (= original event))
+      (template "five modifier witness mismatch " id))
+    (record state "modifier" (obj :id id :defaultPrevented event:defaultPrevented
+      :cancelBubble late:cancelBubble :lateCount (express late-count)
+      :parentDelta (- (express parent-count) before-parent))))
+  null)
+(async (func run-delay-reset
+  :args (:any state)
+  :returns :void
+  :body
+  (bind first-input (document:getElementById "tt-delay-input"))
+  (bind first-statement (document:getElementById "tt-delay-statement"))
+  (bind changed-input (document:getElementById "tt-changed-input"))
+  (bind changed-statement (document:getElementById "tt-changed-statement"))
+  (dispatch-input state first-input "A" "request-A")
+  (dispatch-input state first-statement "A" "guest-A")
+  (await (pause-live state 200))
+  (dispatch-input state first-input "B" "request-B")
+  (dispatch-input state first-statement "B" "guest-B")
+  (await (pause-live state 200))
+  (dispatch-input state first-input "C" "request-C")
+  (dispatch-input state first-statement "C" "guest-C")
+  (await (pause-live state 700))
+  (bind before-c (await (read-view state:runId state:mode state:nonce state:caseId)))
+  (assert (= before-c:arrivalCount 0) "delay-reset A/B incorrectly configured before C deadline")
+  (await (app-settled state 1))
+  (assert (context-uses-event? state (state:stimuli:get "request-C"))
+    "delay-reset C context lost its actual input Event")
+  (await (quiet-view state 2200 1 1))
+  (dispatch-input state changed-input "D" "changed-D-first")
+  (dispatch-input state changed-statement "D" "changed-D-first-guest")
+  (await (app-settled state 2))
+  (await (quiet-view state 2200 2 2))
+  (dispatch-input state changed-input "D" "changed-D-same")
+  (dispatch-input state changed-statement "D" "changed-D-same-guest")
+  (await (quiet-view state 2200 2 2))
+  (dispatch-input state changed-input "E" "changed-E")
+  (dispatch-input state changed-statement "E" "changed-E-guest")
+  (await (app-settled state 3))
+  (await (quiet-view state 2200 3 3))
+  null))
+(async (func run-throttle-tail
+  :args (:any state)
+  :returns :void
+  :body
+  (bind input (document:getElementById "tt-input"))
+  (bind statement (document:getElementById "tt-statement"))
+  (dispatch-input state input "A" "request-A")
+  (dispatch-input state statement "A" "guest-A")
+  (await (pause-live state 200))
+  (dispatch-input state input "B" "request-B")
+  (dispatch-input state statement "B" "guest-B")
+  (await (pause-live state 200))
+  (dispatch-input state input "C" "request-C")
+  (dispatch-input state statement "C" "guest-C")
+  (assert (context-uses-event? state (state:stimuli:get "request-A"))
+    "throttle leading context lost its actual input Event")
+  (await (app-settled state 2))
+  (assert (context-uses-event? state (state:stimuli:get "request-C"))
+    "throttle trailing context lost its actual input Event")
+  (await (quiet-view state 2200 2 2))
+  null))
+(async (func run-throttle-submit
+  :args (:any state)
+  :returns :void
+  :body
+  (bind form (document:getElementById "tt-form"))
+  (bind input (document:getElementById "tt-input"))
+  (dispatch-input state input "A" "input-A")
+  (await (pause-live state 200))
+  (dispatch-input state input "B" "input-B")
+  (await (pause-live state 200))
+  (set! input:value "S")
+  (dispatch-submit state form "S" "submit-S")
+  (await (app-settled state 2))
+  (assert (context-uses-event? state (state:stimuli:get "submit-S"))
+    "submit context lost its actual submit Event")
+  (await (quiet-view state 2200 2 2))
+  null))
+(async (func run-cross
+  :args (:any state :boolean replace?)
+  :returns :void
+  :body
+  (bind form (document:getElementById "tt-form"))
+  (bind input (document:getElementById "tt-input"))
+  (dispatch-input state input "A" "input-A")
+  (await (pause-live state 200))
+  (set! input:value "S")
+  (dispatch-submit state form "S" "submit-S")
+  (await (quiet-view state 2200 1 1))
+  (dispatch-input state input "R" "input-R")
+  (await (app-settled state 2))
+  (await (quiet-view state 2200 2 2))
+  null))
+(async (func run-cross-filter
+  :args (:any state)
+  :returns :void
+  :body
+  (bind form (document:getElementById "tt-form"))
+  (bind input (document:getElementById "tt-input"))
+  (dispatch-input state input "A" "input-A")
+  (bind filtered (new Event "submit" (obj :bubbles true :cancelable true)))
+  (state:stimuli:set "filtered-submit" filtered)
+  (record state "stimulus" (obj :label "filtered-submit" :sourceId form:id :eventType filtered:type
+    :value input:value :bubbles filtered:bubbles :cancelable filtered:cancelable))
+  (form:dispatchEvent filtered)
+  (await (quiet-view state 300 0 0))
+  (await (app-settled state 1))
+  (await (quiet-view state 2200 1 1))
+  null))
+(async (func run-hx-on-independent
+  :args (:any state)
+  :returns :void
+  :body
+  (bind input (document:getElementById "tt-input"))
+  (bind keyup (document:getElementById "tt-form"))
+  (dispatch-input state input "A" "request-A")
+  (await (pause-live state 200))
+  (bind key (new KeyboardEvent "keyup" (obj :key "K" :bubbles true :cancelable true)))
+  (state:stimuli:set "keyup-K" key)
+  (keyup:dispatchEvent key)
+  (assert (= (record-count state:records "statement" "tt-keyup") 1)
+    "independent keyup guest statement was not observed")
+  (await (app-settled state 1))
+  (await (quiet-view state 2200 1 1))
+  null))
+(async (func run-every-delay
+  :args (:any state)
+  :returns :void
+  :body
+  (bind form (document:getElementById "tt-form"))
+  (bind input (document:getElementById "tt-input"))
+  (dispatch-input state input "A" "input-A")
+  (await (pause-live state 250))
+  (set! form:dataset:go "true")
+  (await (app-settled state 1))
+  (await (app-settled state 2))
+  (await (quiet-view state 2200 2 2))
+  (form:removeAttribute "data-go")
+  (form:setAttribute "hx-trigger" "input delay:1000ms")
+  (bind htmx state:htmx)
+  (htmx:process form true)
+  null))
+(async (func run-poll-adjacent
+  :args (:any state)
+  :returns :void
+  :body
+  (bind poller (document:getElementById "tt-poller"))
+  (bind htmx state:htmx)
+  (await (pause-live state 800))
+  (assert (>= (every-count state poller) 3) "poll-adjacent lacked three initial gate-off ticks")
+  (set! poller:dataset:go "true")
+  (await (app-settled state 1))
+  (await (app-settled state 2))
+  (poller:removeAttribute "data-go")
+  (bind parent poller:parentElement)
+  (poller:remove)
+  (await (quiet-view state 750 2 2))
+  (parent:append poller)
+  (await (quiet-view state 750 2 2))
+  (htmx:process poller true)
+  (set! poller:dataset:go "true")
+  (await (app-settled state 3))
+  (poller:removeAttribute "data-go")
+  (poller:removeAttribute "hx-trigger")
+  (htmx:process poller true)
+  (await (quiet-view state 750 3 3))
+  null))
+(async (func run-poll-spaced
+  :args (:any state)
+  :returns :void
+  :body
+  (bind poller (document:getElementById "tt-poller"))
+  (bind htmx state:htmx)
+  (await (pause-live state 500))
+  (assert (>= (every-count state poller) 3) "poll-spaced lacked three initial gate-off ticks")
+  (set! poller:dataset:go "true")
+  (await (app-settled state 1))
+  (await (app-settled state 2))
+  (poller:removeAttribute "data-go")
+  (poller:removeAttribute "hx-trigger")
+  (htmx:process poller true)
+  (bind click-event (new Event "click" (obj :bubbles true :cancelable true)))
+  (state:stimuli:set "spaced-click" click-event)
+  (poller:dispatchEvent click-event)
+  (await (app-settled state 3))
+  (poller:setAttribute "hx-trigger" "every 150ms [this.dataset.go]")
+  (htmx:process poller true)
+  (set! poller:dataset:go "true")
+  (await (app-settled state 4))
+  (await (pause-live state 500))
+  (poller:removeAttribute "data-go")
+  (poller:removeAttribute "hx-trigger")
+  (htmx:process poller true)
+  (await (quiet-view state 750 4 4))
+  null))
+(async (func release-held
+  :args (:any state :string stage)
+  :returns :void
+  :body
+  (bind before (await (wait-arrival state 1)))
+  (assert (and (= before:heldOrdinal 0) before:hasWaiter before:hasTimer)
+    (template "held phase missing real ordinal/waiter/timer " state:caseId))
+  (bind url (template "/trigger-timed/advance?runId=" state:runId "&mode=" state:mode
+    "&nonce=" state:nonce "&case=" state:caseId "&stage=" stage "&ordinal=0"))
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Timed-Gate" stage)
+  (bind body (template "mode=" state:mode "&nonce=" state:nonce "&case=" state:caseId "&stage=" stage "&ordinal=0"))
+  (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers :body body
+    :signal (AbortSignal:timeout 2500)))))
+  (bind ack (await (bounded-json-body response "timed-stage-ack")))
+  (assert (and response:ok ack:accepted (= ack:ordinal 0) (= ack:stage stage)
+      (= ack:runId state:runId) (= ack:mode state:mode) (= ack:nonce state:nonce)
+      (= ack:case state:caseId)) "timed held ACK identity mismatch")
+  null))
+(async (func send-held-advance
+  :args (:any state :string stage)
+  :returns :any
+  :body
+  (bind url (template "/trigger-timed/advance?runId=" state:runId "&mode=" state:mode
+    "&nonce=" state:nonce "&case=" state:caseId "&stage=" stage "&ordinal=0"))
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Timed-Gate" stage)
+  (bind body (template "mode=" state:mode "&nonce=" state:nonce "&case=" state:caseId "&stage=" stage "&ordinal=0"))
+  (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers :body body
+    :signal (AbortSignal:timeout 2500)))))
+  (bind ack (await (bounded-json-body response "timed-stage-ack")))
+  (assert (and response:ok ack:accepted (= ack:ordinal 0) (= ack:stage stage)
+      (= ack:runId state:runId) (= ack:mode state:mode) (= ack:nonce state:nonce)
+      (= ack:case state:caseId)) "timed advance echo mismatch")
+  ack))
+(async (func run-poll-swap
+  :args (:any state)
+  :returns :void
+  :body
+  (bind poller (document:getElementById "tt-poller"))
+  (set! poller:dataset:go "true")
+  (await (wait-arrival state 1))
+  (set! state:readyForOperatorRelease true)
+  (bind release-button (document:getElementById "tt-release"))
+  (set! release-button:hidden false)
+  (set! release-button:disabled false)
+  (set! state:status:textContent "Waiting for the operator to release ordinal zero.")
+  null))
+(async (func continue-poll-swap
+  :args (:any state)
+  :returns :void
+  :body
+  (await (release-held state "release-poll"))
+  (await (pause-live state 250))
+  (bind replacement (document:getElementById "tt-replacement"))
+  (assert (and replacement replacement:isConnected) "poll replacement is not real and connected")
+  (bind click (new Event "click" (obj :bubbles true :cancelable true)))
+  (state:stimuli:set "replacement-click" click)
+  (replacement:dispatchEvent click)
+  (await (app-settled state 2))
+  (await (quiet-view state 2200 2 2))
+  null))
+(async (func run-startup-load
+  :args (:any state)
+  :returns :void
+  :body
+  (await (app-settled state 2))
+  (bind htmx state:htmx)
+  (bind immediate (document:getElementById "tt-load-immediate"))
+  (immediate:setAttribute "hx-trigger" "load delay:0")
+  (htmx:process immediate)
+  (await (quiet-view state 2200 2 2))
+  (assert (>= (record-count state:records "load-guest" "tt-load-statement") 1)
+    "startup load guest diagnostic was missed")
+  null))
+(async (func run-pending-force
+  :args (:any state)
+  :returns :void
+  :body
+  (bind owner (document:getElementById "tt-force-owner"))
+  (bind input (document:getElementById "tt-input"))
+  (bind statement (document:getElementById "tt-statement"))
+  (bind htmx state:htmx)
+  (dispatch-input state input "A" "old-request-A")
+  (dispatch-input state statement "A" "old-guest-A")
+  (htmx:process owner true)
+  (await (quiet-view state 2200 0 0))
+  (dispatch-input state input "P" "new-request-P")
+  (dispatch-input state statement "P" "new-guest-P")
+  (await (app-settled state 1))
+  (await (quiet-view state 2200 1 1))
+  null))
+(async (func run-pending-cleanup-start
+  :args (:any state)
+  :returns :void
+  :body
+  (bind source (document:getElementById "tt-cleanup-swap"))
+  (bind event (new Event "click" (obj :bubbles true :cancelable true)))
+  (state:stimuli:set "cleanup-held-click" event)
+  (source:dispatchEvent event)
+  (bind held (await (wait-arrival state 1)))
+  (assert (and (= held:heldOrdinal 0) held:hasWaiter held:hasTimer)
+    "pending-cleanup did not hold ordinal zero")
+  (bind release (document:getElementById "tt-release"))
+  (set! release:hidden false)
+  (set! release:disabled false)
+  (set! state:readyForOperatorRelease true)
+  null))
+(async (func run-pending-cleanup-release
+  :args (:any state)
+  :returns :void
+  :body
+  (bind held (await (wait-arrival state 1)))
+  (assert (and (= held:heldOrdinal 0) held:hasWaiter held:hasTimer)
+    "pending-cleanup release lost the held ordinal")
+  (bind form-input (document:getElementById "tt-cleanup-input"))
+  (bind statement (document:getElementById "tt-cleanup-statement"))
+  (dispatch-input state form-input "A" "cleanup-form-A")
+  (bind statement-event (new Event "input" (obj :bubbles false :cancelable true)))
+  (state:stimuli:set "cleanup-statement-A" statement-event)
+  (statement:dispatchEvent statement-event)
+  (record state "stimulus" (obj :label "cleanup-statement-A" :sourceId statement:id
+    :eventType statement-event:type :bubbles statement-event:bubbles :cancelable statement-event:cancelable))
+  (bind cleanup-records (record-count state:records "after-cleanup" ""))
+  (bind started (globalThis:performance:now))
+  (bind advance-promise (send-held-advance state "release-cleanup"))
+  (bind ack (await advance-promise))
+  (assert (and ack:accepted (= ack:ordinal 0) (= ack:stage "release-cleanup"))
+    "pending-cleanup release ACK mismatch")
+  (bind cleanup-at (cell null))
+  (while (and (= (express cleanup-at) null) (< (- (globalThis:performance:now) started) 4000))
+    (if (> (record-count state:records "after-cleanup" "") cleanup-records)
+      (reset! cleanup-at (globalThis:performance:now))
+      (await (pause-live state 10))))
+  (assert (and (express cleanup-at) (< (- (express cleanup-at) started) 1000))
+    "pending cleanup did not occur inside the measured pre-due window")
+  (await (app-settled state 1))
+  (await (quiet-view state 2200 1 1))
+  (await (pause-live state 250))
+  (bind replacement (document:getElementById "tt-cleanup-replacement"))
+  (assert (and replacement replacement:isConnected) "cleanup replacement is not real and connected")
+  (bind click (new Event "click" (obj :bubbles true :cancelable true)))
+  (state:stimuli:set "cleanup-replacement-click" click)
+  (replacement:dispatchEvent click)
+  (await (app-settled state 2))
+  (await (quiet-view state 2200 2 2))
+  null))
+(func expected-app-count
+  :args (:string case-id)
+  :returns :number
+  :body
+  (if (= case-id "delay-reset") 3
+    (if (or (= case-id "throttle-tail") (= case-id "throttle-submit")
+        (= case-id "cross-default") (= case-id "cross-replace")
+        (= case-id "every-preserves-delay") (= case-id "poll-swap")
+        (= case-id "startup-load") (= case-id "pending-cleanup")) 2
+    (if (or (= case-id "cross-filter") (= case-id "hx-on-independent")
+        (= case-id "pending-force")) 1
+    (if (= case-id "poll-adjacent-direct") 3
+    (if (= case-id "poll-spaced-force") 4 0))))))
+(func expected-tags
+  :args (:string case-id)
+  :returns :array
+  :body
+  (if (= case-id "delay-reset") (array "C" "D" "E")
+    (if (= case-id "throttle-tail") (array "A" "C")
+    (if (= case-id "throttle-submit") (array "A" "S")
+    (if (or (= case-id "cross-default") (= case-id "cross-replace")) (array "S" "R")
+    (if (or (= case-id "cross-filter") (= case-id "hx-on-independent")) (array "A")
+    (if (= case-id "every-preserves-delay") (array "every" "input")
+    (if (= case-id "poll-adjacent-direct") (array "poll1" "poll2" "restarted")
+    (if (= case-id "poll-spaced-force") (array "poll1" "poll2" "click" "restarted")
+    (if (= case-id "poll-swap") (array "poll1" "replacement")
+    (if (= case-id "startup-load") (array "immediate" "delayed")
+    (if (= case-id "pending-force") (array "P")
+    (array "cleanup-held" "replacement")))))))))))))
+(func expected-configs
+  :args (:string case-id)
+  :returns :array
+  :body
+  (if (= case-id "delay-reset") (array (obj :sourceId "tt-form" :eventType "input")
+      (obj :sourceId "tt-changed-form" :eventType "input") (obj :sourceId "tt-changed-form" :eventType "input"))
+    (if (= case-id "throttle-tail") (array (obj :sourceId "tt-form" :eventType "input")
+      (obj :sourceId "tt-form" :eventType "input"))
+    (if (= case-id "throttle-submit") (array (obj :sourceId "tt-form" :eventType "input")
+      (obj :sourceId "tt-form" :eventType "submit"))
+    (if (or (= case-id "cross-default") (= case-id "cross-replace"))
+      (array (obj :sourceId "tt-form" :eventType "submit") (obj :sourceId "tt-form" :eventType "input"))
+    (if (or (= case-id "cross-filter") (= case-id "hx-on-independent"))
+      (array (obj :sourceId "tt-form" :eventType "input"))
+    (if (= case-id "every-preserves-delay") (array (obj :sourceId "tt-form" :eventType "every")
+      (obj :sourceId "tt-form" :eventType "input"))
+    (if (= case-id "poll-adjacent-direct") (array (obj :sourceId "tt-poller" :eventType "every")
+      (obj :sourceId "tt-poller" :eventType "every") (obj :sourceId "tt-poller" :eventType "every"))
+    (if (= case-id "poll-spaced-force") (array (obj :sourceId "tt-poller" :eventType "every")
+      (obj :sourceId "tt-poller" :eventType "every") (obj :sourceId "tt-poller" :eventType "click")
+      (obj :sourceId "tt-poller" :eventType "every"))
+    (if (= case-id "poll-swap") (array (obj :sourceId "tt-poller" :eventType "every")
+      (obj :sourceId "tt-replacement" :eventType "click"))
+    (if (= case-id "startup-load") (array (obj :sourceId "tt-load-immediate" :eventType "load")
+      (obj :sourceId "tt-load-delayed" :eventType "load"))
+    (if (= case-id "pending-force") (array (obj :sourceId "tt-form" :eventType "input"))
+    (array (obj :sourceId "tt-cleanup-swap" :eventType "click")
+      (obj :sourceId "tt-cleanup-replacement" :eventType "click"))))))))))))))
+(func verify-configs
+  :args (:any state :any expected)
+  :returns :void
+  :body
+  (bind actual (array))
+  (for-of item state:records
+    (if (= item:kind "config") (actual:push item:value) null))
+  (assert (= actual:length expected:length) (template "config count mismatch " state:caseId))
+  (if (= state:caseId "startup-load")
+    (do
+      (bind immediate-count (record-count state:records "config" "tt-load-immediate"))
+      (bind delayed-count (record-count state:records "config" "tt-load-delayed"))
+      (assert (and (= immediate-count 1) (= delayed-count 1)) "startup load sources were not unique"))
+    (for-of index (actual:keys)
+      (bind got (get actual index))
+      (bind wanted (get expected index))
+      (assert (and (= got:sourceId wanted:sourceId) (= got:eventType wanted:eventType))
+        (template "config source/event mismatch " state:caseId " ordinal " index))))
+  null)
+(func actual-event-captured?
+  :args (:any state :any expected-event)
+  :returns :boolean
+  :body
+  (bind found (cell false))
+  (for-of pair (state:stimuli:entries)
+    (if (= (get pair 1) expected-event) (reset! found true) null))
+  (for-of pair (state:diagnostics:entries)
+    (for-of original (get pair 1)
+      (if (= original expected-event) (reset! found true) null)))
+  (for-of pair (state:everyEvents:entries)
+    (for-of original (get pair 1)
+      (if (= original expected-event) (reset! found true) null)))
+  (express found))
+(func verify-phase
+  :args (:any state :string phase :number expected-count)
+  :returns :void
+  :body
+  (bind count (record-count state:records phase ""))
+  (assert (= count expected-count) (template "lifecycle phase count mismatch " state:caseId " " phase))
+  (for-of item state:records
+    (if (= item:kind phase)
+      (do
+        (bind value item:value)
+        (assert (and value:hasOriginal value:sameContext value:sameRequest value:sameEvent)
+          (template "original context/request/event changed " state:caseId " " phase))
+        (if (or (= phase "after") (= phase "before-response") (= phase "after-swap") (= phase "finally"))
+          (assert value:rawSame (template "original raw response changed " state:caseId " " phase)) null)
+        (if (and value:sameSource (not (= state:caseId "poll-swap"))) null
+          (if (= state:caseId "poll-swap")
+            (assert (or value:sameSource (= value:rawCurrentSourceId "tt-region"))
+              "poll-swap source changed outside connected target handoff")
+            (assert value:sameSource (template "request source changed " state:caseId " " phase))))
+        (if (= phase "before-response") (assert value:rawPresent "response raw absent before response") null)) null))
+  null)
+(async (func finish-case
+  :args (:any state)
+  :returns :void
+  :body
+  (if (= state:caseId "every-preserves-delay")
+    (do
+      (bind form (document:getElementById "tt-form"))
+      (form:removeAttribute "hx-trigger")
+      (state:htmx:process form true)) null)
+  (if state:failed (throw (new Error "timed case became terminal before finalization")) null)
+  (bind count (expected-app-count state:caseId))
+  (bind view (await (read-view state:runId state:mode state:nonce state:caseId)))
+  (assert (and (= view:appAttemptCount count) (= view:arrivalCount count)
+      (= view:globalAttemptCount (+ view:globalAttemptStart count))
+      (= view:globalArrivalCount (+ view:globalArrivalStart count))
+      (not view:failed) (not view:retired) (= view:heldOrdinal null)
+      (not view:hasWaiter) (not view:hasTimer))
+    (template "final timed counters or held state mismatch " state:caseId))
+  (bind tags (expected-tags state:caseId))
+  (assert (and (= view:tags:length tags:length) (= view:createdSlots:length count))
+    (template "final tag/slot count mismatch " state:caseId))
+  (for-of index (tags:keys)
+    (assert (= (get view:createdSlots index) (template state:caseId "/" index))
+      (template "created slot ordinal mismatch " state:caseId " " index)))
+  (if (= state:caseId "startup-load")
+    (assert (and (or (and (= (get view:tags 0) "immediate") (= (get view:tags 1) "delayed"))
+          (and (= (get view:tags 0) "delayed") (= (get view:tags 1) "immediate")))
+        (= (get view:createdSlots 0) "startup-load/0") (= (get view:createdSlots 1) "startup-load/1"))
+      "startup load tag/source pair mismatch")
+    (for-of index (tags:keys)
+      (assert (= (get view:tags index) (get tags index)) (template "tag order mismatch " state:caseId " " index))))
+  (verify-configs state (expected-configs state:caseId))
+  (assert (= state:contextRefs:size count) (template "saved request context count mismatch " state:caseId))
+  (for-of pair (state:contextRefs:entries)
+    (bind snapshot (get pair 1))
+    (assert (actual-event-captured? state snapshot:sourceEvent)
+      (template "actual source event identity was not retained " state:caseId)))
+  (verify-phase state "before" count)
+  (verify-phase state "after" count)
+  (verify-phase state "before-response" count)
+  (verify-phase state "after-swap" count)
+  (verify-phase state "finally" count)
+  (assert (= (record-count state:records "swap" "") count) (template "DOM swap count mismatch " state:caseId))
+  (for-of item state:records
+    (if (= item:kind "swap")
+      (assert (and item:value:sameResult item:value:sameOutside item:value:sameRegion
+          (= item:value:outsideText "outside-original"))
+        (template "swap target/outside identity mismatch " state:caseId)) null))
+  (bind output (document:getElementById "tt-output"))
+  (bind result (document:getElementById "tt-result"))
+  (bind outside (document:getElementById "tt-outside"))
+  (assert (and (= result state:initialResult) (= outside state:initialOutside)
+      (= outside:textContent "outside-original") output)
+    (template "final DOM identity missing " state:caseId))
+  (if (= state:caseId "startup-load")
+    (assert (or (= output:textContent "startup-load:immediate") (= output:textContent "startup-load:delayed"))
+      "startup final output was not an actual load response")
+    (assert (= output:textContent (template state:caseId ":" (get tags (- tags:length 1))))
+      (template "final output tag mismatch " state:caseId)))
+  (bind modifiers (if (= state:caseId "hx-on-independent") 6 0))
+  (assert (= (record-count state:records "modifier" "") modifiers) "modifier outcome count mismatch")
+  (bind statements (if (= state:caseId "delay-reset") 3
+    (if (= state:caseId "throttle-tail") 2
+    (if (= state:caseId "hx-on-independent") 1
+    (if (= state:caseId "pending-force") 1
+    0)))))
+  (bind expected-load-guest (if (= state:caseId "startup-load") 1 0))
+  (bind expected-guest (if (= state:caseId "hx-on-independent") 6 0))
+  (assert (and (= (record-count state:records "statement" "") statements)
+      (= (record-count state:records "load-guest" "") expected-load-guest)
+      (= (record-count state:records "guest" "") expected-guest))
+    (template "guest statement/load diagnostics mismatch " state:caseId))
+  (assert (= (record-count state:records "extension-init" "") 1)
+    "actual extension init callback count mismatch")
+  (for-of item state:records
+    (if (= item:kind "extension-init")
+      (assert (and item:value:registered (= item:value:mode state:mode)
+          item:value:sameHtmx item:value:hasProcess item:value:hasTrigger)
+        "actual extension init API identity mismatch") null))
+  (assert (and (= (record-count state:records "window-error" "") 0)
+      (= (record-count state:records "unhandledrejection" "") 0)) "unexpected global error/rejection")
+  (record state "case-passed" (obj :case state:caseId :apps view:appAttemptCount
+    :arrivals view:arrivalCount :tags view:tags:length :contexts state:contextRefs:size
+    :records state:records:length))
+  (set! state:status:textContent (template "PASS " state:caseId " in " state:mode))
+  (set! state:readyForOperatorRelease false)
+  (set! state:releaseActivated true)
+  (if state:releaseButton (set! state:releaseButton:hidden true) null)
+  null))
+(async (func fail-case
+  :args (:any state :any error)
+  :returns :void
+  :body
+  (if state:failed (return null))
+  (set! state:failed true)
+  (if state:startButton (set! state:startButton:disabled true) null)
+  (if state:releaseButton (set! state:releaseButton:disabled true) null)
+  (set! state:status:textContent (template "FAILED " state:caseId " in " state:mode))
+  (record state "case-failed" (obj :case state:caseId :errorType (typeof error)))
+  (bind cleanup-caught (cell false))
+  (try
+    (bind root (document:getElementById "tt-root"))
+    (if root
+      (do
+        (for-of source (root:querySelectorAll "[hx-trigger]")
+          (source:removeAttribute "hx-trigger"))
+        (state:htmx:process root true)) null)
+    (catch _cleanup-error (reset! cleanup-caught true)))
+  (if (express cleanup-caught) (record state "failure-cleanup" (obj :cleared false))
+    (record state "failure-cleanup" (obj :cleared true)))
+  (bind caught (cell false))
+  (try
+    (bind headers (new Headers))
+    (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+    (headers:set "X-Timed-Gate" "failure-retire")
+    (bind body (template "mode=" state:mode "&nonce=" state:nonce "&case=" state:caseId "&failure=true"))
+    (bind url (template "/trigger-timed/fail?runId=" state:runId "&mode=" state:mode
+      "&nonce=" state:nonce "&case=" state:caseId))
+    (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers :body body
+      :signal (AbortSignal:timeout 2500)))))
+    (bind ack (await (bounded-json-body response "timed-failure-ack")))
+    (if (and response:ok ack:accepted ack:failureOnly (= ack:runId state:runId)
+        (= ack:mode state:mode) (= ack:nonce state:nonce) (= ack:case state:caseId))
+      (record state "failure-retired" (obj :accepted true :failureRetirements ack:failureRetirements))
+      (record state "failure-retire" (obj :accepted false :status response:status)))
+    (catch _error (reset! caught true)))
+  (if (express caught) (record state "failure-retire" (obj :accepted false :transport "rejected")) null)
+  null))
+(async (func run-guarded
+  :args (:any state :any operation)
+  :returns :void
+  :body
+  (bind failed (cell false))
+  (bind reason (cell null))
+  (try
+    (await (operation state))
+    (if (and (not state:failed) (not state:readyForOperatorRelease)) (await (finish-case state)) null)
+    (catch error (reset! failed true) (reset! reason error)))
+  (if (express failed) (await (fail-case state (express reason))) null)
+  null))
+(async (func run-case
+  :args (:any state)
+  :returns :void
+  :body
+  (bind case-id state:caseId)
+  (if (= case-id "delay-reset") (await (run-delay-reset state)) null)
+  (if (= case-id "throttle-tail") (await (run-throttle-tail state)) null)
+  (if (= case-id "throttle-submit") (await (run-throttle-submit state)) null)
+  (if (= case-id "cross-default") (await (run-cross state false)) null)
+  (if (= case-id "cross-replace") (await (run-cross state true)) null)
+  (if (= case-id "cross-filter") (await (run-cross-filter state)) null)
+  (if (= case-id "hx-on-independent")
+    (do (run-guest-modifiers state) (await (run-hx-on-independent state))) null)
+  (if (= case-id "every-preserves-delay") (await (run-every-delay state)) null)
+  (if (= case-id "poll-adjacent-direct") (await (run-poll-adjacent state)) null)
+  (if (= case-id "poll-spaced-force") (await (run-poll-spaced state)) null)
+  (if (= case-id "poll-swap") (await (run-poll-swap state)) null)
+  (if (= case-id "startup-load") (await (run-startup-load state)) null)
+  (if (= case-id "pending-force") (await (run-pending-force state)) null)
+  (if (= case-id "pending-cleanup") (await (run-pending-cleanup-start state)) null)
+  (if (and (= case-id "pending-cleanup") state:releaseActivated)
+    (await (run-pending-cleanup-release state)) null)
+  null))
+(func activate-timed
+  :args (:any selected-htmx :string selected-mode)
+  :returns :void
+  :body
+  (bind htmx selected-htmx)
+  (bind mode selected-mode)
+  (bind prestate (document:getElementById "tt-prestate"))
+  (bind status (document:getElementById "tt-status"))
+  (bind start-button (document:getElementById "tt-start"))
+  (bind release-button (document:getElementById "tt-release"))
+  (bind state (obj :mode mode :runId prestate:runId :nonce prestate:nonce
+    :caseId prestate:caseId :records prestate:records :failed false :started false
+    :htmx htmx :status status :startButton start-button :releaseButton release-button
+    :stimuli (new Map) :releaseActivated false :readyForOperatorRelease false
+    :bodySeen prestate:bodyProcessSeen :handlersInstalled false
+    :contextRefs prestate:contextRefs :sourceEvents prestate:sourceEvents
+    :rawResponses prestate:rawResponses :diagnostics prestate:diagnostics
+    :everyEvents prestate:everyEvents :caseCounts (new Map) :startStamp (globalThis:performance:now)))
+  (bind extension (obj :init (fn (:any actual-api)
+      (record state "extension-init" (obj :registered true :mode mode
+        :sameHtmx (= actual-api htmx) :hasProcess (= (typeof actual-api:process) "function")
+        :hasTrigger (= (typeof actual-api:trigger) "function"))))
+    :htmx_config_request (fn (:any source :any detail)
+      (bind ctx detail:ctx)
+      (bind event (if ctx ctx:sourceEvent null))
+      (if (and (= state:caseId "every-preserves-delay") event (= event:type "every"))
+        (do (source:removeAttribute "data-go") (record state "gate-close" (obj :sourceId source:id :event "every"))) null)
+      (if (and (= state:caseId "poll-swap") (= source:id "tt-poller")
+          event (= event:type "every"))
+        (do (source:removeAttribute "data-go") (record state "gate-close" (obj :sourceId source:id :event "every"))) null)
+      (return true))))
+  (htmx:registerExtension "trigger-timed" extension)
+  (document:addEventListener "htmx@before@request" (fn (:any event)
+    (if state:failed (event:preventDefault) null)))
+  (globalThis:addEventListener "error" (fn (:any event)
+    (if (not state:failed) (fail-case state event:error) null)))
+  (globalThis:addEventListener "unhandledrejection" (fn (:any event)
+    (if (not state:failed) (fail-case state event:reason) null)))
+  (document:addEventListener "htmx@config@request" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (bind source (if ctx ctx:sourceElement null))
+    (if source (state:caseCounts:set source:id (+ (?? (state:caseCounts:get source:id) 0) 1)) null)
+    (if (and (= state:caseId "poll-adjacent-direct") source (= source:id "tt-poller")
+        (= ctx:sourceEvent:type "every") (= (state:caseCounts:get source:id) 2))
+      (source:removeAttribute "data-go") null)
+    (if (and (= state:caseId "poll-spaced-force") source (= source:id "tt-poller")
+        (= ctx:sourceEvent:type "every") (>= (state:caseCounts:get source:id) 2))
+      (source:removeAttribute "data-go") null)
+    (record state "host-config" (obj :sourceId (if source source:id "")
+      :eventType (if ctx ctx:sourceEvent:type "") :at (globalThis:performance:now)))))
+  (document:addEventListener "htmx@after@swap" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (bind target (if ctx ctx:target null))
+    (bind output-node (document:getElementById "tt-output"))
+    (record state "host-swap" (obj :sourceId (if ctx ctx:sourceElement:id "")
+      :targetId (if target target:id "") :output (if output-node output-node:textContent "")))))
+  (document:addEventListener "htmx@after@request" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (record state "host-after" (obj :sourceId (if ctx ctx:sourceElement:id "")
+      :eventType (if ctx ctx:sourceEvent:type "")))))
+  (func maybe-ready
+    :returns :void
+    :body
+  (if (and state:bodySeen state:handlersInstalled (not state:failed))
+      (do
+        (if (= state:caseId "startup-load")
+          (do
+            (set! status:textContent "Observing actual startup load requests.")
+            (run-guarded state run-case))
+          (do
+            (set! start-button:disabled false)
+            (set! status:textContent (template "Ready for " state:caseId " in " mode)))) null)
+      null))
+  (document:addEventListener "htmx@after@process" (fn (:any event)
+    (if (= event:target document:body)
+      (do (set! state:bodySeen true) (maybe-ready)) null)))
+  (bind release-listener (fn ()
+    (if (or state:failed state:releaseActivated) (return null))
+    (set! state:releaseActivated true)
+    (set! state:readyForOperatorRelease false)
+    (if (= state:caseId "poll-swap")
+      (run-guarded state continue-poll-swap)
+      (run-guarded state run-pending-cleanup-release))))
+  (if release-button (release-button:addEventListener "click" release-listener) null)
+  (if start-button
+    (start-button:addEventListener "click" (fn ()
+      (if (or state:failed state:started) (return null))
+      (set! state:started true)
+      (set! start-button:disabled true)
+      (run-guarded state run-case))) null)
+  (set! state:handlersInstalled true)
+  (maybe-ready)
+  null)

@@ -1,0 +1,376 @@
+(import "./controls-reader.js" (bounded-body-text bounded-json-body))
+(bind base-url (?? (get Deno.args 0) "http://127.0.0.1:8180"))
+(bind results (array))
+(bind control-calls (cell 0))
+(func assert
+  :args (:boolean condition :string message)
+  :returns :void
+  :body
+  (if condition null (throw (new Error message))))
+(func page-url
+  :args (:string run-id :string mode :string nonce :string case-id)
+  :returns :string
+  :body
+  (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+(func app-url
+  :args (:string case-id :string run-id :string mode :string nonce)
+  :returns :string
+  :body
+  (template base-url "/trigger-timed/app/" case-id "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))
+(func page-current-url
+  :args (:string run-id :string mode :string nonce :string case-id)
+  :returns :string
+  :body
+  (page-url run-id mode nonce case-id))
+(func wire-item
+  :args (:string method :string source :string event :string body :string tag :string target :boolean held)
+  :returns :object
+  :body
+  (obj :method method :source source :event event :body body :tag tag :target target :held held))
+(func wire-plan
+  :args (:string case-id)
+  :returns :array
+  :body
+  (if (= case-id "delay-reset") (array
+      (wire-item "POST" "form#tt-form" "input" "value=C" "C" "div#tt-result" false)
+      (wire-item "POST" "form#tt-changed-form" "input" "value=D" "D" "div#tt-result" false)
+      (wire-item "POST" "form#tt-changed-form" "input" "value=E" "E" "div#tt-result" false))
+    (if (= case-id "throttle-tail") (array
+      (wire-item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false)
+      (wire-item "POST" "form#tt-form" "input" "value=C" "C" "div#tt-result" false))
+    (if (= case-id "throttle-submit") (array
+      (wire-item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false)
+      (wire-item "POST" "form#tt-form" "submit" "value=S" "S" "div#tt-result" false))
+    (if (or (= case-id "cross-default") (= case-id "cross-replace")) (array
+      (wire-item "POST" "form#tt-form" "submit" "value=S" "S" "div#tt-result" false)
+      (wire-item "POST" "form#tt-form" "input" "value=R" "R" "div#tt-result" false))
+    (if (= case-id "cross-filter") (array
+      (wire-item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false))
+    (if (= case-id "hx-on-independent") (array
+      (wire-item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false))
+    (if (= case-id "every-preserves-delay") (array
+      (wire-item "POST" "form#tt-form" "every" "value=A" "every" "div#tt-result" false)
+      (wire-item "POST" "form#tt-form" "input" "value=A" "input" "div#tt-result" false))
+    (if (= case-id "poll-adjacent-direct") (array
+      (wire-item "GET" "div#tt-poller" "every" "" "poll1" "div#tt-result" false)
+      (wire-item "GET" "div#tt-poller" "every" "" "poll2" "div#tt-result" false)
+      (wire-item "GET" "div#tt-poller" "every" "" "restarted" "div#tt-result" false))
+    (if (= case-id "poll-spaced-force") (array
+      (wire-item "GET" "div#tt-poller" "every" "" "poll1" "div#tt-result" false)
+      (wire-item "GET" "div#tt-poller" "every" "" "poll2" "div#tt-result" false)
+      (wire-item "GET" "div#tt-poller" "click" "" "click" "div#tt-result" false)
+      (wire-item "GET" "div#tt-poller" "every" "" "restarted" "div#tt-result" false))
+    (if (= case-id "poll-swap") (array
+      (wire-item "GET" "div#tt-poller" "every" "" "poll1" "div#tt-region" true)
+      (wire-item "GET" "button#tt-replacement" "click" "" "replacement" "div#tt-result" false))
+    (if (= case-id "startup-load") (array
+      (wire-item "GET" "div#tt-load-immediate" "load" "" "immediate" "div#tt-result" false)
+      (wire-item "GET" "div#tt-load-delayed" "load" "" "delayed" "div#tt-result" false))
+    (if (= case-id "pending-force") (array
+      (wire-item "POST" "form#tt-form" "input" "value=P" "P" "div#tt-result" false))
+    (array
+      (wire-item "GET" "button#tt-cleanup-swap" "click" "" "cleanup-held" "div#tt-region" true)
+      (wire-item "GET" "button#tt-cleanup-replacement" "click" "" "replacement" "div#tt-result" false)))))))))))))))
+(func request-headers
+  :args (:string source :string target :string current-url :string event-type :boolean post?)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Accept" "text/html")
+  (if post? (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8") null)
+  (headers:set "HX-Request" "true")
+  (headers:set "HX-Request-Type" "partial")
+  (headers:set "HX-Source" source)
+  (headers:set "HX-Target" target)
+  (headers:set "HX-Current-URL" current-url)
+  (headers:set "X-S05-Event" event-type)
+  headers)
+(async (func register-case
+  :args (:string run-id :string mode :string nonce :string case-id)
+  :returns :string
+  :body
+  (bind response (await (globalThis:fetch (page-url run-id mode nonce case-id)
+    (obj :signal (AbortSignal:timeout 3000)))))
+  (assert (= response:status 200) (template "page registration failed " case-id))
+  (bind html (await (bounded-body-text response "timed-page")))
+  (assert (and (html:includes (template "?runId=" run-id "&amp;mode=" mode
+        "&amp;nonce=" nonce "&amp;case=" case-id))
+      (not (html:includes "__CORE_SCRIPT__")) (not (html:includes "__ENTRY_SCRIPT__")))
+    (template "served page has unresolved identity or entry " case-id))
+  html))
+(async (func read-view
+  :args (:string run-id :string mode :string nonce :string case-id)
+  :returns :any
+  :body
+  (reset! control-calls (+ (express control-calls) 1))
+  (bind response (await (globalThis:fetch (template base-url "/trigger-timed/view?runId=" run-id
+    "&mode=" mode "&nonce=" nonce "&case=" case-id)
+    (obj :signal (AbortSignal:timeout 2000)))))
+  (bind view (await (bounded-json-body response "timed-protocol-view")))
+  (assert (and response:ok (= view:runId run-id) (= view:mode mode)
+      (= view:nonce nonce) (= view:case case-id)) "timed view identity mismatch")
+  view))
+(func app-request
+  :args (:string case-id :string run-id :string mode :string nonce :any item
+    :string event-type :any changes)
+  :returns :any
+  :body
+  (bind current-url (page-current-url run-id mode nonce case-id))
+  (bind headers (request-headers item:source item:target current-url event-type (= item:method "POST")))
+  (for-of pair (Object:entries changes) (headers:set (get pair 0) (get pair 1)))
+  (bind init (obj :method item:method :headers headers :signal (AbortSignal:timeout 7000)))
+  (if (= item:method "POST") (set! init:body item:body) null)
+  (globalThis:fetch (app-url case-id run-id mode nonce) init))
+(async (func advance-held
+  :args (:string run-id :string mode :string nonce :string case-id :string stage :number ordinal)
+  :returns :any
+  :body
+  (reset! control-calls (+ (express control-calls) 1))
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Timed-Gate" stage)
+  (bind url (template base-url "/trigger-timed/advance?runId=" run-id "&mode=" mode
+    "&nonce=" nonce "&case=" case-id "&stage=" stage "&ordinal=" ordinal))
+  (bind body (template "mode=" mode "&nonce=" nonce "&case=" case-id "&stage=" stage "&ordinal=" ordinal))
+  (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers :body body
+    :signal (AbortSignal:timeout 2500)))))
+  (bind ack (await (bounded-json-body response "timed-advance-ack")))
+  (obj :status response:status :accepted ack:accepted :runId ack:runId :mode ack:mode
+    :nonce ack:nonce :case ack:case :stage ack:stage :ordinal ack:ordinal)))
+(async (func advance-variant
+  :args (:string run-id :string mode :string nonce :string case-id :string stage
+    :number ordinal :string header-stage)
+  :returns :any
+  :body
+  (reset! control-calls (+ (express control-calls) 1))
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Timed-Gate" header-stage)
+  (bind url (template base-url "/trigger-timed/advance?runId=" run-id "&mode=" mode
+    "&nonce=" nonce "&case=" case-id "&stage=" stage "&ordinal=" ordinal))
+  (bind body (template "mode=" mode "&nonce=" nonce "&case=" case-id "&stage=" stage "&ordinal=" ordinal))
+  (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers :body body
+    :signal (AbortSignal:timeout 2500)))))
+  (bind result (await (bounded-json-body response "timed-advance-variant")))
+  (obj :status response:status :accepted result:accepted :runId result:runId :mode result:mode
+    :nonce result:nonce :case result:case :stage result:stage :ordinal result:ordinal)))
+(async (func fail-held
+  :args (:string run-id :string mode :string nonce :string case-id)
+  :returns :any
+  :body
+  (reset! control-calls (+ (express control-calls) 1))
+  (bind url (template base-url "/trigger-timed/fail?runId=" run-id "&mode=" mode
+    "&nonce=" nonce "&case=" case-id))
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
+  (headers:set "X-Timed-Gate" "failure-retire")
+  (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers
+    :body (template "mode=" mode "&nonce=" nonce "&case=" case-id "&failure=true")
+    :signal (AbortSignal:timeout 2500)))))
+  (bind result (await (bounded-json-body response "timed-failure-ack")))
+  (obj :status response:status :accepted result:accepted :runId result:runId
+    :mode result:mode :nonce result:nonce :case result:case
+    :failureRetirements result:failureRetirements)))
+(async (func wait-held
+  :args (:string run-id :string mode :string nonce :string case-id)
+  :returns :any
+  :body
+  (bind start (globalThis:performance:now))
+  (bind held (cell null))
+  (while (and (not (express held)) (< (- (globalThis:performance:now) start) 7000))
+    (bind view (await (read-view run-id mode nonce case-id)))
+    (if (Number:isSafeInteger view:heldOrdinal) (reset! held view)
+      (await (new Promise (fn (:any resolve) (globalThis:setTimeout resolve 25)))))
+    (if (not (express held)) null (reset! held view)))
+  (if (not (express held)) (throw (new Error (template "held request absent " case-id))))
+  (express held)))
+(async (func response-text
+  :args (:any response :string expected)
+  :returns :void
+  :body
+  (assert (= response:status 200) (template "app status " response:status))
+  (bind body (await (bounded-body-text response "timed-app-response")))
+  (assert (= body expected) (template "literal response mismatch: " body))
+  null))
+(async (func run-case
+  :args (:string case-id :string mode)
+  :returns :void
+  :body
+  (bind run-id (template "timed-run-" case-id "-000001"))
+  (bind nonce (template "timed-nonce-" case-id "-000001"))
+  (await (register-case run-id mode nonce case-id))
+  (bind before (await (read-view run-id mode nonce case-id)))
+  (bind plan (wire-plan case-id))
+  (for-of expected plan
+    (if expected:held
+      (do
+        (bind pending (app-request case-id run-id mode nonce expected expected:event (obj)))
+        (bind held-view (await (wait-held run-id mode nonce case-id)))
+        (assert (and (= held-view:heldOrdinal 0) (= held-view:arrivalCount 1))
+          "held ordinal 0 did not identify the real arrival")
+        (bind future (get plan 1))
+        (bind future-response (await (app-request case-id run-id mode nonce future future:event (obj))))
+        (assert (= future-response:status 422) "future app was accepted while ordinal zero was held")
+        (bind stage (if (= case-id "poll-swap") "release-poll" "release-cleanup"))
+        (bind wrong-nonce (await (advance-variant run-id mode "wrong-timed-nonce" case-id stage 0 stage)))
+        (assert (= wrong-nonce:status 409) "wrong nonce changed the held waiter")
+        (bind wrong-run (await (advance-variant "timed-missing-held-run-000001" mode nonce case-id stage 0 stage)))
+        (assert (= wrong-run:status 409) "unknown run changed the held waiter")
+        (bind wrong-ordinal (await (advance-variant run-id mode nonce case-id stage 1 stage)))
+        (assert (= wrong-ordinal:status 409) "canonical wrong ordinal changed the held waiter")
+        (bind wrong-stage (if (= case-id "poll-swap") "release-cleanup" "release-poll"))
+        (bind wrong (await (advance-held run-id mode nonce case-id wrong-stage 0)))
+        (assert (= wrong:status 409) "wrong held stage released the response")
+        (bind ack (await (advance-held run-id mode nonce case-id stage 0)))
+        (assert (and (= ack:status 200) ack:accepted (= ack:ordinal 0)
+            (= ack:stage stage) (= ack:runId run-id) (= ack:mode mode)
+            (= ack:case case-id) (= ack:nonce nonce))
+          "matching held advance did not return exact ACK")
+        (bind repeated (await (advance-held run-id mode nonce case-id stage 0)))
+        (assert (= repeated:status 409) "repeated held advance did not return409")
+        (bind response (await pending))
+        (bind literal (if (= case-id "poll-swap")
+          (template "<button id=\"tt-replacement\" type=\"button\" hx-get=\"/trigger-timed/app/poll-swap?runId=" run-id "&amp;mode=" mode "&amp;nonce=" nonce "&amp;case=poll-swap\" hx-target=\"#tt-result\">poll replacement</button>")
+          (template "<button id=\"tt-cleanup-replacement\" type=\"button\" hx-get=\"/trigger-timed/app/pending-cleanup?runId=" run-id "&amp;mode=" mode "&amp;nonce=" nonce "&amp;case=pending-cleanup\" hx-target=\"#tt-result\">cleanup replacement</button>")))
+        (await (response-text response literal)))
+      (do
+        (bind response (await (app-request case-id run-id mode nonce expected expected:event (obj))))
+        (bind literal (template "<span id=\"tt-output\">" case-id ":" expected:tag "</span>"))
+        (await (response-text response literal)))))
+  (bind after (await (read-view run-id mode nonce case-id)))
+  (bind expected-attempts (+ plan:length
+    (if (or (= case-id "poll-swap") (= case-id "pending-cleanup")) 1 0)))
+  (assert (and (= after:arrivalCount plan:length) (= after:appAttemptCount expected-attempts)
+      (= after:createdSlots:length plan:length) (= after:tags:length plan:length)
+      (= after:globalArrivalCount (+ before:globalArrivalCount plan:length))
+      (= after:globalAttemptCount (+ before:globalAttemptCount expected-attempts))
+      (not after:heldOrdinal) (not after:hasWaiter) (not after:hasTimer)
+      (not after:failed) (not after:retired))
+    (template "final timed backend vector mismatch " case-id))
+  (results:push (obj :case case-id :mode mode :apps expected-attempts :arrivals after:arrivalCount
+    :globalAttempts after:globalAttemptCount :globalArrivals after:globalArrivalCount))
+  null))
+(async (func check-negatives
+  :args (:string mode)
+  :returns :void
+  :body
+  (bind run-id "timed-negative-000001")
+  (bind nonce "timed-negative-nonce-000001")
+  (bind case-id "delay-reset")
+  (await (register-case run-id mode nonce case-id))
+  (bind idempotent-page (await (globalThis:fetch (page-current-url run-id mode nonce case-id)
+    (obj :signal (AbortSignal:timeout 3000)))))
+  (assert (= idempotent-page:status 200) "identical unused registration was not idempotent")
+  (bind conflicting-page (await (globalThis:fetch (page-current-url run-id mode "wrong-page-nonce" case-id)
+    (obj :signal (AbortSignal:timeout 3000)))))
+  (assert (= conflicting-page:status 409) "conflicting nonce reused a registered run")
+  (bind page (page-current-url run-id mode nonce case-id))
+  (bind item (get (wire-plan case-id) 0))
+  (bind headers (request-headers item:source item:target page item:event true))
+  (bind body item:body)
+  (bind wrong-method (await (globalThis:fetch (app-url case-id run-id mode nonce)
+    (obj :method "GET" :headers (request-headers item:source item:target page item:event false)
+      :signal (AbortSignal:timeout 3000)))))
+  (bind wrong-query (await (globalThis:fetch (template base-url "/trigger-timed/app/delay-reset?runId=" run-id
+    "&mode=" mode "&nonce=" nonce "&case=" case-id "&extra=1")
+    (obj :method "POST" :headers headers :body body :signal (AbortSignal:timeout 3000)))))
+  (bind wrong-body (await (app-request case-id run-id mode nonce (obj :method "POST" :source item:source
+    :target item:target :body "value=wrong") item:event (obj))))
+  (bind wrong-header (await (app-request case-id run-id mode nonce item item:event
+    (Object:fromEntries (array (array "Accept" "text/plain"))))))
+  (bind wrong-event (await (app-request case-id run-id mode nonce item "submit" (obj))))
+  (bind wrong-source (await (app-request case-id run-id mode nonce (obj :method item:method
+    :source "button#wrong" :target item:target :body item:body) item:event (obj))))
+  (bind wrong-target (await (app-request case-id run-id mode nonce (obj :method item:method
+    :source item:source :target "div#wrong" :body item:body) item:event (obj))))
+  (bind wrong-nonce (await (globalThis:fetch
+    (app-url case-id run-id mode "wrong-app-nonce")
+    (obj :method item:method :headers headers :body body :signal (AbortSignal:timeout 3000)))))
+  (bind unknown-run (await (globalThis:fetch
+    (app-url case-id "timed-missing-run-000001" mode nonce)
+    (obj :method item:method :headers headers :body body :signal (AbortSignal:timeout 3000)))))
+  (globalThis:console:log (JSON:stringify (array
+    (obj :name "wrong-method" :status wrong-method:status :body (await (bounded-body-text wrong-method "negative-wrong-method")))
+    (obj :name "wrong-query" :status wrong-query:status :body (await (bounded-body-text wrong-query "negative-wrong-query")))
+    (obj :name "wrong-body" :status wrong-body:status :body (await (bounded-body-text wrong-body "negative-wrong-body")))
+    (obj :name "wrong-header" :status wrong-header:status :body (await (bounded-body-text wrong-header "negative-wrong-header")))
+    (obj :name "wrong-event" :status wrong-event:status :body (await (bounded-body-text wrong-event "negative-wrong-event")))
+    (obj :name "wrong-source" :status wrong-source:status :body (await (bounded-body-text wrong-source "negative-wrong-source")))
+    (obj :name "wrong-target" :status wrong-target:status :body (await (bounded-body-text wrong-target "negative-wrong-target")))
+    (obj :name "wrong-nonce" :status wrong-nonce:status :body (await (bounded-body-text wrong-nonce "negative-wrong-nonce")))
+    (obj :name "unknown-run" :status unknown-run:status :body (await (bounded-body-text unknown-run "negative-unknown-run"))))))
+  (assert (and (= wrong-method:status 422) (= wrong-query:status 422)
+      (= wrong-body:status 422) (= wrong-header:status 422) (= wrong-event:status 422)
+      (= wrong-source:status 422) (= wrong-target:status 422)
+      (= wrong-nonce:status 422) (= unknown-run:status 422))
+    "timed app rejected request fields with unexpected status")
+  (bind unknown (await (globalThis:fetch (template base-url "/trigger-timed/unknown?runId=" run-id
+    "&mode=" mode "&nonce=" nonce "&case=" case-id) (obj :signal (AbortSignal:timeout 3000)))))
+  (assert (= unknown:status 404) "unknown nonstatic path was not visible as 404")
+  (bind duplicate-page (await (globalThis:fetch (page-current-url run-id mode nonce case-id)
+    (obj :signal (AbortSignal:timeout 3000)))))
+  (assert (= duplicate-page:status 409) "used run accepted duplicate registration")
+  (reset! control-calls (+ (express control-calls) 1))
+  (bind malformed-advance (await (globalThis:fetch (template base-url "/trigger-timed/advance?runId=" run-id)
+    (obj :method "GET" :signal (AbortSignal:timeout 3000)))))
+  (assert (= malformed-advance:status 400) "malformed advance did not return400")
+  (bind view (await (read-view run-id mode nonce case-id)))
+  (assert (and (= view:arrivalCount 0) (= view:appAttemptCount 8)
+      (= (- view:globalAttemptCount view:globalAttemptStart) 10)
+      (= view:globalArrivalCount view:globalArrivalStart))
+    "timed malformed app/unknown route changed accepted arrival accounting")
+  (results:push (obj :negativeCase case-id :statuses (array wrong-method:status wrong-query:status
+    wrong-body:status wrong-header:status wrong-event:status wrong-source:status wrong-target:status
+    wrong-nonce:status unknown-run:status unknown:status duplicate-page:status conflicting-page:status
+    malformed-advance:status)
+    :appAttempts view:appAttemptCount :arrivals view:arrivalCount))
+  (bind fail-run "timed-failure-probe-000001")
+  (bind fail-nonce "timed-failure-probe-nonce-000001")
+  (bind fail-case "poll-swap")
+  (await (register-case fail-run mode fail-nonce fail-case))
+  (bind held-item (get (wire-plan fail-case) 0))
+  (bind pending (app-request fail-case fail-run mode fail-nonce held-item held-item:event (obj)))
+  (bind held-view (await (wait-held fail-run mode fail-nonce fail-case)))
+  (assert (and (= held-view:heldOrdinal 0) held-view:hasWaiter held-view:hasTimer)
+    "failure probe did not create an actual held waiter")
+  (bind failure-ack (await (fail-held fail-run mode fail-nonce fail-case)))
+  (assert (and (= failure-ack:status 200) failure-ack:accepted
+      (= failure-ack:runId fail-run) (= failure-ack:mode mode)
+      (= failure-ack:nonce fail-nonce) (= failure-ack:case fail-case)
+      (= failure-ack:failureRetirements 1)) "real held failure was not retired exactly once")
+  (bind failed-response (await pending))
+  (assert (= failed-response:status 503) "failure retirement returned a normal app response")
+  (bind failed-body (await (bounded-body-text failed-response "timed-retired-response")))
+  (assert (= failed-body "timed request failed") "failure retirement response body changed")
+  (bind repeated-failure (await (fail-held fail-run mode fail-nonce fail-case)))
+  (assert (= repeated-failure:status 409) "repeated failure retirement was accepted")
+  (bind failed-view (await (read-view fail-run mode fail-nonce fail-case)))
+  (assert (and failed-view:failed failed-view:retired (= failed-view:failureRetirements 1)
+      (= failed-view:arrivalCount 1) (= failed-view:appAttemptCount 1)
+      (not failed-view:heldOrdinal) (not failed-view:hasWaiter) (not failed-view:hasTimer))
+    "failure terminal state retained an active waiter, timer or held ordinal")
+  null))
+(async (func main
+  :returns :void
+  :body
+  (bind initial (await (globalThis:fetch (template base-url "/health")
+    (obj :signal (AbortSignal:timeout 2000)))))
+  (bind health (await (bounded-json-body initial "timed-health")))
+  (assert (and initial:ok (= health:attempts 0) (= health:arrivals 0)
+      (= health:controls 0) (= health:runs 0)) "timed protocol server was not empty at baseline")
+  (await (check-negatives "upstream-esm"))
+  (for-of mode (array "upstream-esm")
+    (for-of case-id (array "delay-reset" "throttle-tail" "throttle-submit" "cross-default"
+        "cross-replace" "cross-filter" "hx-on-independent" "every-preserves-delay"
+        "poll-adjacent-direct" "poll-spaced-force" "poll-swap" "startup-load"
+        "pending-force" "pending-cleanup")
+      (await (run-case case-id mode))))
+  (bind end-response (await (globalThis:fetch (template base-url "/health")
+    (obj :signal (AbortSignal:timeout 2000)))))
+  (bind end (await (bounded-json-body end-response "timed-final-health")))
+  (assert (and (= end:attempts 42) (= end:arrivals 30)
+      (= end:controls (express control-calls)) (= end:runs 16))
+    "timed protocol cumulative domains differ from the 14 case plan and negative controls")
+  (Deno:writeTextFileSync "/private/tmp/lykn-p09-s05-timed-cc16/protocol-results.json" (JSON:stringify results null 2))
+  null))
+(await (main))

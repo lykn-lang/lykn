@@ -1,0 +1,432 @@
+(import "./controls-reader.js" (bounded-body-text))
+(bind port (Number (?? (get Deno.args 0) "8180")))
+(bind upstream-dist (?? (get Deno.args 1) ""))
+(bind candidate-dist (?? (get Deno.args 2) ""))
+(bind candidate-classic (?? (get Deno.args 3) ""))
+(bind attempts (array))
+(bind arrivals (array))
+(bind controls (array))
+(bind runs (new Map))
+(func response
+  :args (:number status :any body :string content-type)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" content-type)
+  (headers:set "Cache-Control" "no-store")
+  (new Response body (obj :status status :headers headers)))
+(func json-response
+  :args (:number status :any value)
+  :returns :any
+  :body
+  (response status (JSON:stringify value) "application/json; charset=utf-8"))
+(func state-key
+  :args (:any run-id :any case-id)
+  :returns :string
+  :body
+  (template run-id "|" case-id))
+(func safe-id?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (and (= (typeof value) "string") (>= value:length 8) (<= value:length 48)
+    (not (value:match "[^A-Za-z0-9_-]"))))
+(func mode?
+  :args (:any mode)
+  :returns :boolean
+  :body
+  (or (= mode "upstream-esm") (= mode "upstream-classic")
+    (= mode "candidate-esm") (= mode "candidate-classic")))
+(func case?
+  :args (:any case-id)
+  :returns :boolean
+  :body
+  (or (= case-id "delay-reset") (= case-id "throttle-tail")
+    (= case-id "throttle-submit") (= case-id "cross-default")
+    (= case-id "cross-replace") (= case-id "cross-filter")
+    (= case-id "hx-on-independent") (= case-id "every-preserves-delay")
+    (= case-id "poll-adjacent-direct") (= case-id "poll-spaced-force")
+    (= case-id "poll-swap") (= case-id "startup-load")
+    (= case-id "pending-force") (= case-id "pending-cleanup")))
+(func item
+  :args (:string method :string source :string event :string body :string tag
+    :string target :boolean held)
+  :returns :object
+  :body
+  (obj :method method :source source :event event :body body :tag tag
+    :target target :held held))
+(func case-plan
+  :args (:string case-id)
+  :returns :array
+  :body
+  (if (= case-id "delay-reset") (array
+      (item "POST" "form#tt-form" "input" "value=C" "C" "div#tt-result" false)
+      (item "POST" "form#tt-changed-form" "input" "value=D" "D" "div#tt-result" false)
+      (item "POST" "form#tt-changed-form" "input" "value=E" "E" "div#tt-result" false))
+    (if (= case-id "throttle-tail") (array
+      (item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false)
+      (item "POST" "form#tt-form" "input" "value=C" "C" "div#tt-result" false))
+    (if (= case-id "throttle-submit") (array
+      (item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false)
+      (item "POST" "form#tt-form" "submit" "value=S" "S" "div#tt-result" false))
+    (if (= case-id "cross-default") (array
+      (item "POST" "form#tt-form" "submit" "value=S" "S" "div#tt-result" false)
+      (item "POST" "form#tt-form" "input" "value=R" "R" "div#tt-result" false))
+    (if (= case-id "cross-replace") (array
+      (item "POST" "form#tt-form" "submit" "value=S" "S" "div#tt-result" false)
+      (item "POST" "form#tt-form" "input" "value=R" "R" "div#tt-result" false))
+    (if (= case-id "cross-filter") (array
+      (item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false))
+    (if (= case-id "hx-on-independent") (array
+      (item "POST" "form#tt-form" "input" "value=A" "A" "div#tt-result" false))
+    (if (= case-id "every-preserves-delay") (array
+      (item "POST" "form#tt-form" "every" "value=A" "every" "div#tt-result" false)
+      (item "POST" "form#tt-form" "input" "value=A" "input" "div#tt-result" false))
+    (if (= case-id "poll-adjacent-direct") (array
+      (item "GET" "div#tt-poller" "every" "" "poll1" "div#tt-result" false)
+      (item "GET" "div#tt-poller" "every" "" "poll2" "div#tt-result" false)
+      (item "GET" "div#tt-poller" "every" "" "restarted" "div#tt-result" false))
+    (if (= case-id "poll-spaced-force") (array
+      (item "GET" "div#tt-poller" "every" "" "poll1" "div#tt-result" false)
+      (item "GET" "div#tt-poller" "every" "" "poll2" "div#tt-result" false)
+      (item "GET" "div#tt-poller" "click" "" "click" "div#tt-result" false)
+      (item "GET" "div#tt-poller" "every" "" "restarted" "div#tt-result" false))
+    (if (= case-id "poll-swap") (array
+      (item "GET" "div#tt-poller" "every" "" "poll1" "div#tt-region" true)
+      (item "GET" "button#tt-replacement" "click" "" "replacement" "div#tt-result" false))
+    (if (= case-id "startup-load") (array
+      (item "GET" "div#tt-load-immediate" "load" "" "immediate" "div#tt-result" false)
+      (item "GET" "div#tt-load-delayed" "load" "" "delayed" "div#tt-result" false))
+    (if (= case-id "pending-force") (array
+      (item "POST" "form#tt-form" "input" "value=P" "P" "div#tt-result" false))
+    (array
+      (item "GET" "button#tt-cleanup-swap" "click" "" "cleanup-held" "div#tt-region" true)
+      (item "GET" "button#tt-cleanup-replacement" "click" "" "replacement" "div#tt-result" false))))))))))))))))
+(func entry-fields
+  :args (:any request :any url :string body)
+  :returns :object
+  :body
+  (obj :method request:method :path url:pathname :query url:search :body body
+    :contentType (request:headers:get "Content-Type")
+    :accept (request:headers:get "Accept")
+    :hxRequest (request:headers:get "HX-Request")
+    :hxRequestType (request:headers:get "HX-Request-Type")
+    :hxSource (request:headers:get "HX-Source")
+    :hxTarget (request:headers:get "HX-Target")
+    :hxCurrentUrl (request:headers:get "HX-Current-URL")
+    :eventType (request:headers:get "X-S05-Event")))
+(func current-page-valid?
+  :args (:any entry :any state)
+  :returns :boolean
+  :body
+  (bind valid (cell false))
+  (try
+    (bind page (new URL entry:hxCurrentUrl))
+    (reset! valid (and (= page:origin (template "http://127.0.0.1:" port))
+      (= page:pathname "/") (= page:searchParams:size 4)
+      (= page:search (template "?mode=" state:mode "&runId=" state:runId
+        "&nonce=" state:nonce "&case=" state:caseId))))
+    (catch _error (reset! valid false)))
+  (express valid))
+(func build-page
+  :args (:any url)
+  :returns :any
+  :body
+  (bind mode (url:searchParams:get "mode"))
+  (bind run-id (url:searchParams:get "runId"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind exact (and (= url:searchParams:size 4)
+    (= url:search (template "?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+    (mode? mode) (safe-id? run-id) (safe-id? nonce) (case? case-id)))
+  (if (not exact) (return (response 400 "invalid page identity" "text/plain; charset=utf-8")))
+  (bind id (state-key run-id case-id))
+  (bind existing (runs:get id))
+  (if existing
+    (return (if (and (= existing:mode mode) (= existing:nonce nonce)
+        (= existing:phase "registered") (= existing:appAttemptCount 0) (not existing:failed))
+      (response 200 existing:page "text/html; charset=utf-8")
+      (response 409 "run is already used or conflicts" "text/plain; charset=utf-8"))))
+  (bind source (Deno:readTextFileSync "fixture/trigger-timed-index.html"))
+  (bind page-a (source:replaceAll "__MODE__" mode))
+  (bind page-b (page-a:replaceAll "__RUN_ID__" run-id))
+  (bind page-c (page-b:replaceAll "__NONCE__" nonce))
+  (bind page-d (page-c:replaceAll "__CASE__" case-id))
+  (bind core (if (= mode "upstream-classic") "<script src=\"/upstream/htmx.js\"></script>"
+    (if (= mode "candidate-classic") "<script src=\"/candidate/classic.js\"></script>" "")))
+  (bind entry (if (= mode "upstream-esm") "/assets/trigger-timed-upstream-esm-entry.js"
+    (if (= mode "candidate-esm") "/assets/trigger-timed-candidate-esm-entry.js"
+      "/assets/trigger-timed-classic-entry.js")))
+  (bind page-e (page-d:replaceAll "__CORE_SCRIPT__" core))
+  (bind output (page-e:replaceAll "__ENTRY_SCRIPT__" entry))
+  (bind state (obj :runId run-id :mode mode :nonce nonce :caseId case-id :page output
+    :registered true :appAttemptCount 0 :arrivalCount 0 :phase "registered"
+    :nextOrdinal 0 :seenSources (new Set) :heldOrdinal null :heldUntil null :waiter null
+    :timer null :createdSlots (array) :tags (array) :failed false :retired false
+    :failureRetirements 0 :globalAttemptStart attempts:length :globalArrivalStart arrivals:length))
+  (runs:set id state)
+  (response 200 output "text/html; charset=utf-8"))
+(func state-view
+  :args (:any state)
+  :returns :object
+  :body
+  (obj :runId state:runId :mode state:mode :nonce state:nonce :case state:caseId
+    :phase state:phase :nextOrdinal state:nextOrdinal :heldOrdinal state:heldOrdinal
+    :heldUntil state:heldUntil :hasWaiter (if state:waiter true false)
+    :hasTimer (if state:timer true false)
+    :arrivalCount state:arrivalCount :appAttemptCount state:appAttemptCount
+    :createdSlots state:createdSlots :tags state:tags :failed state:failed
+    :retired state:retired :failureRetirements state:failureRetirements
+    :globalAttemptStart state:globalAttemptStart :globalAttemptCount attempts:length
+    :globalArrivalStart state:globalArrivalStart :globalArrivalCount arrivals:length))
+(async (func read-text
+  :args (:any request)
+  :returns :string
+  :body
+  (await (bounded-body-text request "timed-app"))))
+(func plan-item
+  :args (:any state :any entry)
+  :returns :any
+  :body
+  (bind plan (case-plan state:caseId))
+  (if (= state:caseId "startup-load")
+    (if (= entry:hxSource "div#tt-load-immediate") (get plan 0) (get plan 1))
+    (get plan state:arrivalCount)))
+(func special-body
+  :args (:any state :any expected :number ordinal)
+  :returns :string
+  :body
+  (if (and (= state:caseId "poll-swap") (= ordinal 0))
+    (template "<button id=\"tt-replacement\" type=\"button\" hx-get=\"/trigger-timed/app/poll-swap?runId=" state:runId "&amp;mode=" state:mode "&amp;nonce=" state:nonce "&amp;case=poll-swap\" hx-target=\"#tt-result\">poll replacement</button>")
+    (if (and (= state:caseId "pending-cleanup") (= ordinal 0))
+      (template "<button id=\"tt-cleanup-replacement\" type=\"button\" hx-get=\"/trigger-timed/app/pending-cleanup?runId=" state:runId "&amp;mode=" state:mode "&amp;nonce=" state:nonce "&amp;case=pending-cleanup\" hx-target=\"#tt-result\">cleanup replacement</button>")
+      (template "<span id=\"tt-output\">" state:caseId ":" expected:tag "</span>"))))
+(async (func app-request
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind entry (entry-fields request url ""))
+  (attempts:push entry)
+  (bind body (await (read-text request)))
+  (set! entry:body body)
+  (bind run-id (url:searchParams:get "runId"))
+  (bind mode (url:searchParams:get "mode"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind state (runs:get (state-key run-id case-id)))
+  (if state (set! state:appAttemptCount (+ state:appAttemptCount 1)) null)
+  (bind expected (if state (plan-item state entry) null))
+  (bind expected-content-type (if (and expected (= expected:method "POST"))
+    "application/x-www-form-urlencoded;charset=UTF-8" null))
+  (bind exact-query (template "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))
+  (bind valid (and state expected (= url:searchParams:size 4) (= url:search exact-query)
+    (= state:mode mode) (= state:nonce nonce) (= state:caseId case-id)
+    (= url:pathname (template "/trigger-timed/app/" case-id))
+    (= request:method expected:method) (= entry:hxSource expected:source)
+    (= entry:hxTarget expected:target) (= entry:eventType expected:event)
+    (= entry:contentType expected-content-type) (= entry:body expected:body)
+    (= entry:accept "text/html") (= entry:hxRequest "true")
+    (= entry:hxRequestType "partial") (= entry:hxCurrentUrl
+      (template "http://127.0.0.1:" port "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+    (current-page-valid? entry state) (not state:failed) (not state:retired)
+    (not state:waiter)
+    (or (!= state:caseId "startup-load") (not (state:seenSources:has entry:hxSource)))))
+  (if (not valid) (json-response 422 (obj :accepted false :reason "timed-app-oracle" :actual entry))
+    (do
+      (state:seenSources:add entry:hxSource)
+      (arrivals:push entry)
+      (bind ordinal state:nextOrdinal)
+      (set! state:nextOrdinal (+ ordinal 1))
+      (set! state:arrivalCount (+ state:arrivalCount 1))
+      (bind tag expected:tag)
+      (state:createdSlots:push (template state:caseId "/" ordinal))
+      (state:tags:push tag)
+      (if expected:held
+        (do
+          (set! state:heldOrdinal ordinal)
+          (set! state:heldUntil (+ (globalThis:performance:now) 300000))
+          (set! state:phase (template "held/" ordinal))
+          (bind outcome (cell null))
+          (reset! outcome (await (new Promise (fn (:any resolve)
+            (set! state:waiter resolve)
+            (set! state:timer (globalThis:setTimeout (fn ()
+              (set! state:retired true)
+              (set! state:failed true)
+              (set! state:phase "deadline")
+              (bind waiter state:waiter)
+              (set! state:waiter null)
+              (set! state:heldOrdinal null)
+              (set! state:heldUntil null)
+              (set! state:timer null)
+              (if waiter (waiter "deadline") null)) 300000))))))
+          (if (or state:failed (!= (express outcome) "release"))
+            (response 503 "timed request failed" "text/plain; charset=utf-8")
+            (do
+              (set! state:phase (template "released/" ordinal))
+              (if (= state:caseId "poll-swap")
+                (response 200 (special-body state expected ordinal) "text/html; charset=utf-8")
+                (response 200 (special-body state expected ordinal) "text/html; charset=utf-8")))))
+        (do
+          (set! state:phase (template "responded/" ordinal))
+          (response 200 (special-body state expected ordinal) "text/html; charset=utf-8")))))))
+(async (func handle-advance
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind run-id (url:searchParams:get "runId"))
+  (bind mode (url:searchParams:get "mode"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind stage (url:searchParams:get "stage"))
+  (bind ordinal-text (url:searchParams:get "ordinal"))
+  (bind ordinal (Number ordinal-text))
+  (bind state (runs:get (state-key run-id case-id)))
+  (bind body (await (bounded-body-text request "timed-advance")))
+  (bind shape (and (= request:method "POST") (= url:searchParams:size 6)
+    (= url:search (template "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id "&stage=" stage "&ordinal=" ordinal-text))
+    (= body (template "mode=" mode "&nonce=" nonce "&case=" case-id "&stage=" stage "&ordinal=" ordinal-text))
+    (= (request:headers:get "Content-Type") "application/x-www-form-urlencoded;charset=UTF-8")
+    (= (request:headers:get "X-Timed-Gate") stage) (Number:isSafeInteger ordinal)
+    (>= ordinal 0) (= ordinal-text (String ordinal))))
+  (if (not shape) (return (json-response 400 (obj :accepted false :reason "malformed-advance"))))
+  (if (and state (= state:heldOrdinal ordinal) state:waiter
+      (<= state:heldUntil (globalThis:performance:now)))
+    (do
+      (bind expired-waiter state:waiter)
+      (set! state:failed true)
+      (set! state:retired true)
+      (set! state:phase "deadline")
+      (if state:timer (globalThis:clearTimeout state:timer) null)
+      (set! state:timer null)
+      (set! state:waiter null)
+      (set! state:heldOrdinal null)
+      (set! state:heldUntil null)
+      (expired-waiter "deadline")) null)
+  (bind exact (and state (= state:mode mode) (= state:nonce nonce) (= state:caseId case-id)
+    (= state:heldOrdinal ordinal) (> state:heldUntil (globalThis:performance:now))
+    (= stage (if (= case-id "poll-swap") "release-poll" "release-cleanup"))
+    (or (= case-id "poll-swap") (= case-id "pending-cleanup"))
+    (not state:failed) (not state:retired)))
+  (if (not exact) (return (json-response 409 (obj :accepted false :reason "held-stage-or-ordinal")))
+    (do
+      (bind waiter state:waiter)
+      (if (not waiter) (return (json-response 409 (obj :accepted false :reason "already-released"))))
+      (if state:timer (globalThis:clearTimeout state:timer) null)
+      (set! state:timer null)
+      (set! state:waiter null)
+      (set! state:heldOrdinal null)
+      (set! state:heldUntil null)
+      (set! state:phase (template "released/" ordinal))
+      (waiter "release")
+      (json-response 200 (obj :accepted true :runId run-id :mode mode :nonce nonce
+        :case case-id :stage stage :ordinal ordinal :arrivalCount state:arrivalCount
+        :globalAttempts attempts:length :globalArrivals arrivals:length))))))
+(async (func handle-fail
+  :args (:any request :any url)
+  :returns :any
+  :body
+  (bind run-id (url:searchParams:get "runId"))
+  (bind mode (url:searchParams:get "mode"))
+  (bind nonce (url:searchParams:get "nonce"))
+  (bind case-id (url:searchParams:get "case"))
+  (bind state (runs:get (state-key run-id case-id)))
+  (bind body (await (bounded-body-text request "timed-failure")))
+  (bind shape (and (= request:method "POST") (= url:searchParams:size 4)
+    (= url:search (template "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))
+    (= body (template "mode=" mode "&nonce=" nonce "&case=" case-id "&failure=true"))
+    (= (request:headers:get "Content-Type") "application/x-www-form-urlencoded;charset=UTF-8")
+    (= (request:headers:get "X-Timed-Gate") "failure-retire")))
+  (if (not shape) (return (json-response 400 (obj :accepted false :failureOnly true :reason "malformed-failure"))))
+  (bind exact (and state (= state:mode mode) (= state:nonce nonce) (= state:caseId case-id)
+    (not state:failed) (not state:retired)))
+  (if (not exact) (json-response 409 (obj :accepted false :failureOnly true))
+    (do
+      (set! state:failed true)
+      (set! state:retired true)
+      (set! state:phase "terminal-failure")
+      (set! state:failureRetirements (+ state:failureRetirements 1))
+      (bind waiter state:waiter)
+      (if state:timer (globalThis:clearTimeout state:timer) null)
+      (set! state:timer null)
+      (set! state:waiter null)
+      (set! state:heldOrdinal null)
+      (set! state:heldUntil null)
+      (if waiter (waiter "failure") null)
+      (json-response 200 (obj :accepted true :failureOnly true :runId run-id
+        :mode mode :nonce nonce :case case-id :failureRetirements state:failureRetirements))))))
+(async (func static-response
+  :args (:string path :string content-type)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" content-type)
+  (headers:set "Cache-Control" "no-store")
+  (new Response (await (Deno:readTextFile path)) (obj :status 200 :headers headers))))
+(func script-path
+  :args (:string name)
+  :returns :string
+  :body
+  (template "target/lykn/build/htmx-v4-host/" name ".js"))
+(async (func handle-request
+  :args (:any request)
+  :returns :any
+  :body
+  (bind url (new URL request:url))
+  (bind path url:pathname)
+  (if (or (= path "/trigger-timed/view")
+      (= path "/trigger-timed/receipts") (= path "/trigger-timed/advance")
+      (= path "/trigger-timed/fail"))
+    (controls:push (obj :method request:method :path path :query url:search)) null)
+  (if (and (= request:method "GET") (= path "/")) (return (build-page url)))
+  (if (and (= request:method "GET") (= path "/health"))
+    (return (json-response 200 (obj :attempts attempts:length :arrivals arrivals:length
+      :controls controls:length :runs runs:size))))
+  (if (and (= request:method "GET") (= path "/trigger-timed/view"))
+    (do
+      (bind run-id (url:searchParams:get "runId"))
+      (bind mode (url:searchParams:get "mode"))
+      (bind nonce (url:searchParams:get "nonce"))
+      (bind case-id (url:searchParams:get "case"))
+      (bind state (runs:get (state-key run-id case-id)))
+      (return (if (and state (= url:searchParams:size 4)
+          (= url:search (template "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))
+          (= state:mode mode) (= state:nonce nonce))
+        (json-response 200 (state-view state)) (json-response 404 (obj :found false))))))
+  (if (and (= request:method "GET") (= path "/trigger-timed/receipts") (= url:searchParams:size 0))
+    (return (json-response 200 (obj :attempts attempts :arrivals arrivals :controls controls))))
+  (if (or (= path "/trigger-timed/view") (= path "/trigger-timed/receipts"))
+    (return (json-response 400 (obj :found false :reason "method-or-query-shape"))))
+  (if (= path "/trigger-timed/advance") (return (await (handle-advance request url))))
+  (if (= path "/trigger-timed/fail") (return (await (handle-fail request url))))
+  (if (and (= request:method "GET") (= path "/favicon.ico")) (return (new Response null (obj :status 204))))
+  (if (and (= request:method "GET") (= path "/assets/trigger-timed-prelude.js"))
+    (return (await (static-response (script-path "trigger-timed-prelude") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/trigger-timed-host.js"))
+    (return (await (static-response (script-path "trigger-timed-host") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/controls-reader.js"))
+    (return (await (static-response (script-path "controls-reader") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/trigger-timed-upstream-esm-entry.js"))
+    (return (await (static-response (script-path "trigger-timed-upstream-esm-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/trigger-timed-candidate-esm-entry.js"))
+    (return (await (static-response (script-path "trigger-timed-candidate-esm-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/assets/trigger-timed-classic-entry.js"))
+    (return (await (static-response (script-path "trigger-timed-classic-entry") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.js"))
+    (return (await (static-response (template upstream-dist "/htmx.js") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/upstream/htmx.esm.js"))
+    (return (await (static-response (template upstream-dist "/htmx.esm.js") "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (= path "/candidate/classic.js"))
+    (return (await (static-response candidate-classic "text/javascript; charset=utf-8"))))
+  (if (and (= request:method "GET") (path:startsWith "/candidate/"))
+    (do
+      (bind name (path:slice 11))
+      (if (or (= name "mod.js") (= name "runtime.js") (= name "v4-runtime.js")
+          (= name "v4-triggers.js") (= name "v4-hcon.js") (= name "v4-request-queue.js"))
+        (return (await (static-response (template candidate-dist "/" name) "text/javascript; charset=utf-8"))) null)))
+  (if (path:startsWith "/trigger-timed/app/")
+    (return (await (app-request request url))))
+  (bind unknown-body (if (= request:method "GET") "" (await (read-text request))))
+  (bind unknown-entry (entry-fields request url unknown-body))
+  (attempts:push unknown-entry)
+  (json-response 404 (obj :found false :path path))))
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)
