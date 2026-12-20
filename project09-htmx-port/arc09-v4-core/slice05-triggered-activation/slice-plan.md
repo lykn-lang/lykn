@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.21"
+version: "1.22"
 ---
 
 # Triggered activation and lifecycle
@@ -697,3 +697,19 @@ remain. No product behavior divergence or private tuple measurement is
 claimed. No patch, next prompt, launch or replay is issued. This bounded
 authorization is consumed and the next edit requires Operator disposition.
 Every RF/VC and remaining S05 obligation stays OPEN.
+
+## Current assignment — approved E4 readiness catch-up
+
+Operator approves the exact iteration15 proposal from1b6d2860: only the
+existing host readiness powered-node scan gains the same idempotent E4 probe
+installer for actual powered e4-owner, before readiness. Preserve the current
+instrumentation and after-init calls, all phases/counts/inputs/ceilings and
+every frozen contract. [Iteration15](cc-prompt-iteration15.md) is active on
+clean62a7f808/tree9e65ebe2. Same original explicit Sol6.1/high CDC and distinct
+Luna6/high author/CRC, one distinct bounded authorization, no cap reset.
+
+Focused real source/lint/build/emitted checks and independent exact readiness
+precede a fresh full four-mode upstream-first root-only IAB matrix. Retain
+unchanged backend protocol only by exact source/output/HTML identities. No
+other source correction, runtime/startup change or replay before release is
+authorized. All RF/VC and other S05/Arc09 acceptance obligations remain OPEN.
