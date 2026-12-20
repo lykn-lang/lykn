@@ -196,6 +196,26 @@ zero-argument call of a zero-field case is invalid. A direct `:any` parameter
 still needs an unguarded fallback because its runtime value may come from
 outside the declared family.
 
+The native compiler also keeps that proof when a surface `if`, `cond`, or
+three-operand `?` chooses among values that each prove the same local owner.
+Every reachable normal result must carry the proof; an unknown result, a
+different owner, or a branch that can fall through without a proved value
+leaves the joined subject unproved. Conditions run before their alternatives,
+and each alternative is analyzed with its own effects. Only effects from
+branches that can return normally reach code after the conditional. An
+explicit `throw` branch has no normal result and does not add a case or carry
+its effects into that continuation.
+
+The joined proof retains every possible case and source value. A later
+executable escape of the joined value invalidates the evidence for each
+possible source. An escape of one source invalidates a derived join that may
+contain it, without invalidating an independent source from another
+alternative. Field inspection in an object pattern is safe only when every
+possible case has that field; matching the generated `tag` field is safe for
+the declared case names. Other patterns that inspect uncertain object shape
+leave the subject unproved. These rules preserve exhaustive checks without
+assuming that a conditional selects one branch at compile time.
+
 The compiler drops that named-value evidence when the value escapes through a
 call argument, a member-call receiver, an object or array, a property store, or
 a deferred callable capture. Rebinding or other unsupported flows also leave

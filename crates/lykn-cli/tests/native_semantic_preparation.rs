@@ -603,6 +603,220 @@ fn resolved_singleton_values_prove_the_local_zero_field_case_family() {
 }
 
 #[test]
+fn same_owner_conditional_results_join_without_leaking_branch_effects() {
+    let nested_tail_join = "(type Reading (Value :number amount) Missing)\n\
+                           (bind selected (if true\n\
+                             (do (let (inner (Reading:Value 7)) inner))\n\
+                             Reading:Missing))\n\
+                           (console:log (match selected\n\
+                             ((Reading:Value amount) amount)\n\
+                             (Reading:Missing 23)))";
+    let output = compile_and_run_statement_let(nested_tail_join, false);
+    assert!(
+        output.status.success(),
+        "nested do/let result failed to join: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout, b"7\n");
+
+    let complete_join = "(type Reading (Value :number amount) Missing)\n\
+                         (bind selected (if false (Reading:Value 7) Reading:Missing))\n\
+                         (console:log (match selected\n\
+                           ((Reading:Value amount) amount)\n\
+                           (Reading:Missing 23)))";
+    for stripped in [false, true] {
+        let output = compile_and_run_statement_let(complete_join, stripped);
+        assert!(
+            output.status.success(),
+            "complete same-owner join failed with stripped={stripped}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"23\n");
+    }
+
+    for (name, source, missing) in [
+        (
+            "if direct value",
+            "(type Reading (Value :number amount) Missing)\n\
+             (console:log (match (if true Reading:Missing (Reading:Value 7))\n\
+               (Reading:Missing \"empty\")))",
+            "(Value _)",
+        ),
+        (
+            "cond through alias",
+            "(type Reading (Value :number amount) Missing)\n\
+             (bind selected (cond (false Reading:Missing)\n\
+               (:else (Reading:Value 7))) alias selected)\n\
+             (console:log (match alias ((Reading:Value amount) amount)))",
+            "Missing",
+        ),
+        (
+            "throwing alternate",
+            "(type Reading (Value :number amount) Missing)\n\
+             (bind selected (if true (Reading:Value 7)\n\
+               (throw (new Error \"no normal result\"))))\n\
+             (console:log (match selected ((Reading:Value amount) amount)))",
+            "Missing",
+        ),
+        (
+            "branch-local escape does not leak to the other alternative",
+            "(type Reading (Value :number amount) Missing)\n\
+             (func send :args (:any value) :body value)\n\
+             (func selected :args (:boolean choose) :body\n\
+               (bind x (Reading:Value 17))\n\
+               (if choose (send x)\n\
+                 (console:log (match x ((Reading:Value amount) amount)))) )\n\
+             (selected false)",
+            "Missing",
+        ),
+    ] {
+        for stripped in [false, true] {
+            let (checked, compiled) = check_and_compile_named_match(source, stripped);
+            for output in [&checked, &compiled] {
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                assert!(
+                    !output.status.success(),
+                    "{name} did not prove the same owner family: {stderr}"
+                );
+                assert!(
+                    stderr.contains(&format!("non-exhaustive match: missing '{missing}'")),
+                    "{name} lost the exact missing-case diagnostic: {stderr}"
+                );
+            }
+        }
+    }
+
+    let mixed_owner = "(type Reading (Value :number amount) Missing)\n\
+                       (type Other (Other :number amount) Fault)\n\
+                       (bind selected (if true (Reading:Value 7) Other:Fault))\n\
+                       (console:log (match selected ((Reading:Value amount) amount)))";
+    let (checked, compiled) = check_and_compile_named_match(mixed_owner, false);
+    assert!(
+        checked.status.success(),
+        "mixed-owner branch was proved: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    assert!(
+        compiled.status.success(),
+        "mixed-owner branch was proved: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+}
+
+#[test]
+fn conditional_join_effects_reach_all_sources_without_crossing_siblings() {
+    let joined_escape = "(type Reading (Value :number amount) Missing)\n\
+                         (func send :args (:any input) :body input)\n\
+                         (bind x (Reading:Value 17) y (Reading:Value 29)\n\
+                               z (Reading:Value 41) first (if true x y)\n\
+                               joined (if false first z))\n\
+                         (send joined)\n\
+                         (console:log (match x ((Reading:Value n) n)))\n\
+                         (console:log (match y ((Reading:Value n) n)))\n\
+                         (console:log (match z ((Reading:Value n) n)))";
+    let output = compile_and_run_statement_let(joined_escape, false);
+    assert!(
+        output.status.success(),
+        "escaping a nested join retained a source proof: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout, b"17\n29\n41\n");
+
+    let source_escape = "(type Reading (Value :number amount) Missing)\n\
+                         (func send :args (:any input) :body input)\n\
+                         (bind x (Reading:Value 17) y (Reading:Value 29)\n\
+                               joined (if true x y))\n\
+                         (send x)\n\
+                         (console:log (match joined ((Reading:Value n) n)))\n\
+                         (console:log (match y ((Reading:Value n) n)))";
+    let (checked, compiled) = check_and_compile_named_match(source_escape, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success(), "unexpected acceptance: {stderr}");
+        assert_eq!(stderr.matches("non-exhaustive match").count(), 1);
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+}
+
+#[test]
+fn conditional_join_checks_shapes_for_every_actual_case() {
+    let same_case = "(type Reading (Value :number amount) Missing)\n\
+                     (bind selected (if true (Reading:Value 17) (Reading:Value 29)))\n\
+                     (console:log (match selected\n\
+                       ((obj :amount n) n)\n\
+                       ((Reading:Value n) n)))";
+    let (checked, compiled) = check_and_compile_named_match(same_case, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+
+    let mixed_shape = "(type Reading (Value :number amount) Missing)\n\
+                       (bind selected (if true (Reading:Value 17) Reading:Missing))\n\
+                       (console:log (match selected\n\
+                         ((obj :amount n) n)\n\
+                         ((Reading:Value n) n)))";
+    let (checked, compiled) = check_and_compile_named_match(mixed_shape, false);
+    assert!(
+        checked.status.success(),
+        "object field inspection was treated as safe for a zero-field branch: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    assert!(compiled.status.success());
+
+    let tag_shape = "(type Reading (Value :number amount) Missing)\n\
+                     (bind selected (if true (Reading:Value 17) Reading:Missing))\n\
+                     (console:log (match selected\n\
+                       ((obj :tag \"Value\") 17)\n\
+                       ((Reading:Value n) n)))";
+    let (checked, compiled) = check_and_compile_named_match(tag_shape, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+}
+
+#[test]
+fn explicit_throw_ends_surface_sequence_before_dead_tail() {
+    let escape_before_throw = r#"(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(bind value (Reading:Value 17))
+(if false (do (send value) (throw (new Error "abort")) 0))
+(console:log (match value ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(escape_before_throw, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+
+    let throw_before_foreign_tail = r#"(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value (if true (Reading:Value 17) (do (throw (new Error "abort")) Other:Missing)))
+(console:log (match value ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(throw_before_foreign_tail, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success(), "unexpected acceptance: {stderr}");
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+
+    let escape_before_let_throw = r#"(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(bind value (Reading:Value 17))
+(if false (let (stopped 0) (send value) (throw (new Error "abort")) stopped))
+(console:log (match value ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(escape_before_let_throw, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+}
+
+#[test]
 fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
     let temp = TempDir::new().expect("create inline export fixture");
     let source = write_source(
