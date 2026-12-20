@@ -2,11 +2,16 @@
 
 ## Current opening order
 
-**2026-12-20 · [Project03 Arc10 private close](../../project03-language-evolution/arc10-adt-subject-evidence/closing-report.md).**
+**2026-12-20 · [Arc03 S02 proposal](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/closing-report.md).**
+Review the grammar and constructor contexts before using them in S03.
+Repeat the [return controls](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/release-controls.md)
+before enabling any new type slot. S04 still owns integration decisions.
+
+**2026-12-20 · [Project03 Arc10 promotion](../../project03-language-evolution/arc10-adt-subject-evidence/artifacts/promotion-receipt.md).**
 The [Arc03 S01 baseline](../arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
-is accepted. The local evidence reference is now compiler `c2fdff16`
-and Book `262e1d3e`. Continue Arc03 S02–04 contract work against that
-pair, retaining a separate release baseline. The [620-program comparison](../../project03-language-evolution/arc10-adt-subject-evidence/slice06-public-parity/artifacts/accepted/composition.md)
+is accepted. Use release compiler `c2fdff16` and Book `262e1d3e`
+for local evidence. Keep the [original comparison](../arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/artifacts/selected-case-control.md)
+on `746202ca`. The [620-program comparison](../../project03-language-evolution/arc10-adt-subject-evidence/slice06-public-parity/artifacts/accepted/composition.md)
 establishes the local family boundary. Repeat those decisions with type
 arguments and trusted module results when the relevant consumer exists.
 
