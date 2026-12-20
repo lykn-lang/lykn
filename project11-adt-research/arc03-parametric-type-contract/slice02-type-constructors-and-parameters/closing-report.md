@@ -1,6 +1,9 @@
 # Type constructors and parameters
 
-2026-12-20. **Research complete. The language decision is open.**
+2026-12-20. **Option A and typed bind accepted.**
+The [operator decision](artifacts/syntax-decision.md) supersedes the
+pending status in the research record below. The [future constraint
+note](../../artifacts/where-constraints.md) reserves the design space only.
 The [independent review](cdc-verification.md) accepted the evidence for
 [all four rows](ledger.md) at `9fb8ee0c`. See the [retrospective](cdc-retrospective.md).
 

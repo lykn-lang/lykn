@@ -1,5 +1,11 @@
 # Project11 verification ledger
 
+2026-12-20 v1.29. [PT-02](arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/syntax-decision.md)
+is accepted. [S03](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/ledger.md)
+owns the next design evidence for AD-06 and AD-07 and the private lesson
+for AD-05. [D-2612-WHER](artifacts/where-constraints.md) is held for
+design. Delivery rows require real implementation evidence.
+
 2026-12-20 v1.28. [Arc03 S02](arc03-parametric-type-contract/slice02-type-constructors-and-parameters/closing-report.md)
 supplies design evidence for AD-06 and the future AD-07 checks.
 PT-02 awaits the language decision. D-2612-RLST travels with PA-01/03/04.

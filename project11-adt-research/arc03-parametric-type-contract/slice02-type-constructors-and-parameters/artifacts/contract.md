@@ -1,4 +1,7 @@
-# Proposed contract · type constructors and parameters
+# Type constructors and parameters
+
+The [operator decision](syntax-decision.md) accepts Option A and typed
+bind. The reviewed proposal below preserves its original scope.
 
 **Design proposal for Arc03 S02 · 2026-12-20.** This records a contract
 for later implementation slices. It is not a claim about the release

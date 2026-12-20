@@ -2,8 +2,9 @@
 
 ## Current opening order
 
-**2026-12-20 · [Arc03 S02 proposal](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/closing-report.md).**
-Review the grammar and constructor contexts before using them in S03.
+**2026-12-20 · [Arc03 S02 accepted](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/syntax-decision.md).**
+Use Option A and typed bind in [S03](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/slice-plan.md).
+Preserve [`:where`](where-constraints.md) for later review.
 Repeat the [return controls](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/release-controls.md)
 before enabling any new type slot. S04 still owns integration decisions.
 
