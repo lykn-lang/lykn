@@ -2653,3 +2653,22 @@ prints 23 on all four paths. Using `Reading:Missing` consistently also
 works. This local declaration distinguishes it from D-2612-SOME. Check
 ordinary lexical shadows, mixed fielded cases and the existing case-export
 policy before deciding whether to reject an unresolved reference.
+
+## D-2612-LTHR — statement throw in a let initializer
+
+2026-12-20 · Open · Project03 Arc07 scoped let follow-up, both emitters.
+Reproduced on the Arc10 S03 private predecessor `1cd0abf8` during the
+S04 abrupt branch review. No ADT is needed.
+
+```lisp
+(if false
+  (let (stopped (throw (new Error "abort"))) stopped))
+```
+
+Both native compile modes and strict Public accept the source and emit
+`const let_init__gensym0 = throw new Error("abort");` on line 2.
+Deno 2.9.6 reports `SyntaxError: Expression expected` before the false
+condition can protect the branch. Choose between a source diagnostic
+and supported expression lowering. Test selected and skipped branches,
+exceptions and evaluation order in both compilers. This is separate from
+the supported statement throw in a conditional branch body in Arc10.
