@@ -2,12 +2,17 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice03-callable-relationships-and-gradual-boundaries
-status: active
-version: "1.0"
+status: ready-for-review
+version: "1.1"
 planned-release: null
 ---
 
 # What may a caller rely on?
+
+2026-12-20 v1.1. [Research return](closing-report.md) ready for
+operator review. [Independent verification](cdc-verification.md)
+of planning `9cb6871e` and Book `21528e6` found no blocker to design
+discussion. The scope below records the original assignment.
 
 2026-12-20. Autonomous Mode. Sol 6.1/high coordinates and verifies
 independently. Luna 6/high authors the proposal. The arbiter owns scope,

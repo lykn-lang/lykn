@@ -2,8 +2,11 @@
 
 | ID | Obligation | Acceptance evidence | State |
 | --- | --- | --- | --- |
-| CA-01 | Abstract definitions and fresh monomorphic uses | Review good/bad definitions, recursion, captures and independent calls against release controls | open |
-| CA-02 | Context and callback flow | Derive each Result helper and conflicts, absent arguments, joins, variance and repair | open |
-| CA-03 | Gradual and mutable boundaries | Counterexamples for aliases, JS and validation. State what each route checks or erases | open |
-| CA-04 | Paired Book and delivery | Preserve the chapter examples, separate proposals and verify supported controls and both renders | open |
-| CA-05 | Independent review | Reproduce observations, challenge the combined decision, report residual decisions and handoff | open |
+| CA-01 | Abstract definitions and fresh monomorphic uses | [Contract](artifacts/callable-contract.md) and [release controls](artifacts/release-controls.md), including D-2612-FHED | design reviewed |
+| CA-02 | Context and callback flow | [Each Result helper, conflicts, absent arguments, joins and variance](artifacts/callable-matrix.md) | design reviewed |
+| CA-03 | Gradual and mutable boundaries | [Independent replay](artifacts/independent/replay.md) and [counterexamples](artifacts/independent/risks.md) | evidence reviewed |
+| CA-04 | Paired Book and delivery | [Five runnable programs and two formats](artifacts/book-receipt.md) on private Book `21528e6` | preview verified |
+| CA-05 | Independent review | [Independent assessment](cdc-verification.md), [retrospective](cdc-retrospective.md) and [handoff](closing-report.md) | ready for language review |
+
+These statuses concern the research assignment only. The operator
+decision on PT-03/05/06/07 is pending. No compiler delivery row closes.

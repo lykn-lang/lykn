@@ -5,6 +5,11 @@ are settled. The following **callable** decisions are proposed for operator
 review. No compiler change, package, published chapter or S04 decision
 is part of this return.
 
+[Independent review](cdc-verification.md) of planning `9cb6871e` and
+Book `21528e6` found no blocker to discussion. See the [ledger](ledger.md)
+and [retrospective](cdc-retrospective.md). The independent release
+preflight and final review used separate Sol 6.1/high contexts.
+
 ```lisp
 (func (identity A) :args (:A x) :returns :A :body x)
 (bind count (identity 42))

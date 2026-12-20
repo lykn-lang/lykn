@@ -4,7 +4,9 @@
 supplies PT-03/05/06/07 with [falsifiers and corrections](slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-matrix.md),
 [current release evidence](slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md)
 and [private Book examples](slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md).
-These rows await the operator's callable decision. PT-04 remains with S04.
+[Independent design review](slice03-callable-relationships-and-gradual-boundaries/cdc-verification.md)
+found no blocker to discussion. These rows await the operator's callable
+decision. PT-04 remains with S04.
 
 2026-12-20. The [operator decision](slice02-type-constructors-and-parameters/artifacts/syntax-decision.md)
 settles PT-02. The future [`:where` design](../artifacts/where-constraints.md)
