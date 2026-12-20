@@ -272,3 +272,16 @@ Original CRC pre-dispatch audit confirms coherence with actual per-arm
 cleanup deadline clarification in the prompt. Source/emission/native proof
 is pending. Keep exact-HTML backend evidence subject to unchanged identities.
 No other source, integration, push, cap reset, S06 or Arc04 is authorized.
+
+Iteration17 returned c314f912/tree92c1b5f3, exact two paths and clean source.
+Focused source/build/emitted gates and the isolated real served-entry check
+passed, with raw parser/EPERM failures preserved. [Full CRC](artifacts/timed-load-iteration17-source-readiness-crc.md)
+finds five actionable host defects/gaps across the complete 14-row population.
+[Handoff](artifacts/timed-load-iteration17-stopped-handoff.md) records the
+post-commit transient edit/restoration and handoff-versus-final-message timing.
+No gate ran during that edit and current source/output hashes remain exact.
+Owned 8186 retired, all 32 hashes verified. All timed native/guard work NEVER
+ran. Backend/protocol and other unchanged evidence retain component scope.
+The [host-only proposal](artifacts/timed-load-iteration17-host-only-proposal.md)
+is a single decision package, not an issued correction. Preserved cap requires
+Operator approval before any source action. All RF/VC/final gates remain OPEN.

@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: active
-version: "1.26"
+status: blocked
+version: "1.27"
 ---
 
 # Triggered activation and lifecycle
@@ -799,3 +799,21 @@ not a later pre-advance stamp. This is within the approved due-point proof.
 Fresh affected gates, complete emission/14-row independent review, real served
 graph and root-only four fresh upstream-first modes remain required. Earlier
 raw failures and cap remain. This grants one round, not a cap reset or S06.
+
+## Current gate — iteration17 blocked after complete review
+
+Returned c314f912 is clean and changes only the approved host/prelude.
+[Full 14-row CRC](artifacts/timed-load-iteration17-source-readiness-crc.md)
+confirms three deterministic cleanup false rejections and two missing
+discriminators. Earlier cross/startup/event/poll corrections reconcile
+statically. No additional actionable mismatch was found in that finite review.
+
+[Stopped handoff](artifacts/timed-load-iteration17-stopped-handoff.md) preserves
+the source/output/real-gate evidence, exact post-handoff disclosure chronology
+and isolated served-entry pass. Owned 8186 stopped and all 32 hashes remain
+intact. Native processes were never launched. All four timed modes are UNRUN.
+The [single host-only proposal](artifacts/timed-load-iteration17-host-only-proposal.md)
+awaits explicit Operator disposition at the preserved cap. It retains actual
+raw deletion, one force generation, independent retained nodes and S signal
+evidence without normalization or new stimuli. No patch/prompt is issued.
+All RF/VC and remaining S05 obligations stay OPEN. No S06 or Arc04 activation.
