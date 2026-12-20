@@ -8,6 +8,10 @@ Join a surface if or cond when every possible normal result proves the same owne
 
 Use a fielded value and a singleton as siblings. Preserve invalid conditional syntax errors. Exercise an effect in one branch and a nested conditional, including inside a local binding.
 
+Use [the branch witnesses](artifacts/README.md) and the normal-exit
+rules in the slice plan. Check every possible producing case for
+observation safety and preserve all possible origins.
+
 ## Paired Book
 
 Conditional chapter and §§10.6–7. Contrast the two cases of one family with a different owner, a foreign branch and a genuine throw. Include a complete runnable choice and diagnose the missing sibling. Update guide 05.
