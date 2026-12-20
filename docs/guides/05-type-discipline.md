@@ -175,26 +175,27 @@ type, so its source match needs an unguarded fallback.
 This produces the native console entries `78.53981633974483`, `12`, and `30`.
 
 **Rationale**: `match` replaces JS `switch` on discriminant properties.
-The compiler checks the declared cases when a fresh local ADT proves the
-matched value. A direct `:any` parameter can also receive a value outside
-the ADT, so its source match needs an unguarded fallback. Adding a local
-variant is checked in those proved closed matches.
+Strict source compilation checks the declared cases when a fresh local ADT
+proves the matched value. This applies to the Rust CLI and the strict Public
+compilers (`lykn` and browser `lykn.compile`, both strict by default; the
+browser also exports `compile`). A direct `:any` parameter is not a proved
+closed ADT, so Public compilation does not check it for family completeness;
+an unmatched value can still raise the runtime match error. The native CLI
+requires an unguarded fallback for a direct `:any` subject. Adding a local
+variant is checked in proved closed matches.
 
 For a named subject, the native compiler can prove the complete local owner family
 when an immutable `bind`, grouped `bind`, or sequential `let` value comes
 directly from a qualified, fielded constructor. Simple immutable aliases keep
 that evidence in their lexical scope. The proof follows the binding and
 constructor occurrence, so another local type with the same case name does
-not become interchangeable. An explicit `:any` subject still needs a source
-fallback.
+not become interchangeable.
 
 A qualified zero-field case is a frozen value, so the native compiler can also
 prove the complete local owner family when that exact value initializes an
 immutable binding. Immutable aliases preserve the evidence. This applies to
 the zero-field case only: a fielded case name is a constructor function, and a
-zero-argument call of a zero-field case is invalid. A direct `:any` parameter
-still needs an unguarded fallback because its runtime value may come from
-outside the declared family.
+zero-argument call of a zero-field case is invalid.
 
 The native compiler also keeps that proof when a surface `if`, `cond`, or
 three-operand `?` chooses among values that each prove the same local owner.
@@ -212,9 +213,20 @@ possible source. An escape of one source invalidates a derived join that may
 contain it, without invalidating an independent source from another
 alternative. Field inspection in an object pattern is safe only when every
 possible case has that field; matching the generated `tag` field is safe for
-the declared case names. Other patterns that inspect uncertain object shape
+the declared case names. An object pattern can inspect those fields without
+invalidating the subject proof, but it does not count as a constructor row for
+exhaustiveness. Nested constructor and object subpatterns also suspend the
+whole-match coverage proof. Other patterns that inspect uncertain object shape
 leave the subject unproved. These rules preserve exhaustive checks without
 assuming that a conditional selects one branch at compile time.
+
+Only unguarded constructor rows contribute to exhaustive coverage. Literal
+boolean guards leave coverage checking enabled, but their guarded rows do not
+count. A non-literal guard suppresses the completeness diagnosis because the
+compiler cannot prove which cases pass it. Constructor owner errors are still
+reported for guarded rows while the subject proof remains available. An
+observation or effect that prevents proving the subject suppresses those owner
+diagnostics as well.
 
 The compiler drops that named-value evidence when the value escapes through a
 call argument, a member-call receiver, an object or array, a property store, or
@@ -842,7 +854,7 @@ the core logic.
 | 01 | Type annotations on all params | MUST | `:number`, `:string`, etc. — compiler-enforced |
 | 02 | `:returns` for return types | SHOULD | Catches wrong-type returns |
 | 03 | `type` for algebraic data types | SHOULD | Owner-qualified cases with field validation |
-| 04 | `match` for exhaustive dispatch | SHOULD | Bounded proof for proved local values; `:any` needs fallback |
+| 04 | `match` for exhaustive dispatch | SHOULD | Bounded proof for proved local values; native `:any` needs fallback |
 | 05 | `:pre`/`:post` contracts | SHOULD | Domain constraints with blame attribution |
 | 06 | `js:typeof` quirks | MUST | `null` → `"object"`, arrays → `"object"` |
 | 07 | `Array:isArray` | MUST | Only reliable array check |
@@ -863,7 +875,7 @@ the core logic.
 | 22 | `??` and `some->` | MUST | Preserve `0`, `""`, `false` |
 | 23 | `(= x undefined)` not `js:typeof` | SHOULD | Direct check in modern code |
 | 24 | `type`+`match` replaces discriminated unions | ELIMINATED | Native ADTs |
-| 25 | `match` handles closed ADTs and explicit `:any` fallback | ELIMINATED | Direct `:any` needs an unguarded source fallback |
+| 25 | `match` handles closed ADTs and explicit `:any` fallback | ELIMINATED | Native direct `:any` needs an unguarded source fallback |
 | 26 | `Map`/`Set` for typed collections | SHOULD | Any key type, `.size` |
 | 27 | TypedArray for binary/numeric | CONSIDER | Fixed type, faster |
 | 28 | Homogeneous arrays | SHOULD | Consistent types, safe iteration |

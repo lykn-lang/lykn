@@ -793,7 +793,26 @@ function reserveOwnedGeneratedNames(generatedNames, syntax) {
 }
 const directResultBlocks = new WeakSet();
 const returnOperandValues = new WeakSet();
+const sourceOccurrenceOrigins = new WeakMap();
 let compilerPrivateAtomCount = 0;
+
+function sourceCaptureOccurrence(form) {
+  return form && typeof form === "object" ? sourceOccurrenceOrigins.get(form) ?? form : form;
+}
+
+function rememberSourceOccurrenceTree(original, copy) {
+  if (!original || !copy || typeof original !== "object" || typeof copy !== "object") return;
+  sourceOccurrenceOrigins.set(copy, sourceCaptureOccurrence(original));
+  if (original.type === "list" && copy.type === "list") {
+    const count = Math.min(original.values.length, copy.values.length);
+    for (let index = 0; index < count; index++) {
+      rememberSourceOccurrenceTree(original.values[index], copy.values[index]);
+    }
+  } else if (original.type === "cons" && copy.type === "cons") {
+    rememberSourceOccurrenceTree(original.car, copy.car);
+    rememberSourceOccurrenceTree(original.cdr, copy.cdr);
+  }
+}
 
 function completionValueAtom(identity) {
   return compilerPrivateAtom(identity, 'completionValue');
@@ -1787,7 +1806,7 @@ function expandDirectMemberCall(form, env, use, memberParts) {
   const plans = form.values.slice(1).map(argument => expandDirectCallArgument(argument, env));
   if (env.qualifiedCallValidation) {
     env.typeContext.captureQualifiedCallRequest(base, property, env.ownerScope, {
-      occurrence: form,
+      occurrence: sourceCaptureOccurrence(form),
       argumentCount: plans.length,
       hasSpread: plans.some((plan) => plan.kind === "spread"),
     });
@@ -2381,7 +2400,8 @@ function expandAt(form, env, use, computedMemberCallRequest = null,
     resultSlot,
   );
   env.typeContext.observeSourceBindingValue(form, result);
-  env.typeContext.linkExpansion(form, result);
+  env.typeContext.linkExpansion(form, result, env.ownerScope, sourceCaptureOccurrence(form),
+    isSourceSyntax(form) && !isKernel(form));
   if (!sanctioned && form?.type === "list" && !env.bindings.has("export") &&
       form.values?.[0]?.type === "atom" && form.values[0].value === "export" &&
       form.values[0].binding !== "ref") {
@@ -2695,7 +2715,21 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       if (Array.isArray(kernel)) {
         return kernel.map(k => expandAt(markKernel(k), childEnv, kernelUse));
       }
-      const expandedKernel = expandAt(markKernel(kernel), childEnv, kernelUse);
+      if (astNode.type === "MultiSet" || astNode.type === "MultiSwap") {
+        astNode.clauses.forEach((clause, index) => env.typeContext.registerClause(
+          kernel.values[index + 1],
+          clause.slice(astNode.type === "MultiSet" ? 1 : 2),
+          form,
+        ));
+      }
+      const callable = isSourceSyntax(form) && ["Fn", "Func", "GenFn", "GenFunc"].includes(astNode.type);
+      if (callable) env.typeContext.enterCallable(form, env.ownerScope);
+      let expandedKernel;
+      try {
+        expandedKernel = expandAt(markKernel(kernel), childEnv, kernelUse);
+      } finally {
+        if (callable) env.typeContext.leaveCallable();
+      }
       if (astNode.type === "MultiSet" || astNode.type === "MultiSwap") {
         markGroupedMutationStatement(expandedKernel);
       }
@@ -2846,6 +2880,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   if (!isKernel(form) && formHead(head) !== null) {
     const original = form;
     form = prepareSourceDiscardBindings(form);
+    rememberSourceOccurrenceTree(original, form);
     copyExecutionFacts(original, form);
     copySourceFormalOrigin(original, form);
   }
@@ -2986,7 +3021,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         qualified.property,
         env.ownerScope,
         {
-          occurrence: form,
+          occurrence: sourceCaptureOccurrence(form),
           argumentCount: form.values.length - 1,
           hasSpread: expandedChildren.slice(1).some((argument) =>
             isExpandedSpreadArgument(argument, env)
