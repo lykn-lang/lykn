@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.100"
+version: "1.101"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -11,6 +11,10 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 # Language evolution
 
 ## ADT evidence through local value flow · 2026-12-20
+
+The [Arc10 promotion](arc10-adt-subject-evidence/artifacts/promotion-receipt.md)
+delivered this work to `release/0.6.x` and Book `main`. All six CI jobs
+passed. The published HTML and EPUB chapters matched the local build.
 
 [Arc10](arc10-adt-subject-evidence/arc-plan.md) owns Slice 25's deferred
 local membership proof. The operator authorized autonomous execution
@@ -347,7 +351,7 @@ historical S03 assignment22 remains unexecuted.
 | [Arc07 scoped let and binding guidance](arc07-scoped-let/arc-plan.md) | Sequential body-scoped let with existing destructuring and ordinary shadowing, plus source and book guidance | Closed at independently verified local source and Book pins. Release target unassigned. |
 | [Arc08 grouped mutation](arc08-grouped-mutation/arc-plan.md) | Ordered `multi-set!` and `multi-swap!` across both compilers, formatter goldens, runnable examples, source guidance and the Book | Closed at exact local source and Book candidates. |
 | [Arc09 binding discoverability](arc09-binding-discoverability/arc-plan.md) | Examples, agent guidance and Book instruction for single `bind`, grouped `bind` and scoped `let` | Closed at independently verified source and Book candidates. |
-| [Arc10 ADT subject evidence](arc10-adt-subject-evidence/arc-plan.md) | Preserve safe local ADT membership through naming, aliases, singletons, joins and mutation across source compilers | [Closed on the independently verified pair](arc10-adt-subject-evidence/closing-report.md). Release unassigned. |
+| [Arc10 ADT subject evidence](arc10-adt-subject-evidence/arc-plan.md) | Preserve safe local ADT membership through naming, aliases, singletons, joins and mutation across source compilers | [Promoted to 0.6.x and Book main](arc10-adt-subject-evidence/artifacts/promotion-receipt.md) |
 
 Numbers identify records, not execution order. Arc04 metadata work can consume
 already accepted lexical/unit inputs; nominal activation and Arc06 consumers
@@ -1358,6 +1362,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-20 v1.101 — Verify Arc10 on the release branch and in both published Book editions.
 
 - 2026-12-20 v1.100 — Close Arc10 on the private compiler and Book pair, including mutation emission, escape analysis, strict Public and browser delivery.
 
