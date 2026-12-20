@@ -65,6 +65,39 @@ fn check_and_compile_named_match(source: &str, stripped: bool) -> (Output, Outpu
     (checked, compiled)
 }
 
+fn compile_and_run_named_match(source: &str, stripped: bool) -> Output {
+    let temp = TempDir::new().expect("create named-match runtime fixture");
+    let input = write_source(&temp, "named-match.lykn", source);
+    let output = temp.path().join("named-match.js");
+    let mut compile = cli();
+    compile.current_dir(temp.path()).arg("compile").arg(&input);
+    if stripped {
+        compile.arg("--strip-assertions");
+    }
+    compile.arg("-o").arg(&output);
+    let compiled = execute(&mut compile);
+    assert!(
+        compiled.status.success(),
+        "named-match source failed to compile: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+
+    let deno = std::env::var_os("LYKN_TEST_DENO").unwrap_or_else(|| "deno".into());
+    execute(
+        Command::new(deno)
+            .args([
+                "run",
+                "--no-config",
+                "--no-remote",
+                "--cached-only",
+                "--no-npm",
+                "--deny-net",
+                "--no-prompt",
+            ])
+            .arg(output),
+    )
+}
+
 fn semantic_errors() -> [(&'static str, &'static str); 2] {
     [
         (
@@ -814,6 +847,335 @@ fn explicit_throw_ends_surface_sequence_before_dead_tail() {
         assert!(!output.status.success());
         assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
     }
+}
+
+#[test]
+fn origin_only_conditional_alias_expires_only_its_tracked_source() {
+    let source = r#"(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(bind x (Reading:Value 23) y (Reading:Value 41))
+(bind open-choice (if true x (obj :tag "Value")))
+(send open-choice)
+(console:log (match x ((Reading:Value n) n)))
+(console:log (match y ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(source, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert_eq!(
+            stderr.matches("non-exhaustive match").count(),
+            1,
+            "{stderr}"
+        );
+        assert!(stderr.contains("7:14: error: non-exhaustive match: missing 'Missing'"));
+    }
+
+    let shadowed = r#"(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(bind x (Reading:Value 23))
+(send (if true (let (x (Reading:Value 41)) x) Reading:Missing))
+(console:log (match x ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(shadowed, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+}
+
+#[test]
+fn cells_and_reset_expire_stored_subject_origins_in_both_modes() {
+    let cell = r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 23) alias x store (cell alias))
+(reset! store Reading:Missing)
+(console:log (match (express store) ((Reading:Value n) n) (_ "empty")))
+(console:log (match x ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(cell, false);
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    for stripped in [false, true] {
+        let runtime = compile_and_run_named_match(cell, stripped);
+        assert!(
+            runtime.status.success(),
+            "{}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(String::from_utf8_lossy(&runtime.stdout), "empty\n23\n");
+    }
+
+    let reset = r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 23) store (cell null))
+(reset! store x)
+(console:log (match x ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(reset, false);
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    for stripped in [false, true] {
+        let runtime = compile_and_run_named_match(reset, stripped);
+        assert!(
+            runtime.status.success(),
+            "{}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(String::from_utf8_lossy(&runtime.stdout), "23\n");
+    }
+}
+
+#[test]
+fn mixed_conditional_reset_value_keeps_native_emission_and_effects() {
+    let source = r#"(type Reading (Value :number amount) Missing)
+(type Other (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(func sink :args (:any first :any second) :body second)
+(bind x (Reading:Value 17) alias x y (Reading:Value 41))
+(bind holder (cell null))
+(reset! holder (if true x null))
+(console:log (match alias ((Reading:Value n) n)))
+(console:log (match y ((Reading:Value n) n) (Reading:Missing 0)))"#;
+
+    for stripped in [false, true] {
+        let runtime = compile_and_run_named_match(source, stripped);
+        assert!(
+            runtime.status.success(),
+            "stripped={stripped}: {}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(String::from_utf8_lossy(&runtime.stdout), "17\n41\n");
+    }
+}
+
+#[test]
+fn storage_and_updater_effects_resolve_the_actual_value_origin() {
+    let preserved = [
+        (
+            "symbol-shadow",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17) holder (obj) key (Symbol "stored"))
+(set-symbol! holder key (if true (let (x (Reading:Value 29)) x) null))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "object-shadow",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder (obj :stored (if true (let (x (Reading:Value 29)) x) null)))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "array-shadow",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder #a((if true (let (x (Reading:Value 29)) x) null)))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "array-shadow-in-conditional",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder (if true #a((let (x (Reading:Value 29)) x)) null))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "grouped-set-shadow",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17) holder (obj :stored null))
+(multi-set! ((holder:stored (if true (let (x (Reading:Value 29)) x) null))))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+    ];
+
+    for (name, source) in preserved {
+        let (checked, compiled) = check_and_compile_named_match(source, false);
+        for output in [&checked, &compiled] {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert!(
+                !output.status.success(),
+                "{name} shadow was treated as outer value"
+            );
+            assert!(
+                stderr.contains("non-exhaustive match: missing 'Missing'"),
+                "{stderr}"
+            );
+        }
+    }
+
+    let invalidated = [
+        (
+            "swap-extra",
+            r#"(type Reading (Value :number amount) Missing)
+(func keep-first :args (:any current :any extra) :body current)
+(bind x (Reading:Value 17) holder (cell 0))
+(swap! holder keep-first (if true x null))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "multi-swap-extra",
+            r#"(type Reading (Value :number amount) Missing)
+(func keep-first :args (:any current :any extra) :body current)
+(bind x (Reading:Value 17) holder (cell 0))
+(multi-swap! ((holder keep-first (if true x null))))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "object-store",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder (obj :stored (if true x null)))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "array-store",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder #a((if true x null)))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "array-store-in-conditional",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder (if true #a(x) null))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "array-store-through-let-alias",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder (let (y x) #a(y)))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "object-store-in-conditional",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17))
+(bind holder (if true (obj :key x) null))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+        (
+            "grouped-set-store",
+            r#"(type Reading (Value :number amount) Missing)
+(bind x (Reading:Value 17) holder (obj :stored null))
+(multi-set! ((holder:stored (if true x null))))
+(console:log (match x ((Reading:Value n) n)))"#,
+        ),
+    ];
+
+    for (name, source) in invalidated {
+        let (checked, compiled) = check_and_compile_named_match(source, false);
+        for output in [&checked, &compiled] {
+            assert!(
+                output.status.success(),
+                "{name} storage should have dropped proof: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        }
+        for stripped in [false, true] {
+            let runtime = compile_and_run_named_match(source, stripped);
+            assert!(
+                runtime.status.success(),
+                "{name} runtime failed: {}",
+                String::from_utf8_lossy(&runtime.stderr)
+            );
+            assert_eq!(String::from_utf8_lossy(&runtime.stdout), "17\n", "{name}");
+        }
+    }
+}
+
+#[test]
+fn call_argument_effects_follow_evaluation_order_and_keep_fresh_origins() {
+    let direct_argument = r#"(type Reading (Value :number amount) Missing)
+(func sink :args (:any first :any second) :body second)
+(bind x (Reading:Value 23))
+(sink x (match x ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(direct_argument, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+
+    let completed_nested_call = r#"(type Reading (Value :number amount) Missing)
+(func send :args (:any input) :body input)
+(func sink :args (:any first :any second) :body second)
+(bind x (Reading:Value 23))
+(console:log (sink (send x) (match x ((Reading:Value n) n))))"#;
+    for stripped in [false, true] {
+        let runtime = compile_and_run_named_match(completed_nested_call, stripped);
+        assert!(
+            runtime.status.success(),
+            "{}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(String::from_utf8_lossy(&runtime.stdout), "23\n");
+    }
+
+    let reconstructed = r#"(type Reading (Value :number amount) Missing)
+(func keep :args (:any input) :body input)
+(bind x (Reading:Value 23))
+(keep x)
+(bind again (Reading:Value x:amount))
+(console:log (match again ((Reading:Value n) n)))"#;
+    let (checked, compiled) = check_and_compile_named_match(reconstructed, false);
+    for output in [&checked, &compiled] {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(stderr.contains("non-exhaustive match: missing 'Missing'"));
+    }
+}
+
+#[test]
+fn payload_writes_preserve_owner_proof_but_not_payload_type() {
+    let source = r#"(type Reading (Value :number amount) Missing)
+(func display :args (:number n) :returns :string :body (template "value " n))
+(bind original (Reading:Value 23) alias original)
+(set! alias:amount "changed")
+(try
+  (console:log (match original
+    ((Reading:Value n) (display n))
+    (Reading:Missing "empty")))
+  (catch problem (console:log problem:message)))
+(console:log (match original
+  ((Reading:Value n) (if (= (typeof n) "number") (display n) "invalid amount"))
+  (Reading:Missing "empty")))"#;
+    let (checked, compiled) = check_and_compile_named_match(source, false);
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let checked_runtime = compile_and_run_named_match(source, false);
+    assert!(checked_runtime.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&checked_runtime.stdout),
+        "display: arg 'n' expected number, got string\ninvalid amount\n"
+    );
+    let stripped_runtime = compile_and_run_named_match(source, true);
+    assert!(stripped_runtime.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&stripped_runtime.stdout),
+        "value changed\ninvalid amount\n"
+    );
 }
 
 #[test]

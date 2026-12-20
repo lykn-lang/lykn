@@ -223,6 +223,23 @@ the subject unproved. In those cases the source match remains responsible for
 handling every runtime value; a missing runtime case still throws. Payload
 reads and writes do not establish or remove owner membership.
 
+The analysis also tracks which known values a computation may carry when the
+computation itself has no closed owner proof. For example, an `if` that returns
+a known local on one branch and `null` on the other does not prove an owner,
+but storing that result in a cell, object, array, or property, or passing it to
+a call or updater, can invalidate the known local and its aliases. The open
+branch never becomes proof, and unrelated bindings keep their evidence. These
+effects follow the actual lexical binding: using a shadowing local inside a
+container does not invalidate an outer value with the same spelling.
+
+Call arguments are evaluated before the call body can receive them. A nested
+call that has completed while evaluating an earlier argument can invalidate an
+origin before a later argument is checked; direct arguments to the outer call
+are invalidated after all of its arguments have been evaluated. Updater
+arguments follow the same order. Reconstructing a fresh local after an escape
+can establish new evidence for that local, while aliases of the escaped value
+remain unproved.
+
 ---
 
 ## ID-05: Use `:pre`/`:post` Contracts for Domain Constraints
