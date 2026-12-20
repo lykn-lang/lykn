@@ -2630,3 +2630,26 @@ earlier diagnostic or a documented restriction. Earlier
 [Arc04 observations](../project03-language-evolution/arc04-qualified-adts/slice11-local-qualified-nominal-activation/artifacts/d07-independent-preflight.md)
 mention literal type keywords. No ADT is needed to reproduce this example.
 Keep it separate from Arc10 and use a runnable macro for the binding test.
+
+## D-2612-MIXZ — bare singleton reference beside a qualified pattern
+
+2026-12-20 · Open · Project03 Arc04 qualified activation follow-up.
+Found while isolating the Arc10 singleton control on the repaired private
+compiler `4c39dd12`. This needs a separate mixed-layout diagnostic or
+compatibility decision. Keep the legacy and qualified controls distinct.
+
+```lisp
+(type Reading (Value :number amount) Missing)
+(bind x Missing)
+(console:log (match x (Reading:Missing 23)))
+```
+
+Native check accepts. Native ordinary and stripped, strict Public and the
+browser entry all emit code that raises `ReferenceError: Missing is not
+defined` on line 2 of the source when run with Deno 2.9.6. The qualified
+namespace exists in native output, but there is no bare singleton binding.
+Changing the pattern to `(Missing 23)` in this otherwise legacy module
+prints 23 on all four paths. Using `Reading:Missing` consistently also
+works. This local declaration distinguishes it from D-2612-SOME. Check
+ordinary lexical shadows, mixed fielded cases and the existing case-export
+policy before deciding whether to reject an unresolved reference.
