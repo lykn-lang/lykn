@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 related: [arc01-compiler-semantic-integrity, arc04-qualified-adts, arc06-adt-modules-and-library-integration, project11-adt-research]
 ---
@@ -37,6 +37,7 @@ comparison when value evidence changes. Generic contract work may continue.
 | [02 Immutable local bindings](slice02-immutable-local-bindings/slice-plan.md) | Carry a known local fielded constructor's owner through simple immutable bind, sequential grouped bind, scoped let and transitive aliases. Recheck the migration delta before enforcement. Requires S01 and S01a. | Name the same value and then alias it. Compare a complete and missing-case match in a call, return and initializer in §§10.6–7 and the binding lesson. |
 | [03 Qualified singletons](slice03-qualified-singletons/slice-plan.md) | Establish identity and stability of zero-field qualified values, direct and through S02. Keep legacy products out unless separately proved. | Match a local empty case, cover all siblings and explain the difference between a case and a zero-argument call in §§10.2, 10.7. |
 | [04 Same-owner joins](slice04-same-owner-joins/slice-plan.md) | Carry facts across if/cond only when all reachable normal outputs prove one owner. Model effects, abrupt exits and scope. Requires S02–03. | Show two branches producing different cases, then one foreign branch in the conditional and match chapters. |
+| [04a Mutation value emission](slice04a-mutation-value-emission/slice-plan.md) | Repair D-2612-MVAL in all four single mutation forms before S05 resumes. | Chapter 13, executable values and ordering. |
 | 05 Mutation and escape | Specify and implement sound invalidation for mutable bindings, calls, escaping values and revalidation. Earlier slices must already be safe by declining unsupported flows. | Pair a foreign payload write with a later check in Chapters 10 and 14. Show checked/stripped differences. |
 | 06 Public parity and composition | Implement and compare coverage on actual strict Public source, staged packages, browser and native macro/embedded delivery. Require S02–05 evidence. | Reconcile §§10.7, 16.6 and 33.4–6, diagnostics and route limits using identical examples, rendered editions and an actual browser consumer. |
 
@@ -78,6 +79,8 @@ unsafe migration or unresolved evidence. No automatic waiver at a gate.
 [Composition ledger](ledger.md) tracks the whole result.
 
 ## Version history
+
+- 2026-12-20 v1.4 — Insert S04a after S05 exposed a native emission defect. The operator authorized the repair and continuation through S06.
 
 - 2026-12-19 v1.3 — Close the private dispatch prerequisite and record the paired census.
 
