@@ -135,6 +135,73 @@
     (bind snapshot (get pair 1))
     (if (= snapshot:sourceEvent expected-event) (reset! found true) null))
   (express found))
+(func capture-submit-signal
+  :args (:any state :string phase :any event)
+  :returns :void
+  :body
+  (bind detail event:detail)
+  (bind ctx (if detail detail:ctx null))
+  (bind expected-event (state:stimuli:get "submit-S"))
+  (if (and (or (= state:caseId "cross-default") (= state:caseId "cross-replace"))
+      ctx ctx:request expected-event (= ctx:sourceEvent expected-event))
+    (do
+      (bind snapshot (state:submitSignals:get ctx))
+      (if (and (= phase "config") (not snapshot))
+        (do
+          (bind signal ctx:request:signal)
+          (bind original (obj :ctx ctx :request ctx:request :source ctx:sourceElement
+            :event ctx:sourceEvent :signal signal
+            :crossFormRetained (= ctx:sourceElement state:crossForm)))
+          (state:submitSignals:set ctx original)
+          (set! state:submitSignalSnapshot original)) null)
+      (bind saved (state:submitSignals:get ctx))
+      (bind signal ctx:request:signal)
+      (bind item (obj :phase phase :hasOriginal (if saved true false)
+        :sameContext (if saved (= saved:ctx ctx) false)
+        :sameRequest (if saved (= saved:request ctx:request) false)
+        :sameSource (if saved (= saved:source ctx:sourceElement) false)
+        :sameEvent (if saved (= saved:event ctx:sourceEvent) false)
+        :signalPresent (if signal true false)
+        :signalNative (if signal (instanceof signal AbortSignal) false)
+        :signalSame (if saved (= saved:signal signal) false)
+        :aborted (if signal signal:aborted null)))
+      (state:submitSignalPhases:push item)
+      (record state "submit-signal" (obj :phase phase :hasOriginal item:hasOriginal
+        :sameContext item:sameContext :sameRequest item:sameRequest :sameSource item:sameSource
+        :sameEvent item:sameEvent :signalPresent item:signalPresent
+        :signalNative item:signalNative :signalSame item:signalSame :aborted item:aborted))) null)
+  null)
+(func assert-submit-signal-live
+  :args (:any state :string boundary)
+  :returns :void
+  :body
+  (bind snapshot state:submitSignalSnapshot)
+  (assert (and snapshot snapshot:ctx snapshot:request snapshot:source snapshot:event
+      snapshot:signal (= snapshot:event (state:stimuli:get "submit-S"))
+      (= snapshot:source state:crossForm) snapshot:crossFormRetained
+      (instanceof snapshot:signal AbortSignal)
+      (= snapshot:ctx:sourceEvent snapshot:event) (= snapshot:ctx:request snapshot:request)
+      (= snapshot:ctx:sourceElement snapshot:source)
+      (= snapshot:ctx:request:signal snapshot:signal) (= snapshot:signal:aborted false))
+    (template "submit signal changed or aborted at " boundary))
+  (record state "submit-signal-quiet" (obj :boundary boundary :hasOriginal true
+    :sameSource (= snapshot:source state:crossForm) :native (instanceof snapshot:signal AbortSignal)
+    :sameSignal (= snapshot:ctx:request:signal snapshot:signal) :aborted snapshot:signal:aborted))
+  null)
+(func verify-submit-signal-phases
+  :args (:any state)
+  :returns :void
+  :body
+  (bind expected (array "config" "before" "before-response" "after" "finally"))
+  (assert (and (= state:submitSignals:size 1) (= state:submitSignalPhases:length expected:length))
+    "cross submit did not retain exactly one context and five signal phases")
+  (for-of index (expected:keys)
+    (bind item (get state:submitSignalPhases index))
+    (assert (and (= item:phase (get expected index)) item:hasOriginal item:sameContext
+        item:sameRequest item:sameSource item:sameEvent item:signalPresent item:signalNative item:signalSame
+        (= item:aborted false))
+      (template "submit signal phase identity/state mismatch at " (get expected index))))
+  null)
 (func every-count
   :args (:any state :any source)
   :returns :number
@@ -151,43 +218,104 @@
   :returns :boolean
   :body
   (if node (node:hasAttribute "data-htmx-powered") false))
-(func verify-cleanup-pairs
-  :args (:any state :array ids)
+(func observe-force-boundary
+  :args (:any state :any target :string kind :any old-raw :any current-raw :boolean old-own :boolean current-own :boolean powered)
   :returns :void
   :body
-  (assert (= state:cleanupBefore:length ids:length) "cleanup before pair count mismatch")
-  (assert (= state:cleanupAfter:length ids:length) "cleanup after pair count mismatch")
-  (for-of index (ids:keys)
+  (if (and state:forceCapture
+      (or (= target state:forceForm) (= target state:forceStatement)))
+    (do
+      (bind sequence state:forceTrace:length)
+      (bind at (globalThis:performance:now))
+      (state:forceTrace:push (obj :target target :kind kind :raw old-raw :currentRaw current-raw
+        :hasOwn old-own :currentOwn current-own :rawType (typeof current-raw)
+        :powered powered :at at))
+      (record state "force-boundary" (obj :sequence sequence :targetId target:id :kind kind
+        :hasOwn old-own :currentOwn current-own :rawType (typeof current-raw)
+        :powered powered :at at))) null)
+  null)
+(func verify-cleanup-pairs
+  :args (:any state :array nodes)
+  :returns :void
+  :body
+  (assert (= state:cleanupBefore:length nodes:length) "cleanup before pair count mismatch")
+  (assert (= state:cleanupAfter:length nodes:length) "cleanup after pair count mismatch")
+  (for-of index (nodes:keys)
     (bind before (get state:cleanupBefore index))
     (bind after (get state:cleanupAfter index))
-    (bind node (document:getElementById (get ids index)))
+    (bind node (get nodes index))
     (bind arm-start (state:armStamps:get node))
     (assert (and (= before:target node) (= after:target node)
-        (= before:raw after:raw) (= before:raw after:currentRaw)
+        (= before:raw after:raw)
         before:raw before:powered (not after:powered)
         (>= before:at arm-start) (< after:at (+ arm-start 1000)))
-      (template "cleanup did not retain/remove the exact armed node in time " (get ids index)))
+      (template "cleanup did not retain/remove the exact armed node in time " node:id))
+    (assert (and after:currentOwn (= before:raw after:currentRaw))
+      (template "cleanup changed the retained raw property before its event returned " node:id))
+    (record state "cleanup-pair-verified" (obj :targetId node:id
+      :beforeTargetSame (= before:target node) :afterTargetSame (= after:target node)
+      :sameRaw (= before:raw after:raw) :rawOwnDuringAfter after:currentOwn
+      :beforePowered before:powered :afterPowered after:powered
+      :armAt arm-start :beforeAt before:at :afterAt after:at))
   )
   null)
 (func verify-force-reinit-boundary
-  :args (:any state :any form :any statement)
+  :args (:any state :any form :any statement :number cleanup-before-start :number cleanup-after-start :number reinit-start :number force-start)
   :returns :void
   :body
-  (bind saw-form (cell false))
-  (bind saw-statement (cell false))
-  (for-of item state:reinitBefore
-    (if (= item:target form)
+  (bind expected (array
+    (obj :target form :kind "before-cleanup")
+    (obj :target form :kind "after-cleanup")
+    (obj :target statement :kind "before-cleanup")
+    (obj :target statement :kind "after-cleanup")
+    (obj :target statement :kind "before-on-init")
+    (obj :target form :kind "before-init")))
+  (assert (and (= (- state:cleanupBefore:length cleanup-before-start) 2)
+      (= (- state:cleanupAfter:length cleanup-after-start) 2)
+      (>= state:reinitBefore:length (+ reinit-start 2))
+      (= (- state:forceTrace:length force-start) expected:length))
+    "force generation did not produce its exact cleanup/init observations")
+  (for-of index (expected:keys)
+    (bind item (get state:forceTrace (+ force-start index)))
+    (bind wanted (get expected index))
+    (assert (and (= item:target wanted:target) (= item:kind wanted:kind))
+      "force generation order or expected node identity changed")
+    (if (or (= item:kind "before-on-init") (= item:kind "before-init"))
+      (assert (and (not item:hasOwn) (= item:raw undefined)
+          (= item:rawType "undefined") (not item:powered))
+        "force initialization did not observe actual undefined raw absence")
+      (if (= item:kind "before-cleanup")
+        (assert (and item:hasOwn item:raw item:powered)
+          "force cleanup lost the old powered raw object")
+        (assert (and item:currentOwn (= item:raw item:currentRaw) (not item:powered))
+          "force after-cleanup did not retain old raw and observe removed marker")))
+    (if (= item:kind "before-on-init")
+      (assert (= item:target statement) "hx-on init targeted the wrong powered node") null)
+    (if (= item:kind "before-init")
+      (assert (= item:target form) "action init targeted the wrong powered node") null))
+  (bind form-inits (cell 0))
+  (bind statement-inits (cell 0))
+  (for-of index (state:reinitBefore:keys)
+    (if (>= index reinit-start)
       (do
-        (assert (and (= item:kind "before-init") (= item:raw null) (not item:powered))
-          "form was not deleted before its real reinitialization")
-        (reset! saw-form true)) null)
-    (if (= item:target statement)
-      (do
-        (assert (and (= item:kind "before-on-init") (= item:raw null) (not item:powered))
-          "statement was not deleted before its real reinitialization")
-        (reset! saw-statement true)) null))
-  (assert (and (express saw-form) (express saw-statement))
-    "force reprocessing missed the form/statement initialization boundary")
+        (bind item (get state:reinitBefore index))
+        (if (= item:target form)
+          (do
+            (assert (and (= item:kind "before-init") (not item:hasOwn)
+                (= item:raw undefined) (= item:rawType "undefined") (not item:powered))
+              "form init was not in the forced deletion gap")
+            (reset! form-inits (+ (express form-inits) 1))) null)
+        (if (= item:target statement)
+          (do
+            (assert (and (= item:kind "before-on-init") (not item:hasOwn)
+                (= item:raw undefined) (= item:rawType "undefined") (not item:powered))
+              "statement init was not in the forced deletion gap")
+            (reset! statement-inits (+ (express statement-inits) 1))) null)) null))
+  (assert (and (= (express form-inits) 1) (= (express statement-inits) 1))
+    "force generation did not initialize each retained node exactly once")
+  (record state "force-generation-verified" (obj :start force-start :count expected:length
+    :formId form:id :statementId statement:id :ordered true :sameNodes true
+    :formRawUndefinedAtInit true :statementRawUndefinedAtInit true))
   null)
 (async (func poll-retirement-quiet
   :args (:any state :any source :number milliseconds :number expected-attempts :number expected-arrivals)
@@ -335,15 +463,19 @@
   :body
   (bind form (document:getElementById "tt-form"))
   (bind input (document:getElementById "tt-input"))
+  (assert (and form form:isConnected (= form:id "tt-form")) "cross submit form identity unavailable")
+  (set! state:crossForm form)
   (dispatch-input state input "A" "input-A")
   (await (pause-live state 200))
   (set! input:value "S")
   (dispatch-submit state form "S" "submit-S")
   (await (app-settled state 1))
   (await (quiet-view state 2200 1 1))
+  (assert-submit-signal-live state "S quiet")
   (dispatch-input state input "R" "input-R")
   (await (app-settled state 2))
   (await (quiet-view state 2200 2 2))
+  (assert-submit-signal-live state "final R quiet")
   null))
 (async (func run-cross-filter
   :args (:any state)
@@ -539,23 +671,50 @@
   (bind form input:parentElement)
   (bind statement (document:getElementById "tt-statement"))
   (bind htmx state:htmx)
+  (set! state:forceForm form)
+  (set! state:forceStatement statement)
+  (assert (and owner owner:isConnected (= (document:getElementById "tt-force-owner") owner)
+      (not (timed-node-powered owner)))
+    "pending-force wrapper is not the retained unpowered structural owner")
+  (record state "force-owner" (obj :id owner:id :connected owner:isConnected
+    :powered (timed-node-powered owner) :stage "before"))
   (state:armStamps:set form (globalThis:performance:now))
   (dispatch-input state input "A" "old-request-A")
   (state:armStamps:set statement (globalThis:performance:now))
   (dispatch-input state statement "A" "old-guest-A")
   (bind old-form-raw (timed-node-raw form))
   (bind old-statement-raw (timed-node-raw statement))
-  (htmx:process owner true)
-  (verify-cleanup-pairs state (array "tt-form" "tt-statement"))
-  (assert (and old-form-raw old-statement-raw
-      (not (timed-node-powered form)) (not (timed-node-powered statement)))
-    "force cleanup did not delete power from the original form/statement")
-  (verify-force-reinit-boundary state form statement)
-  (assert (and (timed-node-raw form) (timed-node-raw statement)
+  (assert (and form statement form:isConnected statement:isConnected
+      (Object:hasOwn form "_htmx") (Object:hasOwn statement "_htmx")
+      old-form-raw old-statement-raw)
+    "pending-force expected powered nodes were not retained while connected")
+  (bind cleanup-before-start state:cleanupBefore:length)
+  (bind cleanup-after-start state:cleanupAfter:length)
+  (bind reinit-start state:reinitBefore:length)
+  (bind force-start state:forceTrace:length)
+  (set! state:forceCapture true)
+  (try
+    (htmx:process owner true)
+    (catch error
+      (set! state:forceCapture false)
+      (throw error)))
+  (set! state:forceCapture false)
+  (verify-cleanup-pairs state (array form statement))
+  (assert (and old-form-raw old-statement-raw)
+    "force cleanup did not retain original form/statement raw objects")
+  (verify-force-reinit-boundary state form statement cleanup-before-start cleanup-after-start
+    reinit-start force-start)
+  (assert (and (= (document:getElementById "tt-form") form)
+      (= (document:getElementById "tt-statement") statement)
+      form:isConnected statement:isConnected (not (timed-node-powered owner))
+      (timed-node-raw form) (timed-node-raw statement)
       (!= old-form-raw (timed-node-raw form))
       (!= old-statement-raw (timed-node-raw statement))
+      (Object:hasOwn form "_htmx") (Object:hasOwn statement "_htmx")
       (timed-node-powered form) (timed-node-powered statement))
-    "force processing did not reinitialize the same form/statement nodes")
+    "force processing did not reinitialize the retained form/statement nodes")
+  (record state "force-owner" (obj :id owner:id :connected owner:isConnected
+    :powered (timed-node-powered owner) :stage "after"))
   (await (quiet-view state 2200 0 0))
   (dispatch-input state input "P" "new-request-P")
   (dispatch-input state statement "P" "new-guest-P")
@@ -588,8 +747,23 @@
   (bind form-input (document:getElementById "tt-cleanup-input"))
   (bind statement (document:getElementById "tt-cleanup-statement"))
   (bind form (document:getElementById "tt-cleanup-form"))
+  (bind parent (document:getElementById "tt-cleanup-parent"))
+  (assert (and parent form statement parent:isConnected form:isConnected statement:isConnected)
+    "pending-cleanup expected nodes were not retained before arming")
+  (set! state:cleanupExpected (array parent form statement))
+  (bind direct-events (array))
+  (state:detachedStatementEvents:set statement direct-events)
+  (statement:addEventListener "tt-statement-diagnostic" (fn (:any diagnostic)
+    (bind detail diagnostic:detail)
+    (if detail
+      (direct-events:push (obj :event diagnostic :original detail:original))
+      (direct-events:push (obj :event diagnostic :original null)))
+    (record state "detached-statement-direct" (obj :sourceId statement:id
+      :eventType diagnostic:type :connected statement:isConnected
+      :targetSame (= diagnostic:target statement)
+      :originalType (if (and detail detail:original) detail:original:type "")))))
   (bind form-start (globalThis:performance:now))
-  (state:armStamps:set (document:getElementById "tt-cleanup-parent") form-start)
+  (state:armStamps:set parent form-start)
   (state:armStamps:set form form-start)
   (dispatch-input state form-input "A" "cleanup-form-A")
   (state:armStamps:set statement (globalThis:performance:now))
@@ -611,7 +785,11 @@
       (await (pause-live state 10))))
   (assert (and (express cleanup-at) (< (- (express cleanup-at) started) 1000))
     "pending cleanup did not occur inside the measured pre-due window")
-  (verify-cleanup-pairs state (array "tt-cleanup-parent" "tt-cleanup-form" "tt-cleanup-statement"))
+  (verify-cleanup-pairs state state:cleanupExpected)
+  (assert (and (not (document:getElementById "tt-cleanup-parent"))
+      (not (document:getElementById "tt-cleanup-form"))
+      (not (document:getElementById "tt-cleanup-statement")))
+    "pending-cleanup old connected tree remains in the document")
   (await (app-settled state 1))
   (await (quiet-view state 2200 1 1))
   (await (pause-live state 250))
@@ -842,7 +1020,16 @@
   (if (= state:caseId "pending-force")
     (assert-diagnostic-events state (document:getElementById "tt-statement") (array "new-guest-P")) null)
   (if (= state:caseId "pending-cleanup")
-    (assert-diagnostic-events state (document:getElementById "tt-cleanup-statement") (array)) null)
+    (do
+      (bind source (get state:cleanupExpected 2))
+      (assert (and source (= source:id "tt-cleanup-statement") (not source:isConnected))
+        "pending-cleanup retained statement is not the detached expected node")
+      (bind direct-events (state:detachedStatementEvents:get source))
+      (assert (and direct-events (= direct-events:length 0))
+        "detached statement emitted an actual direct guest diagnostic")
+      (record state "detached-statement-direct-zero" (obj :sourceId source:id
+        :connected source:isConnected :count direct-events:length))
+      (assert-diagnostic-events state source (array))) null)
   null)
 (func verify-phase
   :args (:any state :string phase :number expected-count)
@@ -898,6 +1085,8 @@
       (assert (= (get view:tags index) (get tags index)) (template "tag order mismatch " state:caseId " " index))))
   (verify-configs state (expected-configs state:caseId))
   (assert (= state:contextRefs:size count) (template "saved request context count mismatch " state:caseId))
+  (if (or (= state:caseId "cross-default") (= state:caseId "cross-replace"))
+    (verify-submit-signal-phases state) null)
   (verify-event-identities state)
   (verify-phase state "before" count)
   (verify-phase state "after" count)
@@ -1044,7 +1233,10 @@
     :contextRefs prestate:contextRefs :sourceEvents prestate:sourceEvents
     :rawResponses prestate:rawResponses :diagnostics prestate:diagnostics
     :everyEvents prestate:everyEvents :caseCounts (new Map) :cleanupRaw (new Map)
-    :cleanupBefore (array) :cleanupAfter (array) :reinitBefore (array) :armStamps (new Map)
+    :detachedStatementEvents (new Map)
+    :cleanupBefore (array) :cleanupAfter (array) :reinitBefore (array) :forceTrace (array)
+    :forceCapture false :submitSignals (new Map) :submitSignalPhases (array)
+    :submitSignalSnapshot null :armStamps (new Map)
     :startStamp (globalThis:performance:now)))
   (bind extension (obj :init (fn (:any actual-api)
       (record state "extension-init" (obj :registered true :mode mode
@@ -1069,27 +1261,42 @@
   (document:addEventListener "htmx@before@cleanup" (fn (:any event)
     (bind target event:target)
     (bind raw (timed-node-raw target))
+    (bind has-own (Object:hasOwn target "_htmx"))
     (bind powered (timed-node-powered target))
     (state:cleanupRaw:set target raw)
     (state:cleanupBefore:push (obj :target target :raw raw :powered powered :at (globalThis:performance:now)))
-    (record state "host-before-cleanup" (obj :targetId (if target target:id "") :powered powered))))
+    (observe-force-boundary state target "before-cleanup" raw raw has-own has-own powered)
+    (record state "host-before-cleanup" (obj :targetId (if target target:id "")
+      :own has-own :rawType (typeof raw) :powered powered :at (globalThis:performance:now)))))
   (document:addEventListener "htmx@after@cleanup" (fn (:any event)
     (bind target event:target)
     (bind old-raw (state:cleanupRaw:get target))
     (bind raw (timed-node-raw target))
+    (bind has-own (Object:hasOwn target "_htmx"))
     (bind powered (timed-node-powered target))
     (state:cleanupAfter:push (obj :target target :raw (if old-raw old-raw raw)
-      :currentRaw raw :powered powered :at (globalThis:performance:now)))
+      :currentRaw raw :currentOwn has-own :powered powered :at (globalThis:performance:now)))
+    (observe-force-boundary state target "after-cleanup" old-raw raw
+      (if old-raw true has-own) has-own powered)
     (record state "host-after-cleanup" (obj :targetId (if target target:id "")
-      :sameRaw (= old-raw raw) :powered powered))))
+      :sameRaw (= old-raw raw) :own has-own :rawType (typeof raw)
+      :powered powered :at (globalThis:performance:now)))))
   (document:addEventListener "htmx@before@init" (fn (:any event)
     (bind target event:target)
-    (state:reinitBefore:push (obj :target target :raw (timed-node-raw target)
-      :powered (timed-node-powered target) :kind "before-init"))))
+    (bind raw (timed-node-raw target))
+    (bind has-own (Object:hasOwn target "_htmx"))
+    (bind powered (timed-node-powered target))
+    (state:reinitBefore:push (obj :target target :raw raw :hasOwn has-own
+      :rawType (typeof raw) :powered powered :kind "before-init"))
+    (observe-force-boundary state target "before-init" raw raw has-own has-own powered)))
   (document:addEventListener "htmx@before@on@init" (fn (:any event)
     (bind target event:target)
-    (state:reinitBefore:push (obj :target target :raw (timed-node-raw target)
-      :powered (timed-node-powered target) :kind "before-on-init"))))
+    (bind raw (timed-node-raw target))
+    (bind has-own (Object:hasOwn target "_htmx"))
+    (bind powered (timed-node-powered target))
+    (state:reinitBefore:push (obj :target target :raw raw :hasOwn has-own
+      :rawType (typeof raw) :powered powered :kind "before-on-init"))
+    (observe-force-boundary state target "before-on-init" raw raw has-own has-own powered)))
   (document:addEventListener "htmx@config@request" (fn (:any event)
     (bind detail event:detail)
     (bind ctx (if detail detail:ctx null))
@@ -1116,6 +1323,11 @@
     (bind ctx (if detail detail:ctx null))
     (record state "host-after" (obj :sourceId (if ctx ctx:sourceElement:id "")
       :eventType (if ctx ctx:sourceEvent:type "")))))
+  (document:addEventListener "htmx@config@request" (fn (:any event) (capture-submit-signal state "config" event)))
+  (document:addEventListener "htmx@before@request" (fn (:any event) (capture-submit-signal state "before" event)))
+  (document:addEventListener "htmx@before@response" (fn (:any event) (capture-submit-signal state "before-response" event)))
+  (document:addEventListener "htmx@after@request" (fn (:any event) (capture-submit-signal state "after" event)))
+  (document:addEventListener "htmx@finally@request" (fn (:any event) (capture-submit-signal state "finally" event)))
   (func maybe-ready
     :returns :void
     :body
