@@ -1,0 +1,11 @@
+(type Reading (Value :number amount) Missing)
+(type Record (Value :number amount) Missing)
+(bind family Reading none family:Missing copy none)
+(console:log (Object:is-frozen Reading) (Object:is-frozen none)
+             (Object:is none Reading:Missing) (Object:is copy Record:Missing))
+(console:log (match copy
+  (Reading:Missing "same owner")
+  ((Reading:Value n) n)))
+(console:log (match Record:Missing
+  (Reading:Missing "wrong owner")
+  (_ "different owner")))
