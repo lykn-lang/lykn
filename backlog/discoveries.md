@@ -2601,3 +2601,32 @@ runtime evidence. Preserve S01 and the expanded evidence boundary for S02.
 at compiler `4c39dd12` and Book `948f2436`. Qualified dispatch, payloads,
 wildcard and checked annotation owners now pass. The original release
 still requires integration. Value-flow exhaustiveness remains with AE-02.
+
+## D-2612-QKEY — literal keyword in a quasiquoted object
+
+2026-12-20 · **Kind** macro and diagnostic gap · **How found** CDC review
+of Project03 Arc10 S02 shared-span controls, minimized independently ·
+**Guess** medium, pre-existing behaviour with a working alternative · **Status** open.
+
+On private lang 4c39dd12, run `lykn check` then `lykn compile` on this file.
+
+```lisp
+(macro make-box () `(obj :count 1))
+(console:log (make-box))
+```
+
+Check accepts it. Native compile in both modes reports
+`0:0: error: obj: expected keyword at position 0`. Strict Public reports
+an expected keyword at the same position. A direct object works. Passing
+the keyword as syntax works in both compilers and prints `{ count: 1 }`.
+
+```lisp
+(macro make-box (key) `(obj ,key 1))
+(console:log (make-box :count))
+```
+
+Determine whether this needs keyword preservation during expansion, an
+earlier diagnostic or a documented restriction. Earlier
+[Arc04 observations](../project03-language-evolution/arc04-qualified-adts/slice11-local-qualified-nominal-activation/artifacts/d07-independent-preflight.md)
+mention literal type keywords. No ADT is needed to reproduce this example.
+Keep it separate from Arc10 and use a runnable macro for the binding test.
