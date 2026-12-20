@@ -143,3 +143,15 @@ distinct selected roles, no cap reset. Host/HTML/product and all other
 oracles/actions/ceilings remain. Focused real gates/protocol and independent
 review precede four fresh upstream-first modes, root-only IAB. Stop unexpected
 results. No other edit or later repair is authorized. All RF/VC remain OPEN.
+
+Iteration13 source82eb5c2f changed only server/protocol and passed the strict
+radio real protocol plus focused gates and independent review. Root07 R01–R11
+passed through23/23, both actual named-radio GET200s included. R12 then had
+loser0/winner1/later0 configurations and one GET200, but failed Validate on
+the existing E4 fixture label contradiction (producer e4-first-bubble versus
+consumer e4-first at phase3). [Stopped handoff](artifacts/ordinary-iteration13-stopped-handoff.md)
+records one consumer-string proposal and preserves unobserved private phase
+rows. R12 total24/24/scoped1/1/failureRetirements1, root07 stopped/32 hashes
+intact/source clean. R13/R14 and other modes unrun, approval consumed. No
+further source edit/replay/prompt is authorized without Operator disposition.
+All RF/VC and remaining S05 obligations stay OPEN.
