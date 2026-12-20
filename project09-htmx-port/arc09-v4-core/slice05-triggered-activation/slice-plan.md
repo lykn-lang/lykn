@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.15"
+version: "1.16"
 ---
 
 # Triggered activation and lifecycle
@@ -574,3 +574,21 @@ capture, Ctrl-C exit1, listener absent, all32 root hashes still matched and
 source4fe7f72e stayed clean. This distinct bounded authorization is consumed.
 Further edit, launch or replay requires Operator disposition. Every RF/VC and
 remaining S05 gate stays OPEN. S06 has not started.
+
+## Current assignment — approved single guest comparison
+
+Operator explicitly approved the exact one-comparison proposal from
+planning73c48f78. [Iteration12](cc-prompt-iteration12.md) is active from clean
+source4fe7f72e/treea158326d, same original explicit Sol6.1/high CDC and
+distinct Luna6/high author/CRC. This is a separate bounded authorization.
+Earlier consumed rounds and every failure remain, with no cap reset or later
+repair authority. Root remains sole IAB operator.
+
+Only existing trigger-host.lykn guest literal this===elt becomes
+this===event.target. Actual await/receiver/event/detail identity, Error/Symbol,
+positive request, all actions/oracles/counts and product/package/backend inputs
+remain. Focused real source/build/module gates retain original outputs.
+Independent source/copy review and fresh exact known-asset/accounted-zero guard
+precede the complete fourteen-case four-mode upstream-first matrix. Stop the
+first unexpected result. Prior positives keep historical attribution. All
+RF/VC and remaining timed/viewport/regression/docs/closing gates stay OPEN.
