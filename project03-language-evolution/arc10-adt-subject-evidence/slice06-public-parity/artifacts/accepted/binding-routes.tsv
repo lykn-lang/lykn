@@ -1,0 +1,71 @@
+example	route	phase	exit	observed	pass
+selected	check	compile	1	"<dir>/selected.lykn: error: 2:50: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+selected	checked	compile	1	"2:50: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+selected	stripped	compile	1	"2:50: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+selected	public	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+selected	browser-entry	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+omitted	check	compile	1	"<dir>/omitted.lykn: error: 2:60: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+omitted	checked	compile	1	"2:60: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+omitted	stripped	compile	1	"2:60: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+omitted	public	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+omitted	browser-entry	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+local	check	compile	1	"<dir>/local.lykn: error: 2:50: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+local	checked	compile	1	"2:50: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+local	stripped	compile	1	"2:50: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+local	public	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+local	browser-entry	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+initializer	check	compile	1	"<dir>/initializer.lykn: error: 2:44: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+initializer	checked	compile	1	"2:44: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+initializer	stripped	compile	1	"2:44: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+initializer	public	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+initializer	browser-entry	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+return	check	compile	1	"<dir>/return.lykn: error: 2:72: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+return	checked	compile	1	"2:72: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+return	stripped	compile	1	"2:72: error: non-exhaustive match: missing '(Fault _)'\n  suggestion: add a wildcard `_` clause or cover all variants"	true
+return	public	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+return	browser-entry	compile	1	"non-exhaustive match: missing '(Reading:Fault _)'"	true
+complete	check	compile	0	"<dir>/complete.lykn: ok (2 top-level expressions)"	true
+complete	checked	compile	0	""	true
+complete	checked	runtime	0	"ok"	true
+complete	stripped	compile	0	""	true
+complete	stripped	runtime	0	"ok"	true
+complete	public	compile	0	""	true
+complete	public	runtime	0	"ok"	true
+complete	browser-entry	compile	0	""	true
+complete	browser-entry	runtime	0	"ok"	true
+fallback	check	compile	0	"<dir>/fallback.lykn: ok (3 top-level expressions)"	true
+fallback	checked	compile	0	""	true
+fallback	checked	runtime	0	"42"	true
+fallback	stripped	compile	0	""	true
+fallback	stripped	runtime	0	"42"	true
+fallback	public	compile	0	""	true
+fallback	public	runtime	0	"42"	true
+fallback	browser-entry	compile	0	""	true
+fallback	browser-entry	runtime	0	"42"	true
+foreign	check	compile	0	"<dir>/foreign.lykn: ok (3 top-level expressions)"	true
+foreign	checked	compile	0	"2:35: warning: binding 'x' shadows an outer binding\n2:1: warning: unused binding 'x'\n  suggestion: prefix with underscore: _x"	true
+foreign	checked	runtime	0	"7"	true
+foreign	stripped	compile	0	"2:35: warning: binding 'x' shadows an outer binding\n2:1: warning: unused binding 'x'\n  suggestion: prefix with underscore: _x"	true
+foreign	stripped	runtime	0	"7"	true
+foreign	public	compile	0	""	true
+foreign	public	runtime	0	"7"	true
+foreign	browser-entry	compile	0	""	true
+foreign	browser-entry	runtime	0	"7"	true
+payload	check	compile	0	"<dir>/payload.lykn: ok (4 top-level expressions)"	true
+payload	checked	compile	0	""	true
+payload	checked	runtime	0	"new"	true
+payload	stripped	compile	0	""	true
+payload	stripped	runtime	0	"new"	true
+payload	public	compile	0	""	true
+payload	public	runtime	0	"new"	true
+payload	browser-entry	compile	0	""	true
+payload	browser-entry	runtime	0	"new"	true
+defensive	check	compile	0	"<dir>/defensive.lykn: ok (3 top-level expressions)"	true
+defensive	checked	compile	0	""	true
+defensive	checked	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+defensive	stripped	compile	0	""	true
+defensive	stripped	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+defensive	public	compile	0	""	true
+defensive	public	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true
+defensive	browser-entry	compile	0	""	true
+defensive	browser-entry	runtime	1	"error: Uncaught (in promise) Error: match: no matching pattern"	true

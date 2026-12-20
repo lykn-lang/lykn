@@ -1,0 +1,840 @@
+{
+  "negative_sources": 8,
+  "positive_sources": 10,
+  "runtime_executions": 40,
+  "failures": [],
+  "results": [
+    {
+      "id": "01-fielded-direct",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md",
+      "number": 2,
+      "text_fence_prefix": false,
+      "source": "(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Shipped parcel-code)\n      named original)\n(bind label\n  (match named\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-01-fielded-direct.lykn: error: 9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)'",
+            "name": "Error"
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)'",
+            "name": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "02-fielded-alias",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 1,
+      "text_fence_prefix": false,
+      "source": "(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Collected parcel-code)\n      named original)\n(bind label\n  (match named\n    ((Delivery:Shipped code) code)))",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-02-fielded-alias.lykn: error: 9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)'",
+            "name": "Error"
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)'",
+            "name": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "03-singleton-missing",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 9,
+      "text_fence_prefix": false,
+      "source": "(type Reading (Value :number amount) Missing)\n(bind family Reading\n      none family:Missing\n      reading none)\n(bind label\n  (match reading\n    (Reading:Missing \"no reading\")))",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-03-singleton-missing.lykn: error: 6:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:3: error: non-exhaustive match: missing '(Value _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Reading:Value _)'",
+            "name": "Error"
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Reading:Value _)'",
+            "name": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "04-wrong-owner",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 10,
+      "text_fence_prefix": false,
+      "source": "(type Reading (Value :number amount) Missing)\n(type Record (Value :string id) Missing)\n(bind record-end Record:Missing)\n(match record-end\n  (Reading:Missing \"not a Reading\")\n  (_ \"fallback\"))",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-04-wrong-owner.lykn: error: 5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:3: error: constructor 'Missing' belongs to a different type; expected a constructor from 'Record'\n  suggestion: use a constructor declared by 'Record'\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": false,
+            "message": "constructor 'Missing' belongs to a different type; expected a constructor from 'Record'",
+            "name": "Error"
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": false,
+            "message": "constructor 'Missing' belongs to a different type; expected a constructor from 'Record'",
+            "name": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "05-same-owner-join",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 12,
+      "text_fence_prefix": false,
+      "source": "(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code)\n  Waiting)\n(bind selected\n  (if true\n    (Delivery:Shipped \"PKG-2048\")\n    Delivery:Waiting))\n(bind label\n  (match selected\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-05-same-owner-join.lykn: error: 10:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n10:3: error: non-exhaustive match: missing 'Waiting'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "10:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n10:3: error: non-exhaustive match: missing 'Waiting'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "10:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n10:3: error: non-exhaustive match: missing 'Waiting'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'",
+            "name": "Error"
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'",
+            "name": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "06-abrupt-join",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 13,
+      "text_fence_prefix": false,
+      "source": "(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code)\n  Waiting)\n(func describe :args (:boolean ship-now) :returns :string :body\n  (bind selected\n    (if ship-now\n      (Delivery:Shipped \"PKG-2048\")\n      (throw (new Error \"shipment stopped\"))))\n  (bind label\n    (match selected\n      ((Delivery:Shipped code) code)))\n  label)",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-06-abrupt-join.lykn: error: 11:5: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n11:5: error: non-exhaustive match: missing 'Waiting'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "11:5: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n11:5: error: non-exhaustive match: missing 'Waiting'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "11:5: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n11:5: error: non-exhaustive match: missing 'Waiting'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'",
+            "name": "Error"
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'",
+            "name": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "07-fresh-recovery",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 7,
+      "text_fence_prefix": false,
+      "source": "(type Reading (Value :number amount) Missing)\n(bind fresh (Reading:Value 41))\n(match fresh\n  ((Reading:Value amount) amount))",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-07-fresh-recovery.lykn: error: 3:1: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing 'Missing'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Reading:Missing)'",
+            "name": "Error"
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": false,
+            "message": "non-exhaustive match: missing '(Reading:Missing)'",
+            "name": "Error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "08-direct-any-policy",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 15,
+      "text_fence_prefix": true,
+      "source": "(type Signal Red Green)\n(func describe :args (:any response) :returns :string\n  :body (match response (Red \"red\") (Green \"green\")))",
+      "routes": [
+        {
+          "route": "check",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/fixtures/reader-08-direct-any-policy.lykn: error: 3:9: error: non-exhaustive match: an explicit :any subject requires an unguarded fallback\n  suggestion: add an unguarded wildcard `_` or binding clause\n"
+          }
+        },
+        {
+          "route": "checked",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: an explicit :any subject requires an unguarded fallback\n  suggestion: add an unguarded wildcard `_` or binding clause\n"
+          }
+        },
+        {
+          "route": "stripped",
+          "observed": {
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:9: error: non-exhaustive match: an explicit :any subject requires an unguarded fallback\n  suggestion: add an unguarded wildcard `_` or binding clause\n"
+          }
+        },
+        {
+          "route": "public",
+          "observed": {
+            "ok": true,
+            "message": "",
+            "name": ""
+          }
+        },
+        {
+          "route": "browser",
+          "observed": {
+            "ok": true,
+            "message": "",
+            "name": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-8",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md",
+      "number": 1,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Shipped parcel-code)\n      named original)\n\n(bind label\n  (match named\n    ((Delivery:Collected code) (template \"Collected: \" code))\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))\n\n(func describe :args () :returns :string\n  :body\n    (let (local-code \"PKG-2048\"\n          local-delivery (Delivery:Shipped local-code)\n          local-alias local-delivery)\n      (match local-alias\n        ((Delivery:Collected code) (template \"Collected: \" code))\n        ((Delivery:Shipped code) (template \"Shipped: \" code)))))\n\n(consl:log label)\n(consl:log (match named\n  ((Delivery:Collected code) (template \"Collected: \" code))\n  ((Delivery:Shipped code) (template \"Shipped: \" code))))\n(consl:log (describe))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-9",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md",
+      "number": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(let (parcel-code \"PKG-2048\"\n      delivery (Delivery:Shipped parcel-code))\n  (consl:log\n    (match delivery\n      ((Delivery:Collected code) (template \"Collected: \" code))\n      ((Delivery:Shipped code) (template \"Shipped: \" code)))))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "Shipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "Shipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "Shipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "Shipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-10",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Collected parcel-code)\n      named original)\n(consl:log\n  (match named\n    ((Delivery:Collected code) (template \"Collected: \" code))\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "Collected: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "Collected: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "Collected: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "Collected: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-11",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(bind store (cell (Reading:Value 23)))\n(reset! store Reading:Missing)\n(bind current (express store))\n(consl:log\n  (match current\n    ((Reading:Value amount) (template \"value \" amount))\n    (Reading:Missing \"empty\")\n    (_ \"not a Reading\")))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "empty\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "empty\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "empty\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "empty\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "empty\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "empty\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "empty\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "empty\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-12",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 5,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(func overwrite :args (:any data) :body\n  (set! data:amount \"changed\"))\n\n(bind reading (Reading:Value 23))\n(overwrite reading)\n(bind observed\n  (match reading\n    ((Reading:Value amount)\n      (if (= (typeof amount) \"number\") amount 41))\n    (Reading:Missing 41)\n    (_ 41)))\n(bind fresh (Reading:Value observed))\n(consl:log\n  (match fresh\n    ((Reading:Value amount) amount)\n    (Reading:Missing 0)))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "41\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "41\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "41\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "41\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "41\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "41\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "41\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "41\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-13",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 8,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n(type Record\n  (Value :string id)\n  Missing)\n\n(bind family Reading\n      none family:Missing\n      reading none\n      record-end Record:Missing)\n\n(consl:log\n  (match reading\n    (Reading:Missing \"no reading\")\n    ((Reading:Value amount) (template \"reading \" amount))))\n(consl:log\n  (match record-end\n    (Record:Missing \"no record\")\n    ((Record:Value id) (template \"record \" id))))\n(consl:log\n  (Object:is-frozen family)\n  (Object:is-frozen none)\n  (Object:is none Reading:Missing)\n  (Object:is none Record:Missing))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "no reading\nno record\ntrue true true false\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "no reading\nno record\ntrue true true false\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "no reading\nno record\ntrue true true false\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "no reading\nno record\ntrue true true false\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "no reading\nno record\ntrue true true false\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "no reading\nno record\ntrue true true false\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "no reading\nno record\ntrue true true false\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "no reading\nno record\ntrue true true false\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-14",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "number": 11,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code)\n  Waiting)\n(type Record\n  (Archived :string id)\n  Missing)\n\n(bind use-record true\n      use-open false\n      selected\n        (if use-record\n          Record:Missing\n          (if use-open null Delivery:Waiting)))\n\n(consl:log\n  (match selected\n    (Delivery:Waiting \"waiting for a parcel\")\n    (_ \"outside Delivery\")))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "outside Delivery\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "outside Delivery\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "outside Delivery\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "outside Delivery\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "outside Delivery\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "outside Delivery\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "outside Delivery\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "outside Delivery\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-15",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter6/5-conditional.md",
+      "number": 6,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code)\n  Waiting)\n\n(bind parcel-code \"PKG-2048\"\n      ship-now true\n      dispatch true\n      delayed false\n      hold false\n      first-choice\n        (? ship-now\n          (Delivery:Shipped parcel-code)\n          (Delivery:Collected parcel-code))\n      route\n        (if dispatch\n          (do\n            (consl:log \"checking route\")\n            (if delayed Delivery:Waiting first-choice))\n          first-choice)\n      selected\n        (cond\n          (hold Delivery:Waiting)\n          (:else route)))\n\n(consl:log\n  (match selected\n    ((Delivery:Collected code) (template \"Collected: \" code))\n    ((Delivery:Shipped code) (template \"Shipped: \" code))\n    (Delivery:Waiting \"waiting for a parcel\")))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "checking route\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "checking route\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "checking route\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "checking route\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "checking route\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "checking route\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "checking route\nShipped: PKG-2048\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "checking route\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-16",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "number": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(bind shipment (obj :status \"packed\"))\n(bind destination-key (Symbol \"destination\"))\n(bind progress (cell \"packed\"))\n(bind scans (cell 2))\n(bind dispatch-now true)\n(bind use-courier false)\n(bind use-locker true)\n(bind add-bonus true)\n\n(func announce-text :args (:string message :string value) :returns :string :body\n  (consl:log message)\n  value)\n(func announce-number :args (:string message :number value) :returns :number :body\n  (consl:log message)\n  value)\n(func add-scans :args (:number current :number extra) :returns :number :body\n  (+ current extra))\n\n(reset! progress\n  (if dispatch-now\n    (announce-text \"Dispatch branch selected\" \"in transit\")\n    (announce-text \"Hold branch selected\" \"queued\")))\n(consl:log \"progress\" (express progress))\n\n(set! shipment:status\n  (if use-courier\n    (announce-text \"Courier option selected\" \"delivered\")\n    (announce-text \"Pickup option selected\" \"awaiting collection\")))\n(consl:log \"shipment\" shipment:status)\n\n(set-symbol! shipment destination-key\n  (if use-locker\n    (announce-text \"Locker option selected\" \"Locker 12\")\n    (announce-text \"Counter option selected\" \"Main desk\")))\n(consl:log \"destination\" (get shipment destination-key))\n\n(swap! scans add-scans\n  (if add-bonus\n    (announce-number \"Bonus scan selected\" 3)\n    (announce-number \"No bonus selected\" 0)))\n(consl:log \"scans\" (express scans))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "positive-17",
+      "page": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter14/4-interop-spectrum.md",
+      "number": 1,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Reading\n  (Value :number amount)\n  Missing)\n\n(func overwrite :args (:any data) :body\n  (set! data:amount \"changed\"))\n(func display :args (:number amount) :returns :string :body\n  (template \"value \" amount))\n\n(bind reading (Reading:Value 23))\n(overwrite reading)\n\n(try\n  (consl:log\n    (match reading\n      ((Reading:Value amount) (display amount))\n      (Reading:Missing \"empty\")\n      (_ \"not a Reading\")))\n  (catch problem (consl:log problem:message)))\n\n(consl:log\n  (match reading\n    ((Reading:Value amount)\n      (if (= (typeof amount) \"number\")\n        (display amount)\n        \"invalid amount\"))\n    (Reading:Missing \"empty\")\n    (_ \"not a Reading\")))",
+      "routes": [
+        {
+          "route": "checked",
+          "expected": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "stripped",
+          "expected": "value changed\ninvalid amount\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "value changed\ninvalid amount\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "public",
+          "expected": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+            "stderr": ""
+          }
+        },
+        {
+          "route": "browser",
+          "expected": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+          "runtime": {
+            "code": 0,
+            "stdout": "display: arg 'amount' expected number, got string\ninvalid amount\n",
+            "stderr": ""
+          }
+        }
+      ]
+    }
+  ]
+}

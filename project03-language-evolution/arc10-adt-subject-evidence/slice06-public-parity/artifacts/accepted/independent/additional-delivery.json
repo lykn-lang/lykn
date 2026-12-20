@@ -1,0 +1,37 @@
+[
+  [
+    "608/prototype",
+    "(type R (A :number value) B)\n(type Other (Z :number value) Y)\n(bind x (R:A 1))\n(console:log (match x ((obj :__proto__ p) p) ((R:A n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "609/number",
+    "(type R (A :number value) B)\n(type Other (Z :number value) Y)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) :when 1 n) (R:B 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "610/string",
+    "(type R (A :number value) B)\n(type Other (Z :number value) Y)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) :when \"true\" n) (R:B 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "611/foreign-effect",
+    "(type R (A :number value) B)\n(type Other (Z :number value) Y)\n(bind x (R:A 1))\n(console:log (match x ((Other:Z n) :when (> n 0) n) (_ 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "612/later-observation",
+    "(type R (A :number value) B)\n(type Other (Z :number value) Y)\n(bind x (R:A 1))\n(console:log (match x ((Other:Z n) n) ((obj :unknown p) p) (_ 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ]
+]

@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-20. [Arc10 local close](arc10-adt-subject-evidence/closing-report.md)
+composes AE-01–07, including the inserted dispatch and mutation fixes.
+P-AE is verified on compiler `c2fdff16` and Book `262e1d3e`. The
+remaining generic and imported obligations have separate owners.
+
 2026-12-20 [Arc10 S02](arc10-adt-subject-evidence/slice02-immutable-local-bindings/closing-report.md)
 verifies local qualified fielded aliases on `c63d5f8b` with Book
 `2070462c`. The paired inventory is 430 sources and 978 examples.
@@ -494,7 +499,7 @@ No project/F/Project07 row inherits completion; retrospective closes this scope.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P-AE | Sound ADT coverage survives safe local value flow | Compose AE-01–07, cross-route migration and Book gates on the accepted pair | correctness-grade | Operator, Arc01 S25 and Project11 | open | [Arc10 ledger](arc10-adt-subject-evidence/ledger.md) | Imported and parametric guarantees retain separate owners. |
+| P-AE | Sound ADT coverage survives safe local value flow | Compose AE-01–07, cross-route migration and Book gates on the accepted pair | correctness-grade | Operator, Arc01 S25 and Project11 | verified locally | [Arc10 composition](arc10-adt-subject-evidence/closing-report.md) | Imported and parametric guarantees retain separate owners. |
 | P-1 | Project composition is independently evaluated against its plan | Review project plan and original child evidence | correctness-grade | historical planning | open | | Reorganization is not software acceptance. |
 | P-HI | Protected-host contract/source diagnostics and lazy private access compose with source-first optimized output | Accepted Arc03 PHI01–06, actual native/public/esbuild/Deno proof and exact S04/API/doc handoff | correctness-grade | Operator/Arc03 | done | arc03-protected-host-intrinsics/cdc-verification.md | Exact task source `d73601a5`; S04 consumer and later audit remain separate |
 | P-AOT | 0.7.x builds deployable applications ahead of time from explicit Lykn entry points | Fresh consumer of emitted JavaScript, exact dependency and initialization controls, and raw/minified/gzip application measurements | correctness-grade | Operator 0.7.x roadmap | open | [AOT roadmap entry](BACKLOG.md#ahead-of-time-application-builds-07x) | CLI and packaging design pending. |

@@ -1,0 +1,9 @@
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code))
+(bind parcel-code "PKG-2048"
+      original (Delivery:Shipped parcel-code)
+      named original)
+(bind label
+  (match named
+    ((Delivery:Shipped code) (template "Shipped: " code))))

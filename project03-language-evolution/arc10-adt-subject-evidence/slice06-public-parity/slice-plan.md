@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice06-public-parity
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 ---
 
 # Local ADT coverage across compiler routes

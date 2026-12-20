@@ -1,13 +1,16 @@
 ---
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
-status: active
-version: "1.4"
+status: closed
+version: "1.5"
 planned-release: null
 related: [arc01-compiler-semantic-integrity, arc04-qualified-adts, arc06-adt-modules-and-library-integration, project11-adt-research]
 ---
 
 # Preserve ADT evidence through local value flow
+
+2026-12-20. [Closed on the private compiler and Book pair](closing-report.md).
+Release integration and publishing require their own decision.
 
 A reader names a freshly constructed value, passes it through a local alias,
 and matches it in an expression. The compiler should still identify the
@@ -26,9 +29,9 @@ Keep the runtime defensive throw.
 The [S01 investigation](slice01-evidence-model-and-census/closing-report.md)
 found [D-2612-QLTM](slice01-evidence-model-and-census/artifacts/statement-let.md).
 The [S01a repair](slice01a-statement-let-dispatch/closing-report.md) restores
-correct dispatch on the private pair. Start S02 there. The four original
-qualified occurrences and one new Book occurrence need a fresh diagnostic
-comparison when value evidence changes. Generic contract work may continue.
+correct dispatch on the private pair. S02 checked the four original
+qualified occurrences and the new Book occurrence on that repair. S06
+repeated the migration census on the complete implementation.
 
 | Slice | Reader-visible result and dependency | Paired Book proof |
 | --- | --- | --- |
@@ -39,7 +42,7 @@ comparison when value evidence changes. Generic contract work may continue.
 | [04 Same-owner joins](slice04-same-owner-joins/slice-plan.md) | Carry facts across if/cond only when all reachable normal outputs prove one owner. Model effects, abrupt exits and scope. Requires S02–03. | Show two branches producing different cases, then one foreign branch in the conditional and match chapters. |
 | [04a Mutation value emission](slice04a-mutation-value-emission/slice-plan.md) | Repair D-2612-MVAL in all four single mutation forms before S05 resumes. | Chapter 13, executable values and ordering. |
 | [05 Mutation and escape](slice05-mutation-and-escape/slice-plan.md) | Specify and implement sound invalidation for mutable bindings, calls, escaping values and revalidation. Earlier slices must already be safe by declining unsupported flows. | Pair a foreign payload write with a later check in Chapters 10 and 14. Show checked/stripped differences. |
-| 06 Public parity and composition | Implement and compare coverage on actual strict Public source, staged packages, browser and native macro/embedded delivery. Require S02–05 evidence. | Reconcile §§10.7, 16.6 and 33.4–6, diagnostics and route limits using identical examples, rendered editions and an actual browser consumer. |
+| [06 Public parity and composition](slice06-public-parity/slice-plan.md) | Implement and compare coverage on actual strict Public source, staged packages, browser and native macro/embedded delivery. Require S02–05 evidence. | Reconcile §§10.7, 16.6 and 33.4–6, diagnostics and route limits using identical examples, rendered editions and an actual browser consumer. |
 
 Each increment has a fresh scope, assignment, ledger, counterexamples,
 migration delta, independent acceptance and retrospective. Each behavior
@@ -79,6 +82,8 @@ unsafe migration or unresolved evidence. No automatic waiver at a gate.
 [Composition ledger](ledger.md) tracks the whole result.
 
 ## Version history
+
+- 2026-12-20 v1.5 — Close private composition through S06, including the S04a mutation repair, paired Book and embedded delivery.
 
 - 2026-12-20 v1.4 — Insert S04a after S05 exposed a native emission defect. The operator authorized the repair and continuation through S06.
 

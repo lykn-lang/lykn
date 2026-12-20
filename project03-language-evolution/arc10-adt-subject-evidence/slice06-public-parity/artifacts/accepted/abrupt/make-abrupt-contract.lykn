@@ -1,0 +1,4 @@
+(bind root (get Deno:args 0)
+      source (Deno:read-text-file-sync (template root "/fixtures/retained-let-abrupt-tail.lykn")))
+(Deno:write-text-file-sync (template root "/abrupt-contract.json")
+  (JSON:stringify #a(#a("retained-let-abrupt-tail" source "missing" #a("Missing") "missing")) null 2))

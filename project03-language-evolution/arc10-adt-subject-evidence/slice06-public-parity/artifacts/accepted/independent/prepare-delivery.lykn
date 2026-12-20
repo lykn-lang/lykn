@@ -1,0 +1,18 @@
+(bind root (get Deno:args 0) known (new Map) additional #a() failures #a()
+      delivery (JSON:parse (Deno:read-text-file-sync (template root "/delivery-input.json"))))
+(for-of file #a("reviewed.json" "scope.json")
+  (for-of item (JSON:parse (Deno:read-text-file-sync (template root "/" file)))
+    (known:set (get item 1) item)))
+(for-of item delivery
+  (bind prior (known:get (get item 1)))
+  (if prior
+    (if (not (and (= (get prior 2) (get item 2)) (= (get prior 4) (get item 4))))
+      (failures:push (template "delivery decision conflict: " (get item 0))))
+    (additional:push item)))
+(if (not (= delivery:length 613)) (failures:push "613 delivery entries required"))
+(if (not (= additional:length 5)) (failures:push "five additional entries required"))
+(Deno:write-text-file-sync (template root "/additional-delivery.json") (JSON:stringify additional null 2))
+(Deno:write-text-file-sync (template root "/target/delivery-reconciliation.json")
+  (JSON:stringify (obj :delivery delivery:length :additional additional:length :failures failures) null 2))
+(console:log "delivery" delivery:length "additional" additional:length "failures" failures:length)
+(if (> failures:length 0) (Deno:exit 1))

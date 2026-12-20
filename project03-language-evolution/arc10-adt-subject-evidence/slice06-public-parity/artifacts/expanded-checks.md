@@ -23,3 +23,13 @@ The [independent draft review](independent/early-static-review.md) led to [eight
 * The original draft compared an effect occurrence with a sliced argument array that could never be found in the source tree. Tracing the subject occurrence and following the corresponding incoming alternative instead restored four missing diagnostics in the 584-program replay without disturbing the other 580. This interim observation does not attest the final candidate.
 
 Use [the review population builder](review-population.lykn) with the 584-program JSON, [row controls](rows.json), [review cases](refchecks/extra.json) and a fresh output path. It preserves order and adds a zero-based index because some suites use the same file name. SHA-256 `d628b820fb55e1b557b373fcadd070cf484c1d9e7eb7f8f01c13b64783df9789` covers 600 decisions. Expect 269 successes, 323 missing-case errors and eight owner errors on strict Public and the browser route.
+
+## Final challenges
+
+* A `let` before or after an inner function has its own scope. Its local name cannot shield a captured outer value. The [scope driver](scope-references.lykn) compares this with a parameter or declaration that really does shadow the outer name. [Eight native results](review/scope.json) include a quoted name and an ordinary object key.
+* A later unsafe observation can prevent establishing the owner, even for an earlier foreign pattern. Only a literal boolean guard preserves this proof. The [observation driver](observation-order.lykn) and [five native results](review/observe.json) cover both cases plus the special prototype key. These observations do not remove the separate consistency check between qualified pattern owners.
+* The [unproved chain](open-joins.lykn) isolates returning the same unknown result down both branches. The draft reached [10,774 ms at depth 12](review/v3-open.json) and stopped. Caching an absent proof for the completed binding reached [7 ms at depths 12 and 16](review/v4-open.json). The timings explain why successful-result caching alone was insufficient.
+
+Give [the final input builder](final-browser-input.lykn) the 600-program JSON followed by the scope and observation results above and a destination. Digest `21d930c6b4982bca45f2b8a881866c1b11e18a13a4b90f17a5ff813db4809283` covers 613 decisions, comprising 278 successes, 327 missing-case errors and eight owner errors.
+
+For the final 620 cases, [append the seven explicit transfer controls](accepted/abrupt/README.md) and compare with [the corrected delivery](accepted/extended-built.json).

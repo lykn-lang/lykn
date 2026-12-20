@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.26"
+version: "1.27"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -10,10 +10,12 @@ related: [project03-language-evolution, project07-core-library-research, project
 
 ## Current assignment
 
-[Project03 Arc10](../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md) now owns the local match evidence
-needed after naming a value. Coordinate its acceptance examples with
-PT-04/07, PA-03/06 and PG-03/07 through the [implementation sequence](artifacts/implementation-sequence.md).
-The Project11 contract discussion can proceed independently.
+2026-12-20. [Project03 Arc10](../project03-language-evolution/arc10-adt-subject-evidence/closing-report.md)
+delivers the local family proof on private compiler `c2fdff16` and
+Book `262e1d3e`. Use the [implementation sequence](artifacts/implementation-sequence.md)
+to carry its examples into PT-04/07, PA-03/06 and PG-03/07. Keep the
+original release baseline for comparisons. The next step is the Arc03
+contract discussion on type constructors, parameter identity and substitution.
 
 2026-12-19. [Arc03 S01](arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
 closes the baseline audit on release 746202ca and Book 33abd069. The next
@@ -323,6 +325,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-20 v1.27 — Record Arc10's verified local baseline and its consumer obligations.
 
 - 2026-12-19 v1.26 — Register the Project03 Arc10 dependency and its limits.
 

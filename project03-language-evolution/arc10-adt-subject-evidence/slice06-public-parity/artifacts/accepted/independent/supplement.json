@@ -1,0 +1,210 @@
+[
+  [
+    "dictionary-key-proved-constructor",
+    "(type Ring (Full :number value) Empty)\n(bind constructor (Ring:Full 23))\n(console:log (match constructor ((Ring:Full n) n)))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "dictionary-key-unproved-constructor",
+    "(type Ring (Full :number value) Empty)\n(bind constructor (obj :tag \"Full\" :value 23))\n(console:log (match constructor ((Ring:Full n) n) (_ 23)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "dictionary-key-proved-to-string",
+    "(type Ring (Full :number value) Empty)\n(bind to-string (Ring:Full 23))\n(console:log (match to-string ((Ring:Full n) n)))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "dictionary-key-unproved-to-string",
+    "(type Ring (Full :number value) Empty)\n(bind to-string (obj :tag \"Full\" :value 23))\n(console:log (match to-string ((Ring:Full n) n) (_ 23)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "dictionary-key-proved-__proto__",
+    "(type Ring (Full :number value) Empty)\n(bind __proto__ (Ring:Full 23))\n(console:log (match __proto__ ((Ring:Full n) n)))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "dictionary-key-unproved-__proto__",
+    "(type Ring (Full :number value) Empty)\n(bind __proto__ (obj :tag \"Full\" :value 23))\n(console:log (match __proto__ ((Ring:Full n) n) (_ 23)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "dictionary-key-proved-has-own-property",
+    "(type Ring (Full :number value) Empty)\n(bind has-own-property (Ring:Full 23))\n(console:log (match has-own-property ((Ring:Full n) n)))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "dictionary-key-unproved-has-own-property",
+    "(type Ring (Full :number value) Empty)\n(bind has-own-property (obj :tag \"Full\" :value 23))\n(console:log (match has-own-property ((Ring:Full n) n) (_ 23)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "namespace-shadow-cannot-rebrand-origin",
+    "(type Ring (Full :number value) Empty)\n(type Other (Full :number value) Empty)\n(bind x (Ring:Full 23))\n(let (Ring Other) (console:log (match x ((Ring:Full n) n) (_ 17))))\n",
+    "owner",
+    [
+      "Ring"
+    ],
+    "owner"
+  ],
+  [
+    "namespace-shadow-cannot-rebrand-pattern",
+    "(type Ring (Full :number value) Empty)\n(type Other (Full :number value) Empty)\n(bind Original Ring)\n(let (Ring Other x (Ring:Full 23)) (console:log (match x ((Original:Full n) n) (_ 17))))\n",
+    "owner",
+    [
+      "Other"
+    ],
+    "owner"
+  ],
+  [
+    "namespace-alias-survives-unrelated-local-shadow",
+    "(type Ring (Full :number value) Empty)\n(bind Family Ring)\n(let (Ring (obj :Full Number) x (Family:Full 23)) (console:log (match x ((Family:Full n) n))))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "property-retrieved-namespace-is-unproved",
+    "(type Ring (Full :number value) Empty)\n(bind holder (obj :family Ring) Family holder:family x (Family:Full 23))\n(console:log (match x ((Ring:Full n) n) (_ 17)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "helper-returned-namespace-is-unproved",
+    "(type Ring (Full :number value) Empty)\n(func select :args () :body Ring)\n(bind Family (select) x (Family:Full 23))\n(console:log (match x ((Ring:Full n) n) (_ 17)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "fielded-function-remains-unproved",
+    "(type Ring (Full :number value) Empty)\n(bind x Ring:Full)\n(console:log (match x ((Ring:Full n) n) (_ 23)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "uninvoked-capture-with-local-prototype-key",
+    "(type Ring (Full :number value) Empty)\n(bind constructor (Ring:Full 23))\n(func hold :args () :body constructor)\n(console:log (match constructor ((Ring:Full n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "parameter-prototype-key-shadows-outer",
+    "(type Ring (Full :number value) Empty)\n(bind constructor (Ring:Full 23))\n(func hold :args (:any constructor) :body constructor)\n(console:log (match constructor ((Ring:Full n) n)))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "forward-unrelated-inner-shadow-does-not-expire-outer",
+    "(type Ring (Full :number value) Empty)\n(bind outer (Ring:Full 23))\n(func nested :args () :body (func hold :args () :body outer) (bind outer (Ring:Full 29)) outer)\n(console:log (match outer ((Ring:Full n) n)))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "namespace-read-recovery-with-expired-alias",
+    "(type Ring (Full :number value) Empty)\n(func send :args (:any value) :body 0)\n(bind Family Ring old Family:Empty alias old)\n(send old)\n(bind fresh Family:Empty)\n(console:log (match fresh (Ring:Empty 23)))\n",
+    "missing",
+    [
+      "Full"
+    ],
+    "missing"
+  ],
+  [
+    "expired-namespace-alias-escape-expires-recovery",
+    "(type Ring (Full :number value) Empty)\n(func send :args (:any value) :body 0)\n(bind Family Ring old Family:Empty alias old)\n(send old)\n(bind fresh Family:Empty)\n(send alias)\n(console:log (match fresh (Ring:Empty 23)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "complete-direct-unchanged",
+    "(type Ring (Full :number value) Empty)\n(console:log (match (Ring:Full 23) ((Ring:Full n) n) (Ring:Empty 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "complete-let-unchanged",
+    "(type Ring (Full :number value) Empty)\n(console:log (let (first (Ring:Full 23) x first) (match x ((Ring:Full n) n) (Ring:Empty 0))))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "literal-guard-is-still-a-guard",
+    "(type Ring (Full :number value) Empty)\n(bind x (Ring:Full 23))\n(console:log (match x ((Ring:Full n) :when true n) (Ring:Empty 0)))\n",
+    "missing",
+    [
+      "Full"
+    ],
+    "missing"
+  ],
+  [
+    "macro-same-call-distinct-lexical-owner-false",
+    "(type Ring (Full :number value) Empty)\n(bind Original Ring)\n(macro placed () `(let (x (Ring:Full 23)) (match x ((Original:Full n) n) (_ 23))))\n(let (Ring (obj :Full Number)) (console:log (placed)))\n(console:log (placed))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "macro-same-call-distinct-lexical-owner-true",
+    "(type Ring (Full :number value) Empty)\n(bind Original Ring)\n(macro placed () `(let (x (Ring:Full 23)) (match x ((Original:Full n) n) (_ 23))))\n(console:log (placed))\n(let (Ring (obj :Full Number)) (console:log (placed)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "macro-same-call-one-genuine-obligation-false",
+    "(type Ring (Full :number value) Empty)\n(bind Original Ring)\n(macro placed () `(let (x (Ring:Full 23)) (match x ((Original:Full n) n))))\n(let (Ring (obj :Full Number)) (try (console:log (placed)) (catch problem (console:log \"foreign\"))))\n(console:log (placed))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ],
+  [
+    "macro-same-call-one-genuine-obligation-true",
+    "(type Ring (Full :number value) Empty)\n(bind Original Ring)\n(macro placed () `(let (x (Ring:Full 23)) (match x ((Original:Full n) n))))\n(console:log (placed))\n(let (Ring (obj :Full Number)) (try (console:log (placed)) (catch problem (console:log \"foreign\"))))\n",
+    "missing",
+    [
+      "Empty"
+    ],
+    "missing"
+  ]
+]

@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.99"
+version: "1.100"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -10,7 +10,7 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 
 # Language evolution
 
-## ADT evidence through local value flow · 2026-12-19
+## ADT evidence through local value flow · 2026-12-20
 
 [Arc10](arc10-adt-subject-evidence/arc-plan.md) owns Slice 25's deferred
 local membership proof. The operator authorized autonomous execution
@@ -20,8 +20,9 @@ identifies four qualified binding sites. The [S01a repair](arc10-adt-subject-evi
 corrects the silent wrong-arm result on the verified private pair.
 The [S02 comparison](arc10-adt-subject-evidence/slice02-immutable-local-bindings/closing-report.md)
 includes that fifth site. Native immutable binding coverage needs no
-source migrations on the repaired corpus. The separate Public route
-and composition remain open.
+source migrations on the repaired corpus. The [private close](arc10-adt-subject-evidence/closing-report.md)
+adds singletons, choices, mutation handling and strict Public checks.
+The paired compiler and Book are `c2fdff16` and `262e1d3e`.
 The [Project11 sequence](../project11-adt-research/artifacts/implementation-sequence.md)
 keeps generic and imported proof obligations distinct.
 
@@ -346,7 +347,7 @@ historical S03 assignment22 remains unexecuted.
 | [Arc07 scoped let and binding guidance](arc07-scoped-let/arc-plan.md) | Sequential body-scoped let with existing destructuring and ordinary shadowing, plus source and book guidance | Closed at independently verified local source and Book pins. Release target unassigned. |
 | [Arc08 grouped mutation](arc08-grouped-mutation/arc-plan.md) | Ordered `multi-set!` and `multi-swap!` across both compilers, formatter goldens, runnable examples, source guidance and the Book | Closed at exact local source and Book candidates. |
 | [Arc09 binding discoverability](arc09-binding-discoverability/arc-plan.md) | Examples, agent guidance and Book instruction for single `bind`, grouped `bind` and scoped `let` | Closed at independently verified source and Book candidates. |
-| [Arc10 ADT subject evidence](arc10-adt-subject-evidence/arc-plan.md) | Preserve safe local ADT membership through naming, aliases, singletons, joins and mutation across source compilers | S01 and S01a verified locally. S02 can start on the repaired pair. Release unassigned. |
+| [Arc10 ADT subject evidence](arc10-adt-subject-evidence/arc-plan.md) | Preserve safe local ADT membership through naming, aliases, singletons, joins and mutation across source compilers | [Closed on the independently verified pair](arc10-adt-subject-evidence/closing-report.md). Release unassigned. |
 
 Numbers identify records, not execution order. Arc04 metadata work can consume
 already accepted lexical/unit inputs; nominal activation and Arc06 consumers
@@ -1357,6 +1358,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-20 v1.100 — Close Arc10 on the private compiler and Book pair, including mutation emission, escape analysis, strict Public and browser delivery.
 
 - 2026-12-20 v1.99 — Record native immutable local evidence and the paired reader gate.
 

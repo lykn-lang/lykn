@@ -1,0 +1,15 @@
+{
+  "failures": [],
+  "results": [
+    {
+      "edition": "HTML",
+      "source": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/render/html/part7/chapter33/6-parallel-compiler.html",
+      "target": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/render/html/part2/chapter10/7-exhaustiveness.html"
+    },
+    {
+      "edition": "EPUB",
+      "source": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/target/epub-parallel-compiler.html",
+      "target": "/private/tmp/lykn-p03-a10.ibqxv6jL/s06/cdc/target/epub-exhaustiveness.html"
+    }
+  ]
+}

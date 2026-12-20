@@ -1,0 +1,129 @@
+[
+  [
+    "584/plain",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) n)))\n",
+    "missing",
+    [
+      "B"
+    ],
+    "missing"
+  ],
+  [
+    "585/literal",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) :when true n) (R:B 0)))\n",
+    "missing",
+    [
+      "A"
+    ],
+    "missing"
+  ],
+  [
+    "586/guard",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) :when (> n 0) n) (R:B 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "587/observable",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) :when (do (console:log n) true) n) (R:B 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "588/guarded-wild",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) n) (_ :when true 0)))\n",
+    "missing",
+    [
+      "B"
+    ],
+    "missing"
+  ],
+  [
+    "589/fallback",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((R:A n) :when true n) (rest 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "590/safe-field",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((obj :value n) n) ((R:A n) n)))\n",
+    "missing",
+    [
+      "B"
+    ],
+    "missing"
+  ],
+  [
+    "591/unproved-field",
+    "(type R (A :number value) B)\n(bind x (R:A 1))\n(console:log (match x ((obj :other n) n) ((R:A n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "592/block",
+    "(type R (A :number value) B)\n(func block :args (:any v) :body v)\n(bind x (R:A 1))\n(console:log (match (block x) ((R:A n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "593/not",
+    "(type R (A :number value) B)\n(func not :args (:any v) :body v)\n(bind x (R:A 1))\n(not x)\n(console:log (match x ((R:A n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "594/nested",
+    "(type Inner Ready Other)\n(type Outer (Wrapped :any child) Empty)\n(bind inner Inner)\n(bind x (Outer:Wrapped inner:Ready))\n(console:log (match x ((Outer:Wrapped inner:Ready) 17) (Outer:Empty 0)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "595/guard-owner",
+    "(type R (A :number value) B)\n(type Other (Z :number value) Y)\n(bind x (R:A 1))\n(console:log (match x ((Other:Z n) :when true n) (_ 0)))\n",
+    "owner",
+    [
+      "Z",
+      "R"
+    ],
+    "owner"
+  ],
+  [
+    "596/direct",
+    "(type R (A :number value) B)\n(func send :args (:any v) :body v)\n(bind x (R:A 1))\n(console:log (match (if false (do (send x) (R:A 2)) x) ((R:A n) n)))\n",
+    "missing",
+    [
+      "B"
+    ],
+    "missing"
+  ],
+  [
+    "597/inner",
+    "(type R (A :number value) B)\n(func send :args (:any v) :body v)\n(bind x (R:A 1))\n(console:log (match (if false (R:A 3) (if false (do (send x) (R:A 2)) x)) ((R:A n) n)))\n",
+    "missing",
+    [
+      "B"
+    ],
+    "missing"
+  ],
+  [
+    "598/both",
+    "(type R (A :number value) B)\n(func send :args (:any v) :body v)\n(bind x (R:A 1))\n(console:log (match (if false (do (send x) x) x) ((R:A n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ],
+  [
+    "599/same-path",
+    "(type R (A :number value) B)\n(func send :args (:any v) :body v)\n(bind x (R:A 1))\n(console:log (match (if false (do (send x) x) (R:A 2)) ((R:A n) n)))\n",
+    "accept",
+    [],
+    "accept"
+  ]
+]

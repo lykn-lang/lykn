@@ -1,0 +1,11 @@
+[
+  [
+    "retained-let-abrupt-tail",
+    "(type Reading (Value :number amount) Missing)\n(type Other Missing)\n(bind value\n  (if true\n    (Reading:Value 17)\n    (let (stopped 0)\n      (throw (new Error \"abort\"))\n      Other:Missing)))\n(console:log (match value ((Reading:Value n) n)))\n",
+    "missing",
+    [
+      "Missing"
+    ],
+    "missing"
+  ]
+]

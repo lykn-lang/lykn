@@ -1,5 +1,11 @@
 # Project11 verification ledger
 
+2026-12-20 v1.27. [Arc10 composition](../project03-language-evolution/arc10-adt-subject-evidence/slice06-public-parity/artifacts/accepted/composition.md)
+supplies the private nonparametric control for AD-04 and AD-06–09.
+The paired Book examples distinguish a missing sibling from an undetermined
+subject. Repeat that distinction for generic instances and imported results.
+This does not close any Project11 row.
+
 2026-12-19 v1.26. AD-04 and AD-06–09 now have a receiving
 [Project03 local evidence arc](../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
 Recheck which facts survive naming, mutation, calls and imports for each

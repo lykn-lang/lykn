@@ -1,0 +1,6 @@
+(bind report (JSON:parse (Deno:read-text-file-sync (get Deno:args 0))))
+(for-of unit report:units
+  (console:log unit:id)
+  (for-of block unit:observation:blocks
+    (console:log block:number block:annotation (JSON:stringify (block:source:slice 0 80))
+      "expected" (JSON:stringify block:expected_output))))

@@ -1,0 +1,17 @@
+;; Keep the original 600 witnesses as a prefix, then replay the two
+;; short review suites in the same production browser build.
+(bind paths Deno:args
+      read (fn (:number index) (JSON:parse (Deno:read-text-file-sync (get paths index))))
+      units (read 0) counts (obj :accept 0 :missing 0 :owner 0))
+(if (!= units:length 600) (throw (new Error "expected the frozen 600-program comparison")))
+(for-of extra #a((read 1) (read 2))
+  (for-of row extra
+    (Reflect:set row 0 (template units:length "/" (get row 0)))
+    (units:push row)))
+(for-of entry units
+  (bind decision (get entry 2))
+  (if (not (Object:has-own counts decision)) (throw (new Error decision)))
+  (Reflect:set counts decision (+ 1 (get counts decision))))
+(if (!= units:length 613) (throw (new Error "missing supplementary cases")))
+(console:log units:length (JSON:stringify counts))
+(Deno:write-text-file-sync (get paths 3) (JSON:stringify units))

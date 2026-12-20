@@ -2,10 +2,13 @@
 
 ## Current opening order
 
-**2026-12-19 · [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
+**2026-12-20 · [Project03 Arc10 private close](../../project03-language-evolution/arc10-adt-subject-evidence/closing-report.md).**
 The [Arc03 S01 baseline](../arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/closing-report.md)
-is accepted. Arc10 investigates local evidence beside the S02–04 design.
-Use this order to keep generic design independent from local proof delivery.
+is accepted. The local evidence reference is now compiler `c2fdff16`
+and Book `262e1d3e`. Continue Arc03 S02–04 contract work against that
+pair, retaining a separate release baseline. The [620-program comparison](../../project03-language-evolution/arc10-adt-subject-evidence/slice06-public-parity/artifacts/accepted/composition.md)
+establishes the local family boundary. Repeat those decisions with type
+arguments and trusted module results when the relevant consumer exists.
 
 | Project03 checkpoint | Project11 consumer | What still needs proof |
 | --- | --- | --- |

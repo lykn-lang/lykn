@@ -1,0 +1,22 @@
+(bind cli (get Deno:args 0) dir (get Deno:args 1) rows (array) decoder (new TextDecoder)
+      base "(type R (A :number value) B)\n(type Other (Z :number value) Y)\n(bind x (R:A 1))\n"
+      samples #a(
+        #a("prototype" "((obj :__proto__ p) p) ((R:A n) n)")
+        #a("number" "((R:A n) :when 1 n) (R:B 0)")
+        #a("string" "((R:A n) :when \"true\" n) (R:B 0)")
+        #a("foreign-effect" "((Other:Z n) :when (> n 0) n) (_ 0)")
+        #a("later-observation" "((Other:Z n) n) ((obj :unknown p) p) (_ 0)")))
+(for-of pair samples
+  (bind id (get pair 0) path (template dir "/" id ".lykn")
+        source (template base "(console:log (match x " (get pair 1) "))\n"))
+  (Deno:write-text-file-sync path source)
+  (bind run (new Deno:Command cli (obj :args #a("check" path) :stdout "piped" :stderr "piped"))
+        result (run:output-sync) diagnostic (decoder:decode result:stderr)
+        decision (cond ((= result:code 0) "accept")
+                       ((diagnostic:includes "non-exhaustive match: missing") "missing")
+                       ((diagnostic:includes "belongs to a different type") "owner")
+                       (:else "unsupported")))
+  (if (!= decision "unsupported")
+    (rows:push #a(id source decision #a() decision)))
+  (console:log id decision))
+(Deno:write-text-file-sync (template dir "/observe.json") (JSON:stringify rows))
