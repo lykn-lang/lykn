@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: active
-version: "1.24"
+status: blocked
+version: "1.25"
 ---
 
 # Triggered activation and lifecycle
@@ -764,3 +764,19 @@ S5-RF02/03/05/06 receive this proof. Viewport RF04, remaining affected ESM
 regressions, source/package/docs/finalmake and whole-owner close remain open.
 No IAB, other source or next slice is activated by authoring alone. Stop a
 material ambiguity or actual independent defect under preserved cap rules.
+
+## Current gate — timed readiness blocked at cap
+
+Returned source 3c1bd9c1 commits exactly the eight planned fixture files.
+[Stopped handoff](artifacts/timed-load-iteration16-stopped-handoff.md) and
+[formal CRC](artifacts/timed-load-iteration16-crc.md) account for all 14 rows
+and confirm cross/startup false rejections plus row-event, polling-retirement
+and cleanup witness gaps. No timed browser case or HTTP guard was run.
+The unactuated owned 8181 process stopped with tool exit 1, listener absent
+and all 32 copied input hashes intact. Source remains clean and unchanged.
+
+The [prospective correction](artifacts/timed-load-iteration16-bounded-correction-proposal.md)
+names only trigger-timed-prelude.lykn and trigger-timed-host.lykn, preserving
+all stimuli, 29 normal apps per mode, strict identities and both held stages.
+It is not an issued patch or prompt. Current-cap Operator disposition is
+required before implementation. All RF/VC remain OPEN and S06 stays unstarted.

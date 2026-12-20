@@ -247,3 +247,19 @@ This is backend-only acceptance from the authorized source worktree's
 initial unreturned fixture overlay on 29588dc9. Host completion, fresh
 seven-file/normal-build/served-linkage readiness, all four real browser
 modes and every RF/VC/final obligation remain OPEN. No cap is reset.
+
+Iteration16 returned source 3c1bd9c1, exact eight new files and clean status.
+All owned focused gates returned 0, with reader-only broad lint limits kept.
+Formal no-fix CRC reviewed all 14 rows and found cross/startup false
+rejections plus event-identity, polling and cleanup evidence gaps.
+[Handoff](artifacts/timed-load-iteration16-stopped-handoff.md) preserves
+[CRC](artifacts/timed-load-iteration16-crc.md), startup/entry addenda, author
+attestation, actual row map and raw inputs/outputs. Exact final-HTML protocol
+validation passed unchanged source, with 42 attempts/30 arrivals and the
+post-observation 49-control cutoff qualified. No timed IAB or HTTP guard ran.
+Owned 8181 stopped, listener absent, all 32 hashes intact. Source is unchanged.
+
+The [two-file proposal](artifacts/timed-load-iteration16-bounded-correction-proposal.md)
+awaits the Operator at the preserved cap. No source edit, patch issuance,
+next implementation prompt or S06 activation is authorized. All RF/VC and
+remaining S05/Arc09 acceptance obligations remain OPEN.
