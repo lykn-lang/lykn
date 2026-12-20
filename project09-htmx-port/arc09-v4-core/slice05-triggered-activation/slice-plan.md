@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.20"
+version: "1.21"
 ---
 
 # Triggered activation and lifecycle
@@ -673,3 +673,27 @@ boundaries retained. No replay before readiness. Preserve prior private-row
 limits and every actual stop/positive. Stop unexpected results. All RF/VC and
 other S05 obligations stay OPEN pending acceptance. No later repair or push/
 integration authority is created.
+
+## Current checkpoint — iteration14 candidate ESM observation stop
+
+Source62a7f808/normalbc3272db passed the exact one-literal review and focused
+gates. Both fresh upstream modes passed all14 actual cases with27/27/67/14
+original cutoffs. Candidate ESM t01–t11 passed. Its t12 same three trusted
+clicks produced one intended GET200 and no losing/later configuration, then
+the E4 full predicate failed and retired once. Scoped1/1, global24/24,
+control51/runs12, no holds/timers/errors. Candidate t13/t14 and all candidate
+classic remain unrun. All owned processes stopped,32 hashes intact and source
+clean. [Stopped handoff](artifacts/ordinary-iteration14-stopped-handoff.md)
+preserves the original mode records, independent diagnosis and exact bounded
+future proposal.
+
+Independent source/native reconciliation identifies missing fixture phase-
+probe setup after candidate ESM's already-recorded eager startup. The host's
+after-init-only installer misses that completed initialization, while its
+powered-node readiness scan recovers only trigger counters. The prospective
+one-host-file remedy is to invoke that same idempotent E4 installer for the
+actual powered e4-owner during readiness. All predicates/actions/ceilings
+remain. No product behavior divergence or private tuple measurement is
+claimed. No patch, next prompt, launch or replay is issued. This bounded
+authorization is consumed and the next edit requires Operator disposition.
+Every RF/VC and remaining S05 obligation stays OPEN.
