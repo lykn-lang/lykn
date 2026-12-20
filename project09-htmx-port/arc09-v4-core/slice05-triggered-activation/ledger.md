@@ -175,3 +175,16 @@ with its original provenance limits retained and no rerun. Root08's independent
 five-asset/accounted-zero GET guard passed. Upstream ESM full14 is released,
 native outcomes pending. Other fresh modes and all remaining S05 obligations
 stay open. No additional corrective source round is authorized.
+
+Iteration14 native stop: upstream ESM and classic each passed all14 actual
+cases at27/27/67/14. Candidate ESM t01–t11 passed, then t12 failed the unchanged
+E4 full predicate after its same three trusted inputs and one intended GET200.
+Scoped1/1/global24/24/control51/runs12, one failure retirement, no holds/timers/
+errors. Candidate t13/t14 and all candidate classic unrun. Root08 processes
+stopped with actual exit1, absent listeners and32 post-stop hashes0, source
+clean. [Stopped handoff](artifacts/ordinary-iteration14-stopped-handoff.md)
+preserves independent fixture setup diagnosis: eager candidate ESM startup
+precedes the sole after-init probe installer, and ready scan omits it. The
+one-host-file prospective catch-up install preserves all actual oracles and
+actions. No product defect/private phase measurement is inferred. No new
+edit/replay/prompt is authorized. Approval consumed, all RF/VC stay OPEN.
