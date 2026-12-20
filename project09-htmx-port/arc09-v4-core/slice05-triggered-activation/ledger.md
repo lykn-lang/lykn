@@ -188,3 +188,13 @@ precedes the sole after-init probe installer, and ready scan omits it. The
 one-host-file prospective catch-up install preserves all actual oracles and
 actions. No product defect/private phase measurement is inferred. No new
 edit/replay/prompt is authorized. Approval consumed, all RF/VC stay OPEN.
+
+Operator approves the exact one-host-file readiness catch-up proposal from
+1b6d2860. [Iteration15](cc-prompt-iteration15.md) retains current trigger
+instrumentation and adds the existing idempotent E4 probe installer for the
+actual powered e4-owner before ready, preserving its after-init call and all
+phase/count/action contracts. Clean62a7f808 baseline, original selected
+distinct roles, one new bounded authorization with no cap reset. Actual
+focused gates and independent source/emission/copy/unchanged-input review
+precede four fresh full upstream-first root-only IAB modes. Stop unexpected
+results. No other edit or later repair is authorized. Every RF/VC stays OPEN.
