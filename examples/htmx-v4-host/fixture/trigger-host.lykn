@@ -386,7 +386,9 @@
         (if (not (express instrumentation-scan-complete))
           (do
             (for-of powered-node (document:querySelectorAll "[data-htmx-powered]")
-              (instrument-trigger-sources powered-node))
+              (do
+                (instrument-trigger-sources powered-node)
+                (if (= powered-node:id "e4-owner") (install-e4-order-probes) null)))
             (reset! instrumentation-scan-complete true)) null)
         (reset! ready true)
         (set! runtime-status:textContent (template "ready: " mode " / " htmx:version))
