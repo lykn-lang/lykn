@@ -1,0 +1,3 @@
+(bind age 42)
+(bind :number years 42)
+(console:log age years)

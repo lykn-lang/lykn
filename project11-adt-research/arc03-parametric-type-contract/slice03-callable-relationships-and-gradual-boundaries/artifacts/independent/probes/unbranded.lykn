@@ -1,0 +1,4 @@
+(type Choice (Alpha :number value) Beta)
+(console:log Choice:Beta)
+(func observe :args (:Choice value) :returns :any :body value:value)
+(console:log (observe (obj :tag "Alpha" :value 17)))

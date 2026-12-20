@@ -1,0 +1,2 @@
+(func make-f :args () :returns (:function (:number) :string) :body 42)
+(console:log (make-f))

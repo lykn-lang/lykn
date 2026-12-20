@@ -1,0 +1,2 @@
+(bind record (obj :where "shelf"))
+(console:log record:where)

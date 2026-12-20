@@ -1,0 +1,5 @@
+(type Choice (Alpha :number value) Beta)
+(bind selected (Choice:Alpha 17))
+(bind alias selected)
+(set! alias:value "mutated")
+(console:log (match selected ((Choice:Alpha value) value) (Choice:Beta "beta") (_ "foreign")))

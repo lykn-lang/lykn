@@ -1,0 +1,1 @@
+(func (f A) :args () :returns :number :body 1)

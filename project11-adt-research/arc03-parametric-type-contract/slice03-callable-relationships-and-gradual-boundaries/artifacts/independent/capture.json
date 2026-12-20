@@ -1,0 +1,52 @@
+[
+  {
+    "name": "captured-alias",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/captured-alias.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "captured\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "captured\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "captured\n",
+          "err": ""
+        }
+      }
+    ]
+  }
+]

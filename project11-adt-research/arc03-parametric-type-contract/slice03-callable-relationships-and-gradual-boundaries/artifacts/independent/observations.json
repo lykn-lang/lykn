@@ -1,0 +1,602 @@
+[
+  {
+    "name": "foreign-write",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/foreign-write.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "identity-dynamic",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/identity-dynamic.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 text false null\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 text false null\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42 text false null\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "bad-uncalled",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/bad-uncalled.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'wrong-return'\n  suggestion: prefix with underscore: _wrong-return\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "defined\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'wrong-return'\n  suggestion: prefix with underscore: _wrong-return\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "defined\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "defined\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "bad-called",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/bad-called.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: wrongReturn: return value expected string, got number\n    throw new lyknIntrinsicTypeError0(\"wrongReturn: return value expected string, got \" + typeof result__gensym0);\n          ^\n    at wrongReturn (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/bad-called.js:9:11)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/bad-called.js:13:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "5\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: wrongReturn: return value expected string, got number\n    throw new lyknIntrinsicTypeError0(\"wrongReturn: return value expected string, got \" + typeof result__gensym1);\n          ^\n    at wrongReturn (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/bad-called.js:9:11)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/bad-called.js:13:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "callback-good",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/callback-good.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "n=6\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "n=6\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "n=6\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "callback-mismatch",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/callback-mismatch.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: anonymous: arg 'text' expected string, got number\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'text' expected string, got \" + typeof text);\n          ^\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/callback-mismatch.js:14:11\n    at invoke (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/callback-mismatch.js:10:10)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/callback-mismatch.js:12:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "6\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: anonymous: arg 'text' expected string, got number\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'text' expected string, got \" + typeof text);\n          ^\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/callback-mismatch.js:14:11\n    at invoke (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/callback-mismatch.js:10:10)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/callback-mismatch.js:12:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "callback-result",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/callback-result.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: invoke: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"invoke: return value expected number, got \" + typeof result__gensym0);\n          ^\n    at invoke (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/callback-result.js:12:11)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/callback-result.js:16:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "n=6\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: invoke: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"invoke: return value expected number, got \" + typeof result__gensym2);\n          ^\n    at invoke (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/callback-result.js:12:11)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/callback-result.js:16:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "dynamic-bind",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/dynamic-bind.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: bind: binding 'count' expected number, got string\n  throw new lyknIntrinsicTypeError0(\"bind: binding 'count' expected number, got \" + typeof count);\n        ^\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/dynamic-bind.js:8:9\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "bad\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: bind 'count': expected number, got string\n  throw new lyknIntrinsicTypeError0(\"bind 'count': expected number, got \" + typeof count);\n        ^\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/dynamic-bind.js:8:9\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "mutation-read",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/mutation-read.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "5:80: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "mutated\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "5:80: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "mutated\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "mutated\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "foreign-consumer",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/foreign-consumer.lykn: ok (7 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "6:7: warning: unused binding 'recheck'\n  suggestion: prefix with underscore: _recheck\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "field string\ncaught TypeError\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "6:7: warning: unused binding 'recheck'\n  suggestion: prefix with underscore: _recheck\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "field string\nunguarded foreign\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "field string\ncaught TypeError\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "reconstruct",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/reconstruct.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Alpha\",\"value\":17}\n{\"tag\":\"Beta\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Alpha\",\"value\":17}\n{\"tag\":\"Beta\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Alpha\",\"value\":17}\n{\"tag\":\"Beta\"}\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "unbranded",
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/unbranded.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"Beta\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: observe: arg 'value' expected Choice, got object\n      throw new lyknIntrinsicTypeError0(\"observe: arg 'value' expected Choice, got \" + typeof value);\n            ^\n    at observe (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/unbranded.js:29:13)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/checked/unbranded.js:44:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Beta\" }\n17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"Beta\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: observe: arg 'value' expected Choice, got object\n        throw new lyknIntrinsicTypeError0(\"observe: arg 'value' expected Choice, got \" + typeof adtAnnotationValue__gensym37);\n              ^\n    at observe (file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/unbranded.js:95:15)\n    at file:///private/tmp/lykn-pt03.bHRIcEB1/cdc/target/public/unbranded.js:111:13\n"
+        }
+      }
+    ]
+  }
+]

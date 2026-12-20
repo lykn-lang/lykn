@@ -1,0 +1,2 @@
+(bind (:function (:number) :string) f (fn (:number n) (String n)))
+(console:log (f 1))

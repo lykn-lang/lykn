@@ -1,0 +1,7 @@
+(type Option (Some :number value) None)
+
+(bind weight (Option:Some 0))
+(console:log
+  (match weight
+    ((Option:Some grams) (template grams " g"))
+    (Option:None "unknown")))

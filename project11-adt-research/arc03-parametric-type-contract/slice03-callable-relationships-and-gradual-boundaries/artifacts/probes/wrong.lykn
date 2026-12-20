@@ -1,0 +1,2 @@
+(func invoke :args (:function callback :number value) :returns :any :body (callback value))
+(console:log (invoke (fn (:string text) text) 6))
