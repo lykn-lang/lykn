@@ -1,0 +1,41 @@
+;; Replay frozen source files and extracted compiler inputs without running user programs.
+(import "lang/mod.js" (lykn))
+(import "lang/expander.js" (reset-macros reset-module-cache reset-gensym))
+(bind dir (get Deno:args 0) out (get Deno:args 1) before (get Deno:args 2)
+      rows (array) changes (array) counts (obj :source 0 :docs 0 :accepted 0 :rejected 0))
+(func load-json :args (:string path)
+  :body (JSON:parse (Deno:read-text-file-sync path)))
+(func observe :args (:string source)
+  :body (try (obj :accepted true :body (lykn source))
+             (catch err (obj :accepted false :body (String err)))))
+(func sample :args (:string id :string source :string kind)
+  :body
+  (reset-macros)
+  (reset-module-cache)
+  (reset-gensym)
+  (bind result (observe source)
+        status (? result:accepted "accepted" "rejected"))
+  (Reflect:set counts status (+ 1 (get counts status)))
+  (Reflect:set counts kind (+ 1 (get counts kind)))
+  (rows:push (obj :id id :source source :result result)))
+(bind code (load-json (template dir "/source-cli.json"))
+      docs (load-json (template dir "/population-doc-report.json")))
+(for-of unit code:units
+  (sample unit:path (Deno:read-text-file-sync unit:id) "source"))
+(for-of unit docs:units
+  (for-of block unit:observation:blocks
+    (if (!= block:compiler_source null)
+      (sample (template unit:id "#" block:number) block:compiler_source "docs"))))
+(if before
+  (do
+    (bind previous (load-json before))
+    (if (!= previous:length rows:length) (throw (new Error "wrong population size")))
+    (for-of pair (rows:entries)
+      (bind now (get pair 1) old (get previous (get pair 0)))
+      (if (or (!= old:id now:id) (!= old:source now:source))
+        (throw (new Error (template "changed input " now:id))))
+      (if (!= (JSON:stringify old:result) (JSON:stringify now:result))
+        (changes:push (obj :id now:id :before old:result:accepted :after now:result:accepted
+                           :detail (? now:result:accepted "output changed" now:result:body)))))))
+(Deno:write-text-file-sync out (JSON:stringify rows))
+(console:log (JSON:stringify (obj :counts counts :changes changes) null 2))

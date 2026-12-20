@@ -1,0 +1,37 @@
+;; Replay the real public compiler and browser entry on the same units, each
+;; with a fresh macro environment. The native verdicts are frozen separately.
+(import "lang/mod.js" (lykn))
+(import "browser/mod.js" (compile))
+(import "lang/expander.js" (reset-macros reset-module-cache reset-gensym))
+(bind cases (JSON:parse (Deno:read-text-file-sync (get Deno:args 0)))
+      target (get Deno:args 1) phase (get Deno:args 2)
+      results (array) counts (obj) failures (array))
+(func compile-case :args (:string source :boolean browser)
+  :body
+  (reset-macros)
+  (reset-module-cache)
+  (reset-gensym)
+  (try
+    (if browser (compile source) (lykn source))
+    ""
+    (catch problem (String problem:message))))
+(func verdict :args (:string message)
+  :body
+  (cond ((= message "") "accept")
+        ((message:includes "non-exhaustive match") "missing")
+        ((or (message:includes "different type") (message:includes "different owner")) "owner")
+        (:else "other")))
+(for-of item cases
+  (bind id (get item 0) source (get item 1) native (get item 2)
+        expected (? (= phase "before") "accept" native)
+        direct (compile-case source false) web (compile-case source true)
+        key (template native "/" (verdict direct) "/" (verdict web)))
+  (Reflect:set counts key (+ 1 (?? (get counts key) 0)))
+  (bind names (? (= phase "before") (array) (?? (get item 3) (array)))
+        absent (names:some (fn (:string word) (or (not (direct:includes word)) (not (web:includes word))))))
+  (if (or absent (!= (verdict direct) expected) (!= (verdict web) expected))
+    (failures:push (obj :id id :native native :public direct :browser web)))
+  (results:push #a(id native direct web)))
+(Deno:write-text-file-sync target (JSON:stringify (obj :counts counts :failures failures :results results)))
+(console:log cases:length (JSON:stringify counts) failures:length "unexpected")
+(if (or (= cases:length 0) (> failures:length 0)) (Deno:exit 1))

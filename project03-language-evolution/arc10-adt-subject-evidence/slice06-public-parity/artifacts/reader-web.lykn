@@ -1,0 +1,10 @@
+(bind manifest (get Deno:args 0)
+      programs (JSON:parse (Deno:read-text-file-sync manifest))
+      safe (-> (JSON:stringify programs) (:replace-all "<" "\\u003c"))
+      page (template "<!doctype html><html lang='en'><meta charset='utf-8'><title>Lykn ADT coverage</title>"
+        "<h1>Lykn browser compiler</h1><p id='matrix'>Checking the compiled cases…</p><ol id='outcomes'></ol>"
+        "<script type='application/json' id='cases'>" safe "</script>"
+        "<script src='lykn-browser.js'></script><script type='module' src='browser-check.js'></script>"
+        "<script type='module' src='browser-matrix.js'></script></html>"))
+(Deno:write-text-file-sync "index.html" page)
+(Deno:write-text-file-sync "compiler.html" "<!doctype html><html><script src='lykn-browser.js'></script></html>")

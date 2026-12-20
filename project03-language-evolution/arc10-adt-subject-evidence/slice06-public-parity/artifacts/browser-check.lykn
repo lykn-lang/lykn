@@ -1,0 +1,33 @@
+;; No simulated DOM. Load the real IIFE first. Use compile for the decision
+;; and run for the selected value or defensive runtime failure.
+(bind report (document:get-element-by-id "outcomes")
+      family "(type Reading (Value :number amount) Missing)\n"
+      one "((Reading:Value n) n)"
+      none "(Reading:Missing 0)"
+      both (template one " " none))
+(func inspect :args (:string label :string prefix :string subject :string arms)
+  :body
+  (bind code (template family prefix "\n(set! globalThis:sample-answer (match " subject " " arms "))")
+        line (document:create-element "li"))
+  (try
+    (lykn:compile code)
+    (try
+      (set! globalThis:sample-answer "no result")
+      (lykn:run code)
+      (set! line:text-content (template label " selected " globalThis:sample-answer))
+      (catch failure (set! line:text-content (template label " runtime " failure:message))))
+    (catch problem (set! line:text-content (template label " rejected " problem:message))))
+  (report:append-child line))
+(inspect "Complete" "(bind x (Reading:Value 23) y x)" "y" both)
+(inspect "Omitted sibling" "(bind x (Reading:Value 23) y x)" "y" one)
+(inspect "Direct" "" "(Reading:Value 23)" one)
+(inspect "Covered singleton" "(bind f Reading u f:Missing)" "u" both)
+(inspect "Incomplete singleton" "(bind f Reading u f:Missing)" "u" none)
+(inspect "Different owner" "(type Record (Value :string label) Missing)" "Record:Missing" "(Reading:Missing 0) (_ 7)")
+(inspect "Branches" "(bind x (if false Reading:Missing (Reading:Value 9)))" "x" one)
+(inspect "Complete branches" "(bind x (cond (true Reading:Missing) (:else (Reading:Value 9))))" "x" both)
+(inspect "Open choice" "(bind x (if true (Reading:Value 7) (obj)))" "x" one)
+(inspect "Checked payload access" "(bind x (Reading:Value 3) y x) (set! y:amount \"changed\")" "x" both)
+(inspect "Escaped" "(func send :args (:any a) :body a) (bind x (Reading:Value 5)) (send x)" "x" one)
+(inspect "Foreign" "(bind x (obj :tag \"Value\" :amount 23))" "x" one)
+(inspect "Explicit fallback" "(bind x (obj :tag \"Value\" :amount 23))" "x" (template one " (_ 17)"))

@@ -1,0 +1,14 @@
+;; Serve only the five known public files on the loopback interface.
+(bind files (new Map #a(#a("/" #a("index.html" "text/html"))
+                         #a("/compiler.html" #a("compiler.html" "text/html"))
+                         #a("/browser-matrix.js" #a("browser-matrix.js" "text/javascript"))
+                         #a("/lykn-browser.js" #a("lykn-browser.js" "text/javascript"))
+                         #a("/browser-check.js" #a("browser-check.js" "text/javascript")))))
+(Deno:serve (obj :hostname "127.0.0.1" :port 18342)
+  (fn (:any req)
+    (bind uri (new URL req:url)
+          item (files:get uri:pathname))
+    (if item
+      (new Response (Deno:read-file-sync (get item 0))
+        (obj :headers #a(#a("content-type" (get item 1)) #a("cache-control" "no-store"))))
+      (new Response "Unknown path" (obj :status 404)))))
