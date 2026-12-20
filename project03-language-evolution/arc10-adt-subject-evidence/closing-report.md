@@ -1,5 +1,10 @@
 # Arc10 · Local ADT subject evidence
 
+**Promoted 2026-12-20.** The [promotion receipt](artifacts/promotion-receipt.md)
+records `release/0.6.x`, Book `main`, all CI jobs and both live editions.
+The [CDC retrospective](cdc-retrospective.md) covers the investigations and repairs.
+The private checkpoints below preserve the original verification context.
+
 2026-12-20. Compiler `c2fdff160fb5e300373de03630dc3b5181bb5b9a` on `codex/p03-a10-adt-subject-evidence`. Book `262e1d3e703366db39dd9feee9a5483d8db22d72` on `codex/p03-a10-adt-subject-book`. Both are private local branches. See the [arc ledger](ledger.md) and [final composition](slice06-public-parity/artifacts/accepted/composition.md).
 
 ## What changed for a reader

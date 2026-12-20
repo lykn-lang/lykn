@@ -1,5 +1,10 @@
 # Arc10 verification ledger
 
+2026-12-20. [Promoted and verified](artifacts/promotion-receipt.md).
+The local evidence below applies unchanged to `release/0.6.x` at
+`c2fdff16` and Book `main` at `262e1d3e`. All six CI jobs and both
+Book jobs passed. Live HTML and EPUB content matched the local pair.
+
 | ID | Criterion | Evidence required for composition | Status |
 | --- | --- | --- | --- |
 | AE-01 | First safe proof and migration baseline | S01 model, original negative replay, corpus inputs and exclusions, policy decisions | [done](slice01-evidence-model-and-census/closing-report.md) |
@@ -16,7 +21,7 @@
 
 Compiler `c2fdff16` and Book `262e1d3e` satisfy the local proof, migration
 and delivery gates. The [integrated results](slice06-public-parity/artifacts/accepted/composition.md)
-supersede the historical prerequisite notes below. The release remains unassigned.
+supersede the historical prerequisite notes below. Promotion followed this private review.
 
 ### 2026-12-19 · Native scoped dispatch prerequisite
 

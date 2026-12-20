@@ -2,15 +2,16 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 status: closed
-version: "1.5"
-planned-release: null
+version: "1.6"
+planned-release: "0.6.x"
 related: [arc01-compiler-semantic-integrity, arc04-qualified-adts, arc06-adt-modules-and-library-integration, project11-adt-research]
 ---
 
 # Preserve ADT evidence through local value flow
 
-2026-12-20. [Closed on the private compiler and Book pair](closing-report.md).
-Release integration and publishing require their own decision.
+2026-12-20. [Closed](closing-report.md) and [promoted](artifacts/promotion-receipt.md)
+to `release/0.6.x` and Book `main`. The operator separately authorized
+promotion and publication after private verification.
 
 A reader names a freshly constructed value, passes it through a local alias,
 and matches it in an expression. The compiler should still identify the
@@ -82,6 +83,8 @@ unsafe migration or unresolved evidence. No automatic waiver at a gate.
 [Composition ledger](ledger.md) tracks the whole result.
 
 ## Version history
+
+- 2026-12-20 v1.6 — Record compiler CI, the published Book and the scoped planning close.
 
 - 2026-12-20 v1.5 — Close private composition through S06, including the S04a mutation repair, paired Book and embedded delivery.
 
