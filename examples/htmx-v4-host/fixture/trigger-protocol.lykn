@@ -152,6 +152,58 @@
     :globalAttempts after:globalAttemptCount :globalArrivals after:globalArrivalCount))
   null))
 
+(async (func check-radio-query
+  :args (:string mode)
+  :returns :void
+  :body
+  (bind run-id "e3-radio-run-000001")
+  (bind nonce "e3-radio-nonce-000001")
+  (bind case-id "e3-checkbox-radio")
+  (await (register-case run-id nonce case-id mode))
+  (bind page (page-url run-id nonce case-id mode))
+  (bind initial-view (await (read-view run-id nonce case-id mode)))
+  (bind yes-url (template (app-url "e3-radio" run-id nonce case-id mode) "&e3-radio=yes"))
+  (bind yes-headers (request-headers "input#e3-radio" page false))
+  (bind yes-response (await (globalThis:fetch yes-url (obj :method "GET" :headers yes-headers
+    :signal (AbortSignal:timeout 2500)))))
+  (bind yes-text (await (yes-response:text)))
+  (bind after-yes (await (read-view run-id nonce case-id mode)))
+  (assert (and (= initial-view:appAttemptCount 0) (= initial-view:arrivalCount 0)
+      (= yes-response:status 200)
+      (yes-text:includes "data-case=\"e3-checkbox-radio\"")
+      (yes-text:includes "data-path=\"/trigger/app/e3-radio\"")
+      (yes-text:includes "data-ordinal=\"0\"")
+      (= after-yes:appAttemptCount 1) (= after-yes:arrivalCount 1)
+      (= after-yes:globalAttemptCount (+ initial-view:globalAttemptCount 1))
+      (= after-yes:globalArrivalCount (+ initial-view:globalArrivalCount 1))
+      (= after-yes:createdSlots:length 1) (= after-yes:ordinals:length 1)
+      (= (get after-yes:ordinals 0) 0))
+    "checked radio yes query did not return one exact accepted case response")
+  (bind no-url (template (app-url "e3-radio" run-id nonce case-id mode) "&e3-radio=no"))
+  (bind no-headers (request-headers "input#e3-radio" page false))
+  (bind no-response (await (globalThis:fetch no-url (obj :method "GET" :headers no-headers
+    :signal (AbortSignal:timeout 2500)))))
+  (bind no-body (await (bounded-json-body no-response "e3-radio-wrong-value")))
+  (bind after-no (await (read-view run-id nonce case-id mode)))
+  (assert (and (= no-response:status 422) (= no-body:accepted false)
+      (= no-body:reason "request-oracle")
+      (= after-no:appAttemptCount 2) (= after-no:arrivalCount 1)
+      (= after-no:globalAttemptCount (+ initial-view:globalAttemptCount 2))
+      (= after-no:globalArrivalCount (+ initial-view:globalArrivalCount 1))
+      (= after-no:createdSlots:length 1) (= after-no:ordinals:length 1)
+      (= (get after-no:ordinals 0) 0))
+    "wrong radio query value was accepted or changed accepted ordinal state")
+  (results:push (obj :case case-id :yesStatus yes-response:status
+    :yesBody yes-text :yesAttempts after-yes:appAttemptCount :yesArrivals after-yes:arrivalCount
+    :yesGlobalAttemptDelta (- after-yes:globalAttemptCount initial-view:globalAttemptCount)
+    :yesGlobalArrivalDelta (- after-yes:globalArrivalCount initial-view:globalArrivalCount)
+    :noStatus no-response:status :noAccepted no-body:accepted :noReason no-body:reason
+    :noAttempts after-no:appAttemptCount :noArrivals after-no:arrivalCount
+    :noGlobalAttemptDelta (- after-no:globalAttemptCount initial-view:globalAttemptCount)
+    :noGlobalArrivalDelta (- after-no:globalArrivalCount initial-view:globalArrivalCount)
+    :createdSlots after-no:createdSlots :ordinals after-no:ordinals))
+  null))
+
 (async (func run-protocol
   :returns :void
   :body
@@ -350,6 +402,8 @@
   (results:push (obj :case failure-case :wrongStatus wrong-failure:status
     :retirementStatus valid-failure:status :heldResponseStatus failed-request:status
     :activeTimers after-failure-view:activeTimers :laterAppStatus after-failure-app:status))
+
+  (await (check-radio-query mode))
 
   (bind unknown (await (globalThis:fetch (template base-url "/not-static/trigger-probe")
     (obj :signal (AbortSignal:timeout 1500)))))
