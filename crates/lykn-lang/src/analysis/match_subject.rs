@@ -179,11 +179,14 @@ impl ProducerScope {
         for declarations in &self.deferred_callables {
             callable.shadowed.extend(declarations.iter().cloned());
             for name in declarations {
-                callable.capture_origins.remove(name);
-                callable
-                    .pending_captures
-                    .entry(name.clone())
-                    .or_insert_with(|| Rc::new(Cell::new(false)));
+                if self.pending_captures.contains_key(name) {
+                    callable.capture_origins.remove(name);
+                    if let Some(captured) = self.pending_captures.get(name) {
+                        callable
+                            .pending_captures
+                            .insert(name.clone(), captured.clone());
+                    }
+                }
                 callable.explicit_any_formals.remove(name);
             }
         }

@@ -375,6 +375,16 @@ fn named_fielded_value_evidence_respects_lexical_capture_and_escape() {
              (console:log (match alias ((Choice:Alpha n) n)))",
         ),
         (
+            "completed function-local producer is captured by nested callable",
+            false,
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (func selected :args () :body\n\
+               (bind value (Choice:Alpha 17) alias value)\n\
+               (func hold :args () :body value)\n\
+               (console:log (match alias ((Choice:Alpha n) n))))\n\
+             (selected)",
+        ),
+        (
             "direct first argument escapes after later arguments evaluate",
             true,
             "(type Choice (Alpha :number value) (Beta :number value))\n\
