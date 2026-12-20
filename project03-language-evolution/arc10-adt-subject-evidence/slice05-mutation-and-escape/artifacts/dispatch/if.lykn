@@ -1,0 +1,3 @@
+(bind holder (cell 0))
+(reset! holder (if true 7 9))
+(console:log (express holder))

@@ -1,0 +1,3 @@
+(bind holder (cell 0))
+(reset! holder (let (next 7) next))
+(console:log (express holder))

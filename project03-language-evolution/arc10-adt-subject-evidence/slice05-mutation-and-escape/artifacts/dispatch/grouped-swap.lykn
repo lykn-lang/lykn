@@ -1,0 +1,4 @@
+(func add :args (:number n :number extra) :body (+ n extra))
+(bind holder (cell 0))
+(multi-swap! ((holder add (if true 7 9))))
+(console:log (express holder))

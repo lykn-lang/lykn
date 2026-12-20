@@ -2,11 +2,15 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice05-mutation-and-escape
-status: active
+status: blocked
 version: "1.0"
 ---
 
 # Mutation, escape and fresh evidence
+
+2026-12-20 hold. [D-2612-MVAL](dispatch-gate.md) exposes invalid native
+mutation output on a valid program newly accepted by this draft. Review
+the proposed prerequisite before resuming implementation or S06.
 
 2026-12-20. Follow the [arc](../arc-plan.md), [S04 acceptance](../slice04-same-owner-joins/closing-report.md), [assignment](cc-prompt.md) and [ledger](ledger.md). Start from private compiler `a38dcf43f3c2ada1e8a9efdac53d792500ccfb59` and Book `c084a66e3c4a25b2a27d759dbfb23b66497efc80`. Continue under the operator’s automatic authorization through S06. No publication.
 

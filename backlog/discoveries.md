@@ -2693,3 +2693,14 @@ at 6:2. Align native validation with the supported symbol grammar or
 decide explicitly to support expression targets in both compilers.
 Retain positive tests for normal cell variables and effectful values.
 Arc10 covers escape through storage using a named cell.
+
+## D-2612-MVAL — native mutation expressions inherit statement context
+
+2026-12-20 · Open and blocking Project03 Arc10 S05.
+[Diagnosis, receipts and proposed prerequisite](../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/dispatch-gate.md).
+The normal symbol-target form `(reset! holder (if true 1 null))`
+produces invalid JavaScript in both native modes. Strict Public runs
+correctly. Reproduced on S04 and the S05 draft. Value positions in
+`set!`, `set-symbol!` and `swap!` share the failure. Both grouped
+mutation controls run correctly. Hold new escape decisions until this
+has a verified repair. Keep D-2612-RSET and D-2612-LTHR separate.
