@@ -210,3 +210,15 @@ retains exact input applicability and original limits, with no rerun. Root09
 five-asset/accounted-zero guard passed and upstream ESM full14 is released.
 Native outcomes, other modes and every remaining S05 obligation stay pending.
 No later corrective edit is authorized.
+
+Iteration15 ordinary batch is independently accepted. All56 actual fresh
+browser cases passed across upstream ESM/classic then candidate ESM/classic,
+each27/27/67/14 with14 original strict prefixes. E4 candidate ESM passes with
+host after-init0 through ready catch-up, other modes after-init1, private
+tuples unprinted. Every exact request/action/phase/count oracle remains.
+[Acceptance](artifacts/ordinary-iteration15-native-matrix-acceptance.md) and
+[CRC](artifacts/ordinary-iteration15-native-matrix-crc.md) bind full original
+receipts/wire/quiet/terminal evidence. All owned processes stopped exit1,
+listeners absent/32 hashes0/source29588dc9 clean. Continue planned timed/load
+work within existing Arc09 authority after its precise prompt. All RF/VC and
+other S05 obligations remain OPEN, with no cap reset or early S06 activation.
