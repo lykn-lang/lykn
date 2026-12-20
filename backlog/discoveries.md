@@ -411,6 +411,15 @@ by fixing the four symptoms** — they are already fixed. It closes when the
 Discoveries whose *fix* is a language decision, parked pending the language-design
 discussion. **Logged so the pending conversation is durable, not to pre-empt it.**
 
+### `D-2612-WHER` — future `:where` constraints, type classes, traits and bounds
+
+2026-12-20 · Operator · Kind: gap · Severity guess: low for the first
+rank-1 release · Status: held-for-design.
+See the [canonical Project11 note](../project11-adt-research/artifacts/where-constraints.md)
+for the clause position, SortedSet, HashMap, search, maximum, JSON and
+multi-parameter conversion examples. Reopen with a concrete consumer
+and an explicit-argument comparison. No global keyword reservation.
+
 ### `D-2607-K9RT` — the flagship `->>` example cannot run
 
 - **What:** `(->> items (filter even?) (map double))` expands to

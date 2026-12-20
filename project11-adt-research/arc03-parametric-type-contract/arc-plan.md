@@ -2,17 +2,19 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "0.7"
+version: "0.8"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
 
-2026-12-20. [S02 design return](slice02-type-constructors-and-parameters/closing-report.md)
-is ready for language review. The [binding contract](slice02-type-constructors-and-parameters/artifacts/contract.md)
-and [24 cases](slice02-type-constructors-and-parameters/artifacts/construction-matrix.md)
-are proposed. PT-02 stays pending that decision. S03 and S04 remain unopened.
+2026-12-20. The operator accepted [Option A and typed bind](slice02-type-constructors-and-parameters/artifacts/syntax-decision.md).
+[S03](slice03-callable-relationships-and-gradual-boundaries/slice-plan.md)
+opens on that decision and the [24 cases](slice02-type-constructors-and-parameters/artifacts/construction-matrix.md).
+Keep [future `:where` constraints](../artifacts/where-constraints.md)
+separate. Draft the Chapter 10 lessons privately, with a bridge from
+Chapter 5. S04 and implementation remain unopened. Earlier notes follow.
 
 2026-12-20. [S02](slice02-type-constructors-and-parameters/slice-plan.md)
 opens in Autonomous Mode for the PT-02 design and independent review.
@@ -33,7 +35,7 @@ Establish a coherent, evidence-led contract for reusable type constructors
 and parametric functions in Lykn. The intended capability is to express
 relationships such as Option<T>, Result<T,E> and the transformation from
 Result<A,E> to Result<B,E> while preserving the error type. These are
-mathematical/API notations; the Lykn source syntax is an open design choice.
+mathematical/API notations. Use the accepted S02 spelling in new Lykn examples.
 
 The historical [DD-17 open questions](../../project01-mvp/arc03-surface-language/artifacts/design/06-final/0022-dd-17-type-match-algebraic-data-types-and-pattern-matching.md#open-questions)
 and [DD-21 open questions](../../project01-mvp/arc03-surface-language/artifacts/design/06-final/0026-dd-21-type-analysis-and-exhaustiveness.md#open-questions)
@@ -119,6 +121,7 @@ in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
 
+- 2026-12-20 v0.8 — Accept PT-02 and open S03 with a private Book companion.
 - 2026-12-20 v0.7 — Record S02 design review and D-2612-RLST migration ownership.
 
 - 2026-12-20 v0.6 — Open S02 on promoted local evidence after the planning reconciliation.

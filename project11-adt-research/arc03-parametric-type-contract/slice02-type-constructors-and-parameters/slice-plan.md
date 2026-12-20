@@ -3,10 +3,13 @@ project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice02-type-constructors-and-parameters
 status: closed
-version: "1.1"
+version: "1.2"
 ---
 
 # Type constructors and parameter binding
+
+2026-12-20 v1.2. [Option A and typed bind accepted](artifacts/syntax-decision.md).
+The prior review remains the record of the evidence available at that point.
 
 2026-12-20 v1.1. [Design investigation complete](closing-report.md).
 The [independent review](cdc-verification.md) covers TC-01–04 at

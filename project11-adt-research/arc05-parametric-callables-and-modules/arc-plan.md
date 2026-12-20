@@ -10,6 +10,9 @@ related: [project03-language-evolution, project07-core-library-research]
 
 # Parametric callables and module interfaces
 
+First delivery is unconstrained. Before adding bounds, traits or dispatch,
+reopen [D-2612-WHER and the `:where` design](../artifacts/where-constraints.md).
+
 **Coordination with [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
 Local propagation can preserve a fact after a call only when the callable contract establishes it. Prove the actual producer and result using Project03 Arc06 LI-01 before carrying imported evidence through an alias. A declaration-only JavaScript helper remains unproved. Keep rejection and valid re-export controls.
 This dependency concerns PG-03 and PG-07. Contract design can proceed in parallel.
