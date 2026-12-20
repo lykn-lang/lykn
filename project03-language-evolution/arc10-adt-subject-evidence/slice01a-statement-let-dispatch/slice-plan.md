@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice01a-statement-let-dispatch
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # Restore qualified dispatch inside statement let
@@ -26,3 +26,7 @@ Public and the rendered editions. Repeat the release population comparison
 and verify all changed decisions. Defer expanded evidence transfer, new
 fallback policy, generic typing and unrelated discoveries. Stop on serious
 issues or necessary scope changes. No release integration or push.
+
+2026-12-19 v1.1 · [Local close](closing-report.md) at compiler
+`4c39dd12` and Book `948f2436`. The paired census adds one complete
+Delivery match to the original 144. AE-02 owns the next proof.

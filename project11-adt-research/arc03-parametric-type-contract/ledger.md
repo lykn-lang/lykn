@@ -1,5 +1,13 @@
 # Arc03 parametric type contract ledger
 
+2026-12-19. [Project03 Arc10 S01a](../../project03-language-evolution/arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
+supersedes the runtime warning below on private compiler `4c39dd12`
+and Book `948f2436`. Retain literal, fallback, payload and unbranded
+object controls for PT-04/07. The checked guard now rejects the foreign
+object through direct and aliased annotations. Stripping still removes
+that check. Neither observation proves a type argument or the continued
+validity of a mutable payload. PT, PA and PG criteria remain separate.
+
 2026-12-19. [Project03 Arc10 S01](../../project03-language-evolution/arc10-adt-subject-evidence/slice01-evidence-model-and-census/closing-report.md)
 records the qualified owner/tag and mutable payload distinction for PT-07.
 Include a complete Beta match with literal arms and an explicit fallback

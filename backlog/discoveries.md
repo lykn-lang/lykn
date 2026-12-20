@@ -2582,7 +2582,7 @@ suppression, Book-runtime change or broader compiler work is authorized here.
 ## D-2612-QLTM — native statement let can select the wrong qualified arm
 
 2026-12-19 · **Kind** bug · **Guess** high, silent incorrect result ·
-**How found** CDC review and independent release probes · **Status** routed.
+**How found** CDC review and independent release probes · **Status** fixed locally, integration pending.
 At lang release/0.6.x 746202ca a statement-position surface let containing
 a complete qualified match on Beta prints the Alpha result in both native
 modes when another use activates the namespace. A wildcard also loses.
@@ -2596,3 +2596,8 @@ from missing static evidence. No claim of a general let failure.
 [Project03 Arc10 S01a](../project03-language-evolution/arc10-adt-subject-evidence/slice01a-statement-let-dispatch/slice-plan.md),
 committed at 656d8e02. QL-01 through QL-05 own the repair and independent
 runtime evidence. Preserve S01 and the expanded evidence boundary for S02.
+
+2026-12-19 · [Independent review and local close](../project03-language-evolution/arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
+at compiler `4c39dd12` and Book `948f2436`. Qualified dispatch, payloads,
+wildcard and checked annotation owners now pass. The original release
+still requires integration. Value-flow exhaustiveness remains with AE-02.

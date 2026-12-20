@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 related: [arc01-compiler-semantic-integrity, arc04-qualified-adts, arc06-adt-modules-and-library-integration, project11-adt-research]
 ---
@@ -25,16 +25,16 @@ Keep the runtime defensive throw.
 
 The [S01 investigation](slice01-evidence-model-and-census/closing-report.md)
 found [D-2612-QLTM](slice01-evidence-model-and-census/artifacts/statement-let.md).
-The operator approved Slice 01a before Slice 02. The existing compiler
-can select the wrong arm of a complete
-match. Recheck the four qualified binding occurrences on the repaired
-compiler and preserve both baselines. Generic contract work may continue.
+The [S01a repair](slice01a-statement-let-dispatch/closing-report.md) restores
+correct dispatch on the private pair. Start S02 there. The four original
+qualified occurrences and one new Book occurrence need a fresh diagnostic
+comparison when value evidence changes. Generic contract work may continue.
 
 | Slice | Reader-visible result and dependency | Paired Book proof |
 | --- | --- | --- |
 | [01 Evidence model and census](slice01-evidence-model-and-census/slice-plan.md) | Reproduce the gap, inventory retained matches, freeze the first safe rule and identify actual migration risks on the release. | Audit §§10.5–10.8 and bindings. Preserve paired runnable examples and specify future edits. No teaching ahead of behavior. |
 | [01a Qualified statement let](slice01a-statement-let-dispatch/slice-plan.md) | Fix D-2612-QLTM and repeat S01 before S02. | Demonstrate actual arm and payload selection inside a scoped statement. |
-| 02 Immutable local bindings | Carry a known local fielded constructor's owner through simple immutable bind, sequential grouped bind, scoped let and transitive aliases. Recheck the migration delta before enforcement. Requires S01. | Name the same value and then alias it. Compare a complete and missing-case match in a call, return and initializer in §§10.6–7 and the binding lesson. |
+| 02 Immutable local bindings | Carry a known local fielded constructor's owner through simple immutable bind, sequential grouped bind, scoped let and transitive aliases. Recheck the migration delta before enforcement. Requires S01 and S01a. | Name the same value and then alias it. Compare a complete and missing-case match in a call, return and initializer in §§10.6–7 and the binding lesson. |
 | 03 Qualified singletons | Establish identity and stability of zero-field qualified values, direct and through S02. Keep legacy products out unless separately proved. | Match a local empty case, cover all siblings and explain the difference between a case and a zero-argument call in §§10.2, 10.7. |
 | 04 Same-owner joins | Carry facts across if/cond only when all reachable normal outputs prove one owner. Model effects, abrupt exits and scope. Requires S02–03. | Show two branches producing different cases, then one foreign branch in the conditional and match chapters. |
 | 05 Mutation and escape | Specify and implement sound invalidation for mutable bindings, calls, escaping values and revalidation. Earlier slices must already be safe by declining unsupported flows. | Pair a foreign payload write with a later check in Chapters 10 and 14. Show checked/stripped differences. |
@@ -78,6 +78,8 @@ unsafe migration or unresolved evidence. No automatic waiver at a gate.
 [Composition ledger](ledger.md) tracks the whole result.
 
 ## Version history
+
+- 2026-12-19 v1.3 — Close the private dispatch prerequisite and record the paired census.
 
 - 2026-12-19 v1.2 — Insert approved dispatch repair before S02.
 

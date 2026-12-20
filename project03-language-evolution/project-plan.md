@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.97"
+version: "1.98"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -16,8 +16,9 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 local membership proof. The operator authorized autonomous execution
 through the arc with separate release and publication decisions.
 The [pinned census](arc10-adt-subject-evidence/slice01-evidence-model-and-census/closing-report.md)
-identifies four qualified binding sites. A silent wrong-arm result in a
-complete match blocks S02 pending review of the native dispatch repair.
+identifies four qualified binding sites. The [S01a repair](arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
+corrects the silent wrong-arm result on the verified private pair.
+The new Book example adds a fifth site for S02 to review.
 The [Project11 sequence](../project11-adt-research/artifacts/implementation-sequence.md)
 keeps generic and imported proof obligations distinct.
 
@@ -342,7 +343,7 @@ historical S03 assignment22 remains unexecuted.
 | [Arc07 scoped let and binding guidance](arc07-scoped-let/arc-plan.md) | Sequential body-scoped let with existing destructuring and ordinary shadowing, plus source and book guidance | Closed at independently verified local source and Book pins. Release target unassigned. |
 | [Arc08 grouped mutation](arc08-grouped-mutation/arc-plan.md) | Ordered `multi-set!` and `multi-swap!` across both compilers, formatter goldens, runnable examples, source guidance and the Book | Closed at exact local source and Book candidates. |
 | [Arc09 binding discoverability](arc09-binding-discoverability/arc-plan.md) | Examples, agent guidance and Book instruction for single `bind`, grouped `bind` and scoped `let` | Closed at independently verified source and Book candidates. |
-| [Arc10 ADT subject evidence](arc10-adt-subject-evidence/arc-plan.md) | Preserve safe local ADT membership through naming, aliases, singletons, joins and mutation across source compilers | S01 evidence recorded. D-2612-QLTM blocks S02. Release unassigned. |
+| [Arc10 ADT subject evidence](arc10-adt-subject-evidence/arc-plan.md) | Preserve safe local ADT membership through naming, aliases, singletons, joins and mutation across source compilers | S01 and S01a verified locally. S02 can start on the repaired pair. Release unassigned. |
 
 Numbers identify records, not execution order. Arc04 metadata work can consume
 already accepted lexical/unit inputs; nominal activation and Arc06 consumers
@@ -1353,6 +1354,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-19 v1.98 — Record local dispatch repair and the paired S02 baseline.
 
 - 2026-12-19 v1.97 — Record S01 census and the native dispatch stop.
 - 2026-12-19 v1.96 — Open Arc10 for local subject evidence and its Project11 dependencies.

@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-19 [Arc10 S01a](arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
+resolves the D-2612-QLTM prerequisite locally at `4c39dd12` and `948f2436`.
+S02 starts with five candidate bindings across 145 matches. P-AE remains
+open. The release branches have not advanced.
+
 2026-12-19 [Arc10 S01](arc10-adt-subject-evidence/slice01-evidence-model-and-census/closing-report.md)
 supplies the P-AE baseline. Four qualified binding sites were identified
 across 144 retained matches. AE-02 remains blocked by D-2612-QLTM.
