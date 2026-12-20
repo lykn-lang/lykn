@@ -198,3 +198,15 @@ distinct roles, one new bounded authorization with no cap reset. Actual
 focused gates and independent source/emission/copy/unchanged-input review
 precede four fresh full upstream-first root-only IAB modes. Stop unexpected
 results. No other edit or later repair is authorized. Every RF/VC stays OPEN.
+
+Iteration15 source29588dc9/normalc110a0d0 contains exactly the approved ready-
+scan E4 catch-up. All five actual focused gates returned0. Independent
+[source-copy CRC](artifacts/ordinary-iteration15-source-copy-crc.md) cleared
+the retained instrumentation/idempotent installer/after-init paths before
+ready exposure. [Readiness](artifacts/ordinary-iteration15-readiness.md) and
+[author receipt](artifacts/ordinary-iteration15-author-return.md) bind actual
+commands and source/copy identities. The real iteration13 backend proof
+retains exact input applicability and original limits, with no rerun. Root09
+five-asset/accounted-zero guard passed and upstream ESM full14 is released.
+Native outcomes, other modes and every remaining S05 obligation stay pending.
+No later corrective edit is authorized.
