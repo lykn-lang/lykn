@@ -1,0 +1,5 @@
+(type Reading (Value :number amount) (Fault :string reason))
+(macro placed ()
+  `(let (item (Reading:Value 12) copy item)
+     (match copy ((Reading:Value n) n))))
+(console:log (placed))

@@ -1,0 +1,11 @@
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code))
+
+(func describe :args () :returns :string
+  :body
+    (let (local-code "PKG-2048"
+          local-delivery (Delivery:Collected local-code)
+          local-alias local-delivery)
+      (match local-alias
+        ((Delivery:Shipped code) (template "Shipped: " code)))))

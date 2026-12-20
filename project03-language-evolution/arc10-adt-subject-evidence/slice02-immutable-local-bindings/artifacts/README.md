@@ -80,3 +80,32 @@ added and removed inputs within each file, preserving duplicates and
 checking exit decisions even when earlier inserted fences shift numbers.
 It reproduced the known single Delivery addition and the unchanged 976
 inputs on the repeat. Inspect every addition and deletion separately.
+
+## Expansion and native-only lessons
+
+Use the compiler and paired Book at this slice's commits, with B set to
+the Book root. Run the following in a fresh scratch directory T. The
+[reader baseline](reader/baseline-receipt.md) preserves the original
+workspace log. The retained driver uses the project import map so it
+does not require the contributor's original worktree layout.
+
+```sh
+cd "$A"
+"$L" compile check-expansion.lykn -o "$T/expand.js"
+"$D" run --no-config --allow-run="$L,$D" --allow-write="$T" "$T/expand.js" "$L" "$D" "$T/macro" 2
+"$L" compile book-negative.lykn -o "$T/diagnostic.js"
+"$D" run --no-config --allow-run="$L" --allow-read="$B,reader" --allow-write="$T" "$T/diagnostic.js" "$L" "$T/lessons" "$B"
+"$L" compile reader/public-driver.lykn -o "$T/reader.js"
+"$D" run --config "$S/project.json" --cached-only --allow-read=reader --allow-write="$T" "$T/reader.js" reader/fixtures/alias-missing-collected.lykn "$T/partial.js"
+"$D" run --config "$S/project.json" --cached-only "$T/partial.js"
+```
+
+The last command should reach the unmatched-pattern throw in S02.
+Use phase 1 on the repaired compiler for the expansion baseline. In
+phase 2 the same macro expands in two scopes, producing exactly one
+missing-Fault error. A shadowed receiver alone must still reach its
+catch block at runtime. The two same-spelled parameter controls require
+the check to survive in the unrelated scope. The reader gate extracts
+the exact native-only specimens from the paired Book. In S06 convert
+the two negative lessons to executable fences and retire this snapshot
+extractor for later editions.

@@ -1,0 +1,6 @@
+;; Replay the reader's partial case against the workspace's built package.
+(import "lang/mod.js" (lykn))
+(bind source-path (get Deno:args 0)
+      output-path (get Deno:args 1)
+      source (Deno:read-text-file-sync source-path))
+(Deno:write-text-file-sync output-path (lykn source))

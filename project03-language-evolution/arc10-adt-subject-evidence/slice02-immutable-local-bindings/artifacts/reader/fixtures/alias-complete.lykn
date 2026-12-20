@@ -1,0 +1,29 @@
+(import "@lykn/consl" consl)
+
+(type Delivery
+  (Collected :string parcel-code)
+  (Shipped :string parcel-code))
+
+(bind parcel-code "PKG-2048"
+      original (Delivery:Shipped parcel-code))
+(bind named original)
+
+(bind label
+  (match named
+    ((Delivery:Collected code) (template "Collected: " code))
+    ((Delivery:Shipped code) (template "Shipped: " code))))
+
+(func describe :args () :returns :string
+  :body
+    (let (local-code "PKG-2048"
+          local-delivery (Delivery:Shipped local-code)
+          local-alias local-delivery)
+      (match local-alias
+        ((Delivery:Collected code) (template "Collected: " code))
+        ((Delivery:Shipped code) (template "Shipped: " code)))))
+
+(consl:log label)
+(consl:log (match named
+  ((Delivery:Collected code) (template "Collected: " code))
+  ((Delivery:Shipped code) (template "Shipped: " code))))
+(consl:log (describe))
