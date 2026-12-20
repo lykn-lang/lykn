@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 related: [arc01-compiler-semantic-integrity, arc04-qualified-adts, arc06-adt-modules-and-library-integration, project11-adt-research]
 ---
@@ -22,6 +22,13 @@ for unproved subjects and S26's separate direct-parameter fallback rule.
 Keep the runtime defensive throw.
 
 ## Delivery order
+
+The [S01 investigation](slice01-evidence-model-and-census/closing-report.md)
+found [D-2612-QLTM](slice01-evidence-model-and-census/artifacts/statement-let.md).
+Before Slice 02, settle the proposed native statement-let repair with the
+operator. The existing compiler can select the wrong arm of a complete
+match. Recheck the four qualified binding occurrences on the repaired
+compiler and preserve both baselines. Generic contract work may continue.
 
 | Slice | Reader-visible result and dependency | Paired Book proof |
 | --- | --- | --- |
@@ -70,5 +77,7 @@ unsafe migration or unresolved evidence. No automatic waiver at a gate.
 [Composition ledger](ledger.md) tracks the whole result.
 
 ## Version history
+
+- 2026-12-19 v1.1 — Record the S01 dispatch finding and S02 stop.
 
 - 2026-12-19 v1.0 — Open the dedicated home for the deferred subject proof.

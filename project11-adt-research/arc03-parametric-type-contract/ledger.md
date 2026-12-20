@@ -1,5 +1,13 @@
 # Arc03 parametric type contract ledger
 
+2026-12-19. [Project03 Arc10 S01](../../project03-language-evolution/arc10-adt-subject-evidence/slice01-evidence-model-and-census/closing-report.md)
+records the qualified owner/tag and mutable payload distinction for PT-07.
+Include a complete Beta match with literal arms and an explicit fallback
+control when testing instantiated results. D-2612-QLTM can make a native
+statement let return Alpha with exit 0. Do not count that as type inference
+or coverage evidence. PT design can continue. The runtime control and
+separate PA/PG implementation obligations remain open.
+
 2026-12-19. PT-04 and PT-07 consume the relevant
 [Arc10 proof and counterexamples](../../project03-language-evolution/arc10-adt-subject-evidence/ledger.md).
 Record the accepted slice and revision for each fact used. The design

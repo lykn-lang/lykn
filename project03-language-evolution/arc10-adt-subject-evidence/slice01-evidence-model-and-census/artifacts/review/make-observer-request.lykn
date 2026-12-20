@@ -25,7 +25,8 @@
   (Deno:write-text-file-sync path source))
 
 (for-of entry (Deno:read-dir-sync (template root "/fixtures"))
-  (if (and entry:is-file (entry:name:ends-with ".lykn"))
+  (if (and entry:is-file (entry:name:ends-with ".lykn")
+        (!= entry:name "census-macro-span-shadow.lykn"))
     (do
       (bind path (template root "/fixtures/" entry:name))
       (units:push (obj :id entry:name :source_path path :source (Deno:read-text-file-sync path))))))

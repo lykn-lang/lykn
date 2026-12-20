@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-19 [Arc10 S01](arc10-adt-subject-evidence/slice01-evidence-model-and-census/closing-report.md)
+supplies the P-AE baseline. Four qualified binding sites were identified
+across 144 retained matches. AE-02 remains blocked by D-2612-QLTM.
+P-AE stays open through integrated compiler and Book verification.
+
 2026-12-15 [Arc01 S26 local close](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
 completes eight production rows at source `425d4c2d` and Book `72fd7b4b`. All 25 sites
 and six Book sections are delivered with independent gates. Wider project and

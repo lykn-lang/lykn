@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice01-evidence-model-and-census
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # Evidence model and migration census
@@ -28,5 +28,8 @@ infer zero migrations from an inventory that cannot resolve candidates.
 S02 must verify the precise candidate delta before enabling diagnostics.
 
 ## Version history
+
+- 2026-12-19 v1.1 — [Close the investigation](closing-report.md) with
+  independent acceptance. Hold S02 for the native scoped dispatch defect.
 
 - 2026-12-19 v1.0 — Open the release-pinned investigation.

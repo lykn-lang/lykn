@@ -2,7 +2,7 @@
 
 | ID | Criterion | Evidence required for composition | Status |
 | --- | --- | --- | --- |
-| AE-01 | First safe proof and migration baseline | S01 model, original negative replay, corpus inputs and exclusions, policy decisions | open |
+| AE-01 | First safe proof and migration baseline | S01 model, original negative replay, corpus inputs and exclusions, policy decisions | [done](slice01-evidence-model-and-census/closing-report.md) |
 | AE-02 | Naming a safe constructor preserves family checks | S02 direct/bind/group/let chains, shadowing and stale-evidence negatives, whole-family diagnostics in retained positions and both modes | open |
 | AE-03 | Stable qualified singletons participate | S03 frozen owner/case evidence against legacy, foreign and copied controls | open |
 | AE-04 | Joins respect normal flow | S04 same-owner, mixed, abrupt, deferred and effectful branch controls | open |
@@ -15,5 +15,5 @@
 [D-2612-QLTM](slice01-evidence-model-and-census/artifacts/statement-let.md)
 blocks AE-02. Replay complete, wildcard, payload and scope controls in
 both native modes against strict Public before enabling new diagnostics.
-Preserve the separate pre-fix and post-repair census. AE-01 investigation
-continues. No emission fix or expanded enforcement is implied by the finding.
+Preserve the separate pre-fix and post-repair census. AE-01 closed with
+independent review. No emission fix or expanded enforcement is implied.
