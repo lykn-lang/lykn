@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc10-adt-subject-evidence
 slice: slice02-immutable-local-bindings
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 ---
 
 # A name preserves a proved local ADT family

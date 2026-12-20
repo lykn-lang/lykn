@@ -1,0 +1,11 @@
+Generated 1 test file(s) with 7 block(s) (0 skipped)
+running 7 tests from ./target/lykn/test/doctest/__private__tmp__lykn-p03-a10_ibqxv6jL__s02__cdc__book__src__part2__chapter4__1-bind_md.test.js
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md block 1 ... ok (8ms)
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md block 2 ... ok (1ms)
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md block 3 ... ok (1ms)
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md block 4 ... ok (10ms)
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md block 5 ... ok (2ms)
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md block 6 ... ok (17ms)
+/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md block 7 ... ok (1ms)
+
+ok | 7 passed | 0 failed (45ms)

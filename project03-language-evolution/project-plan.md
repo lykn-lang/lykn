@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.98"
+version: "1.99"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -18,7 +18,10 @@ through the arc with separate release and publication decisions.
 The [pinned census](arc10-adt-subject-evidence/slice01-evidence-model-and-census/closing-report.md)
 identifies four qualified binding sites. The [S01a repair](arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
 corrects the silent wrong-arm result on the verified private pair.
-The new Book example adds a fifth site for S02 to review.
+The [S02 comparison](arc10-adt-subject-evidence/slice02-immutable-local-bindings/closing-report.md)
+includes that fifth site. Native immutable binding coverage needs no
+source migrations on the repaired corpus. The separate Public route
+and composition remain open.
 The [Project11 sequence](../project11-adt-research/artifacts/implementation-sequence.md)
 keeps generic and imported proof obligations distinct.
 
@@ -1354,6 +1357,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-20 v1.99 — Record native immutable local evidence and the paired reader gate.
 
 - 2026-12-19 v1.98 — Record local dispatch repair and the paired S02 baseline.
 

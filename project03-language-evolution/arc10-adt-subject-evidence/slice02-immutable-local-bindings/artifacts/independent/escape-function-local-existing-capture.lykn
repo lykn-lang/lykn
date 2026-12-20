@@ -1,0 +1,5 @@
+(type Choice (Alpha :number value) (Beta :number value))
+(func selected :args () :body (bind value (Choice:Alpha 17) alias value independent (Choice:Alpha 17))
+(func hold :args () :body value)
+(console:log (match alias ((Choice:Alpha n) n))))
+(selected)

@@ -1,0 +1,533 @@
+{
+  "phase": "accepted",
+  "cases": 7,
+  "failures": [],
+  "results": [
+    {
+      "id": "lesson-0",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter4/1-bind.md",
+      "block": 6,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Shipped parcel-code))\n(bind named original)\n\n(let (local named\n      selected local)\n  (consl:log\n    (match selected\n      ((Delivery:Collected code) (template \"Collected: \" code))\n      ((Delivery:Shipped code) (template \"Shipped: \" code)))))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-0.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-0-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-0-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-0.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-0-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-0-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-0.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-0.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-0-public.js"
+        ],
+        "code": 0,
+        "stdout": "Shipped: PKG-2048\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "lesson-1",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md",
+      "block": 1,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Shipped parcel-code)\n      named original)\n\n(bind label\n  (match named\n    ((Delivery:Collected code) (template \"Collected: \" code))\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))\n\n(func describe :args () :returns :string\n  :body\n    (let (local-code \"PKG-2048\"\n          local-delivery (Delivery:Shipped local-code)\n          local-alias local-delivery)\n      (match local-alias\n        ((Delivery:Collected code) (template \"Collected: \" code))\n        ((Delivery:Shipped code) (template \"Shipped: \" code)))))\n\n(consl:log label)\n(consl:log (match named\n  ((Delivery:Collected code) (template \"Collected: \" code))\n  ((Delivery:Shipped code) (template \"Shipped: \" code))))\n(consl:log (describe))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-1.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-1-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-1-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-1.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-1-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-1-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-1.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-1.lykn: ok (8 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-1-public.js"
+        ],
+        "code": 0,
+        "stdout": "Shipped: PKG-2048\nShipped: PKG-2048\nShipped: PKG-2048\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "lesson-2",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md",
+      "block": 2,
+      "source": "(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Shipped parcel-code)\n      named original)\n(bind label\n  (match named\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-2.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-2-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-2.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-2-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-2.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-2.lykn: error: 9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-2-public.js"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "lesson-3",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md",
+      "block": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(let (parcel-code \"PKG-2048\"\n      delivery (Delivery:Shipped parcel-code))\n  (consl:log\n    (match delivery\n      ((Delivery:Collected code) (template \"Collected: \" code))\n      ((Delivery:Shipped code) (template \"Shipped: \" code)))))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-3.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-3-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-3-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-3.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-3-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-3-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Shipped: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-3.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-3.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-3-public.js"
+        ],
+        "code": 0,
+        "stdout": "Shipped: PKG-2048\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "exercise-collected",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/6-match-expression.md",
+      "block": 3,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(let (parcel-code \"PKG-2048\"\n      delivery (Delivery:Collected parcel-code))\n  (consl:log\n    (match delivery\n      ((Delivery:Collected code) (template \"Collected: \" code))\n      ((Delivery:Shipped code) (template \"Shipped: \" code)))))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-exercise-collected.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-exercise-collected-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-exercise-collected-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-exercise-collected.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-exercise-collected-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-exercise-collected-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-exercise-collected.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-exercise-collected.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-exercise-collected-public.js"
+        ],
+        "code": 0,
+        "stdout": "Collected: PKG-2048\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "lesson-5",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 1,
+      "source": "(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Collected parcel-code)\n      named original)\n(bind label\n  (match named\n    ((Delivery:Shipped code) code)))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-5.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-5-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-5.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-5-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-5.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-5.lykn: error: 9:3: error: non-exhaustive match: missing '(Collected _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-5-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-5-public.js:109:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-5-public.js:110:3\n"
+      }
+    },
+    {
+      "id": "lesson-6",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part2/chapter10/7-exhaustiveness.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(type Delivery\n  (Collected :string parcel-code)\n  (Shipped :string parcel-code))\n\n(bind parcel-code \"PKG-2048\"\n      original (Delivery:Collected parcel-code)\n      named original)\n(consl:log\n  (match named\n    ((Delivery:Collected code) (template \"Collected: \" code))\n    ((Delivery:Shipped code) (template \"Shipped: \" code))))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-6.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-6-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-6-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-6.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-6-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-6-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Collected: PKG-2048\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-6.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/book-lesson-6.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-book-lesson-6-public.js"
+        ],
+        "code": 0,
+        "stdout": "Collected: PKG-2048\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

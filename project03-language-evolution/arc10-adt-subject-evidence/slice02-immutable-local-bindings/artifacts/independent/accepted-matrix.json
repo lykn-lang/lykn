@@ -1,0 +1,4576 @@
+{
+  "phase": "accepted",
+  "cases": 65,
+  "failures": [],
+  "results": [
+    {
+      "id": "bind-call-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-call-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-call-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-initializer-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-initializer-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-initializer-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-return-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bind-return-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/bind-return-missing.lykn: error: 3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-bind-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-call-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-call-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-call-missing.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-initializer-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-complete.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-initializer-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-initializer-missing.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-return-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alias-return-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/alias-return-missing.lykn: error: 4:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-alias-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-call-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-call-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-call-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-initializer-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-initializer-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-initializer-missing.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-return-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "group-return-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/group-return-missing.lykn: error: 3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-group-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-call-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-complete.lykn: ok (2 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-call-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-call-missing.lykn: error: 2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-call-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-initializer-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-initializer-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-initializer-missing.lykn: error: 2:57: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-initializer-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-return-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-complete.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "let-return-missing",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-missing-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:74: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-missing.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-missing-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:74: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-missing.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/let-return-missing.lykn: error: 2:74: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-let-return-missing-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "omitted-Beta-runtime",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Beta-runtime.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Beta-runtime-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Beta-runtime.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Beta-runtime-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Beta-runtime.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Beta-runtime.lykn: error: 3:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Beta-runtime-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Beta-runtime-public.js:109:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Beta-runtime-public.js:110:3\n"
+      }
+    },
+    {
+      "id": "omitted-Alpha",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Alpha.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Alpha-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Alpha.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Alpha-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Alpha.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/omitted-Alpha.lykn: error: 3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-omitted-Alpha-public.js"
+        ],
+        "code": 0,
+        "stdout": "29\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "outer-name-initializer",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/outer-name-initializer.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-outer-name-initializer-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/outer-name-initializer.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-outer-name-initializer-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/outer-name-initializer.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/outer-name-initializer.lykn: error: 3:45: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-outer-name-initializer-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "scope-restore",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/scope-restore.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-scope-restore-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/scope-restore.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-scope-restore-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/scope-restore.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/scope-restore.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-scope-restore-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "shadowed-parameter",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-parameter.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:30: warning: binding 'value' shadows an outer binding\n2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n      throw new lyknIntrinsicError0(\"match: no matching pattern\");\n            ^\n    at inspect (file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-checked.js:54:13)\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-checked.js:60:1\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-parameter.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:30: warning: binding 'value' shadows an outer binding\n2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n      throw new lyknIntrinsicError0(\"match: no matching pattern\");\n            ^\n    at inspect (file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-stripped.js:43:13)\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-stripped.js:49:1\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-parameter.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-parameter.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n        throw new lyknIntrinsicError0(\"match: no matching pattern\");\n              ^\n    at inspect (file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-public.js:124:15)\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-parameter-public.js:131:1\n"
+      }
+    },
+    {
+      "id": "shadowed-inner-value",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-inner-value.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n            throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-checked.js:51:19\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-checked.js:57:3\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-inner-value.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n            throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-stripped.js:43:19\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-stripped.js:49:3\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-inner-value.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/shadowed-inner-value.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n            throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-public.js:123:19\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-shadowed-inner-value-public.js:130:3\n"
+      }
+    },
+    {
+      "id": "deferred-capture",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/deferred-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-deferred-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-deferred-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/deferred-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-deferred-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-deferred-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/deferred-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/deferred-capture.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-deferred-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unknown-result",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-result.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-result-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-result-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-result.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-result-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-result-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-result.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-result.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-result-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "copied-tag",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/copied-tag.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-checked.js:40:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-checked.js:41:3\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/copied-tag.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-stripped.js:32:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-stripped.js:33:3\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/copied-tag.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/copied-tag.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-public.js:112:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-copied-tag-public.js:113:3\n"
+      }
+    },
+    {
+      "id": "annotation-only",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/annotation-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-annotation-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-annotation-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/annotation-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-annotation-only-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-annotation-only-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/annotation-only.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/annotation-only.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-annotation-only-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton-origin",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/singleton-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-singleton-origin-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "1:7: warning: unused binding 'Choice'\n  suggestion: prefix with underscore: _Choice\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-singleton-origin-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/singleton-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-singleton-origin-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "1:7: warning: unused binding 'Choice'\n  suggestion: prefix with underscore: _Choice\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-singleton-origin-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/singleton-origin.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/singleton-origin.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-singleton-origin-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same-owner-join",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-owner-join.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-owner-join-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-owner-join-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-owner-join.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-owner-join-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-owner-join-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-owner-join.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-owner-join.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-owner-join-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "payload-only-write",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-public.js"
+        ],
+        "code": 0,
+        "stdout": "new\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "payload-only-write-complete",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-complete-checked.js"
+            ],
+            "code": 0,
+            "stdout": "new\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write-complete.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-complete-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-complete-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "new\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write-complete.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-only-write-complete.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-only-write-complete-public.js"
+        ],
+        "code": 0,
+        "stdout": "new\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "literal-payload-is-partial",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/literal-payload-is-partial.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-literal-payload-is-partial-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/literal-payload-is-partial.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-literal-payload-is-partial-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/literal-payload-is-partial.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/literal-payload-is-partial.lykn: error: 3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-literal-payload-is-partial-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "guard-only",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-only-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-only-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-only.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-only.lykn: error: 3:14: error: non-exhaustive match: missing '(Alpha _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-only-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "guard-plus-fallback",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-plus-fallback.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-plus-fallback-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-plus-fallback-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-plus-fallback.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-plus-fallback-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-plus-fallback-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-plus-fallback.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/guard-plus-fallback.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-guard-plus-fallback-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unknown-call-before-construction",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-call-before-construction.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-call-before-construction-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-call-before-construction.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-call-before-construction-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-call-before-construction.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unknown-call-before-construction.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unknown-call-before-construction-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unrelated-call",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-call.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unrelated-call-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-call.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unrelated-call-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-call.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-call.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unrelated-call-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "payload-member-read",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-member-read.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-member-read-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-member-read.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-member-read-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-member-read.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/payload-member-read.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-payload-member-read-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "call-body-after-argument",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/call-body-after-argument.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-call-body-after-argument-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/call-body-after-argument.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-call-body-after-argument-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/call-body-after-argument.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/call-body-after-argument.lykn: error: 4:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-call-body-after-argument-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first-argument-before-escape",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/first-argument-before-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-first-argument-before-escape-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/first-argument-before-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-first-argument-before-escape-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/first-argument-before-escape.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/first-argument-before-escape.lykn: error: 5:20: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-first-argument-before-escape-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "second-argument-after-escape",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/second-argument-after-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-second-argument-after-escape-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'ignored'\n  suggestion: prefix with underscore: _ignored\n3:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-second-argument-after-escape-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/second-argument-after-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-second-argument-after-escape-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:24: warning: unused binding 'ignored'\n  suggestion: prefix with underscore: _ignored\n3:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-second-argument-after-escape-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/second-argument-after-escape.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/second-argument-after-escape.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-second-argument-after-escape-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "escape-all-aliases",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-all-aliases.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-all-aliases-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-all-aliases-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-all-aliases.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-all-aliases-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-all-aliases-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-all-aliases.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-all-aliases.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-all-aliases-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "escape-independent-origin",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-independent-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-independent-origin-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-independent-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-independent-origin-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-independent-origin.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-independent-origin.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-independent-origin-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "receiver-call-expires-aliases",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/receiver-call-expires-aliases.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-receiver-call-expires-aliases-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-receiver-call-expires-aliases-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/receiver-call-expires-aliases.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-receiver-call-expires-aliases-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-receiver-call-expires-aliases-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/receiver-call-expires-aliases.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/receiver-call-expires-aliases.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-receiver-call-expires-aliases-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "opaque-eval",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/opaque-eval.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-opaque-eval-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-opaque-eval-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/opaque-eval.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-opaque-eval-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-opaque-eval-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/opaque-eval.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/opaque-eval.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-opaque-eval-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "raw-mutable-declaration",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/raw-mutable-declaration.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-raw-mutable-declaration-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-raw-mutable-declaration-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/raw-mutable-declaration.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-raw-mutable-declaration-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-raw-mutable-declaration-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/raw-mutable-declaration.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/raw-mutable-declaration.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-raw-mutable-declaration-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mutable-cell-result",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/mutable-cell-result.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-mutable-cell-result-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-mutable-cell-result-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/mutable-cell-result.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-mutable-cell-result-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-mutable-cell-result-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/mutable-cell-result.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/mutable-cell-result.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-mutable-cell-result-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "loop-binder-shadow",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/loop-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n          ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-checked.js:40:11\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-checked.js:41:5\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/loop-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n          ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-stripped.js:32:11\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-stripped.js:33:5\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/loop-binder-shadow.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/loop-binder-shadow.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n          ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-public.js:112:11\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-loop-binder-shadow-public.js:113:5\n"
+      }
+    },
+    {
+      "id": "catch-binder-shadow",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/catch-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n          ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-checked.js:42:11\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-checked.js:43:5\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/catch-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n          ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-stripped.js:34:11\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-stripped.js:35:5\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/catch-binder-shadow.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/catch-binder-shadow.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n          ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-public.js:111:11\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-catch-binder-shadow-public.js:112:5\n"
+      }
+    },
+    {
+      "id": "pattern-binder-shadow",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/pattern-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:12: warning: binding 'value' shadows an outer binding\n2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n        throw new lyknIntrinsicError0(\"match: no matching pattern\");\n              ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-checked.js:46:15\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-checked.js:47:9\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/pattern-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:12: warning: binding 'value' shadows an outer binding\n2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n        throw new lyknIntrinsicError0(\"match: no matching pattern\");\n              ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-stripped.js:38:15\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-stripped.js:39:9\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/pattern-binder-shadow.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/pattern-binder-shadow.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n        throw new lyknIntrinsicError0(\"match: no matching pattern\");\n              ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-public.js:115:15\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-pattern-binder-shadow-public.js:116:9\n"
+      }
+    },
+    {
+      "id": "destructure-binder-shadow",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:14: warning: binding 'value' shadows an outer binding\n2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n          throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-checked.js:45:17\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-checked.js:46:11\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure-binder-shadow.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:14: warning: binding 'value' shadows an outer binding\n2:1: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n          throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-stripped.js:37:17\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-stripped.js:38:11\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure-binder-shadow.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/destructure-binder-shadow.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n            throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-destructure-binder-shadow-public.js:128:19\n"
+      }
+    },
+    {
+      "id": "unrelated-getter",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-getter.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unrelated-getter-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:23: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-getter.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unrelated-getter-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "6:23: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-getter.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/unrelated-getter.lykn: error: 6:23: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-unrelated-getter-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "getter-forward-capture",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-forward-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-forward-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-forward-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-forward-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-forward-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-forward-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-forward-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-forward-capture.lykn: ok (7 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-forward-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "getter-existing-capture",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-existing-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-existing-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-existing-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-existing-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-existing-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:26: warning: unused binding 'value'\n  suggestion: prefix with underscore: _value\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-existing-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-existing-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/getter-existing-capture.lykn: ok (6 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-getter-existing-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-any-policy",
+      "before": 1,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-any-policy.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-direct-any-policy-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:53: error: non-exhaustive match: an explicit :any subject requires an unguarded fallback\n  suggestion: add an unguarded wildcard `_` or binding clause\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-any-policy.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-direct-any-policy-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "2:53: error: non-exhaustive match: an explicit :any subject requires an unguarded fallback\n  suggestion: add an unguarded wildcard `_` or binding clause\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-any-policy.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/direct-any-policy.lykn: error: 2:53: error: non-exhaustive match: an explicit :any subject requires an unguarded fallback\n  suggestion: add an unguarded wildcard `_` or binding clause\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-direct-any-policy-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "legacy-origin",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/legacy-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-legacy-origin-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'Legacy'\n  suggestion: prefix with underscore: _Legacy\n1:7: warning: unused binding 'Choice'\n  suggestion: prefix with underscore: _Choice\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-legacy-origin-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/legacy-origin.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-legacy-origin-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "1:7: warning: unused binding 'Choice'\n  suggestion: prefix with underscore: _Choice\n2:7: warning: unused binding 'Legacy'\n  suggestion: prefix with underscore: _Legacy\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-legacy-origin-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/legacy-origin.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/legacy-origin.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-legacy-origin-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "root-compatibility",
+      "before": 1,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/root-compatibility.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-root-compatibility-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/root-compatibility.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-root-compatibility-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/root-compatibility.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/root-compatibility.lykn: error: 3:1: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-root-compatibility-public.js"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same-case-wrong-owner",
+      "before": 0,
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-wrong-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-case-wrong-owner-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:27: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-wrong-owner.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-case-wrong-owner-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:27: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-wrong-owner.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/same-case-wrong-owner.lykn: error: 5:27: error: constructor 'Node' belongs to a different type; expected a constructor from 'Left'\n  suggestion: use a constructor declared by 'Left'\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-case-wrong-owner-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n        ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-case-wrong-owner-public.js:199:9\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-same-case-wrong-owner-public.js:200:3\n"
+      }
+    },
+    {
+      "id": "macro-shadow-shared-span",
+      "before": 0,
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/macro-shadow-shared-span.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "0:0: warning: binding 'Choice' shadows an outer binding\n0:0: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n          throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-checked.js:75:17\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-checked.js:76:11\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/macro-shadow-shared-span.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "0:0: warning: binding 'Choice' shadows an outer binding\n0:0: warning: unused binding 'first'\n  suggestion: prefix with underscore: _first\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-stripped.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n          throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-stripped.js:61:17\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-stripped.js:62:11\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/macro-shadow-shared-span.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/macro-shadow-shared-span.lykn: ok (6 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-public.js"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "error: Uncaught (in promise) Error: match: no matching pattern\n            throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                  ^\n    at file:///private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-macro-shadow-shared-span-public.js:227:19\n"
+      }
+    }
+  ]
+}

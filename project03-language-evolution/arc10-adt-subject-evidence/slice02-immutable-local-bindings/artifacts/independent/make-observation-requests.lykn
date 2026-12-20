@@ -1,0 +1,28 @@
+;; Inventory actual tracked inputs; no CLI acceptance is invented here.
+(bind output-root (get Deno:args 0)
+      source-root (get Deno:args 1)
+      extracted (JSON:parse (Deno:read-text-file-sync (get Deno:args 2)))
+      config (JSON:parse (Deno:read-text-file-sync (template source-root "/project.json")))
+      decoder (new TextDecoder)
+      sources #a()
+      documents #a())
+(bind git (new Deno:Command "/opt/homebrew/bin/git"
+  (obj :args #a("ls-files" "-z" "--" "*.lykn" "*.lyk") :cwd source-root :stdout "piped" :stderr "piped")))
+(bind listed (git:output-sync))
+(if (!= listed:code 0) (throw (new Error (decoder:decode listed:stderr))))
+(bind paths (decoder:decode listed:stdout))
+(for-of relative (paths:split "\0")
+  (if (!= relative "")
+    (do
+      (bind path (template source-root "/" relative))
+      (sources:push (obj :id path :source_path path :source (Deno:read-text-file-sync path) :imports config:imports)))))
+(for-of document extracted:units
+  (for-of snippet document:observation:blocks
+    (if (!= snippet:compiler_source null)
+      (documents:push (obj :id (template document:id "#" snippet:number)
+        :source_path document:id :source snippet:compiler_source :imports config:imports)))))
+(for-of pair #a(#a("source" sources) #a("doc" documents))
+  (bind kind (get pair 0) units (get pair 1))
+  (Deno:write-text-file-sync (template output-root "/population-" kind "-native-request.json")
+    (JSON:stringify (obj :report_path (template output-root "/population-" kind "-native-report.json") :units units)))
+  (console:log kind "actual compiler inputs" units:length))

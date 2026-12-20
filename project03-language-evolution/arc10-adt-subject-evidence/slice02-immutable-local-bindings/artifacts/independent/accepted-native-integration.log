@@ -1,0 +1,17 @@
+   Compiling lykn-lang v0.6.0 (/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/crates/lykn-lang)
+   Compiling lykn-cli v0.6.0 (/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/candidate/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.01s
+     Running tests/native_semantic_preparation.rs (/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/cargo/debug/deps/native_semantic_preparation-b96b7838b56b2b42)
+
+running 9 tests
+test workspace_dist_compiles_an_inline_exported_type_package ... ok
+test repeated_owner_key_is_rejected_at_later_declaration_before_emission ... ok
+test nested_fresh_constructor_match_requires_the_full_owner_family ... ok
+test inline_exported_type_is_registered_for_matching_emission_and_dts ... ok
+test check_and_compile_routes_share_semantic_rejections_without_output ... ok
+test raw_kernel_and_macro_produced_export_controls_stay_on_the_same_path ... ok
+test named_fielded_values_require_complete_owner_family_in_retained_positions ... ok
+test statement_let_dispatch_and_scope_are_preserved_in_both_modes ... ok
+test named_fielded_value_evidence_respects_lexical_capture_and_escape ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s

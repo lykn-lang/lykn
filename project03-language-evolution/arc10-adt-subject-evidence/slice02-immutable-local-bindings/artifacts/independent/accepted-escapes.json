@@ -1,0 +1,1199 @@
+{
+  "phase": "accepted",
+  "cases": 18,
+  "failures": [],
+  "results": [
+    {
+      "id": "storage-object-alias",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-alias-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'box'\n  suggestion: prefix with underscore: _box\n2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-alias-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-alias-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n3:1: warning: unused binding 'box'\n  suggestion: prefix with underscore: _box\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-alias-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-alias.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-alias.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-alias-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "storage-object-independent",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-independent-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-independent-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-independent.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-object-independent.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-object-independent-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "storage-array-alias",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-alias-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n3:1: warning: unused binding 'box'\n  suggestion: prefix with underscore: _box\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-alias-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-alias-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n3:1: warning: unused binding 'box'\n  suggestion: prefix with underscore: _box\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-alias-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-alias.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-alias.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-alias-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "storage-array-independent",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-independent-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-independent-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-independent.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-array-independent.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-array-independent-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "storage-field-alias",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-alias-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-alias-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-alias.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-alias-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-alias-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-alias.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-alias.lykn: ok (5 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-alias-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "storage-field-independent",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-independent-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-independent.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-independent-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-independent.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-storage-field-independent.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-storage-field-independent-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extracted-object",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-object.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-object-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:31: warning: unused binding 'alias'\n  suggestion: prefix with underscore: _alias\n2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-object-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-object.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-object-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n2:31: warning: unused binding 'alias'\n  suggestion: prefix with underscore: _alias\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-object-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-object.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-object.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-object-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extracted-array",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-array.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-array-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n2:31: warning: unused binding 'alias'\n  suggestion: prefix with underscore: _alias\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-array-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-array.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-array-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n2:31: warning: unused binding 'alias'\n  suggestion: prefix with underscore: _alias\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-array-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-array.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-extracted-array.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-extracted-array-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "uninvoked-capture",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-uninvoked-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-uninvoked-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:7: warning: unused binding 'hold'\n  suggestion: prefix with underscore: _hold\n2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-uninvoked-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-uninvoked-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-uninvoked-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:7: warning: unused binding 'hold'\n  suggestion: prefix with underscore: _hold\n2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-uninvoked-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-uninvoked-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-uninvoked-capture.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-uninvoked-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "forward-uninvoked-capture",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-uninvoked-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-uninvoked-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'hold'\n  suggestion: prefix with underscore: _hold\n3:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-uninvoked-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-uninvoked-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-uninvoked-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:7: warning: unused binding 'hold'\n  suggestion: prefix with underscore: _hold\n3:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-uninvoked-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-uninvoked-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-uninvoked-capture.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-uninvoked-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "member-only-capture",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-only-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-only-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'callback'\n  suggestion: prefix with underscore: _callback\n2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-only-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-only-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-only-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n3:1: warning: unused binding 'callback'\n  suggestion: prefix with underscore: _callback\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-only-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-only-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-only-capture.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-only-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "member-call-only-capture",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-call-only-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-call-only-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n3:1: warning: unused binding 'callback'\n  suggestion: prefix with underscore: _callback\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-call-only-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-call-only-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-call-only-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n3:1: warning: unused binding 'callback'\n  suggestion: prefix with underscore: _callback\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-call-only-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-call-only-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-member-call-only-capture.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-member-call-only-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "parameter-shadow-is-unrelated",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-parameter-shadow-is-unrelated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-parameter-shadow-is-unrelated-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-parameter-shadow-is-unrelated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-parameter-shadow-is-unrelated-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-parameter-shadow-is-unrelated.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-parameter-shadow-is-unrelated.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-parameter-shadow-is-unrelated-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "local-shadow-is-unrelated",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-local-shadow-is-unrelated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-local-shadow-is-unrelated-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-local-shadow-is-unrelated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-local-shadow-is-unrelated-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-local-shadow-is-unrelated.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-local-shadow-is-unrelated.lykn: error: 5:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-local-shadow-is-unrelated-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "direct-first-argument-is-not-escape",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-direct-first-argument-is-not-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-direct-first-argument-is-not-escape-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:26: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-direct-first-argument-is-not-escape.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-direct-first-argument-is-not-escape-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:26: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-direct-first-argument-is-not-escape.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-direct-first-argument-is-not-escape.lykn: error: 4:26: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-direct-first-argument-is-not-escape-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "forward-local-shadow-is-unrelated",
+      "after": 1,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-local-shadow-is-unrelated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-local-shadow-is-unrelated-checked.js"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-local-shadow-is-unrelated.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-local-shadow-is-unrelated-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 1,
+            "stdout": "",
+            "stderr": "4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-local-shadow-is-unrelated.lykn"
+        ],
+        "code": 1,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-forward-local-shadow-is-unrelated.lykn: error: 4:14: error: non-exhaustive match: missing '(Beta _)'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-forward-local-shadow-is-unrelated-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "capture-through-self-initializer",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-capture-through-self-initializer.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-capture-through-self-initializer-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "3:1: warning: unused binding 'callback'\n  suggestion: prefix with underscore: _callback\n2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-capture-through-self-initializer-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-capture-through-self-initializer.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-capture-through-self-initializer-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": "2:43: warning: unused binding 'independent'\n  suggestion: prefix with underscore: _independent\n3:1: warning: unused binding 'callback'\n  suggestion: prefix with underscore: _callback\n"
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-capture-through-self-initializer-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-capture-through-self-initializer.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-capture-through-self-initializer.lykn: ok (4 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-capture-through-self-initializer-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "function-local-existing-capture",
+      "after": 0,
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-function-local-existing-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-function-local-existing-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-function-local-existing-capture-checked.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-function-local-existing-capture.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-function-local-existing-capture-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--no-config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-function-local-existing-capture-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "17\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-function-local-existing-capture.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/fixtures/escape-function-local-existing-capture.lykn: ok (3 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--no-config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/target/accepted-escape-function-local-existing-capture-public.js"
+        ],
+        "code": 0,
+        "stdout": "17\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

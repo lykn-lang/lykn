@@ -1,5 +1,11 @@
 # Arc03 parametric type contract ledger
 
+2026-12-20. [Arc10 S02](../../project03-language-evolution/arc10-adt-subject-evidence/slice02-immutable-local-bindings/closing-report.md)
+preserves the whole owner family through supported immutable local
+aliases. A checked or stripped payload write does not establish any
+type argument. Repeat the alias, capture and changed-payload controls
+when parametric evidence becomes available. No PT row closes here.
+
 2026-12-19. [Project03 Arc10 S01a](../../project03-language-evolution/arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
 supersedes the runtime warning below on private compiler `4c39dd12`
 and Book `948f2436`. Retain literal, fallback, payload and unbranded

@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-20 [Arc10 S02](arc10-adt-subject-evidence/slice02-immutable-local-bindings/closing-report.md)
+verifies local qualified fielded aliases on `c63d5f8b` with Book
+`2070462c`. The paired inventory is 430 sources and 978 examples.
+P-AE remains open through the Public and composition gates.
+
 2026-12-19 [Arc10 S01a](arc10-adt-subject-evidence/slice01a-statement-let-dispatch/closing-report.md)
 resolves the D-2612-QLTM prerequisite locally at `4c39dd12` and `948f2436`.
 S02 starts with five candidate bindings across 145 matches. P-AE remains
