@@ -72,13 +72,9 @@ These are current observations, not outcomes of the proposed generic model.
 
 ## Chapter 10 handoff
 
-The private chapter progression already carries the needed reader examples:
-current local Option/Result first, parameterized types and typed binds next,
-then missing/null/invalid configuration distinctions, explicit per-step
-error mapping, a REST result, and finally callable composition. Keep the
-walkthrough's configuration loader, REST lookup, cache/web UI, and typed
-helper relationships in place. Mark future callable/type syntax as a design
-preview; isolate current runnable blocks from skipped future examples.
-Preserve the generic setting through both HTML and EPUB review. S03's
-proposal supplies the relationships; the paired Book revision still needs
-human reading and renders before CA-04 closes.
+The [private chapter](book-receipt.md) carries the local Option/Result
+declarations, parameterized types and typed binds, missing/null/invalid
+configuration distinctions, per-step error mapping, a REST result,
+cache, UI states, callable composition and the future constraint sketches.
+Keep future forms separate from current executable controls until the
+receiving implementation can verify them.

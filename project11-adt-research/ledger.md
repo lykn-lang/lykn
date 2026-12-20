@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-20 v1.30. [Callable relationships](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/closing-report.md)
+inform AD-06/07. [The draft and its gates](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md)
+contribute to AD-05 without closing delivery. D-2612-FHED travels with
+PG-01/05. No callable language decision or release claim follows.
+
 2026-12-20 v1.29. [PT-02](arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/syntax-decision.md)
 is accepted. [S03](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/ledger.md)
 owns the next design evidence for AD-06 and AD-07 and the private lesson

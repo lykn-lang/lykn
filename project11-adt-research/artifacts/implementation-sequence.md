@@ -2,6 +2,11 @@
 
 ## Current opening order
 
+**2026-12-20 · [S03 design return](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/closing-report.md).**
+Review the function head, callback syntax, dynamism and mutation policy
+before S04. Preserve [the private lesson](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md)
+and test both D-2612-FHED and D-2612-RLST before enabling syntax.
+
 **2026-12-20 · [Arc03 S02 accepted](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/syntax-decision.md).**
 Use Option A and typed bind in [S03](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/slice-plan.md).
 Preserve [`:where`](where-constraints.md) for later review.

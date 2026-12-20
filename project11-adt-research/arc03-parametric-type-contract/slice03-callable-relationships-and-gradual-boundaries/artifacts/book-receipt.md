@@ -2,7 +2,8 @@
 
 Private Lykn Book branch `codex/p11-parametric-types-book`, based on
 `262e1d3e703366db39dd9feee9a5483d8db22d72`. Draft `3d3f9f4c` and
-link repair `936c313c6a28d2b2c7d4826388ec37f334872504`. Nothing published.
+link repair `936c313c`, then example reconciliation at
+`21528e63e786b6623a0cfc9b342924dfd4b0c1a9`. Nothing published.
 The Chapter 5 type keywords page links to Chapter 10. Its adjacent Option
 and Result lesson now declares real local cases in place of the unsupported
 auto-import claim. [S01](../../slice01-current-types-and-consumer-witnesses/artifacts/current-types.md#the-three-prelude-observations)
@@ -29,11 +30,11 @@ The release documentation gate `lykn test --docs FILE --fence lisp`
 passed the two local examples, two introductory examples and captured
 write. Its generated tests check compilation. To establish execution,
 [extract the fences](read-fences.lykn) and run [the real driver](probe.lykn).
-The [reader log](read.log) covers 36 Lisp blocks in source order.
+The [reader log](read.log) covers 38 Lisp blocks in source order.
 Five runnable blocks gave the same [outputs](observations.json) in
 native checked, stripped and strict Public programs, respectively
 `Hello, Alice`, `port 8080`, `0 g`, `42 42` and `42 changed`.
-The remaining 31 are marked `lisp,skip` for design, deliberate errors
+The remaining 33 are marked `lisp,skip` for design, deliberate errors
 or fragments. Reader acceptance alone proves no type judgment.
 
 To regenerate, use scratch with `book` pointing to the pinned checkout.
@@ -54,6 +55,13 @@ passed `unzip -tq`. Source and archive inspection confirmed the six HTML
 targets, the Chapter 5 bridge, all six repaired chapter links and the
 examples in both formats. No backend fix, device reading test or full
 Book fence sweep is claimed.
+
+The final comparison with the original discussion restored the two-way
+inference diagram, type-slot reference card, inline inspection alternative,
+smaller ConfigError definition, illustrative diagnostic and HTTP status
+field. All five extracted runnable programs remained byte-identical.
+Rebuilt both formats and verified the changed passages and six links in
+each. The diagram and sample error message are explanatory text.
 
 ## Gates still owed
 
