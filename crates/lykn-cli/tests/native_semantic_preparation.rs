@@ -18,6 +18,39 @@ fn execute(command: &mut Command) -> Output {
     command.output().expect("start native CLI process")
 }
 
+fn compile_and_run_statement_let(source: &str, stripped: bool) -> Output {
+    let temp = TempDir::new().expect("create statement-let fixture");
+    let input = write_source(&temp, "statement-let.lykn", source);
+    let output = temp.path().join("statement-let.js");
+    let mut compile = cli();
+    compile.current_dir(temp.path()).arg("compile").arg(&input);
+    if stripped {
+        compile.arg("--strip-assertions");
+    }
+    compile.arg("-o").arg(&output);
+    let compiled = execute(&mut compile);
+    assert!(
+        compiled.status.success(),
+        "statement-let source failed to compile: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+
+    let deno = std::env::var_os("LYKN_TEST_DENO").unwrap_or_else(|| "deno".into());
+    execute(
+        Command::new(deno)
+            .args([
+                "run",
+                "--no-config",
+                "--no-remote",
+                "--cached-only",
+                "--no-npm",
+                "--deny-net",
+                "--no-prompt",
+            ])
+            .arg(output),
+    )
+}
+
 fn semantic_errors() -> [(&'static str, &'static str); 2] {
     [
         (
@@ -118,6 +151,68 @@ fn check_and_compile_routes_share_semantic_rejections_without_output() {
         assert!(!file.status.success(), "file compile accepted {name}");
         assert_eq!(fs::read(&output).unwrap(), b"js sentinel\n");
         assert_eq!(fs::read(&declaration).unwrap(), b"dts sentinel\n");
+    }
+}
+
+#[test]
+fn statement_let_dispatch_and_scope_are_preserved_in_both_modes() {
+    let cases = [
+        (
+            "qualified case and payload",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind first (Choice:Alpha 17))\n\
+             (let (picked (Choice:Beta 29))\n\
+               (console:log (match picked\n\
+                 ((Choice:Alpha alpha) (template \"alpha:\" alpha))\n\
+                 ((Choice:Beta beta) (template \"beta:\" beta)))))",
+            b"beta:29\n".as_slice(),
+        ),
+        (
+            "namespace used only inside its scope",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (let (picked (Choice:Beta 29))\n\
+               (console:log (match picked\n\
+                 ((Choice:Alpha alpha) (template \"alpha:\" alpha))\n\
+                 ((Choice:Beta beta) (template \"beta:\" beta)))))",
+            b"beta:29\n".as_slice(),
+        ),
+        (
+            "literal result arms",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind first (Choice:Alpha 17))\n\
+             (let (picked (Choice:Beta 29))\n\
+               (console:log (match picked\n\
+                 ((Choice:Alpha a) \"alpha\")\n\
+                 ((Choice:Beta b) \"beta\"))))",
+            b"beta\n".as_slice(),
+        ),
+        (
+            "wildcard arm",
+            "(type Choice (Alpha :number value) (Beta :number value))\n\
+             (bind first (Choice:Alpha 17))\n\
+             (let (picked (Choice:Beta 29))\n\
+               (console:log (match picked\n\
+                 ((Choice:Alpha a) \"alpha\")\n\
+                 (_ \"fallback\"))))",
+            b"fallback\n".as_slice(),
+        ),
+    ];
+    for (name, source, expected) in cases {
+        let outcomes: Vec<_> = [false, true]
+            .into_iter()
+            .map(|stripped| (stripped, compile_and_run_statement_let(source, stripped)))
+            .collect();
+        for (stripped, output) in &outcomes {
+            assert!(
+                output.status.success(),
+                "statement-let {name} runtime failed in stripped={stripped}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert_eq!(
+                output.stdout, expected,
+                "wrong statement-let {name} output in stripped={stripped}"
+            );
+        }
     }
 }
 

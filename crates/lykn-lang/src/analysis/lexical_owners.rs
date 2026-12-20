@@ -967,26 +967,44 @@ impl LexicalOwners {
             {
                 self.annotation_owners.insert(occurrence, owner);
             }
-            self.observe_expr(
+            self.observe_scoped_binding_value_and_pattern(
+                pattern,
                 value,
                 scope,
-                &locator.nested(FunctionPathStep::BindInitializer { pair }),
+                locator,
+                pair,
+                &[slot.name_index],
             );
-            for expression_slot in crate::lexical_regions::raw_pattern_paths(pattern) {
-                if let Some(value) = crate::lexical_regions::at_path(pattern, &expression_slot.path)
-                {
-                    self.observe_expr(
-                        value,
-                        scope,
-                        &locator.nested(FunctionPathStep::RawPath(
-                            [vec![slot.name_index], expression_slot.path.0].concat(),
-                        )),
-                    );
-                }
-            }
-            let owner = alias_owner(pattern, value, scope, &self.forward_owners);
-            introduce_pattern(pattern, owner, scope);
         }
+    }
+
+    fn observe_scoped_binding_value_and_pattern(
+        &mut self,
+        pattern: &SExpr,
+        value: &SExpr,
+        scope: &mut HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+        pair: usize,
+        pattern_prefix: &[usize],
+    ) {
+        self.observe_expr(
+            value,
+            scope,
+            &locator.nested(FunctionPathStep::BindInitializer { pair }),
+        );
+        for expression_slot in crate::lexical_regions::raw_pattern_paths(pattern) {
+            if let Some(value) = crate::lexical_regions::at_path(pattern, &expression_slot.path) {
+                self.observe_expr(
+                    value,
+                    scope,
+                    &locator.nested(FunctionPathStep::RawPath(
+                        [pattern_prefix, &expression_slot.path.0].concat(),
+                    )),
+                );
+            }
+        }
+        let owner = alias_owner(pattern, value, scope, &self.forward_owners);
+        introduce_pattern(pattern, owner, scope);
     }
 
     fn observe_expr(
@@ -1079,6 +1097,42 @@ impl LexicalOwners {
                         )
                     }),
                     &mut local_scope,
+                );
+            }
+            SurfaceForm::Let { bindings, body, .. } => {
+                let mut let_scope = scope.clone();
+                let mut name_index = 0;
+                for (pair, binding) in bindings.iter().enumerate() {
+                    if let Some(type_ann) = &binding.type_ann {
+                        if self.capture_qualified_calls
+                            && BuiltinDtsType::parse(&type_ann.name).is_none()
+                            && let Some(owner) =
+                                lookup_owner(&type_ann.name, &let_scope, &self.forward_owners)
+                            && let Some(occurrence) = type_ann.occurrence
+                        {
+                            self.annotation_owners.insert(occurrence, owner);
+                        }
+                        name_index += 1;
+                    }
+
+                    self.observe_scoped_binding_value_and_pattern(
+                        &binding.name,
+                        &binding.value,
+                        &mut let_scope,
+                        locator,
+                        pair,
+                        &[1, name_index],
+                    );
+                    name_index += 2;
+                }
+                self.observe_sequence(
+                    body.iter().enumerate().map(|(index, expression)| {
+                        (
+                            expression,
+                            locator.nested(FunctionPathStep::Child(index + 2)),
+                        )
+                    }),
+                    &mut let_scope,
                 );
             }
             SurfaceForm::Match {
@@ -1648,26 +1702,14 @@ impl LexicalOwners {
                     {
                         self.annotation_owners.insert(occurrence, owner);
                     }
-                    self.observe_expr(
+                    self.observe_scoped_binding_value_and_pattern(
+                        pattern,
                         value,
-                        &let_scope,
-                        &locator.nested(FunctionPathStep::BindInitializer { pair }),
+                        &mut let_scope,
+                        locator,
+                        pair,
+                        &[1, slot.name_index],
                     );
-                    for expression_slot in crate::lexical_regions::raw_pattern_paths(pattern) {
-                        if let Some(value) =
-                            crate::lexical_regions::at_path(pattern, &expression_slot.path)
-                        {
-                            self.observe_expr(
-                                value,
-                                &let_scope,
-                                &locator.nested(FunctionPathStep::RawPath(
-                                    [vec![1, slot.name_index], expression_slot.path.0].concat(),
-                                )),
-                            );
-                        }
-                    }
-                    let owner = alias_owner(pattern, value, &let_scope, &self.forward_owners);
-                    introduce_pattern(pattern, owner, &mut let_scope);
                 }
                 self.observe_sequence(
                     values.iter().enumerate().skip(2).map(|(index, child)| {
