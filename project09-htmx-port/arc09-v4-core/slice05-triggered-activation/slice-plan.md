@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.25"
+status: active
+version: "1.26"
 ---
 
 # Triggered activation and lifecycle
@@ -780,3 +780,22 @@ names only trigger-timed-prelude.lykn and trigger-timed-host.lykn, preserving
 all stimuli, 29 normal apps per mode, strict identities and both held stages.
 It is not an issued patch or prompt. Current-cap Operator disposition is
 required before implementation. All RF/VC remain OPEN and S06 stays unstarted.
+
+## Current assignment — approved iteration17 correction
+
+2026-12-20: the Operator explicitly approved the exact two-file proposal
+SHA24c0a2217575c8575ca9f1fdafc7d996195dbed5c13abf7ef5fe942a71fa1707
+at planning54eeee4e. [Iteration17](cc-prompt-iteration17.md) is active and
+succeeds returned iteration16. Only timed prelude/host source may change.
+Its five correction groups and full14-row event map preserve all14 programs,
+29 normal apps, both held stages and all other inputs. Original Sol6.1/high
+CDC plus distinct original explicit Luna/high CC and CRC continue.
+
+Author readiness: source3c1 remains clean at issue. CDC inspected the actual
+cross/poll/cleanup/startup capture/finalization seams. Original CRC checked
+the approved proposal before dispatch and found no material contradiction.
+The issued prompt clarifies cleanup deadlines use each actual arming stamp,
+not a later pre-advance stamp. This is within the approved due-point proof.
+Fresh affected gates, complete emission/14-row independent review, real served
+graph and root-only four fresh upstream-first modes remain required. Earlier
+raw failures and cap remain. This grants one round, not a cap reset or S06.
