@@ -1,0 +1,498 @@
+{
+  "cases": 6,
+  "failures": [],
+  "results": [
+    {
+      "id": "default",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(bind shipment (obj :status \"packed\"))\n(bind destination-key (Symbol \"destination\"))\n(bind progress (cell \"packed\"))\n(bind scans (cell 2))\n(bind dispatch-now true)\n(bind use-courier false)\n(bind use-locker true)\n(bind add-bonus true)\n\n(func announce-text :args (:string message :string value) :returns :string :body\n  (consl:log message)\n  value)\n(func announce-number :args (:string message :number value) :returns :number :body\n  (consl:log message)\n  value)\n(func add-scans :args (:number current :number extra) :returns :number :body\n  (+ current extra))\n\n(reset! progress\n  (if dispatch-now\n    (announce-text \"Dispatch branch selected\" \"in transit\")\n    (announce-text \"Hold branch selected\" \"queued\")))\n(consl:log \"progress\" (express progress))\n\n(set! shipment:status\n  (if use-courier\n    (announce-text \"Courier option selected\" \"delivered\")\n    (announce-text \"Pickup option selected\" \"awaiting collection\")))\n(consl:log \"shipment\" shipment:status)\n\n(set-symbol! shipment destination-key\n  (if use-locker\n    (announce-text \"Locker option selected\" \"Locker 12\")\n    (announce-text \"Counter option selected\" \"Main desk\")))\n(consl:log \"destination\" (get shipment destination-key))\n\n(swap! scans add-scans\n  (if add-bonus\n    (announce-number \"Bonus scan selected\" 3)\n    (announce-number \"No bonus selected\" 0)))\n(consl:log \"scans\" (express scans))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-default.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-default-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-default-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-default.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-default-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-default-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-default.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-default.lykn: ok (20 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-default-public.js"
+        ],
+        "code": 0,
+        "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "flipped",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(bind shipment (obj :status \"packed\"))\n(bind destination-key (Symbol \"destination\"))\n(bind progress (cell \"packed\"))\n(bind scans (cell 2))\n(bind dispatch-now false)\n(bind use-courier true)\n(bind use-locker false)\n(bind add-bonus false)\n\n(func announce-text :args (:string message :string value) :returns :string :body\n  (consl:log message)\n  value)\n(func announce-number :args (:string message :number value) :returns :number :body\n  (consl:log message)\n  value)\n(func add-scans :args (:number current :number extra) :returns :number :body\n  (+ current extra))\n\n(reset! progress\n  (if dispatch-now\n    (announce-text \"Dispatch branch selected\" \"in transit\")\n    (announce-text \"Hold branch selected\" \"queued\")))\n(consl:log \"progress\" (express progress))\n\n(set! shipment:status\n  (if use-courier\n    (announce-text \"Courier option selected\" \"delivered\")\n    (announce-text \"Pickup option selected\" \"awaiting collection\")))\n(consl:log \"shipment\" shipment:status)\n\n(set-symbol! shipment destination-key\n  (if use-locker\n    (announce-text \"Locker option selected\" \"Locker 12\")\n    (announce-text \"Counter option selected\" \"Main desk\")))\n(consl:log \"destination\" (get shipment destination-key))\n\n(swap! scans add-scans\n  (if add-bonus\n    (announce-number \"Bonus scan selected\" 3)\n    (announce-number \"No bonus selected\" 0)))\n(consl:log \"scans\" (express scans))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-flipped.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-flipped-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-flipped-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Hold branch selected\nprogress queued\nCourier option selected\nshipment delivered\nCounter option selected\ndestination Main desk\nNo bonus selected\nscans 2\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-flipped.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-flipped-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-flipped-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Hold branch selected\nprogress queued\nCourier option selected\nshipment delivered\nCounter option selected\ndestination Main desk\nNo bonus selected\nscans 2\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-flipped.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-flipped.lykn: ok (20 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-flipped-public.js"
+        ],
+        "code": 0,
+        "stdout": "Hold branch selected\nprogress queued\nCourier option selected\nshipment delivered\nCounter option selected\ndestination Main desk\nNo bonus selected\nscans 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "dispatch-only",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(bind shipment (obj :status \"packed\"))\n(bind destination-key (Symbol \"destination\"))\n(bind progress (cell \"packed\"))\n(bind scans (cell 2))\n(bind dispatch-now false)\n(bind use-courier false)\n(bind use-locker true)\n(bind add-bonus true)\n\n(func announce-text :args (:string message :string value) :returns :string :body\n  (consl:log message)\n  value)\n(func announce-number :args (:string message :number value) :returns :number :body\n  (consl:log message)\n  value)\n(func add-scans :args (:number current :number extra) :returns :number :body\n  (+ current extra))\n\n(reset! progress\n  (if dispatch-now\n    (announce-text \"Dispatch branch selected\" \"in transit\")\n    (announce-text \"Hold branch selected\" \"queued\")))\n(consl:log \"progress\" (express progress))\n\n(set! shipment:status\n  (if use-courier\n    (announce-text \"Courier option selected\" \"delivered\")\n    (announce-text \"Pickup option selected\" \"awaiting collection\")))\n(consl:log \"shipment\" shipment:status)\n\n(set-symbol! shipment destination-key\n  (if use-locker\n    (announce-text \"Locker option selected\" \"Locker 12\")\n    (announce-text \"Counter option selected\" \"Main desk\")))\n(consl:log \"destination\" (get shipment destination-key))\n\n(swap! scans add-scans\n  (if add-bonus\n    (announce-number \"Bonus scan selected\" 3)\n    (announce-number \"No bonus selected\" 0)))\n(consl:log \"scans\" (express scans))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-dispatch-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-dispatch-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-dispatch-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Hold branch selected\nprogress queued\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-dispatch-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-dispatch-only-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-dispatch-only-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Hold branch selected\nprogress queued\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-dispatch-only.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-dispatch-only.lykn: ok (20 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-dispatch-only-public.js"
+        ],
+        "code": 0,
+        "stdout": "Hold branch selected\nprogress queued\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "courier-only",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(bind shipment (obj :status \"packed\"))\n(bind destination-key (Symbol \"destination\"))\n(bind progress (cell \"packed\"))\n(bind scans (cell 2))\n(bind dispatch-now true)\n(bind use-courier true)\n(bind use-locker true)\n(bind add-bonus true)\n\n(func announce-text :args (:string message :string value) :returns :string :body\n  (consl:log message)\n  value)\n(func announce-number :args (:string message :number value) :returns :number :body\n  (consl:log message)\n  value)\n(func add-scans :args (:number current :number extra) :returns :number :body\n  (+ current extra))\n\n(reset! progress\n  (if dispatch-now\n    (announce-text \"Dispatch branch selected\" \"in transit\")\n    (announce-text \"Hold branch selected\" \"queued\")))\n(consl:log \"progress\" (express progress))\n\n(set! shipment:status\n  (if use-courier\n    (announce-text \"Courier option selected\" \"delivered\")\n    (announce-text \"Pickup option selected\" \"awaiting collection\")))\n(consl:log \"shipment\" shipment:status)\n\n(set-symbol! shipment destination-key\n  (if use-locker\n    (announce-text \"Locker option selected\" \"Locker 12\")\n    (announce-text \"Counter option selected\" \"Main desk\")))\n(consl:log \"destination\" (get shipment destination-key))\n\n(swap! scans add-scans\n  (if add-bonus\n    (announce-number \"Bonus scan selected\" 3)\n    (announce-number \"No bonus selected\" 0)))\n(consl:log \"scans\" (express scans))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-courier-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-courier-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-courier-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nCourier option selected\nshipment delivered\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-courier-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-courier-only-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-courier-only-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nCourier option selected\nshipment delivered\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-courier-only.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-courier-only.lykn: ok (20 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-courier-only-public.js"
+        ],
+        "code": 0,
+        "stdout": "Dispatch branch selected\nprogress in transit\nCourier option selected\nshipment delivered\nLocker option selected\ndestination Locker 12\nBonus scan selected\nscans 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "locker-only",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(bind shipment (obj :status \"packed\"))\n(bind destination-key (Symbol \"destination\"))\n(bind progress (cell \"packed\"))\n(bind scans (cell 2))\n(bind dispatch-now true)\n(bind use-courier false)\n(bind use-locker false)\n(bind add-bonus true)\n\n(func announce-text :args (:string message :string value) :returns :string :body\n  (consl:log message)\n  value)\n(func announce-number :args (:string message :number value) :returns :number :body\n  (consl:log message)\n  value)\n(func add-scans :args (:number current :number extra) :returns :number :body\n  (+ current extra))\n\n(reset! progress\n  (if dispatch-now\n    (announce-text \"Dispatch branch selected\" \"in transit\")\n    (announce-text \"Hold branch selected\" \"queued\")))\n(consl:log \"progress\" (express progress))\n\n(set! shipment:status\n  (if use-courier\n    (announce-text \"Courier option selected\" \"delivered\")\n    (announce-text \"Pickup option selected\" \"awaiting collection\")))\n(consl:log \"shipment\" shipment:status)\n\n(set-symbol! shipment destination-key\n  (if use-locker\n    (announce-text \"Locker option selected\" \"Locker 12\")\n    (announce-text \"Counter option selected\" \"Main desk\")))\n(consl:log \"destination\" (get shipment destination-key))\n\n(swap! scans add-scans\n  (if add-bonus\n    (announce-number \"Bonus scan selected\" 3)\n    (announce-number \"No bonus selected\" 0)))\n(consl:log \"scans\" (express scans))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-locker-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-locker-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-locker-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nCounter option selected\ndestination Main desk\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-locker-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-locker-only-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-locker-only-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nCounter option selected\ndestination Main desk\nBonus scan selected\nscans 5\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-locker-only.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-locker-only.lykn: ok (20 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-locker-only-public.js"
+        ],
+        "code": 0,
+        "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nCounter option selected\ndestination Main desk\nBonus scan selected\nscans 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bonus-only",
+      "document": "/private/tmp/lykn-p03-a10.ibqxv6jL/s02/cdc/book/src/part3/chapter13/2-cells.md",
+      "block": 2,
+      "source": "(import \"@lykn/consl\" consl)\n\n(bind shipment (obj :status \"packed\"))\n(bind destination-key (Symbol \"destination\"))\n(bind progress (cell \"packed\"))\n(bind scans (cell 2))\n(bind dispatch-now true)\n(bind use-courier false)\n(bind use-locker true)\n(bind add-bonus false)\n\n(func announce-text :args (:string message :string value) :returns :string :body\n  (consl:log message)\n  value)\n(func announce-number :args (:string message :number value) :returns :number :body\n  (consl:log message)\n  value)\n(func add-scans :args (:number current :number extra) :returns :number :body\n  (+ current extra))\n\n(reset! progress\n  (if dispatch-now\n    (announce-text \"Dispatch branch selected\" \"in transit\")\n    (announce-text \"Hold branch selected\" \"queued\")))\n(consl:log \"progress\" (express progress))\n\n(set! shipment:status\n  (if use-courier\n    (announce-text \"Courier option selected\" \"delivered\")\n    (announce-text \"Pickup option selected\" \"awaiting collection\")))\n(consl:log \"shipment\" shipment:status)\n\n(set-symbol! shipment destination-key\n  (if use-locker\n    (announce-text \"Locker option selected\" \"Locker 12\")\n    (announce-text \"Counter option selected\" \"Main desk\")))\n(consl:log \"destination\" (get shipment destination-key))\n\n(swap! scans add-scans\n  (if add-bonus\n    (announce-number \"Bonus scan selected\" 3)\n    (announce-number \"No bonus selected\" 0)))\n(consl:log \"scans\" (express scans))",
+      "routes": [
+        {
+          "mode": "checked",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-bonus-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-bonus-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-bonus-only-checked.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nNo bonus selected\nscans 2\n",
+            "stderr": ""
+          }
+        },
+        {
+          "mode": "stripped",
+          "compile": {
+            "args": [
+              "compile",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-bonus-only.lykn",
+              "-o",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-bonus-only-stripped.js",
+              "--strip-assertions"
+            ],
+            "code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "runtime": {
+            "args": [
+              "run",
+              "--cached-only",
+              "--config",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+              "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-bonus-only-stripped.js"
+            ],
+            "code": 0,
+            "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nNo bonus selected\nscans 2\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "check": {
+        "args": [
+          "check",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-bonus-only.lykn"
+        ],
+        "code": 0,
+        "stdout": "",
+        "stderr": "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/fixtures/mutation-book-bonus-only.lykn: ok (20 top-level expressions)\n"
+      },
+      "public": {
+        "args": [
+          "run",
+          "--cached-only",
+          "--config",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/repair/cdc/source/project.json",
+          "/private/tmp/lykn-p03-a10.ibqxv6jL/s04a/cdc/target/accepted-mutation-book-bonus-only-public.js"
+        ],
+        "code": 0,
+        "stdout": "Dispatch branch selected\nprogress in transit\nPickup option selected\nshipment awaiting collection\nLocker option selected\ndestination Locker 12\nNo bonus selected\nscans 2\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

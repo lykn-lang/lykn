@@ -1,0 +1,138 @@
+(import "lang/mod.js" (lykn))
+(bind root (get Deno:args 0) cli (get Deno:args 1) deno (get Deno:args 2)
+      workspace (get Deno:args 3) phase (get Deno:args 4)
+      cases #a() results #a() failures #a() decoder (new TextDecoder))
+(func add :args (:string id :string source :string output :boolean broken) :body
+  (cases:push (obj :id id :source source :output output :before-broken broken)))
+(func mutation :args (:string kind :string value) :body
+  (cond ((= kind "reset") (template "(reset! holder " value ")"))
+        ((= kind "set") (template "(set! holder:value " value ")"))
+        ((= kind "symbol") (template "(set-symbol! holder key " value ")"))
+        (:else (template "(swap! holder updater " value ")"))))
+(func initial :args (:string kind) :body
+  (template "(bind trace (array) holder " (? (or (= kind "reset") (= kind "swap")) "(cell 0)" "(obj :value 0)") ")\n"
+    (? (= kind "symbol") "(bind key (Symbol \"value\"))\n(set-symbol! holder key 0)\n" "")
+    "(func updater :args (:number current :number extra) :body (+ current extra))\n"))
+(func read-value :args (:string kind) :body
+  (cond ((or (= kind "reset") (= kind "swap")) "(express holder)")
+        ((= kind "set") "holder:value") (:else "(get holder key)")))
+(func finish :args (:string kind) :body
+  (template "(console:log (trace:join \",\"))\n(console:log " (read-value kind) ")\n"))
+(for-of kind #a("reset" "set" "symbol" "swap")
+  (bind prefix (initial kind) suffix (finish kind))
+  (for-of pick #a(true false)
+    (add (template kind "-if-" pick)
+      (template prefix (mutation kind (template "(if " pick " (do (trace:push \"then\") 7) (do (trace:push \"else\") 9))")) "\n" suffix)
+      (? pick "then\n7\n" "else\n9\n") true))
+  (add (template kind "-do") (template prefix (mutation kind "(do (trace:push \"do\") 7)") "\n" suffix) "do\n7\n" true)
+  (add (template kind "-let") (template prefix (mutation kind "(let (next 7) (trace:push \"let\") next)") "\n" suffix) "let\n7\n" true)
+  (add (template kind "-nested")
+    (template prefix (mutation kind "(if true (let (next 7) (trace:push \"nested\") next) (do (trace:push \"skipped\") 9))") "\n" suffix)
+    "nested\n7\n" true)
+  (add (template kind "-shadow")
+    (template prefix (mutation kind "(let (holder (obj :value 7) key \"inner\") (trace:push key) holder:value)") "\n" suffix)
+    "inner\n7\n" true)
+  (add (template kind "-already-value-context")
+    (template prefix "(bind result " (mutation kind "(if true (do (trace:push \"chosen\") 7) 9)") ")\n"
+      "(console:log result)\n" suffix)
+    "7\nchosen\n7\n" false)
+  (add (template kind "-selected-throw")
+    (template prefix "(try " (mutation kind "(if true (do (trace:push \"throw\") (throw (new Error \"stop\"))) 7)")
+      " (catch error (console:log error:message)))\n" suffix)
+    "stop\nthrow\n0\n" true)
+  (add (template kind "-skipped-throw")
+    (template prefix (mutation kind "(if false (throw (new Error \"stop\")) (do (trace:push \"safe\") 7))") "\n" suffix)
+    "safe\n7\n" true)
+  (add (template kind "-async-if")
+    (template prefix (mutation kind "(if true (await (Promise:resolve 7)) 9)") "\n" suffix)
+    "\n7\n" true)
+  (add (template kind "-async-let")
+    (template prefix (mutation kind "(let (next (await (Promise:resolve 7))) (trace:push \"await\") next)") "\n" suffix)
+    "await\n7\n" true)
+  (add (template kind "-async-body")
+    (template prefix "(bind apply (async (fn () " (mutation kind "(if true (await (Promise:resolve 7)) 9)") " 0)))\n(await (apply))\n" suffix)
+    "\n7\n" true)
+  (add (template kind "-async-rejection")
+    (template prefix "(try " (mutation kind "(if true (await (Promise:reject (new Error \"async-stop\"))) 7)")
+      " (catch error (console:log error:message)))\n" suffix)
+    "async-stop\n\n0\n" true)
+  (add (template kind "-async-skipped-rejection")
+    (template prefix (mutation kind "(if false (await (Promise:reject (new Error \"skip\"))) 7)") "\n" suffix)
+    "\n7\n" true))
+(add "set-receiver-before-value-once"
+  "(bind trace (array) leaf (obj :value 0) root (obj))\n(func locate :args () :body (trace:push \"receiver\") leaf)\n(Object:define-property root \"child\" (obj :get locate))\n(set! root:child:value (do (trace:push \"value\") 7))\n(console:log (trace:join \",\"))\n(console:log leaf:value)\n"
+  "receiver,value\n7\n" true)
+(add "symbol-object-key-value-once"
+  "(bind trace (array) holder (obj) key (Symbol \"value\"))\n(set-symbol! (do (trace:push \"object\") holder) (do (trace:push \"key\") key) (do (trace:push \"value\") 7))\n(console:log (trace:join \",\"))\n(console:log (get holder key))\n"
+  "object,key,value\n7\n" true)
+(add "symbol-object-if"
+  "(bind holder (obj) key (Symbol \"value\"))\n(set-symbol! (if true holder (obj)) key 7)\n(console:log (get holder key))\n"
+  "7\n" true)
+(bind object-if (get cases (- cases:length 1)))
+(set! object-if:before-error "TypeError: number 7 is not iterable")
+(add "symbol-key-if"
+  "(bind holder (obj) key (Symbol \"value\"))\n(set-symbol! holder (if true key (Symbol \"other\")) 7)\n(console:log (get holder key))\n"
+  "7\n" true)
+(add "symbol-async-object-key"
+  "(bind holder (obj) key (Symbol \"value\"))\n(set-symbol! (if true (await (Promise:resolve holder)) (obj)) (if true (await (Promise:resolve key)) (Symbol \"other\")) 7)\n(console:log (get holder key))\n"
+  "7\n" true)
+(add "symbol-key-throw-skips-value"
+  "(bind trace (array) holder (obj) key (Symbol \"value\"))\n(set-symbol! holder key 0)\n(try (set-symbol! (do (trace:push \"object\") holder) (if true (do (trace:push \"key\") (throw (new Error \"key\"))) key) (do (trace:push \"value\") 7)) (catch error (console:log error:message)))\n(console:log (trace:join \",\"))\n(console:log (get holder key))\n"
+  "key\nobject,key\n0\n" true)
+(bind descriptor-prefix "(bind trace (array) backing (obj :value 0) holder (cell 0))\n(func read :args () :body (trace:push \"read\") backing:value)\n(func write :args (:number next) :body (trace:push \"write\") (set! backing:value next))\n(Object:define-property holder \"value\" (obj :get read :set write :configurable true))\n"
+      descriptor-finish "(console:log (trace:join \",\"))\n(console:log backing:value)\n"
+      updater "(func updater :args (:number current :number first :number second) :body (trace:push \"call\") (+ current first second))\n")
+(add "reset-setter-after-value-once"
+  (template descriptor-prefix "(reset! holder (do (trace:push \"value\") 7))\n" descriptor-finish)
+  "value,write\n7\n" true)
+(add "swap-function-current-extras-once"
+  (template descriptor-prefix updater "(swap! holder (do (trace:push \"function\") updater) (if true (do (trace:push \"first\") 3) 8) (let (extra 4) (trace:push \"second\") extra))\n" descriptor-finish)
+  "function,read,first,second,call,write\n7\n" true)
+(add "swap-first-extra-throw"
+  (template descriptor-prefix updater "(try (swap! holder (do (trace:push \"function\") updater) (if true (do (trace:push \"first\") (throw (new Error \"arg\"))) 3) (do (trace:push \"second\") 4)) (catch error (console:log error:message)))\n" descriptor-finish)
+  "arg\nfunction,read,first\n0\n" true)
+(add "swap-updater-throw"
+  (template descriptor-prefix "(func updater :args (:number current :number first :number second) :body (trace:push \"call\") (throw (new Error \"update\")))\n"
+    "(try (swap! holder (do (trace:push \"function\") updater) (do (trace:push \"first\") 3) (do (trace:push \"second\") 4)) (catch error (console:log error:message)))\n" descriptor-finish)
+  "update\nfunction,read,first,second,call\n0\n" true)
+(add "swap-function-if"
+  "(bind holder (cell 0))\n(func updater :args (:number current :number extra) :body (+ current extra))\n(swap! holder (if true updater updater) 7)\n(console:log (express holder))\n"
+  "7\n" true)
+(add "grouped-set-throw-retains-completed-write"
+  "(bind trace (array) holder (obj :a 0 :b 0))\n(try (multi-set! ((holder:a (do (trace:push \"a\") 1)) (holder:b (if true (throw (new Error \"stop\")) 2)) (holder:a (do (trace:push \"never\") 3)))) (catch error (console:log error:message)))\n(console:log (trace:join \",\"))\n(console:log holder:a holder:b)\n"
+  "stop\na\n1 0\n" false)
+(add "grouped-swap-throw-retains-completed-write"
+  "(bind trace (array) first (cell 0) second (cell 0))\n(func add :args (:number current :number extra) :body (trace:push \"add\") (+ current extra))\n(func fail :args (:number current :number extra) :body (trace:push \"fail\") (throw (new Error \"stop\")))\n(try (multi-swap! ((first add (if true 1 2)) (second fail 4) (first add 9))) (catch error (console:log error:message)))\n(console:log (trace:join \",\"))\n(console:log (express first) (express second))\n"
+  "stop\nadd,fail\n1 0\n" false)
+(func demand :args (:boolean ok :string message) :body (if (not ok) (failures:push message)))
+(func run :args (:string file :array args) :body
+  (bind child (new Deno:Command file (obj :args args :cwd workspace :stdout "piped" :stderr "piped")) observed (child:output-sync))
+  (obj :args args :code observed:code :stdout (decoder:decode observed:stdout) :stderr (decoder:decode observed:stderr)))
+(for-of item cases
+  (bind path (template root "/fixtures/mutation-" item:id ".lykn") prefix (template root "/target/" phase "-" item:id)
+        row (obj :id item:id :source item:source :before_broken item:before-broken :routes #a()))
+  (Deno:write-text-file-sync path item:source)
+  (bind checked (run cli #a("check" path))) (set! row:check checked)
+  (demand (= checked:code 0) (template item:id " check"))
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-" mode ".js") args #a("compile" path "-o" output))
+    (if (= mode "stripped") (args:push "--strip-assertions"))
+    (bind built (run cli args) route (obj :mode mode :compile built))
+    (demand (= built:code 0) (template item:id " " mode " compile"))
+    (if (= built:code 0)
+      (do
+        (bind runtime (run deno #a("run" "--no-config" output))) (set! route:runtime runtime)
+        (if (and (= phase "before") item:before-broken)
+          (demand (and (= runtime:code 1) (runtime:stderr:includes (? item:before-error item:before-error "SyntaxError"))) (template item:id " " mode " predecessor emission failure"))
+          (demand (and (= runtime:code 0) (= runtime:stdout item:output)) (template item:id " " mode " exact output")))))
+    (row:routes:push route))
+  (try
+    (bind output (template prefix "-public.js")) (Deno:write-text-file-sync output (lykn item:source))
+    (bind runtime (run deno #a("run" "--no-config" output))) (set! row:public runtime)
+    (demand (and (= runtime:code 0) (= runtime:stdout item:output)) (template item:id " Public exact output"))
+    (catch error (set! row:public-error error:message) (failures:push (template item:id " Public compile"))))
+  (results:push row))
+(Deno:write-text-file-sync (template root "/target/" phase "-mutations.json")
+  (JSON:stringify (obj :cases cases:length :failures failures :results results) null 2))
+(console:log phase "mutation cases" cases:length "failed assertions" failures:length)
+(if (> failures:length 0) (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))

@@ -1,0 +1,6 @@
+(bind root (get Deno:args 0) book (get Deno:args 1) lang (get Deno:args 2)
+      units #a())
+(for-of path #a((template book "/src/part3/chapter13/2-cells.md") (template lang "/docs/guides/00-lykn-surface-forms.md"))
+  (units:push (obj :id path :source (Deno:read-text-file-sync path) :html false :fence_tags #a("lisp" "lykn" "text"))))
+(Deno:write-text-file-sync (template root "/target/mutation-book-doc-request.json")
+  (JSON:stringify (obj :report_path (template root "/target/mutation-book-doc-report.json") :units units) null 2))

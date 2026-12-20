@@ -2704,3 +2704,8 @@ correctly. Reproduced on S04 and the S05 draft. Value positions in
 `set!`, `set-symbol!` and `swap!` share the failure. Both grouped
 mutation controls run correctly. Hold new escape decisions until this
 has a verified repair. Keep D-2612-RSET and D-2612-LTHR separate.
+
+2026-12-20 · [Resolved locally by S04a](../project03-language-evolution/arc10-adt-subject-evidence/slice04a-mutation-value-emission/closing-report.md)
+on compiler `e699e8ee`. The 42 cross-route outcomes, 69 mutation
+challenges and isolated composition with the held S05 change all pass.
+The original witness prints 17 then 41. Delivery remains separate.

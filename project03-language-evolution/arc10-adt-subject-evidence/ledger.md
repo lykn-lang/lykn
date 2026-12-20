@@ -7,8 +7,8 @@
 | AE-02 | Naming a safe constructor preserves family checks | S02 direct/bind/group/let chains, shadowing and stale-evidence negatives, whole-family diagnostics in retained positions and both modes | [done locally](slice02-immutable-local-bindings/closing-report.md) |
 | AE-03 | Stable qualified singletons participate | S03 frozen owner/case evidence against legacy, foreign and copied controls | [done locally](slice03-qualified-singletons/closing-report.md) |
 | AE-04 | Joins respect normal flow | S04 same-owner, mixed, abrupt, deferred and effectful branch controls | [done locally](slice04-same-owner-joins/closing-report.md) |
-| AE-04a | Mutation values emit executable JavaScript | [MV-01–05](slice04a-mutation-value-emission/ledger.md), keep the original S05 witness | open |
-| AE-05 | Mutable aliases never manufacture evidence | S05 mutation/escape and validation controls separating family, tag and payload. Hand off PA-03/06 and PG-07 | [held on D-2612-MVAL](slice05-mutation-and-escape/dispatch-gate.md) |
+| AE-04a | Mutation values emit executable JavaScript | [MV-01–05](slice04a-mutation-value-emission/ledger.md), keep the original S05 witness | [done locally](slice04a-mutation-value-emission/closing-report.md) |
+| AE-05 | Mutable aliases never manufacture evidence | S05 mutation/escape and validation controls separating family, tag and payload. Hand off PA-03/06 and PG-07 | [resumed](slice05-mutation-and-escape/cc-prompt-iteration01.md) |
 | AE-06 | Supported routes agree | S06 native, Public, staged, embedded, macro and actual browser decisions, runtime, build/dist and budget | open |
 | AE-07 | Existing callers and readers can migrate | Each production slice inventories new diagnostics, resolves each owned change and verifies paired Book/guide changes. Reconcile integrated tips, independent checks and remaining owners at arc close. | open |
 

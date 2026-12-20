@@ -1,0 +1,14 @@
+{
+  "before": 981,
+  "after": 982,
+  "retained": 981,
+  "removed": [],
+  "added": [
+    {
+      "id": "book/src/part3/chapter13/2-cells.md#2",
+      "index": 680,
+      "kind": "run",
+      "exit": 0
+    }
+  ]
+}
