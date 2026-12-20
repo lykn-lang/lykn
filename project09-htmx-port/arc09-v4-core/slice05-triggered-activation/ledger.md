@@ -233,3 +233,17 @@ Independent preissue design review found no remaining material contradiction.
 Actual source/lint/build/emitted/real-protocol and frozen14-row materialization
 review precede root-only fresh four-mode IAB. This is initial planned proof,
 not a correction-cap reset. All RF/VC and later gates remain OPEN.
+
+Iteration16 backend component is independently accepted.
+[Checkpoint](artifacts/timed-load-backend-component-checkpoint.md) and
+[CRC](artifacts/timed-load-backend-component-crc.md) bind the real
+corrected HTTP protocol: 29 normal positives plus one held failure-retirement
+arrival, 42 attempts/30 arrivals across 16 runs. All nine bad app inputs
+returned 422, with held/state/malformed/repeat predicates preserved.
+The first header-negative key defect and incomplete historical byte/HTTP
+retention are [disclosed](artifacts/timed-load-backend-initial-evidence-limit.md).
+Current tested source/emission byte images and actual raw captures are archived.
+This is backend-only acceptance from the authorized source worktree's
+initial unreturned fixture overlay on 29588dc9. Host completion, fresh
+seven-file/normal-build/served-linkage readiness, all four real browser
+modes and every RF/VC/final obligation remain OPEN. No cap is reset.
