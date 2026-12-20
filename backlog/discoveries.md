@@ -2571,3 +2571,16 @@ typed/async subclass diagnosis. A3-04 remains open; its concrete reentry require
 this exact input/lexical negatives and a bounded source/Book assignment before
 any wider repair claim. P12 keeps calls/assertions and its current proof; no
 suppression, Book-runtime change or broader compiler work is authorized here.
+
+## D-2612-QLTM — native statement let can select the wrong qualified arm
+
+2026-12-19 · **Kind** bug · **Guess** high, silent incorrect result ·
+**How found** CDC review and independent release probes · **Status** open.
+At lang release/0.6.x 746202ca a statement-position surface let containing
+a complete qualified match on Beta prints the Alpha result in both native
+modes when another use activates the namespace. A wildcard also loses.
+Without the outer use the namespace can be absent. Strict Public selects
+correctly. See the [pinned inputs and replay](../project03-language-evolution/arc10-adt-subject-evidence/slice01-evidence-model-and-census/artifacts/statement-let.md).
+Project03 Arc10 AE-02 must resolve this prerequisite before accepting
+scoped transfer. Project11 parametric tests must distinguish wrong dispatch
+from missing static evidence. No claim of a general let failure.

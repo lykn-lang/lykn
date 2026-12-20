@@ -9,3 +9,11 @@
 | AE-05 | Mutable aliases never manufacture evidence | S05 mutation/escape and validation controls separating family, tag and payload. Hand off PA-03/06 and PG-07 | open |
 | AE-06 | Supported routes agree | S06 native, Public, staged, embedded, macro and actual browser decisions, runtime, build/dist and budget | open |
 | AE-07 | Existing callers and readers can migrate | Each production slice inventories new diagnostics, resolves each owned change and verifies paired Book/guide changes. Reconcile integrated tips, independent checks and remaining owners at arc close. | open |
+
+### 2026-12-19 · Native scoped dispatch prerequisite
+
+[D-2612-QLTM](slice01-evidence-model-and-census/artifacts/statement-let.md)
+blocks AE-02. Replay complete, wildcard, payload and scope controls in
+both native modes against strict Public before enabling new diagnostics.
+Preserve the separate pre-fix and post-repair census. AE-01 investigation
+continues. No emission fix or expanded enforcement is implied by the finding.

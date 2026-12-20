@@ -1,0 +1,2 @@
+(type Choice (Alpha :number value) (Beta :number value))
+(console:log (let (v (Choice:Beta 29)) (match v ((Choice:Alpha n) n) ((Choice:Beta n) n))))
