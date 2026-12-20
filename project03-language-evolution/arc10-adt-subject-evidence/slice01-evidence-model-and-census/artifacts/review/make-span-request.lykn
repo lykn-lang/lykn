@@ -1,0 +1,6 @@
+(bind root (get Deno:args 0)
+      source-path (template root "/fixtures/census-macro-span-shadow.lykn"))
+(Deno:write-text-file-sync (template root "/target/span-request.json")
+  (JSON:stringify (obj :report_path (template root "/target/span-report.json")
+    :units #a((obj :id "macro-span-shadow" :source_path source-path
+      :source (Deno:read-text-file-sync source-path))))))

@@ -1,0 +1,5 @@
+(bind values #a((obj :root 1 :path #a(2))))
+(console:log
+  (values:map
+    (fn (:any site)
+      (obj :root site:root :path site:path))))

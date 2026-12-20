@@ -1,0 +1,14 @@
+;; Reuse the real extractor's frozen blocks, changing only source-context roots.
+(bind root (get Deno:args 0)
+      original (get Deno:args 1)
+      extraction (JSON:parse (Deno:read-text-file-sync (template original "/target/population-doc-report.json")))
+      baseline (JSON:parse (Deno:read-text-file-sync (template original "/target/source-cli.json"))))
+(for-of document extraction:units
+  (if (document:id:starts-with (template baseline:source_root "/"))
+    (set! document:id (template root "/release/" (document:id:slice (+ baseline:source_root:length 1))))
+    (do
+      (bind offset (document:id:index-of "/src/"))
+      (if (< offset 0) (throw (new Error (template "Unexpected Book context " document:id))))
+      (set! document:id (template root "/book" (document:id:slice offset))))))
+(Deno:write-text-file-sync (template root "/target/population-doc-report.json") (JSON:stringify extraction))
+(console:log "context roots remapped for" extraction:units:length "real extracted documents")

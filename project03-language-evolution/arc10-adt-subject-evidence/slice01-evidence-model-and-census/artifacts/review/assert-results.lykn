@@ -1,0 +1,50 @@
+;; Assert the independently specified observable outcomes of replay.lykn.
+(bind root (get Deno:args 0)
+      rows (JSON:parse (Deno:read-text-file-sync (template root "/target/summary.json")))
+      failures #a()
+      unmatched #a("Beta-direct-missing" "Beta-bind-missing" "Beta-alias-missing"
+        "Beta-group-missing" "Beta-let-missing" "copied-value" "foreign-tag"
+        "shadow-value" "two-owner-bound" "two-owner-fresh" "foreign-inner-scope"
+        "guarded-alias" "legacy-foreign-tag"))
+
+(func demand :args (:boolean condition :string message) :body
+  (if (not condition) (failures:push message)))
+
+(demand (= rows:length 42) "42 independent fixture rows are required")
+(for-of row rows
+  (demand (= row:check row:expected-native) (template row:name " check phase"))
+  (demand (= row:public-compile 0) (template row:name " current strict Public compiles"))
+  (bind should-fail? (or (unmatched:includes row:name) (= row:name "tag-write"))
+        expected-runtime (? should-fail? 1 0)
+        expected-output (? (= row:name "root-alias-missing") ""
+          (? (= row:name "legacy-mutated-tag") "0\n" "17\n")))
+  (demand (= row:public-run expected-runtime) (template row:name " Public runtime phase"))
+  (if (unmatched:includes row:name)
+    (demand (row:public-stderr:includes "Error: match: no matching pattern")
+      (template row:name " Public unmatched message")))
+  (if (= row:name "tag-write")
+    (demand (row:public-stderr:includes "TypeError: Cannot assign to read only property 'tag'")
+      "Public stable tag property"))
+  (if (and (not should-fail?) (!= row:name "payload-write"))
+    (demand (= row:public-stdout expected-output) (template row:name " Public selected output")))
+  (for-of emission row:emissions
+    (demand (= emission:compile row:expected-native) (template row:name " native " emission:mode " compile phase"))
+    (if (= emission:compile 0)
+      (do
+        (demand (= emission:run expected-runtime) (template row:name " native " emission:mode " runtime phase"))
+        (if (unmatched:includes row:name)
+          (demand (emission:stderr:includes "Error: match: no matching pattern")
+            (template row:name " native unmatched message")))
+        (if (= row:name "tag-write")
+          (demand (emission:stderr:includes "TypeError: Cannot assign to read only property 'tag'")
+            (template "native " emission:mode " stable tag property")))
+        (if (= row:name "payload-write")
+          (do
+            (demand (emission:stdout:starts-with "new\ntrue false") "shared payload remains writable")
+            (demand (emission:stdout:includes "writable: false") "qualified tag descriptor stable")
+            (demand (emission:stdout:includes "writable: true") "qualified payload descriptor writable")))
+        (if (and (not should-fail?) (!= row:name "payload-write"))
+          (demand (= emission:stdout expected-output) (template row:name " native selected output")))))))
+(if (> failures:length 0)
+  (do (console:log (JSON:stringify failures null 2)) (Deno:exit 1)))
+(console:log "42 current acceptance/runtime controls verified across native check, both emissions and strict Public")

@@ -2104,6 +2104,13 @@ verify grouping without involving generators.
   Establish intended object-expression/function-body lowering and exact backend
   applicability with real receipts before repair; retain original-input caveat.
 
+2026-12-19 · Arc10 S01 adds a [typed one-argument control](../project03-language-evolution/arc10-adt-subject-evidence/slice01-evidence-model-and-census/artifacts/review/review-note-typed-arrow-object.md).
+At native release/0.6.x 746202ca the object-returning callback in a map
+compiles but Deno 2.9.6 rejects the unparenthesized output at 2:55.
+CDC and arbiter reproduced this independently. Keep the original
+zero-argument observation and the new typed example distinct. The
+diagnosis and repair remain open outside the ADT work.
+
 ## Full-stack intake — 2026-12-16
 
 From Mycelium Project07, planning commit `c578864`. Native lang baseline:

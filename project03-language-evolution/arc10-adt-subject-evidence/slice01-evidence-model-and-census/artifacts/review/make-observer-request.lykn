@@ -1,0 +1,35 @@
+;; Independent fixtures for the real post-expansion native observer.
+(bind root (get Deno:args 0)
+      units #a()
+      family "(type Choice (Alpha :number value) (Beta :number value))\n"
+      controls #a(
+        #a("namespace-param-shadow"
+          "(type Choice (Alpha :number value) (Beta :number value))\n(func inspect :args (:object Choice) :body (bind x (Choice:Alpha 17)) (match x (_ 0)))\n")
+        #a("namespace-local-alias"
+          "(type Choice (Alpha :number value) (Beta :number value))\n(func inspect :args () :body (bind C Choice) (bind x (C:Alpha 17)) (console:log (match x ((Choice:Alpha n) n) ((Choice:Beta n) n))))\n(inspect)\n")
+        #a("namespace-let-shadow"
+          "(type Choice (Alpha :number value) (Beta :number value))\n(let (Choice (obj :Alpha (fn (:number n) (obj :value n)))) (bind x (Choice:Alpha 17)) (match x (_ 0)))\n")
+        #a("pattern-shadow"
+          "(type Choice (Alpha :number value) (Beta :number value))\n(bind x (Choice:Alpha 17))\n(console:log (match 0 (x (match x (_ 0)))))\n")
+        #a("raw-mutable"
+          "(type Choice (Alpha :number value) (Beta :number value))\n(kernel:let x (Choice:Alpha 17))\n(set! x (obj :tag \"Other\"))\n(console:log (match x (_ 0)))\n")
+        #a("same-spelling-two-bindings"
+          "(type Choice (Alpha :number value) (Beta :number value))\n(bind x (Choice:Alpha 17))\n(console:log (let (x (obj :value 99)) (match x (_ 0))))\n(console:log (match x ((Choice:Alpha n) n) ((Choice:Beta n) n)))\n")
+        #a("deferred-shadow"
+          "(type Choice (Alpha :number value) (Beta :number value))\n(bind x (Choice:Alpha 17))\n(func outer :args () :body (func inner :args () :body (match x (_ 0))) (bind x (obj :value 99)) (inner))\n(outer)\n")))
+
+(for-of pair controls
+  (bind name (get pair 0)
+        source (get pair 1)
+        path (template root "/fixtures/census-" name ".lykn"))
+  (Deno:write-text-file-sync path source))
+
+(for-of entry (Deno:read-dir-sync (template root "/fixtures"))
+  (if (and entry:is-file (entry:name:ends-with ".lykn"))
+    (do
+      (bind path (template root "/fixtures/" entry:name))
+      (units:push (obj :id entry:name :source_path path :source (Deno:read-text-file-sync path))))))
+(units:push (obj :id "native-region-suite" :builtin "region-suite"))
+(Deno:write-text-file-sync (template root "/target/cdc-native-request.json")
+  (JSON:stringify (obj :report_path (template root "/target/cdc-native-report.json") :units units) null 2))
+(console:log "independent native request units" units:length)

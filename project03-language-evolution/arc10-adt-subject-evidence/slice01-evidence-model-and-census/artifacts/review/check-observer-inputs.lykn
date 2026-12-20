@@ -1,0 +1,18 @@
+(bind root (get Deno:args 0)
+      native (get Deno:args 1)
+      request (JSON:parse (Deno:read-text-file-sync (template root "/target/cdc-native-request.json")))
+      decoder (new TextDecoder)
+      rows #a())
+(for-of unit request:units
+  (if unit:source_path
+    (do
+      (bind child (new Deno:Command native
+        (obj :args #a("check" unit:source_path) :cwd (template root "/release")
+          :stdout "piped" :stderr "piped")))
+      (bind outcome (child:output-sync))
+      (bind row (obj :id unit:id :code outcome:code
+        :stdout (decoder:decode outcome:stdout) :stderr (decoder:decode outcome:stderr)))
+      (rows:push row)
+      (if (unit:id:starts-with "census-") (console:log unit:id row:code row:stderr)))))
+(Deno:write-text-file-sync (template root "/target/cdc-native-cli.json") (JSON:stringify rows null 2))
+(console:log "sealed native CLI input receipts" rows:length)
