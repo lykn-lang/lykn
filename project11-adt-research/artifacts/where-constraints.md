@@ -84,3 +84,7 @@ old producers and consumers. Pair a Chapter 10 lesson and Guide 05 with
 the chosen feature. [Arc03](../arc03-parametric-type-contract/arc-plan.md)
 and [Arc05](../arc05-parametric-callables-and-modules/arc-plan.md) retain
 their unconstrained first delivery unless explicitly rescoped.
+
+For the reader's version, follow the [Chapter 10 draft receipt](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md)
+to “When ‘Any T’ Is Too Generous”. Revisit the explicit comparison in
+`maximum-by` before adopting implicit ordering.

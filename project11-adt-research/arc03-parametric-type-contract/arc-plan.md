@@ -2,12 +2,19 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "0.8"
+version: "0.9"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
+
+2026-12-20. [S03 design return](slice03-callable-relationships-and-gradual-boundaries/closing-report.md)
+proposes a named generic head, exact first-delivery callback relationships
+and separate mutation rules. Review these before S04. Carry
+[D-2612-FHED](slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md)
+and D-2612-RLST into the migration plan. The [Book preview](slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md)
+is private. No compiler, package or release work was authorized.
 
 2026-12-20. The operator accepted [Option A and typed bind](slice02-type-constructors-and-parameters/artifacts/syntax-decision.md).
 [S03](slice03-callable-relationships-and-gradual-boundaries/slice-plan.md)
@@ -121,6 +128,7 @@ in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
 
+- 2026-12-20 v0.9 — Present the callable proposal, binder panic and Chapter 10 preview.
 - 2026-12-20 v0.8 — Accept PT-02 and open S03 with a private Book companion.
 - 2026-12-20 v0.7 — Record S02 design review and D-2612-RLST migration ownership.
 
