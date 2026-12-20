@@ -2,11 +2,17 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice02-type-constructors-and-parameters
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # Type constructors and parameter binding
+
+2026-12-20 v1.1. [Design investigation complete](closing-report.md).
+The [independent review](cdc-verification.md) covers TC-01–04 at
+`9fb8ee0c`. Language adoption remains open. No implementation began.
+
+## Original scope · v1.0
 
 2026-12-20. Start from the [S01 controls](../slice01-current-types-and-consumer-witnesses/closing-report.md)
 and [promoted local proof](../../../project03-language-evolution/arc10-adt-subject-evidence/artifacts/promotion-receipt.md).

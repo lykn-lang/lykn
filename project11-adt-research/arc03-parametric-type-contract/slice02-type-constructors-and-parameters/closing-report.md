@@ -1,4 +1,53 @@
-# Proposed close · Slice 02 type constructors and parameters
+# Type constructors and parameters
+
+2026-12-20. **Research complete. The language decision is open.**
+The [independent review](cdc-verification.md) accepted the evidence for
+[all four rows](ledger.md) at `9fb8ee0c`. See the [retrospective](cdc-retrospective.md).
+
+## Decision for the reader
+
+Where does the error type come from if this expression only constructs a
+success? The recommendation is to use an ordinary typed binding when the
+surrounding code cannot answer that question.
+
+```lisp
+;; Proposed syntax
+(type (Result T E)
+  (Ok :T value)
+  (Err :E error))
+
+(bind (:Result :number :string) answer (Result:Ok 42))
+```
+
+Here the answer is a number on success and a string on failure. The
+binding tells us what `42` cannot. If the same expression also has an
+alternative `(Result:Err "missing")`, the two branches together supply
+both arguments. A throw supplies neither. Leaving the error type
+unresolved should produce a diagnostic that names E and shows the
+binding above. No implicit `:any` or later use fills the gap.
+
+* [Syntax and precedents](artifacts/precedents.md) explain the choice of
+  annotation slots and the cost of adding a new expression keyword.
+* [The contract](artifacts/contract.md) defines lexical parameters, full
+  application, substitution, regular recursion and nominal identity.
+* [The 24 proposed outcomes](artifacts/construction-matrix.md) cover four
+  cases in six contexts. They describe expected future behavior.
+* [Release probes](artifacts/release-controls.md) and [independent
+  checks](artifacts/independent/replay.md) cover 23 existing inputs and
+  four additional controls. D-2612-RLST records the current native and
+  Public disagreement for unsupported list-shaped returns.
+* [Delivery](artifacts/delivery.md) assigns checks, paired lessons and
+  explicit limits. PT-02 awaits operator review. PT-03–07 remain open.
+
+## Historical contributor proposal · 9fb8ee0c
+
+The following return predates integration and independent acceptance.
+Its references to outstanding evidence describe that earlier checkpoint.
+
+<details>
+<summary>Original proposal and delivery notes</summary>
+
+### Proposed close · Slice 02 type constructors and parameters
 
 **Draft for planning integration · 2026-12-20.** This is a design return,
 not an accepted language decision or an implementation close. The assigned
@@ -71,3 +120,5 @@ Do not broaden this recommendation to higher kinds, higher ranks, GADTs,
 type classes, whole-program inference, arbitrary inline ascription, or
 implicit generalization of unrelated bindings without a concrete consumer
 and reviewed scope change.
+
+</details>

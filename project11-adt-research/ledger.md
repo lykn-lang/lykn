@@ -1,7 +1,13 @@
 # Project11 verification ledger
 
+2026-12-20 v1.28. [Arc03 S02](arc03-parametric-type-contract/slice02-type-constructors-and-parameters/closing-report.md)
+supplies design evidence for AD-06 and the future AD-07 checks.
+PT-02 awaits the language decision. D-2612-RLST travels with PA-01/03/04.
+The current release probes exercise only existing behavior. No project
+criterion closes on a proposed syntax or an expected output.
+
 2026-12-20 v1.27. [Arc10 composition](../project03-language-evolution/arc10-adt-subject-evidence/slice06-public-parity/artifacts/accepted/composition.md)
-supplies the private nonparametric control for AD-04 and AD-06–09.
+supplies the promoted nonparametric control for AD-04 and AD-06–09.
 The paired Book examples distinguish a missing sibling from an undetermined
 subject. Repeat that distinction for generic instances and imported results.
 This does not close any Project11 row.
