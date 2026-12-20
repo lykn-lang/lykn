@@ -1,0 +1,3 @@
+(type Option (Some :number value) None)
+(bind (:Option :number) empty Option:None :number count 42)
+(console:log count)

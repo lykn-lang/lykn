@@ -1,0 +1,2 @@
+(func the :args (:number x :number y) :returns :number :body (+ x y))
+(console:log (the 40 2))

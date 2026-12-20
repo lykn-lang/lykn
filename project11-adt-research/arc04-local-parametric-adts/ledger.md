@@ -1,5 +1,11 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-20. D-2612-RLST is a PA-01/03/04 migration control.
+Replay [list and named returns](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/release-controls.md)
+with active and legacy owners, correct and wrong values, malformed
+annotations and all compiler routes. Record the compatibility decision
+before enforcement. Static rejection must survive assertion stripping.
+
 2026-12-20. Private compiler `29fd099b` and Book `5d259dc4` are the
 [S05 reference pair](../../project03-language-evolution/arc10-adt-subject-evidence/slice05-mutation-and-escape/closing-report.md).
 For PA-03, carry the resolved arguments through a completed immutable

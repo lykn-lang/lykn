@@ -1,0 +1,206 @@
+[
+  {
+    "name": "active-list-number",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/active-list-number.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"None\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected undefined, got number\n    throw new lyknIntrinsicTypeError0(\"absent: return value expected undefined, got \" + typeof result__gensym0);\n          ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/cdc/target/supplemental/active-list-number-public.js:89:11)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/cdc/target/supplemental/active-list-number-public.js:94:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "active-list-unbranded",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/active-list-unbranded.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Some\", value: \"wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Some\", value: \"wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Some\", value: \"wrong\" }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "active-named-unbranded",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/active-named-unbranded.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"None\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: absent: return 'return value' expected Option, got object\n      throw new lyknIntrinsicTypeError0(\"absent: return 'return value' expected Option, got \" + typeof result__gensym6);\n            ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/cdc/target/supplemental/active-named-unbranded-checked.js:29:13)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/cdc/target/supplemental/active-named-unbranded-checked.js:45:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Some\", value: \"wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"None\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected Option, got object\n        throw new lyknIntrinsicTypeError0(\"absent: return value expected Option, got \" + typeof adtAnnotationValue__gensym23);\n              ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/cdc/target/supplemental/active-named-unbranded-public.js:98:15)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/cdc/target/supplemental/active-named-unbranded-public.js:115:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "inactive-list-unbranded",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/inactive-list-unbranded.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Some\", value: \"wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Some\", value: \"wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Some\", value: \"wrong\" }\n",
+          "err": ""
+        }
+      }
+    ]
+  }
+]

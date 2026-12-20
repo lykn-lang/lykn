@@ -1,0 +1,4 @@
+(type Option (Some :number value) None)
+(type Other Wrong)
+(func absent :args () :returns (:Option :number) :body Other:Wrong)
+(console:log (absent))

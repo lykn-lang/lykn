@@ -1,0 +1,2 @@
+(bind :number size 40 :number offset 2)
+(console:log (+ size offset))

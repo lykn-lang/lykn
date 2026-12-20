@@ -1,0 +1,4 @@
+(type T Token)
+(type Envelope (Pack :T payload))
+(bind box (Envelope:Pack T:Token))
+(console:log box:payload:tag)
