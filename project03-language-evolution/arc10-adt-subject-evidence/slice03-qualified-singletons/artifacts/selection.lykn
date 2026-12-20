@@ -1,0 +1,12 @@
+(type Reading (Value :number amount) Missing)
+(type Record (Value :number amount) Missing)
+(func forward :args (:any input) :returns :any :body input)
+(bind family Reading none family:Missing copy none)
+(console:log (match copy
+  (Reading:Missing "same owner")
+  ((Reading:Value n) n)))
+(console:log (Object:is-frozen Reading) (Object:is-frozen none)
+             (Object:is none Reading:Missing) (Object:is copy Record:Missing))
+(console:log (match (forward Record:Missing)
+  (Reading:Missing "wrong owner")
+  (_ "different owner")))

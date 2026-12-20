@@ -18,6 +18,16 @@ Four previously inventoried direct member matches need particular attention. See
 
 ## Paired Book
 
+The [identity witness](artifacts/identity.lykn) is a preflight result.
+The new owner proof must reject its final wrong-owner arm even with
+a fallback. The [selection control](artifacts/selection.lykn) also checks
+runtime selection after an opaque call. The [shared case](artifacts/shared.lykn)
+tests two reads of the same frozen singleton via different paths. They
+are the same object, so either escape expires both existing proofs. A
+new read of the resolved frozen namespace may prove membership anew.
+The earlier alias stays unproved. Only the final match should reject.
+Other owners and other cases keep their separate identities.
+
 §§10.2 and 10.7. Teach the frozen singleton, its spelling as a value, and a complete and incomplete local match. Show why a same-named case on a second owner cannot match. Update guide 05 and any earlier statement now superseded.
 
 ## Acceptance
