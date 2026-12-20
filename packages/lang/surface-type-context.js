@@ -103,6 +103,27 @@ export function createSurfaceTypeContext() {
     if (sealed) throw new TypeError("surface type context is sealed");
   };
 
+  const definitelyAbrupt = (node) => {
+    if (node?.type !== "list" || node.values.length === 0 ||
+        node.values[0]?.binding === "ref" || isKernel(node)) return false;
+    const head = node.values[0]?.value;
+    if (head === "throw") return true;
+    if (head === "do" || head === "block") {
+      const body = node.values.slice(1);
+      return body.slice(0, -1).some(definitelyAbrupt) || definitelyAbrupt(body.at(-1));
+    }
+    if (head === "let") return node.values.slice(2).some(definitelyAbrupt);
+    if (head === "if" || head === "?") {
+      return node.values.length >= 4 && node.values.slice(2, 4).every(definitelyAbrupt);
+    }
+    if (head === "cond") {
+      const clauses = node.values.slice(1);
+      return clauses.length > 0 && clauses.at(-1)?.values?.[0]?.value === "else" &&
+        clauses.every((clause) => definitelyAbrupt(clause.values?.[1]));
+    }
+    return false;
+  };
+
   const makeRequest = (rawName, scope, metadata = {}) => {
     requireOpen();
     if (!isLexicalOwnerName(rawName) ||
@@ -239,6 +260,7 @@ export function createSurfaceTypeContext() {
       );
       else if (coreHead && (head === "do" || head === "block")) results = node.values.slice(-1);
       else if (coreHead && head === "let") {
+        if (definitelyAbrupt(node)) return tokens;
         const bindings = node.values[1];
         if (bindings?.type === "list" && bindings.values.length % 2 === 0) {
           let locals = new Map(localOrigins);
@@ -517,27 +539,6 @@ export function createSurfaceTypeContext() {
         for (const value of escapingValues) {
           recordExposure(value, scope, occurrence);
         }
-        const definitelyAbrupt = (node) => {
-          if (node?.type !== "list" || node.values.length === 0) return false;
-          const headNode = node.values[0];
-          if (headNode?.binding === "ref" || isKernel(node)) return false;
-          const head = headNode?.value;
-          if (head === "throw") return true;
-          if (head === "do" || head === "block") {
-            return node.values.slice(1, -1).some(definitelyAbrupt) ||
-              definitelyAbrupt(node.values.at(-1));
-          }
-          if (head === "let") return node.values.slice(2).some(definitelyAbrupt);
-          if (head === "if" || head === "?") {
-            return node.values.length >= 4 && node.values.slice(2, 4).every(definitelyAbrupt);
-          }
-          if (head === "cond") {
-            const clauses = node.values.slice(1);
-            return clauses.length > 0 && clauses.at(-1)?.values?.[0]?.value === "else" &&
-              clauses.every((clause) => definitelyAbrupt(clause.values?.[1]));
-          }
-          return false;
-        };
         const containsOccurrence = (node, target) => {
           if (node === target) return true;
           if (!node || typeof node !== "object") return false;
@@ -1034,19 +1035,13 @@ export function createSurfaceTypeContext() {
             clause?.type === "list" && clause.values[0]?.type === "keyword" &&
             clause.values[0].value === "else")) return null;
         } else if (coreHead && (head === "do" || head === "block")) {
-          const body = node.values.slice(1);
-          const definitelyAbrupt = (branch) => {
-            if (branch?.type !== "list" || branch.values[0]?.binding === "ref" || isKernel(branch)) return false;
-            const branchHead = branch.values[0]?.value;
-            return branchHead === "throw" || (["do", "block"].includes(branchHead) &&
-              branch.values.slice(1).some(definitelyAbrupt));
-          };
-          if (body.slice(0, -1).some(definitelyAbrupt)) return null;
+          if (definitelyAbrupt(node)) return null;
           const tail = node.values.at(-1);
           return tail ? originFor(tail, scope, seen, localOrigins) : null;
         } else if (coreHead && head === "throw") {
           return null;
         } else if (coreHead && head === "let") {
+          if (definitelyAbrupt(node)) return null;
           const bindings = node.values[1];
           if (bindings?.type !== "list" || bindings.values.length % 2 !== 0) return null;
           let locals = new Map(localOrigins);
@@ -1064,12 +1059,6 @@ export function createSurfaceTypeContext() {
         } else {
           return null;
         }
-        const definitelyAbrupt = (branch) => {
-          if (branch?.type !== "list" || branch.values[0]?.binding === "ref" || isKernel(branch)) return false;
-          const branchHead = branch.values[0]?.value;
-          return branchHead === "throw" || (["do", "block"].includes(branchHead) &&
-            branch.values.slice(1).some(definitelyAbrupt));
-        };
         const origins = branches.map((branch) => ({
           branch,
           origin: originFor(branch, scope, new Set(seen), localOrigins),

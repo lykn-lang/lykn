@@ -223,6 +223,69 @@ Deno.test("Public keeps capture, grouped mutation, branch, and guarded-owner bou
   }
 });
 
+Deno.test("abrupt let, do, and block tails do not erase retained owner evidence", () => {
+  const retainedLetAbruptTail = `(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value
+  (if true
+    (Reading:Value 17)
+    (let (stopped 0)
+      (throw (new Error "abort"))
+      Other:Missing)))
+(console:log (match value ((Reading:Value n) n)))`;
+  const deadDoTail = `(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value (if true (Reading:Value 17) (do (throw (new Error "abort")) Other:Missing)))
+(console:log (match value ((Reading:Value n) n)))`;
+  const deadBlockTail = `(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value (if true (Reading:Value 17) (block (throw (new Error "abort")) Other:Missing)))
+(console:log (match value ((Reading:Value n) n)))`;
+  const deadSameOwnerTail = `(type Reading (Value :number amount) Missing)
+(bind value (if true (Reading:Value 17)
+  (let (stopped 0) (throw (new Error "abort")) Reading:Missing)))
+(console:log (match value ((Reading:Value n) n)))`;
+  const liveForeignTail = `(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value (if true (Reading:Value 17) (let (stopped 0) Other:Missing)))
+(console:log (match value ((Reading:Value n) n)))`;
+  const liveUnknownTail = `(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value (if true (Reading:Value 17) (let (stopped 0) (unknown))))
+(console:log (match value ((Reading:Value n) n)))`;
+  const onlyThrowBody = `(type Reading (Value :number amount) Missing)
+(type Other Missing)
+(bind value (if true (Reading:Value 17)
+  (let (stopped 0) (throw (new Error "abort")))))
+(console:log (match value ((Reading:Value n) n)))`;
+
+  const rejected = [
+    ["retained let tail", retainedLetAbruptTail],
+    ["do tail", deadDoTail],
+    ["block tail", deadBlockTail],
+    ["same-owner let tail", deadSameOwnerTail],
+    ["throw-only let", onlyThrowBody],
+  ];
+  for (const compiler of [lykn, compileLykn]) {
+    for (const [label, source] of rejected) {
+      let failure;
+      try {
+        resetMacros();
+        compiler(source);
+      } catch (error) {
+        failure = error;
+      }
+      if (!failure?.message.includes("Reading:Missing")) {
+        throw new Error(`${label}: expected Reading:Missing, got ${failure?.message ?? "accept"}`);
+      }
+    }
+    resetMacros();
+    assertEquals(typeof compiler(liveForeignTail), "string");
+    resetMacros();
+    assertEquals(typeof compiler(liveUnknownTail), "string");
+  }
+});
+
 Deno.test("non-strict Public remains a separate raw compilation control", () => {
   const rawCompiler = (source) => lykn(source, { strict: false });
   assertEquals(typeof rawCompiler(directAnySource), "string");
