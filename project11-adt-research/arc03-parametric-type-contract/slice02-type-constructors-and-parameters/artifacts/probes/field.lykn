@@ -1,0 +1,2 @@
+(type Option (Some :number value) None)
+(type Envelope (Pack (:Option :number) payload))

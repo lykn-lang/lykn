@@ -1,0 +1,3 @@
+(type Option (Some :number value) None)
+(func absent :args () :returns (:Option :number) :body (obj :tag "Some" :value "wrong"))
+(console:log (absent))

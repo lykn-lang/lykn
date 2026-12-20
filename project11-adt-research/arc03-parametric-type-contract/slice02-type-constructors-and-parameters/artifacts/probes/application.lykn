@@ -1,0 +1,3 @@
+(type Result (Ok :number value) (Err :string error))
+(bind (:Result :number :string) outcome (Result:Ok 42))
+(console:log outcome:value)

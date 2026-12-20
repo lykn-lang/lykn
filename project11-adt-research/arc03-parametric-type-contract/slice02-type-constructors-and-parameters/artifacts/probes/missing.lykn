@@ -1,0 +1,4 @@
+(type Delivery (Sent :number id) Pending)
+(bind parcel (Delivery:Sent 42))
+(bind alias parcel)
+(console:log (match alias ((Delivery:Sent n) n)))

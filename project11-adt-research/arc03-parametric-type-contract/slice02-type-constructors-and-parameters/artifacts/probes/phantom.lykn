@@ -1,0 +1,2 @@
+(type Box (Wrap :T value))
+(console:log (Box:Wrap 42))

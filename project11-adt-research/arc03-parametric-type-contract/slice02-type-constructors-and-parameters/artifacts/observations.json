@@ -1,0 +1,1091 @@
+[
+  {
+    "name": "current",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/current.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "missing",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/missing.lykn: error: 4:14: error: non-exhaustive match: missing 'Pending'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "4:14: error: non-exhaustive match: missing 'Pending'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "4:14: error: non-exhaustive match: missing 'Pending'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "non-exhaustive match: missing '(Delivery:Pending)'"
+        }
+      }
+    ]
+  },
+  {
+    "name": "group",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/group.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "destructure",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/destructure.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "user-the",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/user-the.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "keyword-data",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/keyword-data.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) ReferenceError: quote is not defined\nconsole.log(JSON.stringify(quote((\"Result\")(\"number\", \"string\"))));\n                 ^\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/keyword-data-checked.js:1:18\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) ReferenceError: quote is not defined\nconsole.log(JSON.stringify(quote((\"Result\")(\"number\", \"string\"))));\n                 ^\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/keyword-data-stripped.js:1:18\n"
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) ReferenceError: quote is not defined\nconsole.log(JSON.stringify(quote((\"Result\")(\"number\", \"string\"))));\n                 ^\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/keyword-data-public.js:1:18\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "header",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/header.lykn: error: 1:1: error: type: first argument must be a type name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: type: first argument must be a type name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: type: first argument must be a type name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "type: first argument must be a type name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "application",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/application.lykn: error: 2:1: error: bind with 3 arguments requires a type keyword as first argument\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:1: error: bind with 3 arguments requires a type keyword as first argument\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:1: error: bind with 3 arguments requires a type keyword as first argument\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "bind requires 2 arguments, 3 typed arguments, or grouped name/value pairs"
+        }
+      }
+    ]
+  },
+  {
+    "name": "field",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/field.lykn: error: 2:16: error: expected type keyword at position 0\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:16: error: expected type keyword at position 0\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:16: error: expected type keyword at position 0\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got 'list'"
+        }
+      }
+    ]
+  },
+  {
+    "name": "parameter",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/parameter.lykn: error: 2:19: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:19: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:19: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got 'list'"
+        }
+      }
+    ]
+  },
+  {
+    "name": "return",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/return.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "phantom",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/phantom.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: Wrap: field 'value' expected T, got number\n      throw new lyknIntrinsicTypeError0(\"Wrap: field 'value' expected T, got \" + typeof value);\n            ^\n    at Object.adt_case__gensym2 [as Wrap] (file:///private/tmp/lykn-pt02.NzkvieSe/target/phantom-checked.js:11:13)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/phantom-checked.js:20:17\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrap\", value: 42 }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: Wrap: field 'value' expected T, got number\n        throw new lyknIntrinsicTypeError0(\"Wrap: field 'value' expected T, got \" + typeof adtAnnotationValue__gensym27);\n              ^\n    at Object.adtConstructor__gensym31 [as Wrap] (file:///private/tmp/lykn-pt02.NzkvieSe/target/phantom-public.js:16:15)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/phantom-public.js:59:17\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "group-application",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/group-application.lykn: error: 2:7: error: bind group name must be an atom or destructuring pattern\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:7: error: bind group name must be an atom or destructuring pattern\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:7: error: bind group name must be an atom or destructuring pattern\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "Unrecognized pattern form: expected object, array, default, rest, or alias"
+        }
+      }
+    ]
+  },
+  {
+    "name": "return-number",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/return-number.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected undefined, got number\n    throw new lyknIntrinsicTypeError0(\"absent: return value expected undefined, got \" + typeof result__gensym45);\n          ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/target/return-number-public.js:18:11)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/return-number-public.js:22:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "return-named",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/return-named.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected Option, got number\n    throw new lyknIntrinsicTypeError0(\"absent: return value expected Option, got \" + typeof result__gensym0);\n          ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/target/return-named-checked.js:13:11)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/return-named-checked.js:17:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected Option, got number\n      throw new lyknIntrinsicTypeError0(\"absent: return value expected Option, got \" + typeof adtAnnotationValue__gensym47);\n            ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/target/return-named-public.js:20:13)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/return-named-public.js:25:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "bare-keywords",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/bare-keywords.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "[\"Result\",\"number\",\"string\"]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "[\"Result\",\"number\",\"string\"]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "[\"Result\",\"number\",\"string\"]\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "bracket",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/bracket.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "foreign-tag",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/foreign-tag.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "foreign-named",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/foreign-named.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "inner-name",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/inner-name.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Token\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Token\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "Token\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "field-count",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/field-count.lykn: error: 2:14: error: case 'Option:Some' expects 1 argument(s), got 2\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:14: error: case 'Option:Some' expects 1 argument(s), got 2\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:14: error: case 'Option:Some' expects 1 argument(s), got 2\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "case 'Option:Some' expects 1 argument(s), got 2"
+        }
+      }
+    ]
+  },
+  {
+    "name": "active-named",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/active-named.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"None\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: absent: return 'return value' expected Option, got object\n      throw new lyknIntrinsicTypeError0(\"absent: return 'return value' expected Option, got \" + typeof result__gensym9);\n            ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/target/active-named-checked.js:35:13)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/active-named-checked.js:51:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"None\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected Option, got object\n        throw new lyknIntrinsicTypeError0(\"absent: return value expected Option, got \" + typeof adtAnnotationValue__gensym91);\n              ^\n    at absent (file:///private/tmp/lykn-pt02.NzkvieSe/target/active-named-public.js:133:15)\n    at file:///private/tmp/lykn-pt02.NzkvieSe/target/active-named-public.js:150:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "active-list",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/active-list.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      }
+    ]
+  }
+]

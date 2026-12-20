@@ -1,0 +1,3 @@
+(type Option (Some :number value) None)
+(func echo :args ((:Option :number) item) :returns :any :body item)
+(console:log (echo Option:None))

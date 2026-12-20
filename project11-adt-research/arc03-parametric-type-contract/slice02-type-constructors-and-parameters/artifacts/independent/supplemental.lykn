@@ -1,0 +1,39 @@
+(import "lang/mod.js" (read lykn))
+
+;; One command per native observation, with a fresh output path for each mode.
+(bind native (get Deno:args 0))
+(bind decoder (new TextDecoder))
+(bind results #a())
+(func invoke :args (:string exe :array argv) :returns :any
+  :body
+  (bind process (new Deno:Command exe (obj :args argv :stdout "piped" :stderr "piped")))
+  (bind result (process:output-sync))
+  (obj :code result:code :out (decoder:decode result:stdout)
+       :err (decoder:decode result:stderr)))
+(func run-js :args (:string path) :returns :any
+  :body (invoke (Deno:exec-path) #a("run" "--no-config" "--cached-only" path)))
+
+(for-of name #a("active-list-number" "active-list-unbranded" "active-named-unbranded"
+                "inactive-list-unbranded")
+  (bind path (template "probes/" name ".lykn"))
+  (bind source (Deno:read-text-file-sync path))
+  (bind routes #a())
+  (bind forms (read source))
+  (routes:push (obj :route "check" :compile (invoke native #a("check" path))))
+  (for-of mode #a("checked" "stripped")
+    (bind out (template "target/supplemental/" name "-" mode ".js"))
+    (bind args #a("compile" path "-o" out))
+    (if (= mode "stripped") (args:push "--strip-assertions"))
+    (bind compiled (invoke native args))
+    (routes:push (obj :route mode :compile compiled
+                      :run (if (= compiled:code 0) (run-js out) null))))
+  (try
+    (bind js (lykn source))
+    (bind output (template "target/supplemental/" name "-public.js"))
+    (Deno:write-text-file-sync output js)
+    (routes:push (obj :route "public" :compile (obj :code 0) :run (run-js output)))
+    (catch problem
+      (routes:push (obj :route "public" :compile (obj :code 1 :err problem:message)))))
+  (results:push (obj :name name :read-count forms:length :routes routes))
+  (console:log name forms:length (routes:map (fn (:any row) row:compile:code))))
+(Deno:write-text-file-sync "target/supplemental/observations.json" (JSON:stringify results null 2))

@@ -2709,3 +2709,18 @@ has a verified repair. Keep D-2612-RSET and D-2612-LTHR separate.
 on compiler `e699e8ee`. The 42 cross-route outcomes, 69 mutation
 challenges and isolated composition with the held S05 change all pass.
 The original witness prints 17 then 41. Delivery remains separate.
+
+## D-2612-RLST — list-shaped function returns lose their annotation
+
+2026-12-20 · Probe · Kind: trap · Severity guess: high for migration.
+Status: routed to [Project11 Arc04 PA-01/03/04](../project11-adt-research/arc04-local-parametric-adts/ledger.md)
+for the Project03 receiving compiler scope. [Inputs and observations](../project11-adt-research/arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/release-controls.md).
+
+At `c2fdff16`, a non-keyword return annotation is ignored by native
+`classifier/forms.rs:2790` with a compatibility test at line 5458.
+Public `packages/lang/classifier.js:1180` takes the list and builds
+a fallback check for an undefined type name. Both accept a foreign tag
+where the active named owner rejects it. This concerns unsupported
+syntax that a proposed application form would occupy. It does not
+establish a defect in a valid generic program. Require an explicit
+migration policy and test the negative controls before changing it.

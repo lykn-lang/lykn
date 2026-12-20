@@ -1,0 +1,2 @@
+(bind (object count) (obj :count 42))
+(console:log count)
