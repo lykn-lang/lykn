@@ -1160,7 +1160,7 @@
                 (!= peer-capture:node "e4-first") (!= peer-capture:phase 1)
                 (!= target-capture:node "e4-first-winner-capture") (!= target-capture:phase 2)
                 (!= target-bubble:node "e4-first-winner-bubble") (!= target-bubble:phase 2)
-                (!= peer-bubble:node "e4-first") (!= peer-bubble:phase 3)
+                (!= peer-bubble:node "e4-first-bubble") (!= peer-bubble:phase 3)
                 (!= owner-bubble:node "e4-owner-bubble") (!= owner-bubble:phase 3))
               (throw (new Error "E4 requires losing guard, first winner capture order, and a later source after once removal")))
             null) null)
