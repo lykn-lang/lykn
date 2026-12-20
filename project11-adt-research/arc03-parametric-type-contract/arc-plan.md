@@ -2,12 +2,18 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "0.5"
+version: "0.6"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
+
+2026-12-20. [S02](slice02-type-constructors-and-parameters/slice-plan.md)
+opens in Autonomous Mode for the PT-02 design and independent review.
+Sol 6.1/high coordinates and verifies, Luna 6/high authors the design.
+The planning worktree owns the record. Compiler and Book changes,
+publication and the later slices remain outside this authorization.
 
 **Coordination with [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
 Decide how lexical type parameters, joins and writable payloads consume or invalidate a fact. Keep owner membership, discriminant stability, instantiated arguments and current payload validity distinct. An immutable value binding may carry a proved family even when no type arguments can be recovered.
@@ -107,6 +113,8 @@ and the [file application](../arc06-option-result-and-propagation/arc-plan.md#re
 in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
+
+- 2026-12-20 v0.6 — Open S02 on promoted local evidence after the planning reconciliation.
 
 - 2026-12-19 v0.5 — Coordinate PT-04 and PT-07 with the local subject evidence work.
 
