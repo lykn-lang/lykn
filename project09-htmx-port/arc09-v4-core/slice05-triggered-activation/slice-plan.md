@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: active
-version: "1.30"
+version: "1.31"
 ---
 
 # Triggered activation and lifecycle
@@ -875,3 +875,32 @@ Focused source/build/timed emission gates and independent complete-path review
 precede root's exact guard and all four fresh upstream-first IAB modes.
 No native result, slice close or next slice is claimed by issue. All RF/VC and
 remaining S05 obligations stay open. No integration, push or Arc04.
+
+## Iteration19 frozen readiness and native start
+
+Source 7f8330a18480c248eec6fdce1b81a1215f0e3c5f is clean and changes only the
+approved host. [Author return](artifacts/timed-load-iteration19-author-return.md)
+and [frozen metadata](artifacts/timed-load-iteration19-frozen-return.md) bind
+source d2c23ad…febf3 and actual TIMED output 5b82c4b…59048. Focused source
+check/lint, normal build and affected Deno check/lint all exited 0.
+[Intake](artifacts/timed-load-iteration19-pre-edit-intake.md) preserves the
+source-grounded contract readback. The [independent source/staged CRC](artifacts/timed-load-iteration19-source-readiness-crc.md)
+confirms all 14 programs/29 normal apps, the complete effect register and
+actual init/baseline/force/signal/cleanup paths. Earlier narrow guard-delta
+wording was corrected with a full refreshed read and a real saved snapshot.
+
+[Served receipt](artifacts/timed-load-iteration19-served-readiness.md) records
+the exact 32-file root, real three-entry graph check 0, isolated owner retirement
+and unchanged post-stop manifest. Retained backend proof uses exact final HTML
+e9a79d…d8d566, with its qualified external 49-controls capture. [Raw readiness
+evidence](artifacts/timed-load-iteration19-readiness-evidence.tar.gz) is 201,731
+bytes, SHA a9d6a155d44b53bd98f72fee6a18611f7014b9c8ee0c13c500091a99a306db90.
+It contains actual gate/input records and excludes caches and later native runs.
+
+The [frozen native packet](artifacts/timed-load-iteration19-native-operator-packet.md)
+keeps fresh upstream ESM/classic then candidate ESM/classic. Root independently
+cleared the first live guard on 8202 and received explicit IAB release after
+the source/copy review. The actual first C/D/E row passed with its measured
+same-GET bracket, original identity/count witnesses, 3 accepted apps and clean
+console. The remaining matrix is in progress. No full native mode or S05 close
+is claimed here. All RF/VC, viewport and remaining final obligations stay open.
