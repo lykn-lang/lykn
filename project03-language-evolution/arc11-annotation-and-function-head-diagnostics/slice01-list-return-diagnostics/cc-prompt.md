@@ -1,0 +1,7 @@
+# L0a · initial CC assignment
+
+Reject unsupported list-shaped return annotations at the annotation in native and strict Public source, including anonymous and multi-clause forms. Preserve legitimate keyword, named and omitted behavior. Replace the obsolete compatibility assertion. Keep the explicit kernel boundary separate.
+
+Autonomous Mode with Luna 6/high CC and Sol 6.1/high CDC. Read AGENTS.md, Rust and JS guidance, testing, Lykn and the relevant guides. Work only in the assigned worktree. Preserve parallel edits. Inspect the migration population and reproduce the minimal pair before changing the compiler. Stop for an unplanned valid consumer impact. Add discriminating real regression tests first. Keep existing syntax, ordinary functions, macros, exports, multi-clause and supported assertion modes intact. Return focused evidence and diff for integration. The arbiter owns composition, Book and canonical gates. No promotion, dependencies, external writes or commits.
+
+No Python execution is permitted. No temporary parity exception applies. All authored research tools, scripts, orchestration, validators, JSON or evidence processing and command construction must use Lykn. Shell and native CLI are only for direct invocation, inspection and simple file lifecycle. No alternative scripting languages, simulated substrates or mocks. Product Rust/JS changes and repository-native regression tests are in scope.

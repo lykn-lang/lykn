@@ -1,5 +1,8 @@
 # project03-language-evolution ledger
 
+2026-12-20. [Arc11](arc11-annotation-and-function-head-diagnostics/ledger.md)
+opens the L0 compiler diagnostics with paired Book checks.
+
 2026-12-20. [Proposed receiving scopes](artifacts/parametric-delivery.md)
 assign L0–L3, F1, C1–C2, M1–M3 and R1–R2. Each requires separate
 execution evidence. Neither LI-01 nor imported proof is claimed.

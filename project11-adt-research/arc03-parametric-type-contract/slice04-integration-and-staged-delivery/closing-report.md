@@ -1,5 +1,10 @@
 # Slice 04 · What may a caller rely on?
 
+**Accepted by Duncan · 2026-12-20.** The integrated design, proof rules
+and staged [Project03 intake](../../../project03-language-evolution/artifacts/parametric-delivery.md)
+are accepted. The two L0 corrections may proceed in parallel with Book
+updates. The review request below records the original proposal.
+
 **Integration proposal · 2026-12-20.** The [frozen outer case](../slice03a-immutable-adt-defaults/artifacts/representation-decision.md)
 is settled. The remaining choice is how to carry its guarantee and
 generic relationships across a build. This is the design return for

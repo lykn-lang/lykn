@@ -1,13 +1,16 @@
 ---
 project: project11-adt-research
 arc: arc03-parametric-type-contract
-status: active
-version: "1.3"
+status: closed
+version: "1.4"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
+
+2026-12-20. [Design closed](closing-report.md). The operator accepted
+PT-04 and opened the L0 compiler corrections. Earlier assignments follow.
 
 2026-12-20. [S04 integration proposal](slice04-integration-and-staged-delivery/closing-report.md)
 separates v1 identity, a versioned graph, frozen producers and trusted
@@ -150,6 +153,7 @@ in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
 
+- 2026-12-20 v1.4 — Accept S04 and hand off L0a and L0b.
 - 2026-12-20 v1.3 — Return PT-04 integration, Book and receiving scopes for review.
 - 2026-12-20 v1.2 — Accept the frozen outer case and versioned transition.
 - 2026-12-20 v1.1 — Record the immutability recommendation and unresolved transition.

@@ -2,6 +2,10 @@
 
 ## Current opening order
 
+**2026-12-20 · [S04 accepted](../arc03-parametric-type-contract/closing-report.md).**
+[Project03 Arc11](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/arc-plan.md)
+owns both L0 corrections. No generics or frozen producers in that delivery.
+
 **2026-12-20 · [S04 design return](../arc03-parametric-type-contract/slice04-integration-and-staged-delivery/closing-report.md).**
 Review the [Project03 scopes](../../project03-language-evolution/artifacts/parametric-delivery.md).
 Start with L0a and L0b. The v1 imported-owner milestone can progress
