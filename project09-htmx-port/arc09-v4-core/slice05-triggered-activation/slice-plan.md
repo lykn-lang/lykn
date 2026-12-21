@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: in_progress
-version: "1.37"
+status: blocked
+version: "1.38"
 ---
 
 # Triggered activation and lifecycle
@@ -1056,3 +1056,30 @@ without changing the128-path roster or assigning every touching path to S05.
 Viewport, source docs/package/finalmake and final independent whole-row/closing
 records remain open. No source correction or new native program follows from
 this evidence reconciliation.
+
+## Current checkpoint — iteration22 blocked at preserved cap
+
+The formal eight-file candidate is clean8962135d, tree d7b5ecd2. The
+[stopped handoff](artifacts/viewport-iteration22-stopped-handoff.md),
+[independent source review](artifacts/viewport-iteration22-source-review-crc.md)
+and [phase clarification](artifacts/viewport-iteration22-phase-matrix-addendum.md)
+block all served/native release. A wrong typed pause call rejects the actual
+state object during incomplete startup. Required native empty-FormData and
+actual target/source/event/signal phase predicates are incomplete. Full source/
+normal emission review mapped all nine rows with those consolidated findings.
+No viewport native action or served process occurred. Source and all frozen
+inputs remain unchanged after the return.
+
+The [original frozen evidence](artifacts/viewport-iteration22-frozen-evidence.tar.gz)
+preserves all eight source inputs, emissions, retained initial failures/final
+gates and the unlaunched39-file root. The [real protocol checkpoint](artifacts/viewport-iteration22-protocol-checkpoint.md)
+retains independent accepted33/18/24 receiver proof on six unchanged inputs,
+with prior unexplained exit1 observations preserved separately. All its owners
+are stopped. It supplies no native viewport claim.
+
+The [single host-only proposal](artifacts/viewport-iteration22-host-only-recovery-proposal.md)
+awaits explicit Operator approval. It completes existing oracles with no new
+case/action/request or prelude/backend/product change. No correction, review-cap
+reset, docs issue, S06 activation, integration or push is authorized at this
+stop. All four original viewport modes and final S05 closure obligations remain
+open. The unissued closing-doc draft reserves no next iteration number.

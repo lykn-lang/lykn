@@ -473,3 +473,16 @@ and full receiver evidence. Earlier exit1 causes remain unknown. The archival
 receipt adds control25 while health is passive. All owners retired/posthash0.
 Host remains mutable before formal return. No native viewport action, source
 readiness, review-cap reset or whole-S05 acceptance follows from receiver proof.
+
+Iteration22 formal source8962135d is BLOCKED after the preserved no-fix return.
+[Stopped handoff](artifacts/viewport-iteration22-stopped-handoff.md),
+[full frozen evidence](artifacts/viewport-iteration22-frozen-evidence.tar.gz),
+[CRC](artifacts/viewport-iteration22-source-review-crc.md) and
+[phase clarification](artifacts/viewport-iteration22-phase-matrix-addendum.md)
+retain the typed pause startup failure plus missing native empty-FormData and
+actual target/source/event/signal phase predicates. The independent review
+mapped all nine rows. Viewport served/native never launched. Source stays clean,
+all protocol owners are stopped, and accepted backend proof stays separate.
+The [single host-only proposal](artifacts/viewport-iteration22-host-only-recovery-proposal.md)
+awaits explicit Operator disposition. No correction, cap reset, docs issue,
+S06 activation, integration or whole-S05 close is authorized at this stop.
