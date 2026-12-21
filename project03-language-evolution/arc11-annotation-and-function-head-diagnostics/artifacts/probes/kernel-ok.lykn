@@ -1,0 +1,2 @@
+(kernel:function raw () (return 42))
+(console:log (raw))

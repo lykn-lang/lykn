@@ -1,0 +1,1 @@
+(func f :args () :returns (:Reading :number) :post true :body 1)

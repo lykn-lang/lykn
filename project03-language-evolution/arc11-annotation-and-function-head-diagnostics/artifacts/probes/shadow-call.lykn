@@ -1,0 +1,2 @@
+(bind func (fn (:number n) (+ n 1)))
+(console:log (func (+ 40 1)))

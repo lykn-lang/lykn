@@ -1,0 +1,4 @@
+(func measure
+  (:args () :returns :number :body 17)
+  (:args (:number n) :returns :number :body n))
+(console:log (measure) (measure 42))

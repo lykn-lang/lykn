@@ -1,0 +1,9 @@
+(type Reading (Sample :number degrees) Missing)
+
+(func measure
+  :args (:number degrees)
+  :returns (:Reading :number)
+  :body (Reading:Sample degrees))
+
+(bind reading (measure 17))
+(console:log reading:degrees)

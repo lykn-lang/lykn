@@ -1,0 +1,6 @@
+;; Keep the diagnostic content and strip trailing spaces from the transcript.
+(bind raw (Deno:read-text-file-sync (get Deno:args 0)))
+(bind lines (raw:split "\n"))
+(bind cleaned (lines:map (fn (:string line) (line:trim-end))))
+(bind text (cleaned:join "\n"))
+(console:log (text:trim-end))

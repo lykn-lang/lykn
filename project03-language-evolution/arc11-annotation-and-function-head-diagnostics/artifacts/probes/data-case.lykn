@@ -1,0 +1,2 @@
+(type Example (func :number x) Missing)
+(console:log (Example:func 42))

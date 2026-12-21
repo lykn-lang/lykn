@@ -1,0 +1,2 @@
+(bind func 42)
+(exports func)

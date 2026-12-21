@@ -1,0 +1,2 @@
+(macro keep-list (form) form)
+(keep-list (func f :args () :returns (:Reading :number) :body 1))

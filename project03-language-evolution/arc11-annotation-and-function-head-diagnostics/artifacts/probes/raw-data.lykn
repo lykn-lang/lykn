@@ -1,0 +1,3 @@
+(func raw :args () :body (obj :func (+ 1 2) :returns (+ 20 22)))
+(bind result (raw))
+(console:log result:returns)

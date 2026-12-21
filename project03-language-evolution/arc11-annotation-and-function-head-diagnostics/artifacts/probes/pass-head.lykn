@@ -1,0 +1,2 @@
+(macro keep-head (form) form)
+(keep-head (func (f A) :args () :body 1))

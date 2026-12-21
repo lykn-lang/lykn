@@ -1,0 +1,54 @@
+(import "lang/mod.js" (read))
+
+;; This is a candidate census, deliberately including quoted/macro syntax.
+;; It does not replace compiler resolution when deciding executable positions.
+(bind decoder (new TextDecoder))
+(bind named-heads #a("func" "genfunc"))
+(bind anonymous-heads #a("fn" "lambda" "genfn" "genlambda"))
+(bind report (obj :files 0 :chunks 0 :named-forms 0 :anonymous-forms 0
+                  :malformed-heads #a() :list-returns #a() :read-errors #a()))
+(func visit :args (:any node :string source) :returns :void :body
+  (if (!= node:type "list") (return))
+  (bind values node:values)
+  (bind head (get values 0))
+  (bind name (if head head:value null))
+  (if (named-heads:includes name)
+    (do
+      (set! report:named-forms (+ report:named-forms 1))
+      (bind next (get values 1))
+      (if (or (not next) (!= next:type "atom"))
+        (report:malformed-heads:push (obj :source source :form node)))
+      (for-of #a(index entry) (values:entries)
+        (bind following (get values (+ index 1)))
+        (if (and (= entry:type "keyword") (= entry:value "returns")
+                 following (= following:type "list"))
+          (report:list-returns:push (obj :source source :form node))))))
+  (if (anonymous-heads:includes name)
+    (set! report:anonymous-forms (+ report:anonymous-forms 1)))
+  (for-of child values (visit child source)))
+(func inspect :args (:string text :string source) :returns :void :body
+  (set! report:chunks (+ report:chunks 1))
+  (try
+    (for-of form (read text) (visit form source))
+    (catch error (report:read-errors:push (obj :source source :error error:message)))))
+(for-of root Deno:args
+  (bind process (new Deno:Command "git" (obj :args #a("-C" root "ls-files" "-z") :stdout "piped" :stderr "piped")))
+  (bind result (process:output-sync))
+  (if (!= result:code 0) (throw (new Error (decoder:decode result:stderr))))
+  (bind paths (decoder:decode result:stdout))
+  (for-of path (paths:split "\u0000")
+    (if (path:ends-with ".lykn")
+      (do (set! report:files (+ report:files 1))
+          (inspect (Deno:read-text-file-sync (template root "/" path)) (template root "/" path))))
+    (if (and (path:starts-with "src/") (path:ends-with ".md"))
+      (do
+        (set! report:files (+ report:files 1))
+        (bind text (Deno:read-text-file-sync (template root "/" path)))
+        (bind fence (new RegExp "^```(?:lisp|lykn)[^\\n]*\\n([\\s\\S]*?)^```" "gm"))
+        (for-of match (text:match-all fence)
+          (inspect (get match 1) (template root "/" path ":offset" match:index)))))))
+(Deno:write-text-file-sync "target/census.json" (JSON:stringify report null 2))
+(console:log (obj :files report:files :chunks report:chunks
+                  :named-forms report:named-forms :anonymous-forms report:anonymous-forms
+                  :malformed-heads report:malformed-heads:length
+                  :list-returns report:list-returns:length :read-errors report:read-errors:length))

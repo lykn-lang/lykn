@@ -1,0 +1,1 @@
+(func outer :args () :body (genfunc f :args () :returns (:Reading :number) :yields :number :body (yield 1)) 42)

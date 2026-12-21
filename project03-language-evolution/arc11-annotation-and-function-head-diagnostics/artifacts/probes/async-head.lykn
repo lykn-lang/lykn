@@ -1,0 +1,1 @@
+(async (func (f A) :args () :body 1))

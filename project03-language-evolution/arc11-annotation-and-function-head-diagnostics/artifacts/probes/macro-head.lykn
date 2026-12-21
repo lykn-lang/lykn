@@ -1,0 +1,2 @@
+(macro declare () `(func (f A) :args () :body 1))
+(declare)

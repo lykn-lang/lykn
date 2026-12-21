@@ -1,0 +1,1 @@
+(func outer :args () :body (func (f A) :args () :body 1) 42)

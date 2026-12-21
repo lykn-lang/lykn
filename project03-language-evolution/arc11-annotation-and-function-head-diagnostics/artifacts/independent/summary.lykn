@@ -1,0 +1,11 @@
+(bind selected #a("return-number" "return-named" "active-list" "active-named" "list-name" "plain-name" "callable-return"))
+(for-of path Deno:args
+  (bind rows (JSON:parse (Deno:read-text-file-sync path)))
+  (console:log path rows:length)
+  (for-of row rows
+    (if (selected:includes row:name)
+    (for-of route row:routes
+      (console:log row:name route:route route:compile:code
+        (if route:run route:run:code null)
+        (if route:run route:run:out "")
+        (if route:run route:run:err route:compile:err))))))

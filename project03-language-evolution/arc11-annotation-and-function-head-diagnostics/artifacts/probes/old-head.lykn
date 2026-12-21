@@ -1,0 +1,4 @@
+(func (double n)
+  :args (:number n)
+  :returns :number
+  :body (* 2 n))
