@@ -1,5 +1,10 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-20. [L0–L3 and F1](../../project03-language-evolution/artifacts/parametric-delivery.md)
+receive PA-01–07. [IM-05](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md)
+requires frozen outer cases under a versioned producer contract.
+Retain the writable controls and invariance. Earlier notes follow.
+
 2026-12-20. PA-03/06/07 consume the [accepted inference rules](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
 and [S03a controls](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/controls.md).
 Keep real mutable and nested writers even if a future producer protects

@@ -1,0 +1,12 @@
+running 9 tests from ./test/forms/public-adt-exports.test.js
+strict Source type exports publish the namespace, token and exact cases ... ok (44ms)
+explicit type export keeps owner and case polarity when names coincide ... ok (5ms)
+macro-produced top-level type requests resolve the actual owner once ... ok (7ms)
+public cases preserve owner identity across equal shapes and get shadowing ... ok (8ms)
+explicit exports reject unresolved, imported, duplicate and nested owners ... ok (3ms)
+explicit exports reject duplicate public namespace and escaped ABI names ... ok (1ms)
+explicit type exports reject decoded namespace and ABI collisions ... ok (892µs)
+a referenced type request head remains an ordinary value form ... ok (323µs)
+explicit and flat case exports remain separate lanes ... ok (6ms)
+
+ok | 9 passed | 0 failed (81ms)

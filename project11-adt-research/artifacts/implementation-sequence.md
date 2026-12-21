@@ -2,6 +2,12 @@
 
 ## Current opening order
 
+**2026-12-20 · [S04 design return](../arc03-parametric-type-contract/slice04-integration-and-staged-delivery/closing-report.md).**
+Review the [Project03 scopes](../../project03-language-evolution/artifacts/parametric-delivery.md).
+Start with L0a and L0b. The v1 imported-owner milestone can progress
+independently. Later M1 validates metadata and M2 proves helper returns.
+Earlier entries below preserve the decision sequence.
+
 **2026-12-20 · [S03a accepted](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md).**
 Require fully frozen outer cases under a versioned producer contract.
 Preserve old mutable producers during transition. Proceed to S04 design.

@@ -1,5 +1,10 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-20. [C1, C2, M1, M2 and M3](../../project03-language-evolution/artifacts/parametric-delivery.md)
+receive PG-01–07. Keep LI-01 identity distinct from helper-result proof.
+The [producer decision](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md)
+is accepted. Earlier notes follow.
+
 2026-12-20. [S03 accepted](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md).
 Require explicit and threaded customer-credit pipelines with the same
 types and an incompatible callback diagnostic after macro expansion.

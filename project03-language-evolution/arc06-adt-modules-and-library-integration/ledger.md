@@ -1,5 +1,10 @@
 # ADT modules and library integration ledger
 
+2026-12-20. Preserve LI-01 as the independent v1 prerequisite.
+[M1, M2 and M3](../artifacts/parametric-delivery.md#imported-evidence-and-rollout)
+receive generic metadata, helper results and compatibility rehearsal
+separately. These are proposed handoffs. All LI rows retain their gates.
+
 2026-12-19. LI-01 supplies imported owner and case identity to
 [Project11 PG-06 and PG-07](../../project11-adt-research/arc05-parametric-callables-and-modules/ledger.md).
 Record the exact accepted v1 graph and producer when handing off. A
