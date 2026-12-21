@@ -36,11 +36,20 @@ Preserve exact owner and invariant instance checks when reusing evidence.
 Keep type arguments erased at runtime. A token or tag alone cannot prove
 an instance. Reject use of unproved or potentially changed payloads
 when an applied type would otherwise be claimed. Defer generic matcher
-substitution, write/foreign revalidation, callable annotations, imported
+substitution, write/foreign revalidation, generic callable binders, imported
 generic owners/exports and the frozen producer transition to their own
 slices. Preserve valid monomorphic forms, erased output and local
 runtime behavior. Check emitted declarations for unresolved binders
 and unsupported generic interface claims.
+
+**C3.** Complete the parameter and return cells of the
+[24-case matrix](../../../project11-adt-research/arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/construction-matrix.md).
+Resolve only direct local functions of concrete signatures that use
+applied ADT boundary annotations. Check the actual arguments and every
+normal return before claiming the applied result. Generic callable
+binders and imported or opaque callees retain their separate scopes.
+If either compiler cannot provide the required local evidence, record
+the open matrix cells before any closure decision.
 
 **Book.** Replace L1's stage callout in §10.8 once the implementation
 passes. Show absence with an explicit expected type, success with a

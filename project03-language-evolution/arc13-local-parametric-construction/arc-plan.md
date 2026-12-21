@@ -19,6 +19,8 @@ arguments. Establish an instance from syntax, checked payloads, and
 expected context. Preserve the existing qualified owner and case protocol.
 Use [one implementation slice](slice01-local-construction/slice-plan.md)
 with a working constructor checkpoint before nested instances and joins.
+Complete the accepted context matrix with a separate local callable
+checkpoint once those expressions work.
 Pair Book §§10.2 and 10.8 and Guides 00 and 05.
 
 Private work uses `codex/p03-a13-local-parametric-construction` and

@@ -1,0 +1,43 @@
+(import "lang/mod.js" (read))
+(bind decoder (new TextDecoder))
+(bind report (obj :files #a() :chunks 0 :applied-binds #a() :list-returns #a() :errors #a()))
+(func visit :args (:any node :string source :array context) :returns :void :body
+  (if (!= node:type "list") (return))
+  (bind values node:values)
+  (bind head (get values 0))
+  (if (not head) (return))
+  (if (and (= head:type "atom") (= head:value "bind"))
+    (do
+      (bind annotation (get values 1))
+      (if (and annotation (= annotation:type "list"))
+        (report:applied-binds:push (obj :source source :context context :form node)))))
+  (for-of #a(index item) (values:entries)
+    (bind next (get values (+ index 1)))
+    (if (and (= item:type "keyword") (= item:value "returns") next (= next:type "list"))
+      (report:list-returns:push (obj :source source :context context :form node))))
+  (for-of child values (visit child source #a(...context (?? head:value head:type)))))
+(func inspect :args (:string text :string source) :returns :void :body
+  (set! report:chunks (+ report:chunks 1))
+  (try
+    (for-of form (read text) (visit form source #a()))
+    (catch error (report:errors:push (obj :source source :error error:message)))))
+(for-of root Deno:args
+  (bind command (new Deno:Command "git" (obj :args #a("-C" root "ls-files" "-z") :stdout "piped" :stderr "piped")))
+  (bind result (command:output-sync))
+  (if (!= result:code 0) (throw (new Error (decoder:decode result:stderr))))
+  (bind paths (decoder:decode result:stdout))
+  (for-of path (paths:split "\u0000")
+    (if (or (path:ends-with ".lykn") (path:ends-with ".lyk"))
+      (do
+        (report:files:push (template root "/" path))
+        (inspect (Deno:read-text-file-sync (template root "/" path)) (template root "/" path))))
+    (if (and (path:ends-with ".md") (or (path:starts-with "src/") (path:starts-with "docs/") (path:starts-with "skills/")))
+      (do
+        (report:files:push (template root "/" path))
+        (bind text (Deno:read-text-file-sync (template root "/" path)))
+        (bind fence (new RegExp "^```(?:lisp|lykn)[^\\n]*\\n([\\s\\S]*?)^```" "gm"))
+        (for-of match (text:match-all fence)
+          (inspect (get match 1) (template root "/" path ":offset" match:index)))))))
+(Deno:write-text-file-sync "target/census.json" (JSON:stringify report null 2))
+(console:log (obj :files report:files:length :chunks report:chunks :applied-binds report:applied-binds:length :list-returns report:list-returns:length :errors report:errors:length))
+(for-of row report:applied-binds (console:log row:source (JSON:stringify row:context) (JSON:stringify row:form)))

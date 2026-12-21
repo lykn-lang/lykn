@@ -1,0 +1,15 @@
+(bind rows (JSON:parse (Deno:read-text-file-sync (get Deno:args 0))))
+(bind totals (obj :sources rows:length :routes 0 :compiled 0 :executed 0 :runtime-successes 0))
+(for-of row rows
+  (for-of route row:routes
+    (set! totals:routes (+ totals:routes 1))
+    (if (= route:result:code 0) (set! totals:compiled (+ totals:compiled 1)))
+    (if route:run
+      (do
+        (set! totals:executed (+ totals:executed 1))
+        (if (= route:run:code 0) (set! totals:runtime-successes (+ totals:runtime-successes 1))))))
+  (if (or (row:name:includes "mono-") (row:name:starts-with "shadow-") (= row:name "some-context") (= row:name "macro-retain") (= row:name "unproved-value"))
+    (do
+      (console:log row:name)
+      (for-of route row:routes (console:log route:route (JSON:stringify route:result) (JSON:stringify route:run))))))
+(console:log (JSON:stringify totals))
