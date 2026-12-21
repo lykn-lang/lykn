@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.32"
+status: in_progress
+version: "1.33"
 ---
 
 # Triggered activation and lifecycle
@@ -932,3 +932,16 @@ CRC](artifacts/timed-load-iteration19-advance-proposal-review.md) finds that sco
 coherent. The preserved cap requires explicit Operator disposition. No next
 prompt, patch, source correction, replay or later slice is issued. All RF/VC
 and remaining S05/Arc09 final obligations stay open.
+
+## Current assignment — approved iteration20
+
+The Operator explicitly approved proposal 3260199b…e31dd5 as one bounded
+host-only correction. [Approval](artifacts/timed-load-iteration20-approval.md)
+and [numbered prompt](cc-prompt-iteration20.md) bind clean source 7f8330a1,
+the original author/reviewer and the preserved cap. Only the timed host may
+change. Shared actual advance response/rejection observations retain both
+stages, exact arm-to-Fetch adjacency and all 14 programs/29 apps. Fresh affected
+gates and independent frozen/served review precede four fresh upstream-first
+IAB modes. Root remains sole native operator. Historical failures and the valid
+iteration19 UE normal results remain intact. No new result or close is claimed
+by issue. Every remaining RF/VC and final obligation stays open.
