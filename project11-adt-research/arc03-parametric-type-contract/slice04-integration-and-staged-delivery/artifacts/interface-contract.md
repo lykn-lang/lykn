@@ -85,6 +85,9 @@ at the barrel. Validate transitive private types without exposing them.
 
 Choose the exact v2 profile
 `{"id":"lykn.adt.producer","version":2,"capabilities":["outer-case-frozen"]}`.
+For v1 require the exact profile shown in the private Reading example.
+The two combinations are closed. Reject missing fields, duplicates,
+unknown capabilities and any disagreement with the defining artifact.
 Use version-distinct generated owner/case exports for v2 producers,
 retaining one evaluated token per declaration, independent of type
 arguments. Do not issue v1 compatibility aliases for a v2 constructor.
