@@ -40,3 +40,24 @@ in full and CC was notified immediately before dependent implementation. The
 original prompt's exact-target identity requirement remains in force. This
 correction preserves the mistaken note as history without using it as an oracle.
 No source/native failure, additional source authority or cap reset is claimed.
+
+## Cleanup source rebinding and actual finally endpoint
+
+Root's full connected source walk identified the removal-specific transition.
+Pinned swap1317–1323, and candidate innerHTML690–699, rebind the SAME ctx's
+sourceElement to the connected main target after the original owner is removed.
+For cleanup-connected-target this is the saved #vp-cleanup-region. Config,
+issuance and after-request retain the original owner/wire/sourceEvent. After
+successful swap the mutable ctx.sourceElement is the cleanup region. Request
+finally still dispatches using original issuance elt, whose disconnected DOM
+fallback is document. The internal hook's original argument, actual DOM target
+and mutable ctx.sourceElement are distinct witnesses.
+
+Look up the saved actual ctx first in phase observers, so source rebinding
+cannot filter out cleanup finally. Require the same ctx/request/native signal/
+original event across every phase, preserve the original owner privately, and
+verify the phase-correct sourceElement and document fallback independently.
+All other programs retain their connected source. The stable target Element
+from the preceding correction stays identical throughout, including cleanup.
+This is the source-grounded removal oracle, with no extra stimulus, case, edit
+scope or cap reset. CC was notified before host implementation/freeze.
