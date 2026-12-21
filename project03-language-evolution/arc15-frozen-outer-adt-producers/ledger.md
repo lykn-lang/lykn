@@ -1,0 +1,11 @@
+# F1 planning ledger
+
+| Claim | Evidence required | State |
+| --- | --- | --- |
+| Entry | Verified writable release, scoped implementation and migration census, stable tool and Book pins | [Release controls reproduced](artifacts/preflight.md). Plan and monomorphic slice approved |
+| Producer selection | Explicit defining-owner selection, both compilers agree, private generations and cold/stale/cache-crossing checks | Proposed |
+| Outer shape | Actual field, tag and brand descriptors, first escape, genuine replacement/deletion/redefinition/extension/prototype attempts, checked/stripped, real JS | Proposed |
+| Nested sharing and source checks | Ordinary objects, escaped/aliased payloads, candidate static write diagnostic, primitive and nested values, reconstruction through the owner | Proposed |
+| Version and consumers | v2 export names, actual loader identities and forwarding, readonly outer sidecars, old writable fixture, isolated candidate staging | Proposed |
+| Applied cases and L3 | Original L2 matrix and new v2 controls, verified default/candidate composition in native, Public and real browser packages | Proposed |
+| Paired Book and budget | Executed profile-specific fences, default doctests, published-surface accuracy, rendered HTML and EPUB, first and final 96 KiB checks | Proposed |
