@@ -17,6 +17,12 @@ to carry its examples into PT-04/07, PA-03/06 and PG-03/07. Keep the
 original release baseline for comparisons. No generic delivery criterion
 closes with this work.
 
+## Current assignment
+
+2026-12-19. [Arc03 S01](arc03-parametric-type-contract/slice01-current-types-and-consumer-witnesses/slice-plan.md)
+opens in Autonomous Mode alongside Project03 S13. Scope ends at independent
+baseline review and handoff. Generics implementation remains unopened.
+
 ## Parametric types and Result propagation roadmap — 2026-12-19
 
 **Approved planning direction.** Start with explicitly declared rank-1
@@ -229,7 +235,7 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | --- | --- | --- | --- |
 | [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
 | 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Contract recorded; Project03 S25's narrow native component and paired Book are accepted locally at b58e10eb/2c90f1a8. Broader coverage/provenance and draft library API remain open. |
-| [03 Parametric type contract](arc03-parametric-type-contract/arc-plan.md) | Settle type parameters, type constructors, substitution, callable relationships, inference and gradual/runtime/module boundaries | DD-17/DD-21 deferrals, Arc01 evidence, Arc02 use cases, accepted Project03 local ADT and interface contracts | Planned |
+| [03 Parametric type contract](arc03-parametric-type-contract/arc-plan.md) | Settle type parameters, type constructors, substitution, callable relationships, inference and gradual/runtime/module boundaries | DD-17/DD-21 deferrals, Arc01 evidence, Arc02 use cases, accepted Project03 local ADT and interface contracts | S01 audit active |
 | [04 Local parametric ADTs](arc04-local-parametric-adts/arc-plan.md) | Deliver typed local declarations, concrete instantiation, constructor and match behavior | Arc03 contract and specific accepted Project03 ADT prerequisites; receiving compiler implementation | Planned |
 | [05 Parametric callables and modules](arc05-parametric-callables-and-modules/arc-plan.md) | Deliver generic functions, typed callbacks and imported generic type/interface relationships | Arcs03–04, accepted Project03 Arc06 imported interfaces and delivery | Planned |
 | [06 Option, Result and structured propagation](arc06-option-result-and-propagation/arc-plan.md) | Prove concrete local propagation, then deliver the accepted shared typed Result/Option and imported propagation pipeline | Arc02 API design; local proof can proceed beside Arcs03–05. Shared typed delivery consumes Arcs04–05 and actual package/Project07 consumer evidence | Planned |
@@ -323,6 +329,8 @@ is preserved in the audit. Implementation remains on hold.
 
 - 2026-12-20 v1.27 — Record Arc10's verified baseline and its consumer obligations.
 - 2026-12-19 v1.26 — Register the Project03 Arc10 dependency and its limits.
+
+- 2026-12-19 v1.24 — Authorize the Arc03 S01 audit and independent review.
 
 - 2026-12-19 v1.23 — Incorporate the approved first type-system scope,
   inference, runtime, interface and propagation controls. Tie the shared

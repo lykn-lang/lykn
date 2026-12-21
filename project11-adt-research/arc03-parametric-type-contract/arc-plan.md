@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 arc: arc03-parametric-type-contract
-status: planned
+status: active
 version: "0.5"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
@@ -12,6 +12,11 @@ related: [project03-language-evolution, project07-core-library-research]
 **Coordination with [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
 Decide how lexical type parameters, joins and writable payloads consume or invalidate a fact. Keep owner membership, discriminant stability, instantiated arguments and current payload validity distinct. An immutable value binding may carry a proved family even when no type arguments can be recovered.
 This dependency concerns PT-04 and PT-07. Contract design can proceed in parallel.
+
+2026-12-19. [S01 current types and consumer witnesses](slice01-current-types-and-consumer-witnesses/slice-plan.md)
+is open in Autonomous Mode through its audit and independent review.
+The other slices await contract discussion. The parallel S13 verification
+uses a separate compiler candidate.
 
 Establish a coherent, evidence-led contract for reusable type constructors
 and parametric functions in Lykn. The intended capability is to express
@@ -104,6 +109,8 @@ in its baseline. Freeze expected outcomes before implementation.
 ## Version history
 
 - 2026-12-19 v0.5 — Coordinate PT-04 and PT-07 with the local subject evidence work.
+
+- 2026-12-19 v0.3 — Open the release-pinned evidence slice only.
 
 - 2026-12-19 v0.2 — Bound the initial polymorphism contract and add
   abstract-body, inference, mutation and erasure witnesses.
