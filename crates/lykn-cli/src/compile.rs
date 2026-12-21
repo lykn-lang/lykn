@@ -995,18 +995,57 @@ mod tests {
                 "(func outer :args () :body (genfunc (f A) :args () :body (yield 1)) 42)",
                 "first argument must be a function name",
             ),
+            (
+                "(func outer :args () :body (func) 42)",
+                "requires at least a name",
+            ),
+            (
+                "(func outer :args () :body (genfunc) 42)",
+                "requires at least a name",
+            ),
+            (
+                "(class C () (run () (genfunc f :args () :returns (:Reading :number) :body (yield 1)) (return 42)))",
+                "returns",
+            ),
+            (
+                "(class C () (run () (func (f A) :args () :body 1) (return 42)))",
+                "first argument must be a function name",
+            ),
+            (
+                "(class C () (run () (fn (x) x) (return 42)))",
+                "expected type keyword",
+            ),
         ];
         for (source, expected) in invalid {
-            let error = check_strict(source, path).expect_err("nested function header must fail");
+            let error = match check_strict(source, path) {
+                Err(error) => error,
+                Ok(()) => panic!("nested function header unexpectedly passed: {source}"),
+            };
             assert!(error.to_string().contains(expected), "{error}");
             assert!(!error.to_string().contains("panicked"), "{error}");
         }
+        let with_adt = "(type Reading (Reading :number value)) (func outer :args () :body (func (f A) :args () :body 1) 42)";
+        let error = match check_strict(with_adt, path) {
+            Err(error) => error,
+            Ok(()) => panic!("nested invalid head with ADT unexpectedly passed"),
+        };
+        assert!(
+            error
+                .to_string()
+                .contains("first argument must be a function name"),
+            "{error}"
+        );
 
         for source in [
             "(type Example (func :number x) Missing)",
             "(kernel:function f (func) (return func))",
             "(let (func (+ 20 22)) (console:log func))",
             "(func outer :args () :body (quote (func)) 42)",
+            "(class C () (func () (return 42))) (bind c (new C)) (console:log (c:func))",
+            "(class C () (f (func) (return func))) (bind c (new C)) (console:log (c:f 42))",
+            "(bind value #o((func (+ 20 22)))) (console:log value:func)",
+            "(import \"./dependency.js\" (func)) (console:log func)",
+            "(func outer :args () :body (func inner) 42)",
         ] {
             assert!(
                 check_strict(source, path).is_ok(),

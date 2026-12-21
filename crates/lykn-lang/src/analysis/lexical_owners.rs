@@ -104,6 +104,7 @@ pub(super) struct LexicalOwners {
     visible: HashMap<String, Option<OwnerRef>>,
     root_bindings: HashMap<String, RootBindingFact>,
     capture_qualified_calls: bool,
+    nested_function_diagnostics: Vec<Diagnostic>,
     qualified_calls: Vec<QualifiedCall>,
     qualified_call_cases: HashMap<QualifiedCallId, CaseRef>,
     qualified_values: Vec<QualifiedValue>,
@@ -177,6 +178,7 @@ impl LexicalOwners {
             visible: HashMap::new(),
             root_bindings: HashMap::new(),
             capture_qualified_calls,
+            nested_function_diagnostics: Vec::new(),
             qualified_calls: Vec::new(),
             qualified_call_cases: HashMap::new(),
             qualified_values: Vec::new(),
@@ -204,6 +206,10 @@ impl LexicalOwners {
 
     pub(super) fn qualified_value_case(&self, id: QualifiedCallId) -> Option<&CaseRef> {
         self.qualified_value_cases.get(&id)
+    }
+
+    pub(super) fn take_nested_function_diagnostics(&mut self) -> Vec<Diagnostic> {
+        std::mem::take(&mut self.nested_function_diagnostics)
     }
 
     /// Returns the exact module-scope source binding occurrence and, for a
@@ -577,7 +583,7 @@ impl LexicalOwners {
         form: &SurfaceForm,
         local_types: &LocalTypes,
     ) {
-        if self.forward_owners.is_empty() {
+        if self.forward_owners.is_empty() && !self.capture_qualified_calls {
             return;
         }
         if let Some(declaration) = local_types.declaration_at_forms(forms, source_ordinal) {
@@ -1038,17 +1044,34 @@ impl LexicalOwners {
         locator: &FunctionLocator,
     ) {
         self.observe_qualified_value(expression, scope, locator);
-        if let Some(classified) = classifier::classify_nested_statement(expression) {
-            if let SurfaceForm::KernelPassthrough { raw, .. } = &classified {
-                if is_marked_kernel_escape(raw) {
-                    self.observe_raw_kernel_expression(raw, scope, locator);
-                } else {
-                    self.observe_raw_expression(raw, scope, locator);
+        if let Some(classification) = classifier::classify_nested_statement_result(expression) {
+            match classification {
+                Ok(classified) => {
+                    if let SurfaceForm::KernelPassthrough { raw, .. } = &classified {
+                        if is_marked_kernel_escape(raw) {
+                            self.observe_raw_kernel_expression(raw, scope, locator);
+                        } else {
+                            self.observe_raw_expression(raw, scope, locator);
+                        }
+                        return;
+                    }
+                    if self.observe_classified(&classified, Some(expression), scope, locator) {
+                        return;
+                    }
                 }
-                return;
-            }
-            if self.observe_classified(&classified, Some(expression), scope, locator) {
-                return;
+                Err(diagnostic) => {
+                    let source_function_head = expression
+                        .as_list()
+                        .and_then(|values| values.first())
+                        .and_then(SExpr::as_form_head)
+                        .is_some_and(|head| matches!(head, "func" | "genfunc"));
+                    if self.capture_qualified_calls
+                        && source_function_head
+                        && classifier::forms::is_nested_function_diagnostic(&diagnostic)
+                    {
+                        self.nested_function_diagnostics.push(diagnostic);
+                    }
+                }
             }
         }
         if expression

@@ -86,12 +86,20 @@ pub fn classify_expr(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
 /// Classify a recursively emitted statement surface using the same head gate
 /// as the native emitter. A lexically bound head is a call, not a declaration.
 pub(crate) fn classify_nested_statement(expr: &SExpr) -> Option<SurfaceForm> {
+    classify_nested_statement_result(expr)?.ok()
+}
+
+/// Classify a nested statement form while retaining classifier failures for
+/// semantic visitors that need to validate an otherwise opaque raw expression.
+pub(crate) fn classify_nested_statement_result(
+    expr: &SExpr,
+) -> Option<Result<SurfaceForm, Diagnostic>> {
     let values = expr.as_list()?;
     let head = values.first()?.as_form_head()?;
     if dispatch::is_surface_form(head)
         || matches!(head, "async" | "export" | "class" | "class-expr")
     {
-        classify_expr(expr).ok()
+        Some(classify_expr(expr))
     } else {
         None
     }

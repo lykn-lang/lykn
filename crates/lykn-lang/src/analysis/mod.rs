@@ -382,6 +382,7 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
     for (source_ordinal, form) in forms.iter().enumerate() {
         lexical_owners.observe_form(forms, source_ordinal, form, &local_types);
     }
+    diagnostics.extend(lexical_owners.take_nested_function_diagnostics());
     if strict_source {
         diagnostics.extend(lexical_owners.validate_qualified_calls(&local_types, forms));
         diagnostics.extend(lexical_owners.validate_qualified_patterns(&local_types, forms));
