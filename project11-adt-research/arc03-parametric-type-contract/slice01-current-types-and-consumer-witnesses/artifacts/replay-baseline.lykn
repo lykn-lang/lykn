@@ -1,0 +1,50 @@
+(import "lang/mod.js" (lykn))
+(bind root (get Deno:args 0))
+(bind native (get Deno:args 1))
+(bind runtime (get Deno:args 2))
+(bind config (template root "/source/project.json"))
+(bind decoder (new TextDecoder))
+(bind output-root (template root "/target/current"))
+
+(async (func command
+  :args (:string exe :array argv :string receipt)
+  :returns :any
+  :body
+  (bind process (new Deno:Command exe (obj :args argv :stdout "piped" :stderr "piped")))
+  (bind result (await (process:output)))
+  (bind record (obj :executable exe :args argv :code result:code
+    :stdout (decoder:decode result:stdout) :stderr (decoder:decode result:stderr)))
+  (Deno:write-text-file-sync receipt (JSON:stringify record null 2))
+  record))
+
+(bind cases #a("current-positive" "wrong-return" "wrong-return-call" "wrong-arity"
+  "incomplete-match" "incomplete-alias" "typed-callback" "module-boundary"
+  "mutation" "decoder" "original-data-types"))
+(for-of name cases
+  (bind source (template root "/baseline-cases/" name ".lykn"))
+  (bind prefix (template output-root "/" name))
+  (bind checked (await (command native #a("check" source) (template prefix "-check.json"))))
+  (console:log name "check" checked:code)
+  (for-of mode #a("checked" "stripped")
+    (bind output (template prefix "-native-" mode ".js"))
+    (bind argv #a("compile" source "-o" output))
+    (if (= mode "stripped") (argv:push "--strip-assertions"))
+    (bind compiled (await (command native argv (template prefix "-native-" mode "-compile.json"))))
+    (console:log name mode "compile" compiled:code)
+    (if (= compiled:code 0)
+      (do
+        (bind ran (await (command runtime #a("run" "--cached-only" "--config" config output)
+          (template prefix "-native-" mode "-run.json"))))
+        (console:log name mode "run" ran:code (JSON:stringify ran:stdout) (JSON:stringify ran:stderr)))))
+  (try
+    (bind js (lykn (Deno:read-text-file-sync source)))
+    (bind output (template prefix "-public.js"))
+    (Deno:write-text-file-sync output js)
+    (Deno:write-text-file-sync (template prefix "-public-compile.json") (JSON:stringify (obj :code 0)))
+    (bind ran (await (command runtime #a("run" "--cached-only" "--config" config output)
+      (template prefix "-public-run.json"))))
+    (console:log name "public" "run" ran:code (JSON:stringify ran:stdout) (JSON:stringify ran:stderr))
+    (catch error
+      (Deno:write-text-file-sync (template prefix "-public-compile.json")
+        (JSON:stringify (obj :code 1 :name error:name :message error:message) null 2))
+      (console:log name "public" "compile-rejection" error:message))))

@@ -1,0 +1,3 @@
+(type Choice (Alpha :number value) Beta)
+(func produce :args () :returns :any :body (Choice:Alpha 23))
+(exports (type Choice) produce)

@@ -2,11 +2,17 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice01-current-types-and-consumer-witnesses
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # Current types and consumer witnesses
+
+2026-12-19 v1.1. [Local research close](closing-report.md) after
+[independent replay](cdc-verification.md). All four opening rows are
+accounted for. S02 awaits a design discussion. No implementation opened.
+
+## Original assignment · v1.0
 
 2026-12-19. The operator selected Autonomous Mode for S01 in parallel with
 Project03 Arc04 S13. Use one release-pinned audit and independent review to

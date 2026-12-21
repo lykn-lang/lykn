@@ -1,0 +1,3 @@
+(import "@lykn/consl" consl)
+(func wrong-return :args (:number n) :returns :string :body (+ n 1))
+(consl:log (wrong-return 4))

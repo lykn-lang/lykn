@@ -1,0 +1,8 @@
+(type Choice (Alpha :number value) Beta)
+(bind chosen (Choice:Alpha 17))
+(func render :args (:any value) :returns :string :body
+  (match value
+    ((Choice:Alpha n) (template "alpha:" n))
+    (Choice:Beta "beta")
+    (_ "outside")))
+(exports chosen render)

@@ -1,0 +1,9 @@
+(type Choice (Alpha :number value) Beta)
+(bind selected (Choice:Alpha 17))
+(bind selected-alias selected)
+(func show-choice :args (:any input) :returns :string :body
+  (match input
+    ((Choice:Alpha n) (template "alpha:" n))
+    (Choice:Beta "beta")
+    (_ "foreign")))
+(show-choice selected-alias)

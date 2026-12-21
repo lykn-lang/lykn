@@ -1,0 +1,2 @@
+(func invoke :args (:function callback :number value) :returns :any :body (callback value))
+(invoke (fn (:number n) (template "n=" n)) 6)

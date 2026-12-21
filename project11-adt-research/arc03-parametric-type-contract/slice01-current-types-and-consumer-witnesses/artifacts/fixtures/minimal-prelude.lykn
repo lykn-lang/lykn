@@ -1,0 +1,2 @@
+(console:log (typeof Some) (typeof None) (typeof Ok) (typeof Err))
+(Some 42)

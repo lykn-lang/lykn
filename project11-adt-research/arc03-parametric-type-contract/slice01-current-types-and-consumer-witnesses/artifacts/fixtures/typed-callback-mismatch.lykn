@@ -1,0 +1,3 @@
+(import "@lykn/consl" consl)
+(func invoke :args (:function callback :number value) :returns :any :body (callback value))
+(consl:log (invoke (fn (:string text) text) 6))
