@@ -331,3 +331,21 @@ is root-operated. Exact first-mode live guard passed and upstream ESM was
 released. First actual C/D/E program passed; four modes of 14 programs/29 apps remain
 in progress with original cutoffs required. No mode total, whole-row close,
 later slice or new source correction is asserted. Every final obligation stays open.
+
+Iteration19 stopped after valid upstream ESM 14 normal programs/29 apps, with every original
+cutoff/prefix retained. [Root primary](artifacts/timed-load-iteration19-upstream-esm-native-primary.md)
+and [native CRC](artifacts/timed-load-iteration19-upstream-esm-native-crc.md) bind
+those facts. [Post-freeze addendum](artifacts/timed-load-iteration19-advance-observation-addendum.md)
+confirms incomplete required advance outcome metadata. Earlier source/copy
+clearance is preserved as history and qualified for current release. UC was
+guard-only, no IAB, and retired. CE/CC never launched. No false app outcome or
+product failure is claimed. Source 7f8330a1 stays clean and unchanged.
+
+[Stopped handoff](artifacts/timed-load-iteration19-stopped-handoff.md) and [raw
+native archive](artifacts/timed-load-iteration19-native-stopped-evidence.tar.gz)
+preserve exact observers, controls, stage/case boundaries and shutdown evidence.
+[One host-only proposal](artifacts/timed-load-iteration19-advance-recovery-proposal.md)
+SHA 3260199b…e31dd5 and its [independent design review](artifacts/timed-load-iteration19-advance-proposal-review.md)
+await explicit Operator authorization at the preserved cap. No implementation,
+new prompt, native retry, S06, Arc04, integration or push. All owner/final rows
+remain open pending the complete evidence contract and remaining slice work.

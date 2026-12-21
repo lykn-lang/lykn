@@ -1,0 +1,7 @@
+# Iteration19 advance-recovery proposal CRC
+
+Reviewed the exact prospective proposal `/private/tmp/s05-timed19-advance-recovery-proposal.md`, SHA-256 `3260199b6b771987fa65a888dfaef63d3c76c675fa14f1184f2b5c7276e31dd5`, against the frozen source/output pair at commit `7f8330a18480c248eec6fdce1b81a1215f0e3c5f` (source SHA `d2c23adbe07fb12a1cfabbbe43293d0cb62d944c9c85ff0fdab701dbcf9febf3`; emitted TIMED host SHA `5b82c4b84668aec22d5ffcc0c7b42189a552dbc2475c74a40e50866618c59048`).
+
+The proposed scope is coherent. It reuses one existing real advance transport path for `release-poll` and `release-cleanup`, preserving the exact URL/query, body, headers, stage values, ordinal zero, timeout signal, bounded body reader, ACK validation and one-Fetch-per-advance behavior. Its scoped catch distinguishes actual Fetch/body-read rejection from ACK or terminal-guard failures; it records the original rejected outcome and current failure latch before rethrowing the same error. On success it records actual response/echo data and the current latch before strict validation. The single failure-latch timestamp is on the same browser performance clock. No extra await is introduced into pending-cleanup's arm-to-Fetch interval.
+
+This is proposal-only review. It authorizes no implementation, source change, test, server request, native action, prompt, or additional correction round. The existing upstream ESM 14/14 result and app/raw evidence remain valid; the two-advance evidence gap remains the reason to hold further native release pending separate operator disposition.
