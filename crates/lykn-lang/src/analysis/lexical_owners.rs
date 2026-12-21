@@ -1057,6 +1057,36 @@ impl LexicalOwners {
             match classification {
                 Ok(classified) => {
                     if self.capture_qualified_calls
+                        && let SurfaceForm::Func { clauses, .. } = &classified
+                        && let Some(span) = clauses.iter().find_map(|clause| {
+                            clause
+                                .returns
+                                .as_ref()
+                                .and_then(|ann| ann.application.as_deref())
+                                .map(|app| app.span)
+                                .or_else(|| {
+                                    clause
+                                        .args
+                                        .iter()
+                                        .flat_map(|shape| shape.typed_params())
+                                        .find_map(|parameter| {
+                                            parameter
+                                                .type_ann
+                                                .application
+                                                .as_deref()
+                                                .map(|app| app.span)
+                                        })
+                                })
+                        })
+                    {
+                        self.nested_function_diagnostics.push(Diagnostic {
+                            severity: Severity::Error,
+                            message: "applied :returns and :args are supported only on direct local functions".to_string(),
+                            span,
+                            suggestion: None,
+                        });
+                    }
+                    if self.capture_qualified_calls
                         && matches!(
                             &classified,
                             SurfaceForm::Type { parameters, .. } if !parameters.is_empty()

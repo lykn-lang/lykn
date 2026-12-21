@@ -76,6 +76,12 @@ The field types belong in the ADT declaration. A list such as
 `:returns (:Reading :number)` is rejected during compilation, including
 when compiling with `--strip-assertions`.
 
+A direct local function can use an applied return annotation for a
+parameterized family declared in the same file. For `(type (Option T) ...)`,
+write `:returns (:Option :number)` to check a single return expression
+with that expected instance. The parameter or return annotation cannot
+justify an applied type without checking the argument or return expression.
+
 ```lykn
 (import "@lykn/consl" consl)
 ;; Good — return type checked

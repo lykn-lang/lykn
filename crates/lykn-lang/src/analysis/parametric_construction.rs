@@ -641,7 +641,7 @@ impl Checker<'_> {
             return None;
         };
         match values.first().and_then(SExpr::as_form_head) {
-            Some("if") => self.infer_if(values, expected, expr.span()),
+            Some("if" | "?") => self.infer_if(values, expected, expr.span()),
             Some("cond") => self.infer_cond(values, expected, expr.span()),
             Some("do") => {
                 for expression in values.iter().skip(1).take(values.len().saturating_sub(2)) {
@@ -1427,13 +1427,42 @@ mod tests {
              (func ok :args () :returns (:Result :number :string) :body (Result:Ok 42))\n\
              (func accept-option :args ((:Option :number) value) :body (console:log value:tag))\n\
              (func accept-result :args ((:Result :number :string) value) :body (console:log value:tag))\n\
+             (func accept-option-some :args ((:Option :number) value) :body (console:log value:value))\n\
+             (func accept-result-ok :args ((:Result :number :string) value) :body (console:log value:value))\n\
              (func with-count :args (:number count (:Option :number) value) :body (console:log count value:tag))\n\
              (accept-option Option:None)\n\
+             (accept-option-some (Option:Some 42))\n\
              (accept-result (Result:Err \"missing\"))\n\
+             (accept-result-ok (Result:Ok 42))\n\
              (with-count 2 (Option:Some 3))\n\
              (console:log (none) (ok))",
         )
         .expect("fully applied callable boundaries check directly constructed cases");
+    }
+
+    #[test]
+    fn test_callable_parameter_context_reaches_direct_call_inside_ordinary_expression() {
+        analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (func f :args ((:Option :number) value) :body value)\n\
+             (console:log (get (f Option:None) \"tag\"))",
+        )
+        .expect("a direct call's parameter context applies inside ordinary surrounding calls");
+    }
+
+    #[test]
+    fn test_question_conditional_reports_payload_conflict_before_generic_evidence() {
+        let failure = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (bind (:Option :string) value (? (Boolean 1) Option:None (Option:Some 42)))",
+        )
+        .expect_err("both reachable branches must agree with the applied bind context");
+        assert!(failure.to_string().contains("Option.T"));
+        assert!(
+            !failure
+                .to_string()
+                .contains("no checked construction evidence")
+        );
     }
 
     #[test]

@@ -606,7 +606,7 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
                 })
             {
                 return vec![err(
-                    "generic owner exports are deferred to a later module-delivery stage",
+                    "parametric type module: generic owner exports are deferred to a later module-delivery stage",
                     form.span(),
                 )];
             }
@@ -631,7 +631,9 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
             {
                 continue;
             }
-            if let Some(span) = generic_owner_access_span(form, &generic_owners) {
+            if let Some(span) =
+                generic_owner_access_span(form, &generic_owners, &applied_local_functions)
+            {
                 return vec![err(
                     "generic owner values and constructor aliases are not supported outside a directly checked bind",
                     span,
@@ -643,7 +645,11 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
     Vec::new()
 }
 
-fn generic_owner_access_span(expr: &SExpr, owners: &HashSet<&str>) -> Option<Span> {
+fn generic_owner_access_span(
+    expr: &SExpr,
+    owners: &HashSet<&str>,
+    applied_local_functions: &HashSet<&str>,
+) -> Option<Span> {
     match expr {
         SExpr::Atom(_) => {
             let name = expr.as_atom()?;
@@ -653,11 +659,22 @@ fn generic_owner_access_span(expr: &SExpr, owners: &HashSet<&str>) -> Option<Spa
             let owner = name.split_once(':').map(|(owner, _)| owner)?;
             owners.contains(owner).then_some(expr.span())
         }
-        SExpr::List { values, .. } => values
-            .iter()
-            .find_map(|child| generic_owner_access_span(child, owners)),
-        SExpr::Cons { car, cdr, .. } => generic_owner_access_span(car, owners)
-            .or_else(|| generic_owner_access_span(cdr, owners)),
+        SExpr::List { values, .. } => {
+            if values
+                .first()
+                .and_then(SExpr::as_atom)
+                .is_some_and(|name| applied_local_functions.contains(name))
+            {
+                return None;
+            }
+            values
+                .iter()
+                .find_map(|child| generic_owner_access_span(child, owners, applied_local_functions))
+        }
+        SExpr::Cons { car, cdr, .. } => {
+            generic_owner_access_span(car, owners, applied_local_functions)
+                .or_else(|| generic_owner_access_span(cdr, owners, applied_local_functions))
+        }
         SExpr::Keyword { .. }
         | SExpr::String { .. }
         | SExpr::Number { .. }
@@ -3073,7 +3090,7 @@ fn parse_func_clause_from_args<'tree>(
         Vec::new()
     };
 
-    validate_return_annotation_shape(&kw_map)?;
+    validate_return_annotation_shape(&kw_map, true)?;
 
     let returns = kw_map.get("returns").and_then(|v| v.first()).map(|expr| {
         let reference = parse_type_reference(expr).expect("return annotation shape validated");
@@ -3134,14 +3151,18 @@ pub(crate) fn parse_keyword_clauses(args: &[SExpr]) -> HashMap<&str, Vec<&SExpr>
 
 fn validate_return_annotation_shape(
     clauses: &HashMap<&str, Vec<&SExpr>>,
+    allow_application: bool,
 ) -> Result<(), Diagnostic> {
-    if let Some(value) = clauses.get("returns").and_then(|values| values.first())
-        && let Err(mut diagnostic) = parse_type_reference(value)
-    {
-        if matches!(value, SExpr::List { .. }) {
-            diagnostic.message = RETURNS_REQUIRES_KEYWORD.into();
+    if let Some(value) = clauses.get("returns").and_then(|values| values.first()) {
+        if let SExpr::List { values, span } = value
+            && (!allow_application || values.len() < 2)
+        {
+            return Err(err(RETURNS_REQUIRES_KEYWORD, *span));
         }
-        return Err(diagnostic);
+        if let Err(mut diagnostic) = parse_type_reference(value) {
+            diagnostic.message = RETURNS_REQUIRES_KEYWORD.into();
+            return Err(diagnostic);
+        }
     }
     Ok(())
 }
@@ -3243,7 +3264,7 @@ fn parse_genfunc_clause_from_args<'tree>(
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<GenfuncClause, Diagnostic> {
     let kw_map = parse_keyword_clauses(args);
-    validate_return_annotation_shape(&kw_map)?;
+    validate_return_annotation_shape(&kw_map, false)?;
     let typed_args = if let Some(args_val) = kw_map.get("args") {
         if let Some(SExpr::List {
             values,
