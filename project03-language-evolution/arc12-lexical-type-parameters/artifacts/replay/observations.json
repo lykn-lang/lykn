@@ -1,0 +1,4509 @@
+[
+  {
+    "name": "book8-0",
+    "source": "(type Option (Some :number value) None)\n\n(bind weight (Option:Some 0))\n(console:log\n  (match weight\n    ((Option:Some grams) (template grams \" g\"))\n    (Option:None \"unknown\")))\n",
+    "formatted": "(type Option (Some :number value) None)\n\n(bind weight (Option:Some 0))\n(console:log\n  (match weight\n    ((Option:Some grams) (template grams \" g\"))\n    (Option:None \"unknown\")))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-0.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book8-0.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book8-1",
+    "source": "(type (Option T)\n  (Some :T value)\n  None)\n",
+    "formatted": "(type (Option T)\n  (Some :T value)\n  None)\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-1.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book8-1.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book8-2",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n\n(type (Lookup A)\n  (Reply (:Result (:Option :A) :string) answer))\n",
+    "formatted": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n\n(type (Lookup A)\n  (Reply (:Result (:Option :A) :string) answer))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-2.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book8-2.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book8-3",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A) answer))\n",
+    "formatted": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A) answer))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-3.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/book8-3.lykn: error: 2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Result' expects 2 arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Result' expects 2 arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book8-4",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A :string) answer))\n",
+    "formatted": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A :string) answer))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-4.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book8-4.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book8-5",
+    "source": "(type T Token)\n(type (Box T) (Wrap :T value))\n(type (Parcel A) (Pack :T label :A contents))\n",
+    "formatted": "(type T Token)\n(type (Box T) (Wrap :T value))\n(type (Parcel A) (Pack :T label :A contents))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-5.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book8-5.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book8-6",
+    "source": "(type (List T)\n  Nil\n  (Cons :T head (:List :T) tail))\n",
+    "formatted": "(type (List T)\n  Nil\n  (Cons :T head (:List :T) tail))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-6.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book8-6.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book8-7",
+    "source": "(type Result (Ok :number value) (Err :string error))\n\n(func weigh\n  :args (:number grams)\n  :returns :Result\n  :body (if (< grams 0) (Result:Err \"check the scale\") (Result:Ok grams)))\n\n(for-of grams #a(0 -1)\n  (console:log\n    (match (weigh grams)\n      ((Result:Ok n) (template n \" g\"))\n      ((Result:Err reason) reason))))\n",
+    "formatted": "(type Result (Ok :number value) (Err :string error))\n\n(func weigh\n  :args (:number grams)\n  :returns :Result\n  :body (if (< grams 0) (Result:Err \"check the scale\") (Result:Ok grams)))\n\n(for-of grams #a(0 -1)\n  (console:log\n    (match (weigh grams)\n      ((Result:Ok n) (template n \" g\"))\n      ((Result:Err reason) reason))))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book8-7.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book8-7.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "3:7: warning: unused binding 'weigh'\n  suggestion: prefix with underscore: _weigh\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "3:7: warning: unused binding 'weigh'\n  suggestion: prefix with underscore: _weigh\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "book2-0",
+    "source": "(type (Change T) (Revised :T before :T after))\n",
+    "formatted": "(type (Change T) (Revised :T before :T after))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/book2-0.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book2-0.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "surface-0",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n(type (Response A) (Reply (:Result (:Option :A) :string) answer))\n",
+    "formatted": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n(type (Response A) (Reply (:Result (:Option :A) :string) answer))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/surface-0.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/surface-0.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "scope-0",
+    "source": "(type T Token)\n(type (Change T) (Revised :T before :T after))\n(type (History A) Empty (Entry :T id (:Change :A) edit (:History :A) rest))\n",
+    "formatted": "(type T Token)\n(type (Change T) (Revised :T before :T after))\n(type (History A) Empty (Entry :T id (:Change :A) edit (:History :A) rest))\n",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/scope-0.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/scope-0.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "none",
+    "source": "(type Option (Some :number value) None) (bind weight Option:None) (console:log (match weight ((Option:Some grams) (template grams \" g\")) (Option:None \"unknown\")))",
+    "formatted": "(type Option (Some :number value) None) (bind weight Option:None) (console:log\n                                                                    (match\n                                                                      weight\n                                                                      ((Option:Some\n                                                                         grams)\n                                                                        (template\n                                                                          grams\n                                                                          \" g\"))\n                                                                      (Option:None\n                                                                        \"unknown\")))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/none.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/none.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "check",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/none.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "unknown\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "forward",
+    "source": "(type (Box A) (Wrap (:Later :A) x)) (type (Later T) (Hold :T x))",
+    "formatted": "(type (Box A) (Wrap (:Later :A) x)) (type (Later T) (Hold :T x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/forward.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/forward.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "renamed",
+    "source": "(type T Token) (type (Box U) (Wrap :T value))",
+    "formatted": "(type T Token) (type (Box U) (Wrap :T value))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/renamed.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/renamed.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "phantom",
+    "source": "(type (Witness A) Mark)",
+    "formatted": "(type (Witness A) Mark)",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/phantom.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/phantom.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "explicit-any",
+    "source": "(type (Pair T) (Item :any key :T value))",
+    "formatted": "(type (Pair T) (Item :any key :T value))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/explicit-any.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/explicit-any.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "wide",
+    "source": "(type (Job T) (Task :symbol id :bigint size :promise result :T data))",
+    "formatted": "(type (Job T) (Task :symbol id :bigint size :promise result :T data))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/wide.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/wide.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "nested-regular",
+    "source": "(type (Maybe A) Missing (Present :A v)) (type (Tree T) (Node (:Maybe (:Tree :T)) child))",
+    "formatted": "(type (Maybe A) Missing (Present :A v)) (type (Tree T) (Node (:Maybe (:Tree :T)) child))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/nested-regular.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/nested-regular.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "qualified-binder",
+    "source": "(type (Box T.X) (Wrap :number x))",
+    "formatted": "(type (Box T.X) (Wrap :number x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/qualified-binder.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/qualified-binder.lykn: error: 1:12: error: parametric type head: invalid parameter `T.X`: qualified names are not type parameters\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `T.X`: qualified names are not type parameters\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `T.X`: qualified names are not type parameters\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type head: unqualified name required\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type head: unqualified name required\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "shadow-kind",
+    "source": "(type (F A) (Apply :A x)) (type (Box F) (Wrap (:F :number) x))",
+    "formatted": "(type (F A) (Apply :A x)) (type (Box F) (Wrap (:F :number) x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/shadow-kind.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/shadow-kind.lykn: error: 1:48: error: parametric type application: `F` has proper-type kind and cannot accept arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:48: error: parametric type application: `F` has proper-type kind and cannot accept arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:48: error: parametric type application: `F` has proper-type kind and cannot accept arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'F' is a proper type and cannot be applied\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'F' is a proper type and cannot be applied\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "owner-collision",
+    "source": "(type (Box T) (Wrap :T x)) (type (Box U) (Other :U y))",
+    "formatted": "(type (Box T) (Wrap :T x)) (type (Box U) (Other :U y))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/owner-collision.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/owner-collision.lykn: error: 1:35: error: parametric type owner: duplicate normalized type owner key for `Box`\n  suggestion: rename `Box` so its normalized owner key is unique\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:35: error: parametric type owner: duplicate normalized type owner key for `Box`\n  suggestion: rename `Box` so its normalized owner key is unique\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:35: error: parametric type owner: duplicate normalized type owner key for `Box`\n  suggestion: rename `Box` so its normalized owner key is unique\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type owner: duplicate owner 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type owner: duplicate owner 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "reserved-owner",
+    "source": "(type (number T) (Wrap :T x))",
+    "formatted": "(type (number T) (Wrap :T x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/reserved-owner.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/reserved-owner.lykn: error: 1:8: error: parametric type head: invalid generic owner name `number`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:8: error: parametric type head: invalid generic owner name `number`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:8: error: parametric type head: invalid generic owner name `number`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type head: built-in owner 'number'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type head: built-in owner 'number'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "empty",
+    "source": "(type (Box T))",
+    "formatted": "(type (Box T))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/empty.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/empty.lykn: error: 1:1: error: type requires a name and at least one constructor\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: type requires a name and at least one constructor\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: type requires a name and at least one constructor\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type owner: no cases for 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type owner: no cases for 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "wide-binder",
+    "source": "(type (Box symbol) (Wrap :symbol x))",
+    "formatted": "(type (Box symbol) (Wrap :symbol x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/wide-binder.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wide-binder.lykn: error: 1:12: error: parametric type head: invalid parameter `symbol`: built-in type names cannot be parameters\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `symbol`: built-in type names cannot be parameters\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `symbol`: built-in type names cannot be parameters\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type head: invalid binder 'symbol' in 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type head: invalid binder 'symbol' in 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "unknown-null",
+    "source": "(type (Box T) (Wrap :null x))",
+    "formatted": "(type (Box T) (Wrap :null x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/unknown-null.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/unknown-null.lykn: error: 1:21: error: parametric type field: unknown type `null` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: unknown type `null` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: unknown type `null` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: unknown type 'null'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: unknown type 'null'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "unknown-undefined",
+    "source": "(type (Box T) (Wrap :undefined x))",
+    "formatted": "(type (Box T) (Wrap :undefined x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/unknown-undefined.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/unknown-undefined.lykn: error: 1:21: error: parametric type field: unknown type `undefined` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: unknown type `undefined` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: unknown type `undefined` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: unknown type 'undefined'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: unknown type 'undefined'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "sibling",
+    "source": "(type (First T) (One :T x)) (type (Second T) (Two :T y))",
+    "formatted": "(type (First T) (One :T x)) (type (Second T) (Two :T y))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/sibling.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/sibling.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "two-same-cases",
+    "source": "(type (One T) (Value :T x)) (type (Two T) (Value :T y))",
+    "formatted": "(type (One T) (Value :T x)) (type (Two T) (Value :T y))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/two-same-cases.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/two-same-cases.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "same-field",
+    "source": "(type (Either A B) (Left :A value) (Right :B value))",
+    "formatted": "(type (Either A B) (Left :A value) (Right :B value))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/same-field.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/same-field.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "reserved-field",
+    "source": "(type (Box T) (Wrap :T tag))",
+    "formatted": "(type (Box T) (Wrap :T tag))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/reserved-field.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/reserved-field.lykn: error: 1:24: error: parametric type field: type 'Box' case 'Wrap' reserves field name 'tag'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: parametric type field: type 'Box' case 'Wrap' reserves field name 'tag'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: parametric type field: type 'Box' case 'Wrap' reserves field name 'tag'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: field 'tag' is reserved\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: field 'tag' is reserved\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "forged-field",
+    "source": "(type (Pair T) (Wrap :T a-b :T aB))",
+    "formatted": "(type (Pair T) (Wrap :T a-b :T aB))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/forged-field.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/forged-field.lykn: error: 1:32: error: parametric type field: type 'Pair' case 'Wrap' has duplicate or normalized-colliding field 'aB'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type field: type 'Pair' case 'Wrap' has duplicate or normalized-colliding field 'aB'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type field: type 'Pair' case 'Wrap' has duplicate or normalized-colliding field 'aB'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: duplicate field 'aB' in 'Wrap'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: duplicate field 'aB' in 'Wrap'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "owner-shadow",
+    "source": "(type (Box T) (Wrap :T value)) (type (Holder Box) (Hold :Box v))",
+    "formatted": "(type (Box T) (Wrap :T value)) (type (Holder Box) (Hold :Box v))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/owner-shadow.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/owner-shadow.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "misordered",
+    "source": "(type (Loop T E) (Step (:Loop :E :T) next))",
+    "formatted": "(type (Loop T E) (Step (:Loop :E :T) next))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/misordered.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/misordered.lykn: error: 1:24: error: parametric type recursion: recursive `Loop` must preserve its parameter order\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: parametric type recursion: recursive `Loop` must preserve its parameter order\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: parametric type recursion: recursive `Loop` must preserve its parameter order\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type recursion: recursive 'Loop' changes slots\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type recursion: recursive 'Loop' changes slots\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "empty-app",
+    "source": "(type (Box T) (Wrap (:Box) next))",
+    "formatted": "(type (Box T) (Wrap (:Box) next))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/empty-app.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/empty-app.lykn: error: 1:21: error: parametric type application: `Box` expects 1 type arguments, got 0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type application: `Box` expects 1 type arguments, got 0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type application: `Box` expects 1 type arguments, got 0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Box' expects 1 arguments, got 0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Box' expects 1 arguments, got 0\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "nested-cycle",
+    "source": "(type (Maybe T) None (Something :T v)) (type (A T) (One (:Maybe (:B :T)) v)) (type (B T) (Two (:A :T) v))",
+    "formatted": "(type (Maybe T) None (Something :T v)) (type (A T) (One (:Maybe (:B :T)) v)) (type\n                                                                               (B T)\n                                                                               (Two\n                                                                                 (:A\n                                                                                   :T)\n                                                                                 v))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/nested-cycle.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/nested-cycle.lykn: error: 1:95: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:95: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:95: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type cycle: cycle 'A'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type cycle: cycle 'A'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "check",
+        "variant": "formatted",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/nested-cycle.lykn: error: 4:82: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "formatted",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "4:82: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "formatted",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "4:82: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "formatted",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type cycle: cycle 'A'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "formatted",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type cycle: cycle 'A'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "long",
+    "source": "(type (Outcome Success Failure) (Return :Success value) (FailureCase :Failure error)) (type (Records Payload) (Record (:Outcome (:Outcome :Payload :string) :number) result))",
+    "formatted": "(type (Outcome Success Failure) (Return :Success value) (FailureCase :Failure error)) (type\n                                                                                        (Records\n                                                                                          Payload)\n                                                                                        (Record\n                                                                                          (:Outcome\n                                                                                            (:Outcome\n                                                                                              :Payload\n                                                                                              :string)\n                                                                                            :number)\n                                                                                          result))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/long.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/long.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "check",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/long.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "formatted",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "too-many",
+    "source": "(type (Box T) (Wrap :T x)) (type (Pair A) (Both (:Box :A :A) values))",
+    "formatted": "(type (Box T) (Wrap :T x)) (type (Pair A) (Both (:Box :A :A) values))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/too-many.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/too-many.lykn: error: 1:49: error: parametric type application: `Box` expects 1 type arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:49: error: parametric type application: `Box` expects 1 type arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:49: error: parametric type application: `Box` expects 1 type arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Box' expects 1 arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Box' expects 1 arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "void",
+    "source": "(type (Box T) (Wrap :void x))",
+    "formatted": "(type (Box T) (Wrap :void x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/void.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/void.lykn: error: 1:21: error: parametric type field: `:void` is not a supported ADT field type\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: `:void` is not a supported ADT field type\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: `:void` is not a supported ADT field type\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: :void is not a field type\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: :void is not a field type\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "bare",
+    "source": "(type (Box T) (Wrap :T x)) (type (Pair A) (Both :Box values))",
+    "formatted": "(type (Box T) (Wrap :T x)) (type (Pair A) (Both :Box values))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/bare.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/bare.lykn: error: 1:49: error: parametric type field: generic owner `Box` must be fully applied\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:49: error: parametric type field: generic owner `Box` must be fully applied\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:49: error: parametric type field: generic owner `Box` must be fully applied\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: generic owner 'Box' needs arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: generic owner 'Box' needs arguments\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "mono-application",
+    "source": "(type Color Red Blue) (type (Box A) (Wrap (:Color) x))",
+    "formatted": "(type Color Red Blue) (type (Box A) (Wrap (:Color) x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/mono-application.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/mono-application.lykn: error: 1:44: error: parametric type application: monomorphic owner `Color` cannot accept arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:44: error: parametric type application: monomorphic owner `Color` cannot accept arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:44: error: parametric type application: monomorphic owner `Color` cannot accept arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: cannot apply monomorphic 'Color'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: cannot apply monomorphic 'Color'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "unknown-app",
+    "source": "(type (Box T) (Wrap (:Missing :T) x))",
+    "formatted": "(type (Box T) (Wrap (:Missing :T) x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/unknown-app.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/unknown-app.lykn: error: 1:22: error: parametric type field: `Missing` does not name a parameterized type owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: parametric type field: `Missing` does not name a parameterized type owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: parametric type field: `Missing` does not name a parameterized type owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: unknown owner 'Missing'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: unknown owner 'Missing'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "wrong-field",
+    "source": "(type (Box T) (Wrap :T))",
+    "formatted": "(type (Box T) (Wrap :T))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/wrong-field.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-field.lykn: error: 1:15: error: typed parameters must be keyword-name pairs\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:15: error: typed parameters must be keyword-name pairs\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:15: error: typed parameters must be keyword-name pairs\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: incomplete field pair\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: incomplete field pair\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "repeated-case",
+    "source": "(type (Box T) Wrap Wrap)",
+    "formatted": "(type (Box T) Wrap Wrap)",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/repeated-case.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/repeated-case.lykn: error: 1:20: error: parametric type owner: duplicate normalized case key for `Wrap`\n  suggestion: rename `Wrap` so its normalized case key is unique within `Box`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:20: error: parametric type owner: duplicate normalized case key for `Wrap`\n  suggestion: rename `Wrap` so its normalized case key is unique within `Box`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:20: error: parametric type owner: duplicate normalized case key for `Wrap`\n  suggestion: rename `Wrap` so its normalized case key is unique within `Box`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type owner: duplicate case 'Wrap' in 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type owner: duplicate case 'Wrap' in 'Box'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "repeated-field",
+    "source": "(type (Box T) (Wrap :T x :T x))",
+    "formatted": "(type (Box T) (Wrap :T x :T x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/repeated-field.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/repeated-field.lykn: error: 1:29: error: parametric type field: type 'Box' case 'Wrap' has duplicate or normalized-colliding field 'x'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:29: error: parametric type field: type 'Box' case 'Wrap' has duplicate or normalized-colliding field 'x'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:29: error: parametric type field: type 'Box' case 'Wrap' has duplicate or normalized-colliding field 'x'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: duplicate field 'x' in 'Wrap'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: duplicate field 'x' in 'Wrap'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "bare-in-mono",
+    "source": "(type Holder (Hold :Box x)) (type (Box T) (Wrap :T x))",
+    "formatted": "(type Holder (Hold :Box x)) (type (Box T) (Wrap :T x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/bare-in-mono.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/bare-in-mono.lykn: error: 1:20: error: parametric type field: generic owner `Box` requires a fully applied type in `Holder`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:20: error: parametric type field: generic owner `Box` requires a fully applied type in `Holder`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:20: error: parametric type field: generic owner `Box` requires a fully applied type in `Holder`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: generic owner 'Box' needs arguments\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type field: generic owner 'Box' needs arguments\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "applied-in-mono",
+    "source": "(type Holder (Hold (:Box :string) x)) (type (Box T) (Wrap :T x))",
+    "formatted": "(type Holder (Hold (:Box :string) x)) (type (Box T) (Wrap :T x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/applied-in-mono.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/applied-in-mono.lykn: error: 1:20: error: parametric type application: L1 does not lower type applications in monomorphic owner `Holder`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:20: error: parametric type application: L1 does not lower type applications in monomorphic owner `Holder`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:20: error: parametric type application: L1 does not lower type applications in monomorphic owner `Holder`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: monomorphic 'Holder' cannot contain applications\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: monomorphic 'Holder' cannot contain applications\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "alias",
+    "source": "(type (Box T) (Wrap :T x)) (bind make Box:Wrap)",
+    "formatted": "(type (Box T) (Wrap :T x)) (bind make Box:Wrap)",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/alias.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/alias.lykn: error: 1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "dynamic",
+    "source": "(type (Box T) (Wrap :T x)) (bind make (get Box \"Wrap\"))",
+    "formatted": "(type (Box T) (Wrap :T x)) (bind make (get Box \"Wrap\"))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/dynamic.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/dynamic.lykn: error: 1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "namespace",
+    "source": "(type (Box T) (Wrap :T x)) (bind owner Box)",
+    "formatted": "(type (Box T) (Wrap :T x)) (bind owner Box)",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/namespace.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/namespace.lykn: error: 1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "export",
+    "source": "(type (Box T) (Wrap :T x)) (exports (type Box))",
+    "formatted": "(type (Box T) (Wrap :T x)) (exports (type Box))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/export.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/export.lykn: error: 1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "inline-export",
+    "source": "(export (type (Box T) (Wrap :T x)))",
+    "formatted": "(export (type (Box T) (Wrap :T x)))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/inline-export.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/inline-export.lykn: error: 1:1: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "type: first argument must be a type name\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "type: first argument must be a type name\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "macro-binding",
+    "source": "(macro answer (x) x) (bind type (fn (:number x) x)) (console:log (type (answer 42)))",
+    "formatted": "(macro answer (x) x) (bind type (fn (:number x) x)) (console:log (type (answer 42)))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/macro-binding.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/macro-binding.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "macro-before",
+    "source": "(macro answer () 42) (type (Box T) (Wrap :T x))",
+    "formatted": "(macro answer () 42) (type (Box T) (Wrap :T x))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/macro-before.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/macro-before.lykn: error: 1:1: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: type declarations only\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "name": "macro",
+    "source": "(macro preserve (form) form) (preserve (type (Box T) (Wrap :T x)))",
+    "formatted": "(macro preserve (form) form) (preserve (type (Box T) (Wrap :T x)))",
+    "formatResult": {
+      "code": 0,
+      "out": "",
+      "err": "target/probes/macro.lykn: formatted\n"
+    },
+    "checkFormat": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "routes": [
+      {
+        "mode": "check",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/macro.lykn: error: parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "type: first argument must be a type name\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "variant": "source",
+        "checked": {
+          "code": 1,
+          "out": "",
+          "err": "type: first argument must be a type name\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ],
+    "pass": true
+  }
+]

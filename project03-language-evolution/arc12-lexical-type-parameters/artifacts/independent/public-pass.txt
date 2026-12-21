@@ -1,0 +1,1 @@
+Verified 69 sources / 138 Public/browser compile observations, 80 located-category/legacy rejections, 58 runtime executions including 2 expected historical quote errors.

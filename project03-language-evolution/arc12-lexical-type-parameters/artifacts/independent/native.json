@@ -1,0 +1,3746 @@
+[
+  {
+    "case": {
+      "name": "generic-declaration",
+      "source": "(type (Box T) (Wrap :T value))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/generic-declaration.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "result-declaration",
+      "source": "(type (Result T E) (Ok :T value) (Err :E error))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/result-declaration.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Result T E) (Ok :T value) (Err :E error))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "regular-recursion",
+      "source": "(type (List T) Nil (Cons :T head (:List :T) tail))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/regular-recursion.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (List T) Nil (Cons :T head (:List :T) tail))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "nested-application",
+      "source": "(type (Option T) (Some :T value) None) (type (Envelope T) (Nested (:Option :T) value))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/nested-application.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Option T) (Some :T value) None) (type (Envelope T) (Nested (:Option :T) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "duplicate-binder",
+      "source": "(type (Pair T T) (Both :T left :T right))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/duplicate-binder.lykn: error: 1:15: error: parametric type head: invalid parameter `T`: duplicate type parameter\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Pair T T) (Both :T left :T right))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:15: error: parametric type head: invalid parameter `T`: duplicate type parameter\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:15: error: parametric type head: invalid parameter `T`: duplicate type parameter\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "empty-binder-list",
+      "source": "(type (Box) (Wrap :number value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/empty-binder-list.lykn: error: 1:7: error: parametric type head: expected at least one parameter\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box) (Wrap :number value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: parametric type head: expected at least one parameter\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: parametric type head: expected at least one parameter\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "keyword-binder",
+      "source": "(type (Box :T) (Wrap :T value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/keyword-binder.lykn: error: 1:12: error: parametric type head: parameters must be unqualified atoms\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box :T) (Wrap :T value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: parameters must be unqualified atoms\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: parameters must be unqualified atoms\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "qualified-binder",
+      "source": "(type (Box Other:T) (Wrap :T value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/qualified-binder.lykn: error: 1:12: error: parametric type head: invalid parameter `Other:T`: qualified names are not type parameters\n1:27: error: parametric type field: unknown type `T` in generic owner `Box`; bind it in this head or declare an owner\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box Other:T) (Wrap :T value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `Other:T`: qualified names are not type parameters\n1:27: error: parametric type field: unknown type `T` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `Other:T`: qualified names are not type parameters\n1:27: error: parametric type field: unknown type `T` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "wildcard-binder",
+      "source": "(type (Box _) (Wrap :number value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/wildcard-binder.lykn: error: 1:12: error: parametric type head: invalid parameter `_`: wildcards are not type parameters\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box _) (Wrap :number value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `_`: wildcards are not type parameters\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `_`: wildcards are not type parameters\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "builtin-binder",
+      "source": "(type (Box number) (Wrap :number value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/builtin-binder.lykn: error: 1:12: error: parametric type head: invalid parameter `number`: built-in type names cannot be parameters\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box number) (Wrap :number value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `number`: built-in type names cannot be parameters\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `number`: built-in type names cannot be parameters\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "owner-binder",
+      "source": "(type (Box Box) (Wrap :Box value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/owner-binder.lykn: error: 1:12: error: parametric type head: invalid parameter `Box`: the declaring owner cannot be a parameter\n1:23: error: parametric type field: generic owner `Box` must be fully applied\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box Box) (Wrap :Box value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `Box`: the declaring owner cannot be a parameter\n1:23: error: parametric type field: generic owner `Box` must be fully applied\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:12: error: parametric type head: invalid parameter `Box`: the declaring owner cannot be a parameter\n1:23: error: parametric type field: generic owner `Box` must be fully applied\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "free-field-type",
+      "source": "(type (Box T) (Wrap :U value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/free-field-type.lykn: error: 1:21: error: parametric type field: unknown type `U` in generic owner `Box`; bind it in this head or declare an owner\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :U value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: unknown type `U` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: unknown type `U` in generic owner `Box`; bind it in this head or declare an owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "sibling-capture",
+      "source": "(type (One T) (First :T value)) (type (Two U) (Second :T value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/sibling-capture.lykn: error: 1:55: error: parametric type field: unknown type `T` in generic owner `Two`; bind it in this head or declare an owner\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (One T) (First :T value)) (type (Two U) (Second :T value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:55: error: parametric type field: unknown type `T` in generic owner `Two`; bind it in this head or declare an owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:55: error: parametric type field: unknown type `T` in generic owner `Two`; bind it in this head or declare an owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "regular-swap",
+      "source": "(type (Swap T E) (Again (:Swap :E :T) value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/regular-swap.lykn: error: 1:25: error: parametric type recursion: recursive `Swap` must preserve its parameter order\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Swap T E) (Again (:Swap :E :T) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:25: error: parametric type recursion: recursive `Swap` must preserve its parameter order\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:25: error: parametric type recursion: recursive `Swap` must preserve its parameter order\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "expanding-recursion",
+      "source": "(type (Option T) (Some :T value) None) (type (Bush T) (Again (:Bush (:Option :T)) value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/expanding-recursion.lykn: error: 1:62: error: parametric type recursion: recursive `Bush` must preserve its parameter order\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Option T) (Some :T value) None) (type\n                                         (Bush T)\n                                         (Again (:Bush (:Option :T)) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:62: error: parametric type recursion: recursive `Bush` must preserve its parameter order\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:62: error: parametric type recursion: recursive `Bush` must preserve its parameter order\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "wrong-arity",
+      "source": "(type (Pair T E) (Both :T left :E right)) (type (Box T) (Wrap (:Pair :T) value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/wrong-arity.lykn: error: 1:63: error: parametric type application: `Pair` expects 2 type arguments, got 1\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Pair T E) (Both :T left :E right)) (type (Box T) (Wrap (:Pair :T) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:63: error: parametric type application: `Pair` expects 2 type arguments, got 1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:63: error: parametric type application: `Pair` expects 2 type arguments, got 1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "primitive-application",
+      "source": "(type (Box T) (Wrap (:number :T) value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/primitive-application.lykn: error: 1:22: error: parametric type application: `number` does not name a parameterized type owner\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap (:number :T) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: parametric type application: `number` does not name a parameterized type owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: parametric type application: `number` does not name a parameterized type owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "parameter-application",
+      "source": "(type (Box T) (Wrap (:T :number) value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/parameter-application.lykn: error: 1:22: error: parametric type application: `T` does not name a parameterized type owner\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap (:T :number) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: parametric type application: `T` does not name a parameterized type owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: parametric type application: `T` does not name a parameterized type owner\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "mutual-recursion",
+      "source": "(type (Left T) (L (:Right :T) value)) (type (Right T) (R (:Left :T) value))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/mutual-recursion.lykn: error: 1:58: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Left T) (L (:Right :T) value)) (type (Right T) (R (:Left :T) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:58: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:58: error: parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "exact-spelling-binders",
+      "source": "(type (Pair a-b aB) (Both :a-b left :aB right))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/exact-spelling-binders.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Pair a-b aB) (Both :a-b left :aB right))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "generic-value-use",
+      "source": "(type (Box T) (Wrap :T value)) (console:log (Box:Wrap 42))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/generic-value-use.lykn: error: 1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (console:log (Box:Wrap 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "phantom-value-use",
+      "source": "(type (Marker T) Empty) (console:log Marker:Empty)",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/phantom-value-use.lykn: error: 1:25: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Marker T) Empty) (console:log Marker:Empty)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:25: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:25: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "type-bind-reserved",
+      "source": "(type (Box T) (Wrap :T value)) (bind (:Box :number) value (Box:Wrap 42))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/type-bind-reserved.lykn: error: 1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (bind (:Box :number) value (Box:Wrap 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "applied-mono-bind",
+      "source": "(type Box (Wrap :number value)) (bind (:Box :number) value (Box:Wrap 42))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/applied-mono-bind.lykn: error: 1:33: error: bind with 3 arguments requires a type keyword as first argument\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Box (Wrap :number value)) (bind (:Box :number) value (Box:Wrap 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:33: error: bind with 3 arguments requires a type keyword as first argument\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:33: error: bind with 3 arguments requires a type keyword as first argument\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "applied-mono-return",
+      "source": "(type Box (Wrap :number value)) (func f :args () :returns (:Box :number) :body (Box:Wrap 42))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/applied-mono-return.lykn: error: 1:59: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Box (Wrap :number value)) (func f\n                                  :args ()\n                                  :returns (:Box :number)\n                                  :body (Box:Wrap 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:59: error: :returns expects a type keyword, got a list\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:59: error: :returns expects a type keyword, got a list\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "applied-mono-parameter",
+      "source": "(type Box (Wrap :number value)) (func f :args ((:Box :number) value) :body value)",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/applied-mono-parameter.lykn: error: 1:48: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Box (Wrap :number value)) (func f :args ((:Box :number) value) :body value)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:48: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:48: error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got ''\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "nested-generic",
+      "source": "(func outer :args () :body (type (Box T) (Wrap :T value)) 42)",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/nested-generic.lykn: error: 1:28: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(func outer :args () :body (type (Box T) (Wrap :T value)) 42)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:28: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "monomorphic",
+      "source": "(type Option (Some :number value) None) (console:log (Option:Some 42))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/monomorphic.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Option (Some :number value) None) (console:log (Option:Some 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    if (typeof value !== \"number\" || lyknIntrinsicNumberIsNaN0(value)) {\n      throw new lyknIntrinsicTypeError0(\"Some: field 'value' expected number, got \" + typeof value);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(Option.Some(42));\n",
+        "dts": "type Option =\n  | { tag: \"Some\"; value: number }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Some\", value: 42 }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(Option.Some(42));\n",
+        "dts": "type Option =\n  | { tag: \"Some\"; value: number }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Some\", value: 42 }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "legacy-flat",
+      "source": "(type Flat (Some :number value) None) (console:log (Some 42))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/legacy-flat.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Flat (Some :number value) None) (console:log (Some 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Flat'\n  suggestion: prefix with underscore: _Flat\n"
+        },
+        "js": "const lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nfunction Some(value) {\n  if (typeof value !== \"number\" || lyknIntrinsicNumberIsNaN0(value)) {\n    throw new lyknIntrinsicTypeError0(\"Some: field 'value' expected number, got \" + typeof value);\n  }\n  return { tag: \"Some\", value: value };\n}\nconst None = { tag: \"None\" };\nconsole.log(Some(42));\n",
+        "dts": "type Flat =\n  | { tag: \"Some\"; value: number }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Some\", value: 42 }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Flat'\n  suggestion: prefix with underscore: _Flat\n"
+        },
+        "js": "function Some(value) {\n  return { tag: \"Some\", value: value };\n}\nconst None = { tag: \"None\" };\nconsole.log(Some(42));\n",
+        "dts": "type Flat =\n  | { tag: \"Some\"; value: number }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Some\", value: 42 }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "legacy-unknown",
+      "source": "(type Box (Wrap :Unknown value)) (console:log (js:typeof Box:Wrap))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/legacy-unknown.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Box (Wrap :Unknown value)) (console:log (js:typeof Box:Wrap))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Box = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    if (typeof value !== \"object\" || (value === null || !(\"tag\" in value))) {\n      throw new lyknIntrinsicTypeError0(\"Wrap: field 'value' expected Unknown, got \" + typeof value);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Wrap\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Wrap\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(typeof Box.Wrap);\n",
+        "dts": "type Box = { tag: \"Wrap\"; value: Unknown };\n",
+        "run": {
+          "code": 0,
+          "out": "function\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Box = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Wrap\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Wrap\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(typeof Box.Wrap);\n",
+        "dts": "type Box = { tag: \"Wrap\"; value: Unknown };\n",
+        "run": {
+          "code": 0,
+          "out": "function\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "legacy-owner-T",
+      "source": "(type T Token) (type Box (Wrap :T value)) (console:log (Box:Wrap T:Token))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/legacy-owner-T.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type T Token) (type Box (Wrap :T value)) (console:log (Box:Wrap T:Token))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst T = (() => {\n  const adt_brand_key__gensym2 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym3 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Token\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym2]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Token\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym3, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst adt_owner_token__gensym1 = lyknIntrinsicSymbol0();\nconst Box = (() => {\n  const adt_brand_key__gensym4 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym5 = function(value) {\n    {\n      if (typeof value !== \"object\" || value === null) {\n        throw new lyknIntrinsicTypeError0(\"Wrap: field 'value' expected T, got \" + typeof value);\n      }\n      if (value[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] !== adt_owner_token__gensym0) {\n        throw new lyknIntrinsicTypeError0(\"Wrap: field 'value' expected T, got \" + typeof value);\n      }\n      const named_tag__gensym8 = value[\"tag\"];\n      if (!(false || named_tag__gensym8 === \"Token\")) {\n        throw new lyknIntrinsicTypeError0(\"Wrap: field 'value' expected T, got \" + typeof value);\n      }\n    }\n    const adt_instance__gensym6 = {};\n    const adt_descriptors__gensym7 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Wrap\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym4]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym1, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym6, adt_descriptors__gensym7);\n    return adt_instance__gensym6;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Wrap\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(Box.Wrap(T.Token));\n",
+        "dts": "type T = { tag: \"Token\" };\ntype Box = { tag: \"Wrap\"; value: T };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrap\", value: { tag: \"Token\" } }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst T = (() => {\n  const adt_brand_key__gensym2 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym3 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Token\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym2]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Token\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym3, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst adt_owner_token__gensym1 = lyknIntrinsicSymbol0();\nconst Box = (() => {\n  const adt_brand_key__gensym4 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym5 = function(value) {\n    const adt_instance__gensym6 = {};\n    const adt_descriptors__gensym7 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Wrap\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym4]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym1, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym6, adt_descriptors__gensym7);\n    return adt_instance__gensym6;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Wrap\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(Box.Wrap(T.Token));\n",
+        "dts": "type T = { tag: \"Token\" };\ntype Box = { tag: \"Wrap\"; value: T };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Wrap\", value: { tag: \"Token\" } }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "legacy-recursive",
+      "source": "(type List Nil (Cons :number head :List tail)) (console:log (List:Cons 42 List:Nil))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/legacy-recursive.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type List Nil (Cons :number head :List tail)) (console:log (List:Cons 42 List:Nil))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst List = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Nil\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  const adt_case__gensym3 = function(head, tail) {\n    if (typeof head !== \"number\" || lyknIntrinsicNumberIsNaN0(head)) {\n      throw new lyknIntrinsicTypeError0(\"Cons: field 'head' expected number, got \" + typeof head);\n    }\n    {\n      if (typeof tail !== \"object\" || tail === null) {\n        throw new lyknIntrinsicTypeError0(\"Cons: field 'tail' expected List, got \" + typeof tail);\n      }\n      if (tail[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] !== adt_owner_token__gensym0) {\n        throw new lyknIntrinsicTypeError0(\"Cons: field 'tail' expected List, got \" + typeof tail);\n      }\n      const named_tag__gensym6 = tail[\"tag\"];\n      if (!((false || named_tag__gensym6 === \"Nil\") || named_tag__gensym6 === \"Cons\")) {\n        throw new lyknIntrinsicTypeError0(\"Cons: field 'tail' expected List, got \" + typeof tail);\n      }\n      if (named_tag__gensym6 === \"Cons\") {\n        const named_field__gensym7 = tail[\"head\"];\n        if (typeof named_field__gensym7 !== \"number\" || lyknIntrinsicNumberIsNaN0(named_field__gensym7)) {\n          throw new lyknIntrinsicTypeError0(\"Cons: field 'head' expected number, got \" + typeof named_field__gensym7);\n        }\n        const named_field__gensym8 = tail[\"tail\"];\n        {\n          if (typeof named_field__gensym8 !== \"object\" || named_field__gensym8 === null) {\n            throw new lyknIntrinsicTypeError0(\"Cons: field 'tail' expected List, got \" + typeof named_field__gensym8);\n          }\n          if (named_field__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] !== adt_owner_token__gensym0) {\n            throw new lyknIntrinsicTypeError0(\"Cons: field 'tail' expected List, got \" + typeof named_field__gensym8);\n          }\n          const named_tag__gensym9 = named_field__gensym8[\"tag\"];\n          if (!((false || named_tag__gensym9 === \"Nil\") || named_tag__gensym9 === \"Cons\")) {\n            throw new lyknIntrinsicTypeError0(\"Cons: field 'tail' expected List, got \" + typeof named_field__gensym8);\n          }\n        }\n      }\n    }\n    const adt_instance__gensym4 = {};\n    const adt_descriptors__gensym5 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Cons\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"head\"]: { \"__proto__\": null, [\"value\"]: head, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true }, [\"tail\"]: { \"__proto__\": null, [\"value\"]: tail, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym4, adt_descriptors__gensym5);\n    return adt_instance__gensym4;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Nil\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Cons\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym3, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(List.Cons(42, List.Nil));\n",
+        "dts": "type List =\n  | { tag: \"Nil\" }\n  | { tag: \"Cons\"; head: number; tail: List };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Cons\", head: 42, tail: { tag: \"Nil\" } }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst List = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Nil\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  const adt_case__gensym3 = function(head, tail) {\n    const adt_instance__gensym4 = {};\n    const adt_descriptors__gensym5 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Cons\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"head\"]: { \"__proto__\": null, [\"value\"]: head, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true }, [\"tail\"]: { \"__proto__\": null, [\"value\"]: tail, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym4, adt_descriptors__gensym5);\n    return adt_instance__gensym4;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Nil\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Cons\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym3, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(List.Cons(42, List.Nil));\n",
+        "dts": "type List =\n  | { tag: \"Nil\" }\n  | { tag: \"Cons\"; head: number; tail: List };\n",
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"Cons\", head: 42, tail: { tag: \"Nil\" } }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "where-data",
+      "source": "(console:log (get (obj :where 42) \"where\"))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/where-data.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(console:log (get (obj :where 42) \"where\"))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "console.log({ where: 42 }[\"where\"]);\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "console.log({ where: 42 }[\"where\"]);\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "shadowed-type",
+      "source": "(bind type (fn (:array head :number n) n)) (console:log (type #a(\"Box\" \"T\") 42))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/shadowed-type.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(bind type (fn (:array head :number n) n)) (console:log (type #a(\"Box\" \"T\") 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicArrayIsArray0 = Array.isArray;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst type = (head, n) => {\n  if (!lyknIntrinsicArrayIsArray0(head)) {\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'head' expected array, got \" + typeof head);\n  }\n  if (typeof n !== \"number\" || lyknIntrinsicNumberIsNaN0(n)) {\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'n' expected number, got \" + typeof n);\n  }\n  return n;\n};\nconsole.log(type([\"Box\", \"T\"], 42));\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const type = (head, n) => n;\nconsole.log(type([\"Box\", \"T\"], 42));\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "class-type-method",
+      "source": "(class C () (type (head) (return head))) (bind c (new C)) (console:log (c:type 42))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/class-type-method.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(class C () (type (head) (return head))) (bind c (new C)) (console:log (c:type 42))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "class C {\n  type(head) {\n    return head;\n  }\n}\nconst c = new C();\nconsole.log(c.type(42));\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "class C {\n  type(head) {\n    return head;\n  }\n}\nconst c = new C();\nconsole.log(c.type(42));\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "type-data-pair",
+      "source": "(let (type (+ 20 22)) (console:log type))",
+      "ok": true,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/type-data-pair.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(let (type (+ 20 22)) (console:log type))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "{\n  const let_init__gensym0 = 20 + 22;\n  {\n    const type = let_init__gensym0;\n    {\n      {\n        console.log(type);\n      }\n    }\n  }\n}\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "{\n  const let_init__gensym0 = 20 + 22;\n  {\n    const type = let_init__gensym0;\n    {\n      {\n        console.log(type);\n      }\n    }\n  }\n}\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "macro-source",
+      "source": "(macro retain-type (form) form) (retain-type (type (Box T) (Wrap :T value)))",
+      "ok": false,
+      "origin": "baseline"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/macro-source.lykn: error: parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(macro retain-type (form) form) (retain-type (type (Box T) (Wrap :T value)))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "alias-escape",
+      "source": "(type (Box T) (Wrap :T value)) (bind wrap Box:Wrap)",
+      "ok": false,
+      "category": "module",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/alias-escape.lykn: error: 1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (bind wrap Box:Wrap)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "dynamic-escape",
+      "source": "(type (Box T) (Wrap :T value)) (get Box \"Wrap\")",
+      "ok": false,
+      "category": "module",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/dynamic-escape.lykn: error: 1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (get Box \"Wrap\")",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "owner-escape",
+      "source": "(type (Box T) (Wrap :T value)) (console:log Box)",
+      "ok": false,
+      "category": "module",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/owner-escape.lykn: error: 1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (console:log Box)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "namespace-export",
+      "source": "(type (Box T) (Wrap :T value)) (exports Box)",
+      "ok": false,
+      "category": "module",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/namespace-export.lykn: error: 1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (exports Box)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "type-export",
+      "source": "(type (Box T) (Wrap :T value)) (exports (type Box))",
+      "ok": false,
+      "category": "module",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/type-export.lykn: error: 1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (exports (type Box))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type module: generic declarations require a module of direct type declarations\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "class-nested-generic",
+      "source": "(class C () (run () (type (Box T) (Wrap :T value)) (return 42)))",
+      "ok": false,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/class-nested-generic.lykn: error: 1:21: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(class C () (run () (type (Box T) (Wrap :T value)) (return 42)))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "branch-nested-generic",
+      "source": "(if true (type (Box T) (Wrap :T value)) 0)",
+      "ok": false,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/branch-nested-generic.lykn: error: 1:10: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(if true (type (Box T) (Wrap :T value)) 0)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:10: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:10: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "nested-with-mono",
+      "source": "(type Other Only) (func outer :body (type (Box T) (Wrap :T value)) 42)",
+      "ok": false,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/nested-with-mono.lykn: error: 1:37: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Other Only) (func outer :body (type (Box T) (Wrap :T value)) 42)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:37: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:37: error: parametric type module: nested generic type declarations are not supported in L1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "quote-data",
+      "source": "(quote (type (Box T) (Wrap :T value)))",
+      "ok": true,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/quote-data.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(quote (type (Box T) (Wrap :T value)))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "quote(type(Box(T), Wrap(\"T\", value)));\n",
+        "dts": null,
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) ReferenceError: quote is not defined\nquote(type(Box(T), Wrap(\"T\", value)));\n^\n    at file:///private/tmp/lykn-pt-l1.d3UVPhLA/cdc/target/native-06cc2343/quote-data-checked.js:1:1\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "quote(type(Box(T), Wrap(\"T\", value)));\n",
+        "dts": null,
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) ReferenceError: quote is not defined\nquote(type(Box(T), Wrap(\"T\", value)));\n^\n    at file:///private/tmp/lykn-pt-l1.d3UVPhLA/cdc/target/native-06cc2343/quote-data-stripped.js:1:1\n"
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "raw-object-type",
+      "source": "(bind record #o((type \"number\"))) (console:log record:type)",
+      "ok": true,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/raw-object-type.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(bind record #o((type \"number\"))) (console:log record:type)",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const record = { type: \"number\" };\nconsole.log(record.type);\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "number\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const record = { type: \"number\" };\nconsole.log(record.type);\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "number\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "schema-builtins",
+      "source": "(type (All T) (Fields :any a :number n :string s :boolean b :function f :object o :array r :symbol y :bigint i :promise p))",
+      "ok": true,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/schema-builtins.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type\n  (All T)\n  (Fields\n    :any\n    a\n    :number\n    n\n    :string\n    s\n    :boolean\n    b\n    :function\n    f\n    :object\n    o\n    :array\n    r\n    :symbol\n    y\n    :bigint\n    i\n    :promise\n    p))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "forward-acyclic",
+      "source": "(type (A T) (CaseA (:B :T) child)) (type (B T) (CaseB :T value))",
+      "ok": true,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/forward-acyclic.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (A T) (CaseA (:B :T) child)) (type (B T) (CaseB :T value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "duplicate-case",
+      "source": "(type (Box T) (Wrap :T value) (Wrap :T next))",
+      "ok": false,
+      "category": "owner",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/duplicate-case.lykn: error: 1:32: error: parametric type owner: duplicate normalized case key for `Wrap`\n  suggestion: rename `Wrap` so its normalized case key is unique within `Box`\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value) (Wrap :T next))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type owner: duplicate normalized case key for `Wrap`\n  suggestion: rename `Wrap` so its normalized case key is unique within `Box`\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: parametric type owner: duplicate normalized case key for `Wrap`\n  suggestion: rename `Wrap` so its normalized case key is unique within `Box`\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "duplicate-field",
+      "source": "(type (Box T) (Wrap :T value :T value))",
+      "ok": false,
+      "category": "field",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/duplicate-field.lykn: error: 1:33: error: parametric type field: type 'Box' case 'Wrap' has duplicate or normalized-colliding field 'value'\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value :T value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:33: error: parametric type field: type 'Box' case 'Wrap' has duplicate or normalized-colliding field 'value'\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:33: error: parametric type field: type 'Box' case 'Wrap' has duplicate or normalized-colliding field 'value'\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "tag-field",
+      "source": "(type (Box T) (Wrap :T tag))",
+      "ok": false,
+      "category": "field",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/tag-field.lykn: error: 1:24: error: parametric type field: type 'Box' case 'Wrap' reserves field name 'tag'\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T tag))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: parametric type field: type 'Box' case 'Wrap' reserves field name 'tag'\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:24: error: parametric type field: type 'Box' case 'Wrap' reserves field name 'tag'\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "void-field",
+      "source": "(type (Box T) (Wrap :void value))",
+      "ok": false,
+      "category": "field",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/void-field.lykn: error: 1:21: error: parametric type field: `:void` is not a supported ADT field type\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :void value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: `:void` is not a supported ADT field type\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: `:void` is not a supported ADT field type\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "no-cases",
+      "source": "(type (Box T))",
+      "ok": false,
+      "category": "owner",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/no-cases.lykn: error: 1:1: error: type requires a name and at least one constructor\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: type requires a name and at least one constructor\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: type requires a name and at least one constructor\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "bare-owner",
+      "source": "(type (Box T) (Wrap :Box value))",
+      "ok": false,
+      "category": "field",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/bare-owner.lykn: error: 1:21: error: parametric type field: generic owner `Box` must be fully applied\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :Box value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: generic owner `Box` must be fully applied\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:21: error: parametric type field: generic owner `Box` must be fully applied\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "arity-extra",
+      "source": "(type (Pair T E) (Both :T a :E b)) (type (Holder T) (Hold (:Pair :T :string :number) value))",
+      "ok": false,
+      "category": "application",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/arity-extra.lykn: error: 1:59: error: parametric type application: `Pair` expects 2 type arguments, got 3\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Pair T E) (Both :T a :E b)) (type\n                                     (Holder T)\n                                     (Hold (:Pair :T :string :number) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:59: error: parametric type application: `Pair` expects 2 type arguments, got 3\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:59: error: parametric type application: `Pair` expects 2 type arguments, got 3\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "mono-application",
+      "source": "(type (Box T) (Wrap :T value)) (type Holder (Held (:Box :number) value))",
+      "ok": false,
+      "category": "application",
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/mono-application.lykn: error: 1:51: error: parametric type application: L1 does not lower type applications in monomorphic owner `Holder`\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Box T) (Wrap :T value)) (type Holder (Held (:Box :number) value))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:51: error: parametric type application: L1 does not lower type applications in monomorphic owner `Holder`\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:51: error: parametric type application: L1 does not lower type applications in monomorphic owner `Holder`\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-rename-binder",
+      "source": "(type T Token) (type (Box U) (Wrap :T value)) (type (Parcel A) (Pack :T label :A contents))",
+      "ok": true,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-rename-binder.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type T Token) (type (Box U) (Wrap :T value)) (type\n                                                (Parcel A)\n                                                (Pack :T label :A contents))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "js": "const Token = { tag: \"Token\" };\n",
+        "dts": "type T = { tag: \"Token\" };\n",
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "js": "const Token = { tag: \"Token\" };\n",
+        "dts": "type T = { tag: \"Token\" };\n",
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-rename-both",
+      "source": "(type T Token) (type (Box U) (Wrap :U value)) (type (Parcel A) (Pack :T label :A contents))",
+      "ok": true,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-rename-both.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type T Token) (type (Box U) (Wrap :U value)) (type\n                                                (Parcel A)\n                                                (Pack :T label :A contents))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "js": "const Token = { tag: \"Token\" };\n",
+        "dts": "type T = { tag: \"Token\" };\n",
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "js": "const Token = { tag: \"Token\" };\n",
+        "dts": "type T = { tag: \"Token\" };\n",
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "mono-map",
+      "source": "(type Option (Some :any value) None) (bind items #a(1 2)) (console:log (JSON:stringify (items:map Option:Some)))",
+      "ok": true,
+      "category": null,
+      "origin": "independent"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/mono-map.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Option (Some :any value) None) (bind items #a(1 2)) (console:log\n                                                            (JSON:stringify\n                                                              (items:map Option:Some)))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst items = [1, 2];\nconsole.log(JSON.stringify(items.map(Option.Some)));\n",
+        "dts": "type Option =\n  | { tag: \"Some\"; value: unknown }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "[{\"tag\":\"Some\",\"value\":1},{\"tag\":\"Some\",\"value\":2}]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst items = [1, 2];\nconsole.log(JSON.stringify(items.map(Option.Some)));\n",
+        "dts": "type Option =\n  | { tag: \"Some\"; value: unknown }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "[{\"tag\":\"Some\",\"value\":1},{\"tag\":\"Some\",\"value\":2}]\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-2-type-2",
+      "source": "(type (Change T) (Revised :T before :T after))\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/2-type.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-2-type-2.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Change T) (Revised :T before :T after))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-0",
+      "source": "(type Option (Some :number value) None)\n\n(bind weight (Option:Some 0))\n(console:log\n  (match weight\n    ((Option:Some grams) (template grams \" g\"))\n    (Option:None \"unknown\")))\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-0.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Option (Some :number value) None)\n\n(bind weight (Option:Some 0))\n(console:log\n  (match weight\n    ((Option:Some grams) (template grams \" g\"))\n    (Option:None \"unknown\")))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    if (typeof value !== \"number\" || lyknIntrinsicNumberIsNaN0(value)) {\n      throw new lyknIntrinsicTypeError0(\"Some: field 'value' expected number, got \" + typeof value);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst weight = Option.Some(0);\nconsole.log((() => {\n  const target__gensym6 = weight;\n  let pattern_field__gensym7;\n  if ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym7 = target__gensym6[\"value\"], true)) {\n    const grams = pattern_field__gensym7;\n    return `${grams} g`;\n  }\n  if (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\") {\n    return \"unknown\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+        "dts": "type Option =\n  | { tag: \"Some\"; value: number }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst weight = Option.Some(0);\nconsole.log((() => {\n  const target__gensym6 = weight;\n  let pattern_field__gensym7;\n  if ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym7 = target__gensym6[\"value\"], true)) {\n    const grams = pattern_field__gensym7;\n    return `${grams} g`;\n  }\n  if (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\") {\n    return \"unknown\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+        "dts": "type Option =\n  | { tag: \"Some\"; value: number }\n  | { tag: \"None\" };\n",
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-1",
+      "source": "(type (Option T)\n  (Some :T value)\n  None)\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-1.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Option T)\n  (Some :T value)\n  None)\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-2",
+      "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n\n(type (Lookup A)\n  (Reply (:Result (:Option :A) :string) answer))\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-2.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n\n(type (Lookup A)\n  (Reply (:Result (:Option :A) :string) answer))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-3",
+      "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A) answer))\n",
+      "ok": false,
+      "category": "application",
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-3.lykn: error: 2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A) answer))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "js": null,
+        "dts": null,
+        "run": null
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-4",
+      "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A :string) answer))\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-4.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A :string) answer))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-5",
+      "source": "(type T Token)\n(type (Box T) (Wrap :T value))\n(type (Parcel A) (Pack :T label :A contents))\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-5.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type T Token)\n(type (Box T) (Wrap :T value))\n(type (Parcel A) (Pack :T label :A contents))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "js": "const Token = { tag: \"Token\" };\n",
+        "dts": "type T = { tag: \"Token\" };\n",
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "js": "const Token = { tag: \"Token\" };\n",
+        "dts": "type T = { tag: \"Token\" };\n",
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-6",
+      "source": "(type (List T)\n  Nil\n  (Cons :T head (:List :T) tail))\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-6.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type (List T)\n  Nil\n  (Cons :T head (:List :T) tail))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "book-8-option-result-7",
+      "source": "(type Result (Ok :number value) (Err :string error))\n\n(func weigh\n  :args (:number grams)\n  :returns :Result\n  :body (if (< grams 0) (Result:Err \"check the scale\") (Result:Ok grams)))\n\n(for-of grams #a(0 -1)\n  (console:log\n    (match (weigh grams)\n      ((Result:Ok n) (template n \" g\"))\n      ((Result:Err reason) reason))))\n",
+      "ok": true,
+      "category": null,
+      "origin": "/private/tmp/lykn-pt-l1.d3UVPhLA/book/src/part2/chapter10/8-option-result.md"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/book-8-option-result-7.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(type Result (Ok :number value) (Err :string error))\n\n(func weigh\n  :args (:number grams)\n  :returns :Result\n  :body (if (< grams 0) (Result:Err \"check the scale\") (Result:Ok grams)))\n\n(for-of grams #a(0 -1)\n  (console:log\n    (match (weigh grams)\n      ((Result:Ok n) (template n \" g\"))\n      ((Result:Err reason) reason))))\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "3:7: warning: unused binding 'weigh'\n  suggestion: prefix with underscore: _weigh\n"
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Result = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    if (typeof value !== \"number\" || lyknIntrinsicNumberIsNaN0(value)) {\n      throw new lyknIntrinsicTypeError0(\"Ok: field 'value' expected number, got \" + typeof value);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Ok\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = function(error) {\n    if (typeof error !== \"string\") {\n      throw new lyknIntrinsicTypeError0(\"Err: field 'error' expected string, got \" + typeof error);\n    }\n    const adt_instance__gensym6 = {};\n    const adt_descriptors__gensym7 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Err\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"error\"]: { \"__proto__\": null, [\"value\"]: error, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym6, adt_descriptors__gensym7);\n    return adt_instance__gensym6;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Ok\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Err\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction weigh(grams) {\n  if (typeof grams !== \"number\" || lyknIntrinsicNumberIsNaN0(grams)) {\n    throw new lyknIntrinsicTypeError0(\"weigh: arg 'grams' expected number, got \" + typeof grams);\n  }\n  const result__gensym8 = grams < 0 ? Result.Err(\"check the scale\") : Result.Ok(grams);\n  {\n    if (typeof result__gensym8 !== \"object\" || result__gensym8 === null) {\n      throw new lyknIntrinsicTypeError0(\"weigh: return 'return value' expected Result, got \" + typeof result__gensym8);\n    }\n    if (result__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] !== adt_owner_token__gensym0) {\n      throw new lyknIntrinsicTypeError0(\"weigh: return 'return value' expected Result, got \" + typeof result__gensym8);\n    }\n    const named_tag__gensym9 = result__gensym8[\"tag\"];\n    if (!((false || named_tag__gensym9 === \"Ok\") || named_tag__gensym9 === \"Err\")) {\n      throw new lyknIntrinsicTypeError0(\"weigh: return 'return value' expected Result, got \" + typeof result__gensym8);\n    }\n    if (named_tag__gensym9 === \"Ok\") {\n      const named_field__gensym10 = result__gensym8[\"value\"];\n      if (typeof named_field__gensym10 !== \"number\" || lyknIntrinsicNumberIsNaN0(named_field__gensym10)) {\n        throw new lyknIntrinsicTypeError0(\"weigh: field 'value' expected number, got \" + typeof named_field__gensym10);\n      }\n    }\n    if (named_tag__gensym9 === \"Err\") {\n      const named_field__gensym11 = result__gensym8[\"error\"];\n      if (typeof named_field__gensym11 !== \"string\") {\n        throw new lyknIntrinsicTypeError0(\"weigh: field 'error' expected string, got \" + typeof named_field__gensym11);\n      }\n    }\n  }\n  return result__gensym8;\n}\nfor (const grams of [0, -1]) {\n  console.log((() => {\n    const target__gensym12 = weigh(grams);\n    let pattern_field__gensym13;\n    if ((((((Result, true) && target__gensym12 != null) && typeof target__gensym12 === \"object\") && target__gensym12[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym12.tag === \"Ok\") && (pattern_field__gensym13 = target__gensym12[\"value\"], true)) {\n      const n = pattern_field__gensym13;\n      return `${n} g`;\n    }\n    let pattern_field__gensym14;\n    if ((((((Result, true) && target__gensym12 != null) && typeof target__gensym12 === \"object\") && target__gensym12[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym12.tag === \"Err\") && (pattern_field__gensym14 = target__gensym12[\"error\"], true)) {\n      const reason = pattern_field__gensym14;\n      return reason;\n    }\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n  })());\n}\n",
+        "dts": "type Result =\n  | { tag: \"Ok\"; value: number }\n  | { tag: \"Err\"; error: string };\n",
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "3:7: warning: unused binding 'weigh'\n  suggestion: prefix with underscore: _weigh\n"
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Result = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Ok\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = function(error) {\n    const adt_instance__gensym6 = {};\n    const adt_descriptors__gensym7 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Err\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"error\"]: { \"__proto__\": null, [\"value\"]: error, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym6, adt_descriptors__gensym7);\n    return adt_instance__gensym6;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Ok\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Err\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction weigh(grams) {\n  return grams < 0 ? Result.Err(\"check the scale\") : Result.Ok(grams);\n}\nfor (const grams of [0, -1]) {\n  console.log((() => {\n    const target__gensym8 = weigh(grams);\n    let pattern_field__gensym9;\n    if ((((((Result, true) && target__gensym8 != null) && typeof target__gensym8 === \"object\") && target__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym8.tag === \"Ok\") && (pattern_field__gensym9 = target__gensym8[\"value\"], true)) {\n      const n = pattern_field__gensym9;\n      return `${n} g`;\n    }\n    let pattern_field__gensym10;\n    if ((((((Result, true) && target__gensym8 != null) && typeof target__gensym8 === \"object\") && target__gensym8[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym8.tag === \"Err\") && (pattern_field__gensym10 = target__gensym8[\"error\"], true)) {\n      const reason = pattern_field__gensym10;\n      return reason;\n    }\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n  })());\n}\n",
+        "dts": "type Result =\n  | { tag: \"Ok\"; value: number }\n  | { tag: \"Err\"; error: string };\n",
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "monomorphic-macro",
+      "source": "(macro retain-mono (form) form) (retain-mono (type Mono (Wrap :number value))) (console:log (get (Mono:Wrap 42) \"value\"))",
+      "ok": true,
+      "origin": "native macro controls"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/monomorphic-macro.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(macro retain-mono (form) form) (retain-mono (type Mono (Wrap :number value))) (console:log\n                                                                                 (get\n                                                                                   (Mono:Wrap\n                                                                                     42)\n                                                                                   \"value\"))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Mono = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    if (typeof value !== \"number\" || lyknIntrinsicNumberIsNaN0(value)) {\n      throw new lyknIntrinsicTypeError0(\"Wrap: field 'value' expected number, got \" + typeof value);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Wrap\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Wrap\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(Mono.Wrap(42)[\"value\"]);\n",
+        "dts": "type Mono = { tag: \"Wrap\"; value: number };\n",
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Mono = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Wrap\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Wrap\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconsole.log(Mono.Wrap(42)[\"value\"]);\n",
+        "dts": "type Mono = { tag: \"Wrap\"; value: number };\n",
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "shadowed-macro-type",
+      "source": "(macro keep-native (x) x) (bind type (fn (:number n) (console:log n))) (keep-native (type (+ 20 22)))",
+      "ok": true,
+      "origin": "native macro controls"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/shadowed-macro-type.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(macro keep-native (x) x) (bind type (fn (:number n) (console:log n))) (keep-native\n                                                                         (type\n                                                                           (+ 20 22)))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst type = n => {\n  if (typeof n !== \"number\" || lyknIntrinsicNumberIsNaN0(n)) {\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'n' expected number, got \" + typeof n);\n  }\n  return console.log(n);\n};\ntype(20 + 22);\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const type = n => console.log(n);\ntype(20 + 22);\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "name": "shadowed-macro-callee",
+      "source": "(macro build-one (value) `(type (Unsafe T) (Wrap :T value))) (func run :args (:function build-one) :body (build-one 42)) (console:log (run (fn (:number x) x)))",
+      "ok": true,
+      "origin": "native macro controls"
+    },
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "target/native-06cc2343/shadowed-macro-callee.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "format",
+        "compile": {
+          "code": 0,
+          "out": "(macro build-one (value) `(type (Unsafe T) (Wrap :T value))) (func run\n                                                               :args\n                                                                 (\n                                                                   :function build-one)\n                                                               :body (build-one 42)) (console:log\n                                                                                       (run\n                                                                                         (fn\n                                                                                           (:number\n                                                                                             x)\n                                                                                           x)))",
+          "err": ""
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "const lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nfunction run(buildOne) {\n  if (typeof buildOne !== \"function\") {\n    throw new lyknIntrinsicTypeError0(\"run: arg 'buildOne' expected function, got \" + typeof buildOne);\n  }\n  return buildOne(42);\n}\nconsole.log(run(x => {\n  if (typeof x !== \"number\" || lyknIntrinsicNumberIsNaN0(x)) {\n    throw new lyknIntrinsicTypeError0(\"anonymous: arg 'x' expected number, got \" + typeof x);\n  }\n  return x;\n}));\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "js": "function run(buildOne) {\n  return buildOne(42);\n}\nconsole.log(run(x => x));\n",
+        "dts": null,
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  }
+]

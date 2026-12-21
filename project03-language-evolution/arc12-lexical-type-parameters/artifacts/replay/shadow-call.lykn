@@ -1,0 +1,3 @@
+(macro keep (x) x)
+(bind type (fn (:number n) (console:log n)))
+(keep (type (+ 20 22)))

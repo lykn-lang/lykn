@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.37"
+version: "1.38"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -9,6 +9,11 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-21. [Arc04 PA-01](arc04-local-parametric-adts/ledger.md)
+receives [L1 declaration evidence](../project03-language-evolution/arc12-lexical-type-parameters/closing-report.md)
+on the private compiler and paired Book. Construction, typed `bind`
+and applied matching remain open. Check browser headroom before L2.
 
 2026-12-20. [Option A and typed bind](arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/syntax-decision.md),
 [the S03 callable design](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
@@ -336,6 +341,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-21 v1.38 — Record private L1 declaration evidence and the L2 entry constraint.
 - 2026-12-21 v1.37 — Record the L0 release baseline and paired Book deployment.
 - 2026-12-20 v1.36 — Record the private L0 pair and retain PA and PG delivery gates.
 - 2026-12-20 v1.35 — Accept S04 and authorize both L0 corrections.

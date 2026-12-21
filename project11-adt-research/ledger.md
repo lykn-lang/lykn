@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-21 v1.38. [Arc04 PA-01](arc04-local-parametric-adts/ledger.md)
+receives the [private L1 pair](../project03-language-evolution/arc12-lexical-type-parameters/artifacts/gates.md).
+PA-02–07 retain the value, composition and consumer obligations.
+
 2026-12-21 v1.37. [AD-05 receives the two published L0 lessons](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md).
 Use compiler `ee48ef22` and Book `c711761` as the delivery floor for L1.
 PA and PG retain their generic-language and Book obligations.

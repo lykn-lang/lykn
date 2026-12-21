@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.106"
+version: "1.107"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -10,8 +10,9 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 
 # Language evolution
 
-[Arc12](arc12-lexical-type-parameters/arc-plan.md) receives L1 for
-Project11 PA-01. Start with lexical declarations and paired Book lessons.
+[Arc12](arc12-lexical-type-parameters/closing-report.md) verifies L1 for
+Project11 PA-01 on private compiler `06cc2343` and Book `b5bf4d1`.
+Resolve browser headroom before substantial L2 work.
 
 ## Parametric types · accepted intake · 2026-12-20
 
@@ -1375,6 +1376,7 @@ implementation definition of done is not established by this migration.
 
 ## Version history
 
+- 2026-12-21 v1.107 — Record the verified L1 pair, declaration-only boundary and L2 handoff.
 - 2026-12-21 v1.106 — Open Arc12 for lexical type parameters.
 - 2026-12-21 v1.105 — Record Arc11 promotion, CI and both published editions.
 - 2026-12-20 v1.104 — Close Arc11 locally and route the import-specifier finding.

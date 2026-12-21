@@ -1,0 +1,128 @@
+book8-3 [
+  "parametric type application: `Result` expects 2 type arguments, got 1",
+  "parametric type application: 'Result' expects 2 arguments, got 1"
+]
+qualified-binder [
+  "parametric type head: invalid parameter `T.X`: qualified names are not type parameters",
+  "parametric type head: unqualified name required"
+]
+shadow-kind [
+  "parametric type application: `F` has proper-type kind and cannot accept arguments",
+  "parametric type application: 'F' is a proper type and cannot be applied"
+]
+owner-collision [
+  "parametric type owner: duplicate normalized type owner key for `Box`\n" +
+    "  suggestion: rename `Box` so its normalized owner key is unique",
+  "parametric type owner: duplicate owner 'Box'"
+]
+reserved-owner [
+  "parametric type head: invalid generic owner name `number`",
+  "parametric type head: built-in owner 'number'"
+]
+empty [
+  "type requires a name and at least one constructor",
+  "parametric type owner: no cases for 'Box'"
+]
+wide-binder [
+  "parametric type head: invalid parameter `symbol`: built-in type names cannot be parameters",
+  "parametric type head: invalid binder 'symbol' in 'Box'"
+]
+unknown-null [
+  "parametric type field: unknown type `null` in generic owner `Box`; bind it in this head or declare an owner",
+  "parametric type field: unknown type 'null'"
+]
+unknown-undefined [
+  "parametric type field: unknown type `undefined` in generic owner `Box`; bind it in this head or declare an owner",
+  "parametric type field: unknown type 'undefined'"
+]
+reserved-field [
+  "parametric type field: type 'Box' case 'Wrap' reserves field name 'tag'",
+  "parametric type field: field 'tag' is reserved"
+]
+forged-field [
+  "parametric type field: type 'Pair' case 'Wrap' has duplicate or normalized-colliding field 'aB'",
+  "parametric type field: duplicate field 'aB' in 'Wrap'"
+]
+misordered [
+  "parametric type recursion: recursive `Loop` must preserve its parameter order",
+  "parametric type recursion: recursive 'Loop' changes slots"
+]
+empty-app [
+  "parametric type application: `Box` expects 1 type arguments, got 0",
+  "parametric type application: 'Box' expects 1 arguments, got 0"
+]
+nested-cycle [
+  "parametric type cycle: generic type owners form a recursive cycle; only regular self recursion is supported",
+  "parametric type cycle: cycle 'A'"
+]
+too-many [
+  "parametric type application: `Box` expects 1 type arguments, got 2",
+  "parametric type application: 'Box' expects 1 arguments, got 2"
+]
+void [
+  "parametric type field: `:void` is not a supported ADT field type",
+  "parametric type field: :void is not a field type"
+]
+bare [
+  "parametric type field: generic owner `Box` must be fully applied",
+  "parametric type field: generic owner 'Box' needs arguments"
+]
+mono-application [
+  "parametric type application: monomorphic owner `Color` cannot accept arguments",
+  "parametric type application: cannot apply monomorphic 'Color'"
+]
+unknown-app [
+  "parametric type field: `Missing` does not name a parameterized type owner",
+  "parametric type application: unknown owner 'Missing'"
+]
+wrong-field [
+  "typed parameters must be keyword-name pairs",
+  "parametric type field: incomplete field pair"
+]
+repeated-case [
+  "parametric type owner: duplicate normalized case key for `Wrap`\n" +
+    "  suggestion: rename `Wrap` so its normalized case key is unique within `Box`",
+  "parametric type owner: duplicate case 'Wrap' in 'Box'"
+]
+repeated-field [
+  "parametric type field: type 'Box' case 'Wrap' has duplicate or normalized-colliding field 'x'",
+  "parametric type field: duplicate field 'x' in 'Wrap'"
+]
+bare-in-mono [
+  "parametric type field: generic owner `Box` requires a fully applied type in `Holder`",
+  "parametric type field: generic owner 'Box' needs arguments"
+]
+applied-in-mono [
+  "parametric type application: L1 does not lower type applications in monomorphic owner `Holder`",
+  "parametric type application: monomorphic 'Holder' cannot contain applications"
+]
+alias [
+  "parametric type module: generic declarations require a module of direct type declarations",
+  "parametric type module: type declarations only"
+]
+dynamic [
+  "parametric type module: generic declarations require a module of direct type declarations",
+  "parametric type module: type declarations only"
+]
+namespace [
+  "parametric type module: generic declarations require a module of direct type declarations",
+  "parametric type module: type declarations only"
+]
+export [
+  "parametric type module: generic declarations require a module of direct type declarations",
+  "parametric type module: type declarations only"
+]
+inline-export [
+  "parametric type module: generic declarations require a module of direct type declarations",
+  "type: first argument must be a type name"
+]
+macro-before [
+  "parametric type module: generic declarations require a module of direct type declarations",
+  "parametric type module: type declarations only"
+]
+macro [
+  "parametric type module: generic declarations must be written directly at module scope at 0:0-0:0",
+  "type: first argument must be a type name"
+]
+Cases 54 semantic routes 285 executed 100 rejections 160 checked declaration files 40
+Failures []

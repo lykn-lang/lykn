@@ -1,0 +1,3 @@
+(macro answer (x) x)
+(bind type (fn (:number x) x))
+(console:log (type (answer 42)))

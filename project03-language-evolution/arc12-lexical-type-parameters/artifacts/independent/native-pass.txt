@@ -1,0 +1,1 @@
+Verified native: 72 sources, 216 semantic observations, 120 expected rejections, 64 runtime executions, 12 idempotent schema format/check round trips; no generic JS/d.ts leakage.

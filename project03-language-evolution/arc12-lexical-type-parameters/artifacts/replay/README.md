@@ -53,3 +53,19 @@ The release ablation uses the same paired guides and Book, but the
 promoted compiler and its own configuration. Expect failures on the
 new declaration examples. The independent census and route replay have
 [their own controls](../preflight/preflight.md).
+
+## Expansion controls
+
+Run each file with the release and candidate native compiler, then run
+the resulting JavaScript in Deno. These compatibility checks distinguish
+the syntactic role of the same spelling at three points in expansion.
+
+| Source | Required result | Why |
+| --- | --- | --- |
+| [Concrete constructor macro](mono-case-macro.lykn) | `Red` | The macro supplies a case to an existing monomorphic declaration. Public already rejected this form on the release. |
+| [Macro argument](shadowed-macro.lykn) | `42` | A local value named `type` still receives its expanded argument. |
+| [Macro result](shadow-call.lykn) | `42` | The macro returns a call to that local value. Resolve the head before enforcing the module boundary. |
+
+Keep the macro-generated generic declaration rejection separate. Passing
+either spelling check by treating every list headed `type` as static syntax
+breaks at least one of these programs.

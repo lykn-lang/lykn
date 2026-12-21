@@ -1,0 +1,4 @@
+(macro identity-case (x) x)
+(type Color (identity-case Red) Blue)
+(bind c Color:Red)
+(console:log c:tag)

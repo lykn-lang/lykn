@@ -2,12 +2,14 @@
 project: project03-language-evolution
 arc: arc12-lexical-type-parameters
 slice: slice01-declaration-resolution
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 planned-release: null
 ---
 
 # Lexical declaration resolution
+
+[Verified privately](closing-report.md) on 2026-12-21.
 
 Begin with the actual release reader, formatter, classification and
 analysis paths. Census existing declarations and expression lookalikes.

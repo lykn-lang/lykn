@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc12 private close](arc12-lexical-type-parameters/closing-report.md)
+verifies LT-01–05 at `06cc2343` with Book `b5bf4d1`. The browser has
+16 bytes left. Keep L2, promotion and publication separate.
+
 2026-12-21. [Arc12](arc12-lexical-type-parameters/ledger.md) receives
 PA-01 after L0. Private compiler and Book work only.
 

@@ -6,7 +6,9 @@ and consumer acceptance. These names divide the work for review. Open
 each implementation slice separately on the then-current release.
 [Arc11](../arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md)
 delivered L0a and L0b on `release/0.6.x` at `ee48ef22`. L1 and later
-scopes remain unassigned to a release. Arc04, Arc06 and Arc10 retain their acceptance.
+scopes remain unassigned to a release. [Arc12](../arc12-lexical-type-parameters/closing-report.md)
+verifies L1 privately. Carry declaration diagnostics, erasure and the
+browser budget into L2. Arc04, Arc06 and Arc10 retain their acceptance.
 
 ## Start with the two ways an old compiler can mislead us
 

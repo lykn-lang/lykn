@@ -1,0 +1,42 @@
+(bind rows (JSON:parse (Deno:read-text-file-sync "target/public-8e46cf5f/observations.json")))
+(func require-fact :args (:boolean ok :string label) :returns :void :body
+  (if (not ok) (throw (new Error label))))
+(bind generic-only #a("generic-declaration" "result-declaration" "regular-recursion" "nested-application" "exact-spelling-binders" "schema-builtins" "forward-acyclic" "book-2-type-2" "book-8-option-result-1" "book-8-option-result-2" "book-8-option-result-4" "book-8-option-result-6"))
+(bind native-stage #a("nested-generic" "macro-source" "class-nested-generic" "branch-nested-generic" "nested-with-mono"))
+(bind executions (cell 0))
+(bind rejects (cell 0))
+(require-fact (= rows:length 69) "69-source selected population")
+(for-of entry rows
+  (bind item entry:case)
+  (require-fact (= entry:routes:length 2) item:name)
+  (for-of row entry:routes
+    (bind label (template item:name " " row:mode))
+    (require-fact (= row:compile:code (if item:ok 0 1)) label)
+    (if item:ok
+      (do
+        (swap! executions (fn (:number n) (+ n 1)))
+        (bind expected (if (= item:name "quote-data") 1 0))
+        (require-fact (= row:run:code expected) label)
+        (if (= expected 1)
+          (require-fact (row:run:err:includes "ReferenceError") label))
+        (if (generic-only:includes item:name)
+          (do
+            (bind output (Deno:read-text-file-sync (template "target/public-8e46cf5f/" item:name "-" row:mode ".js")))
+            (require-fact (= (output:trim) "") (template label " complete generic erasure"))))
+        (if (= item:name "book-8-option-result-0")
+          (require-fact (= row:run:out "0 g\n") label))
+        (if (= item:name "book-8-option-result-7")
+          (require-fact (= row:run:out "0 g\ncheck the scale\n") label))
+        (if (= item:name "mono-map")
+          (require-fact (= row:run:out "[{\"tag\":\"Some\",\"value\":1},{\"tag\":\"Some\",\"value\":2}]\n") label)))
+      (do
+        (swap! rejects (fn (:number n) (+ n 1)))
+        (if item:category
+          (require-fact (row:compile:err:includes (template "parametric type " item:category ":")) label))
+        (if (native-stage:includes item:name)
+          (require-fact (row:compile:err:includes "type: first argument must be a type name") label))
+        (if (= item:name "book-8-option-result-3")
+          (do
+            (require-fact (row:compile:err:includes "Result") label)
+            (require-fact (row:compile:err:includes "expects 2 arguments, got 1") label)))))))
+(console:log "Verified" rows:length "sources /" (* rows:length 2) "Public/browser compile observations," (express rejects) "located-category/legacy rejections," (express executions) "runtime executions including 2 expected historical quote errors.")
