@@ -319,3 +319,15 @@ effect-boundary register, actual init API, terminal teardown and first-row/commo
 finalizer audit retain all 14/29 obligations. Fresh affected gates, exact timed
 emission and independent no-fix review precede the real four-mode matrix.
 All native timed modes remain unrun at issue. No cap reset or source expansion.
+
+Iteration19 frozen source is 7f8330a1, parent 256e3599, clean one-host scope.
+[Author](artifacts/timed-load-iteration19-author-return.md), [frozen metadata](artifacts/timed-load-iteration19-frozen-return.md)
+and [intake](artifacts/timed-load-iteration19-pre-edit-intake.md) preserve exact
+source/output/current gate evidence. [CRC](artifacts/timed-load-iteration19-source-readiness-crc.md)
+accepts source/staged readiness, separate from native results. [Served evidence](artifacts/timed-load-iteration19-served-readiness.md)
+has the real graph check 0 and exact 32-file copy. [Readiness archive](artifacts/timed-load-iteration19-readiness-evidence.tar.gz)
+SHA a9d6a155…306db90 excludes later native runs. The [frozen packet](artifacts/timed-load-iteration19-native-operator-packet.md)
+is root-operated. Exact first-mode live guard passed and upstream ESM was
+released. First actual C/D/E program passed; four modes of 14 programs/29 apps remain
+in progress with original cutoffs required. No mode total, whole-row close,
+later slice or new source correction is asserted. Every final obligation stays open.
