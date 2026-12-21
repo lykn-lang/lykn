@@ -56,6 +56,10 @@ arguments and trusted module results when the relevant consumer exists.
 | S05 mutations and escapes | PA-06, PG-07 | Revalidate payloads independently of the tag. Imported helpers require Arc06 LI-01 and a trusted callable result. |
 | S06 parity | PA-04, PG-04, Arc06 Result consumer | Repeat actual diagnostics across routes and show a named Result in the Book after the relevant typed consumer is accepted. |
 
+The S13 [composed private candidate](../../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/artifacts/release-composition.md)
+supersedes the historical pre-composition note below. It is outside the
+Arc10 release baseline. Keep the top-level TDZ decision separate.
+
 **2026-12-19.** [Project03 S12](../../project03-language-evolution/arc04-qualified-adts/slice12-public-adt-exports-and-declarations/closing-report.md)
 shipped explicit public exports and declarations, including S11's qualified
 use path. S11 default activation remains separate. [S13](../../project03-language-evolution/arc04-qualified-adts/slice13-trusted-initialization-purity/ledger.md)
