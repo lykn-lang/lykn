@@ -452,3 +452,13 @@ document from detached issuance owner. Same ctx/request/signal/event/target
 remain strict. Observers match saved ctx before checking mutable source fields.
 No added action/case or source scope. Root/CDC actual pinned1317–1323 and
 candidate690–699 source walk supplies the expected native oracle before freeze.
+
+[Pre-close owner/roster checkpoint](artifacts/s05-owner-roster-preclose-checkpoint.md)
+preserves the complete direct275-row projection, exhaustive line-set map and
+its actual-body corrections, plus128 reference/23 config/separate15+15 API
+owner deltas. Original wrong summary-based gap statements stay preserved with
+explicit corrections. Actual t12 ordinary reprocess and L1 shorthand count
+cover their existing criteria. Compound633 repeated-click duplicate count is
+not directly measured, with shared source guard/native positive kept distinct.
+No new trial or S05-level behavior family is inferred. Nine viewport profiles,
+final docs/package/fullmake and whole-row independent close remain pending.
