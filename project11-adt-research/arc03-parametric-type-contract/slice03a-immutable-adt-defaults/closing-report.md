@@ -1,5 +1,8 @@
 # Should ADT cases be immutable by default?
 
+**Disposition · 2026-12-20.** [Accepted](artifacts/representation-decision.md).
+The original recommendation and question below record the pre-decision review.
+
 **Recommendation for operator review · 2026-12-20.** Yes for newly
 produced nominal cases under an explicit compatibility transition.
 Freeze each case at construction, shallowly. Keep ordinary JavaScript

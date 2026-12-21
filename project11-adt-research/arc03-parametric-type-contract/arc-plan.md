@@ -2,19 +2,18 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
 
-2026-12-20. [S03a recommendation](slice03a-immutable-adt-defaults/closing-report.md)
-awaits the operator's representation decision. A shallow guarantee would
-protect the case's own fields and leave reachable JS objects alone.
+2026-12-20. [S03a accepted](slice03a-immutable-adt-defaults/artifacts/representation-decision.md).
+Fully freeze the outer case under a versioned producer transition.
 Keep the [compatibility baseline](slice03a-immutable-adt-defaults/artifacts/migration.md)
 and [Book companion](slice03a-immutable-adt-defaults/artifacts/book-receipt.md)
-together. Do not start S04 or assume a default before review.
+together. S04 is authorized for integration design. Older entries follow.
 
 2026-12-20. [S03 accepted](slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md).
 Insert [S03a](slice03a-immutable-adt-defaults/slice-plan.md) before S04.
@@ -144,6 +143,7 @@ in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
 
+- 2026-12-20 v1.2 — Accept the frozen outer case and versioned transition.
 - 2026-12-20 v1.1 — Record the immutability recommendation and unresolved transition.
 - 2026-12-20 v1.0 — Accept callable rules and investigate immutability before S04.
 - 2026-12-20 v0.9 — Present the callable proposal, binder panic and Chapter 10 preview.

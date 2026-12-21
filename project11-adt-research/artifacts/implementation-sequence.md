@@ -2,9 +2,9 @@
 
 ## Current opening order
 
-**2026-12-20 · [Decision before S04](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/closing-report.md).**
-Resolve the default for newly produced nominal cases and compatibility
-with mutable producers. Only then can S04 freeze the delivery sequence.
+**2026-12-20 · [S03a accepted](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md).**
+Require fully frozen outer cases under a versioned producer contract.
+Preserve old mutable producers during transition. Proceed to S04 design.
 Carry [Chapter 10](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/book-receipt.md)
 and the Chapter 14 migration example into the relevant receiving slices.
 [Effects and higher ranks](callback-effects.md) remain separate research.

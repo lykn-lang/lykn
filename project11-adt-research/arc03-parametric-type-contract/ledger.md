@@ -1,5 +1,9 @@
 # Arc03 parametric type contract ledger
 
+2026-12-20. [IM-05 accepted](slice03a-immutable-adt-defaults/artifacts/representation-decision.md).
+PT-04 can proceed. Preserve PT-07 for legacy producers and nested aliases.
+The following dated entries record the earlier questions.
+
 2026-12-20. PT-04 requires the [S03a representation decision](slice03a-immutable-adt-defaults/closing-report.md)
 before integration. [S03a review](slice03a-immutable-adt-defaults/cdc-verification.md)
 supports discussion. Carry the [independent controls](slice03a-immutable-adt-defaults/artifacts/independent/replay.md)
