@@ -2,12 +2,16 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice04-integration-and-staged-delivery
-status: active
-version: "1.0"
+status: ready-for-review
+version: "1.1"
 planned-release: null
 ---
 
 # How separately compiled programs keep their promises
+
+2026-12-20 v1.1. [Integration proposal](closing-report.md) and
+[independent assessment](cdc-verification.md) ready for operator review.
+The original assignment follows.
 
 2026-12-20. Autonomous Mode. Integrate PT-04 against the
 [accepted producer decision](../slice03a-immutable-adt-defaults/artifacts/representation-decision.md),

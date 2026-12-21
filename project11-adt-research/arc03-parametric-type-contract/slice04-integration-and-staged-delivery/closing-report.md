@@ -24,6 +24,10 @@ PT-04. No compiler, distribution or default has changed.
 
 ## Evidence and handoff
 
+The [independent assessment](cdc-verification.md) found no material
+design blocker at planning `4ac06b1b` and Book `bd3b0d7`.
+The [retrospective](cdc-retrospective.md) records what to preserve.
+
 The [independent preflight](artifacts/replay.md) distinguishes real local
 exports from the planned graph. Release `c2fdff16` passed all 29 tests
 across `test/forms/{public-adt-exports,public-adt-subject-evidence,qualified-adt-guards,qualified-adt-pattern}.test.js`
