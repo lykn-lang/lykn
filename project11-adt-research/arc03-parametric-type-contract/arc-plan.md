@@ -2,12 +2,20 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "0.9"
+version: "1.0"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
+
+2026-12-20. [S03 accepted](slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md).
+Insert [S03a](slice03a-immutable-adt-defaults/slice-plan.md) before S04.
+Autonomous Mode ends at an independently reviewed recommendation and
+paired private Book draft. Sol 6.1/high coordinates and verifies, Luna
+6/high researches the migration. The arbiter owns controlled probes,
+Book integration and planning. Preserve the existing runtime pending
+operator review. Earlier notes below are historical.
 
 2026-12-20. [S03 design return](slice03-callable-relationships-and-gradual-boundaries/closing-report.md)
 proposes a named generic head, exact first-delivery callback relationships
@@ -61,6 +69,7 @@ concrete planned arcs on 2026-12-19.
 | S01 current type-system and use-case audit | Inventory current annotation, constructor, matching, call, alias, JS boundary, declaration and module guarantees. Freeze positive/negative decoder, filesystem and generic helper witnesses and identify existing implementation owners. | Project11 Arc01 evidence, current release and accepted local ADT contracts |
 | S02 type constructors and parameter binding | Compare relevant language models and settle parameter declaration/application syntax, scope, arity, substitution, recursive shapes and nominal identity under instantiation. Specify the applicable kind/arity rules and diagnostic domain. | S01 concrete evidence |
 | S03 callable relationships and gradual boundaries | Decide explicitly how generic functions, callback types, instantiation/inference, constraints and variance operate where applicable; distinguish known type relationships from dynamic or foreign values. Set runtime guard, type erasure/reification and declaration policies. | S02 contract; S01 use cases |
+| S03a immutable ADT defaults | Compare runtime and language guarantees, migration cost, escapes and updates. Return a decision before S04. | S03 accepted, qualified ADT ABI, Arc10 |
 | S04 integration and staged delivery contract | Reconcile both compilers, module/type metadata and the existing qualified ADT/exhaustiveness work. Freeze acceptance examples, migration, permitted dynamic behavior and separate Project03 receiving implementation scopes. | S01–03, specific accepted Project03 contracts |
 
 These are candidate slices, sized and opened near execution. Research and
@@ -128,6 +137,7 @@ in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
 
+- 2026-12-20 v1.0 — Accept callable rules and investigate immutability before S04.
 - 2026-12-20 v0.9 — Present the callable proposal, binder panic and Chapter 10 preview.
 - 2026-12-20 v0.8 — Accept PT-02 and open S03 with a private Book companion.
 - 2026-12-20 v0.7 — Record S02 design review and D-2612-RLST migration ownership.

@@ -1,5 +1,8 @@
 # Can we promise the same type twice?
 
+**Accepted on 2026-12-20.** See the [operator decision](artifacts/callable-decision.md)
+and [additional independent replay](cdc-replay.md). The historical return follows.
+
 **Design return · 2026-12-20.** [Option A and typed bind](../slice02-type-constructors-and-parameters/artifacts/syntax-decision.md)
 are settled. The following **callable** decisions are proposed for operator
 review. No compiler change, package, published chapter or S04 decision
