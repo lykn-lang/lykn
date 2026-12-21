@@ -2092,4 +2092,30 @@ mod tests {
             "an unused macro definition is not an invocation"
         );
     }
+
+    #[test]
+    fn frozen_outer_facts_are_lexically_scoped_across_local_functions() {
+        let path = Path::new("frozen-outer-function-scope.lykn");
+        let nested_local = concat!(
+            "(type Reading (Recorded :object measurement) Missing) ",
+            "(bind recorded (obj :measurement (obj :grams 0))) ",
+            "(func make :args () :returns :object :body ",
+            "(bind recorded (Reading:Recorded (obj :grams 1))) recorded) ",
+            "(set! recorded:measurement (obj :grams 23))"
+        );
+        check_strict_with_frozen_outer(nested_local, path, "Reading")
+            .expect("a local constructor binding must not taint the outer ordinary binding");
+
+        let outer_instance = concat!(
+            "(type Reading (Recorded :object measurement) Missing) ",
+            "(bind shared (obj :grams 0)) ",
+            "(bind recorded (Reading:Recorded shared)) ",
+            "(func inspect :args (:object recorded) :returns :object :body recorded) ",
+            "(bind keys (Object:keys recorded)) ",
+            "(set! recorded:measurement (obj :grams 23))"
+        );
+        let error = check_strict_with_frozen_outer(outer_instance, path, "Reading")
+            .expect_err("a parameter shadow inside a local function cannot erase the outer fact");
+        assert!(error.to_string().contains("frozen-outer-v2 forbids writes"));
+    }
 }

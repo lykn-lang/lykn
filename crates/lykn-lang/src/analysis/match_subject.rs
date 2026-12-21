@@ -72,8 +72,8 @@ pub(super) struct MatchObservation {
 #[derive(Clone, Debug, Default)]
 pub(super) struct ProducerScope {
     shadowed: HashSet<String>,
-    namespace_aliases: Rc<RefCell<std::collections::HashMap<String, OwnerRef>>>,
-    frozen_instance_bindings: Rc<RefCell<std::collections::HashMap<String, OwnerRef>>>,
+    namespace_aliases: std::collections::HashMap<String, OwnerRef>,
+    frozen_instance_bindings: std::collections::HashMap<String, OwnerRef>,
     frozen_profile_owner: Option<OwnerRef>,
     frozen_profile_owner_name: Option<String>,
     frozen_profile_diagnostics: Rc<RefCell<Vec<crate::diagnostics::Diagnostic>>>,
@@ -254,12 +254,10 @@ fn observe_frozen_outer_write(
         .is_some_and(|owner_name| owner_name == root && !scope.shadowed.contains(root))
         || scope
             .namespace_aliases
-            .borrow()
             .get(root)
             .is_some_and(|alias_owner| alias_owner == owner);
     let instance_receiver = scope
         .frozen_instance_bindings
-        .borrow()
         .get(root)
         .is_some_and(|instance_owner| instance_owner == owner)
         || scope.producer_fact(root).is_some_and(|fact| {
@@ -298,8 +296,8 @@ impl ProducerScope {
         self.explicit_any_formals.remove(&name);
         self.capture_origins.remove(&name);
         self.pending_captures.remove(&name);
-        self.namespace_aliases.borrow_mut().remove(&name);
-        self.frozen_instance_bindings.borrow_mut().remove(&name);
+        self.namespace_aliases.remove(&name);
+        self.frozen_instance_bindings.remove(&name);
         if let Some(binding) = self.producer_bindings.remove(&name) {
             self.producer_facts.remove(&binding);
         }
@@ -422,9 +420,6 @@ impl ProducerScope {
 
     fn fork_branch(&self) -> Self {
         let mut branch = self.clone();
-        branch.namespace_aliases = Rc::new(RefCell::new(self.namespace_aliases.borrow().clone()));
-        branch.frozen_instance_bindings =
-            Rc::new(RefCell::new(self.frozen_instance_bindings.borrow().clone()));
         branch.invalidated_value_origins = Rc::new(RefCell::new(
             self.invalidated_value_origins.borrow().clone(),
         ));
@@ -2848,7 +2843,7 @@ fn observe_assignment(expression: &SExpr, scope: &mut ProducerScope) {
     invalidate_assignment_target(target, scope);
 }
 
-fn observe_raw_default_assignment(expression: &SExpr, scope: &ProducerScope) {
+fn observe_raw_default_assignment(expression: &SExpr, scope: &mut ProducerScope) {
     let Some(values) = expression.as_list() else {
         return;
     };
@@ -2879,12 +2874,12 @@ fn observe_raw_default_assignment(expression: &SExpr, scope: &ProducerScope) {
     }
 }
 
-fn invalidate_assignment_target(target: &SExpr, scope: &ProducerScope) {
+fn invalidate_assignment_target(target: &SExpr, scope: &mut ProducerScope) {
     let names = target.as_atom().map(str::to_owned).into_iter();
     for name in names {
         if !name.contains(':') {
-            scope.frozen_instance_bindings.borrow_mut().remove(&name);
-            scope.namespace_aliases.borrow_mut().remove(&name);
+            scope.frozen_instance_bindings.remove(&name);
+            scope.namespace_aliases.remove(&name);
         }
         if !scope.shadowed.contains(&name) {
             scope.invalidate_producer(name);
@@ -3015,7 +3010,7 @@ fn introduce_value_binding(
         return;
     };
     let namespace_alias = value.as_atom().and_then(|source_name| {
-        if let Some(owner) = scope.namespace_aliases.borrow().get(source_name) {
+        if let Some(owner) = scope.namespace_aliases.get(source_name) {
             return Some(owner.clone());
         }
         if scope.shadowed.contains(source_name) {
@@ -3029,13 +3024,7 @@ fn introduce_value_binding(
     });
     let frozen_instance_alias = value
         .as_atom()
-        .and_then(|source_name| {
-            scope
-                .frozen_instance_bindings
-                .borrow()
-                .get(source_name)
-                .cloned()
-        })
+        .and_then(|source_name| scope.frozen_instance_bindings.get(source_name).cloned())
         .or_else(|| {
             let owner = scope.frozen_profile_owner.as_ref()?;
             candidate.as_ref().and_then(|fact| {
@@ -3059,15 +3048,11 @@ fn introduce_value_binding(
     }
     introduce_raw_pattern(pattern, scope);
     if let Some(owner) = namespace_alias {
-        scope
-            .namespace_aliases
-            .borrow_mut()
-            .insert(name.to_owned(), owner);
+        scope.namespace_aliases.insert(name.to_owned(), owner);
     }
     if let Some(owner) = frozen_instance_alias {
         scope
             .frozen_instance_bindings
-            .borrow_mut()
             .insert(name.to_owned(), owner);
     }
     if let Some(candidate) = candidate {
