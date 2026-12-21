@@ -49,6 +49,13 @@ pub fn classify_with_options(
             classify_expr(form)
         };
         match result {
+            Ok(sf)
+                if !opts.strict
+                    && !opts.kernel_only
+                    && matches!(&sf, SurfaceForm::Type { parameters, .. } if !parameters.is_empty()) =>
+            {
+                errors.push(forms::legacy_generic_head_diagnostic(form));
+            }
             Ok(sf) => results.push(sf),
             Err(diag) => errors.push(diag),
         }
@@ -56,6 +63,7 @@ pub fn classify_with_options(
 
     if opts.strict && !opts.kernel_only {
         errors.extend(forms::nested_declared_type_export_diagnostics(&prepared));
+        errors.extend(forms::parametric_declaration_diagnostics(&prepared));
     }
 
     if errors.is_empty() {
@@ -135,6 +143,16 @@ pub fn validate_no_else_if_expressions(forms: &[SExpr]) -> Vec<Diagnostic> {
 /// binding in the same module.
 pub fn validate_exports_declarations(forms: &[SExpr]) -> Vec<Diagnostic> {
     forms::validate_exports_declarations(forms)
+}
+
+/// Validate the direct-source boundary for L1 parametric type modules.
+pub fn validate_parametric_declaration_source(forms: &[SExpr]) -> Vec<Diagnostic> {
+    forms::parametric_declaration_diagnostics(forms)
+}
+
+/// Cheap raw-form guard for the strict compiler's direct-source preflight.
+pub fn has_parametric_declaration_candidate(forms: &[SExpr]) -> bool {
+    forms::has_parametric_declaration_candidate(forms)
 }
 
 /// DD-64 (arc15): the shared per-node method-on-expression predicate — the lint

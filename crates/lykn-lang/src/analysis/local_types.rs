@@ -10,14 +10,14 @@ use std::{
 };
 
 use crate::{
-    ast::surface::{Constructor, SurfaceForm},
+    ast::surface::{Constructor, SurfaceForm, TypeParameter},
     codegen::names::to_js_identifier,
     diagnostics::{Diagnostic, Severity},
     reader::source_loc::Span,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-struct DeclarationId(String);
+pub(super) struct DeclarationId(String);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct CaseKey(String);
@@ -25,7 +25,7 @@ struct CaseKey(String);
 #[derive(Debug, Clone)]
 pub(super) struct OwnerRef {
     unit: Arc<()>,
-    declaration: DeclarationId,
+    pub(super) declaration: DeclarationId,
 }
 
 impl PartialEq for OwnerRef {
@@ -76,6 +76,7 @@ struct LocalDeclaration {
 pub(crate) struct TypeDeclaration<'a> {
     pub(crate) name: &'a str,
     pub(crate) name_span: Span,
+    pub(crate) parameters: &'a [TypeParameter],
     pub(crate) span: Span,
     pub(crate) constructors: &'a [Constructor],
     pub(crate) inline_export: bool,
@@ -88,6 +89,7 @@ pub(super) struct LocalTypes {
     by_ordinal: HashMap<usize, DeclarationId>,
     active_declarations: HashSet<DeclarationId>,
     public_exports: HashSet<DeclarationId>,
+    pub(super) generic_graph: Option<GenericTypeGraph>,
 }
 
 impl Default for LocalTypes {
@@ -98,7 +100,464 @@ impl Default for LocalTypes {
             by_ordinal: HashMap::new(),
             active_declarations: HashSet::new(),
             public_exports: HashSet::new(),
+            generic_graph: None,
         }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct GenericTypeGraph {
+    pub(super) owners: Vec<GenericTypeOwner>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct GenericTypeOwner {
+    pub(super) owner: OwnerRef,
+    #[allow(dead_code)] // Retained for the L2 application solver.
+    pub(super) name: String,
+    #[allow(dead_code)] // Ordered declaration-local binder identities.
+    pub(super) parameter_names: Vec<String>,
+    #[allow(dead_code)] // Resolved owner/slot graph consumed by later type checking.
+    pub(super) fields: Vec<ResolvedGenericField>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct ResolvedGenericField {
+    #[allow(dead_code)] // Retained as the exact case/field projection for L2.
+    pub(super) constructor: String,
+    #[allow(dead_code)]
+    pub(super) field: String,
+    #[allow(dead_code)]
+    pub(super) span: Span,
+    #[allow(dead_code)]
+    pub(super) ty: ResolvedType,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum ResolvedType {
+    Builtin(super::type_names::BuiltinDtsType),
+    MonomorphicOwner(DeclarationId),
+    Parameter {
+        owner: DeclarationId,
+        slot: usize,
+    },
+    Application {
+        owner: DeclarationId,
+        arguments: Vec<ResolvedType>,
+    },
+}
+
+/// Resolve generic declarations against the complete direct-owner set.
+/// Returning the graph keeps declaration and binder identity available to
+/// later type-checking slices without assigning runtime meaning to it.
+pub(super) fn resolve_generic_types(
+    forms: &[SurfaceForm],
+    local_types: &mut LocalTypes,
+) -> Vec<Diagnostic> {
+    let declarations: Vec<_> = (0..forms.len())
+        .filter_map(|ordinal| {
+            local_types
+                .declaration_at_forms(forms, ordinal)
+                .map(|declaration| (ordinal, declaration))
+        })
+        .collect();
+    let by_name: HashMap<String, (usize, DeclarationId, usize)> = declarations
+        .iter()
+        .filter_map(|(ordinal, declaration)| {
+            let id = local_types.by_ordinal.get(ordinal)?.clone();
+            Some((
+                declaration.name.to_string(),
+                (*ordinal, id, declaration.parameters.len()),
+            ))
+        })
+        .collect();
+    let mut diagnostics = Vec::new();
+    let mut generic_declarations = Vec::new();
+    for (ordinal, declaration) in &declarations {
+        if declaration.parameters.is_empty() {
+            continue;
+        }
+        for constructor in declaration.constructors {
+            let mut field_keys = HashSet::new();
+            for field in &constructor.fields {
+                let field_key = to_js_identifier(&field.name);
+                let message = if field_key == "tag" {
+                    Some(format!(
+                        "type '{}' case '{}' reserves field name 'tag'",
+                        declaration.name, constructor.name
+                    ))
+                } else if !field_keys.insert(field_key) {
+                    Some(format!(
+                        "type '{}' case '{}' has duplicate or normalized-colliding field '{}'",
+                        declaration.name, constructor.name, field.name
+                    ))
+                } else {
+                    None
+                };
+                if let Some(message) = message {
+                    diagnostics.push(parametric_diagnostic("field", message, field.name_span));
+                }
+            }
+        }
+        let _ = ordinal;
+    }
+    for (ordinal, declaration) in declarations {
+        if declaration.parameters.is_empty() {
+            continue;
+        }
+        let owner_id = local_types
+            .by_ordinal
+            .get(&ordinal)
+            .expect("registered declaration has an owner id")
+            .clone();
+        let mut slots = HashMap::new();
+        if super::type_names::BuiltinDtsType::parse(declaration.name).is_some()
+            || declaration.name.contains([':', '/', '.'])
+        {
+            diagnostics.push(parametric_diagnostic(
+                "head",
+                format!("invalid generic owner name `{}`", declaration.name),
+                declaration.name_span,
+            ));
+        }
+        for (slot, parameter) in declaration.parameters.iter().enumerate() {
+            let invalid = if parameter.name == "_" {
+                Some("wildcards are not type parameters")
+            } else if parameter.name.contains([':', '/', '.']) {
+                Some("qualified names are not type parameters")
+            } else if super::type_names::BuiltinDtsType::parse(&parameter.name).is_some() {
+                Some("built-in type names cannot be parameters")
+            } else if parameter.name == declaration.name {
+                Some("the declaring owner cannot be a parameter")
+            } else if slots.contains_key(parameter.name.as_str()) {
+                Some("duplicate type parameter")
+            } else {
+                None
+            };
+            if let Some(reason) = invalid {
+                diagnostics.push(parametric_diagnostic(
+                    "head",
+                    format!("invalid parameter `{}`: {reason}", parameter.name),
+                    parameter.span,
+                ));
+            } else {
+                slots.insert(parameter.name.as_str(), slot);
+            }
+        }
+        generic_declarations.push((ordinal, owner_id, declaration, slots));
+    }
+    if generic_declarations.is_empty() {
+        return diagnostics;
+    }
+
+    let mut graph_owners = Vec::with_capacity(generic_declarations.len());
+    let mut generic_index = HashMap::new();
+    for (index, (ordinal, owner_id, declaration, _)) in generic_declarations.iter().enumerate() {
+        generic_index.insert(owner_id.clone(), index);
+        let owner = local_types
+            .owner_at(*ordinal)
+            .expect("generic declaration was registered");
+        graph_owners.push(GenericTypeOwner {
+            owner,
+            name: declaration.name.to_string(),
+            parameter_names: declaration
+                .parameters
+                .iter()
+                .map(|parameter| parameter.name.clone())
+                .collect(),
+            fields: Vec::new(),
+        });
+    }
+
+    let mut dependencies: Vec<Vec<(usize, Span)>> = vec![Vec::new(); graph_owners.len()];
+    for (generic_index_value, (_, owner_id, declaration, slots)) in
+        generic_declarations.iter().enumerate()
+    {
+        for constructor in declaration.constructors {
+            if constructor.field_types.len() != constructor.fields.len() {
+                diagnostics.push(parametric_diagnostic(
+                    "field",
+                    "constructor field type metadata does not match its declared fields",
+                    constructor.span,
+                ));
+                continue;
+            }
+            for (field, type_ref) in constructor.fields.iter().zip(&constructor.field_types) {
+                if let Some(ty) = resolve_field_type(
+                    type_ref,
+                    owner_id,
+                    declaration,
+                    slots,
+                    &by_name,
+                    &generic_index,
+                    generic_index_value,
+                    &mut dependencies,
+                    &mut diagnostics,
+                ) {
+                    graph_owners[generic_index_value]
+                        .fields
+                        .push(ResolvedGenericField {
+                            constructor: constructor.name.clone(),
+                            field: field.name.clone(),
+                            span: type_ref.span,
+                            ty,
+                        });
+                }
+            }
+        }
+    }
+
+    // Co-declared monomorphic owners can name other monomorphic owners, but
+    // L1 cannot lower an applied generic field without a runtime contract.
+    for (_, declaration) in (0..forms.len()).filter_map(|ordinal| {
+        local_types
+            .declaration_at_forms(forms, ordinal)
+            .filter(|declaration| declaration.parameters.is_empty())
+            .map(|declaration| (ordinal, declaration))
+    }) {
+        for type_ref in declaration
+            .constructors
+            .iter()
+            .flat_map(|constructor| constructor.field_types.iter())
+        {
+            if type_ref.is_application {
+                diagnostics.push(parametric_diagnostic(
+                    "application",
+                    format!(
+                        "L1 does not lower type applications in monomorphic owner `{}`",
+                        declaration.name
+                    ),
+                    type_ref.span,
+                ));
+            } else if by_name
+                .get(&type_ref.name)
+                .is_some_and(|(_, referenced, _)| generic_index.contains_key(referenced))
+            {
+                diagnostics.push(parametric_diagnostic(
+                    "field",
+                    format!(
+                        "generic owner `{}` requires a fully applied type in `{}`",
+                        type_ref.name, declaration.name
+                    ),
+                    type_ref.name_span,
+                ));
+            }
+        }
+    }
+
+    diagnostics.extend(detect_generic_cycles(&dependencies, &generic_declarations));
+    if diagnostics
+        .iter()
+        .any(|diagnostic| diagnostic.severity == Severity::Error)
+    {
+        return diagnostics;
+    }
+    let graph = GenericTypeGraph {
+        owners: graph_owners,
+    };
+    local_types.generic_graph = Some(graph);
+    diagnostics
+}
+
+#[allow(clippy::too_many_arguments)]
+fn resolve_field_type(
+    type_ref: &crate::ast::surface::TypeReference,
+    current_owner: &DeclarationId,
+    current_declaration: &TypeDeclaration<'_>,
+    slots: &HashMap<&str, usize>,
+    by_name: &HashMap<String, (usize, DeclarationId, usize)>,
+    generic_index: &HashMap<DeclarationId, usize>,
+    current_index: usize,
+    dependencies: &mut [Vec<(usize, Span)>],
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Option<ResolvedType> {
+    let parameter = slots.get(type_ref.name.as_str()).copied();
+    if !type_ref.is_application {
+        if let Some(slot) = parameter {
+            return Some(ResolvedType::Parameter {
+                owner: current_owner.clone(),
+                slot,
+            });
+        }
+        if let Some(builtin) = super::type_names::BuiltinDtsType::parse(&type_ref.name) {
+            if builtin == super::type_names::BuiltinDtsType::Void {
+                diagnostics.push(parametric_diagnostic(
+                    "field",
+                    "`:void` is not a supported ADT field type",
+                    type_ref.name_span,
+                ));
+                return None;
+            }
+            return Some(ResolvedType::Builtin(builtin));
+        }
+        if let Some((_, owner, arity)) = by_name.get(&type_ref.name) {
+            if generic_index.contains_key(owner) {
+                diagnostics.push(parametric_diagnostic(
+                    "field",
+                    format!("generic owner `{}` must be fully applied", type_ref.name),
+                    type_ref.name_span,
+                ));
+                return None;
+            }
+            debug_assert_eq!(*arity, 0);
+            return Some(ResolvedType::MonomorphicOwner(owner.clone()));
+        }
+        diagnostics.push(parametric_diagnostic(
+            "field",
+            format!(
+                "unknown type `{}` in generic owner `{}`; bind it in this head or declare an owner",
+                type_ref.name, current_declaration.name
+            ),
+            type_ref.name_span,
+        ));
+        return None;
+    }
+
+    let Some((_, target_owner, target_arity)) = by_name.get(&type_ref.name) else {
+        let category = if parameter.is_some()
+            || super::type_names::BuiltinDtsType::parse(&type_ref.name).is_some()
+        {
+            "application"
+        } else {
+            "field"
+        };
+        diagnostics.push(parametric_diagnostic(
+            category,
+            format!(
+                "`{}` does not name a parameterized type owner",
+                type_ref.name
+            ),
+            type_ref.name_span,
+        ));
+        return None;
+    };
+    if parameter.is_some() || super::type_names::BuiltinDtsType::parse(&type_ref.name).is_some() {
+        diagnostics.push(parametric_diagnostic(
+            "application",
+            format!(
+                "`{}` has proper-type kind and cannot accept arguments",
+                type_ref.name
+            ),
+            type_ref.name_span,
+        ));
+        return None;
+    }
+    if !generic_index.contains_key(target_owner) {
+        diagnostics.push(parametric_diagnostic(
+            "application",
+            format!(
+                "monomorphic owner `{}` cannot accept arguments",
+                type_ref.name
+            ),
+            type_ref.name_span,
+        ));
+        return None;
+    }
+    if type_ref.arguments.len() != *target_arity {
+        diagnostics.push(parametric_diagnostic(
+            "application",
+            format!(
+                "`{}` expects {} type arguments, got {}",
+                type_ref.name,
+                target_arity,
+                type_ref.arguments.len()
+            ),
+            type_ref.span,
+        ));
+        return None;
+    }
+    let mut arguments = Vec::with_capacity(type_ref.arguments.len());
+    for argument in &type_ref.arguments {
+        let resolved = resolve_field_type(
+            argument,
+            current_owner,
+            current_declaration,
+            slots,
+            by_name,
+            generic_index,
+            current_index,
+            dependencies,
+            diagnostics,
+        )?;
+        arguments.push(resolved);
+    }
+    if target_owner == current_owner {
+        let regular = arguments.iter().enumerate().all(|(slot, argument)| {
+            *argument
+                == (ResolvedType::Parameter {
+                    owner: current_owner.clone(),
+                    slot,
+                })
+        });
+        if !regular {
+            diagnostics.push(parametric_diagnostic(
+                "recursion",
+                format!(
+                    "recursive `{}` must preserve its parameter order",
+                    current_declaration.name
+                ),
+                type_ref.span,
+            ));
+            return None;
+        }
+    }
+    if let Some(target_index) = generic_index.get(target_owner).copied()
+        && target_owner != current_owner
+    {
+        dependencies[current_index].push((target_index, type_ref.span));
+    }
+    Some(ResolvedType::Application {
+        owner: target_owner.clone(),
+        arguments,
+    })
+}
+
+fn detect_generic_cycles(
+    dependencies: &[Vec<(usize, Span)>],
+    declarations: &[(
+        usize,
+        DeclarationId,
+        TypeDeclaration<'_>,
+        HashMap<&str, usize>,
+    )],
+) -> Vec<Diagnostic> {
+    fn visit(
+        node: usize,
+        dependencies: &[Vec<(usize, Span)>],
+        state: &mut [u8],
+        diagnostics: &mut Vec<Diagnostic>,
+    ) {
+        state[node] = 1;
+        for (target, span) in &dependencies[node] {
+            if state[*target] == 1 {
+                diagnostics.push(parametric_diagnostic(
+                    "cycle",
+                    "generic type owners form a recursive cycle; only regular self recursion is supported",
+                    *span,
+                ));
+            } else if state[*target] == 0 {
+                visit(*target, dependencies, state, diagnostics);
+            }
+        }
+        state[node] = 2;
+    }
+    let mut diagnostics = Vec::new();
+    let mut state = vec![0; dependencies.len()];
+    for node in 0..dependencies.len() {
+        if state[node] == 0 {
+            visit(node, dependencies, &mut state, &mut diagnostics);
+        }
+    }
+    let _ = declarations;
+    diagnostics
+}
+
+fn parametric_diagnostic(category: &str, message: impl Into<String>, span: Span) -> Diagnostic {
+    Diagnostic {
+        severity: Severity::Error,
+        message: format!("parametric type {category}: {}", message.into()),
+        span,
+        suggestion: None,
     }
 }
 
@@ -324,6 +783,15 @@ impl LocalTypes {
             .is_some_and(|id| self.active_declarations.contains(id))
     }
 
+    pub(super) fn is_generic_at(&self, source_ordinal: usize) -> bool {
+        let Some(owner) = self.owner_at(source_ordinal) else {
+            return false;
+        };
+        self.generic_graph
+            .as_ref()
+            .is_some_and(|graph| graph.owners.iter().any(|generic| generic.owner == owner))
+    }
+
     pub(super) fn owner_name<'a>(
         &'a self,
         owner: &OwnerRef,
@@ -437,11 +905,13 @@ pub(super) fn direct_type(form: &SurfaceForm) -> Option<TypeDeclaration<'_>> {
         SurfaceForm::Type {
             name,
             name_span,
+            parameters,
             constructors,
             span,
         } => Some(TypeDeclaration {
             name,
             name_span: *name_span,
+            parameters,
             span: *span,
             constructors,
             inline_export,

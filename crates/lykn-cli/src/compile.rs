@@ -123,13 +123,52 @@ fn prepare_source(
     classify_opts: classifier::ClassifierOptions,
 ) -> Result<analysis::AnalyzedUnit, CompileError> {
     let forms = reader::read(source)?;
+    let source_has_parametric_declaration =
+        classifier::has_parametric_declaration_candidate(&forms);
+    if classify_opts.strict && !classify_opts.kernel_only && source_has_parametric_declaration {
+        let source_forms = resolver::resolve(&forms);
+        let diagnostics = classifier::validate_parametric_declaration_source(&source_forms);
+        if !diagnostics.is_empty() {
+            return Err(CompileError::Analysis(
+                diagnostics
+                    .iter()
+                    .map(|diagnostic| format!("{diagnostic}"))
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            ));
+        }
+    }
     let imports: Option<HashMap<String, String>> =
         crate::config::read_effective_project_config_optional()
             .map(|c| c.imports.into_iter().collect());
     let forms = expander::expand(forms, file_path, imports.as_ref())?;
+    // Resolve before checking macro-produced generic declarations so a
+    // lexically bound `type` remains an ordinary call after expansion.
+    let forms = resolver::resolve(&forms);
+    if classify_opts.strict
+        && !classify_opts.kernel_only
+        && !source_has_parametric_declaration
+        && has_resolved_parametric_declaration_candidate(&forms)
+    {
+        let declaration = forms
+            .iter()
+            .find(|form| {
+                form.as_list().is_some_and(|values| {
+                    values
+                        .first()
+                        .and_then(lykn_lang::ast::sexpr::SExpr::as_form_head)
+                        == Some("type")
+                        && values.get(1).is_some_and(|head| head.as_list().is_some())
+                })
+            })
+            .expect("candidate predicate has a direct generic declaration");
+        return Err(CompileError::Analysis(format!(
+            "parametric type module: generic declarations must be written directly at module scope at {}",
+            declaration.span()
+        )));
+    }
     // DD-61 §A1/§A3: resolve names (tag atoms) so dispatch sites consume the
     // tag via `as_form_head` — a lexically bound head is no longer a form.
-    let forms = resolver::resolve(&forms);
     validate_compile_forms(&forms)?;
     let classified = classifier::classify_with_options(&forms, classify_opts).map_err(|diags| {
         CompileError::Analysis(
@@ -147,6 +186,19 @@ fn prepare_source(
         analysis::analyze(classified)
     };
     analyzed.map_err(|failure| CompileError::Analysis(failure.to_string()))
+}
+
+fn has_resolved_parametric_declaration_candidate(forms: &[lykn_lang::ast::sexpr::SExpr]) -> bool {
+    forms.iter().any(|form| {
+        let Some(values) = form.as_list() else {
+            return false;
+        };
+        values
+            .first()
+            .and_then(lykn_lang::ast::sexpr::SExpr::as_form_head)
+            == Some("type")
+            && values.get(1).is_some_and(|head| head.as_list().is_some())
+    })
 }
 
 /// Compile lykn source text through the full pipeline.
@@ -1445,5 +1497,221 @@ mod tests {
             true,
         )
         .expect("whole-unit legacy kernel route retains its current behavior");
+    }
+
+    #[test]
+    fn strict_parametric_declarations_validate_and_erase_across_check_and_compile_modes() {
+        let path = Path::new("parametric-types.lykn");
+        let source = concat!(
+            "(type (List T) Nil (Cons :T head (:List :T) tail))\n",
+            "(type (Option T) (Some :T value) None)\n",
+            "(type (Envelope T) (Nested (:Option :T) value))\n",
+            "(type (Pair A B) (Left :A value) (Right :B value))",
+            "\n(type (One X) (Value :X value))\n(type (Two Y) (Value :Y value))",
+        );
+
+        check_strict(source, path).expect("declaration-only generic module checks");
+        for strip_assertions in [false, true] {
+            let (javascript, declarations, warnings) =
+                compile_source_with_dts(source, Some(path), strip_assertions, false)
+                    .expect("strict compile accepts and erases generic declarations");
+            assert!(javascript.trim().is_empty(), "unexpected JS: {javascript}");
+            assert!(
+                declarations.is_none(),
+                "unexpected declarations: {declarations:?}"
+            );
+            assert!(
+                warnings.is_empty(),
+                "unexpected .d.ts warnings: {warnings:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn strict_parametric_validation_rejects_invalid_graphs_in_all_native_routes() {
+        let path = Path::new("invalid-parametric-types.lykn");
+        let cases = [
+            (
+                "duplicate binder",
+                "(type (Pair T T) (Both :T left :T right))",
+                "head",
+            ),
+            (
+                "qualified binder",
+                "(type (Box T.X) (Wrap :number value))",
+                "head",
+            ),
+            (
+                "built-in owner",
+                "(type (number T) (Wrap :T value))",
+                "head",
+            ),
+            (
+                "built-in parameter",
+                "(type (Box number) (Wrap :number value))",
+                "head",
+            ),
+            (
+                "wildcard binder",
+                "(type (Box _) (Wrap :number value))",
+                "head",
+            ),
+            ("unbound field", "(type (Box T) (Wrap :U value))", "field"),
+            (
+                "bare generic owner",
+                "(type (Option T) (Some :T value) None) (type (Box A) (Wrap :Option value))",
+                "field",
+            ),
+            (
+                "wrong arity",
+                "(type (Pair T E) (Both :T left :E right)) (type (Box A) (Wrap (:Pair :A) value))",
+                "application",
+            ),
+            ("void field", "(type (Box T) (Wrap :void value))", "field"),
+            (
+                "duplicate field",
+                "(type (Box T) (Wrap :T value :T value))",
+                "field",
+            ),
+            (
+                "normalized case collision",
+                "(type (Box T) (Wrap-item :T x) (WrapItem :T y))",
+                "owner",
+            ),
+            (
+                "primitive application",
+                "(type (Box T) (Wrap (:number :T) value))",
+                "application",
+            ),
+            (
+                "parameter application",
+                "(type (Box T) (Wrap (:T :number) value))",
+                "application",
+            ),
+            (
+                "nonregular recursion",
+                "(type (Box T) (Wrap (:Box :number) value))",
+                "recursion",
+            ),
+            (
+                "mutual recursion",
+                "(type (Left T) (L (:Right :T) value)) (type (Right T) (R (:Left :T) value))",
+                "cycle",
+            ),
+            (
+                "mixed module",
+                "(type (Box T) (Wrap :T value)) (bind value 42)",
+                "module",
+            ),
+            (
+                "inline export",
+                "(export (type (Box T) (Wrap :T value)))",
+                "module",
+            ),
+            (
+                "nested declaration",
+                "(func outer :args () :body (type (Box T) (Wrap :T value)) 42)",
+                "module",
+            ),
+            (
+                "macro before declaration",
+                "(macro preserve (form) form) (type (Box T) (Wrap :T value))",
+                "module",
+            ),
+            (
+                "macro-produced declaration",
+                "(macro preserve (form) form) (preserve (type (Box T) (Wrap :T value)))",
+                "module",
+            ),
+        ];
+
+        for (label, source, category) in cases {
+            let checked = match check_strict(source, path) {
+                Err(error) => error,
+                Ok(()) => {
+                    panic!("{label}: invalid generic source unexpectedly passed strict check")
+                }
+            };
+            assert!(
+                checked
+                    .to_string()
+                    .contains(&format!("parametric type {category}:")),
+                "{label}: unexpected check diagnostic: {checked}"
+            );
+            for strip_assertions in [false, true] {
+                let compiled = compile_source(source, Some(path), strip_assertions, false)
+                    .expect_err("invalid generic source must fail checked and stripped compile");
+                assert!(
+                    compiled
+                        .to_string()
+                        .contains(&format!("parametric type {category}:")),
+                    "{label}: unexpected compile diagnostic: {compiled}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn strict_parametric_modules_preserve_co_declared_monomorphic_types() {
+        let path = Path::new("mixed-type-declarations.lykn");
+        let source = "(type (Box T) (Wrap :T value))\n(type Color Red Blue)";
+        let (javascript, declarations, _) =
+            compile_source_with_dts(source, Some(path), false, false)
+                .expect("generic and monomorphic declarations coexist");
+        assert!(
+            javascript.contains("const Red"),
+            "monomorphic type was erased: {javascript}"
+        );
+        assert!(
+            javascript.contains("const Blue"),
+            "monomorphic type was erased: {javascript}"
+        );
+        let declarations = declarations.expect("monomorphic declaration has .d.ts output");
+        assert!(
+            declarations.contains("Color"),
+            "missing Color declaration: {declarations}"
+        );
+        assert!(
+            !declarations.contains("Box"),
+            "generic type leaked into .d.ts: {declarations}"
+        );
+        assert!(
+            !declarations.contains("Wrap"),
+            "generic case leaked into .d.ts: {declarations}"
+        );
+    }
+
+    #[test]
+    fn strict_parametric_preflight_skips_ordinary_source_and_keeps_lax_legacy_rejection() {
+        let path = Path::new("ordinary.lykn");
+        assert!(
+            !classifier::has_parametric_declaration_candidate(
+                &reader::read("(bind answer 42)").expect("ordinary source reads")
+            ),
+            "ordinary source must bypass the pre-expansion resolver preflight"
+        );
+        let legacy = compile_source_lax("(type (Box T) (Wrap :T value))", Some(path), false, false)
+            .expect_err("lax route retains the legacy generic-head rejection");
+        assert!(
+            legacy
+                .to_string()
+                .contains("type: first argument must be a type name")
+        );
+    }
+
+    #[test]
+    fn strict_parametric_nested_gate_respects_shadowing_quote_and_data_roles() {
+        let path = Path::new("parametric-role-controls.lykn");
+        let controls = [
+            "(bind type (fn (:array head :number n) n)) (console:log (type #a(\"Box\" \"T\") 42))",
+            "(macro keep (x) x) (bind type (fn (:number n) (console:log n))) (keep (type (+ 20 22)))",
+            "(class C () (type (head) (return head))) (bind c (new C)) (console:log (c:type 42))",
+            "(bind saved (quote (type (Box T) (Wrap :T value))))",
+            "(let (type (+ 20 22)) (console:log type))",
+        ];
+        for source in controls {
+            check_strict(source, path)
+                .unwrap_or_else(|error| panic!("valid role control rejected: {source}: {error}"));
+        }
     }
 }

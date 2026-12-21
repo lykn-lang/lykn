@@ -626,6 +626,28 @@ but Lykn does not provide runtime `Some`, `None`, `Ok`, or `Err` constructors.
 Declare a local family (or use a real provider) before constructing or matching
 these values.
 
+### Parameterized declarations
+
+In a strict file containing only direct type declarations, give an owner
+one or more parameters. Introduce each name once and use its keyword form
+in field types. The following file checks as a unit.
+
+```lykn
+(type (Option T) (Some :T value) None)
+(type (Result T E) (Ok :T value) (Err :E error))
+(type (Response A) (Reply (:Result (:Option :A) :string) answer))
+```
+
+`:A` supplies the one argument to `Option`. The resulting type and
+`:string` supply the two arguments to `Result`. Each parameter stands for
+one complete type. Applying `:A` or `:number` to an argument is an error.
+Write `(type Color Red Blue)` for a family with no parameters.
+
+This declaration stage checks type relationships only. Generic families
+emit no constructors. Keep executable code, exports and applied value
+annotations out of these files. Use concrete declarations to build and
+match values. See Guide 05, ID-19, for scope and recursion.
+
 ### match (surface) — exhaustive pattern matching
 
 Pattern match on values. In value position, `match` wraps in an IIFE and

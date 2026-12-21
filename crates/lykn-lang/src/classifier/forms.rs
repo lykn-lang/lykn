@@ -535,6 +535,68 @@ pub(crate) fn nested_declared_type_export_diagnostics(forms: &[SExpr]) -> Vec<Di
     diagnostics
 }
 
+/// Enforces L1's declaration-only boundary after macro expansion and name
+/// resolution. Generic heads in nested executable positions are rejected even
+/// when no direct generic declaration exists at module scope.
+pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnostic> {
+    let has_generic_declaration = forms.iter().any(|form| {
+        let Some(values) = form.as_list() else {
+            return false;
+        };
+        let direct_type = values.first().and_then(SExpr::as_form_head) == Some("type");
+        let inline_type = values.first().and_then(SExpr::as_form_head) == Some("export")
+            && values.get(1).is_some_and(|inner| {
+                inner.as_list().is_some_and(|inner_values| {
+                    inner_values.first().and_then(SExpr::as_form_head) == Some("type")
+                        && inner_values
+                            .get(1)
+                            .is_some_and(|head| head.as_list().is_some())
+                })
+            });
+        (direct_type && values.get(1).is_some_and(|head| head.as_list().is_some())) || inline_type
+    });
+
+    if has_generic_declaration
+        && let Some(form) = forms.iter().find(|form| {
+            let Some(values) = form.as_list() else {
+                return true;
+            };
+            values.first().and_then(SExpr::as_form_head) != Some("type")
+        })
+    {
+        return vec![err(
+            "parametric type module: generic declarations require a module of direct type declarations",
+            form.span(),
+        )];
+    }
+
+    Vec::new()
+}
+
+pub(crate) fn legacy_generic_head_diagnostic(form: &SExpr) -> Diagnostic {
+    err("type: first argument must be a type name", form.span())
+}
+
+pub(crate) fn has_parametric_declaration_candidate(forms: &[SExpr]) -> bool {
+    forms.iter().any(|form| {
+        let Some(values) = form.as_list() else {
+            return false;
+        };
+        let direct = values.first().and_then(SExpr::as_atom) == Some("type")
+            && values.get(1).is_some_and(|head| head.as_list().is_some());
+        let inline = values.first().and_then(SExpr::as_atom) == Some("export")
+            && values.get(1).is_some_and(|inner| {
+                inner.as_list().is_some_and(|inner_values| {
+                    inner_values.first().and_then(SExpr::as_atom) == Some("type")
+                        && inner_values
+                            .get(1)
+                            .is_some_and(|head| head.as_list().is_some())
+                })
+            });
+        direct || inline
+    })
+}
+
 fn top_level_exportable_names(forms: &[SExpr]) -> HashSet<String> {
     let mut names = HashSet::new();
     for form in forms {
@@ -1731,7 +1793,17 @@ fn classify_surface_form_with_capture<'tree>(
         }),
     }?;
     if let Some(span) = void_value_annotation_span(&classified) {
-        Err(err(":void is only supported in :returns", span))
+        if matches!(
+            &classified,
+            SurfaceForm::Type { parameters, .. } if !parameters.is_empty()
+        ) {
+            Err(err(
+                "parametric type field: `:void` is not a supported ADT field type",
+                span,
+            ))
+        } else {
+            Err(err(":void is only supported in :returns", span))
+        }
     } else {
         Ok(classified)
     }
@@ -2615,9 +2687,45 @@ fn classify_type<'tree>(
             span,
         ));
     }
-    let name = match args[0].atom_parts() {
-        Some((value, nspan)) => (value.to_string(), nspan),
-        None => return Err(err("type: first argument must be a type name", span)),
+    let (name, name_span, parameters) = match &args[0] {
+        SExpr::Atom { .. } => {
+            let (name, name_span) = args[0].atom_parts().expect("atom has parts");
+            (name.to_string(), name_span, Vec::new())
+        }
+        SExpr::List {
+            values,
+            span: head_span,
+        } => {
+            if values.len() < 2 {
+                return Err(err(
+                    "parametric type head: expected at least one parameter",
+                    *head_span,
+                ));
+            }
+            let Some(owner) = values.first().and_then(SExpr::atom_parts) else {
+                return Err(err(
+                    "parametric type head: first item must be an owner atom",
+                    *head_span,
+                ));
+            };
+            let mut parameters = Vec::new();
+            for parameter in &values[1..] {
+                let Some((parameter_name, parameter_span)) = parameter.atom_parts() else {
+                    return Err(err(
+                        "parametric type head: parameters must be unqualified atoms",
+                        parameter.span(),
+                    ));
+                };
+                parameters.push(TypeParameter {
+                    name: parameter_name.to_string(),
+                    span: parameter_span,
+                });
+            }
+            (owner.0.to_string(), owner.1, parameters)
+        }
+        _ => {
+            return Err(err("type: first argument must be a type name", span));
+        }
     };
     let mut constructors = Vec::new();
     for ctor in &args[1..] {
@@ -2629,6 +2737,7 @@ fn classify_type<'tree>(
                     name: value.to_string(),
                     name_span: cspan,
                     fields: Vec::new(),
+                    field_types: Vec::new(),
                     span: cspan,
                 });
             }
@@ -2642,10 +2751,15 @@ fn classify_type<'tree>(
                 };
                 record_binding(capture, &values[0], BindingKind::Bind);
                 let fields = parse_simple_typed_params_with_capture(&values[1..], *cspan, capture)?;
+                let field_types = values[1..]
+                    .chunks_exact(2)
+                    .map(|pair| parse_type_reference(&pair[0]))
+                    .collect::<Result<Vec<_>, _>>()?;
                 constructors.push(Constructor {
                     name: ctor_name.0,
                     name_span: ctor_name.1,
                     fields,
+                    field_types,
                     span: *cspan,
                 });
             }
@@ -2654,11 +2768,58 @@ fn classify_type<'tree>(
     }
 
     Ok(SurfaceForm::Type {
-        name: name.0,
-        name_span: name.1,
+        name,
+        name_span,
+        parameters,
         constructors,
         span,
     })
+}
+
+fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
+    match expr {
+        SExpr::Keyword { value, span, .. } => Ok(TypeReference {
+            name: value.clone(),
+            name_span: *span,
+            span: *span,
+            is_application: false,
+            arguments: Vec::new(),
+        }),
+        SExpr::List { values, span } => {
+            let Some(head) = values.first() else {
+                return Err(err(
+                    "parametric type application: expected a keyword owner head",
+                    *span,
+                ));
+            };
+            let SExpr::Keyword {
+                value,
+                span: name_span,
+                ..
+            } = head
+            else {
+                return Err(err(
+                    "parametric type application: expected a keyword owner head",
+                    head.span(),
+                ));
+            };
+            let arguments = values[1..]
+                .iter()
+                .map(parse_type_reference)
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(TypeReference {
+                name: value.clone(),
+                name_span: *name_span,
+                span: *span,
+                is_application: true,
+                arguments,
+            })
+        }
+        _ => Err(err(
+            "parametric type field: expected a keyword type or type application",
+            expr.span(),
+        )),
+    }
 }
 
 const FUNC_REQUIRES_NAME: &str = "func requires at least a name";
@@ -3599,31 +3760,30 @@ fn parse_simple_typed_params_with_capture<'tree>(
     }
     let mut params = Vec::new();
     for i in (0..values.len()).step_by(2) {
-        match &values[i] {
-            SExpr::Keyword {
-                value: type_name,
-                span: kspan,
-                annotation_occurrence,
-            } => match values[i + 1].atom_parts() {
-                Some((name, nspan)) => {
-                    record_binding(capture, &values[i + 1], BindingKind::Param);
-                    params.push(TypedParam {
-                        type_ann: TypeAnnotation {
-                            name: type_name.clone(),
-                            span: *kspan,
-                            occurrence: *annotation_occurrence,
-                        },
-                        name: name.to_string(),
-                        name_span: nspan,
-                        default_value: None,
-                        is_rest: false,
-                    });
-                }
-                None => return Err(err("parameter name must be an atom", span)),
-            },
-            _ => {
-                return Err(err(format!("expected type keyword at position {i}"), span));
+        let type_ref = parse_type_reference(&values[i])?;
+        match values[i + 1].atom_parts() {
+            Some((name, nspan)) => {
+                record_binding(capture, &values[i + 1], BindingKind::Param);
+                let occurrence = match &values[i] {
+                    SExpr::Keyword {
+                        annotation_occurrence,
+                        ..
+                    } => *annotation_occurrence,
+                    _ => None,
+                };
+                params.push(TypedParam {
+                    type_ann: TypeAnnotation {
+                        name: type_ref.name,
+                        span: type_ref.name_span,
+                        occurrence,
+                    },
+                    name: name.to_string(),
+                    name_span: nspan,
+                    default_value: None,
+                    is_rest: false,
+                });
             }
+            None => return Err(err("parameter name must be an atom", span)),
         }
     }
     Ok(params)
@@ -5262,7 +5422,49 @@ mod tests {
     fn test_classify_type_non_atom_name() {
         let result = form("type", vec![num(42.0), atom("X")]);
         assert!(result.is_err());
-        assert!(result.unwrap_err().message.contains("type name"));
+        assert_eq!(
+            result.unwrap_err().message,
+            "type: first argument must be a type name"
+        );
+    }
+
+    #[test]
+    fn test_classify_parametric_type_head_and_nested_field_application() {
+        let result = form(
+            "type",
+            vec![
+                list(vec![atom("Envelope"), atom("T")]),
+                list(vec![
+                    atom("Nested"),
+                    list(vec![kw("Option"), kw("T")]),
+                    atom("value"),
+                ]),
+            ],
+        )
+        .expect("parameterized owner and application classify");
+        let SurfaceForm::Type {
+            name,
+            parameters,
+            constructors,
+            ..
+        } = result
+        else {
+            panic!("expected Type declaration")
+        };
+        assert_eq!(name, "Envelope");
+        assert_eq!(
+            parameters
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>(),
+            ["T"]
+        );
+        assert_eq!(constructors[0].fields[0].type_ann.name, "Option");
+        let field_type = &constructors[0].field_types[0];
+        assert!(field_type.is_application);
+        assert_eq!(field_type.name, "Option");
+        assert_eq!(field_type.arguments[0].name, "T");
+        assert!(!field_type.arguments[0].is_application);
     }
 
     #[test]

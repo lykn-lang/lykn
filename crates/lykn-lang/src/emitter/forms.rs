@@ -541,9 +541,14 @@ fn emit_form_inner(
             ..
         } => vec![emit_when_let(pattern, expr, body, ctx, registry)],
         SurfaceForm::Type {
-            name, constructors, ..
+            name,
+            parameters,
+            constructors,
+            ..
         } => {
-            if ctx.active_local_type {
+            if !parameters.is_empty() {
+                Vec::new()
+            } else if ctx.active_local_type {
                 let mut emitted = emit_active_local_type(name, constructors, ctx);
                 if ctx.public_local_type {
                     let owner = crate::codegen::names::to_js_identifier(name);
@@ -9362,10 +9367,12 @@ mod tests {
         let form = SurfaceForm::Type {
             name: "Color".into(),
             name_span: s(),
+            parameters: vec![],
             constructors: vec![Constructor {
                 name: "Red".into(),
                 name_span: s(),
                 fields: vec![],
+                field_types: vec![],
                 span: s(),
             }],
             span: s(),
@@ -9388,10 +9395,12 @@ mod tests {
         let form = SurfaceForm::Type {
             name: "Pair".into(),
             name_span: s(),
+            parameters: vec![],
             constructors: vec![Constructor {
                 name: "Pair".into(),
                 name_span: s(),
                 fields: vec![tp("number", "x"), tp("number", "y")],
+                field_types: vec![],
                 span: s(),
             }],
             span: s(),
@@ -9413,17 +9422,20 @@ mod tests {
         let form = SurfaceForm::Type {
             name: "Color".into(),
             name_span: s(),
+            parameters: vec![],
             constructors: vec![
                 Constructor {
                     name: "Red".into(),
                     name_span: s(),
                     fields: vec![],
+                    field_types: vec![],
                     span: s(),
                 },
                 Constructor {
                     name: "Green".into(),
                     name_span: s(),
                     fields: vec![],
+                    field_types: vec![],
                     span: s(),
                 },
             ],
@@ -12584,10 +12596,12 @@ mod tests {
         let form = SurfaceForm::Type {
             name: "Pair".into(),
             name_span: s(),
+            parameters: vec![],
             constructors: vec![Constructor {
                 name: "Pair".into(),
                 name_span: s(),
                 fields: vec![tp("number", "x"), tp("number", "y")],
+                field_types: vec![],
                 span: s(),
             }],
             span: s(),

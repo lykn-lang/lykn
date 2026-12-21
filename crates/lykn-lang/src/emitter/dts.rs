@@ -321,6 +321,9 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
 
     for (source_ordinal, form) in forms.iter().enumerate() {
         if let Some(declaration) = unit.declared_type_at(source_ordinal) {
+            if unit.is_parametric_type_at(source_ordinal) {
+                continue;
+            }
             if unit.public_local_type_at(source_ordinal) {
                 out.push_str(&emit_public_local_type_dts(
                     declaration.name,
@@ -612,6 +615,9 @@ fn public_variant_aliases(
         let Some(declaration) = unit.declared_type_at(source_ordinal) else {
             continue;
         };
+        if unit.is_parametric_type_at(source_ordinal) {
+            continue;
+        }
         let owner = to_js_identifier(declaration.name);
         let mut owner_aliases = Vec::with_capacity(declaration.constructors.len());
         for constructor in declaration.constructors {
@@ -655,8 +661,11 @@ fn collect_dts_module_names(form: &SurfaceForm, names: &mut HashSet<String>) {
             names.insert(dts_emitted_name_key(name));
         }
         SurfaceForm::Type {
-            name, constructors, ..
-        } => {
+            name,
+            parameters,
+            constructors,
+            ..
+        } if parameters.is_empty() => {
             names.insert(dts_emitted_name_key(name));
             names.extend(
                 constructors
@@ -664,6 +673,7 @@ fn collect_dts_module_names(form: &SurfaceForm, names: &mut HashSet<String>) {
                     .map(|constructor| dts_emitted_name_key(&constructor.name)),
             );
         }
+        SurfaceForm::Type { .. } => {}
         SurfaceForm::Exports {
             names: exports,
             type_names,
@@ -1247,12 +1257,14 @@ mod tests {
                 name: "Some".to_string(),
                 name_span: s(),
                 fields: vec![tp("any", "value")],
+                field_types: vec![],
                 span: s(),
             },
             Constructor {
                 name: "None".to_string(),
                 name_span: s(),
                 fields: vec![],
+                field_types: vec![],
                 span: s(),
             },
         ];

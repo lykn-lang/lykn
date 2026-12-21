@@ -152,6 +152,14 @@ fn expand_expr(
                     }
                     continue;
                 }
+                if !bound
+                    && head_name == "type"
+                    && current_values
+                        .get(1)
+                        .is_some_and(|owner_head| owner_head.as_list().is_some())
+                {
+                    return Ok(Some(current));
+                }
                 break;
             }
 

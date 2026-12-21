@@ -591,16 +591,37 @@ has an explicit fallback. No need for `Object:freeze` or `switch`.
 
 ---
 
-## ID-19: No `@template` Needed — `:any` Is the Opt-Out
+## ID-19: Give a shared field type a name
 
-**Status**: ELIMINATED BY LANGUAGE DESIGN
+**Strength**: MUST
 
-**Summary**: In JS, `@template` adds type parameters for generic
-patterns. In lykn, use `:any` for parameters that accept any type.
-Parametric types are planned for a future version.
+Two `:any` annotations opt out independently. To describe fields that
+share a type, introduce a parameter once and refer to its slot twice.
+Check these declarations in a file of their own.
 
 ```lykn
-;; Good — :any for generic-like behavior
+(type T Token)
+(type (Change T) (Revised :T before :T after))
+(type (History A) Empty (Entry :T id (:Change :A) edit (:History :A) rest))
+```
+
+`Change` binds its own `T`. The `:T` in `History` refers to the first
+line because `History` binds only `A`. Parameters stay local to one
+declaration, including its nested field arguments. Use distinct,
+unqualified names in source order. Avoid keywords, `_`, built-in types
+and the name of the family itself. An unused parameter is legal.
+
+Keep the original parameters in order when referring back to the same
+family. Here every tail is another `History` of the same `A`. Changing
+those arguments or forming a cycle across declarations is unsupported.
+
+Only strict, direct, declaration-only files can introduce generic
+families at this stage. They supply no runtime generic constructors.
+Use concrete families for values. Callable parameters still require
+their own annotations. Use `:any` when the result really is dynamic.
+
+```lykn
+;; A dynamic search result carries no static element relationship.
 (func find :args (:array arr :function predicate) :returns :any :body
   (bind result (cell undefined))
   (for-of item arr
@@ -872,7 +893,7 @@ the core logic.
 | 16 | JSDoc replaced by type annotations | ELIMINATED | lykn has built-in types |
 | 17 | `@typedef` replaced by `type` | ELIMINATED | Real values, not documentation |
 | 18 | `@enum` replaced by `type` variants | ELIMINATED | Zero-field variants + `match` |
-| 19 | `@template` replaced by `:any` | ELIMINATED | Parametric types planned |
+| 19 | Shared field types | MUST | Keep type parameters local to their declaration |
 | 20 | Deno LSP on compiled JS | SHOULD | Types in lykn, LSP on output |
 | 21 | `undefined` vs `null` — use `Option` | SHOULD | `Option:Some`/`Option:None` is safer |
 | 22 | `??` and `some->` | MUST | Preserve `0`, `""`, `false` |

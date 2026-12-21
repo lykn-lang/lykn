@@ -85,6 +85,10 @@ impl AnalyzedUnit {
             .declaration_at_forms(&self.forms, source_ordinal)
     }
 
+    pub(crate) fn is_parametric_type_at(&self, source_ordinal: usize) -> bool {
+        self.local_types.is_generic_at(source_ordinal)
+    }
+
     pub(crate) fn active_local_type_at(&self, source_ordinal: usize) -> bool {
         self.local_types.is_active_at(source_ordinal)
     }
@@ -373,9 +377,25 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
                         forward_owners.insert(declaration.name.to_string(), owner);
                     }
                 }
-                Err(mut type_diagnostics) => diagnostics.append(&mut type_diagnostics),
+                Err(mut type_diagnostics) => {
+                    if !declaration.parameters.is_empty() {
+                        for diagnostic in &mut type_diagnostics {
+                            if diagnostic.message.contains("normalized type owner")
+                                || diagnostic.message.contains("normalized case key")
+                            {
+                                diagnostic.message =
+                                    format!("parametric type owner: {}", diagnostic.message);
+                            }
+                        }
+                    }
+                    diagnostics.append(&mut type_diagnostics);
+                }
             }
         }
+    }
+
+    if strict_source {
+        diagnostics.extend(local_types::resolve_generic_types(forms, &mut local_types));
     }
 
     let mut lexical_owners = LexicalOwners::new(forward_owners.clone(), strict_source);
@@ -383,6 +403,7 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
         lexical_owners.observe_form(forms, source_ordinal, form, &local_types);
     }
     diagnostics.extend(lexical_owners.take_nested_function_diagnostics());
+    diagnostics.extend(lexical_owners.take_nested_declaration_diagnostics());
     if strict_source {
         diagnostics.extend(lexical_owners.validate_qualified_calls(&local_types, forms));
         diagnostics.extend(lexical_owners.validate_qualified_patterns(&local_types, forms));
@@ -412,7 +433,7 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
         let Some(type_def) = local_types.type_def_at(forms, source_ordinal) else {
             continue;
         };
-        if local_types.is_active_at(source_ordinal) {
+        if local_types.is_active_at(source_ordinal) || !declaration.parameters.is_empty() {
             if let Some(diagnostic) = crate::binding::validate_reserved_binding(
                 declaration.name,
                 BindingKind::Bind,
@@ -420,30 +441,32 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
             ) {
                 diagnostics.push(diagnostic);
             }
-            for constructor in declaration.constructors {
-                let mut field_keys = std::collections::HashSet::new();
-                for field in &constructor.fields {
-                    let field_key = crate::codegen::names::to_js_identifier(&field.name);
-                    let message = if field_key == "tag" {
-                        Some(format!(
-                            "type '{}' case '{}' reserves field name 'tag'",
-                            declaration.name, constructor.name
-                        ))
-                    } else if !field_keys.insert(field_key) {
-                        Some(format!(
-                            "type '{}' case '{}' has duplicate or normalized-colliding field '{}'",
-                            declaration.name, constructor.name, field.name
-                        ))
-                    } else {
-                        None
-                    };
-                    if let Some(message) = message {
-                        diagnostics.push(Diagnostic {
-                            severity: Severity::Error,
-                            message,
-                            span: field.name_span,
-                            suggestion: None,
-                        });
+            if local_types.is_active_at(source_ordinal) {
+                for constructor in declaration.constructors {
+                    let mut field_keys = std::collections::HashSet::new();
+                    for field in &constructor.fields {
+                        let field_key = crate::codegen::names::to_js_identifier(&field.name);
+                        let message = if field_key == "tag" {
+                            Some(format!(
+                                "type '{}' case '{}' reserves field name 'tag'",
+                                declaration.name, constructor.name
+                            ))
+                        } else if !field_keys.insert(field_key) {
+                            Some(format!(
+                                "type '{}' case '{}' has duplicate or normalized-colliding field '{}'",
+                                declaration.name, constructor.name, field.name
+                            ))
+                        } else {
+                            None
+                        };
+                        if let Some(message) = message {
+                            diagnostics.push(Diagnostic {
+                                severity: Severity::Error,
+                                message,
+                                span: field.name_span,
+                                suggestion: None,
+                            });
+                        }
                     }
                 }
             }
@@ -453,12 +476,16 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
             if let Err(diagnostic) = registry.register_type_with_local_cases(type_def, cases) {
                 diagnostics.push(diagnostic);
             }
-            for constructor in declaration.constructors {
-                scope.introduce(&constructor.name, constructor.name_span, false, true);
+            if declaration.parameters.is_empty() {
+                for constructor in declaration.constructors {
+                    scope.introduce(&constructor.name, constructor.name_span, false, true);
+                }
             }
         }
         if !declaration.inline_export {
-            if local_types.is_active_at(source_ordinal) {
+            if local_types.is_generic_at(source_ordinal) {
+                // Generic owners are static metadata, not source bindings.
+            } else if local_types.is_active_at(source_ordinal) {
                 scope.introduce_runtime_namespace(declaration.name, declaration.name_span);
             } else {
                 scope.introduce(declaration.name, declaration.name_span, false, false);
@@ -1659,23 +1686,27 @@ mod tests {
         let forms = vec![SurfaceForm::Type {
             name: "Color".into(),
             name_span: span(),
+            parameters: vec![],
             constructors: vec![
                 Constructor {
                     name: "Red".into(),
                     name_span: span(),
                     fields: vec![],
+                    field_types: vec![],
                     span: span(),
                 },
                 Constructor {
                     name: "Green".into(),
                     name_span: span(),
                     fields: vec![],
+                    field_types: vec![],
                     span: span(),
                 },
                 Constructor {
                     name: "Blue".into(),
                     name_span: span(),
                     fields: vec![],
+                    field_types: vec![],
                     span: span(),
                 },
             ],
@@ -2165,6 +2196,55 @@ mod tests {
         )
         .expect("strict source classifies");
         analyze_strict_source(forms)
+    }
+
+    #[test]
+    fn strict_parametric_graph_retains_forward_owner_and_ordered_slots() {
+        let unit = analyze_strict_source_text(
+            "(type (Envelope A B) (Nested (:Option :A) value))\n\
+             (type (Sibling A) (Nested (:Option :A) value))\n\
+             (type (Option T) (Some :T value) None)",
+        )
+        .expect("acyclic forward generic owners analyze");
+        let graph = unit
+            .local_types
+            .generic_graph
+            .as_ref()
+            .expect("strict generic graph is retained with the unit");
+        assert_eq!(graph.owners.len(), 3);
+        assert_eq!(graph.owners[0].name, "Envelope");
+        assert_eq!(graph.owners[0].parameter_names, ["A", "B"]);
+        assert_eq!(graph.owners[0].fields.len(), 1);
+        assert_eq!(graph.owners[0].fields[0].constructor, "Nested");
+        assert_eq!(graph.owners[0].fields[0].field, "value");
+        assert_eq!(
+            graph.owners[0].fields[0].ty,
+            local_types::ResolvedType::Application {
+                owner: graph.owners[2].owner.declaration.clone(),
+                arguments: vec![local_types::ResolvedType::Parameter {
+                    owner: graph.owners[0].owner.declaration.clone(),
+                    slot: 0,
+                }],
+            }
+        );
+        assert_eq!(graph.owners[1].name, "Sibling");
+        assert_eq!(graph.owners[1].parameter_names, ["A"]);
+        assert_eq!(
+            graph.owners[1].fields[0].ty,
+            local_types::ResolvedType::Application {
+                owner: graph.owners[2].owner.declaration.clone(),
+                arguments: vec![local_types::ResolvedType::Parameter {
+                    owner: graph.owners[1].owner.declaration.clone(),
+                    slot: 0,
+                }],
+            }
+        );
+        assert_ne!(
+            graph.owners[0].owner.declaration,
+            graph.owners[1].owner.declaration
+        );
+        assert_eq!(graph.owners[2].name, "Option");
+        assert_eq!(graph.owners[2].parameter_names, ["T"]);
     }
 
     #[test]

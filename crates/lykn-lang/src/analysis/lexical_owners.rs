@@ -105,6 +105,7 @@ pub(super) struct LexicalOwners {
     root_bindings: HashMap<String, RootBindingFact>,
     capture_qualified_calls: bool,
     nested_function_diagnostics: Vec<Diagnostic>,
+    nested_declaration_diagnostics: Vec<Diagnostic>,
     qualified_calls: Vec<QualifiedCall>,
     qualified_call_cases: HashMap<QualifiedCallId, CaseRef>,
     qualified_values: Vec<QualifiedValue>,
@@ -179,6 +180,7 @@ impl LexicalOwners {
             root_bindings: HashMap::new(),
             capture_qualified_calls,
             nested_function_diagnostics: Vec::new(),
+            nested_declaration_diagnostics: Vec::new(),
             qualified_calls: Vec::new(),
             qualified_call_cases: HashMap::new(),
             qualified_values: Vec::new(),
@@ -210,6 +212,10 @@ impl LexicalOwners {
 
     pub(super) fn take_nested_function_diagnostics(&mut self) -> Vec<Diagnostic> {
         std::mem::take(&mut self.nested_function_diagnostics)
+    }
+
+    pub(super) fn take_nested_declaration_diagnostics(&mut self) -> Vec<Diagnostic> {
+        std::mem::take(&mut self.nested_declaration_diagnostics)
     }
 
     /// Returns the exact module-scope source binding occurrence and, for a
@@ -587,27 +593,30 @@ impl LexicalOwners {
             return;
         }
         if let Some(declaration) = local_types.declaration_at_forms(forms, source_ordinal) {
-            for (constructor_index, constructor) in declaration.constructors.iter().enumerate() {
-                for (field_index, field) in constructor.fields.iter().enumerate() {
-                    if BuiltinDtsType::parse(&field.type_ann.name).is_some() {
-                        continue;
-                    }
-                    if let Some(owner) =
-                        lookup_owner(&field.type_ann.name, &self.visible, &self.forward_owners)
-                    {
-                        if self.capture_qualified_calls
-                            && let Some(occurrence) = field.type_ann.occurrence
-                        {
-                            self.annotation_owners.insert(occurrence, owner.clone());
+            if declaration.parameters.is_empty() {
+                for (constructor_index, constructor) in declaration.constructors.iter().enumerate()
+                {
+                    for (field_index, field) in constructor.fields.iter().enumerate() {
+                        if BuiltinDtsType::parse(&field.type_ann.name).is_some() {
+                            continue;
                         }
-                        self.fields.insert(
-                            FieldLocator {
-                                source_ordinal,
-                                constructor_index,
-                                field_index,
-                            },
-                            owner,
-                        );
+                        if let Some(owner) =
+                            lookup_owner(&field.type_ann.name, &self.visible, &self.forward_owners)
+                        {
+                            if self.capture_qualified_calls
+                                && let Some(occurrence) = field.type_ann.occurrence
+                            {
+                                self.annotation_owners.insert(occurrence, owner.clone());
+                            }
+                            self.fields.insert(
+                                FieldLocator {
+                                    source_ordinal,
+                                    constructor_index,
+                                    field_index,
+                                },
+                                owner,
+                            );
+                        }
                     }
                 }
             }
@@ -1047,6 +1056,19 @@ impl LexicalOwners {
         if let Some(classification) = classifier::classify_nested_statement_result(expression) {
             match classification {
                 Ok(classified) => {
+                    if self.capture_qualified_calls
+                        && matches!(
+                            &classified,
+                            SurfaceForm::Type { parameters, .. } if !parameters.is_empty()
+                        )
+                    {
+                        self.nested_declaration_diagnostics.push(Diagnostic {
+                            severity: Severity::Error,
+                            message: "parametric type module: nested generic type declarations are not supported in L1".to_string(),
+                            span: expression.span(),
+                            suggestion: None,
+                        });
+                    }
                     if let SurfaceForm::KernelPassthrough { raw, .. } = &classified {
                         if is_marked_kernel_escape(raw) {
                             self.observe_raw_kernel_expression(raw, scope, locator);

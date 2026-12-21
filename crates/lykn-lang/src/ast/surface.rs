@@ -194,6 +194,25 @@ pub struct Constructor {
     pub name: String,
     pub name_span: Span,
     pub fields: Vec<TypedParam>,
+    /// Full source type expressions parallel to `fields` for declaration analysis.
+    pub field_types: Vec<TypeReference>,
+    pub span: Span,
+}
+
+/// A type expression written in an ADT constructor field.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypeReference {
+    pub name: String,
+    pub name_span: Span,
+    pub span: Span,
+    pub is_application: bool,
+    pub arguments: Vec<TypeReference>,
+}
+
+/// One parameter binder in a generic type declaration head.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypeParameter {
+    pub name: String,
     pub span: Span,
 }
 
@@ -317,6 +336,7 @@ pub enum SurfaceForm {
     Type {
         name: String,
         name_span: Span,
+        parameters: Vec<TypeParameter>,
         constructors: Vec<Constructor>,
         span: Span,
     },
