@@ -1,0 +1,18 @@
+# S05 final package recipe intake CRC
+
+Read-only preparation against `/private/tmp/s05-final-package-recipe-intake.md` (SHA-256 `41a97835a55836b0b6814eb29e8b5708ef4c6223c8e7ae3f680d751aeabe67e2`). No package command, source/config/lock mutation, or new helper was run.
+
+## Retained archive and stage
+
+- Planning source archive: `/Users/oubiwann/lab/lykn/lang/.worktrees/planning/project09-htmx-port/arc09-v4-core/slice05-triggered-activation/artifacts/source-delivery-evidence.tar.gz`, SHA-256 `3a361a1be2c3503797de1c1dec753c0cc4801cd62d643df08478f87768b9ecd9`. Its exact member is `lykn-p09-s05-stage.8LianYVy/delivery-receipt.md`; I read it directly with `tar -xOf`. It records the actual predecessor `lykn dist`, bundle, and three consumer compile/run commands, with their cwd, env and exits. The earlier failed guessed tar member lookup returned 1 and made no changes.
+- c7 source-delivery archive: `/Users/oubiwann/lab/lykn/lang/.worktrees/planning/project09-htmx-port/arc09-v4-core/slice05-triggered-activation/artifacts/c7-source-delivery-s2-evidence.tar.gz`, SHA-256 `c6668754ab2158b5de7118fe6b0c66df685c72b2d397571729895c45487b4b9b`.
+- Extracted stage: `/private/tmp/s05-final-package-intake.BiAkVD/lykn-p09-s05-stage02.n5yxcFXR`. `shasum -a 256 -c candidate-tree.sha256` returned 0 for all 19 package paths. The 19 files are seven JS, seven declaration stubs, `deno.json`, `package.json`, README, LICENSE, and `.build-stamp`. The stamp is present and 10 bytes; its hash is not treated as a stable build identity. `classic.js` matches the stated IIFE hash `1fe717fb31a862946855f5f55af7e3f338d87b5cb311f3f5947467f4078f7296`.
+- Root package README is `# Lykn`; LICENSE is present; `UPSTREAM.md` is absent. Package descriptor `@lykn/htmx` exports only `.` to `./mod.js`; the Deno export points to the same root. The source `lib/htmx/README.md` and `UPSTREAM.md` convention is separate from this staged package convention.
+
+## Tool and command applicability
+
+- The supplied Deno recovery binary exists at `/private/tmp/lykn-p09-s05-tool-recovery.upHlHjeZ/deno`, hash `b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71`; supplied esbuild exists at `/private/tmp/lykn-adt-parallel.bwAVnkxA/cache/deno/dl/esbuild-0.25.5-1/esbuild-darwin-arm64`, hash `58d144357454bca840167171380785b133b1e5e682d0c51afa8c80158bfd3f8a`. The intake’s compiler and source lock identities are accepted as recorded provenance; I did not execute the compiler or alter those inputs.
+- The retained receipt supplies the actual old `lykn dist`, `deno bundle`, three `lykn compile`, and positive/negative package-name Deno command shapes. The c7 archive retains the refreshed outputs and consumer evidence, but does not repeat the historical full dist/bundle argv or original cache grants. The intake correctly says to record the actual argv/cwd/grants on any future run rather than infer missing flags from the old receipt. This task authorized no such run.
+- The c7 consumer config has only `{"workspace":["./target/packages/htmx"]}` and the retained result uses package-name default and named imports. The old private-parser rejection is an actual resolver result against the unchanged consumer inputs; it is not a general new run in this intake. Historical `bundle.lock` and `consumer.lock` did not materialize, so neither is evidence of dependency integrity. Preserve that limit.
+
+No material contradiction found in the intake’s recipe lineage, recovered path, package-file inventory, README/UPSTREAM convention, stamp treatment, or lock boundary. This is preparation only. Recheck the eventual accepted source pin and actual fresh command/cwd/tool/cache evidence before any later gate claim.
