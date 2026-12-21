@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: in_progress
-version: "1.36"
+version: "1.37"
 ---
 
 # Triggered activation and lifecycle
@@ -1042,3 +1042,17 @@ allowance or review-cap reset. Closing owner/docs/package/fullmake/retrospective
 requirements stay open. Current pinned full upstream is restored at
 /private/tmp/lykn-p09-s05-tool-recovery.upHlHjeZ/upstream, clean exact b3ad39a9.
 The earlier O7 convenience path is historical and absent.
+
+## Pre-close owner and roster checkpoint — v1.37
+
+2026-12-21. [Preserved independent reconciliation](artifacts/s05-owner-roster-preclose-checkpoint.md)
+and its original evidence archive prepare the full275 reverse map and separate
+128/23/15+15 owner deltas. Earlier summary-based reprocess gap statements are
+corrected against actual accepted cases. Exact compound repeated-click duplicate
+count remains directly unmeasured, with shared source guard and native compound
+positive explicitly distinguished. Six actual init fields remain distinct from
+full API rosters. Fourteen reference paths touch S05 with their cross-owners,
+without changing the128-path roster or assigning every touching path to S05.
+Viewport, source docs/package/finalmake and final independent whole-row/closing
+records remain open. No source correction or new native program follows from
+this evidence reconciliation.
