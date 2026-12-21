@@ -1,0 +1,10 @@
+(type Reading (Sample :number value) Missing)
+(bind reading (Reading:Sample 17))
+(bind alias reading)
+(func increment
+  :args (:number n)
+  :returns :number
+  :body
+  (set! alias:value "changed")
+  (+ n 1))
+(console:log (increment 41) reading:value)

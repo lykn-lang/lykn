@@ -1,0 +1,7 @@
+(exports (type Outcome))
+(type Outcome (Accepted :number count) Rejected)
+(bind fresh (Outcome:Accepted 7))
+(console:log (Object:is-frozen fresh) (Reflect:set fresh "count" 9) fresh:count)
+(Object:freeze fresh)
+(console:log (Object:is-frozen fresh) (Reflect:set fresh "count" 12) fresh:count)
+(console:log (= Outcome:Rejected Outcome:Rejected) (Object:is-frozen Outcome:Rejected))

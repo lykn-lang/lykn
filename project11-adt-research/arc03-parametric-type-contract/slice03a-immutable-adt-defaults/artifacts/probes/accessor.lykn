@@ -1,0 +1,8 @@
+(type Reading (Sample :number value) Missing)
+(bind data (Reading:Sample 17))
+(bind sensor (obj :current 17))
+(Object:define-property data "value" (obj :get (fn () sensor:current)))
+(Object:freeze data)
+(console:log (Object:is-frozen data) data:value)
+(set! sensor:current 23)
+(console:log (Object:is-frozen data) data:value)

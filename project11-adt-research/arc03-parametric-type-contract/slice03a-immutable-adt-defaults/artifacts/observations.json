@@ -1,0 +1,1022 @@
+[
+  {
+    "name": "qualified",
+    "readCount": 6,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/qualified.lykn: ok (6 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true false true true\ntrue false true {\"tag\":\"Sample\",\"value\":18,\"note\":\"first\"}\ntrue {\"tag\":\"Sample\",\"note\":\"first\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true false true true\ntrue false true {\"tag\":\"Sample\",\"value\":18,\"note\":\"first\"}\ntrue {\"tag\":\"Sample\",\"note\":\"first\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true true false true true\ntrue false true {\"tag\":\"Sample\",\"value\":18,\"note\":\"first\"}\ntrue {\"tag\":\"Sample\",\"note\":\"first\"}\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "legacy",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/legacy.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "false false {\"tag\":\"Sample\",\"value\":17}\ntrue true true {\"tag\":\"Missing\",\"value\":18,\"note\":\"first\"}\ntrue {\"tag\":\"Missing\",\"note\":\"first\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Reading'\n  suggestion: prefix with underscore: _Reading\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "false false {\"tag\":\"Sample\",\"value\":17}\ntrue true true {\"tag\":\"Missing\",\"value\":18,\"note\":\"first\"}\ntrue {\"tag\":\"Missing\",\"note\":\"first\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "false false {\"tag\":\"Sample\",\"value\":17}\ntrue true true {\"tag\":\"Missing\",\"value\":18,\"note\":\"first\"}\ntrue {\"tag\":\"Missing\",\"note\":\"first\"}\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "surface",
+    "readCount": 8,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/surface.lykn: ok (8 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true true\nfalse false false false\nTypeError\n17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true true\nfalse false false false\nTypeError\n17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true true true\nfalse false false false\nTypeError\n17\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "nested",
+    "readCount": 10,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/nested.lykn: ok (10 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true false true 2 {\"tag\":\"Packed\",\"item\":{\"count\":2}}\n{\"tag\":\"Packed\",\"item\":{\"count\":3}} {\"tag\":\"Packed\",\"item\":{\"count\":2}}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true false true 2 {\"tag\":\"Packed\",\"item\":{\"count\":2}}\n{\"tag\":\"Packed\",\"item\":{\"count\":3}} {\"tag\":\"Packed\",\"item\":{\"count\":2}}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true false true 2 {\"tag\":\"Packed\",\"item\":{\"count\":2}}\n{\"tag\":\"Packed\",\"item\":{\"count\":3}} {\"tag\":\"Packed\",\"item\":{\"count\":2}}\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "map",
+    "readCount": 8,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/map.lykn: ok (8 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true 7\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true 7\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true true 7\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "clone",
+    "readCount": 8,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/clone.lykn: ok (8 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Sample\",\"value\":18} {\"tag\":\"Sample\",\"value\":18}\nsample-17 other sample-18\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Sample\",\"value\":18} {\"tag\":\"Sample\",\"value\":18}\nsample-17 other sample-18\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Sample\",\"value\":18} {\"tag\":\"Sample\",\"value\":18}\nsample-17 other sample-18\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "escape",
+    "readCount": 9,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/escape.lykn: ok (9 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "[17,23]\n[17,17]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "[17,23]\n[17,17]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "[17,23]\n[17,17]\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "shallow-fields",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/shallow-fields.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "false false false true {\"tag\":\"Sample\",\"value\":17,\"note\":\"extra\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "false false false true {\"tag\":\"Sample\",\"value\":17,\"note\":\"extra\"}\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "false false false true {\"tag\":\"Sample\",\"value\":17,\"note\":\"extra\"}\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "retained",
+    "readCount": 7,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/retained.lykn: ok (7 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "6:7: warning: unused binding 'consume'\n  suggestion: prefix with underscore: _consume\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "true {\"tag\":\"Sample\",\"value\":\"bad\"}\nTypeError\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "6:7: warning: unused binding 'consume'\n  suggestion: prefix with underscore: _consume\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "true {\"tag\":\"Sample\",\"value\":\"bad\"}\nbad\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true {\"tag\":\"Sample\",\"value\":\"bad\"}\nTypeError\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "accessor",
+    "readCount": 8,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/accessor.lykn: ok (8 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true 17\ntrue 23\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true 17\ntrue 23\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true 17\ntrue 23\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "exported",
+    "readCount": 7,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/exported.lykn: ok (7 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "false true 9\ntrue false 9\ntrue true\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "false true 9\ntrue false 9\ntrue true\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "false true 9\ntrue false 9\ntrue true\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-1",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-1.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Hello, Alice\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Hello, Alice\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "Hello, Alice\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-2",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-2.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "port 8080\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "port 8080\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "port 8080\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-3",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-3.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-4",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-4.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-5",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-5.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 changed\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 changed\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42 changed\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-6",
+    "readCount": 9,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-6.lykn: ok (9 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true\n17 23\nfalse\n17 17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true\n17 23\nfalse\n17 17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true\n17 23\nfalse\n17 17\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-7",
+    "readCount": 9,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-7.lykn: ok (9 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "17 23 23\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "17 23 23\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "17 23 23\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-8",
+    "readCount": 8,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-8.lykn: ok (8 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Sample\",\"value\":18} {\"tag\":\"Sample\",\"value\":18}\nsample-17 other sample-18\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Sample\",\"value\":18} {\"tag\":\"Sample\",\"value\":18}\nsample-17 other sample-18\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{\"tag\":\"Sample\",\"value\":18} {\"tag\":\"Sample\",\"value\":18}\nsample-17 other sample-18\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "book-9",
+    "readCount": 7,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/book-9.lykn: ok (7 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true 17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true 17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "true 17\n",
+          "err": ""
+        }
+      }
+    ]
+  }
+]

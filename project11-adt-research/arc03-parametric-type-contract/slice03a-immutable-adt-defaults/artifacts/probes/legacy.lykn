@@ -1,0 +1,6 @@
+(type Reading (Sample :number value) Missing)
+(bind s (Sample 17))
+(console:log (Object:is-frozen Missing) (Object:is-frozen s) (JSON:stringify s))
+(console:log (Reflect:set s "value" 18) (Reflect:set s "tag" "Missing")
+             (Reflect:set s "note" "first") (JSON:stringify s))
+(console:log (Reflect:delete-property s "value") (JSON:stringify s))

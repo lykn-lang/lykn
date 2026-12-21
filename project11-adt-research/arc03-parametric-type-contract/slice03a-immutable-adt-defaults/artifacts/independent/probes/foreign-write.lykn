@@ -1,0 +1,3 @@
+(exports replace! mutate-nested!)
+(func replace! :args (:any value :any next) :body (set! value:payload next))
+(func mutate-nested! :args (:any value) :body (set! value:payload:count "foreign"))

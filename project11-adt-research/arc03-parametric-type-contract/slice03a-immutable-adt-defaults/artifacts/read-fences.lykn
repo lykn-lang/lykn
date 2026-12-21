@@ -1,0 +1,19 @@
+(import "lang/mod.js" (read))
+(bind runnable #a())
+(for-of path Deno:args
+  (bind source (Deno:read-text-file-sync path))
+  (bind parts (source:split "```lisp"))
+  (for-of block (parts:slice 1)
+    (bind start (block:index-of "\n"))
+    (bind end (block:index-of "```"))
+    (bind code (block:slice (+ start 1) end))
+    (try
+      (bind forms (read code))
+      (if (= (block:slice 0 start) ",run")
+        (do
+          (runnable:push code)
+          (Deno:write-text-file-sync (template "probes/book-" runnable:length ".lykn") code)))
+      (console:log path (block:slice 0 start) forms:length)
+      (catch problem
+        (console:error path (code:slice 0 55) problem:message)
+        (Deno:exit 1)))))

@@ -1,0 +1,23 @@
+(type Reading (Sample :number value) Missing)
+(bind reading (Reading:Sample 17))
+(bind alias reading)
+
+(func adjust
+  :args (:number n)
+  :returns :number
+  :body
+  (console:log (Reflect:set alias "value" 23))
+  (+ n 1))
+
+(func report
+  :args (:Reading sample)
+  :returns :void
+  :body
+  (bind original sample:value)
+  (adjust original)
+  (console:log original sample:value))
+
+(report reading)
+(set! alias:value 17)
+(Object:freeze reading)
+(report reading)

@@ -1,0 +1,7 @@
+(type Parcel (Packed :any item) Empty)
+(bind index (new Map))
+(bind parcel (Parcel:Packed index))
+(Object:freeze parcel)
+(Object:freeze index)
+(index:set "sensor" 17)
+(console:log (Object:is-frozen index) (index:get "sensor"))

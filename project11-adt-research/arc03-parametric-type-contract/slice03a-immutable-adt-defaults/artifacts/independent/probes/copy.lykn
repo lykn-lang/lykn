@@ -1,0 +1,11 @@
+(type Choice (Picked :number count) (Empty))
+(bind source (Object:freeze (Choice:Picked 3)))
+(bind copy (Object:assign (obj) source))
+(bind copy-symbols (Object:get-own-property-symbols copy))
+(console:log "copy-keys" (JSON:stringify (Object:keys copy)) copy-symbols:length)
+(console:log "copy-owner" (match copy ((Choice:Picked n) "owned") (_ "foreign")))
+(bind replacement (Object:freeze (Choice:Picked (+ source:count 1))))
+(console:log "rebuild" (not (= source replacement)) source:count replacement:count
+  (match replacement ((Choice:Picked n) n) (_ -1)))
+(try (Object:assign source (obj :count 6))
+  (catch problem (console:log "assign-to-frozen" problem:name)))

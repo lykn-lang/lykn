@@ -1,0 +1,17 @@
+(type Reading (Sample :number value) Missing)
+(bind first (Reading:Sample 17))
+(Object:freeze first)
+(bind copy (assoc first :value 18))
+(bind next (Reading:Sample 18))
+
+(func describe
+  :args (:any input)
+  :returns :string
+  :body
+  (match input
+    ((Reading:Sample n) (template "sample-" n))
+    (Reading:Missing "missing")
+    (_ "other")))
+
+(console:log (JSON:stringify copy) (JSON:stringify next))
+(console:log (describe first) (describe copy) (describe next))
