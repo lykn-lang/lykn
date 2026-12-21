@@ -1008,3 +1008,16 @@ belong to original lanes already observing extension init. The unchanged S04
 request-core evidence retains its explicit CRC applicability, without a new
 timing-server edit or duplicate fifteen-case replay. Viewport/final gates stay
 open. No native action or source result is asserted by this issue.
+
+## Iteration21 source and native checkpoint
+
+[Readiness checkpoint](artifacts/esm-iteration21-readiness-checkpoint.md) binds
+clean source47efa831 and five exact delivery changes, all focused source/build
+checks, independently unchanged generated-lint baseline and real served graph
+linkage. [Archive](artifacts/esm-iteration21-source-readiness-evidence.tar.gz)
+preserves all five frozen roots and source/review originals. S2, finite and
+response native lanes have independent accepted evidence in the owned run21
+home. Controls is a retained seven-click deadline partial awaiting a same-byte
+operator recovery decision. Its cleanup action was never clicked. Queue is a
+separate guarded fresh process. All original denominators, viewport ownership,
+source cap and final S05 closure requirements remain in force.
