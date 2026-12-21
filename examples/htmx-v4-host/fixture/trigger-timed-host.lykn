@@ -720,21 +720,18 @@
     "held advance lost its consumed Release permission")
   (assert (and (= before:heldOrdinal 0) before:hasWaiter before:hasTimer)
     (template "held phase missing real ordinal/waiter/timer " state:caseId))
-  (bind url (template "/trigger-timed/advance?runId=" state:runId "&mode=" state:mode
-    "&nonce=" state:nonce "&case=" state:caseId "&stage=" stage "&ordinal=0"))
-  (bind headers (new Headers))
-  (headers:set "Content-Type" "application/x-www-form-urlencoded;charset=UTF-8")
-  (headers:set "X-Timed-Gate" stage)
-  (bind body (template "mode=" state:mode "&nonce=" state:nonce "&case=" state:caseId "&stage=" stage "&ordinal=0"))
-  (require-active state)
-  (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers :body body
-    :signal (AbortSignal:timeout 2500)))))
-  (bind ack (await (bounded-json-body response "timed-stage-ack")))
-  (require-active state)
-  (assert (and response:ok ack:accepted (= ack:ordinal 0) (= ack:stage stage)
-      (= ack:runId state:runId) (= ack:mode state:mode) (= ack:nonce state:nonce)
-      (= ack:case state:caseId)) "timed held ACK identity mismatch")
+  (await (send-held-advance state stage))
   null))
+(func advance-ack-field
+  :args (:any ack :string field)
+  :returns :any
+  :body
+  (bind object? (and ack (= (typeof ack) "object")))
+  (bind present (if object? (Object:hasOwn ack field) false))
+  (bind value (if present (get ack field) undefined))
+  (bind value-type (typeof value))
+  (bind scalar (if (or (= value-type "string") (= value-type "number") (= value-type "boolean")) value null))
+  (obj :present present :type value-type :scalar scalar))
 (async (func send-held-advance
   :args (:any state :string stage)
   :returns :any
@@ -748,18 +745,66 @@
   (require-active state)
   (assert (and (= state:releaseActivated true) (= state:readyForOperatorRelease false))
     "advance cannot start outside the consumed Release boundary")
-  (record state "advance-started" (obj :stage stage :ordinal 0 :at (globalThis:performance:now)))
-  (bind response (await (globalThis:fetch url (obj :method "POST" :headers headers :body body
-    :signal (AbortSignal:timeout 2500)))))
-  (bind fetched-at (globalThis:performance:now))
-  (bind ack (await (bounded-json-body response "timed-stage-ack")))
-  (record state "advance-settled" (obj :stage stage :ordinal 0 :status response:status
-    :accepted (if ack ack:accepted false) :fetchedAt fetched-at :returnedAt (globalThis:performance:now)
-    :failedAtSettlement state:failed))
+  (bind options (obj :method "POST" :headers headers :body body
+    :signal (AbortSignal:timeout 2500)))
+  (bind outcome (obj :response null :ack null :error null :operation "fetch"
+    :callAt null :fetchedAt null :returnedAt null))
+  (bind rejected (cell false))
+  (try
+    (set! outcome:callAt (globalThis:performance:now))
+    (set! outcome:response (await (globalThis:fetch url options)))
+    (set! outcome:fetchedAt (globalThis:performance:now))
+    (set! outcome:operation "body-read")
+    (set! outcome:ack (await (bounded-json-body outcome:response "timed-stage-ack")))
+    (set! outcome:returnedAt (globalThis:performance:now))
+    (catch error
+      (set! outcome:error error)
+      (set! outcome:returnedAt (globalThis:performance:now))
+      (reset! rejected true)))
+  (if (express rejected)
+    (do
+      (bind error outcome:error)
+      (bind error-type (typeof error))
+      (bind error-name-value (if (= error-type "object") (if error error:name "") ""))
+      (bind error-message-value (if (= error-type "object") (if error error:message "") ""))
+      (bind error-name (if (= (typeof error-name-value) "string") error-name-value ""))
+      (bind error-message (if (= (typeof error-message-value) "string") error-message-value ""))
+      (record state "advance-rejected" (obj :requestRunId state:runId :requestMode state:mode
+        :requestNonce state:nonce :requestCase state:caseId :requestStage stage :requestOrdinal 0
+        :operation outcome:operation
+        :errorType error-type :errorName error-name :errorMessage error-message
+        :status (if outcome:response outcome:response:status null)
+        :callAt outcome:callAt :fetchedAt outcome:fetchedAt :returnedAt outcome:returnedAt
+        :failedAtSettlement state:failed :failureAt (if state:failed state:failureAt null)))
+      (throw error))
+    null)
+  (bind ack outcome:ack)
+  (bind accepted (advance-ack-field ack "accepted"))
+  (bind run-id (advance-ack-field ack "runId"))
+  (bind mode-field (advance-ack-field ack "mode"))
+  (bind nonce-field (advance-ack-field ack "nonce"))
+  (bind case-field (advance-ack-field ack "case"))
+  (bind stage-field (advance-ack-field ack "stage"))
+  (bind ordinal-field (advance-ack-field ack "ordinal"))
+  (bind arrivals-field (advance-ack-field ack "arrivalCount"))
+  (bind global-attempts-field (advance-ack-field ack "globalAttempts"))
+  (bind global-arrivals-field (advance-ack-field ack "globalArrivals"))
+  (bind reason-field (advance-ack-field ack "reason"))
+  (record state "advance-fulfilled" (obj :requestRunId state:runId :requestMode state:mode
+    :requestNonce state:nonce :requestCase state:caseId :requestStage stage :requestOrdinal 0
+    :status (if outcome:response outcome:response:status null)
+    :ackType (typeof ack) :accepted accepted :runId run-id :mode mode-field :nonce nonce-field
+    :case case-field :ackStage stage-field :ackOrdinal ordinal-field
+    :arrivalCount arrivals-field :globalAttempts global-attempts-field
+    :globalArrivals global-arrivals-field :reason reason-field
+    :callAt outcome:callAt :fetchedAt outcome:fetchedAt :returnedAt outcome:returnedAt
+    :failedAtSettlement state:failed :failureAt (if state:failed state:failureAt null)))
   (require-active state)
+  (bind response outcome:response)
   (assert (and response:ok ack:accepted (= ack:ordinal 0) (= ack:stage stage)
       (= ack:runId state:runId) (= ack:mode state:mode) (= ack:nonce state:nonce)
-      (= ack:case state:caseId)) "timed advance echo mismatch")
+      (= ack:case state:caseId))
+    "timed advance echo mismatch")
   ack))
 (async (func run-poll-swap
   :args (:any state)
@@ -1337,14 +1382,16 @@
   :returns :void
   :body
   (if state:failed (return null))
+  (bind failure-at (globalThis:performance:now))
   (set! state:failed true)
+  (set! state:failureAt failure-at)
   (set! state:readyForOperatorRelease false)
   (set! state:releaseActivated true)
   (if state:startButton (set! state:startButton:disabled true) null)
   (if state:releaseButton
     (do (set! state:releaseButton:disabled true) (set! state:releaseButton:hidden true)) null)
   (set! state:status:textContent (template "FAILED " state:caseId " in " state:mode))
-  (record state "case-failed" (obj :case state:caseId :errorType (typeof error)
+  (record state "case-failed" (obj :case state:caseId :failureAt failure-at :errorType (typeof error)
     :errorName (if (= (typeof error) "object") (if error error:name "") "")
     :errorMessage (if (= (typeof error) "object") (if error error:message "") "")))
   (bind cleanup-caught (cell false))
@@ -1482,7 +1529,7 @@
     :cleanupBefore (array) :cleanupAfter (array) :reinitBefore (array) :forceTrace (array)
     :forceCapture false :submitSignals (new Map) :submitSignalPhases (array)
     :submitSignalSnapshot null :armStamps (new Map)
-    :startStamp (globalThis:performance:now)))
+    :startStamp (globalThis:performance:now) :failureAt null))
   (record state "initial-dom-baseline" (obj :case state:caseId
     :stageId stage:id :rootId root:id :rootWithinStage (stage:contains root)
     :resultWithinStage (stage:contains initial-result) :outsideWithinStage (stage:contains initial-outside)
