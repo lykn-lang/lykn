@@ -2,12 +2,15 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice04-integration-and-staged-delivery
-status: ready-for-review
-version: "1.1"
+status: closed
+version: "1.2"
 planned-release: null
 ---
 
 # How separately compiled programs keep their promises
+
+2026-12-20 v1.2. Duncan accepted the [integration design](closing-report.md).
+Only the two L0 correctness fixes and paired Book work are open for implementation.
 
 2026-12-20 v1.1. [Integration proposal](closing-report.md) and
 [independent assessment](cdc-verification.md) ready for operator review.
