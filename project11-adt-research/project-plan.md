@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.30"
+version: "1.31"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -11,8 +11,9 @@ related: [project03-language-evolution, project07-core-library-research, project
 ## Current assignment
 
 2026-12-20. [Option A and typed bind](arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/syntax-decision.md)
-are accepted. Review the [Arc03 S03 callable proposal](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/closing-report.md)
-before integration. [Private Chapter 10 draft](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md)
+and [the S03 callable design](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
+are accepted. [S03a](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/slice-plan.md)
+investigates immutable ADTs before S04. [Private Chapter 10 draft](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md)
 preserves the worked examples. Keep [`:where`, constraints
 and capability requirements](artifacts/where-constraints.md) discoverable
 as D-2612-WHER. They are outside the first delivery.
@@ -240,7 +241,7 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | --- | --- | --- | --- |
 | [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
 | 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Contract recorded; Project03 S25's narrow native component and paired Book are accepted locally at b58e10eb/2c90f1a8. Broader coverage/provenance and draft library API remain open. |
-| [03 Parametric type contract](arc03-parametric-type-contract/arc-plan.md) | Settle type parameters, type constructors, substitution, callable relationships, inference and gradual/runtime/module boundaries | DD-17/DD-21 deferrals, Arc01 evidence, Arc02 use cases, accepted Project03 local ADT and interface contracts | S02 accepted. S03 callable proposal pending language review. |
+| [03 Parametric type contract](arc03-parametric-type-contract/arc-plan.md) | Settle type parameters, type constructors, substitution, callable relationships, inference and gradual/runtime/module boundaries | DD-17/DD-21 deferrals, Arc01 evidence, Arc02 use cases, accepted Project03 local ADT and interface contracts | S03 accepted. S03a studies default immutability before S04. |
 | [04 Local parametric ADTs](arc04-local-parametric-adts/arc-plan.md) | Deliver typed local declarations, concrete instantiation, constructor and match behavior | Arc03 contract and specific accepted Project03 ADT prerequisites; receiving compiler implementation | Planned |
 | [05 Parametric callables and modules](arc05-parametric-callables-and-modules/arc-plan.md) | Deliver generic functions, typed callbacks and imported generic type/interface relationships | Arcs03–04, accepted Project03 Arc06 imported interfaces and delivery | Planned |
 | [06 Option, Result and structured propagation](arc06-option-result-and-propagation/arc-plan.md) | Prove concrete local propagation, then deliver the accepted shared typed Result/Option and imported propagation pipeline | Arc02 API design; local proof can proceed beside Arcs03–05. Shared typed delivery consumes Arcs04–05 and actual package/Project07 consumer evidence | Planned |
@@ -332,6 +333,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-20 v1.31 — Accept the callable contract and insert S03a before integration.
 - 2026-12-20 v1.30 — Present the proposed callable rules, private Book and release controls.
 - 2026-12-20 v1.29 — Record Option A, reserve the future clause position and open S03.
 - 2026-12-20 v1.28 — Present the S02 binding and application proposal with the return-annotation migration finding.

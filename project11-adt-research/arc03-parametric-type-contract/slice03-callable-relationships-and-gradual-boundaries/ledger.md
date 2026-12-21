@@ -8,5 +8,5 @@
 | CA-04 | Paired Book and delivery | [Five runnable programs and two formats](artifacts/book-receipt.md) on private Book `21528e6` | preview verified |
 | CA-05 | Independent review | [Independent assessment](cdc-verification.md), [retrospective](cdc-retrospective.md) and [handoff](closing-report.md) | ready for language review |
 
-These statuses concern the research assignment only. The operator
-decision on PT-03/05/06/07 is pending. No compiler delivery row closes.
+The [operator accepted PT-03/05/06/07](artifacts/callable-decision.md).
+These statuses concern the research assignment only. No compiler delivery row closes.

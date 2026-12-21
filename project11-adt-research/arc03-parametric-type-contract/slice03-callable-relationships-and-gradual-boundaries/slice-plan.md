@@ -2,12 +2,15 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice03-callable-relationships-and-gradual-boundaries
-status: ready-for-review
-version: "1.1"
+status: closed
+version: "1.2"
 planned-release: null
 ---
 
 # What may a caller rely on?
+
+2026-12-20 v1.2. [Operator decision](artifacts/callable-decision.md)
+accepts the design. S03a investigates the representation before S04.
 
 2026-12-20 v1.1. [Research return](closing-report.md) ready for
 operator review. [Independent verification](cdc-verification.md)
