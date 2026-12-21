@@ -1,0 +1,14 @@
+(import "lang/mod.js" (lykn))
+(import "browser/compiler.js" ((alias compileLykn browser-compile)))
+(bind mode (get Deno:args 0))
+(bind source (Deno:read-text-file-sync (get Deno:args 1)))
+(try
+  (bind output
+    (cond
+      ((= mode "public-strict") (lykn source))
+      ((= mode "public-nonstrict") (lykn source (obj :strict false)))
+      (:else (browser-compile source))))
+  (Deno:write-text-file-sync (get Deno:args 2) output)
+  (catch error
+    (console:error error:message)
+    (Deno:exit 1)))

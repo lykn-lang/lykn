@@ -2797,3 +2797,14 @@ and print 42. See `import-name` in the [release results](../project03-language-e
 Scope the emission traversal independently of validating function
 declarations. Keep the import check valid. Include named imports,
 aliases, re-exports and same-spelled calls when repairing emission.
+
+## D-2612-FBRK — a bracketed loop binder reaches invalid JavaScript
+
+2026-12-21 · Dogfooding · Kind bug · Severity guess medium · Status open.
+On `ee48ef22` native `check` accepts
+`(for-of [index expected] (items:entries) (console:log index expected))`
+as one expression. Native compilation succeeds and writes
+`for (const [index of expected]) {`. Real Deno 2.9.6 rejects it at 1:19.
+An invalid binder should receive a source diagnostic. Review together
+with D-2612-FATM when scoping identifier legality. The L1 replay uses
+one ordinary binder and explicit indexing. It requires no new loop syntax.

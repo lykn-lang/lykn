@@ -15,5 +15,9 @@ emission and strict Public and browser behavior. Preserve legacy behavior
 outside the new syntax. Report exact commands, failures and limitations.
 
 Use real tools exclusively. Author research programs only in Lykn. No
-Python, mocks, identity changes, promotion or unrelated cleanup. Raise
+Python execution or substitute scripting languages. Use Lykn for all
+research helpers, orchestration, validators, evidence processing, JSON
+and command construction. Reserve shell and native commands for direct
+invocation and simple file lifecycle. No mocks, identity changes,
+promotion or unrelated cleanup. Raise
 semantic conflicts and size pressure immediately.
