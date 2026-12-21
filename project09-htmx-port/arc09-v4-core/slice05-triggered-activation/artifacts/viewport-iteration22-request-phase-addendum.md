@@ -25,3 +25,18 @@ control collection adds no query value. All case routes retain the exact four
 ordered identity fields and empty wire body. This is a phase-correct positive
 and negative oracle, without dropping any native-type/identity/body/query check.
 The author was notified immediately during intake before source/gate freeze.
+
+## Immediate target-resolution correction
+
+CDC's preceding selector-to-issuance target sentence is withdrawn. The extended
+actual source walk includes pinned src/htmx.js418: createRequestContext calls
+__resolveTarget before returning the context and before config dispatch.
+Candidate create-request-context likewise resolves target-for before storing
+ctx.target. Therefore the SAME actual saved Element is required from config
+through every later phase. The authored selector remains separate markup, with
+no config-time selector expectation. Only body has the actual FormData-to-null
+phase transition described above. Source418–421 and candidate948–978 were read
+in full and CC was notified immediately before dependent implementation. The
+original prompt's exact-target identity requirement remains in force. This
+correction preserves the mistaken note as history without using it as an oracle.
+No source/native failure, additional source authority or cap reset is claimed.
