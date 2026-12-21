@@ -1,5 +1,11 @@
 # Arc03 parametric type contract ledger
 
+2026-12-20. PT-04 requires the [S03a representation decision](slice03a-immutable-adt-defaults/closing-report.md)
+before integration. [S03a review](slice03a-immutable-adt-defaults/cdc-verification.md)
+supports discussion. Carry the [independent controls](slice03a-immutable-adt-defaults/artifacts/independent/replay.md)
+into mixed-producer testing. PT-07 remains the accepted conservative
+baseline even if some field facts can later survive opaque effects.
+
 2026-12-20. The [S03 proposal](slice03-callable-relationships-and-gradual-boundaries/closing-report.md)
 supplies PT-03/05/06/07 with [falsifiers and corrections](slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-matrix.md),
 [current release evidence](slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md)

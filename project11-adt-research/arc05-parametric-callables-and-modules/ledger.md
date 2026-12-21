@@ -1,5 +1,13 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-20. [S03 accepted](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md).
+Require explicit and threaded customer-credit pipelines with the same
+types and an incompatible callback diagnostic after macro expansion.
+PG-03/04/06/07 take the [S03a producer matrix](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/closing-report.md)
+as input to the pending representation decision. Do not infer a producer's
+mutability contract from a tag, token or declarations alone.
+Keep [effects and higher ranks](../artifacts/callback-effects.md) separate.
+
 2026-12-20. PG-01/05 take [D-2612-FHED](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md)
 as a migration prerequisite. Check unsupported and malformed list heads
 without a panic in native and Public. Preserve the primitive control and

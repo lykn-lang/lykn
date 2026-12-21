@@ -31,6 +31,18 @@ The [independent pass](independent/replay.md) also includes a real imported
 writer, array and Date controls. Its initial fixture corrections are retained.
 Do not add these overlapping populations together as unique scenarios.
 
+## Generated declaration control
+
+The native CLI also wrote `target/exported-checked.d.ts` and
+`target/exported-stripped.d.ts` for [the public producer](probes/exported.lykn).
+Inspected both, including the second pair from the independent replay.
+All four have SHA-256
+`ba7deeb2ed46f1ade8c20848c13af435c15a63bfd5ae28f195eb0996716554cb`.
+The Accepted variant has a readonly tag and owner brand, and a writable
+numeric `count` member. A change of runtime default requires reviewing
+the generated declaration as well. This supplements the earlier source
+inspection. It is not an installed TypeScript consumer test.
+
 ## Reproduction
 
 From a fresh scratch copy of the driver and `probes`, set LYKN to the

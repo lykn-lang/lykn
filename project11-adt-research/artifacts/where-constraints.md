@@ -88,3 +88,5 @@ their unconstrained first delivery unless explicitly rescoped.
 For the reader's version, follow the [Chapter 10 draft receipt](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/book-receipt.md)
 to “When ‘Any T’ Is Too Generous”. Revisit the explicit comparison in
 `maximum-by` before adopting implicit ordering.
+For purity or polymorphic callbacks see the separate
+[effects and higher ranks note](callback-effects.md).

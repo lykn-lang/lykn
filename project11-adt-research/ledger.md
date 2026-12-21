@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-20 v1.32. [Current and explicitly frozen cases](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/controls.md)
+inform AD-06/07 and the [private Book](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/book-receipt.md)
+informs AD-05. A versioned default still needs approval. The assignment
+changes no compiler behavior, release target or publication status.
+
 2026-12-20 v1.31. [S03 design accepted](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md).
 [S03a](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/ledger.md)
 examines default case mutability for AD-05–07. Keep all delivery rows open.

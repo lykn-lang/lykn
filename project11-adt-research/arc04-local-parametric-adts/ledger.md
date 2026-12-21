@@ -1,5 +1,12 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-20. PA-03/06/07 consume the [accepted inference rules](../arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
+and [S03a controls](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/controls.md).
+Keep real mutable and nested writers even if a future producer protects
+its own slots. A frozen getter can still change its answer. Verify
+reconstruction against the original evaluated owner. No change of default
+or variance is approved by this note.
+
 2026-12-20. D-2612-RLST is a PA-01/03/04 migration control.
 Replay [list and named returns](../arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/release-controls.md)
 with active and legacy owners, correct and wrong values, malformed
