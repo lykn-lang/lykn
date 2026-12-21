@@ -2995,7 +2995,7 @@ fn classify_func<'tree>(
         // Multi-clause
         let mut clauses = Vec::new();
         for clause_expr in rest {
-            clauses.push(parse_func_clause(clause_expr, span, capture)?);
+            clauses.push(parse_func_clause(clause_expr, span, capture, false)?);
         }
         if let Some(parameter_span) = multi_clause_simple_default_rest(&clauses) {
             return Err(err(
@@ -3015,7 +3015,7 @@ fn classify_func<'tree>(
     if let SExpr::Keyword { value, .. } = first
         && is_func_clause_key(value)
     {
-        let clause = parse_func_clause_from_args(rest, span, capture)?;
+        let clause = parse_func_clause_from_args(rest, span, capture, true)?;
         return Ok(SurfaceForm::Func {
             name: name.0,
             name_span: name.1,
@@ -3063,9 +3063,12 @@ fn parse_func_clause<'tree>(
     expr: &'tree SExpr,
     outer_span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
+    allow_applied_return: bool,
 ) -> Result<FuncClause, Diagnostic> {
     match expr {
-        SExpr::List { values, span } => parse_func_clause_from_args(values, *span, capture),
+        SExpr::List { values, span } => {
+            parse_func_clause_from_args(values, *span, capture, allow_applied_return)
+        }
         _ => Err(err("func clause must be a list", outer_span)),
     }
 }
@@ -3074,6 +3077,7 @@ fn parse_func_clause_from_args<'tree>(
     args: &'tree [SExpr],
     span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
+    allow_applied_return: bool,
 ) -> Result<FuncClause, Diagnostic> {
     let kw_map = parse_keyword_clauses(args);
     let typed_args = if let Some(args_val) = kw_map.get("args") {
@@ -3090,24 +3094,30 @@ fn parse_func_clause_from_args<'tree>(
         Vec::new()
     };
 
-    validate_return_annotation_shape(&kw_map, true)?;
+    validate_return_annotation_shape(&kw_map, allow_applied_return)?;
 
-    let returns = kw_map.get("returns").and_then(|v| v.first()).map(|expr| {
-        let reference = parse_type_reference(expr).expect("return annotation shape validated");
-        let occurrence = match expr {
-            SExpr::Keyword {
-                annotation_occurrence,
-                ..
-            } => *annotation_occurrence,
-            _ => None,
-        };
-        TypeAnnotation {
-            name: reference.name.clone(),
-            span: reference.name_span,
-            occurrence,
-            application: reference.is_application.then(|| Box::new(reference)),
-        }
-    });
+    let returns = kw_map
+        .get("returns")
+        .and_then(|v| v.first())
+        .and_then(|expr| {
+            if !matches!(expr, SExpr::Keyword { .. } | SExpr::List { .. }) {
+                return None;
+            }
+            let reference = parse_type_reference(expr).ok()?;
+            let occurrence = match expr {
+                SExpr::Keyword {
+                    annotation_occurrence,
+                    ..
+                } => *annotation_occurrence,
+                _ => None,
+            };
+            Some(TypeAnnotation {
+                name: reference.name.clone(),
+                span: reference.name_span,
+                occurrence,
+                application: reference.is_application.then(|| Box::new(reference)),
+            })
+        });
 
     let pre = kw_map
         .get("pre")
@@ -3153,12 +3163,16 @@ fn validate_return_annotation_shape(
     clauses: &HashMap<&str, Vec<&SExpr>>,
     allow_application: bool,
 ) -> Result<(), Diagnostic> {
-    if let Some(value) = clauses.get("returns").and_then(|values| values.first()) {
-        if let SExpr::List { values, span } = value
-            && (!allow_application || values.len() < 2)
-        {
+    if let Some(SExpr::List { values, span }) =
+        clauses.get("returns").and_then(|values| values.first())
+    {
+        if !allow_application || values.len() < 2 {
             return Err(err(RETURNS_REQUIRES_KEYWORD, *span));
         }
+        let value = clauses
+            .get("returns")
+            .and_then(|values| values.first())
+            .unwrap();
         if let Err(mut diagnostic) = parse_type_reference(value) {
             diagnostic.message = RETURNS_REQUIRES_KEYWORD.into();
             return Err(diagnostic);
@@ -5889,20 +5903,44 @@ mod tests {
     }
 
     #[test]
-    fn test_classify_func_rejects_list_shaped_return_annotation_at_annotation() {
+    fn test_classify_func_preserves_applied_return_annotation_at_annotation() {
         let source = "(func f :args () :returns (:Option :number) :body 42)";
         let expr = crate::reader::read(source).unwrap().remove(0);
-        let error = crate::classifier::classify_expr(&expr).unwrap_err();
-
-        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let classified = crate::classifier::classify_expr(&expr).unwrap();
+        let SurfaceForm::Func { clauses, .. } = classified else {
+            panic!("expected Func")
+        };
+        let annotation = clauses[0]
+            .returns
+            .as_ref()
+            .expect("return application retained");
+        let application = annotation
+            .application
+            .as_ref()
+            .expect("application retained");
+        assert_eq!(annotation.name, "Option");
+        assert_eq!(application.name, "Option");
+        assert_eq!(application.arguments.len(), 1);
+        assert_eq!(application.arguments[0].name, "number");
         let annotation_start = source.find("(:Option").unwrap();
         let start_column = annotation_start as u32 + 1;
-        assert_eq!(error.span.start.line, 1);
-        assert_eq!(error.span.start.column, start_column);
+        assert_eq!(application.span.start.line, 1);
+        assert_eq!(application.span.start.column, start_column);
         assert_eq!(
-            error.span.end.column,
+            application.span.end.column,
             start_column + "(:Option :number)".len() as u32
         );
+    }
+
+    #[test]
+    fn test_classify_func_rejects_malformed_list_return_annotation_at_annotation() {
+        let source = "(func f :args () :returns (:number) :body 42)";
+        let expr = crate::reader::read(source).unwrap().remove(0);
+        let error = crate::classifier::classify_expr(&expr).unwrap_err();
+        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let annotation_start = source.find("(:number)").unwrap();
+        assert_eq!(error.span.start.line, 1);
+        assert_eq!(error.span.start.column, annotation_start as u32 + 1);
     }
 
     #[test]
