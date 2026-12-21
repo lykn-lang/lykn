@@ -1,0 +1,66 @@
+;; Summarize actual route observations. Keep failures readable across compilers.
+(bind results (JSON:parse (Deno:read-text-file-sync "target/lessons.json")))
+(bind failures #a())
+(bind total (cell 0))
+(bind executed (cell 0))
+(bind rejection-count (cell 0))
+(bind declarations (cell 0))
+(func read-declaration :args (:string path) :returns :string :body
+  (try (Deno:read-text-file-sync path)
+    (catch problem
+      (if (= problem:name "NotFound") "" (throw problem)))))
+(func require-fact :args (:boolean ok :string label) :returns :void
+  :body (if (not ok) (failures:push label)))
+(require-fact (= results:length 54) "54-source population")
+(for-of item results
+  (require-fact item:pass item:name)
+  (bind reasons (new Set))
+  (for-of row item:routes
+    (swap! total (fn (:number n) (+ n 1)))
+    (bind tag (template item:name "-" row:variant "-" row:mode))
+    (if (!= row:checked:code 0)
+      (do
+        (swap! rejection-count (fn (:number n) (+ n 1)))
+        (bind message (row:checked:err:trim))
+        (reasons:add (message:replace (new RegExp "^.*?error: (?:[0-9]+:[0-9]+: error: )?") ""))
+        (require-fact (not (message:includes "panicked")) tag)
+        (if (or (= item:name "book8-3") (= item:name "too-many"))
+          (do
+            (bind owner (if (= item:name "book8-3") "Result" "Box"))
+            (bind expected (if (= item:name "book8-3") "2" "1"))
+            (bind actual (if (= item:name "book8-3") "1" "2"))
+            (require-fact (and (message:includes owner) (message:includes expected)
+                               (message:includes actual) (message:includes "argument")) tag))))
+      (if (!= row:mode "check")
+        (do
+          (swap! executed (fn (:number n) (+ n 1)))
+          (bind path (template "target/probes/" tag))
+          (bind js (Deno:read-text-file-sync (template path ".js")))
+          (bind generic (item:source:starts-with "(type "))
+          (bind schema (and generic (item:source:includes "(type (")))
+          (bind mixed (item:source:includes "(type T Token)"))
+          (if (and schema (not mixed))
+            (require-fact (= (js:trim) "") (template tag " emitted generic JS")))
+          (if (and schema (or (= row:mode "checked") (= row:mode "stripped")))
+            (do
+              (bind dts-path (template path ".d.ts"))
+              (bind dts (read-declaration dts-path))
+              (if (!= dts "")
+                (do
+                  (bind check (new Deno:Command (Deno:exec-path)
+                    (obj :args #a("check" "--no-config" "--cached-only" dts-path))))
+                  (bind result (check:output-sync))
+                  (require-fact (= result:code 0) (template tag " invalid d.ts"))))
+              (swap! declarations (fn (:number n) (+ n 1)))
+              (require-fact
+                (if mixed
+                  (and (dts:includes "type T =") (not (dts:includes "type Box")) (not (dts:includes "type Parcel"))
+                       (not (dts:includes "type History")) (not (dts:includes "type Change")))
+                  (= (dts:trim) ""))
+                (template tag " leaked generic types into d.ts"))))))))
+  (if (> reasons:size 0) (console:log item:name (Array:from reasons))))
+(console:log "Cases" results:length "semantic routes" (express total)
+  "executed" (express executed) "rejections" (express rejection-count)
+  "checked declaration files" (express declarations))
+(console:log "Failures" failures)
+(if (> failures:length 0) (Deno:exit 1))

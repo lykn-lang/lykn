@@ -1,5 +1,10 @@
 # PA-01 · declaration checks
 
+See the [paired lesson](../artifacts/book.md), [replay instructions](../artifacts/replay/README.md)
+and [iteration findings](../artifacts/replay/iteration-notes.md).
+The [independent review plan](../artifacts/independent/final-verification-plan.md)
+keeps the final source pin separate from those development observations.
+
 | ID | Claim | Evidence needed | State |
 | --- | --- | --- | --- |
 | LT-01 | The change preserves existing source | [Real baseline census](../artifacts/preflight/preflight.md), quote and macro controls, reader and formatter | Baseline verified. Candidate pending |

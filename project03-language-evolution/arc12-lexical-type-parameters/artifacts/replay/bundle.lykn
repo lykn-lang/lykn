@@ -1,0 +1,26 @@
+;; Evaluate the unmodified classic script in Deno's global scope.
+;; This covers compiler APIs in the bundle, not DOM auto-discovery.
+(bind evaluate eval)
+(evaluate (Deno:read-text-file-sync (get Deno:args 0)))
+(bind compiler globalThis:lykn)
+(bind rows (JSON:parse (Deno:read-text-file-sync "target/lessons.json")))
+(bind accepted (cell 0))
+(bind rejected (cell 0))
+(func compile-case :args (:string source) :returns :any :body
+  (try (obj :js (compiler:compile source))
+    (catch problem (obj :error problem:message))))
+(for-of item rows
+  (bind outcome (compile-case item:source))
+  (bind route (item:routes:find (fn (:any row) (= row:mode "browser"))))
+  (if (= route:checked:code 0)
+    (do
+      (if (!= (js:typeof outcome:js) "string") (throw (new Error (template item:name " " outcome:error))))
+      (if (and (item:source:starts-with "(type ") (item:source:includes "(type (") (not (item:source:includes "(type T Token)"))
+               (!= (outcome:js:trim) ""))
+        (throw (new Error (template item:name " emitted constructors"))))
+      (swap! accepted (fn (:number n) (+ n 1))))
+    (do
+      (if (or (not outcome:error) (!= outcome:error (route:checked:err:trim)))
+        (throw (new Error (template item:name " " outcome:error " / " route:checked:err))))
+      (swap! rejected (fn (:number n) (+ n 1))))))
+(console:log "Bundled compiler" (express accepted) "accepted" (express rejected) "rejected")
