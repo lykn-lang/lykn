@@ -3181,10 +3181,7 @@ function validateProducerSelection(forms, profile, ownerName) {
   if (matches.length !== 1 || normalizedCollision) {
     throw new Error(`frozen ADT producer owner '${ownerName}' must name one unambiguous top-level local type`);
   }
-  const { form, head } = matches[0];
-  if (head?.type === "list") {
-    throw new Error(`frozen ADT producer owner '${ownerName}' must be monomorphic`);
-  }
+  const { form } = matches[0];
   return { profile, ownerName, declarationForm: form };
 }
 
@@ -4284,12 +4281,15 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   const afterPass1 = pass1RegisterMacros(afterPass0);
   rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
   const constructionChecked = checkParametricConstruction(afterPass1, parametricTypes);
+  const selectedProducer = producerSelection && parametricTypes?.loweredForms.get(producerSelection.declarationForm)
+    ? { ...producerSelection, declarationForm: parametricTypes.loweredForms.get(producerSelection.declarationForm) }
+    : producerSelection;
   const prepared = pass2ExpandAll(
     constructionChecked,
     generatedNames,
     strict && !kernelDialect,
     parametricTypes,
-    producerSelection,
+    selectedProducer,
   );
   let expanded = prepared.result;
   expanded = stageOrdinaryFormals(expanded, generatedNames);

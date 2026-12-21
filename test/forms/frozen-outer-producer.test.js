@@ -8,6 +8,7 @@ const PROFILE = Object.freeze({
   adtProducerOwner: "Reading",
 });
 const READING = "(type Reading (Value :number amount) Missing)";
+const GENERIC_READING = "(type (Reading T) (Value :T amount) Missing)";
 
 function assertStrictEquals(actual, expected) {
   if (actual !== expected) throw new Error("expected identical values");
@@ -97,11 +98,10 @@ Deno.test("profile selection rejects invalid options and unsupported owners", ()
       assertThrows(() => compile(READING, options), Error);
     }
   }
-  assertProfileError(
-    "(type (Option T) (Some :T value) None)",
-    "must be monomorphic",
-    { ...PROFILE, adtProducerOwner: "Option" },
-  );
+  for (const compile of [lykn, compileLykn]) {
+    resetMacros();
+    assertStringIncludes(compile(GENERIC_READING, { ...PROFILE, adtProducerOwner: "Reading" }), "Object.freeze");
+  }
   assertProfileError("(type Other (Value :number amount) Missing)", "one unambiguous top-level local type");
   assertProfileError(`${READING}\n${READING}`, "one unambiguous top-level local type");
   assertProfileError(`${READING}\n(export (type Reading (Value :number amount) Missing))`, "only supports explicit exports");
@@ -113,6 +113,28 @@ Deno.test("profile selection rejects invalid options and unsupported owners", ()
     "(func local :args () :body (type Reading (Value :number amount) Missing))",
     "one unambiguous top-level local type",
   );
+});
+
+Deno.test("one admitted generic owner freezes erased constructor values", async () => {
+  const profile = { ...PROFILE, adtProducerOwner: "Reading" };
+  const source = `${GENERIC_READING}
+    (type (Crate T) (Stored :T amount) Empty)
+    (bind (:Reading :number) reading (Reading:Value 23))
+    (bind crate (Crate:Stored 9))
+    (bind descriptor (Object:get-own-property-descriptor reading "amount"))
+    (console:log (Object:is-frozen reading) descriptor:writable descriptor:configurable)
+    (console:log (Reflect:set crate "amount" 10) crate:amount)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source, profile), "true false false\ntrue 10\n");
+    const nested = `(type Reading (Value :object amount) Missing)
+      (bind reading (Reading:Value (obj :inner 23)))
+      (bind alias reading)
+      (set! alias:amount:inner 24)
+      (console:log reading:amount:inner)`;
+    assertEquals(await execute(compile, nested, PROFILE), "24\n");
+  }
+  assertProfileError(`${GENERIC_READING}
+    (exports (type Reading))`, "generic owner exports are not supported in L2", profile);
 });
 
 Deno.test("selected explicit export uses only v2 names while other exports stay v1", async () => {
@@ -166,6 +188,13 @@ Deno.test("known direct outer writes through actual local aliases are rejected",
     (bind reading (Reading:Value 23))
     (Object:assign reading (obj :other true))
     (set! reading:amount 24)`, "forbids direct writes");
+});
+
+Deno.test("generic selected owner writes are rejected through attributable aliases", () => {
+  const profile = { ...PROFILE, adtProducerOwner: "Reading" };
+  assertProfileError(`${GENERIC_READING}
+    (bind reading (Reading:Value 23) alias reading)
+    (set! alias:amount 24)`, "forbids direct writes", profile);
 });
 
 Deno.test("shadowed and foreign roots plus nested referents remain writable", () => {

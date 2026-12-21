@@ -135,7 +135,7 @@ with `kind` properties and JSDoc `@typedef`. The constructor validates
 fields. Qualified patterns check the local owner and declared case; the
 visible `tag` field alone does not establish family membership.
 
-The private frozen-outer producer trial selects one local monomorphic
+The private frozen-outer producer trial selects one direct local
 owner at compile time. For example, `lykn compile reading.lykn
 --adt-producer-profile frozen-outer-v2 --adt-producer-owner Reading`
 emits the trial JavaScript on stdout. Keep it in a scratch output.
@@ -144,7 +144,14 @@ checked and stripped builds. The compiler rejects a direct outer write
 it can trace to that producer. A field can still refer to a mutable
 object. Ordinary producer builds retain writable payload slots.
 
-To try that owner across a module boundary, declare
+For a local generic owner such as `(type (Option T) (Some :T value) None)`,
+the same trial freezes cases across all applications of that owner.
+Type arguments still guide construction in Source. After erasure,
+applications share one namespace and one empty case per evaluated
+declaration. A frozen outer case can hold a reference to a writable
+case from a different owner.
+
+To try a monomorphic owner across a module boundary, declare
 `(exports (type Reading))` and add
 `--adt-producer-out-dir PATH` to the same native compile command. Choose
 a fresh directory under an existing scratch parent. The private package

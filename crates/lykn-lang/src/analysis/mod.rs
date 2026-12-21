@@ -286,11 +286,13 @@ pub fn analyze_strict_source(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, An
     analyze_inner(forms, true, None, false)
 }
 
-/// Analyze strict Source with one exact private monomorphic owner selected for
+/// Analyze strict Source with one exact private owner selected for
 /// the experimental frozen-outer producer profile.
 ///
 /// The selected owner is activated even when Source has no qualified use of
-/// it. Public and parametric owners are rejected by analysis.
+/// it. Public owners are rejected by analysis. Direct generic owners use the
+/// existing bounded L2 construction checks and retain their erased runtime
+/// boundary.
 pub fn analyze_strict_source_with_frozen_outer(
     forms: Vec<SurfaceForm>,
     owner_name: &str,
@@ -623,18 +625,28 @@ fn select_frozen_outer_owner(
             fallback_span,
         )];
     };
-    if !declaration.parameters.is_empty() {
-        return vec![error(
-            format!("frozen-outer-v2 owner `{owner_name}` must be monomorphic"),
-            declaration.name_span,
-        )];
-    }
     if declaration.inline_export
         || (local_types.is_public_export_at(*ordinal) && !allow_public_export)
     {
         return vec![error(
             format!(
                 "frozen-outer-v2 owner `{owner_name}` cannot be publicly exported on this route"
+            ),
+            declaration.name_span,
+        )];
+    }
+    let requests_generic_type_export = forms.iter().any(|form| {
+        let SurfaceForm::Exports { type_names, .. } = form else {
+            return false;
+        };
+        type_names
+            .iter()
+            .any(|name| name.as_atom() == Some(owner_name))
+    });
+    if local_types.is_generic_at(*ordinal) && requests_generic_type_export {
+        return vec![error(
+            format!(
+                "frozen-outer-v2 generic owner `{owner_name}` cannot be publicly exported on this route"
             ),
             declaration.name_span,
         )];
@@ -2387,6 +2399,37 @@ mod tests {
         )
         .expect("strict source classifies");
         analyze_strict_source(forms)
+    }
+
+    #[test]
+    fn exported_frozen_outer_profile_keeps_generic_owner_exports_deferred() {
+        let parsed =
+            crate::reader::read("(type (Option T) (Some :T value) None)").expect("source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let mut forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("strict source classifies");
+        // This public analysis API accepts already-classified forms. Model a
+        // caller that bypasses the strict classifier's generic-export gate so
+        // the analyzer's F1.2 boundary remains covered independently.
+        forms.push(SurfaceForm::Exports {
+            names: Vec::new(),
+            type_names: vec![SExpr::atom("Option", span())],
+            span: span(),
+        });
+        let failure = analyze_strict_source_with_exported_frozen_outer(forms, "Option")
+            .expect_err("the package-producing analyzer must reject a generic type export");
+        assert!(
+            failure
+                .to_string()
+                .contains("generic owner `Option` cannot be publicly exported"),
+            "{failure}"
+        );
     }
 
     #[test]

@@ -2201,6 +2201,102 @@ mod tests {
     }
 
     #[test]
+    fn frozen_outer_profile_checks_and_erases_one_selected_generic_owner() {
+        let path = Path::new("frozen-outer-generic.lykn");
+        let source = concat!(
+            "(type (Option T) (Some :T value) None) ",
+            "(bind (:Option :number) number-value (Option:Some 42)) ",
+            "(bind number-alias number-value) ",
+            "(bind (:Option :number) checked-alias number-alias) ",
+            "(bind (:Option :string) empty Option:None) ",
+            "(bind (:Option :number) empty-again Option:None) ",
+            "(type Mutable (Cell :number value)) ",
+            "(bind mutable (Mutable:Cell 1)) (set! mutable:value 2) ",
+            "(console:log checked-alias empty empty-again)"
+        );
+
+        check_strict_with_frozen_outer(source, path, "Option")
+            .expect("the selected direct generic owner uses the existing L2 application checks");
+
+        for strip_assertions in [false, true] {
+            let javascript =
+                compile_source_with_frozen_outer(source, path, strip_assertions, "Option")
+                    .expect("checked and stripped frozen-outer compile both succeed");
+            assert_eq!(
+                javascript.matches("const Option =").count(),
+                1,
+                "{javascript}"
+            );
+            assert!(javascript.contains("ObjectFreeze0"), "{javascript}");
+            assert!(javascript.contains("Option.None"), "{javascript}");
+            assert!(
+                !javascript.contains("Some: field 'value' expected"),
+                "generic field evidence must be erased from runtime output: {javascript}"
+            );
+        }
+
+        let default = compile_source(source, Some(path), false, true)
+            .expect("the default route remains available");
+        assert!(
+            !default.contains("ObjectFreeze0(adt_instance"),
+            "fielded generic values remain writable on the default route: {default}"
+        );
+
+        let generic_export = concat!(
+            "(type (Option T) (Some :T value) None) ",
+            "(exports (type Option))"
+        );
+        assert!(
+            compile_source_with_exported_frozen_outer(generic_export, path, false, "Option")
+                .is_err(),
+            "generic owner exports remain deferred from the F1.2 package route"
+        );
+
+        let invalid_application = concat!(
+            "(type (Option T) (Some :T value) None) ",
+            "(bind (:Option :number) bad (Option:Some \"wrong\"))"
+        );
+        let error = check_strict_with_frozen_outer(invalid_application, path, "Option")
+            .expect_err("frozen-outer selection retains all existing L2 checks");
+        assert!(error.to_string().contains("Option.T"), "{error}");
+    }
+
+    #[test]
+    fn frozen_outer_profile_rejects_generic_instance_writes_through_aliases() {
+        let path = Path::new("frozen-outer-generic-write.lykn");
+        let outer_write = concat!(
+            "(type (Box T) (Wrap :T value)) ",
+            "(bind (:Box :number) box (Box:Wrap 1)) ",
+            "(bind alias box) (set! alias:value 2)"
+        );
+        let error = check_strict_with_frozen_outer(outer_write, path, "Box")
+            .expect_err("writes through an alias to a selected generic constructor value fail");
+        assert!(
+            error.to_string().contains("frozen-outer-v2 forbids writes"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn frozen_outer_profile_accepts_regular_recursive_generic_owners() {
+        let path = Path::new("frozen-outer-recursive-generic.lykn");
+        let source = concat!(
+            "(type (List T) (Nil) (Cons :T head (:List :T) tail)) ",
+            "(bind (:List :number) values ",
+            "(List:Cons 1 (List:Cons 2 List:Nil)))"
+        );
+        check_strict_with_frozen_outer(source, path, "List")
+            .expect("regular self-recursion retains one ordered static instance");
+        for strip_assertions in [false, true] {
+            let javascript =
+                compile_source_with_frozen_outer(source, path, strip_assertions, "List")
+                    .expect("regular recursive owner compiles in checked and stripped modes");
+            assert!(javascript.contains("const List ="), "{javascript}");
+            assert!(javascript.contains("ObjectFreeze0"), "{javascript}");
+        }
+    }
+
+    #[test]
     fn frozen_outer_profile_rejects_direct_and_aliased_outer_mutation() {
         let path = Path::new("frozen-outer-write.lykn");
         let cases = [
