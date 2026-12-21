@@ -16,7 +16,7 @@
   "/assets/upstream-classic-entry.js" "/assets/candidate-classic-entry.js"
   "/assets/upstream-esm-entry.js" "/assets/candidate-esm-entry.js"
   "/candidate/mod.js" "/candidate/runtime.js" "/candidate/v4-runtime.js" "/candidate/v4-hcon.js"
-  "/candidate/v4-request-queue.js"
+  "/candidate/v4-request-queue.js" "/candidate/v4-triggers.js"
   "/candidate/browser.js" "/candidate/classic.js"
   "/protocol/held-partial-receipt"
   "/upstream/htmx.js" "/upstream/htmx.esm.js")))
@@ -556,6 +556,8 @@
     :body
       (if (= path "/candidate/v4-request-queue.js")
         (return (await (candidate-asset "v4-request-queue.js"))))
+      (if (= path "/candidate/v4-triggers.js")
+        (return (await (candidate-asset "v4-triggers.js"))))
       (if (= path "/")
         (do
           (bind mode (?? (url:searchParams:get "mode") ""))
