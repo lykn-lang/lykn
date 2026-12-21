@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.103"
+version: "1.104"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -14,8 +14,8 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 
 [Receiving scopes](artifacts/parametric-delivery.md) separate local
 work, frozen producers, imported evidence and library consumers. These
-are unassigned to a release. [Arc11](arc11-annotation-and-function-head-diagnostics/arc-plan.md)
-opens only L0a and L0b from the 0.6.x baseline. LI-01 retains the original v1 milestone.
+are unassigned to a release. [Arc11](arc11-annotation-and-function-head-diagnostics/closing-report.md)
+verifies L0a and L0b on private branches. LI-01 retains the original v1 milestone.
 
 ## ADT evidence through local value flow · 2026-12-20
 
@@ -1370,6 +1370,7 @@ implementation definition of done is not established by this migration.
 
 ## Version history
 
+- 2026-12-20 v1.104 — Close Arc11 locally and route the import-specifier finding.
 - 2026-12-20 v1.103 — Open Arc11 on both accepted migration corrections.
 - 2026-12-20 v1.102 — Route the Project11 parametric design for review.
 - 2026-12-20 v1.101 — Verify Arc10 on the release branch and in both published Book editions.

@@ -4,16 +4,16 @@
 compiler and build work. Project11 owns the [language contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
 and consumer acceptance. These names divide the work for review. Open
 each implementation slice separately on the then-current release.
-[Arc11](../arc11-annotation-and-function-head-diagnostics/arc-plan.md)
-receives L0a and L0b. No
-change to Arc04, Arc06 or Arc10 acceptance follows from this proposal.
+[Arc11](../arc11-annotation-and-function-head-diagnostics/closing-report.md)
+verified L0a and L0b privately. Before opening L1, ensure the compiler
+base contains both fixes. Arc04, Arc06 and Arc10 retain their acceptance.
 
 ## Start with the two ways an old compiler can mislead us
 
 | Scope | Entry and exit | Review and paired lesson |
 | --- | --- | --- |
 | L0a · return shapes | Reproduce [D-2612-RLST](../../project11-adt-research/arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/release-controls.md). Census list returns, source and expansion. Until supported, reject unsupported shapes at the annotation. Never drop them or check against `undefined`. Preserve named returns. | PA-01/03/04. Chapter 10 contrasts a named result, an unsupported list and its correction. |
-| L0b · function heads | Independently reproduce [D-2612-FHED](../../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md). A malformed or unsupported head must result in a located diagnostic before binding or emission. Retain ordinary, exported and multi-clause controls. | PG-01/05. Chapter 10 shows the old failure and the supported spelling for this stage. |
+| L0b · function heads | Independently reproduce [D-2612-FHED](../../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md). A malformed or unsupported head must result in a located diagnostic before binding or emission. Retain ordinary, exported and multi-clause controls. | PG-01/05. §7.1 shows the failed definition and the supported spelling, paired with §10.2 on returns. |
 
 Run the censuses in parallel. Check real applications, libraries, macros,
 tests and Book examples. Classify existing valid uses, malformed fixtures

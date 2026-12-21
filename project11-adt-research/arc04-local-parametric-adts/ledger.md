@@ -1,5 +1,10 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-20. [L0a private evidence](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice01-list-return-diagnostics/closing-report.md)
+establishes the unsupported-list baseline for PA-01/03/04. When adding
+type applications, retain malformed lists and named-owner controls.
+These rows remain open until real type applications work.
+
 2026-12-20. [L0–L3 and F1](../../project03-language-evolution/artifacts/parametric-delivery.md)
 receive PA-01–07. [IM-05](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md)
 requires frozen outer cases under a versioned producer contract.

@@ -45,3 +45,26 @@ The method name and parameter controls both need to execute and print 42.
 44-case pass count. Compare it separately to the [macro observation](migration.md#additional-controls).
 The separate [invalid atom](probes/invalid-atom.lykn) is outside the driver.
 The driver and verifier can warn about bindings used via JS interop.
+
+## Final composition
+
+The [candidate](candidate.json) is `ee48ef22` with Book `c711761`.
+The verifier passed 44 sources across all four routes and checked the
+four Book blocks. Each of the 28 negative sources now exits with a
+diagnostic in each route. For 16 controls, the three emitting routes
+produced 48 runtime observations. Four intentionally failed their named
+guard. The other 44 ran successfully. The final class-method and
+class-parameter controls print 42. The bad head in a method is located
+at 1:27 and the bad generator return at 1:50 in native diagnostics.
+
+The initial changes from the two parallel worktrees are preserved
+separately as `f370a233` and `dda0a654`. Those are historical snapshots.
+Only the integrated line from `c2fdff16` through `d80e2426` to `ee48ef22`
+is a promotion candidate. Both isolated worktrees are clean.
+
+Independent reviewers should keep the actual compiler and module
+configuration together. Supply a writable `XDG_CACHE_HOME` for embedded
+macro materialization and the actual Deno executable on PATH. In the
+independent replay, default-cache access failed in the sandbox. Those
+failures do not count as diagnostics. Repeating with the writable
+cache reproduced the pass-through macro cases.

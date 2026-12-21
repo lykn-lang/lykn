@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-20. [Arc11 private close](arc11-annotation-and-function-head-diagnostics/closing-report.md)
+verifies RA-01–04 and FH-01–04 at `ee48ef22` with Book `c711761`.
+Promote separately. No generic syntax or producer transition is active.
+
 2026-12-20. [Arc11](arc11-annotation-and-function-head-diagnostics/ledger.md)
 opens the L0 compiler diagnostics with paired Book checks.
 

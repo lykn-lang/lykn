@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.35"
+version: "1.36"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -14,8 +14,9 @@ related: [project03-language-evolution, project07-core-library-research, project
 [the S03 callable design](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
 and [S03a](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md)
 are accepted. [S04](arc03-parametric-type-contract/slice04-integration-and-staged-delivery/closing-report.md)
-is accepted. Begin [L0a and L0b](../project03-language-evolution/artifacts/parametric-delivery.md)
-with paired Book updates. The [private Chapter 10 draft](arc03-parametric-type-contract/slice04-integration-and-staged-delivery/artifacts/book-receipt.md)
+is accepted. [L0a and L0b](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/closing-report.md)
+passed on private compiler and Book branches. Promotion is pending.
+The [private Chapter 10 draft](arc03-parametric-type-contract/slice04-integration-and-staged-delivery/artifacts/book-receipt.md)
 preserves the worked examples. Keep [callable effects and higher ranks](artifacts/callback-effects.md)
 separate. [`:where`, constraints and capability requirements](artifacts/where-constraints.md)
 remain discoverable as D-2612-WHER, outside the first delivery.
@@ -335,6 +336,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-20 v1.36 — Record the private L0 pair and retain PA and PG delivery gates.
 - 2026-12-20 v1.35 — Accept S04 and authorize both L0 corrections.
 - 2026-12-20 v1.34 — Route the integration proposal and the Chapter 10 producer lesson.
 - 2026-12-20 v1.33 — Accept the frozen outer case and versioned transition.

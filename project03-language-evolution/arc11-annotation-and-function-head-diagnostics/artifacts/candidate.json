@@ -1,0 +1,1957 @@
+[
+  {
+    "name": "plain-name",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/plain-name.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'f'\n  suggestion: prefix with underscore: _f\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'f'\n  suggestion: prefix with underscore: _f\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "list-name",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/list-name.lykn: error: 1:7: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "head",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/head.lykn: error: 1:7: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "callable-return",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/callable-return.lykn: error: 1:32: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "active-list",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/active-list.lykn: error: 3:32: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "3:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "3:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "active-named",
+    "readCount": 5,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/active-named.lykn: ok (5 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"None\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: absent: return 'return value' expected Option, got object\n      throw new lyknIntrinsicTypeError0(\"absent: return 'return value' expected Option, got \" + typeof result__gensym9);\n            ^\n    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/active-named-checked.js:35:13)\n    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/active-named-checked.js:51:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"None\" }\n{ tag: \"Wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "{ tag: \"None\" }\n",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected Option, got object\n        throw new lyknIntrinsicTypeError0(\"absent: return value expected Option, got \" + typeof adtAnnotationValue__gensym2);\n              ^\n    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/active-named-public.js:133:15)\n    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/active-named-public.js:150:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "return-number",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/return-number.lykn: error: 2:32: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "return-named",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/return-named.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected Option, got number\n    throw new lyknIntrinsicTypeError0(\"absent: return value expected Option, got \" + typeof result__gensym0);\n          ^\n    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/return-named-checked.js:13:11)\n    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/return-named-checked.js:17:13\n"
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'Option'\n  suggestion: prefix with underscore: _Option\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: absent: return value expected Option, got number\n      throw new lyknIntrinsicTypeError0(\"absent: return value expected Option, got \" + typeof adtAnnotationValue__gensym23);\n            ^\n    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/return-named-public.js:20:13)\n    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/candidate/target/return-named-public.js:25:13\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "return",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/return.lykn: error: 2:32: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "2:32: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "old-head",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/old-head.lykn: error: 1:7: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "correct-head",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/correct-head.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "old-return",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/old-return.lykn: error: 5:12: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "5:12: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "5:12: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "correct-return",
+    "readCount": 4,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/correct-return.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "17\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "17\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "gen-head",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/gen-head.lykn: error: 1:10: error: genfunc: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:10: error: genfunc: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:10: error: genfunc: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "genfunc: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "export-head",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/export-head.lykn: error: 1:15: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:15: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:15: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "async-head",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/async-head.lykn: error: 1:14: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:14: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:14: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "bad-second",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/bad-second.lykn: error: 3:31: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "3:31: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "3:31: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "empty-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/empty-list.lykn: error: 1:27: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "gen-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/gen-list.lykn: error: 1:51: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:51: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:51: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "async-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/async-list.lykn: error: 1:34: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:34: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:34: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "export-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/export-list.lykn: error: 1:35: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:35: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:35: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "multi-ok",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/multi-ok.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "17 42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "17 42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "17 42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "keyword-data",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/keyword-data.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "ok\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "ok\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "ok\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "macro-head",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/macro-head.lykn: error: 0:0: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "0:0: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "0:0: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "macro-list",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/macro-list.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "0:0: warning: unused binding 'f'\n  suggestion: prefix with underscore: _f\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "0:0: warning: unused binding 'f'\n  suggestion: prefix with underscore: _f\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "expandExpr: unexpected node type 'undefined'"
+        }
+      }
+    ]
+  },
+  {
+    "name": "non-atom",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/non-atom.lykn: error: 1:7: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:7: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "nested-head",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/nested-head.lykn: error: 1:34: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:34: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:34: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "nested-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/nested-list.lykn: error: 1:54: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:54: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:54: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "pass-list",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/pass-list.lykn: error: 0:0: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "0:0: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "0:0: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "pass-head",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/pass-head.lykn: error: 0:0: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "0:0: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "0:0: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "pass-good",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/pass-good.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "shadow-call",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/shadow-call.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "gen-missing",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/gen-missing.lykn: error: 1:1: error: genfunc requires at least a name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: genfunc requires at least a name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:1: error: genfunc requires at least a name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "genfunc requires at least a name and :yields/:body"
+        }
+      }
+    ]
+  },
+  {
+    "name": "kernel-ok",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/kernel-ok.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "guarded-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/guarded-list.lykn: error: 1:27: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "raw-data",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/raw-data.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "data-case",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/data-case.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"func\", x: 42 }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"func\", x: 42 }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "{ tag: \"func\", x: 42 }\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "data-param",
+    "readCount": 2,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/data-param.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "data-pair",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/data-pair.lykn: ok (1 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "nested-gen-name",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/nested-gen-name.lykn: error: 1:37: error: genfunc: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:37: error: genfunc: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:37: error: genfunc: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "genfunc: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "nested-gen-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/nested-gen-list.lykn: error: 1:57: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:57: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:57: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "class-method",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/class-method.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "class-param",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/class-param.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "method-head",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/method-head.lykn: error: 1:27: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "method-list",
+    "readCount": 1,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "probes/method-list.lykn: error: 1:50: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:50: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 1,
+          "out": "",
+          "err": "1:50: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  }
+]
