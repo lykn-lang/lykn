@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: active
-version: "1.31"
+status: blocked
+version: "1.32"
 ---
 
 # Triggered activation and lifecycle
@@ -904,3 +904,31 @@ the source/copy review. The actual first C/D/E row passed with its measured
 same-GET bracket, original identity/count witnesses, 3 accepted apps and clean
 console. The remaining matrix is in progress. No full native mode or S05 close
 is claimed here. All RF/VC, viewport and remaining final obligations stay open.
+
+## Current gate — iteration19 advance-observation stop
+
+The [root upstream ESM primary](artifacts/timed-load-iteration19-upstream-esm-native-primary.md)
+and [independent native reconciliation](artifacts/timed-load-iteration19-upstream-esm-native-crc.md)
+preserve all 14 real normal program passes, 29 accepted apps and every original
+cutoff/prefix. These results remain valid. Post-freeze review found that t11
+uses an advance helper with no required transport trace, while both lanes can
+omit the original rejected outcome. [Observation addendum](artifacts/timed-load-iteration19-advance-observation-addendum.md)
+qualifies the earlier readiness verdict. No false app result, reopened control
+or product failure is inferred. Further native release is held.
+
+[Stopped handoff](artifacts/timed-load-iteration19-stopped-handoff.md) binds the
+clean unchanged 7f8330a1 source, exact output/root, source-review miss and owned
+retirements. UE completed 14 normal programs/29 apps, upstream classic guard-only with no
+IAB, candidate modes never launched. Both owned native receivers are stopped,
+post-stop listeners empty and 32-file manifests intact. [Native evidence](artifacts/timed-load-iteration19-native-stopped-evidence.tar.gz)
+SHA ae8b176d…dd09b7 preserves all raw originals and corrected historical labels.
+
+The [single host-only proposal](artifacts/timed-load-iteration19-advance-recovery-proposal.md)
+has SHA 3260199b6b771987fa65a888dfaef63d3c76c675fa14f1184f2b5c7276e31dd5.
+It shares the existing real advance path, records original response/echo OR
+rejection and failure-clock state before continuation, and retains both stages,
+one Fetch each, cleanup arm adjacency and all 14/29 inputs/timings. [Proposal-only
+CRC](artifacts/timed-load-iteration19-advance-proposal-review.md) finds that scope
+coherent. The preserved cap requires explicit Operator disposition. No next
+prompt, patch, source correction, replay or later slice is issued. All RF/VC
+and remaining S05/Arc09 final obligations stay open.
