@@ -308,3 +308,14 @@ with full effect register/first-case audit. All 32 copied inputs remain intact,
 isolated 8192 retired, and all native timed/guard work NEVER ran. Preserved cap
 requires Operator disposition. No source correction, next prompt, integration,
 push, S06 or Arc04 is authorized. Every RF/VC/final gate remains OPEN.
+
+Iteration19: explicit Operator approval of proposal 70b21102…52db3a in
+ed39d2c3 authorizes one host-only corrective round. Current assignment is
+[cc-prompt-iteration19.md](cc-prompt-iteration19.md) from source 256e3599.
+[Authority/readiness reconciliation](artifacts/timed-load-iteration19-approval.md)
+preserves the pre-issue findings and same-file scope disposition. Original
+Sol6.1/high CDC and distinct original Luna6/high CC/CRC continue. The complete
+effect-boundary register, actual init API, terminal teardown and first-row/common
+finalizer audit retain all 14/29 obligations. Fresh affected gates, exact timed
+emission and independent no-fix review precede the real four-mode matrix.
+All native timed modes remain unrun at issue. No cap reset or source expansion.
