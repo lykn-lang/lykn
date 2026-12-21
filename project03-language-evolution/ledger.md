@@ -1,5 +1,8 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc12](arc12-lexical-type-parameters/ledger.md) receives
+PA-01 after L0. Private compiler and Book work only.
+
 2026-12-21. [Arc11 promotion](arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md)
 delivers both diagnostics on `ee48ef22` with Book `c711761`. The original
 private verification and the release receipt have the same source hashes.

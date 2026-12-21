@@ -1,5 +1,8 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-21. [L1 declaration checks](../../project03-language-evolution/arc12-lexical-type-parameters/slice01-declaration-resolution/ledger.md)
+receive PA-01. No construction or consumer acceptance follows from this gate.
+
 2026-12-20. [L0a private evidence](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice01-list-return-diagnostics/closing-report.md)
 establishes the unsupported-list baseline for PA-01/03/04. When adding
 type applications, retain malformed lists and named-owner controls.
@@ -38,7 +41,7 @@ and any local proof leave separate generic delivery criteria open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| PA-01 | Parameterized declarations resolve and diagnose consistently | Native/public actual declarations, parameter scopes, arity and compatibility controls | correctness-grade | Arc03 contract, DD-17 | open | — |
+| PA-01 | Parameterized declarations resolve and diagnose consistently | Native/public actual declarations, parameter scopes, arity and compatibility controls | correctness-grade | Arc03 contract, DD-17 | active | [Arc12](../../project03-language-evolution/arc12-lexical-type-parameters/ledger.md) |
 | PA-02 | Instantiated ADT construction preserves selected type and owner | Actual constructive positive/negative payload tests and agreed nested, recursive and legacy controls | correctness-grade | Arc03 contract, Option/Result | open | — |
 | PA-03 | Qualified patterns and typed boundaries use the substituted payload facts | Wrong-owner/shape, branch and admitted coverage controls across actual compiler routes | correctness-grade | Arc03 contract, Project11 exhaustiveness | open | — |
 | PA-04 | Local parametric ADT delivery composes on the accepted compiler | Full applicable compiler/runtime checks, checked/stripped policy, emission/declaration/guide/Book evidence and independent row walk | correctness-grade | Arc03 contract, Project03 receiving scopes | open | — |
