@@ -1,0 +1,203 @@
+[
+  {
+    "engine": "node",
+    "case": "runtime.js",
+    "result": {
+      "args": [
+        "runtime.js"
+      ],
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "engine": "node",
+    "case": "forward-consumer.js",
+    "result": {
+      "args": [
+        "forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "engine": "node",
+    "case": "before-effects.js",
+    "result": {
+      "args": [
+        "before-effects.js"
+      ],
+      "code": 0,
+      "out": "true 0\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "engine": "deno",
+    "case": "runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "runtime.js"
+      ],
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "engine": "deno",
+    "case": "forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "engine": "deno",
+    "case": "before-effects.js",
+    "result": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "before-effects.js"
+      ],
+      "code": 0,
+      "out": "true 0\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "engine": "strict-ts",
+    "case": "valid.ts",
+    "result": {
+      "args": [
+        "check",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "valid.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check valid.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "engine": "strict-ts",
+    "case": "forward-consumer.ts",
+    "result": {
+      "args": [
+        "check",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "forward-consumer.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check forward-consumer.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "engine": "strict-ts",
+    "case": "write.ts",
+    "result": {
+      "args": [
+        "check",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "write.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check write.ts\nTS2540 [ERROR]: Cannot assign to 'amount' because it is a read-only property.\nreading.amount = 4;\n        ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/write.ts:3:9\n\nTS2540 [ERROR]: Cannot assign to 'measurement' because it is a read-only property.\nreading.measurement = {grams:2};\n        ~~~~~~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/write.ts:4:9\n\nFound 2 errors.\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "engine": "strict-ts",
+    "case": "forged.ts",
+    "result": {
+      "args": [
+        "check",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "forged.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check forged.ts\nTS2322 [ERROR]: Type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' is not assignable to type 'Reading'.\n  Property '[__lykn_adt_v1_brand]' is missing in type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' but required in type '__lykn_adt_v2_variant_Reading_Recorded'.\nconst forged: Reading = {tag:'Recorded', amount:3, measurement:{grams:0}};\n      ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/forged.ts:2:7\n\n    '[__lykn_adt_v1_brand]' is declared here.\n        at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/node_modules/@lykn-trial/frozen-outer/mod.d.ts:3:84\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "engine": "strict-ts",
+    "case": "wrong-owner.ts",
+    "result": {
+      "args": [
+        "check",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "wrong-owner.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check wrong-owner.ts\nTS2322 [ERROR]: Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type 'Reading'.\n  Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type '__lykn_adt_v2_variant_Reading_Recorded'.\n    Types of property '[__lykn_adt_v1_brand]' are incompatible.\n      Type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/node_modules/@lykn-trial/frozen-outer/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v1_owner_Mirror' is not assignable to type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/node_modules/@lykn-trial/frozen-outer/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v2_owner_Reading'.\nconst wrong: Reading = Mirror.Recorded(3, {grams:0});\n      ~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/wrong-owner.ts:2:7\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "engine": "strict-ts",
+    "case": "cross-profile-both-directions",
+    "result": {
+      "args": [
+        "check",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "deno.json",
+        "cross/consumer.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check cross/consumer.ts\nTS2322 [ERROR]: Type '__lykn_adt_v1_variant_Reading_Recorded' is not assignable to type 'Reading'.\n  Property '[__lykn_adt_v1_brand]' is missing in type '__lykn_adt_v1_variant_Reading_Recorded' but required in type '__lykn_adt_v2_variant_Reading_Recorded'.\nconst frozen: Frozen = current;\n      ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/cross/consumer.ts:6:7\n\n    '[__lykn_adt_v1_brand]' is declared here.\n        at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/frozen/mod.d.ts:3:84\n\nTS2322 [ERROR]: Type '__lykn_adt_v2_variant_Reading_Recorded' is not assignable to type 'Reading'.\n  Property '[__lykn_adt_v1_brand]' is missing in type '__lykn_adt_v2_variant_Reading_Recorded' but required in type '__lykn_adt_v1_variant_Reading_Recorded'.\nconst reverse: Current = Frozen.Recorded(3, {grams:0});\n      ~~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/cross/consumer.ts:7:7\n\n    '[__lykn_adt_v1_brand]' is declared here.\n        at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-package/current/mod.d.ts:3:84\n\nFound 2 errors.\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  }
+]

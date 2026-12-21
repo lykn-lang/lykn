@@ -10,7 +10,10 @@ planned-release: null
 
 The Operator approved the plan and opened Slice 01 on 2026-12-21.
 [Slice 01 verified privately](slice01-monomorphic-producer/closing-report.md).
-Slice 02 receives the local monomorphic producer proof.
+[Slice 02 verified privately](slice02-monomorphic-exports/closing-report.md)
+with real JavaScript and TypeScript consumers of the versioned package.
+Slice 03 receives both monomorphic proofs and owns applied composition
+before L3 can proceed.
 
 Give a qualified ADT producer an explicit, versioned build profile that
 freezes each completed case before its first escape. A producer can hand out

@@ -1,0 +1,82 @@
+[
+  {
+    "route": "public",
+    "mode": "before",
+    "result": {
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "route": "public",
+    "mode": "frozen",
+    "result": {
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "route": "public",
+    "mode": "after",
+    "result": {
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "route": "public",
+    "mode": "after-error",
+    "result": {
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "route": "browser",
+    "mode": "before",
+    "result": {
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "route": "browser",
+    "mode": "frozen",
+    "result": {
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "route": "browser",
+    "mode": "after",
+    "result": {
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "route": "browser",
+    "mode": "after-error",
+    "result": {
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  }
+]

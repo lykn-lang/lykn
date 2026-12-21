@@ -1,0 +1,586 @@
+[
+  {
+    "name": "checked/compile",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading",
+        "--adt-producer-out-dir",
+        "target/9ff3fcae-frozen/checked"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "wrote frozen-outer-v2 package to target/9ff3fcae-frozen/checked\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/checked/runtime.js"
+      ],
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/checked/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/before-effects.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/checked/before-effects.js"
+      ],
+      "code": 0,
+      "out": "true 0\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/loader-identity.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/checked/loader-identity.js"
+      ],
+      "code": 0,
+      "out": "[true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/valid.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/checked/valid.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/checked/valid.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/write.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/checked/write.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/checked/write.ts\nTS2540 [ERROR]: Cannot assign to 'amount' because it is a read-only property.\nreading.amount = 4;\n        ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/checked/write.ts:4:9\n\nTS2540 [ERROR]: Cannot assign to 'measurement' because it is a read-only property.\nreading.measurement = {grams:2};\n        ~~~~~~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/checked/write.ts:5:9\n\nFound 2 errors.\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/forged.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/checked/forged.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/checked/forged.ts\nTS2322 [ERROR]: Type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' is not assignable to type 'Reading'.\n  Property '[__lykn_adt_v1_brand]' is missing in type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' but required in type '__lykn_adt_v2_variant_Reading_Recorded'.\nconst forged: Reading = {tag:'Recorded', amount:3, measurement:{grams:0}};\n      ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/checked/forged.ts:3:7\n\n    '[__lykn_adt_v1_brand]' is declared here.\n        at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/checked/mod.d.ts:3:84\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/wrong-owner.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/checked/wrong-owner.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/checked/wrong-owner.ts\nTS2322 [ERROR]: Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type 'Reading'.\n  Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type '__lykn_adt_v2_variant_Reading_Recorded'.\n    Types of property '[__lykn_adt_v1_brand]' are incompatible.\n      Type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/checked/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v1_owner_Mirror' is not assignable to type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/checked/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v2_owner_Reading'.\nconst wrong: Reading = Mirror.Recorded(3, {grams:0});\n      ~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/checked/wrong-owner.ts:3:7\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/typed-forward",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/checked/forward-consumer.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/checked/forward-consumer.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/package-shape",
+    "result": {
+      "manifest": {
+        "name": "@lykn-trial/frozen-outer",
+        "version": "0.0.0",
+        "private": true,
+        "type": "module",
+        "exports": {
+          ".": {
+            "types": "./mod.d.ts",
+            "import": "./mod.js"
+          }
+        }
+      }
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/existing-package-untouched",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading",
+        "--adt-producer-out-dir",
+        "target/9ff3fcae-frozen/checked"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "could not write frozen-outer-v2 package at target/9ff3fcae-frozen/checked: File exists (os error 17)\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/compile",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading",
+        "--adt-producer-out-dir",
+        "target/9ff3fcae-frozen/stripped",
+        "--strip-assertions"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "wrote frozen-outer-v2 package to target/9ff3fcae-frozen/stripped\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/stripped/runtime.js"
+      ],
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/stripped/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/before-effects.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/stripped/before-effects.js"
+      ],
+      "code": 0,
+      "out": "true 0\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/loader-identity.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/stripped/loader-identity.js"
+      ],
+      "code": 0,
+      "out": "[true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/valid.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/stripped/valid.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/stripped/valid.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/write.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/stripped/write.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/stripped/write.ts\nTS2540 [ERROR]: Cannot assign to 'amount' because it is a read-only property.\nreading.amount = 4;\n        ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/stripped/write.ts:4:9\n\nTS2540 [ERROR]: Cannot assign to 'measurement' because it is a read-only property.\nreading.measurement = {grams:2};\n        ~~~~~~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/stripped/write.ts:5:9\n\nFound 2 errors.\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/forged.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/stripped/forged.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/stripped/forged.ts\nTS2322 [ERROR]: Type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' is not assignable to type 'Reading'.\n  Property '[__lykn_adt_v1_brand]' is missing in type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' but required in type '__lykn_adt_v2_variant_Reading_Recorded'.\nconst forged: Reading = {tag:'Recorded', amount:3, measurement:{grams:0}};\n      ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/stripped/forged.ts:3:7\n\n    '[__lykn_adt_v1_brand]' is declared here.\n        at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/stripped/mod.d.ts:3:84\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/wrong-owner.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/stripped/wrong-owner.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/stripped/wrong-owner.ts\nTS2322 [ERROR]: Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type 'Reading'.\n  Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type '__lykn_adt_v2_variant_Reading_Recorded'.\n    Types of property '[__lykn_adt_v1_brand]' are incompatible.\n      Type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/stripped/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v1_owner_Mirror' is not assignable to type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/stripped/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v2_owner_Reading'.\nconst wrong: Reading = Mirror.Recorded(3, {grams:0});\n      ~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-frozen/stripped/wrong-owner.ts:3:7\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/typed-forward",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-frozen/strict.json",
+        "target/9ff3fcae-frozen/stripped/forward-consumer.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-frozen/stripped/forward-consumer.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/package-shape",
+    "result": {
+      "manifest": {
+        "name": "@lykn-trial/frozen-outer",
+        "version": "0.0.0",
+        "private": true,
+        "type": "module",
+        "exports": {
+          ".": {
+            "types": "./mod.d.ts",
+            "import": "./mod.js"
+          }
+        }
+      }
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/existing-package-untouched",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading",
+        "--adt-producer-out-dir",
+        "target/9ff3fcae-frozen/stripped",
+        "--strip-assertions"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "could not write frozen-outer-v2 package at target/9ff3fcae-frozen/stripped: File exists (os error 17)\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "public/compile",
+    "result": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "/private/tmp/lykn-f1-s02.2qF5VfqM/verified-final/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "public",
+        "target/fixtures/producer.lykn",
+        "target/9ff3fcae-frozen/public/mod.js",
+        "frozen-outer-v2",
+        "Reading"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "public/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/public/runtime.js"
+      ],
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "public/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/public/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "public/before-effects.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/public/before-effects.js"
+      ],
+      "code": 0,
+      "out": "true 0\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "public/loader-identity.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/public/loader-identity.js"
+      ],
+      "code": 0,
+      "out": "[true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/compile",
+    "result": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "/private/tmp/lykn-f1-s02.2qF5VfqM/verified-final/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "browser",
+        "target/fixtures/producer.lykn",
+        "target/9ff3fcae-frozen/browser/mod.js",
+        "frozen-outer-v2",
+        "Reading"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/browser/runtime.js"
+      ],
+      "code": 0,
+      "out": "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/browser/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/before-effects.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/browser/before-effects.js"
+      ],
+      "code": 0,
+      "out": "true 0\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/loader-identity.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-frozen/browser/loader-identity.js"
+      ],
+      "code": 0,
+      "out": "[true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "existing-empty-destination",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading",
+        "--adt-producer-out-dir",
+        "target/9ff3fcae-frozen/existing-empty"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "could not write frozen-outer-v2 package at target/9ff3fcae-frozen/existing-empty: File exists (os error 17)\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "invalid-owner-before-output",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "MissingOwner",
+        "--adt-producer-out-dir",
+        "target/9ff3fcae-frozen/invalid-owner-output"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "frozen-outer-v2 owner `MissingOwner` must name one direct authored top-level type declaration\n"
+    },
+    "ok": true
+  }
+]

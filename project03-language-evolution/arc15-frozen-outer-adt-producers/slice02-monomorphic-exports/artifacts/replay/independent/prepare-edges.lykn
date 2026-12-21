@@ -1,0 +1,15 @@
+(bind root "target/fixtures")
+(bind prefix "(type Reading (Recorded :number amount :object measurement) Missing)\n")
+(bind cases #a())
+(for-of name #a("__lykn_adt_v2_owner_Reading" "__lykn_adt_v2_case_Reading_Recorded" "__lykn_adt_v2_case_Reading_Missing")
+ (cases:push (obj :name name :source (template prefix "(bind " name " 1)\n(exports (type Reading) " name ")\n") :expected "reject")))
+(cases:push (obj :name "escaped-owner-collision" :source
+ (template prefix "(bind \\u005f_lykn_adt_v2_owner_Reading 1)\n(exports (type Reading) \\u005f_lykn_adt_v2_owner_Reading)\n") :expected "reject"))
+(cases:push (obj :name "nested-token-shadow-allowed" :source (template prefix
+ "(func inspect :args (:number __lykn_adt_v2_owner_Reading) :returns :number :body __lykn_adt_v2_owner_Reading)\n(exports (type Reading))\n(console:log (inspect 23))\n") :expected "23\n"))
+(cases:push (obj :name "same-owner-case-name" :source
+ "(type Reading (Reading :number amount))\n(exports (type Reading))\n(console:log (Object:is-frozen (Reading:Reading 3)))\n" :expected "true\n"))
+(cases:push (obj :name "generic-selected-held" :source
+ "(type (Reading T) (Recorded :T amount) Missing)\n(exports (type Reading))\n" :expected "reject"))
+(Deno:write-text-file-sync (template root "/edges.json") (JSON:stringify cases null 2))
+(console:log "Prepared" cases:length "ABI boundary cases")

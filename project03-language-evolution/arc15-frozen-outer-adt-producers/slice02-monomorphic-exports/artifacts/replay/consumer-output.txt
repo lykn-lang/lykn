@@ -1,0 +1,30 @@
+outcome.lykn: ok (2 top-level expressions)
+wrote frozen-outer-v2 package to target/f1-export-trial/producer
+Check frozen-consumer.ts
+Book consumer: 3 4 false
+TS2540 [ERROR]: Cannot assign to 'count' because it is a read-only property.
+wrote frozen-outer-v2 package to node_modules/@lykn-trial/frozen-outer
+wrote frozen-outer-v2 package to separate
+wrote frozen-outer-v2 package to stripped
+ESM identities, v2 field freeze, shared payload and v1 writes verified
+ESM identities, v2 field freeze, shared payload and v1 writes verified
+Check strict.ts
+Strict package consumer checked narrowing, aliases, reconstruction, and v1 writes
+TS2540 [ERROR]: Cannot assign to 'measurement' because it is a read-only property.
+TS2322 [ERROR]: Type '__lykn_adt_v2_variant_Reading_Recorded' is not assignable to type 'Reading'.
+stripped freezing preserved
+2:7: error: public type export ABI binding '__lykn_adt_v2_case_Reading_Recorded' collides with source binding '__lykn_adt_v2_case_Reading_Recorded'
+{
+  "name": "@lykn-trial/frozen-outer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./mod.d.ts",
+      "import": "./mod.js"
+    }
+  }
+}
+
+Artifact isolation and default byte control succeeded.

@@ -1,0 +1,12 @@
+[
+  {
+    "route": "public",
+    "invalidRejected": true,
+    "message": "frozen ADT producer owner 'NoOwner' must name one unambiguous top-level local type"
+  },
+  {
+    "route": "browser",
+    "invalidRejected": true,
+    "message": "frozen ADT producer owner 'NoOwner' must name one unambiguous top-level local type"
+  }
+]

@@ -1,0 +1,321 @@
+[
+  {
+    "name": "checked/compile",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "-o",
+        "target/9ff3fcae-default/checked/mod.js"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/checked/runtime.js"
+      ],
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/checked/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/valid.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/checked/valid.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/checked/valid.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/write.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/checked/write.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/checked/write.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/forged.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/checked/forged.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/checked/forged.ts\nTS2322 [ERROR]: Type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' is not assignable to type 'Reading'.\n  Property '[__lykn_adt_v1_brand]' is missing in type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' but required in type '__lykn_adt_v1_variant_Reading_Recorded'.\nconst forged: Reading = {tag:'Recorded', amount:3, measurement:{grams:0}};\n      ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/checked/forged.ts:3:7\n\n    '[__lykn_adt_v1_brand]' is declared here.\n        at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/checked/mod.d.ts:3:84\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "checked/wrong-owner.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/checked/wrong-owner.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/checked/wrong-owner.ts\nTS2322 [ERROR]: Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type 'Reading'.\n  Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type '__lykn_adt_v1_variant_Reading_Recorded'.\n    Types of property '[__lykn_adt_v1_brand]' are incompatible.\n      Type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/checked/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v1_owner_Mirror' is not assignable to type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/checked/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v1_owner_Reading'.\nconst wrong: Reading = Mirror.Recorded(3, {grams:0});\n      ~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/checked/wrong-owner.ts:3:7\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/compile",
+    "result": {
+      "args": [
+        "compile",
+        "target/fixtures/producer.lykn",
+        "-o",
+        "target/9ff3fcae-default/stripped/mod.js",
+        "--strip-assertions"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/stripped/runtime.js"
+      ],
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/stripped/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/valid.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/stripped/valid.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/stripped/valid.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/write.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/stripped/write.ts"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/stripped/write.ts\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/forged.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/stripped/forged.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/stripped/forged.ts\nTS2322 [ERROR]: Type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' is not assignable to type 'Reading'.\n  Property '[__lykn_adt_v1_brand]' is missing in type '{ tag: \"Recorded\"; amount: number; measurement: { grams: number; }; }' but required in type '__lykn_adt_v1_variant_Reading_Recorded'.\nconst forged: Reading = {tag:'Recorded', amount:3, measurement:{grams:0}};\n      ~~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/stripped/forged.ts:3:7\n\n    '[__lykn_adt_v1_brand]' is declared here.\n        at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/stripped/mod.d.ts:3:84\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "stripped/wrong-owner.ts",
+    "result": {
+      "args": [
+        "check",
+        "--no-lock",
+        "--config",
+        "target/9ff3fcae-default/strict.json",
+        "target/9ff3fcae-default/stripped/wrong-owner.ts"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "Check target/9ff3fcae-default/stripped/wrong-owner.ts\nTS2322 [ERROR]: Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type 'Reading'.\n  Type '__lykn_adt_v1_variant_Mirror_Recorded' is not assignable to type '__lykn_adt_v1_variant_Reading_Recorded'.\n    Types of property '[__lykn_adt_v1_brand]' are incompatible.\n      Type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/stripped/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v1_owner_Mirror' is not assignable to type 'typeof import(\"file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/stripped/mod.d.ts\", { with: { \"resolution-mode\": \"import\" } }).__lykn_adt_v1_owner_Reading'.\nconst wrong: Reading = Mirror.Recorded(3, {grams:0});\n      ~~~~~\n    at file:///private/tmp/lykn-f1-s02.2qF5VfqM/cdc/target/9ff3fcae-default/stripped/wrong-owner.ts:3:7\n\nerror: Type checking failed.\n"
+    },
+    "ok": true
+  },
+  {
+    "name": "public/compile",
+    "result": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "/private/tmp/lykn-f1-s02.2qF5VfqM/verified-final/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "public",
+        "target/fixtures/producer.lykn",
+        "target/9ff3fcae-default/public/mod.js",
+        "default",
+        "absent"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "public/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/public/runtime.js"
+      ],
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "public/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/public/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/compile",
+    "result": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-lock",
+        "--config",
+        "/private/tmp/lykn-f1-s02.2qF5VfqM/verified-final/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "browser",
+        "target/fixtures/producer.lykn",
+        "target/9ff3fcae-default/browser/mod.js",
+        "default",
+        "absent"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/runtime.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/browser/runtime.js"
+      ],
+      "code": 0,
+      "out": "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "name": "browser/forward-consumer.js",
+    "result": {
+      "args": [
+        "run",
+        "--no-config",
+        "target/9ff3fcae-default/browser/forward-consumer.js"
+      ],
+      "code": 0,
+      "out": "[true,true,true,true]\n",
+      "err": ""
+    },
+    "ok": true
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "name": "@lykn-trial/frozen-outer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./mod.d.ts",
+      "import": "./mod.js"
+    }
+  }
+}
+

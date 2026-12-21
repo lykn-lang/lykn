@@ -1,0 +1,14 @@
+;; Execute the real compiler unit-test binary copied from the parent's exact build.
+(bind binary (get Deno:args 0))
+(bind test "compile::tests::frozen_outer_cleanup_preserves_a_foreign_file_after_create_new_refusal")
+(bind command (new Deno:Command binary (obj :args #a("--exact" test "--nocapture") :stdout "piped" :stderr "piped")))
+(bind result (command:output-sync))
+(bind decoder (new TextDecoder))
+(bind out (decoder:decode result:stdout))
+(bind err (decoder:decode result:stderr))
+(bind ok (and (= result:code 0) (out:includes "running 1 test")
+ (out:includes (template "test " test " ... ok")) (out:includes "1 passed; 0 failed")))
+(Deno:write-text-file-sync "target/cleanup-observations.json" (JSON:stringify
+ (obj :binary binary :test test :code result:code :out out :err err :ok ok) null 2))
+(console:log "Real cleanup unit" ok)
+(if (not ok) (Deno:exit 1))

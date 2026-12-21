@@ -1,0 +1,3 @@
+(type Reading (Recorded :object measurement) Missing)
+(type Legacy (Retained :number amount) Skipped)
+(exports (type Reading) (type Legacy))

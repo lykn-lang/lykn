@@ -1,0 +1,419 @@
+[
+  {
+    "case": "__lykn_adt_v2_owner_Reading",
+    "route": "check",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "target/acdde5f2-replay-edges/__lykn_adt_v2_owner_Reading.lykn: error: 2:7: error: public type export ABI binding '__lykn_adt_v2_owner_Reading' collides with source binding '__lykn_adt_v2_owner_Reading'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_owner_Reading' collides with public type export ABI binding '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_owner_Reading",
+    "route": "checked",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_owner_Reading' collides with source binding '__lykn_adt_v2_owner_Reading'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_owner_Reading' collides with public type export ABI binding '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_owner_Reading",
+    "route": "stripped",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_owner_Reading' collides with source binding '__lykn_adt_v2_owner_Reading'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_owner_Reading' collides with public type export ABI binding '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_owner_Reading",
+    "route": "public",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_owner_Reading",
+    "route": "browser",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Recorded",
+    "route": "check",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "target/acdde5f2-replay-edges/__lykn_adt_v2_case_Reading_Recorded.lykn: error: 2:7: error: public type export ABI binding '__lykn_adt_v2_case_Reading_Recorded' collides with source binding '__lykn_adt_v2_case_Reading_Recorded'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_case_Reading_Recorded' collides with public type export ABI binding '__lykn_adt_v2_case_Reading_Recorded'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Recorded",
+    "route": "checked",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_case_Reading_Recorded' collides with source binding '__lykn_adt_v2_case_Reading_Recorded'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_case_Reading_Recorded' collides with public type export ABI binding '__lykn_adt_v2_case_Reading_Recorded'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Recorded",
+    "route": "stripped",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_case_Reading_Recorded' collides with source binding '__lykn_adt_v2_case_Reading_Recorded'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_case_Reading_Recorded' collides with public type export ABI binding '__lykn_adt_v2_case_Reading_Recorded'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Recorded",
+    "route": "public",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_case_Reading_Recorded'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Recorded",
+    "route": "browser",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_case_Reading_Recorded'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Missing",
+    "route": "check",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "target/acdde5f2-replay-edges/__lykn_adt_v2_case_Reading_Missing.lykn: error: 2:7: error: public type export ABI binding '__lykn_adt_v2_case_Reading_Missing' collides with source binding '__lykn_adt_v2_case_Reading_Missing'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_case_Reading_Missing' collides with public type export ABI binding '__lykn_adt_v2_case_Reading_Missing'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Missing",
+    "route": "checked",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_case_Reading_Missing' collides with source binding '__lykn_adt_v2_case_Reading_Missing'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_case_Reading_Missing' collides with public type export ABI binding '__lykn_adt_v2_case_Reading_Missing'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Missing",
+    "route": "stripped",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_case_Reading_Missing' collides with source binding '__lykn_adt_v2_case_Reading_Missing'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '__lykn_adt_v2_case_Reading_Missing' collides with public type export ABI binding '__lykn_adt_v2_case_Reading_Missing'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Missing",
+    "route": "public",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_case_Reading_Missing'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "__lykn_adt_v2_case_Reading_Missing",
+    "route": "browser",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_case_Reading_Missing'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "escaped-owner-collision",
+    "route": "check",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "target/acdde5f2-replay-edges/escaped-owner-collision.lykn: error: 2:7: error: public type export ABI binding '__lykn_adt_v2_owner_Reading' collides with source binding '\\u005f_lykn_adt_v2_owner_Reading'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '\\u005f_lykn_adt_v2_owner_Reading' collides with public type export ABI binding '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "escaped-owner-collision",
+    "route": "checked",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_owner_Reading' collides with source binding '\\u005f_lykn_adt_v2_owner_Reading'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '\\u005f_lykn_adt_v2_owner_Reading' collides with public type export ABI binding '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "escaped-owner-collision",
+    "route": "stripped",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:7: error: public type export ABI binding '__lykn_adt_v2_owner_Reading' collides with source binding '\\u005f_lykn_adt_v2_owner_Reading'\n  suggestion: rename the source binding or type owner\n3:25: error: bare export '\\u005f_lykn_adt_v2_owner_Reading' collides with public type export ABI binding '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "escaped-owner-collision",
+    "route": "public",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "escaped-owner-collision",
+    "route": "browser",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "explicit type export 'Reading' conflicts with emitted name '__lykn_adt_v2_owner_Reading'\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "nested-token-shadow-allowed",
+    "route": "check",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": "target/acdde5f2-replay-edges/nested-token-shadow-allowed.lykn: ok (4 top-level expressions)\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "nested-token-shadow-allowed",
+    "route": "checked",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": "wrote frozen-outer-v2 package to target/acdde5f2-replay-edges/nested-token-shadow-allowed-checked\n"
+    },
+    "run": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "nested-token-shadow-allowed",
+    "route": "stripped",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": "wrote frozen-outer-v2 package to target/acdde5f2-replay-edges/nested-token-shadow-allowed-stripped\n"
+    },
+    "run": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "nested-token-shadow-allowed",
+    "route": "public",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "nested-token-shadow-allowed",
+    "route": "browser",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "same-owner-case-name",
+    "route": "check",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": "target/acdde5f2-replay-edges/same-owner-case-name.lykn: ok (3 top-level expressions)\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "same-owner-case-name",
+    "route": "checked",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": "wrote frozen-outer-v2 package to target/acdde5f2-replay-edges/same-owner-case-name-checked\n"
+    },
+    "run": {
+      "code": 0,
+      "out": "true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "same-owner-case-name",
+    "route": "stripped",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": "wrote frozen-outer-v2 package to target/acdde5f2-replay-edges/same-owner-case-name-stripped\n"
+    },
+    "run": {
+      "code": 0,
+      "out": "true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "same-owner-case-name",
+    "route": "public",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "same-owner-case-name",
+    "route": "browser",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "generic-selected-held",
+    "route": "check",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "target/acdde5f2-replay-edges/generic-selected-held.lykn: error: 2:16: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "generic-selected-held",
+    "route": "checked",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:16: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "generic-selected-held",
+    "route": "stripped",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "2:16: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "generic-selected-held",
+    "route": "public",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer owner 'Reading' must be monomorphic\n"
+    },
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "generic-selected-held",
+    "route": "browser",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer owner 'Reading' must be monomorphic\n"
+    },
+    "run": null,
+    "ok": true
+  }
+]

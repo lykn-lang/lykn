@@ -1,0 +1,5 @@
+(type Outcome
+  (Accepted :number count)
+  Rejected)
+
+(exports (type Outcome))

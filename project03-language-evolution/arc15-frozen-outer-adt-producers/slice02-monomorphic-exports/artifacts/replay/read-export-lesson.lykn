@@ -1,0 +1,15 @@
+(bind chapter (Deno:read-text-file-sync (get Deno:args 0)))
+(bind export-section (get (chapter:split "### Export an ADT by its owner\n") 1))
+(bind frozen-section (get (chapter:split "### A frozen case crosses a module boundary\n") 1))
+(if (or (= export-section undefined) (= frozen-section undefined))
+  (throw (new Error "The Book export sections are missing")))
+
+(bind producer-tail (get (export-section:split "```lisp\n") 1))
+(bind writable-tail (get (export-section:split "```ts\n") 1))
+(bind frozen-tail (get (frozen-section:split "```ts\n") 1))
+(if (or (= producer-tail undefined) (= writable-tail undefined) (= frozen-tail undefined))
+  (throw (new Error "Expected producer and paired TypeScript examples")))
+
+(Deno:write-text-file-sync "outcome.lykn" (template (get (producer-tail:split "\n```") 0) "\n"))
+(Deno:write-text-file-sync "consumer.ts" (template (get (writable-tail:split "\n```") 0) "\n"))
+(Deno:write-text-file-sync "frozen-consumer.ts" (template (get (frozen-tail:split "\n```") 0) "\n"))

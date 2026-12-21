@@ -1,0 +1,23 @@
+declare const __lykn_adt_v1_brand: unique symbol;
+export declare const __lykn_adt_v2_owner_Reading: unique symbol;
+type __lykn_adt_v2_variant_Reading_Recorded = { readonly tag: "Recorded"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v2_owner_Reading; readonly ["amount"]: number; readonly ["measurement"]: object };
+type __lykn_adt_v2_variant_Reading_Missing = { readonly tag: "Missing"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v2_owner_Reading };
+export type Reading = __lykn_adt_v2_variant_Reading_Recorded | __lykn_adt_v2_variant_Reading_Missing;
+export declare function __lykn_adt_v2_case_Reading_Recorded(amount: number, measurement: object): __lykn_adt_v2_variant_Reading_Recorded;
+export declare const __lykn_adt_v2_case_Reading_Missing: __lykn_adt_v2_variant_Reading_Missing;
+export declare const Reading: { readonly ["Recorded"]: typeof __lykn_adt_v2_case_Reading_Recorded; readonly ["Missing"]: typeof __lykn_adt_v2_case_Reading_Missing; };
+export declare const __lykn_adt_v1_owner_Other: unique symbol;
+type __lykn_adt_v1_variant_Other_Present = { readonly tag: "Present"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Other; ["amount"]: number };
+type __lykn_adt_v1_variant_Other_Empty = { readonly tag: "Empty"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Other };
+export type Other = __lykn_adt_v1_variant_Other_Present | __lykn_adt_v1_variant_Other_Empty;
+export declare function __lykn_adt_v1_case_Other_Present(amount: number): __lykn_adt_v1_variant_Other_Present;
+export declare const __lykn_adt_v1_case_Other_Empty: __lykn_adt_v1_variant_Other_Empty;
+export declare const Other: { readonly ["Present"]: typeof __lykn_adt_v1_case_Other_Present; readonly ["Empty"]: typeof __lykn_adt_v1_case_Other_Empty; };
+export declare const __lykn_adt_v1_owner_Mirror: unique symbol;
+type __lykn_adt_v1_variant_Mirror_Recorded = { readonly tag: "Recorded"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Mirror; ["amount"]: number; ["measurement"]: object };
+type __lykn_adt_v1_variant_Mirror_Missing = { readonly tag: "Missing"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Mirror };
+export type Mirror = __lykn_adt_v1_variant_Mirror_Recorded | __lykn_adt_v1_variant_Mirror_Missing;
+export declare function __lykn_adt_v1_case_Mirror_Recorded(amount: number, measurement: object): __lykn_adt_v1_variant_Mirror_Recorded;
+export declare const __lykn_adt_v1_case_Mirror_Missing: __lykn_adt_v1_variant_Mirror_Missing;
+export declare const Mirror: { readonly ["Recorded"]: typeof __lykn_adt_v1_case_Mirror_Recorded; readonly ["Missing"]: typeof __lykn_adt_v1_case_Mirror_Missing; };
+

@@ -1,0 +1,23 @@
+;; args staged-config label
+(bind config (get Deno:args 0))
+(bind root (template "target/" (get Deno:args 1) "-sequence"))
+(bind decoder (new TextDecoder))
+(bind report #a())
+(func invoke :args (:array args) :returns :object :body
+ (bind command (new Deno:Command (Deno:exec-path) (obj :args args :stdout "piped" :stderr "piped")))
+ (bind result (command:output-sync))
+ (obj :code result:code :out (decoder:decode result:stdout) :err (decoder:decode result:stderr)))
+(bind compiled (invoke #a("run" "--cached-only" "--no-lock" "--config" config "--allow-read" "--allow-write" "target/api-sequence.js" root)))
+(if (!= compiled:code 0) (throw (new Error (JSON:stringify compiled))))
+(for-of route #a("public" "browser")
+ (for-of mode #a("before" "frozen" "after" "after-error")
+  (bind result (invoke #a("run" "--no-config" (template root "/" route "-" mode "/runtime.js"))))
+  (bind expected (? (= mode "frozen")
+   "[true,false,false,true,true,17,true,true,true,false,true,true,true,true,true,9]\n"
+   "[false,true,true,true,true,17,true,true,true,false,true,true,true,true,true,9]\n"))
+  (report:push (obj :route route :mode mode :result result :ok (and (= result:code 0) (= result:out expected))))))
+(Deno:write-text-file-sync (template root "/observations.json") (JSON:stringify report null 2))
+(bind ok (report:every (fn (:any row) row:ok)))
+(for-of row report (if (not row:ok) (console:error "FAIL" (JSON:stringify row))))
+(console:log "Same-process exported ABI sequence executions" report:length ok)
+(if (not ok) (Deno:exit 1))

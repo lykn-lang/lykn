@@ -1,0 +1,66 @@
+;; Real source and JS/strict TS consumer inputs. Driver/orchestration logic is Lykn.
+(bind root "target/fixtures")
+(Deno:mkdir-sync root (obj :recursive true))
+(bind producer "
+(type Reading (Recorded :number amount :object measurement) Missing)
+(type Other (Present :number amount) Empty)
+(type Mirror (Recorded :number amount :object measurement) Missing)
+(exports (type Reading) (type Other) (type Mirror))
+(set! globalThis:producerEffects (+ (?? globalThis:producerEffects 0) 1))
+")
+(Deno:write-text-file-sync (template root "/producer.lykn") producer)
+(for-of profile #a("v1" "v2")
+ (bind destination (template root "/consumers-" profile))
+ (Deno:mkdir-sync destination (obj :recursive true))
+ (bind prefix (template "__lykn_adt_" profile))
+ (Deno:write-text-file-sync (template destination "/runtime.js") (template
+  "import * as mod from './mod.js';\n"
+  "const shared = { grams: 0 };\n"
+  "const reading = mod.Reading.Recorded(3, shared);\n"
+  "const other = mod.Other.Present(5);\n"
+  "const key = Symbol.for('lykn.adt.owner.v1');\n"
+  "const field = Object.getOwnPropertyDescriptor(reading, 'measurement');\n"
+  "shared.grams = 17;\n"
+  "console.log(JSON.stringify([Object.isFrozen(reading), field.writable, field.configurable, field.enumerable,"
+  " reading.measurement === shared, reading.measurement.grams, mod.Reading.Recorded === mod."
+  prefix "_case_Reading_Recorded, mod.Reading.Missing === mod." prefix "_case_Reading_Missing,"
+  " reading[key] === mod." prefix "_owner_Reading, Object.isFrozen(other),"
+  " other[key] === mod.__lykn_adt_v1_owner_Other,"
+  " !Object.hasOwn(mod, '" (? (= profile "v1") "__lykn_adt_v2_owner_Reading" "__lykn_adt_v1_owner_Reading") "'),"
+  " !Object.hasOwn(mod, '" (? (= profile "v1") "__lykn_adt_v2_case_Reading_Recorded" "__lykn_adt_v1_case_Reading_Recorded") "'),"
+  " !Object.hasOwn(mod, '" (? (= profile "v1") "__lykn_adt_v2_case_Reading_Missing" "__lykn_adt_v1_case_Reading_Missing") "'),"
+  " Reflect.set(other, 'amount', 9), other.amount]));\n"))
+ (Deno:write-text-file-sync (template destination "/forward.js") (template
+  "export { Reading as ReReading, " prefix "_owner_Reading as owner, " prefix
+  "_case_Reading_Recorded as Recorded, " prefix "_case_Reading_Missing as Missing } from './mod.js';\n"))
+ (Deno:write-text-file-sync (template destination "/forward-consumer.js")
+  "import * as direct from './mod.js';\nimport * as forwarded from './forward.js';\nconst r = forwarded.Recorded(3, {grams:0});\nconsole.log(JSON.stringify([forwarded.ReReading === direct.Reading, forwarded.owner === r[Symbol.for('lykn.adt.owner.v1')], forwarded.Missing === direct.Reading.Missing, forwarded.Recorded === direct.Reading.Recorded]));\n")
+ (Deno:write-text-file-sync (template destination "/valid.ts") (template
+  "// @ts-types=\"./mod.d.ts\"\nimport { Reading, " prefix "_case_Reading_Recorded as Recorded, " prefix
+  "_case_Reading_Missing as Missing, Other } from './mod.js';\n"
+  "const shared = { grams: 0 };\nconst recorded = Recorded(3, shared);\n"
+  "const fromNamespace = Reading.Recorded(4, shared);\n"
+  "const reading: Reading = recorded;\nconst absent: Reading = Missing;\n"
+  "(recorded.measurement as {grams:number}).grams = 17;\n"
+  "const other = Other.Present(2); other.amount = 5;\n"
+  "console.log(reading.tag, absent.tag, fromNamespace.amount, other.amount);\n"))
+ (Deno:write-text-file-sync (template destination "/write.ts") (template
+  "// @ts-types=\"./mod.d.ts\"\nimport { " prefix "_case_Reading_Recorded as Recorded } from './mod.js';\n"
+  "const reading = Recorded(3, {grams:0});\nreading.amount = 4;\nreading.measurement = {grams:2};\n"))
+ (Deno:write-text-file-sync (template destination "/forged.ts")
+  "// @ts-types=\"./mod.d.ts\"\nimport type { Reading } from './mod.js';\nconst forged: Reading = {tag:'Recorded', amount:3, measurement:{grams:0}};\nconsole.log(forged);\n")
+ (Deno:write-text-file-sync (template destination "/wrong-owner.ts")
+  "// @ts-types=\"./mod.d.ts\"\nimport { Reading, Mirror } from './mod.js';\nconst wrong: Reading = Mirror.Recorded(3, {grams:0});\nconsole.log(wrong);\n"))
+(Deno:write-text-file-sync (template root "/forward.ts")
+ "// @ts-types=\"./mod.d.ts\"\nexport { Reading as ReReading, __lykn_adt_v2_owner_Reading as owner, __lykn_adt_v2_case_Reading_Recorded as Recorded, __lykn_adt_v2_case_Reading_Missing as Missing } from './mod.js';\n")
+(Deno:write-text-file-sync (template root "/forward-consumer.ts")
+ "import { ReReading, Recorded, Missing } from './forward.ts';\nconst r: ReReading = Recorded(3, {grams:0});\nconst m: ReReading = Missing;\nconsole.log(r.tag, m.tag);\n")
+(Deno:write-text-file-sync (template root "/wrong-version.js")
+ "import { __lykn_adt_v1_owner_Reading } from './mod.js';\nconsole.log(__lykn_adt_v1_owner_Reading);\n")
+(Deno:write-text-file-sync (template root "/before-effects.js")
+ "try { await import('./wrong-version.js'); console.log('unexpected success'); } catch (error) { console.log(error instanceof SyntaxError, globalThis.producerEffects ?? 0); }\n")
+(Deno:write-text-file-sync (template root "/cross-profile.ts")
+ "// @ts-types=\"../current/mod.d.ts\"\nimport { Reading as Current } from '../current/mod.js';\n// @ts-types=\"../frozen/mod.d.ts\"\nimport { Reading as Frozen } from '../frozen/mod.js';\nconst current = Current.Recorded(3, {grams:0});\nconst frozen: Frozen = current;\nconst reverse: Current = Frozen.Recorded(3, {grams:0});\nconsole.log(frozen, reverse);\n")
+(Deno:write-text-file-sync (template root "/loader-identity.js")
+ "const first = await import('./mod.js');\nconst second = await import('./mod.js?independent=2');\nconsole.log(JSON.stringify([first.Reading.Missing !== second.Reading.Missing, first.__lykn_adt_v2_owner_Reading !== second.__lykn_adt_v2_owner_Reading]));\n")
+(console:log "Prepared real F1.2 source/JS/TS inputs")

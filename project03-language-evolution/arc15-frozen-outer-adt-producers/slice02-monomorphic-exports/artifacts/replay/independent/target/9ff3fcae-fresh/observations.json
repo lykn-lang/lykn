@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "checked",
+    "format": "js",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "mode": "checked",
+    "format": "dts",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "mode": "stripped",
+    "format": "js",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "mode": "stripped",
+    "format": "dts",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "mode": "public",
+    "format": "js",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "mode": "browser",
+    "format": "js",
+    "baselineEqual": true,
+    "freshEqual": true
+  }
+]

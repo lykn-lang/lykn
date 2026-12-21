@@ -1,0 +1,14 @@
+;; args accepted-bootstrap-CLI. Compile authored helpers using the real compiler.
+(bind native (get Deno:args 0))
+(Deno:mkdir-sync "target" (obj :recursive true))
+(for-of name #a("prepare" "prepare-edges" "compile-public" "fingerprint" "verify-exports" "verify-edges"
+ "compare-default" "api-sequence" "verify-sequence" "verify-package" "verify-cleanup")
+ (bind command (new Deno:Command native (obj :args #a("compile" (template name ".lykn") "-o" (template "target/" name ".js"))
+  :stdout "inherit" :stderr "inherit")))
+ (bind result (command:output-sync))
+ (if (!= result:code 0) (Deno:exit result:code)))
+(for-of name #a("prepare" "prepare-edges")
+ (bind command (new Deno:Command (Deno:exec-path) (obj :args #a("run" "--no-config" "--allow-write" (template "target/" name ".js"))
+  :stdout "inherit" :stderr "inherit")))
+ (bind result (command:output-sync))
+ (if (!= result:code 0) (Deno:exit result:code)))

@@ -1,0 +1,19 @@
+;; Hash actual built inputs, never source substitutes.
+(bind report #a())
+(async (func inspect-file :args (:string path) :returns :void :body
+  (bind bytes (Deno:read-file-sync path))
+  (bind digest (new Uint8Array (await (crypto:subtle:digest "SHA-256" bytes))))
+  (bind hex (Array:from digest (fn (:number byte) (-> (byte:to-string 16) (:pad-start 2 "0")))))
+  (report:push (obj :path path :bytes bytes:length :sha256 (hex:join "")))))
+(async (func inspect :args (:string path) :returns :void :body
+  (bind stat (Deno:stat-sync path))
+  (if stat:isDirectory
+    (do
+      (bind entries (Array:from (Deno:read-dir-sync path)))
+      (entries:sort (fn (:any first :any second) (first:name:locale-compare second:name)))
+      (for-of entry entries (await (inspect (template path "/" entry:name)))))
+    (await (inspect-file path)))))
+(bind output (get Deno:args 0))
+(for-of path (Deno:args:slice 1) (await (inspect path)))
+(Deno:write-text-file-sync output (JSON:stringify report null 2))
+(console:log "Fingerprinted" report:length "actual built files.")

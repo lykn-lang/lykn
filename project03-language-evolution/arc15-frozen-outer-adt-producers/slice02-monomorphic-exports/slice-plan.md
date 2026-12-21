@@ -2,12 +2,15 @@
 project: project03-language-evolution
 arc: arc15-frozen-outer-adt-producers
 slice: slice02-monomorphic-exports
-status: active
+status: complete
 version: "1.0"
 planned-release: null
 ---
 
 # F1.2 · monomorphic v2 exports and declarations
+
+[Verified privately](closing-report.md) on compiler `9ff3fcae` and
+Book `f7a2d1e`. The [ledger](ledger.md) records the six completed gates.
 
 Start from [F1.1](../slice01-monomorphic-producer/closing-report.md) at
 compiler `e286159c` and Book `68939ec`. The Operator opened this
