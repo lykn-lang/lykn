@@ -407,3 +407,24 @@ seven-click deadline partial. Original five-second cleanup-done timer expired
 before the unperformed cleanup action, with no product diagnosis or successful
 cleanup claim. Queue proceeds independently after its exact guard. No replay
 or source repair is authorized by this checkpoint. Viewport/final gates stay open.
+
+Iteration21 complete: [native acceptance](artifacts/esm-iteration21-native-acceptance.md)
+and [full original evidence](artifacts/esm-iteration21-native-evidence.tar.gz)
+bind S2's44 actions, finite's one, response's17, fresh authorized lifecycle's8,
+and queue's7 programs/54 controls. Five lanes use actual six-module ESM graphs.
+Original observing lanes retain actual six init fields. S2 ABI scope stays
+qualified. All current receipts/prefixes/console checks reconcile independently.
+The failed first lifecycle deadline partial, Root's exact unchanged-input
+recovery approval, fresh guard and separate accepted attempt02 remain intact.
+Every receiver retired after capture with complete hashes unchanged. No source
+repair, review-cap reset, whole RF/S05 close or deferred-source claim follows.
+
+[Iteration22](cc-prompt-iteration22.md) is the planned NEW eight-file viewport
+tranche from clean47efa831. [Design disposition](artifacts/viewport-iteration22-design-disposition.md)
+fixes nine source/markup/wire/phase programs, actual quarter0or1 and distinct
+two-target1or2 outcomes, mandatory full positives and13–15 apps/mode. Independent
+native arrays do not identify product callback batches. Source callback break
+and native event/app evidence have separate strengths. Original author/CRC and
+Root-only guards/IAB continue, upstream-first. No product or old fixture changes,
+post-return repair, cap reset, source result or native acceptance at issue.
+Viewport RF04, all final crosswalk/docs/package/make and S05 close remain open.

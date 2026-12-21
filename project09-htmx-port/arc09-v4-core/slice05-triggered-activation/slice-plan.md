@@ -1021,3 +1021,24 @@ home. Controls is a retained seven-click deadline partial awaiting a same-byte
 operator recovery decision. Its cleanup action was never clicked. Queue is a
 separate guarded fresh process. All original denominators, viewport ownership,
 source cap and final S05 closure requirements remain in force.
+
+## Current assignment — real native viewport
+
+[Iteration21 acceptance](artifacts/esm-iteration21-native-acceptance.md) completes
+all five affected ESM predecessor lanes, with exact originals/independent reviews
+and the separately preserved deadline partial plus authorized fresh lifecycle
+recovery. Source47efa831 remains clean. No old observer/product input changed.
+
+[Iteration22](cc-prompt-iteration22.md) owns only eight declared NEW
+trigger-viewport files under the existing example fixture. Original selected
+roles continue. [Design disposition](artifacts/viewport-iteration22-design-disposition.md)
+and preserved independent preflight reconcile nine finite programs and13–15
+apps/mode without equating passive/product batches. The prompt binds exact
+source→markup→request→observer identities, startup/body/init joins, literal
+native options, genuine cleanup/once/revealed and async terminality, followed
+by focused real gates/protocol/source/served review and Root-only upstream-first
+IAB. Product/package/IIFE and old fixtures remain frozen. No post-return repair
+allowance or review-cap reset. Closing owner/docs/package/fullmake/retrospective
+requirements stay open. Current pinned full upstream is restored at
+/private/tmp/lykn-p09-s05-tool-recovery.upHlHjeZ/upstream, clean exact b3ad39a9.
+The earlier O7 convenience path is historical and absent.
