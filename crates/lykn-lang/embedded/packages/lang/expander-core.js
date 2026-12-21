@@ -8,14 +8,14 @@
 import { compileExpr, formHead, lowerHostReferences, toJsIdentifier } from './compiler.js';
 import { generate } from 'astring';
 import { registerSurfaceMacros } from './surface.js';
-import { createSurfaceTypeContext } from './surface-type-context.js';
+import { createSurfaceTypeContext, isBuiltinTypeName, isLexicalOwnerName } from './surface-type-context.js';
 import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBodyProtectsStatementExit, parseKeywordClauses, mayHaveTailTry } from './classifier.js';
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
 import { markKernel, isKernel } from './kernel-mark.js';
 import { markExpandedHostCall, materializeExpandedHostCalls } from './host-invocation-kernel.js';
 import { transportSourceBindings } from './source-binding-transport.js';
 import { inspectCatchPattern, moduleBindsReflect, validateProtectedHost } from './protected-host.js';
-import { isStatementOnlyForm, prepareSourceDiscardBindings, compileLetPattern, stageOrdinaryFormals, copyOrdinarySelectorMark } from './surface-helpers.js';
+import { isStatementOnlyForm, prepareSourceDiscardBindings, compileLetPattern, stageOrdinaryFormals, copyOrdinarySelectorMark, parseTypedParams } from './surface-helpers.js';
 import {
   clearCompilerPrivateAtom,
   compilerPrivateAtomInfo,
@@ -3126,12 +3126,152 @@ function findSymbolRefs(forms, names) {
   return found;
 }
 
+function parametricError(category, message) {
+  throw new Error(`parametric type ${category}: ${message}`);
+}
+
+function parametricName(node, category) {
+  if (node?.type !== "atom" || !isLexicalOwnerName(node.value) || node.value.includes("/") || node.value === "_") {
+    parametricError(category, "unqualified name required");
+  }
+  return node.value;
+}
+
+function directTypeForm(form, bindings) {
+  const head = form?.type === "list" ? form.values[0] : null;
+  return head?.type === "atom" && head.value === "type" &&
+    head.binding !== "ref" && !bindings.has("type");
+}
+
+function validateParametricTypeModule(forms) {
+  if (!forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
+      form.values[0].value === "type" && form.values[1]?.type === "list")) return null;
+  const bindings = new Set();
+  const declarations = [];
+  for (const form of forms) {
+    const isType = directTypeForm(form, bindings);
+    if (isType) declarations.push(form);
+    if (!isType || form.values[1]?.type !== "list") {
+      for (const site of enclosingDeclarationSites(form, bindings)) bindings.add(site.name);
+    }
+  }
+  if (!declarations.some((form) => form.values[1]?.type === "list")) return null;
+  if (declarations.length !== forms.length) {
+    parametricError("module", "type declarations only");
+  }
+
+  const owners = new Map();
+  const ownerNames = new Set();
+  const genericForms = new Set();
+  for (const form of declarations) {
+    const head = form.values[1];
+    const name = parametricName(head?.type === "list" ? head.values[0] : head, "head");
+    const normalized = toJsIdentifier(name);
+    if (owners.has(name) || ownerNames.has(normalized)) {
+      parametricError("owner", `duplicate owner '${name}'`);
+    }
+    ownerNames.add(normalized);
+    if (head?.type === "list" && head.values.length === 1) {
+      parametricError("head", "empty parameters");
+    }
+    const params = head?.type === "list" ? head.values.slice(1) : [];
+    if (isBuiltinTypeName(name)) parametricError("head", `built-in owner '${name}'`);
+    const owner = { name, form, generic: params.length > 0, slots: new Map(), cases: new Set(), fields: [] };
+    for (const param of params) {
+      const parameter = parametricName(param, "head");
+      if (isBuiltinTypeName(parameter) || parameter === name) parametricError("head", `invalid binder '${parameter}' in '${name}'`);
+      if (owner.slots.has(parameter)) parametricError("head", `duplicate parameter '${parameter}' in '${name}'`);
+      owner.slots.set(parameter, { owner, index: owner.slots.size });
+    }
+    if (owner.generic && form.values.length < 3) parametricError("owner", `no cases for '${name}'`);
+    owners.set(name, owner);
+    if (owner.generic) genericForms.add(form);
+  }
+
+  function fieldType(node, owner) {
+    if (node?.type === "keyword") {
+      const name = node.value;
+      if (name === "void") parametricError("field", ":void is not a field type");
+      if (isBuiltinTypeName(name)) return name;
+      const slot = owner.slots.get(name);
+      if (slot) return slot;
+      const referenced = owners.get(name);
+      if (!referenced) parametricError("field", `unknown type '${name}'`);
+      if (referenced.generic) parametricError("field", `generic owner '${name}' needs arguments`);
+      return referenced;
+    }
+    if (node?.type !== "list") parametricError("application", "invalid type expression");
+    const typeName = node.values[0];
+    const args = node.values.slice(1);
+    if (typeName?.type !== "keyword") parametricError("application", "expected owner keyword");
+    if (isBuiltinTypeName(typeName.value) || owner.slots.has(typeName.value)) {
+      parametricError("application", `'${typeName.value}' is a proper type and cannot be applied`);
+    }
+    const referenced = owners.get(typeName.value);
+    if (!referenced) parametricError("application", `unknown owner '${typeName.value}'`);
+    if (!referenced.generic) parametricError("application", `cannot apply monomorphic '${typeName.value}'`);
+    if (args.length !== referenced.slots.size) {
+      parametricError("application", `'${typeName.value}' expects ${referenced.slots.size} arguments, got ${args.length}`);
+    }
+    if (referenced === owner) {
+      const regular = args.length === owner.slots.size && args.every((arg, index) =>
+        arg?.type === "keyword" && owner.slots.get(arg.value)?.index === index);
+      if (!regular) parametricError("recursion", `recursive '${owner.name}' changes slots`);
+    } else resolveOwner(referenced);
+    return [referenced, ...args.map((arg) => fieldType(arg, owner))];
+  }
+
+  function resolveOwner(owner) {
+    if (!owner.generic || owner.state === 2) return;
+    if (owner.state === 1) parametricError("cycle", `cycle '${owner.name}'`);
+    owner.state = 1;
+    for (const ctor of owner.form.values.slice(2)) {
+      const caseName = parametricName(ctor?.type === "atom" ? ctor : ctor?.values?.[0], "owner");
+      const caseKey = toJsIdentifier(caseName);
+      if (owner.cases.has(caseKey)) parametricError("owner", `duplicate case '${caseName}' in '${owner.name}'`);
+      owner.cases.add(caseKey);
+      if (ctor?.type !== "list") continue;
+      const fields = ctor.values.slice(1);
+      if (fields.length % 2 !== 0) parametricError("field", "incomplete field pair");
+      const names = new Set();
+      for (let index = 0; index < fields.length; index += 2) {
+        const typeNode = fields[index];
+        const fieldName = parametricName(fields[index + 1], "field");
+        if (fieldName === "tag") parametricError("field", `field 'tag' is reserved`);
+        const fieldKey = toJsIdentifier(fieldName);
+        if (names.has(fieldKey)) parametricError("field", `duplicate field '${fieldName}' in '${ctor.values[0].value}'`);
+        names.add(fieldKey);
+        if (owner.generic) owner.fields.push([ctor.values[0].value, fieldName,
+          fieldType(typeNode, owner)]);
+      }
+    }
+    owner.state = 2;
+  }
+
+  for (const owner of owners.values()) {
+    if (owner.generic) resolveOwner(owner);
+    else for (const ctor of owner.form.values.slice(2)) {
+      if (ctor?.type !== "list") continue;
+      const fields = ctor.values.slice(1);
+      if (fields.some((field) => field?.type === "list" && field.values[0]?.type === "keyword")) {
+        parametricError("application", `monomorphic '${owner.name}' cannot contain applications`);
+      }
+      for (const field of parseTypedParams({ type: "list", values: fields })) {
+        if (field.typeKw && owners.get(field.typeKw.value)?.generic) {
+          parametricError("field", `generic owner '${field.typeKw.value}' needs arguments`);
+        }
+      }
+    }
+  }
+  return { genericForms, owners };
+}
+
 /**
  * Pass 2: Expand all forms (sugar, quasiquote, macros).
  * @param {*[]} forms - Forms after Pass 1 (macros removed)
  * @returns {*[]} Fully expanded forms
  */
-function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) {
+function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null) {
   const result = [];
   const compilerPrivateAtomsAtStart = compilerPrivateAtomCount;
   // Top-level forms are a sibling SEQUENCE: a `bind`/`import` at top level is in
@@ -3139,6 +3279,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
   // `resolve_seq`), so a later `(array 987)` after `(bind array 0)` resolves to
   // the binding.
   const typeContext = createSurfaceTypeContext();
+  typeContext.parametricTypes = parametricTypes;
   if (qualifiedCallValidation) {
     typeContext.enableQualifiedPatterns();
     typeContext.enablePublicTypeExports();
@@ -3150,6 +3291,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) 
     qualifiedCallValidation,
   );
   for (const form of forms) {
+    if (parametricTypes?.genericForms.has(form)) continue;
     // Bare top-level kernel declarations are inadmissible in strict Source.
     // Preserve that admission diagnostic before inspecting their bodies.
     const head = form?.type === "list" ? form.values[0]?.value : null;
@@ -3345,8 +3487,11 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   validateReservedNames(ownedForms);
   const afterPass0 = processImports(ownedForms, { filePath, compilationStack });
   reserveOwnedGeneratedNames(generatedNames, afterPass0);
+  const parametricTypes = strict && !kernelDialect
+    ? validateParametricTypeModule(afterPass0)
+    : null;
   const afterPass1 = pass1RegisterMacros(afterPass0);
-  const prepared = pass2ExpandAll(afterPass1, generatedNames, strict && !kernelDialect);
+  const prepared = pass2ExpandAll(afterPass1, generatedNames, strict && !kernelDialect, parametricTypes);
   let expanded = prepared.result;
   expanded = stageOrdinaryFormals(expanded, generatedNames);
   validateReservedNames(expanded);

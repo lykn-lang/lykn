@@ -24,7 +24,11 @@ function emittedName(name) {
   return decodeIdentifierEscapes(toJsIdentifier(name));
 }
 
-function isLexicalOwnerName(name) {
+export function isBuiltinTypeName(name) {
+  return BUILTIN_TYPES.has(name);
+}
+
+export function isLexicalOwnerName(name) {
   return typeof name === "string" && name.length > 0 &&
     !/[:.[\]]/.test(name);
 }
