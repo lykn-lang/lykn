@@ -1,0 +1,63 @@
+;; Source fixtures for the receiving L3 baseline, using the real compiler.
+(bind fixtures #a())
+(func add :args (:string name :string family :string source :string owner) :returns :void :body
+  (fixtures:push (obj :name name :family family :source source :owner owner)))
+(bind ordinary "(type Reading (Recorded :number grams) Missing)\n")
+(bind applied "(type (Reading T) (Recorded :T grams) Missing)\n")
+(bind literal "(bind (:Reading :number) reading (Reading:Recorded 7))\n")
+(bind full "(match reading ((Reading:Recorded grams) (* grams 2)) (Reading:Missing 0))")
+(bind incomplete "(match reading ((Reading:Recorded grams) (* grams 2)))")
+(add "mono-complete-argument" "preserve"
+  (template ordinary "(bind reading (Reading:Recorded 7))\n(console:log " full ")") "")
+(add "mono-missing-sibling" "preserve-diagnostic"
+  (template ordinary "(bind reading (Reading:Recorded 7))\n(console:log " incomplete ")") "")
+(add "applied-statement" "new-admission"
+  (template applied literal "(match reading ((Reading:Recorded grams) (console:log grams)) (Reading:Missing (console:log 0)))") "Reading")
+(add "applied-binding" "new-admission"
+  (template applied literal "(bind result " full ")\n(console:log result)") "Reading")
+(add "applied-argument" "new-admission"
+  (template applied literal "(console:log " full ")") "Reading")
+(add "applied-explicit-return" "new-admission"
+  (template applied "(func read-weight :args ((:Reading :number) reading) :returns :number :body (do (return " full ")))\n(console:log (read-weight (Reading:Recorded 7)))") "Reading")
+(add "mono-explicit-return" "preserve"
+  (template ordinary "(func read-weight :args (:Reading reading) :returns :number :body (do (return " full ")))\n(console:log (read-weight (Reading:Recorded 7)))") "")
+(add "applied-tail" "new-admission"
+  (template applied "(func read-weight :args ((:Reading :number) reading) :returns :number :body " full ")\n(console:log (read-weight (Reading:Recorded 7)))") "Reading")
+(add "applied-tail-missing-sibling" "coverage-boundary"
+  (template applied "(func read-weight :args ((:Reading :number) reading) :returns :number :body " incomplete ")\n(console:log (read-weight Reading:Missing))") "Reading")
+(add "applied-return-missing-sibling" "coverage-boundary"
+  (template applied "(func read-weight :args ((:Reading :number) reading) :returns :number :body (do (return " incomplete ")))\n(console:log (read-weight Reading:Missing))") "Reading")
+(add "applied-return-incompatible-field" "static-versus-runtime"
+  (template applied "(func read-label :args ((:Reading :number) reading) :returns :string :body (do (return (match reading ((Reading:Recorded grams) grams) (Reading:Missing \"\")))))\n(console:log (read-label (Reading:Recorded 7)))") "Reading")
+(add "applied-return-after-field-write" "writable-versus-frozen"
+  (template applied "(func read-weight :args ((:Reading :number) reading) :returns :number :body (do (Reflect:set reading \"grams\" \"changed\") (return (match reading ((Reading:Recorded grams) grams) (Reading:Missing 0)))))\n(console:log (read-weight (Reading:Recorded 7)))") "Reading")
+(add "applied-missing-sibling" "new-coverage"
+  (template applied literal "(console:log " incomplete ")") "Reading")
+(add "applied-call-result" "owner-proof-boundary"
+  (template applied "(func existing-reading :args () :returns (:Reading :number) :body (Reading:Recorded 7))\n(bind reading (existing-reading))\n(console:log " full ")") "Reading")
+(add "tagged-host-qualified-fallback" "preserve"
+  (template ordinary "(func inspect :args (:any value) :body (match value ((Reading:Recorded grams) grams) (_ \"fallback\")))\n(console:log (inspect (obj :tag \"Recorded\" :grams 7)))") "")
+(add "tagged-host-structural" "preserve"
+  "(func inspect :args (:any value) :body (match value ((obj :tag \"Recorded\" :grams grams) grams) (_ \"fallback\")))\n(console:log (inspect (obj :tag \"Recorded\" :grams 7)))" "")
+(add "applied-tagged-host-fallback" "existing-divergence"
+  (template applied "(func inspect :args (:any value) :body (match value ((Reading:Recorded grams) grams) (_ \"fallback\")))\n(console:log (inspect (obj :tag \"Recorded\" :grams 7)))") "Reading")
+(add "applied-tagged-host-without-fallback" "preserve-diagnostic"
+  (template applied "(func inspect :args (:any value) :body (match value ((Reading:Recorded grams) grams) (Reading:Missing 0)))\n(console:log (inspect (obj :tag \"Recorded\" :grams 7)))") "Reading")
+(add "quoted-macro-template" "syntax-control"
+  "(macro hold-syntax () `(match value ((Reading:Recorded grams) grams)))\n(console:log 23)" "")
+(add "shadowed-match" "syntax-control"
+  "(func apply-match :args (:function match) :body (match 17))\n(console:log (apply-match (fn (:number grams) grams)))" "")
+(add "macro-generated-match" "macro-control"
+  (template ordinary "(macro read-case (value) `(match ,value ((Reading:Recorded grams) grams) (Reading:Missing 0)))\n(bind reading (Reading:Recorded 7))\n(console:log (read-case reading))") "")
+(add "generic-module-with-match-macro" "macro-boundary"
+  (template applied literal "(macro read-case (value) `(match ,value ((Reading:Recorded grams) grams) (Reading:Missing 0)))\n(console:log (read-case reading))") "Reading")
+(add "mono-conditional-patterns" "preserve"
+  (template ordinary "(bind reading (Reading:Recorded 7))\n(console:log (if-let ((Reading:Recorded grams) reading) grams 0))\n(console:log (when-let ((Reading:Recorded grams) reading) grams))") "")
+(add "applied-conditional-patterns" "conditional-boundary"
+  (template applied literal "(console:log (if-let ((Reading:Recorded grams) reading) grams 0))\n(console:log (when-let ((Reading:Recorded grams) reading) grams))") "Reading")
+(add "book-shallow-profile" "profile-control" (Deno:read-text-file-sync (get Deno:args 0)) "Option")
+(Deno:mkdir-sync "target/fixtures" (obj :recursive true))
+(for-of row fixtures
+  (Deno:write-text-file-sync (template "target/fixtures/" row:name ".lykn") row:source))
+(Deno:write-text-file-sync "target/fixtures/manifest.json" (JSON:stringify fixtures null 2))
+(console:log fixtures:length "receiving census witnesses")

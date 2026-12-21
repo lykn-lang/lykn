@@ -1,0 +1,21 @@
+(bind rows (JSON:parse (Deno:read-text-file-sync "target/replay/observations.json")))
+(bind groups (new Map))
+(func primary :args (:string stream) :returns :string :body
+  (bind lines (stream:split "\n"))
+  (bind selected (lines:find (fn (:string line)
+    (and (> line:length 0) (not (line:includes "warning:")) (not (line:includes "suggestion:"))))))
+  (?? selected ""))
+(for-of row rows
+  (bind label (template row:name " " row:profile))
+  (bind status (if (!= row:compile:code 0)
+    (template "reject " (primary row:compile:err))
+    (if (= row:run null)
+      "check ok"
+      (if (= row:run:code 0)
+        (template "run " (JSON:stringify row:run:out))
+        (template "runtime error " (primary row:run:err))))))
+  (bind group (?? (groups:get label) #a()))
+  (group:push (template row:route " " status))
+  (groups:set label group))
+(for-of #a(label outcomes) groups
+  (console:log label (outcomes:join " | ")))

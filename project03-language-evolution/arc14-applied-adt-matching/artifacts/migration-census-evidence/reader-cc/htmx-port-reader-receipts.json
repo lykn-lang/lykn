@@ -1,0 +1,58 @@
+[
+  {
+    "path": "lib/htmx/browser.lykn",
+    "parsed": true,
+    "genericOwners": [],
+    "matches": [],
+    "genericCount": 0,
+    "matchCount": 0
+  },
+  {
+    "path": "lib/htmx/mod.lykn",
+    "parsed": true,
+    "genericOwners": [],
+    "matches": [],
+    "genericCount": 0,
+    "matchCount": 0
+  },
+  {
+    "path": "lib/htmx/runtime.lykn",
+    "parsed": true,
+    "genericOwners": [],
+    "matches": [],
+    "genericCount": 0,
+    "matchCount": 0
+  },
+  {
+    "path": "lib/htmx/v4-hcon.lykn",
+    "parsed": true,
+    "genericOwners": [],
+    "matches": [],
+    "genericCount": 0,
+    "matchCount": 0
+  },
+  {
+    "path": "lib/htmx/v4-request-queue.lykn",
+    "parsed": true,
+    "genericOwners": [],
+    "matches": [],
+    "genericCount": 0,
+    "matchCount": 0
+  },
+  {
+    "path": "lib/htmx/v4-runtime.lykn",
+    "parsed": true,
+    "genericOwners": [],
+    "matches": [],
+    "genericCount": 0,
+    "matchCount": 0
+  },
+  {
+    "path": "lib/htmx/v4-triggers.lykn",
+    "parsed": true,
+    "genericOwners": [],
+    "matches": [],
+    "genericCount": 0,
+    "matchCount": 0
+  }
+]

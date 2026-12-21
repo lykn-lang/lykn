@@ -1,0 +1,4 @@
+test/fixtures/semantic-roles/adt-pattern-macro-hygiene.lykn
+test/fixtures/semantic-roles/match-structural-pattern-macros.lykn
+test/fixtures/semantic-roles/match-clause-scope.lykn
+examples/surface/data-types.lykn

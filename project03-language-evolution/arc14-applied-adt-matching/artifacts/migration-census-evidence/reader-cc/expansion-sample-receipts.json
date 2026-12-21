@@ -1,0 +1,94 @@
+[
+  {
+    "path": "test/fixtures/semantic-roles/adt-pattern-macro-hygiene.lykn",
+    "expanded": true,
+    "sourceHeads": 3,
+    "expandedHeads": 0,
+    "expandedNodes": []
+  },
+  {
+    "path": "test/fixtures/semantic-roles/match-structural-pattern-macros.lykn",
+    "expanded": true,
+    "sourceHeads": 1,
+    "expandedHeads": 0,
+    "expandedNodes": []
+  },
+  {
+    "path": "test/fixtures/semantic-roles/match-clause-scope.lykn",
+    "expanded": true,
+    "sourceHeads": 5,
+    "expandedHeads": 2,
+    "expandedNodes": [
+      {
+        "node": {
+          "type": "list",
+          "values": [
+            {
+              "type": "atom",
+              "value": "match",
+              "binding": "ref"
+            },
+            {
+              "type": "number",
+              "value": 1
+            }
+          ]
+        },
+        "clauses": []
+      },
+      {
+        "node": {
+          "type": "list",
+          "values": [
+            {
+              "type": "atom",
+              "value": "match",
+              "binding": "ref"
+            },
+            {
+              "type": "number",
+              "value": 3
+            },
+            {
+              "type": "list",
+              "values": [
+                {
+                  "type": "atom",
+                  "value": "plus-ten",
+                  "binding": "ref"
+                },
+                {
+                  "type": "number",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        },
+        "clauses": [
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "plus-ten",
+                "binding": "ref"
+              },
+              {
+                "type": "number",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "examples/surface/data-types.lykn",
+    "expanded": true,
+    "sourceHeads": 5,
+    "expandedHeads": 0,
+    "expandedNodes": []
+  }
+]

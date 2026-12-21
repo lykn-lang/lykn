@@ -1,0 +1,145 @@
+(import "/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/reader.js" (read))
+(import "/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/mod.js" (expand))
+
+(func atom? :args (:any node) :returns :boolean :body
+  (and node (= node:type "atom")))
+(func atom-name :args (:any node) :returns :string :body
+  (if (atom? node) node:value ""))
+(func head-name :args (:any node) :returns :string :body
+  (if (and node (= node:type "list") (> node:values:length 0))
+    (atom-name (get node:values 0)) ""))
+(func path-join :args (:string root :string path) :returns :string :body
+  (template root "/" path))
+(func contains-string :args (:string source :string target) :returns :boolean :body
+  (source:includes target))
+(func find-generics :args (:any node :array names) :returns :any :body
+  (if (= node:type "list")
+    (block
+      (if (and (= (head-name node) "type") (> node:values:length 1))
+        (block
+          (bind decl (get node:values 1))
+          (if (and (= decl:type "list") (> decl:values:length 0))
+            (block
+              (bind name (get decl:values 0))
+              (if (and (= name:type "atom") (> decl:values:length 1))
+                (names:push name:value))))))
+      (for-of child node:values (find-generics child names))))
+  names)
+(func find-matches :args (:any node :array generics :array found :boolean quoted) :returns :any :body
+  (if (= node:type "list")
+    (block
+      (bind head (head-name node))
+      (if (and (= head "match") (not quoted))
+        (block
+          (bind clauses #a())
+          (bind clause-values (node:values:slice 2))
+          (for-of item clause-values (if (= item:type "list") (clauses:push item)))
+          (found:push (obj :node node :clauses clauses))))
+      (if (or (= head "quote") (= head "syntax-quote") (= head "quasiquote"))
+        (for-of child node:values (find-matches child generics found true))
+        (for-of child node:values (find-matches child generics found quoted)))))
+  found)
+(func find-qualified :args (:any node :array generics :array out :string role) :returns :any :body
+  (if (= node:type "atom")
+    (for-of name generics
+      (if (and (contains-string node:value (template name ":"))
+               (> node:value:length (+ name:length 1)))
+        (out:push (obj :owner name :atom node:value :role role))))
+    (if (= node:type "list")
+      (for-of child node:values (find-qualified child generics out role))))
+  out)
+(func count-lines :args (:string source :string token) :returns :number :body
+  (bind found (cell 0))
+  (for-of line (source:split "\n")
+    (if (contains-string line token) (reset! found (+ (express found) 1))))
+  found)
+(func run-file :args (:string root :string rel :array receipts) :returns :any :body
+  (bind full (path-join root rel))
+  (bind source (Deno:read-text-file-sync full))
+  (try
+    (bind forms (read source))
+    (bind generics #a())
+    (for-of form forms (find-generics form generics))
+    (bind matches #a())
+    (for-of form forms (find-matches form generics matches false))
+    (bind rows #a())
+    (for-of found matches
+      (bind patterns #a())
+      (bind clause-index (cell 0))
+      (for-of clause found:clauses
+        (if (> clause:values:length 0)
+          (block
+            (bind p (get clause:values 0))
+            (find-qualified p generics patterns "pattern")))
+        (reset! clause-index (+ (express clause-index) 1)))
+      (rows:push (obj :patterns patterns :clause-count (express clause-index))))
+    (receipts:push (obj :path rel :parsed true :generic-owners generics :matches rows
+      :generic-count generics:length :match-count matches:length))
+    (catch error
+      (receipts:push (obj :path rel :parsed false :error error:message))))
+  receipts)
+(func main :args (:string root :string manifest :string output) :returns :any :body
+  (bind listing (Deno:read-text-file-sync manifest))
+  (bind paths (listing:split "\n"))
+  (bind receipts #a())
+  (for-of rel paths (if (> rel:length 0) (run-file root rel receipts)))
+  (Deno:write-text-file-sync output (JSON:stringify receipts null 2)))
+
+(func main-book :args (:string root :string manifest :string output) :returns :any :body
+  (bind listing (Deno:read-text-file-sync manifest))
+  (bind paths (listing:split "\n"))
+  (bind receipts #a())
+  (for-of rel paths
+    (if (> rel:length 0)
+      (block
+        (bind full (path-join root rel))
+        (bind doc-source (Deno:read-text-file-sync full))
+        (bind fence (new RegExp "^```(lisp|lykn)[^\\n]*\\n([\\s\\S]*?)^```" "gm"))
+        (for-of found (doc-source:match-all fence)
+          (bind body (get found 2))
+          (bind prefix (doc-source:slice 0 found:index))
+          (bind prefix-lines (prefix:split "\n"))
+          (bind opening-line prefix-lines:length)
+          (try
+            (bind forms (read body))
+            (bind generics #a())
+            (for-of form forms (find-generics form generics))
+            (bind matches #a())
+            (for-of form forms (find-matches form generics matches false))
+            (receipts:push (obj :path rel :opening-line opening-line
+              :language (get found 1) :parsed true :generic-owners generics
+              :match-count matches:length :match-nodes matches))
+            (catch error
+              (receipts:push (obj :path rel :opening-line opening-line
+                :language (get found 1) :parsed false :error error:message))))))))
+  (Deno:write-text-file-sync output (JSON:stringify receipts null 2)))
+
+(func main-expand :args (:string root :string manifest :string output) :returns :any :body
+  (bind listing (Deno:read-text-file-sync manifest))
+  (bind paths (listing:split "\n"))
+  (bind receipts #a())
+  (for-of rel paths
+    (if (> rel:length 0)
+      (block
+        (bind full (path-join root rel))
+        (try
+          (bind source (Deno:read-text-file-sync full))
+          (bind forms (read source))
+          (bind expanded (expand forms (obj :file-path full)))
+          (bind source-matches #a())
+          (bind expanded-matches #a())
+          (for-of form forms (find-matches form #a() source-matches false))
+          (for-of form expanded (find-matches form #a() expanded-matches false))
+          (receipts:push (obj :path rel :expanded true
+            :source-heads source-matches:length :expanded-heads expanded-matches:length
+            :expanded-nodes expanded-matches))
+          (catch error
+            (receipts:push (obj :path rel :expanded false :error error:message)))))))
+  (Deno:write-text-file-sync output (JSON:stringify receipts null 2)))
+
+(bind args Deno:args)
+(if (= (get args 0) "source")
+  (main (get args 1) (get args 2) (get args 3))
+  (if (= (get args 0) "expand")
+    (main-expand (get args 1) (get args 2) (get args 3))
+    (main-book (get args 0) (get args 1) (get args 2))))
