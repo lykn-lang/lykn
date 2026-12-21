@@ -19,15 +19,15 @@ Deno.test("strict Public validates and erases parameterized declarations", () =>
     assertEquals(output.includes("function Pair"), true);
     assertEquals(output.includes("const Pair ="), false);
     assertEquals(output.includes("function Nil"), false);
-    assertEquals(output.includes("function Cons"), false);
-    assertEquals(output.includes("function Some"), false);
+    assertEquals(output.includes("function Cons"), true);
+    assertEquals(output.includes("function Some"), true);
   }
 });
 
-Deno.test("parameterized modules reject non-declarations and exports", () => {
-  assertParametricError("(type (Box T) (Boxed :T value)) (bind x 1)", "module");
-  assertParametricError("(type (Box T) (Boxed :T value)) (exports Box)", "module");
-  assertParametricError("(type (Box T) (Boxed :T value)) (macro make-box () `(type (Other T) (Othered :T value)))", "module");
+Deno.test("parameterized declarations compose with local binds and reject generic exports", () => {
+  assertEquals(typeof lykn("(type (Box T) (Boxed :T value)) (bind x 1)"), "string");
+  assertEquals(typeof compileLykn("(type (Box T) (Boxed :T value)) (bind x 1)"), "string");
+  assertParametricError("(type (Box T) (Boxed :T value)) (exports Box)", "cannot be exported");
 });
 
 Deno.test("erased generic cases do not shadow later type declarations", () => {
