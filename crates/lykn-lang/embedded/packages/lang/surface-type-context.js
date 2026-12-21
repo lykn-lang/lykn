@@ -41,7 +41,10 @@ export function isLexicalOwnerName(name) {
  * WeakMaps so a copied or foreign-shaped record cannot stand in for a handle.
  * @returns {object}
  */
-export function createSurfaceTypeContext() {
+export function createSurfaceTypeContext({
+  selectedProducerForm = null,
+  selectedProducerProfile = null,
+} = {}) {
   const ownerFacts = new WeakMap();
   const caseFacts = new WeakMap();
   const requestFacts = new WeakMap();
@@ -84,6 +87,7 @@ export function createSurfaceTypeContext() {
   const bindingOriginCache = new Map();
   let flowOrder = 0;
   let callFrame = null;
+  let selectedProducerOwner = null;
   const deferredReads = [];
   let opaque = false;
 
@@ -1294,6 +1298,7 @@ export function createSurfaceTypeContext() {
         casesByRawName,
       });
       ownerFacts.set(owner, fact);
+      if (declarationOccurrence === selectedProducerForm) selectedProducerOwner = owner;
       if (declarationOccurrence && typeof declarationOccurrence === "object") {
         declarationOwners.set(declarationOccurrence, owner);
       }
@@ -1388,6 +1393,16 @@ export function createSurfaceTypeContext() {
           const owner = selectedCases[0].owner;
           throw new Error(`explicit type export '${ownerFacts.get(owner)?.rawName ?? "<unknown>"}' cannot be combined with flat case export '${exported.rawName}'`);
         }
+      }
+      if (selectedProducerForm) {
+        if (!selectedProducerOwner || !moduleOwners.has(selectedProducerOwner)) {
+          throw new Error("selected ADT producer owner was not emitted as a top-level local type");
+        }
+        if (publicTypeExportOwners.has(selectedProducerOwner) || exportedOwners.has(selectedProducerOwner)) {
+          const ownerName = ownerFacts.get(selectedProducerOwner)?.rawName ?? "<unknown>";
+          throw new Error(`frozen ADT producer owner '${ownerName}' cannot be publicly type-exported`);
+        }
+        active.add(selectedProducerOwner);
       }
       const emittedNameClaims = new Map();
       for (const owner of publicTypeExportOwners) {
@@ -1550,6 +1565,10 @@ export function createSurfaceTypeContext() {
 
     ownerTokenName(owner) {
       return sealed ? activeOwnerTokens.get(owner) ?? null : null;
+    },
+
+    isFrozenProducerOwner(owner) {
+      return selectedProducerProfile === "frozen-outer-v2" && owner === selectedProducerOwner;
     },
 
     /** Look up the current flat-admission case handle by exact spelling. */

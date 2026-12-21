@@ -131,6 +131,7 @@ pub fn emit(
     let mut result = Vec::new();
     for (source_ordinal, form) in forms.iter().enumerate() {
         ctx.active_local_type = unit.active_local_type_at(source_ordinal);
+        ctx.frozen_outer_type = unit.frozen_outer_type_at(source_ordinal);
         ctx.public_local_type = unit.public_local_type_at(source_ordinal);
         ctx.active_local_owner_token = owner_tokens.get(&source_ordinal).cloned();
         result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);

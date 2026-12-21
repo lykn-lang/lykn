@@ -50,6 +50,7 @@ pub struct EmitterContext {
     pub strip_assertions: bool,
     /// The current top-level type declaration has qualified local activation.
     pub(super) active_local_type: bool,
+    pub(super) frozen_outer_type: bool,
     pub(super) public_local_type: bool,
     pub(super) active_local_owner_token: Option<String>,
     pub(super) qualified_patterns: HashMap<u64, QualifiedPatternEmission>,
@@ -77,6 +78,7 @@ impl EmitterContext {
             gensym: EmitterGensym::new(),
             strip_assertions,
             active_local_type: false,
+            frozen_outer_type: false,
             public_local_type: false,
             active_local_owner_token: None,
             qualified_patterns: HashMap::new(),

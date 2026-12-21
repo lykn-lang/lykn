@@ -8,6 +8,7 @@ export { compile, compileExpr } from './compiler.js';
 import { read } from './reader.js';
 import { expand } from './expander.js';
 import { compile } from './compiler.js';
+import { normalizeCompileOptions } from './compile-options.js';
 
 /**
  * Compile lykn source code to JavaScript.
@@ -20,6 +21,7 @@ import { compile } from './compiler.js';
  * @param {{ strict?: boolean }} [options] - `strict` defaults to `true`
  * @returns {string} - JavaScript source text
  */
-export function lykn(source, { strict = true } = {}) {
-  return compile(expand(read(source), { strict }));
+export function lykn(source, options = {}) {
+  const context = normalizeCompileOptions(options);
+  return compile(expand(read(source), context));
 }

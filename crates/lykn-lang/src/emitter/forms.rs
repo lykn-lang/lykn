@@ -547,8 +547,14 @@ fn emit_form_inner(
             ..
         } => {
             if ctx.active_local_type {
-                let mut emitted =
-                    emit_active_local_type(name, constructors, ctx, !parameters.is_empty());
+                let freeze_fielded_cases = ctx.frozen_outer_type;
+                let mut emitted = emit_active_local_type(
+                    name,
+                    constructors,
+                    ctx,
+                    !parameters.is_empty(),
+                    freeze_fielded_cases,
+                );
                 if ctx.public_local_type {
                     let owner = crate::codegen::names::to_js_identifier(name);
                     let mut names = vec![SExpr::atom(name, Span::default())];
@@ -4151,6 +4157,7 @@ fn emit_active_local_type(
     constructors: &[Constructor],
     ctx: &mut EmitterContext,
     erase_parameterized_fields: bool,
+    freeze_fielded_cases: bool,
 ) -> Vec<SExpr> {
     let linked_owner_token = ctx.active_local_owner_token.is_some() || ctx.public_local_type;
     let owner_token_name = if ctx.public_local_type {
@@ -4263,8 +4270,14 @@ fn emit_active_local_type(
                     instance.clone(),
                     descriptors,
                 ]),
-                list(vec![atom("return"), instance]),
             ]);
+            if freeze_fielded_cases {
+                body.push(list(vec![
+                    SExpr::host_reference_atom(HostReference::ObjectFreeze, Span::default()),
+                    instance.clone(),
+                ]));
+            }
+            body.push(list(vec![atom("return"), instance]));
             list(
                 std::iter::once(atom("lambda"))
                     .chain(std::iter::once(list(parameters)))

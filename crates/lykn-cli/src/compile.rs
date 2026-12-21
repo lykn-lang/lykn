@@ -107,10 +107,26 @@ pub fn compile_file_with_module_specifier_resolver(
 /// Used by `lykn check` so it enforces the same semantic checks as
 /// `lykn compile`/`build` while retaining its no-emission behavior.
 pub fn check_strict(source: &str, file_path: &Path) -> Result<(), CompileError> {
-    prepare_source(
+    prepare_source_with_frozen_outer(
         source,
         Some(file_path),
         classifier_options_for(Some(file_path)),
+        None,
+    )
+    .map(|_| ())
+}
+
+/// Check strict Source with the opt-in frozen-outer producer profile.
+pub fn check_strict_with_frozen_outer(
+    source: &str,
+    file_path: &Path,
+    owner_name: &str,
+) -> Result<(), CompileError> {
+    prepare_source_with_frozen_outer(
+        source,
+        Some(file_path),
+        classifier_options_for(Some(file_path)),
+        Some(owner_name),
     )
     .map(|_| ())
 }
@@ -122,8 +138,52 @@ fn prepare_source(
     file_path: Option<&Path>,
     classify_opts: classifier::ClassifierOptions,
 ) -> Result<analysis::AnalyzedUnit, CompileError> {
+    prepare_source_with_frozen_outer(source, file_path, classify_opts, None)
+}
+
+fn prepare_source_with_frozen_outer(
+    source: &str,
+    file_path: Option<&Path>,
+    classify_opts: classifier::ClassifierOptions,
+    frozen_outer_owner: Option<&str>,
+) -> Result<analysis::AnalyzedUnit, CompileError> {
+    if frozen_outer_owner.is_some() && !(classify_opts.strict && !classify_opts.kernel_only) {
+        return Err(CompileError::Analysis(
+            "frozen-outer-v2 requires strict `.lykn` Source".to_owned(),
+        ));
+    }
     let forms = reader::read(source)?;
     let strict_source = classify_opts.strict && !classify_opts.kernel_only;
+    if frozen_outer_owner.is_some() && contains_user_macro_invocation(&forms) {
+        return Err(CompileError::Analysis(
+            "frozen-outer-v2 does not accept user macro invocations".to_owned(),
+        ));
+    }
+    let authored_profile_owner_span = if let Some(owner_name) = frozen_outer_owner {
+        let spans = forms
+            .iter()
+            .filter_map(|form| {
+                direct_source_type_name(form)
+                    .filter(|name| *name == owner_name)
+                    .map(|_| form.span())
+            })
+            .collect::<Vec<_>>();
+        match spans.as_slice() {
+            [span] => Some(*span),
+            [] => {
+                return Err(CompileError::Analysis(format!(
+                    "frozen-outer-v2 owner `{owner_name}` must name one direct authored top-level type declaration"
+                )));
+            }
+            _ => {
+                return Err(CompileError::Analysis(format!(
+                    "frozen-outer-v2 owner `{owner_name}` is ambiguous in authored top-level declarations"
+                )));
+            }
+        }
+    } else {
+        None
+    };
     let mut direct_type_spans = Vec::new();
     if strict_source && classifier::has_parametric_declaration_candidate(&forms) {
         let source_forms = resolver::resolve(&forms);
@@ -147,6 +207,19 @@ fn prepare_source(
     // Resolve before checking macro-produced generic declarations so a
     // lexically bound `type` remains an ordinary call after expansion.
     let forms = resolver::resolve(&forms);
+    if let (Some(owner_name), Some(authored_span)) =
+        (frozen_outer_owner, authored_profile_owner_span)
+    {
+        let selected = forms
+            .iter()
+            .filter(|form| direct_source_type_name(form).is_some_and(|name| name == owner_name))
+            .collect::<Vec<_>>();
+        if selected.len() != 1 || selected[0].span() != authored_span {
+            return Err(CompileError::Analysis(format!(
+                "frozen-outer-v2 owner `{owner_name}` must resolve to its one direct authored declaration; macro-produced or duplicate declarations are unsupported"
+            )));
+        }
+    }
     if strict_source
         && let Some(declaration) = resolved_parametric_declarations(&forms)
             .find(|form| !direct_type_spans.contains(&form.span()))
@@ -170,11 +243,38 @@ fn prepare_source(
     })?;
 
     let analyzed = if classify_opts.strict && !classify_opts.kernel_only {
-        analysis::analyze_strict_source(classified)
+        if let Some(owner_name) = frozen_outer_owner {
+            analysis::analyze_strict_source_with_frozen_outer(classified, owner_name)
+        } else {
+            analysis::analyze_strict_source(classified)
+        }
     } else {
         analysis::analyze(classified)
     };
     analyzed.map_err(|failure| CompileError::Analysis(failure.to_string()))
+}
+
+/// Compile one source file through the opt-in frozen-outer producer profile.
+/// The returned JavaScript has no companion declaration output.
+pub fn compile_source_with_frozen_outer(
+    source: &str,
+    file_path: &Path,
+    strip_assertions: bool,
+    owner_name: &str,
+) -> Result<String, CompileError> {
+    let unit = prepare_source_with_frozen_outer(
+        source,
+        Some(file_path),
+        classifier_options_for(Some(file_path)),
+        Some(owner_name),
+    )?;
+    for diag in unit.diagnostics() {
+        if diag.severity == Severity::Warning {
+            eprintln!("{diag}");
+        }
+    }
+    let kernel = emitter::emit(&unit, strip_assertions)?;
+    Ok(codegen::emit_module_js(&kernel)?)
 }
 
 fn resolved_parametric_declarations(
@@ -190,6 +290,70 @@ fn resolved_parametric_declarations(
             == Some("type")
             && values.get(1).is_some_and(|head| head.as_list().is_some())
     })
+}
+
+fn direct_source_type_name(form: &lykn_lang::ast::sexpr::SExpr) -> Option<&str> {
+    let values = form.as_list()?;
+    if values
+        .first()
+        .and_then(lykn_lang::ast::sexpr::SExpr::as_form_head)
+        != Some("type")
+    {
+        return None;
+    }
+    let declaration_head = values.get(1)?;
+    declaration_head.as_atom().or_else(|| {
+        declaration_head
+            .as_list()
+            .and_then(|parts| parts.first())
+            .and_then(lykn_lang::ast::sexpr::SExpr::as_atom)
+    })
+}
+
+fn contains_user_macro_invocation(forms: &[lykn_lang::ast::sexpr::SExpr]) -> bool {
+    use lykn_lang::ast::sexpr::SExpr;
+
+    fn head_name(form: &SExpr) -> Option<&str> {
+        form.as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::as_atom)
+    }
+
+    fn macro_names(form: &SExpr, names: &mut std::collections::HashSet<String>) {
+        if head_name(form) == Some("macro")
+            && let Some(name) = form
+                .as_list()
+                .and_then(|values| values.get(1))
+                .and_then(SExpr::as_atom)
+        {
+            names.insert(name.to_owned());
+        }
+    }
+
+    fn contains_call(form: &SExpr, names: &std::collections::HashSet<String>) -> bool {
+        let Some(values) = form.as_list() else {
+            return false;
+        };
+        let Some(head) = values.first().and_then(SExpr::as_atom) else {
+            return values.iter().any(|value| contains_call(value, names));
+        };
+        if matches!(head, "quote" | "quasiquote" | "macro") {
+            return false;
+        }
+        names.contains(head)
+            || values
+                .iter()
+                .skip(1)
+                .any(|value| contains_call(value, names))
+    }
+
+    let mut names = std::collections::HashSet::new();
+    for form in forms {
+        macro_names(form, &mut names);
+    }
+    forms
+        .iter()
+        .any(|form| head_name(form) == Some("import-macros") || contains_call(form, &names))
 }
 
 /// Compile lykn source text through the full pipeline.
@@ -1832,5 +1996,100 @@ mod tests {
             check_strict(source, path)
                 .unwrap_or_else(|error| panic!("valid role control rejected: {source}: {error}"));
         }
+    }
+
+    #[test]
+    fn frozen_outer_profile_emits_freeze_only_for_the_selected_owner() {
+        let path = Path::new("frozen-outer.lykn");
+        let source = "(type Reading (Recorded :number measurement))";
+        check_strict_with_frozen_outer(source, path, "Reading")
+            .expect("a direct private monomorphic owner is eligible");
+
+        let javascript = compile_source_with_frozen_outer(source, path, false, "Reading")
+            .expect("profile compilation emits JavaScript");
+        assert!(
+            javascript.contains("ObjectFreeze0(adt_instance__gensym3)"),
+            "{javascript}"
+        );
+
+        let default = compile_source(source, Some(path), false, true)
+            .expect("the unprofiled route remains available");
+        assert!(!default.contains("Object.freeze(instance)"), "{default}");
+    }
+
+    #[test]
+    fn frozen_outer_profile_rejects_direct_and_aliased_outer_mutation() {
+        let path = Path::new("frozen-outer-write.lykn");
+        let cases = [
+            "(type Reading (Recorded :number measurement)) (set! Reading:Recorded 42)",
+            "(type Reading (Recorded :number measurement)) (bind reading (Reading:Recorded 42)) (bind alias reading) (set! alias:measurement 7)",
+            "(type Reading (Recorded :number measurement)) (bind reading (Reading:Recorded 42)) (Object:keys reading) (set! reading:measurement 7)",
+        ];
+        for source in cases {
+            let error = check_strict_with_frozen_outer(source, path, "Reading")
+                .expect_err("outer mutation must be rejected");
+            assert!(
+                error.to_string().contains("frozen-outer-v2 forbids writes"),
+                "unexpected diagnostic for {source}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn frozen_outer_profile_allows_nested_referent_mutation_and_rebinding() {
+        let path = Path::new("frozen-outer-controls.lykn");
+        let source = concat!(
+            "(type Reading (Recorded :object measurement)) ",
+            "(bind reading (Reading:Recorded (obj :grams 7))) ",
+            "(set! reading:measurement:grams 8) ",
+            "(bind alias reading) (Object:keys alias) ",
+            "(bind other (obj :other 9))"
+        );
+        check_strict_with_frozen_outer(source, path, "Reading")
+            .expect("nested referent writes and rebinding do not mutate the frozen outer");
+    }
+
+    #[test]
+    fn frozen_outer_profile_respects_namespace_aliases_and_lexical_shadowing() {
+        let path = Path::new("frozen-outer-identity.lykn");
+        let aliased_namespace = concat!(
+            "(type Reading (Recorded :number measurement)) ",
+            "(bind Reader Reading) (bind value (Reader:Recorded 1)) ",
+            "(set! Reader:Recorded 2)"
+        );
+        let error = check_strict_with_frozen_outer(aliased_namespace, path, "Reading")
+            .expect_err("an immutable namespace alias still identifies the selected owner");
+        assert!(error.to_string().contains("frozen-outer-v2 forbids writes"));
+
+        let shadowed_owner = concat!(
+            "(type Reading (Recorded :number measurement)) ",
+            "(func f :args (:number Reading) :body (set! Reading:measurement 4))"
+        );
+        check_strict_with_frozen_outer(shadowed_owner, path, "Reading")
+            .expect("a local parameter with the owner spelling shadows the namespace");
+    }
+
+    #[test]
+    fn frozen_outer_profile_rejects_macro_invocations_but_not_unused_definitions() {
+        let path = Path::new("frozen-outer-macros.lykn");
+        let invoked = concat!(
+            "(macro make-value () `(bind item (Reading:Recorded 3))) ",
+            "(type Reading (Recorded :number measurement)) (make-value)"
+        );
+        let error = check_strict_with_frozen_outer(invoked, path, "Reading")
+            .expect_err("macro-generated executable source is outside the profile proof");
+        assert!(
+            error
+                .to_string()
+                .contains("does not accept user macro invocations")
+        );
+
+        let unused =
+            reader::read("(macro unrelated () `42) (type Reading (Recorded :number measurement))")
+                .expect("unused macro source parses");
+        assert!(
+            !contains_user_macro_invocation(&unused),
+            "an unused macro definition is not an invocation"
+        );
     }
 }

@@ -1,0 +1,161 @@
+import { assertEquals, assertThrows, assertStringIncludes } from "jsr:@std/assert";
+import { lykn } from "lang/mod.js";
+import { resetGensym, resetMacros } from "lang/expander.js";
+import { compileLykn, run } from "browser/compiler.js";
+
+const PROFILE = Object.freeze({
+  adtProducerProfile: "frozen-outer-v2",
+  adtProducerOwner: "Reading",
+});
+const READING = "(type Reading (Value :number amount) Missing)";
+
+function assertProfileError(source, message, options = PROFILE) {
+  for (const compile of [lykn, compileLykn]) {
+    resetMacros();
+    assertThrows(() => compile(source, options), Error, message);
+  }
+}
+
+async function execute(compile, source, options = {}) {
+  resetMacros();
+  const directory = await Deno.makeTempDir({ prefix: "lykn-frozen-outer-" });
+  const outputPath = `${directory}/program.mjs`;
+  try {
+    await Deno.writeTextFile(outputPath, compile(source, options));
+    const result = await new Deno.Command(Deno.execPath(), {
+      args: ["run", "--no-config", "--cached-only", "--no-prompt", outputPath],
+      cwd: directory,
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    const stderr = new TextDecoder().decode(result.stderr);
+    if (result.code !== 0 || stderr.length !== 0) {
+      throw new Error(`emitted program failed (${result.code}): ${stderr}`);
+    }
+    return new TextDecoder().decode(result.stdout);
+  } finally {
+    await Deno.remove(directory, { recursive: true });
+  }
+}
+
+Deno.test("frozen outer profile freezes selected local fielded cases only", async () => {
+  const source = `${READING}
+    (bind reading (Reading:Value 23))
+    (bind descriptor (Object:get-own-property-descriptor reading "amount"))
+    (console:log (Object:is-frozen reading) descriptor:writable descriptor:configurable)
+    (console:log (Reflect:set reading "amount" 41) reading:amount)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source, PROFILE), "true false false\nfalse 23\n");
+  }
+});
+
+Deno.test("selected owner activates the nominal route without changing the default", () => {
+  const source = `${READING}
+    (bind reading (Reading:Value 23))`;
+  for (const compile of [lykn, compileLykn]) {
+    resetGensym();
+    const ordinary = compile(source);
+    resetGensym();
+    assertEquals(ordinary, compile(source, { strict: true, ignored: true }));
+    resetGensym();
+    const beforeProfile = compile(source);
+    resetGensym();
+    compile(source, PROFILE);
+    resetGensym();
+    assertEquals(beforeProfile, compile(source));
+    assertStringIncludes(compile(`${READING}`, PROFILE), "Object.freeze");
+  }
+});
+
+Deno.test("profile selection rejects invalid options and unsupported owners", () => {
+  const invalidOptions = [
+    { adtProducerProfile: "frozen-outer-v2" },
+    { adtProducerOwner: "Reading" },
+    { adtProducerProfile: "unknown", adtProducerOwner: "Reading" },
+    { ...PROFILE, extra: true },
+    { ...PROFILE, strict: false },
+  ];
+  for (const options of invalidOptions) {
+    for (const compile of [lykn, compileLykn]) {
+      resetMacros();
+      assertThrows(() => compile(READING, options), Error);
+    }
+  }
+  assertProfileError(
+    "(type (Option T) (Some :T value) None)",
+    "must be monomorphic",
+    { ...PROFILE, adtProducerOwner: "Option" },
+  );
+  assertProfileError("(type Other (Value :number amount) Missing)", "one unambiguous top-level local type");
+  assertProfileError(`${READING}\n${READING}`, "one unambiguous top-level local type");
+  assertProfileError(`${READING}\n(exports (type Reading))`, "cannot be publicly type-exported");
+  assertProfileError(`${READING}\n(export (type Reading (Value :number amount) Missing))`, "cannot be publicly type-exported");
+  assertProfileError(
+    "(macro define-reading () `(type Reading (Value :number amount) Missing))\n(define-reading)",
+    "one unambiguous top-level local type",
+  );
+  assertProfileError(
+    "(func local :args () :body (type Reading (Value :number amount) Missing))",
+    "one unambiguous top-level local type",
+  );
+});
+
+Deno.test("known direct outer writes through actual local aliases are rejected", () => {
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (set! reading:amount 24)`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23) alias reading)
+    (set! alias:amount 24)`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (let (alias reading) (set! alias:amount 24))`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23) alias reading)
+    (multi-set! ((alias:amount 24)))`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (func mutate :args () :body (set! reading:amount 24))`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (set-symbol! reading "amount" 24)`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (swap! reading identity)`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (multi-swap! ((reading identity)))`, "forbids direct writes");
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (Object:assign reading (obj :other true))
+    (set! reading:amount 24)`, "forbids direct writes");
+});
+
+Deno.test("shadowed and foreign roots plus nested referents remain writable", () => {
+  const source = `(type Reading (Value :object amount) Missing)
+    (bind reading (Reading:Value (obj :inner 23)))
+    (bind alias reading)
+    (let (alias reading) (set! alias:amount:inner 24))
+    (let (reading (obj :amount 7)) (set! reading:amount 8))
+    (func shadow :args (:any reading) :body (set! reading:amount 8))
+    (match (obj :grams 0) (alias (set! alias:grams 17)))
+    (try (throw "x") (catch alias (set! alias:grams 17)))
+    (bind foreign (obj :amount 1))
+    (set! foreign:amount 2)
+    (Object:assign reading (obj :extra true))`;
+  for (const compile of [lykn, compileLykn]) {
+    resetMacros();
+    compile(source, PROFILE);
+  }
+});
+
+Deno.test("browser run rejects compile-only producer options", () => {
+  assertThrows(() => run("(console:log 1)", PROFILE), Error, "compile-only");
+});
+
+Deno.test("profile writer checks fail closed for macro expansion", () => {
+  assertProfileError(`${READING}
+    (bind reading (Reading:Value 23))
+    (macro write-reading () \`(set! reading:amount 24))
+    (write-reading)`, "does not support macro calls");
+});

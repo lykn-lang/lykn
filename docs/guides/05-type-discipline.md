@@ -135,6 +135,15 @@ with `kind` properties and JSDoc `@typedef`. The constructor validates
 fields. Qualified patterns check the local owner and declared case; the
 visible `tag` field alone does not establish family membership.
 
+The private frozen-outer producer trial selects one local monomorphic
+owner at compile time. For example, `lykn compile reading.lykn
+--adt-producer-profile frozen-outer-v2 --adt-producer-owner Reading`
+emits the trial JavaScript on stdout. Keep it in a scratch output.
+The selected constructor freezes its case before returning it, in both
+checked and stripped builds. The compiler rejects a direct outer write
+it can trace to that producer. A field can still refer to a mutable
+object. Ordinary producer builds retain writable payload slots.
+
 **See also**: `01-core-idioms.md` ID-30, `02-api-design.md` ID-11
 
 ---

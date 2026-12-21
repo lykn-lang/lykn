@@ -1,6 +1,7 @@
 import { read } from 'lang/reader.js';
 import { expand } from 'lang/expander.js';
 import { compile } from 'lang/compiler.js';
+import { normalizeCompileOptions } from 'lang/compile-options.js';
 
 /**
  * Compile lykn source to JavaScript string.
@@ -11,8 +12,9 @@ import { compile } from 'lang/compiler.js';
  * @param {{ strict?: boolean }} [options] - `strict` defaults to `true`
  * @returns {string} JavaScript source text
  */
-export function compileLykn(source, { strict = true } = {}) {
-  return compile(expand(read(source), { strict }));
+export function compileLykn(source, options = {}) {
+  const context = normalizeCompileOptions(options);
+  return compile(expand(read(source), context));
 }
 
 /**
@@ -21,7 +23,11 @@ export function compileLykn(source, { strict = true } = {}) {
  * @param {{ strict?: boolean }} [options] - `strict` defaults to `true`
  * @returns {*} result of eval
  */
-export function run(source, { strict = true } = {}) {
+export function run(source, options = {}) {
+  if (Object.hasOwn(options, 'adtProducerProfile') || Object.hasOwn(options, 'adtProducerOwner')) {
+    throw new TypeError('ADT producer profiles are compile-only options');
+  }
+  const { strict = true } = options;
   const js = compileLykn(source, { strict });
   return (0, eval)(js);
 }

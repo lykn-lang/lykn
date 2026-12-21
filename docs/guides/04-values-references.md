@@ -94,14 +94,16 @@ are objects. Use explicit checks with `=` and `Array:isArray`.
 
 **Status**: ELIMINATED BY LANGUAGE DESIGN
 
-**Summary**: In JavaScript, `const` freezes the binding but not the
-value — one of the most common JS misconceptions.
+**Summary**: `bind` keeps a name bound to the same value. Writes through
+object references depend on the object's own properties and on any
+producer guarantees the compiler can establish.
 
-lykn eliminates this confusion: `bind` produces `const`, and the
-surface language provides no way to mutate the underlying value. For
-objects, use `assoc`/`dissoc` to create new copies. For values that
-genuinely need to change, use `cell`. There is no silent mutation path
-in surface lykn — every mutation site is marked with `!`.
+Use `assoc` or `dissoc` to form a new plain object, or a `cell` to track
+a changing value. For a case from the frozen-outer producer trial,
+reconstruct through the original constructor to replace a field. Aliases
+to mutable objects stored in those fields can still change those objects.
+See ID-03 in [the type discipline guide](05-type-discipline.md#id-03-use-type-for-algebraic-data-types)
+for the producer selection and its scope.
 
 **See also**: `01-core-idioms.md` ID-14
 

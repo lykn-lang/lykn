@@ -2033,13 +2033,13 @@ export function emitTypeMacro(args, {
 
   const owner = typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts, ownerScope);
   const activeOutput = () => emitNominalNamespace(typeName, constructors, generatedNames,
-    fieldChecksByConstructor);
+    fieldChecksByConstructor, typeContext?.isFrozenProducerOwner?.(owner) ?? false);
   typeContext.recordEmission?.(owner, forms, activeOutput);
   if (forms.length === 1) return forms[0];
   return forms;
 }
 
-function emitNominalNamespace(typeName, constructors, generatedNames, fieldChecksByConstructor = new Map()) {
+function emitNominalNamespace(typeName, constructors, generatedNames, fieldChecksByConstructor = new Map(), freezeFieldedCases = false) {
   const freshName = (hint) => generatedNames?.next?.(hint) ?? gensym(hint);
   const ownerToken = freshName("adtOwner");
   const brandKey = freshName("adtBrandKey");
@@ -2104,7 +2104,7 @@ function emitNominalNamespace(typeName, constructors, generatedNames, fieldCheck
       const caseValue = freshName("adtConstructor");
       const params = fields.map((field) => field.name);
       const checks = fieldChecksByConstructor.get(ctor) ?? [];
-      const instance = makeInstance(caseName, fields, false);
+      const instance = makeInstance(caseName, fields, freezeFieldedCases);
       const fnBody = [...checks, array(sym("return"), instance)];
       namespaceEntries.push(array(sym("const"), caseValue,
         array(sym("lambda"), array(...params), ...fnBody)));

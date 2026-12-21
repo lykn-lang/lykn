@@ -89,6 +89,7 @@ pub(super) struct LocalTypes {
     by_ordinal: HashMap<usize, DeclarationId>,
     active_declarations: HashSet<DeclarationId>,
     public_exports: HashSet<DeclarationId>,
+    frozen_outer_declarations: HashSet<DeclarationId>,
     pub(super) generic_graph: Option<GenericTypeGraph>,
 }
 
@@ -100,6 +101,7 @@ impl Default for LocalTypes {
             by_ordinal: HashMap::new(),
             active_declarations: HashSet::new(),
             public_exports: HashSet::new(),
+            frozen_outer_declarations: HashSet::new(),
             generic_graph: None,
         }
     }
@@ -747,6 +749,37 @@ impl LocalTypes {
             return false;
         }
         self.active_declarations.insert(owner.declaration.clone())
+    }
+
+    /// Select one exact private owner for the frozen-outer producer profile.
+    pub(super) fn activate_frozen_outer_owner(
+        &mut self,
+        owner: &OwnerRef,
+        forms: &[SurfaceForm],
+    ) -> bool {
+        if !Arc::ptr_eq(&self.unit, &owner.unit)
+            || self
+                .declarations
+                .get(&owner.declaration)
+                .is_none_or(|declaration| {
+                    declaration.owner != *owner
+                        || self
+                            .declaration_at_forms(forms, declaration.source_ordinal)
+                            .is_none_or(|view| view.inline_export)
+                })
+        {
+            return false;
+        }
+        self.activate_private_owner(owner, forms);
+        self.frozen_outer_declarations
+            .insert(owner.declaration.clone());
+        true
+    }
+
+    pub(super) fn is_frozen_outer_at(&self, source_ordinal: usize) -> bool {
+        self.by_ordinal
+            .get(&source_ordinal)
+            .is_some_and(|id| self.frozen_outer_declarations.contains(id))
     }
 
     pub(super) fn mark_public_export(&mut self, owner: &OwnerRef) -> bool {

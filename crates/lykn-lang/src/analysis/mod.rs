@@ -94,6 +94,10 @@ impl AnalyzedUnit {
         self.local_types.is_active_at(source_ordinal)
     }
 
+    pub(crate) fn frozen_outer_type_at(&self, source_ordinal: usize) -> bool {
+        self.local_types.is_frozen_outer_at(source_ordinal)
+    }
+
     pub(crate) fn public_local_type_at(&self, source_ordinal: usize) -> bool {
         self.local_types.is_public_export_at(source_ordinal)
     }
@@ -252,7 +256,7 @@ impl std::error::Error for AnalysisFailure {}
 /// let _ = emitter::emit(&forms, &registry, false);
 /// ```
 pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, false)
+    analyze_inner(forms, false, None)
 }
 
 /// Analyze forms classified from a strict `.lykn` Source unit.
@@ -267,14 +271,27 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
 /// Returns all analysis diagnostics, including unknown qualified cases,
 /// zero-field case calls, and fixed-arity mismatches.
 pub fn analyze_strict_source(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true)
+    analyze_inner(forms, true, None)
+}
+
+/// Analyze strict Source with one exact private monomorphic owner selected for
+/// the experimental frozen-outer producer profile.
+///
+/// The selected owner is activated even when Source has no qualified use of
+/// it. Public and parametric owners are rejected by analysis.
+pub fn analyze_strict_source_with_frozen_outer(
+    forms: Vec<SurfaceForm>,
+    owner_name: &str,
+) -> Result<AnalyzedUnit, AnalysisFailure> {
+    analyze_inner(forms, true, Some(owner_name))
 }
 
 fn analyze_inner(
     forms: Vec<SurfaceForm>,
     strict_source: bool,
+    frozen_outer_owner: Option<&str>,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    let mut collected = collect_analysis_inputs(&forms, strict_source);
+    let mut collected = collect_analysis_inputs(&forms, strict_source, frozen_outer_owner);
     if strict_source {
         collected.diagnostics.extend(parametric_construction::check(
             &forms,
@@ -282,9 +299,26 @@ fn analyze_inner(
             &collected.lexical_owners,
         ));
     }
-    let mut match_observations = match_subject::observe_forms(&forms, &collected)
-        .into_iter()
-        .peekable();
+    let (observations, profile_diagnostics) = frozen_outer_owner
+        .and_then(|owner_name| {
+            forms.iter().enumerate().find_map(|(ordinal, _)| {
+                let declaration = collected
+                    .local_types
+                    .declaration_at_forms(&forms, ordinal)?;
+                if declaration.name != owner_name
+                    || !collected.local_types.is_frozen_outer_at(ordinal)
+                {
+                    return None;
+                }
+                let owner = collected.local_types.owner_at(ordinal)?;
+                Some(match_subject::observe_forms_with_frozen_owner(
+                    &forms, &collected, &owner, owner_name,
+                ))
+            })
+        })
+        .unwrap_or_else(|| (match_subject::observe_forms(&forms, &collected), Vec::new()));
+    collected.diagnostics.extend(profile_diagnostics);
+    let mut match_observations = observations.into_iter().peekable();
 
     // Phase 2: Checks + scope tracking
     for (source_ordinal, form) in forms.iter().enumerate() {
@@ -368,7 +402,11 @@ struct CollectedAnalysisInputs {
     lexical_owners: LexicalOwners,
 }
 
-fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> CollectedAnalysisInputs {
+fn collect_analysis_inputs(
+    forms: &[SurfaceForm],
+    strict_source: bool,
+    frozen_outer_owner: Option<&str>,
+) -> CollectedAnalysisInputs {
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
     let mut local_types = LocalTypes::default();
@@ -428,6 +466,14 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
         &mut local_types,
         &lexical_owners,
     ));
+    if let Some(owner_name) = frozen_outer_owner {
+        diagnostics.extend(select_frozen_outer_owner(
+            forms,
+            owner_name,
+            &mut local_types,
+            &lexical_owners,
+        ));
+    }
 
     // Preserve full owner metadata for activated declarations while omitting
     // their legacy flat constructor projection. All other lanes continue to
@@ -508,6 +554,88 @@ fn collect_analysis_inputs(forms: &[SurfaceForm], strict_source: bool) -> Collec
         local_types,
         lexical_owners,
     }
+}
+
+fn select_frozen_outer_owner(
+    forms: &[SurfaceForm],
+    owner_name: &str,
+    local_types: &mut LocalTypes,
+    lexical_owners: &LexicalOwners,
+) -> Vec<Diagnostic> {
+    let candidates = forms
+        .iter()
+        .enumerate()
+        .filter_map(|(ordinal, _)| {
+            let declaration = local_types.declaration_at_forms(forms, ordinal)?;
+            (declaration.name == owner_name)
+                .then(|| (ordinal, declaration, local_types.owner_at(ordinal)))
+        })
+        .collect::<Vec<_>>();
+    let fallback_span = candidates
+        .first()
+        .map_or_else(Span::default, |(_, declaration, _)| declaration.name_span);
+    let error = |message: String, span| Diagnostic {
+        severity: Severity::Error,
+        message,
+        span,
+        suggestion: None,
+    };
+    let [(ordinal, declaration, Some(owner))] = candidates.as_slice() else {
+        return vec![error(
+            if candidates.is_empty() {
+                format!(
+                    "frozen-outer-v2 owner `{owner_name}` is not a direct local type declaration"
+                )
+            } else {
+                format!("frozen-outer-v2 owner `{owner_name}` is ambiguous")
+            },
+            fallback_span,
+        )];
+    };
+    if !declaration.parameters.is_empty() {
+        return vec![error(
+            format!("frozen-outer-v2 owner `{owner_name}` must be monomorphic"),
+            declaration.name_span,
+        )];
+    }
+    if declaration.inline_export || local_types.is_public_export_at(*ordinal) {
+        return vec![error(
+            format!("frozen-outer-v2 owner `{owner_name}` cannot be publicly exported"),
+            declaration.name_span,
+        )];
+    }
+    let escapes_through_export = forms.iter().any(|form| {
+        let SurfaceForm::Exports { names, .. } = form else {
+            return false;
+        };
+        names.iter().any(|exported| {
+            let Some(name) = exported.as_atom() else {
+                return false;
+            };
+            name == owner_name && lexical_owners.root_binding(name).is_none()
+                || lexical_owners
+                    .root_binding(name)
+                    .and_then(|(_, _, alias_owner)| alias_owner)
+                    .is_some_and(|alias_owner| alias_owner == owner)
+        })
+    });
+    if escapes_through_export {
+        return vec![error(
+            format!(
+                "frozen-outer-v2 owner `{owner_name}` cannot escape through a public value export"
+            ),
+            declaration.name_span,
+        )];
+    }
+    if !local_types.activate_frozen_outer_owner(owner, forms) {
+        return vec![error(
+            format!(
+                "frozen-outer-v2 owner `{owner_name}` could not be selected as a private local type"
+            ),
+            declaration.name_span,
+        )];
+    }
+    Vec::new()
 }
 
 fn resolve_public_type_exports(
@@ -2543,7 +2671,7 @@ mod tests {
             },
         )
         .expect("alias source classifies");
-        let collected = collect_analysis_inputs(&forms, true);
+        let collected = collect_analysis_inputs(&forms, true, None);
         let (alias_ordinal, alias_span, owner) = collected
             .lexical_owners
             .root_binding("Text")

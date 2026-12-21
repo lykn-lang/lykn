@@ -1,4 +1,4 @@
-use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand, ValueEnum};
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::IsTerminal;
@@ -22,6 +22,17 @@ use lykn_cli::dist;
 struct Cli {
     #[command(subcommand)]
     command: Commands,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+enum AdtProducerProfile {
+    FrozenOuterV2,
+}
+
+#[derive(Clone, Debug)]
+struct AdtProducerSelection {
+    profile: Option<AdtProducerProfile>,
+    owner: Option<String>,
 }
 
 /// Options stop at FILE: even recognized flags after it belong to the program.
@@ -157,6 +168,12 @@ enum Commands {
     Check {
         /// Files to check
         files: Vec<PathBuf>,
+        /// Opt into an experimental ADT producer profile
+        #[arg(long, value_enum)]
+        adt_producer_profile: Option<AdtProducerProfile>,
+        /// Exact direct local type owner selected by the producer profile
+        #[arg(long)]
+        adt_producer_owner: Option<String>,
     },
     /// Compile .lykn to JavaScript
     Compile {
@@ -184,6 +201,12 @@ enum Commands {
         /// surface `.lykn`; the sanctioned per-form escape is `(kernel:… )`.
         #[arg(long)]
         no_strict: bool,
+        /// Opt into an experimental ADT producer profile
+        #[arg(long, value_enum)]
+        adt_producer_profile: Option<AdtProducerProfile>,
+        /// Exact direct local type owner selected by the producer profile
+        #[arg(long)]
+        adt_producer_owner: Option<String>,
     },
     /// Run a .lykn or .js file
     Run(Box<RunArgs>),
@@ -369,7 +392,17 @@ fn dispatch(
     catalogue: &CommandCatalogue,
 ) -> ! {
     match cli.command {
-        Commands::Check { files } => cmd_check(&files),
+        Commands::Check {
+            files,
+            adt_producer_profile,
+            adt_producer_owner,
+        } => cmd_check(
+            &files,
+            AdtProducerSelection {
+                profile: adt_producer_profile,
+                owner: adt_producer_owner,
+            },
+        ),
         Commands::Compile {
             file,
             output,
@@ -377,6 +410,8 @@ fn dispatch(
             kernel_json,
             source_context_path,
             no_strict,
+            adt_producer_profile,
+            adt_producer_owner,
         } => cmd_compile(
             &file,
             output.as_deref(),
@@ -384,6 +419,10 @@ fn dispatch(
             kernel_json,
             source_context_path.as_deref(),
             no_strict,
+            AdtProducerSelection {
+                profile: adt_producer_profile,
+                owner: adt_producer_owner,
+            },
         ),
         Commands::Run(run) => cmd_run(&run),
         Commands::Build { browser, npm, dist } => cmd_build(browser, npm, dist),
@@ -574,9 +613,20 @@ fn parse_core_only(argv: &[OsString], catalogue: &CommandCatalogue) -> Cli {
     }
 }
 
-fn cmd_check(files: &[PathBuf]) {
+fn cmd_check(files: &[PathBuf], selection: AdtProducerSelection) {
+    let selected_owner = match resolve_adt_producer_owner(selection) {
+        Ok(owner) => owner,
+        Err(message) => {
+            eprintln!("error: {message}");
+            process::exit(1);
+        }
+    };
     if files.is_empty() {
         eprintln!("Usage: lykn check <file.lykn>");
+        process::exit(1);
+    }
+    if selected_owner.is_some() && files.len() != 1 {
+        eprintln!("error: frozen-outer-v2 check requires exactly one source file");
         process::exit(1);
     }
 
@@ -593,7 +643,11 @@ fn cmd_check(files: &[PathBuf]) {
             Ok(exprs) => {
                 // DD-58 strict validation for `.lykn` surface files (`.lyk`
                 // exempt): reject bare kernel-only declaration forms.
-                if let Err(e) = compile::check_strict(&source, path) {
+                let checked = selected_owner.as_deref().map_or_else(
+                    || compile::check_strict(&source, path),
+                    |owner_name| compile::check_strict_with_frozen_outer(&source, path, owner_name),
+                );
+                if let Err(e) = checked {
                     eprintln!("{}: error: {e}", path.display());
                     process::exit(1);
                 }
@@ -618,6 +672,22 @@ fn cmd_check(files: &[PathBuf]) {
     }
 }
 
+fn resolve_adt_producer_owner(selection: AdtProducerSelection) -> Result<Option<String>, String> {
+    match (selection.profile, selection.owner) {
+        (None, None) => Ok(None),
+        (Some(AdtProducerProfile::FrozenOuterV2), Some(owner)) if !owner.trim().is_empty() => {
+            Ok(Some(owner))
+        }
+        (Some(AdtProducerProfile::FrozenOuterV2), Some(_)) => {
+            Err("frozen-outer-v2 requires a non-empty --adt-producer-owner".to_owned())
+        }
+        (Some(AdtProducerProfile::FrozenOuterV2), None) => {
+            Err("--adt-producer-profile requires --adt-producer-owner".to_owned())
+        }
+        (None, Some(_)) => Err("--adt-producer-owner requires --adt-producer-profile".to_owned()),
+    }
+}
+
 fn cmd_compile(
     file: &std::path::Path,
     output: Option<&std::path::Path>,
@@ -625,6 +695,7 @@ fn cmd_compile(
     kernel_json: bool,
     source_context_path: Option<&std::path::Path>,
     no_strict: bool,
+    selection: AdtProducerSelection,
 ) {
     // Synthetic-path routing for --source-context-path.
     //
@@ -645,6 +716,47 @@ fn cmd_compile(
         Some(ctx) => ctx.join("__compileBoth__.lykn"),
         None => file.to_path_buf(),
     };
+
+    let selected_owner = match resolve_adt_producer_owner(selection) {
+        Ok(owner) => owner,
+        Err(message) => {
+            eprintln!("error: {message}");
+            process::exit(1);
+        }
+    };
+    if let Some(owner_name) = selected_owner.as_deref() {
+        if output.is_some() || kernel_json || no_strict {
+            eprintln!(
+                "error: frozen-outer-v2 compile requires strict JavaScript output to stdout; -o, --kernel-json, and --no-strict are unsupported"
+            );
+            process::exit(1);
+        }
+        let source = match std::fs::read_to_string(file) {
+            Ok(source) => source,
+            Err(error) => {
+                eprintln!("error reading {}: {error}", file.display());
+                process::exit(1);
+            }
+        };
+        match compile::compile_source_with_frozen_outer(
+            &source,
+            &resolve_path,
+            strip_assertions,
+            owner_name,
+        ) {
+            Ok(javascript) => {
+                if std::io::stdout().is_terminal() {
+                    eprintln!("note: frozen-outer-v2 compiled output is going to stdout");
+                }
+                print!("{javascript}");
+            }
+            Err(error) => {
+                eprintln!("{error}");
+                process::exit(1);
+            }
+        }
+        process::exit(0);
+    }
 
     if let Some(out_path) = output {
         let source = match std::fs::read_to_string(file) {
@@ -1433,6 +1545,42 @@ esbuild.stop();
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+
+    #[test]
+    fn frozen_outer_cli_options_require_the_explicit_profile_and_owner_pair() {
+        let parsed = Cli::try_parse_from([
+            "lykn",
+            "check",
+            "source.lykn",
+            "--adt-producer-profile",
+            "frozen-outer-v2",
+            "--adt-producer-owner",
+            "Reading",
+        ])
+        .expect("the documented check spelling parses");
+        let Commands::Check {
+            adt_producer_profile,
+            adt_producer_owner,
+            ..
+        } = parsed.command
+        else {
+            panic!("expected check command");
+        };
+        assert_eq!(
+            resolve_adt_producer_owner(AdtProducerSelection {
+                profile: adt_producer_profile,
+                owner: adt_producer_owner,
+            }),
+            Ok(Some("Reading".to_owned()))
+        );
+        assert!(
+            resolve_adt_producer_owner(AdtProducerSelection {
+                profile: Some(AdtProducerProfile::FrozenOuterV2),
+                owner: None,
+            })
+            .is_err()
+        );
+    }
 
     #[test]
     fn core_only_command_build_clears_external_parser_and_setting() {

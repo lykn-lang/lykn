@@ -72,6 +72,11 @@ pub(super) struct MatchObservation {
 #[derive(Clone, Debug, Default)]
 pub(super) struct ProducerScope {
     shadowed: HashSet<String>,
+    namespace_aliases: Rc<RefCell<std::collections::HashMap<String, OwnerRef>>>,
+    frozen_instance_bindings: Rc<RefCell<std::collections::HashMap<String, OwnerRef>>>,
+    frozen_profile_owner: Option<OwnerRef>,
+    frozen_profile_owner_name: Option<String>,
+    frozen_profile_diagnostics: Rc<RefCell<Vec<crate::diagnostics::Diagnostic>>>,
     explicit_any_formals: HashSet<String>,
     producer_bindings: std::collections::HashMap<String, ProducerBindingId>,
     producer_facts: std::collections::HashMap<ProducerBindingId, ProducerFact>,
@@ -108,6 +113,7 @@ enum ValueOriginId {
 struct ProducerCaseFact {
     case: CaseRef,
     singleton: bool,
+    is_instance: bool,
     source_origins: HashSet<ValueOriginId>,
 }
 
@@ -160,12 +166,13 @@ impl ValueOrigins {
 }
 
 impl ProducerFact {
-    fn single(token: ValueOriginId, case: CaseRef, singleton: bool) -> Self {
+    fn single(token: ValueOriginId, case: CaseRef, singleton: bool, is_instance: bool) -> Self {
         Self {
             token: token.clone(),
             cases: vec![ProducerCaseFact {
                 case,
                 singleton,
+                is_instance,
                 source_origins: HashSet::from([token]),
             }],
         }
@@ -190,6 +197,7 @@ impl ProducerFact {
                     .iter_mut()
                     .find(|existing| existing.case == branch_case.case)
                 {
+                    existing.is_instance &= branch_case.is_instance;
                     existing.source_origins.insert(fact.token.clone());
                     existing
                         .source_origins
@@ -200,6 +208,7 @@ impl ProducerFact {
                     cases.push(ProducerCaseFact {
                         case: branch_case.case.clone(),
                         singleton: branch_case.singleton,
+                        is_instance: branch_case.is_instance,
                         source_origins,
                     });
                 }
@@ -216,12 +225,81 @@ impl ProducerFact {
     }
 }
 
+fn observe_frozen_outer_write(
+    target: &SExpr,
+    scope: &ProducerScope,
+    span: crate::reader::source_loc::Span,
+    direct_property_write: bool,
+) {
+    let Some(owner) = scope.frozen_profile_owner.as_ref() else {
+        return;
+    };
+    let Some(target_name) = target.as_atom() else {
+        return;
+    };
+    let parts = target_name.split(':').collect::<Vec<_>>();
+    let (root, direct_member) = if direct_property_write {
+        (target_name, true)
+    } else if parts.len() == 2 {
+        (parts[0], true)
+    } else {
+        return;
+    };
+    if !direct_member {
+        return;
+    }
+    let namespace_receiver = scope
+        .frozen_profile_owner_name
+        .as_deref()
+        .is_some_and(|owner_name| owner_name == root && !scope.shadowed.contains(root))
+        || scope
+            .namespace_aliases
+            .borrow()
+            .get(root)
+            .is_some_and(|alias_owner| alias_owner == owner);
+    let instance_receiver = scope
+        .frozen_instance_bindings
+        .borrow()
+        .get(root)
+        .is_some_and(|instance_owner| instance_owner == owner)
+        || scope.producer_fact(root).is_some_and(|fact| {
+            fact.cases.iter().any(|producer_case| {
+                producer_case.case.owner == *owner && producer_case.is_instance
+            })
+        });
+    if namespace_receiver || instance_receiver {
+        let owner_name = scope
+            .frozen_profile_owner_name
+            .as_deref()
+            .unwrap_or("selected owner");
+        let message = if namespace_receiver {
+            format!("frozen-outer-v2 forbids writes to the selected `{owner_name}` owner namespace")
+        } else {
+            format!("frozen-outer-v2 forbids writes to a `{owner_name}` constructor value")
+        };
+        let diagnostic = crate::diagnostics::Diagnostic {
+            severity: crate::diagnostics::Severity::Error,
+            message,
+            span,
+            suggestion: Some(
+                "construct a new value instead of mutating the frozen producer".into(),
+            ),
+        };
+        let mut diagnostics = scope.frozen_profile_diagnostics.borrow_mut();
+        if !diagnostics.contains(&diagnostic) {
+            diagnostics.push(diagnostic);
+        }
+    }
+}
+
 impl ProducerScope {
     pub(super) fn shadow(&mut self, name: impl Into<String>) {
         let name = name.into();
         self.explicit_any_formals.remove(&name);
         self.capture_origins.remove(&name);
         self.pending_captures.remove(&name);
+        self.namespace_aliases.borrow_mut().remove(&name);
+        self.frozen_instance_bindings.borrow_mut().remove(&name);
         if let Some(binding) = self.producer_bindings.remove(&name) {
             self.producer_facts.remove(&binding);
         }
@@ -344,6 +422,9 @@ impl ProducerScope {
 
     fn fork_branch(&self) -> Self {
         let mut branch = self.clone();
+        branch.namespace_aliases = Rc::new(RefCell::new(self.namespace_aliases.borrow().clone()));
+        branch.frozen_instance_bindings =
+            Rc::new(RefCell::new(self.frozen_instance_bindings.borrow().clone()));
         branch.invalidated_value_origins = Rc::new(RefCell::new(
             self.invalidated_value_origins.borrow().clone(),
         ));
@@ -577,8 +658,29 @@ pub(super) fn observe_forms(
     forms: &[SurfaceForm],
     collected: &CollectedAnalysisInputs,
 ) -> Vec<MatchObservation> {
+    observe_forms_inner(forms, collected, None).0
+}
+
+pub(super) fn observe_forms_with_frozen_owner(
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+    owner: &OwnerRef,
+    owner_name: &str,
+) -> (Vec<MatchObservation>, Vec<crate::diagnostics::Diagnostic>) {
+    observe_forms_inner(forms, collected, Some((owner, owner_name)))
+}
+
+fn observe_forms_inner(
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+    frozen_owner: Option<(&OwnerRef, &str)>,
+) -> (Vec<MatchObservation>, Vec<crate::diagnostics::Diagnostic>) {
     let mut observations = Vec::new();
     let mut module_scope = ProducerScope::default();
+    if let Some((owner, owner_name)) = frozen_owner {
+        module_scope.frozen_profile_owner = Some(owner.clone());
+        module_scope.frozen_profile_owner_name = Some(owner_name.to_owned());
+    }
     for form in forms {
         shadow_surface_declaration(form, &mut module_scope);
     }
@@ -646,7 +748,8 @@ pub(super) fn observe_forms(
             }
         }
     }
-    observations
+    let diagnostics = module_scope.frozen_profile_diagnostics.borrow().clone();
+    (observations, diagnostics)
 }
 
 fn surface_binding_is_visited(form: &SurfaceForm) -> bool {
@@ -962,8 +1065,9 @@ fn visit_surface(
             target,
             func,
             extra_args,
-            ..
+            span,
         } => {
+            observe_frozen_outer_write(target, scope, *span, false);
             path.push(1);
             visit_expr(
                 target,
@@ -1008,8 +1112,9 @@ fn visit_surface(
                 path.truncate(path.len().saturating_sub(2));
             }
         }
-        SurfaceForm::MultiSet { clauses, .. } => {
+        SurfaceForm::MultiSet { clauses, span } => {
             for (index, (target, value)) in clauses.iter().enumerate() {
+                observe_frozen_outer_write(target, scope, *span, false);
                 for (offset, expr) in [target, value].into_iter().enumerate() {
                     path.extend([index, offset]);
                     visit_expr(
@@ -1029,8 +1134,9 @@ fn visit_surface(
                 }
             }
         }
-        SurfaceForm::MultiSwap { clauses, .. } => {
+        SurfaceForm::MultiSwap { clauses, span } => {
             for (index, (target, func, extra)) in clauses.iter().enumerate() {
+                observe_frozen_outer_write(target, scope, *span, false);
                 for (offset, expr) in [target, func].into_iter().enumerate() {
                     path.extend([index, offset]);
                     visit_expr(
@@ -1076,6 +1182,9 @@ fn visit_surface(
         | SurfaceForm::Conj {
             arr: target, value, ..
         } => {
+            if let SurfaceForm::Set { span, .. } = form {
+                observe_frozen_outer_write(target, scope, *span, false);
+            }
             path.push(1);
             visit_expr(
                 target,
@@ -1107,8 +1216,12 @@ fn visit_surface(
             }
         }
         SurfaceForm::SetSymbol {
-            obj, key, value, ..
+            obj,
+            key,
+            value,
+            span,
         } => {
+            observe_frozen_outer_write(obj, scope, *span, true);
             path.push(1);
             visit_expr(
                 obj,
@@ -2769,6 +2882,10 @@ fn observe_raw_default_assignment(expression: &SExpr, scope: &ProducerScope) {
 fn invalidate_assignment_target(target: &SExpr, scope: &ProducerScope) {
     let names = target.as_atom().map(str::to_owned).into_iter();
     for name in names {
+        if !name.contains(':') {
+            scope.frozen_instance_bindings.borrow_mut().remove(&name);
+            scope.namespace_aliases.borrow_mut().remove(&name);
+        }
         if !scope.shadowed.contains(&name) {
             scope.invalidate_producer(name);
         }
@@ -2897,6 +3014,39 @@ fn introduce_value_binding(
         introduce_raw_pattern(pattern, scope);
         return;
     };
+    let namespace_alias = value.as_atom().and_then(|source_name| {
+        if let Some(owner) = scope.namespace_aliases.borrow().get(source_name) {
+            return Some(owner.clone());
+        }
+        if scope.shadowed.contains(source_name) {
+            return None;
+        }
+        scope
+            .frozen_profile_owner_name
+            .as_deref()
+            .filter(|owner_name| *owner_name == source_name)
+            .and_then(|_| scope.frozen_profile_owner.clone())
+    });
+    let frozen_instance_alias = value
+        .as_atom()
+        .and_then(|source_name| {
+            scope
+                .frozen_instance_bindings
+                .borrow()
+                .get(source_name)
+                .cloned()
+        })
+        .or_else(|| {
+            let owner = scope.frozen_profile_owner.as_ref()?;
+            candidate.as_ref().and_then(|fact| {
+                fact.cases
+                    .iter()
+                    .any(|producer_case| {
+                        producer_case.case.owner == *owner && producer_case.is_instance
+                    })
+                    .then(|| owner.clone())
+            })
+        });
     let captured_forward = scope
         .pending_captures
         .get(name)
@@ -2908,6 +3058,18 @@ fn introduce_value_binding(
         scope.expire_origins(origins);
     }
     introduce_raw_pattern(pattern, scope);
+    if let Some(owner) = namespace_alias {
+        scope
+            .namespace_aliases
+            .borrow_mut()
+            .insert(name.to_owned(), owner);
+    }
+    if let Some(owner) = frozen_instance_alias {
+        scope
+            .frozen_instance_bindings
+            .borrow_mut()
+            .insert(name.to_owned(), owner);
+    }
     if let Some(candidate) = candidate {
         if captured_forward {
             scope.expire_fact(&candidate);
@@ -2954,13 +3116,14 @@ fn producer_fact_for_value(
             ValueOriginId::Qualified(occurrence),
             case.clone(),
             false,
+            true,
         ));
     }
     if let Some(occurrence) = value.qualified_call_id()
         && let Some(case) = collected.lexical_owners.qualified_value_case(occurrence)
     {
         let origin = scope.singleton_origin(occurrence, case);
-        return Some(ProducerFact::single(origin, case.clone(), true));
+        return Some(ProducerFact::single(origin, case.clone(), true, false));
     }
     None
 }
@@ -2986,6 +3149,7 @@ fn origin_fact_for_value(
             ValueOriginId::Qualified(occurrence),
             case.clone(),
             false,
+            true,
         )));
     }
     if let Some(occurrence) = value.qualified_call_id()
@@ -2996,6 +3160,7 @@ fn origin_fact_for_value(
             scope.singleton_origin(occurrence, case),
             case.clone(),
             true,
+            false,
         )));
     }
     None
@@ -3035,8 +3200,12 @@ fn expire_escaped_argument(
         && let Some(case) = collected.lexical_owners.qualified_value_case(occurrence)
         && safe_singleton_case(case, forms, collected)
     {
-        let fact =
-            ProducerFact::single(scope.singleton_origin(occurrence, case), case.clone(), true);
+        let fact = ProducerFact::single(
+            scope.singleton_origin(occurrence, case),
+            case.clone(),
+            true,
+            false,
+        );
         scope.expire_fact(&fact);
         return;
     }

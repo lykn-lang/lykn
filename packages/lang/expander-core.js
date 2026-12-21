@@ -3143,6 +3143,273 @@ function directTypeForm(form, bindings) {
     head.binding !== "ref" && !bindings.has("type");
 }
 
+function validateProducerSelection(forms, profile, ownerName) {
+  if (profile === undefined && ownerName === undefined) return null;
+  if (profile !== "frozen-outer-v2" || typeof ownerName !== "string" || ownerName.length === 0) {
+    throw new TypeError("invalid ADT producer profile selection");
+  }
+  const bindings = new Set();
+  const matches = [];
+  const normalized = toJsIdentifier(ownerName);
+  let normalizedCollision = false;
+  const exportsSelectedOwner = forms.some((form) => {
+    const head = form?.type === "list" ? form.values[0]?.value : null;
+    const entries = head === "exports" ? form.values.slice(1)
+      : head === "export" ? form.values.slice(1, 2)
+      : [];
+    return entries.some((entry) => {
+      if (entry?.type !== "list" || entry.values[0]?.value !== "type") return false;
+      const declaration = entry.values[1];
+      const name = declaration?.type === "list" ? declaration.values[0]?.value : declaration?.value;
+      return name === ownerName;
+    });
+  });
+  if (exportsSelectedOwner) {
+    throw new Error(`frozen ADT producer owner '${ownerName}' cannot be publicly type-exported`);
+  }
+  for (const form of forms) {
+    const isType = directTypeForm(form, bindings);
+    if (isType) {
+      const head = form.values[1];
+      const nameNode = head?.type === "list" ? head.values[0] : head;
+      const name = parametricName(nameNode, "head");
+      if (name === ownerName) matches.push({ form, head });
+      else if (toJsIdentifier(name) === normalized) normalizedCollision = true;
+    }
+    if (!isType || form.values[1]?.type !== "list") {
+      for (const site of enclosingDeclarationSites(form, bindings)) bindings.add(site.name);
+    }
+  }
+  if (matches.length !== 1 || normalizedCollision) {
+    throw new Error(`frozen ADT producer owner '${ownerName}' must name one unambiguous top-level local type`);
+  }
+  const { form, head } = matches[0];
+  if (head?.type === "list") {
+    throw new Error(`frozen ADT producer owner '${ownerName}' must be monomorphic`);
+  }
+  return { profile, ownerName, declarationForm: form };
+}
+
+function rejectKnownFrozenOuterWrites(forms, selection) {
+  if (!selection) return;
+  const { ownerName, declarationForm } = selection;
+  const cases = new Set(declarationForm.values.slice(2).map((entry) =>
+    entry?.type === "atom" ? entry.value : entry?.values?.[0]?.value
+  ).filter((name) => typeof name === "string"));
+  const valueFacts = new Map();
+  const initialOwnerShadows = new Set();
+
+  const selectedValue = () => ({ owner: declarationForm });
+  const isSelectedValue = (fact) => fact?.owner === declarationForm;
+  const copyFacts = (facts) => new Map(facts);
+  const copyShadows = (shadows) => new Set(shadows);
+  const bindNames = (pattern, fact, facts, shadows) => {
+    for (const { name } of bindingNamesInPattern(pattern)) {
+      facts.set(name, pattern?.type === "atom" && pattern.value === name ? fact : null);
+      if (name === ownerName) shadows.add(name);
+    }
+  };
+  const directOwnerValue = (node, facts, shadows) => {
+    if (node?.type === "atom") {
+      const parts = directMemberCallParts(node);
+      if (parts?.base === ownerName && !shadows.has(ownerName) && cases.has(parts.property)) {
+        const entry = declarationForm.values.slice(2).find((value) =>
+          (value?.type === "atom" ? value.value : value?.values?.[0]?.value) === parts.property
+        );
+        if (entry?.type === "atom") return selectedValue();
+        return null;
+      }
+      return facts.get(node.value) ?? null;
+    }
+    if (node?.type !== "list" || node.values.length === 0) return null;
+    const head = node.values[0];
+    const parts = directMemberCallParts(head);
+    if (parts?.base === ownerName && !shadows.has(ownerName) && cases.has(parts.property)) {
+      const entry = declarationForm.values.slice(2).find((value) =>
+        (value?.type === "atom" ? value.value : value?.values?.[0]?.value) === parts.property
+      );
+      return entry?.type === "list" && node.values.length - 1 === (entry.values.length - 1) / 2
+        ? selectedValue()
+        : null;
+    }
+    const form = head?.type === "atom" ? head.value : null;
+    if ((form === "if" || form === "?") && node.values.length >= 4) {
+      const left = directOwnerValue(node.values[2], facts, shadows);
+      const right = directOwnerValue(node.values[3], facts, shadows);
+      return isSelectedValue(left) && isSelectedValue(right) ? left : null;
+    }
+    if (form === "do") return directOwnerValue(node.values.at(-1), facts, shadows);
+    return null;
+  };
+  const rejectWrite = (target, facts) => {
+    if (target?.type !== "atom") return;
+    const path = target.value.split(":");
+    if (path.length === 2 && isSelectedValue(facts.get(path[0]))) {
+      throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
+    }
+  };
+  const rejectMutationTarget = (target, facts) => {
+    if (target?.type !== "atom") return;
+    if (isSelectedValue(facts.get(target.value)) ||
+        isSelectedValue(facts.get(target.value.split(":", 1)[0]))) {
+      throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
+    }
+  };
+  const bindPairs = (values, start, facts, shadows, visit) => {
+    for (let index = start; index < values.length;) {
+      if (values[index]?.type === "keyword" ||
+          (values[index]?.type === "list" && values[index].values[0]?.type === "keyword")) index++;
+      const pattern = values[index++];
+      const initializer = values[index++];
+      if (!pattern) break;
+      if (initializer) visit(initializer, facts, shadows);
+      bindNames(pattern, initializer ? directOwnerValue(initializer, facts, shadows) : null, facts, shadows);
+    }
+  };
+  const shadowParameters = (params, facts, shadows) => {
+    if (params?.type !== "list") return;
+    for (let index = 0; index < params.values.length;) {
+      const current = params.values[index];
+      if (current?.type === "keyword" && params.values[index + 1]?.type === "atom") {
+        const name = params.values[index + 1].value;
+        facts.delete(name);
+        if (name === ownerName) shadows.add(name);
+        index += 2;
+        continue;
+      }
+      for (const { name } of bindingNamesInPattern(current, "param")) {
+        facts.delete(name);
+        if (name === ownerName) shadows.add(name);
+      }
+      index++;
+    }
+  };
+  const visit = (node, facts, shadows) => {
+    if (node?.type !== "list" || node.values.length === 0) return;
+    const head = node.values[0];
+    const form = head?.type === "atom" ? head.value : null;
+    if (form === "quote" || form === "quasiquote") return;
+    if (form === "bind") {
+      bindPairs(node.values, 1, facts, shadows, visit);
+      return;
+    }
+    if (form === "set!" || form === "set" || form === "delete") {
+      rejectWrite(node.values[1], facts);
+      for (const child of node.values.slice(2)) visit(child, facts, shadows);
+      return;
+    }
+    if (form === "multi-set!") {
+      const clauses = node.values[1]?.type === "list" ? node.values[1].values : [];
+      for (const clause of clauses) {
+        if (clause?.type !== "list") continue;
+        rejectWrite(clause.values[0], facts);
+        for (const child of clause.values.slice(1)) visit(child, facts, shadows);
+      }
+      return;
+    }
+    if (form === "set-symbol!") {
+      const target = node.values[1];
+      if (target?.type === "atom" && isSelectedValue(facts.get(target.value))) {
+        throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
+      }
+      for (const child of node.values.slice(1)) visit(child, facts, shadows);
+      return;
+    }
+    if (form === "swap!") {
+      rejectMutationTarget(node.values[1], facts);
+      for (const child of node.values.slice(2)) visit(child, facts, shadows);
+      return;
+    }
+    if (form === "multi-swap!") {
+      const clauses = node.values[1]?.type === "list" ? node.values[1].values : [];
+      for (const clause of clauses) {
+        if (clause?.type !== "list") continue;
+        rejectMutationTarget(clause.values[0], facts);
+        for (const child of clause.values.slice(1)) visit(child, facts, shadows);
+      }
+      return;
+    }
+    if (form === "let" && node.values[1]?.type === "list") {
+      const localFacts = copyFacts(facts);
+      const localShadows = copyShadows(shadows);
+      bindPairs(node.values[1].values, 0, localFacts, localShadows, visit);
+      for (const body of node.values.slice(2)) visit(body, localFacts, localShadows);
+      return;
+    }
+    if (form === "func" || form === "genfunc") {
+      const clauses = parseKeywordClauses(node.values.slice(2));
+      const localFacts = copyFacts(facts);
+      const localShadows = copyShadows(shadows);
+      for (const params of clauses.get("args") ?? []) {
+        shadowParameters(params, localFacts, localShadows);
+      }
+      for (const body of clauses.get("body") ?? []) visit(body, localFacts, localShadows);
+      return;
+    }
+    if (form === "fn" || form === "genfn" || form === "lambda") {
+      const localFacts = copyFacts(facts);
+      const localShadows = copyShadows(shadows);
+      const params = node.values[1];
+      shadowParameters(params, localFacts, localShadows);
+      for (const body of node.values.slice(2)) visit(body, localFacts, localShadows);
+      return;
+    }
+    if (form === "if" || form === "?") {
+      visit(node.values[1], facts, shadows);
+      for (const branch of node.values.slice(2)) visit(branch, copyFacts(facts), copyShadows(shadows));
+      return;
+    }
+    if (form === "cond") {
+      for (const clause of node.values.slice(1)) {
+        if (clause?.type === "list") {
+          for (const part of clause.values.slice(0, 1)) visit(part, facts, shadows);
+          for (const part of clause.values.slice(1)) visit(part, copyFacts(facts), copyShadows(shadows));
+        }
+      }
+      return;
+    }
+    if (form === "match") {
+      if (node.values[1]) visit(node.values[1], facts, shadows);
+      for (const clause of node.values.slice(2)) {
+        if (clause?.type !== "list" || clause.values.length === 0) continue;
+        const localFacts = copyFacts(facts);
+        const localShadows = copyShadows(shadows);
+        bindNames(clause.values[0], null, localFacts, localShadows);
+        for (const child of clause.values.slice(1)) visit(child, localFacts, localShadows);
+      }
+      return;
+    }
+    if (form === "try") {
+      for (const clause of node.values.slice(1)) {
+        if (clause?.type === "list" && clause.values[0]?.value === "catch") {
+          const localFacts = copyFacts(facts);
+          const localShadows = copyShadows(shadows);
+          if (clause.values[1]) bindNames(clause.values[1], null, localFacts, localShadows);
+          for (const child of clause.values.slice(2)) visit(child, localFacts, localShadows);
+        } else {
+          visit(clause, copyFacts(facts), copyShadows(shadows));
+        }
+      }
+      return;
+    }
+    if (form === "block" || form === "do") {
+      const localFacts = copyFacts(facts);
+      const localShadows = copyShadows(shadows);
+      for (const child of node.values.slice(1)) visit(child, localFacts, localShadows);
+      return;
+    }
+    if (form && head?.binding !== "ref" && macroEnv.has(form)) {
+      throw new Error(`frozen ADT producer '${ownerName}' does not support macro calls in selected modules`);
+    }
+    for (const child of node.values.slice(1)) visit(child, facts, shadows);
+  };
+
+  for (const form of forms) {
+    if (form === declarationForm) continue;
+    visit(form, valueFacts, initialOwnerShadows);
+  }
+}
+
 function validateParametricTypeModule(forms) {
   if (!forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
       form.values[0].value === "type" && form.values[1]?.type === "list")) return null;
@@ -3791,14 +4058,17 @@ function checkParametricConstruction(forms, parametricTypes) {
  * @param {*[]} forms - Forms after Pass 1 (macros removed)
  * @returns {*[]} Fully expanded forms
  */
-function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null) {
+function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null, producerSelection = null) {
   const result = [];
   const compilerPrivateAtomsAtStart = compilerPrivateAtomCount;
   // Top-level forms are a sibling SEQUENCE: a `bind`/`import` at top level is in
   // scope for the following top-level forms (mirror of Rust's outermost
   // `resolve_seq`), so a later `(array 987)` after `(bind array 0)` resolves to
   // the binding.
-  const typeContext = createSurfaceTypeContext();
+  const typeContext = createSurfaceTypeContext({
+    selectedProducerForm: producerSelection?.declarationForm ?? null,
+    selectedProducerProfile: producerSelection?.profile ?? null,
+  });
   typeContext.parametricTypes = parametricTypes;
   if (qualifiedCallValidation) {
     typeContext.enableQualifiedPatterns();
@@ -4007,12 +4277,22 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   validateReservedNames(ownedForms);
   const afterPass0 = processImports(ownedForms, { filePath, compilationStack });
   reserveOwnedGeneratedNames(generatedNames, afterPass0);
+  const producerSelection = strict && !kernelDialect
+    ? validateProducerSelection(afterPass0, context.adtProducerProfile, context.adtProducerOwner)
+    : null;
   const parametricTypes = strict && !kernelDialect
     ? validateParametricTypeModule(afterPass0)
     : null;
   const afterPass1 = pass1RegisterMacros(afterPass0);
+  rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
   const constructionChecked = checkParametricConstruction(afterPass1, parametricTypes);
-  const prepared = pass2ExpandAll(constructionChecked, generatedNames, strict && !kernelDialect, parametricTypes);
+  const prepared = pass2ExpandAll(
+    constructionChecked,
+    generatedNames,
+    strict && !kernelDialect,
+    parametricTypes,
+    producerSelection,
+  );
   let expanded = prepared.result;
   expanded = stageOrdinaryFormals(expanded, generatedNames);
   validateReservedNames(expanded);
