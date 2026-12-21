@@ -1,0 +1,1097 @@
+(import "./controls-reader.js" (bounded-json-body))
+(exports activate-viewport)
+(func assert
+  :args (:boolean condition :string message)
+  :returns :void
+  :body
+  (if condition null (throw (new Error message))))
+(func require-live
+  :args (:any state)
+  :returns :void
+  :body
+  (assert (= state:failed false) "viewport case is terminal")
+  null)
+(func record
+  :args (:any state :string kind :any value)
+  :returns :void
+  :body
+  (bind item (obj :kind kind :value value :at (globalThis:performance:now)))
+  (state:records:push item)
+  (bind trace (document:getElementById "vp-trace"))
+  (if trace (set! trace:textContent (template trace:textContent (JSON:stringify item) "\n")) null)
+  null)
+(func count-records
+  :args (:any state :string kind :string key :string value)
+  :returns :number
+  :body
+  (bind count (cell 0))
+  (for-of item state:records
+    (if (and (= item:kind kind) (or (= key "") (= (get item:value key) value)))
+      (reset! count (+ (express count) 1)) null))
+  (express count))
+(func count-prestate
+  :args (:any prestate :string kind :string key :any value)
+  :returns :number
+  :body
+  (bind count (cell 0))
+  (for-of item prestate:records
+    (if (and (= item:kind kind) (or (= key "") (= (get item:value key) value)))
+      (reset! count (+ (express count) 1)) null))
+  (express count))
+(func all-records-true?
+  :args (:any state :string kind :string key)
+  :returns :boolean
+  :body
+  (bind valid (cell true))
+  (bind seen (cell 0))
+  (for-of item state:records
+    (if (= item:kind kind)
+      (do
+        (reset! seen (+ (express seen) 1))
+        (if (!= (get item:value key) true) (reset! valid false) null)) null))
+  (and (> (express seen) 0) (express valid)))
+(func all-records-equal?
+  :args (:any state :string kind :string key :any expected)
+  :returns :boolean
+  :body
+  (bind valid (cell true))
+  (bind seen (cell 0))
+  (for-of item state:records
+    (if (= item:kind kind)
+      (do
+        (reset! seen (+ (express seen) 1))
+        (if (!= (get item:value key) expected) (reset! valid false) null)) null))
+  (and (> (express seen) 0) (express valid)))
+(func all-prestate-equal?
+  :args (:any prestate :string kind :string key :any expected)
+  :returns :boolean
+  :body
+  (bind valid (cell true))
+  (bind seen (cell 0))
+  (for-of item prestate:records
+    (if (= item:kind kind)
+      (do
+        (reset! seen (+ (express seen) 1))
+        (if (!= (get item:value key) expected) (reset! valid false) null)) null))
+  (and (> (express seen) 0) (express valid)))
+(func all-prestate-fields-equal?
+  :args (:any prestate :string kind :string left-key :string right-key)
+  :returns :boolean
+  :body
+  (bind valid (cell true))
+  (bind seen (cell 0))
+  (for-of item prestate:records
+    (if (= item:kind kind)
+      (do
+        (reset! seen (+ (express seen) 1))
+        (if (!= (get item:value left-key) (get item:value right-key)) (reset! valid false) null)) null))
+  (and (> (express seen) 0) (express valid)))
+(async (func pause
+  :args (:number milliseconds)
+  :returns :void
+  :body
+  (await (new Promise (fn (:any resolve)
+    (globalThis:setTimeout resolve milliseconds))))
+  null))
+(async (func pause-live
+  :args (:any state :number milliseconds)
+  :returns :void
+  :body
+  (require-live state)
+  (await (pause milliseconds))
+  (require-live state)
+  null))
+(async (func next-frame
+  :args (:any state)
+  :returns :void
+  :body
+  (require-live state)
+  (await (new Promise (fn (:any resolve)
+    (globalThis:requestAnimationFrame resolve))))
+  (require-live state)
+  null))
+(func verify-settled-resources
+  :args (:any state :number count)
+  :returns :void
+  :body
+  (bind entries (Array:from state:contextRefs))
+  (assert (>= entries:length count) "viewport settled context snapshot count is short")
+  (bind index (cell 0))
+  (for-of pair entries
+    (if (< (express index) count)
+      (do
+        (bind ctx (get pair 0))
+        (bind saved (get pair 1))
+        (bind source saved:source)
+        (bind indicators ctx:indicators)
+        (bind disabled ctx:disabledElements)
+        (bind source-state (if source source:_htmx_state null))
+        (bind rc-present (if source-state (Object:prototype:hasOwnProperty:call source-state "rc") false))
+        (bind class-present (if source (source:classList:contains "htmx-request") false))
+        (assert (and (= (instanceof saved:signal AbortSignal) true) (= saved:signal:aborted false)
+            (Array:isArray indicators) (= indicators:length 1)
+            (Array:isArray disabled) (= disabled:length 0)
+            (not class-present) (not rc-present)
+            (= source:disabled false)
+            (= source:isConnected (if (= state:caseId "cleanup-connected-target") false true)))
+          "viewport request resource state did not settle to native defaults")
+        (record state "resource-settled" (obj :ctxIndex (express index)
+          :signalNative true :signalAborted saved:signal:aborted
+          :indicatorCount indicators:length :indicatorClassPresent class-present :rcPresent rc-present
+          :disabledElementCount disabled:length :sourceDisabled source:disabled
+          :sourceConnected source:isConnected))
+        (reset! index (+ (express index) 1))) null))
+  (assert (= (express index) count) "viewport settled resource evidence count mismatch")
+  null)
+(func find-element
+  :args (:string id)
+  :returns :any
+  :body
+  (document:getElementById id))
+(func passive-positive-count
+  :args (:any prestate :string target-id)
+  :returns :number
+  :body
+  (bind count (cell 0))
+  (for-of batch prestate:passiveBatches
+    (for-of entry batch:entries
+      (if (and (= entry:targetId target-id) entry:isIntersecting)
+        (reset! count (+ (express count) 1)) null)))
+  (express count))
+(func passive-state-count
+  :args (:any prestate :string target-id :boolean intersecting)
+  :returns :number
+  :body
+  (bind count (cell 0))
+  (for-of batch prestate:passiveBatches
+    (for-of entry batch:entries
+      (if (and (= entry:targetId target-id) (= entry:isIntersecting intersecting))
+        (reset! count (+ (express count) 1)) null)))
+  (express count))
+(async (func wait-passive-state
+  :args (:any state :string target-id :boolean intersecting :number minimum)
+  :returns :void
+  :body
+  (bind started (globalThis:performance:now))
+  (while (and (= state:failed false) (< (passive-state-count state:prestate target-id intersecting) minimum)
+      (< (- (globalThis:performance:now) started) 10000))
+    (await (pause-live state 20)))
+  (assert (>= (passive-state-count state:prestate target-id intersecting) minimum)
+    "viewport native passive observer state did not arrive")
+  null))
+(func verify-relative-top
+  :args (:any state :any root :any target :number expected-top)
+  :returns :void
+  :body
+  (bind root-rect (root:getBoundingClientRect))
+  (bind target-rect (target:getBoundingClientRect))
+  (bind actual-top (- target-rect:top root-rect:top))
+  (assert (<= (Math:abs (- actual-top expected-top)) 1)
+    (template "viewport target relative top mismatch " target:id " expected=" expected-top " actual=" actual-top))
+  (record state "geometry-top-verified" (obj :targetId target:id :rootId root:id
+    :relativeTop actual-top :expectedTop expected-top))
+  null)
+(func direct-count
+  :args (:any prestate :string target-id)
+  :returns :number
+  :body
+  (count-prestate prestate "product-intersect" "targetId" target-id))
+(func config-count
+  :args (:any state :string target-id)
+  :returns :number
+  :body
+  (count-records state "config" "targetId" target-id))
+(func observed-arrival?
+  :args (:any view)
+  :returns :boolean
+  :body
+  (if view (>= view:arrivalCount 1) false))
+(func verify-extension-api
+  :args (:any state)
+  :returns :void
+  :body
+  (bind internal state:internalApi)
+  (assert (and (if internal true false)
+      (if internal (!= internal state:htmx) false)
+      (if internal (if internal:HCON true false) false)
+      (if internal (= (typeof internal:attributeValue) "function") false)
+      (if internal (= (typeof internal:htmxProp) "function") false)
+      (if internal (= (typeof internal:triggerHtmxEvent) "function") false)
+      (if internal (= (typeof internal:parseTriggerSpecs) "function") false)
+      (if internal (= (typeof internal:onTrigger) "function") false)
+      (= (typeof state:htmx:process) "function")
+      (= (typeof state:htmx:trigger) "function")
+      (= (count-records state "extension-init" "" "") 1))
+    "viewport internal/public API init witness mismatch")
+  null)
+(async (func wait-for-arrivals
+  :args (:any state :number count)
+  :returns :any
+  :body
+  (bind started (globalThis:performance:now))
+  (bind latest (cell null))
+  (while (and (= state:failed false) (< (- (globalThis:performance:now) started) 10000))
+    (bind view (await (read-view state)))
+    (reset! latest view)
+    (if (>= view:arrivalCount count) (return view) null)
+    (await (pause-live state 25)))
+  (assert false (template "viewport arrival deadline " state:caseId " count=" count))
+  (express latest)))
+(async (func wait-for-direct
+  :args (:any state :string target-id :number count)
+  :returns :void
+  :body
+  (bind started (globalThis:performance:now))
+  (while (and (= state:failed false) (< (direct-count state:prestate target-id) count)
+      (< (- (globalThis:performance:now) started) 10000))
+    (await (pause-live state 20)))
+  (assert (>= (direct-count state:prestate target-id) count)
+    (template "viewport direct event deadline " target-id " " count))
+  null))
+(async (func read-view
+  :args (:any state)
+  :returns :any
+  :body
+  (require-live state)
+  (bind started (globalThis:performance:now))
+  (bind url (template "/trigger-viewport/view?runId=" state:runId "&mode=" state:mode
+    "&nonce=" state:nonce "&case=" state:caseId))
+  (bind response (await (globalThis:fetch url (obj :signal (AbortSignal:timeout 5000)))))
+  (bind fetched (globalThis:performance:now))
+  (bind view (await (bounded-json-body response "viewport-live-view")))
+  (bind returned (globalThis:performance:now))
+  (assert (and response:ok (= view:runId state:runId) (= view:mode state:mode)
+      (= view:nonce state:nonce) (= view:case state:caseId)) "viewport live view identity mismatch")
+  (assert (and (= state:failed false) (= view:failed false) (= view:retired false))
+    "viewport live view is terminal")
+  (set! state:lastViewRead (obj :startedAt started :fetchedAt fetched :returnedAt returned
+    :attempts view:appAttemptCount :arrivals view:arrivalCount :failed view:failed :retired view:retired))
+  view))
+(async (func await-response
+  :args (:any state :number count)
+  :returns :void
+  :body
+  (bind view (await (wait-for-arrivals state count)))
+  (bind started (globalThis:performance:now))
+  (while (and (< (count-records state "after-request" "" "") count)
+      (< (- (globalThis:performance:now) started) 10000))
+    (if (= state:failed true) (throw (new Error "viewport response lifecycle failed")) null)
+    (await (pause-live state 20)))
+  (assert (>= (count-records state "after-request" "" "") count)
+    "viewport response phase did not settle")
+  (bind finally-started (globalThis:performance:now))
+  (while (and (< (count-records state "finally" "" "") count)
+      (< (- (globalThis:performance:now) finally-started) 10000))
+    (if (= state:failed true) (throw (new Error "viewport request finally failed")) null)
+    (await (pause-live state 20)))
+  (assert (>= (count-records state "finally" "" "") count)
+    "viewport request finally did not settle")
+  (await (next-frame state))
+  (await (next-frame state))
+  (require-live state)
+  (verify-settled-resources state count)
+  (assert (and (= view:failed false) (= state:failed false)) "viewport response resumed after failure")
+  null))
+(async (func quiet
+  :args (:any state :number milliseconds :number attempts :number arrivals)
+  :returns :any
+  :body
+  (bind before (await (read-view state)))
+  (assert (and (= before:appAttemptCount attempts) (= before:arrivalCount arrivals))
+    "viewport quiet initial vector mismatch")
+  (bind before-direct (direct-count state:prestate "vp-owner"))
+  (bind before-config (config-count state "vp-owner"))
+  (bind started (globalThis:performance:now))
+  (await (pause-live state milliseconds))
+  (bind after (await (read-view state)))
+  (assert (and (= after:appAttemptCount attempts) (= after:arrivalCount arrivals)
+      (= after:globalAttemptCount (+ after:globalAttemptStart attempts))
+      (= after:globalArrivalCount (+ after:globalArrivalStart arrivals))
+      (= (direct-count state:prestate "vp-owner") before-direct)
+      (= (config-count state "vp-owner") before-config))
+    "viewport paired quiet vector changed")
+  (record state "quiet" (obj :elapsed (- (globalThis:performance:now) started)
+    :attempts attempts :arrivals arrivals :direct before-direct :config before-config))
+  after))
+(async (func quiet-threshold-quarter
+  :args (:any state :number baseline-arrivals :number baseline-direct :number baseline-config)
+  :returns :number
+  :body
+  (bind started (globalThis:performance:now))
+  (await (pause-live state 600))
+  (bind after (await (read-view state)))
+  (bind quarter-apps (- after:arrivalCount baseline-arrivals))
+  (assert (and (or (= quarter-apps 0) (= quarter-apps 1))
+      (= after:appAttemptCount after:arrivalCount)
+      (= (direct-count state:prestate "vp-owner") (+ baseline-direct quarter-apps))
+      (= (config-count state "vp-owner") (+ baseline-config quarter-apps)))
+    "threshold quarter direct/config/arrival branch disagreed")
+  (record state "threshold-quarter-quiet" (obj :elapsed (- (globalThis:performance:now) started)
+    :apps quarter-apps :passivePositive (passive-positive-count state:prestate "vp-owner")
+    :direct (direct-count state:prestate "vp-owner") :config (config-count state "vp-owner")))
+  quarter-apps))
+(func selected-specs
+  :args (:any state)
+  :returns :void
+  :body
+  (bind owners (Array:from (document:querySelectorAll "[hx-trigger]")))
+  (set! state:productSpecs (array))
+  (bind specs (array))
+  (for-of owner owners
+    (if (and owner:_htmx owner:_htmx:triggerSpecs)
+      (for-of spec owner:_htmx:triggerSpecs
+        (if (and spec:observer (or (= spec:name "intersect") (= spec:name "revealed")))
+          (do
+            (state:productSpecs:push (obj :spec spec :owner owner))
+            (specs:push (obj :ownerId owner:id :event spec:name
+              :observerRoot (if spec:observer:root (root-name spec:observer:root) "viewport")
+              :rootMargin spec:observer:rootMargin :thresholds (Array:from spec:observer:thresholds)))
+            (if (= state:caseId "first-entry") (set! state:firstEntryObserver spec:observer) null)) null))
+      null))
+  (record state "product-specs" (obj :count specs:length :specs specs))
+  null)
+(func root-name
+  :args (:any root)
+  :returns :string
+  :body
+  (if root root:id "viewport"))
+(func refresh-ready-join
+  :args (:any state)
+  :returns :void
+  :body
+  (if (= state:specsReady false)
+    (do
+      (selected-specs state)
+      (set! state:specsReady (> state:productSpecs:length 0))) null)
+  (bind targets state:prestate:activeTargets)
+  (bind all-negative (cell true))
+  (for-of target targets
+    (bind seen (state:prestate:initialNegative:get target:id))
+    (if (!= seen true) (reset! all-negative false) null))
+  (set! state:passiveInitialReady (express all-negative))
+  null)
+(async (func wait-ready
+  :args (:any state)
+  :returns :void
+  :body
+  (bind started (globalThis:performance:now))
+  (while (and (= state:failed false) (< (- (globalThis:performance:now) started) 10000)
+      (or (= state:prestate:bodyProcessSeen false) (= state:bodyRefreshSeen false) (= state:internalApi null)
+        (= state:specsReady false) (= state:passiveInitialReady false)))
+    (refresh-ready-join state)
+    (await (pause state 25)))
+  (assert (and (= state:failed false) state:prestate:bodyProcessSeen state:bodyRefreshSeen (if state:internalApi true false)
+      state:specsReady state:passiveInitialReady) "viewport body/API/observer startup join timed out")
+  (assert (= (count-prestate state:prestate "body-process" "targetBody" true) 1)
+    "viewport actual body after-process count was not one")
+  (verify-specs state)
+  (set! state:ready true)
+  (set! state:prestate:hostReady true)
+  null))
+(func verify-specs
+  :args (:any state)
+  :returns :void
+  :body
+  (bind case-id state:caseId)
+  (bind expected-count (if (= case-id "signed-root-margin") 3 (if (= case-id "first-entry") 1 1)))
+  (assert (= state:productSpecs:length expected-count) "viewport real product spec count mismatch")
+  (for-of pair state:productSpecs
+    (do
+      (bind spec pair:spec)
+      (bind owner pair:owner)
+      (bind observer spec:observer)
+      (bind root-id (if (= case-id "signed-root-margin")
+        (if (= owner:id "vp-positive") "vp-positive-root"
+          (if (= owner:id "vp-zero") "vp-zero-root" "vp-negative-root"))
+        (if (or (= case-id "delegated-target") (= case-id "first-entry")
+            (= case-id "cleanup-connected-target")) "vp-root" "vp-root")))
+      (bind expected-margin (if (= owner:id "vp-positive") "0px 0px 60px 0px"
+        (if (= owner:id "vp-negative") "0px 0px -40px 0px" "0px 0px 0px 0px")))
+      (bind expected-threshold (if (= case-id "threshold-crossing") 0.5 0))
+      (assert (and observer (= (typeof observer:observe) "function")) "viewport spec has no native observer")
+      (assert (and (= (if observer:root observer:root:id "") root-id)
+          (= observer:rootMargin expected-margin)
+          (= observer:thresholds:length 1)
+          (= (get observer:thresholds 0) expected-threshold))
+        "viewport real observer root/options mismatch")
+      (record state "product-observer" (obj :name spec:name
+        :rootId (root-name observer:root) :rootMargin observer:rootMargin
+        :thresholds (Array:from observer:thresholds)
+        :targetCount (if (= case-id "first-entry") 2 1)
+        :ownerId owner:id :observerRetained true))))
+  null)
+(func verify-visible-layout
+  :args (:any state)
+  :returns :void
+  :body
+  (bind roots (Array:from (document:querySelectorAll ".vp-root")))
+  (assert (> roots:length 0) "viewport case has no real scroll root")
+  (for-of root roots
+    (bind rect (root:getBoundingClientRect))
+    (assert (and (>= rect:left 0) (>= rect:top 0)
+        (<= rect:right globalThis:innerWidth) (<= rect:bottom globalThis:innerHeight)
+        (= rect:height 200)) "viewport root is not fully visible at native start"))
+  (for-of target state:prestate:activeTargets
+    (bind rect (target:getBoundingClientRect))
+    (assert (and (>= rect:left 0) (<= rect:right globalThis:innerWidth)
+        (> rect:height 0)) "viewport target width/height is not measurable"))
+  null)
+(async (func set-scroll
+  :args (:any state :any root :number top :string label)
+  :returns :void
+  :body
+  (require-live state)
+  (bind before (globalThis:performance:now))
+  (set! root:scrollTop top)
+  (await (next-frame state))
+  (await (next-frame state))
+  (assert (= root:scrollTop top) (template "viewport scrollTop clamped " root:id " " top " got " root:scrollTop))
+  (record state "geometry" (obj :label label :rootId root:id :scrollTop root:scrollTop
+    :top top :startedAt before :rect (rect-snapshot (root:getBoundingClientRect))))
+  (for-of target state:prestate:activeTargets
+    (if (= (target:getAttribute "data-vp-root") root:id)
+      (do
+        (bind root-rect (root:getBoundingClientRect))
+        (bind target-rect (target:getBoundingClientRect))
+        (bind overlap-top (if (> target-rect:top root-rect:top) target-rect:top root-rect:top))
+        (bind overlap-bottom (if (< target-rect:bottom root-rect:bottom) target-rect:bottom root-rect:bottom))
+        (bind visible-height (if (> overlap-bottom overlap-top) (- overlap-bottom overlap-top) 0))
+        (record state "geometry-target" (obj :label label :targetId target:id
+          :rootId root:id :ratio (/ visible-height target-rect:height)
+          :rootRect (rect-snapshot root-rect) :targetRect (rect-snapshot target-rect)))) null))
+  null))
+(func rect-snapshot
+  :args (:any rect)
+  :returns :object
+  :body
+  (obj :top rect:top :bottom rect:bottom :left rect:left :right rect:right
+    :width rect:width :height rect:height))
+(async (func positive
+  :args (:any state :any root :number top :string stage :string target-id :number ordinal)
+  :returns :any
+  :body
+  (set! state:currentStage stage)
+  (await (set-scroll state root top stage))
+  (bind view (await (wait-for-arrivals state (+ ordinal 1))))
+  (await (await-response state (+ ordinal 1)))
+  (bind target (find-element target-id))
+  (bind output-target (if (= state:caseId "cleanup-connected-target") state:cleanupRegion state:result))
+  (bind expected-output (if (= state:caseId "cleanup-connected-target") "cleanup-replacement"
+    (template state:caseId ":" target-id ":" ordinal ":" stage)))
+  (assert (= output-target:textContent expected-output) "viewport successful HTML response did not reach its actual target")
+  (record state "positive-settled" (obj :stage stage :targetId target-id
+    :connected (if target target:isConnected false)
+    :directCount (direct-count state:prestate target-id)
+    :configCount (config-count state target-id)
+    :resultText output-target:textContent :arrivalCount view:arrivalCount
+    :finallyCount (count-records state "finally" "" "")))
+  null))
+(async (func run-threshold
+  :args (:any state)
+  :returns :void
+  :body
+  (bind root state:root)
+  (await (positive state root 300 "threshold-full-1" "vp-owner" 0))
+  (set! state:currentStage "threshold-quarter")
+  (bind quarter-baseline (await (read-view state)))
+  (assert (= quarter-baseline:arrivalCount 1) "threshold quarter baseline was not after full-1")
+  (bind quarter-direct (direct-count state:prestate "vp-owner"))
+  (bind quarter-config (config-count state "vp-owner"))
+  (await (set-scroll state root 125 "threshold-quarter"))
+  (bind quarter-target (find-element "vp-owner"))
+  (bind quarter-root-rect (root:getBoundingClientRect))
+  (bind quarter-target-rect (quarter-target:getBoundingClientRect))
+  (bind quarter-relative-top (- quarter-target-rect:top quarter-root-rect:top))
+  (bind quarter-overlap-top (if (> quarter-target-rect:top quarter-root-rect:top)
+    quarter-target-rect:top quarter-root-rect:top))
+  (bind quarter-overlap-bottom (if (< quarter-target-rect:bottom quarter-root-rect:bottom)
+    quarter-target-rect:bottom quarter-root-rect:bottom))
+  (bind quarter-visible (if (> quarter-overlap-bottom quarter-overlap-top)
+    (- quarter-overlap-bottom quarter-overlap-top) 0))
+  (assert (and (<= (Math:abs (- quarter-relative-top 175)) 1)
+      (<= (Math:abs (- (/ quarter-visible quarter-target-rect:height) 0.25)) 0.01))
+    "threshold quarter did not reach measured25 geometry")
+  (bind quarter-extra (await (quiet-threshold-quarter state quarter-baseline:arrivalCount quarter-direct quarter-config)))
+  (if (= quarter-extra 1) (await (await-response state 2)) null)
+  (set! state:currentStage "threshold-full-2")
+  (await (set-scroll state root 300 "threshold-full-2"))
+  (bind final-count (if (= quarter-extra 1) 3 2))
+  (bind final-view (await (wait-for-arrivals state final-count)))
+  (await (await-response state final-count))
+  (bind target (find-element "vp-owner"))
+  (bind target-rect (target:getBoundingClientRect))
+  (record state "threshold-vector" (obj :quarterApps quarter-extra :finalApps final-view:arrivalCount
+    :geometryHeight target-rect:height))
+  null))
+(async (func run-default
+  :args (:any state)
+  :returns :void
+  :body
+  (await (positive state state:root 300 "default-full-1" "vp-owner" 0))
+  (set! state:currentStage "default-quarter")
+  (await (set-scroll state state:root 125 "default-quarter"))
+  (await (quiet state 600 1 1))
+  (set! state:currentStage "default-full-2")
+  (await (set-scroll state state:root 300 "default-full-2"))
+  (await (quiet state 600 1 1))
+  null))
+(async (func run-margin
+  :args (:any state)
+  :returns :void
+  :body
+  (await (positive state (find-element "vp-positive-root") 80 "margin-positive" "vp-positive" 0))
+  (verify-relative-top state (find-element "vp-positive-root") (find-element "vp-positive") 220)
+  (await (positive state (find-element "vp-zero-root") 125 "margin-zero" "vp-zero" 1))
+  (verify-relative-top state (find-element "vp-zero-root") (find-element "vp-zero") 175)
+  (await (positive state (find-element "vp-negative-root") 200 "margin-negative" "vp-negative" 2))
+  (verify-relative-top state (find-element "vp-negative-root") (find-element "vp-negative") 100)
+  (assert (and (= (passive-positive-count state:prestate "vp-positive") 1)
+      (= (passive-positive-count state:prestate "vp-zero") 1)
+      (= (passive-positive-count state:prestate "vp-negative") 1)) "signed margin positive callback missing")
+  null))
+(async (func run-delegated
+  :args (:any state)
+  :returns :void
+  :body
+  (bind owner (find-element "vp-owner"))
+  (bind root state:root)
+  (bind target (find-element "vp-target"))
+  (bind owner-before (owner:getBoundingClientRect))
+  (bind before-target-rect (target:getBoundingClientRect))
+  (bind scroll-before globalThis:scrollY)
+  (globalThis:scrollTo 0 850)
+  (await (next-frame state))
+  (bind owner-rect (owner:getBoundingClientRect))
+  (bind root-rect (root:getBoundingClientRect))
+  (bind target-rect (target:getBoundingClientRect))
+  (bind scroll-after globalThis:scrollY)
+  (await (quiet state 600 0 0))
+  (assert (and owner:isConnected target:isConnected (> owner-rect:top 0)
+      (!= owner-rect:top owner-before:top) (> scroll-after scroll-before)
+      (> before-target-rect:top root-rect:bottom)
+      (= target-rect:top before-target-rect:top)) "delegated clipped-target baseline mismatch")
+  (record state "delegated-scroll" (obj :scrollBefore scroll-before :scrollAfter scroll-after
+    :ownerBeforeTop owner-before:top :ownerAfterTop owner-rect:top
+    :targetBeforeTop before-target-rect:top :targetAfterTop target-rect:top))
+  (await (positive state root 300 "delegated-target-in" "vp-target" 0))
+  null))
+(async (func run-first-entry
+  :args (:any state)
+  :returns :void
+  :body
+  (set! state:currentStage "first-entry")
+  (await (set-scroll state state:root 300 "first-entry"))
+  (bind started (globalThis:performance:now))
+  (bind first-view (cell null))
+  (while (and (= state:failed false) (< (- (globalThis:performance:now) started) 10000)
+      (or (< (+ (direct-count state:prestate "vp-peer-a") (direct-count state:prestate "vp-peer-b")) 1)
+        (not (observed-arrival? (express first-view)))))
+    (reset! first-view (await (read-view state)))
+    (await (pause-live state 20)))
+  (bind first-arrival (express first-view))
+  (assert (if first-arrival (>= first-arrival:arrivalCount 1) false)
+    "first-entry did not produce an actual direct event and arrival")
+  (await (await-response state first-arrival:arrivalCount))
+  (bind quiet-start (globalThis:performance:now))
+  (await (pause-live state 600))
+  (bind view (await (read-view state)))
+  (bind first-count (direct-count state:prestate "vp-peer-a"))
+  (bind second-count (direct-count state:prestate "vp-peer-b"))
+  (assert (and (or (= view:arrivalCount 1) (= view:arrivalCount 2))
+      (or (= first-count 1) (= second-count 1))
+      (<= (+ first-count second-count) 2)
+      (= (+ first-count second-count) view:arrivalCount)
+      (= view:appAttemptCount view:arrivalCount)
+      (= (+ (config-count state "vp-peer-a") (config-count state "vp-peer-b")) view:arrivalCount)
+      (= view:globalAttemptCount (+ view:globalAttemptStart view:appAttemptCount))
+      (= view:globalArrivalCount (+ view:globalArrivalStart view:arrivalCount)))
+    "first-entry direct event/app vector mismatch")
+  (record state "first-entry-limit" (obj :elapsed (- (globalThis:performance:now) quiet-start)
+    :distinctDirectEvents (+ first-count second-count)
+    :applications view:arrivalCount :productBatchIdentity "unmeasured"))
+  null))
+(async (func run-reentry
+  :args (:any state :boolean once-mode :boolean revealed-mode)
+  :returns :void
+  :body
+  (await (positive state state:root 300 (if revealed-mode "revealed-first" (if once-mode "once-first" "repeat-first")) "vp-owner" 0))
+  (bind passive-positive-before (passive-state-count state:prestate "vp-owner" true))
+  (bind passive-negative-before (passive-state-count state:prestate "vp-owner" false))
+  (set! state:currentStage "reentry-clipped")
+  (await (set-scroll state state:root 0 "reentry-clipped"))
+  (await (wait-passive-state state "vp-owner" false (+ passive-negative-before 1)))
+  (await (quiet state 600 1 1))
+  (if revealed-mode
+    (set! state:currentStage "revealed-second")
+    (if once-mode (set! state:currentStage "once-second") (set! state:currentStage "repeat-second")))
+  (await (set-scroll state state:root 300 state:currentStage))
+  (await (wait-passive-state state "vp-owner" true (+ passive-positive-before 1)))
+  (if revealed-mode
+    (do
+      (await (quiet state 600 1 1))
+      (assert (= (direct-count state:prestate "vp-owner") 1) "revealed observer fired twice"))
+    (if once-mode
+      (do
+        (await (wait-for-direct state "vp-owner" 2))
+        (await (quiet state 600 1 1))
+        (assert (and (= (direct-count state:prestate "vp-owner") 2)
+            (= (config-count state "vp-owner") 1)) "once event/config vector mismatch"))
+      (do
+        (bind view (await (wait-for-arrivals state 2)))
+        (assert (= view:arrivalCount 2) "repeat second response arrival did not match ordinal two")
+        (await (await-response state 2))
+        (await (quiet state 600 2 2))
+        (assert (= (direct-count state:prestate "vp-owner") 2) "repeat direct count mismatch"))))
+  null))
+(async (func run-cleanup
+  :args (:any state)
+  :returns :void
+  :body
+  (bind owner (find-element "vp-owner"))
+  (bind target (find-element "vp-target"))
+  (bind region state:cleanupRegion)
+  (bind saved-raw state:cleanupRaw)
+  (await (positive state state:root 300 "cleanup-first" "vp-target" 0))
+  (assert (and (not owner:isConnected) target:isConnected region:isConnected
+      (= owner:_htmx saved-raw) (not (owner:hasAttribute "data-htmx-powered"))
+      (= region:textContent "cleanup-replacement")) "cleanup did not replace exact owner region")
+  (bind direct-before (direct-count state:prestate "vp-target"))
+  (bind passive-positive-before (passive-state-count state:prestate "vp-target" true))
+  (bind passive-negative-before (passive-state-count state:prestate "vp-target" false))
+  (set! state:currentStage "cleanup-reentry")
+  (await (set-scroll state state:root 0 "cleanup-reentry-clipped"))
+  (await (wait-passive-state state "vp-target" false (+ passive-negative-before 1)))
+  (await (quiet state 600 1 1))
+  (await (set-scroll state state:root 300 "cleanup-reentry-positive"))
+  (await (wait-passive-state state "vp-target" true (+ passive-positive-before 1)))
+  (await (quiet state 600 1 1))
+  (assert (= (direct-count state:prestate "vp-target") direct-before)
+    "cleaned trigger still dispatched after observer cleanup")
+  (record state "cleanup-connected-target" (obj :ownerDisconnected true
+    :targetConnected target:isConnected :rootConnected state:root:isConnected
+    :outsideText state:outside:textContent :apps 1))
+  null))
+(async (func retire-failure
+  :args (:any state)
+  :returns :void
+  :body
+  (bind headers (new Headers))
+  (headers:set "Content-Type" "application/x-www-form-urlencoded")
+  (bind response (await (globalThis:fetch (template "/trigger-viewport/fail?runId=" state:runId
+    "&mode=" state:mode "&nonce=" state:nonce "&case=" state:caseId)
+    (obj :method "POST" :headers headers
+      :body (template "mode=" state:mode "&nonce=" state:nonce "&case=" state:caseId "&failure=true")
+      :signal (AbortSignal:timeout 5000)))))
+  (bind ack (await (bounded-json-body response "viewport-failure-retirement")))
+  (assert (and response:ok (= ack:accepted true) (= ack:failureOnly true)
+      (= ack:failureRetirements 1)) "viewport failure retirement mismatch")
+  null))
+(async (func fail-case
+  :args (:any state :any cause)
+  :returns :void
+  :body
+  (if (= state:failed false)
+    (do
+      (set! state:failed true)
+      (set! state:ready false)
+      (set! state:prestate:hostReady false)
+      (set! state:startButton:disabled true)
+      (if state:programTimer (globalThis:clearTimeout state:programTimer) null)
+      (set! state:programTimer null)
+      (set! state:status:textContent (template "FAILED " state:caseId " " state:mode))
+      (record state "failure" (obj :name (if cause cause:name "")
+        :message (if cause cause:message "") :text (if cause (String cause) "")))
+      (if (= state:failureSent false)
+        (do
+          (set! state:failureSent true)
+          (await (retire-failure state))) null)) null)
+  null))
+(async (func run-program
+  :args (:any state)
+  :returns :void
+  :body
+  (try
+    (if (= state:caseId "threshold-crossing") (await (run-threshold state)) null)
+    (if (= state:caseId "default-threshold") (await (run-default state)) null)
+    (if (= state:caseId "signed-root-margin") (await (run-margin state)) null)
+    (if (= state:caseId "delegated-target") (await (run-delegated state)) null)
+    (if (= state:caseId "first-entry") (await (run-first-entry state)) null)
+    (if (= state:caseId "revealed") (await (run-reentry state false true)) null)
+    (if (= state:caseId "intersect-repeat") (await (run-reentry state false false)) null)
+    (if (= state:caseId "intersect-once") (await (run-reentry state true false)) null)
+    (if (= state:caseId "cleanup-connected-target") (await (run-cleanup state)) null)
+    (await (finish-case state))
+    (catch cause (await (fail-case state cause))))
+  null))
+(func verify-phases
+  :args (:any state :number expected)
+  :returns :void
+  :body
+  (assert (= (count-records state "config" "" "") expected) "viewport config phase count mismatch")
+  (assert (= (count-records state "before-request" "" "") expected) "viewport before-request phase count mismatch")
+  (assert (= (count-records state "before-response" "" "") expected) "viewport before-response phase count mismatch")
+  (assert (= (count-records state "after-request" "" "") expected) "viewport after-request phase count mismatch")
+  (assert (= (count-records state "finally" "" "") expected) "viewport finally phase count mismatch")
+  (assert (= (count-prestate state:prestate "after-swap" "" "") expected)
+    "viewport actual after-swap phase count mismatch")
+  (assert (and (all-records-true? state "config" "signalNative")
+      (all-records-equal? state "config" "signalAborted" false)
+      (all-records-true? state "config" "preludeEventSeen")
+      (all-prestate-equal? state:prestate "after-swap" "sameContext" true)
+      (all-prestate-equal? state:prestate "after-swap" "sameRequest" true)
+      (all-prestate-equal? state:prestate "after-swap" "sameSourceEvent" true)
+      (all-prestate-equal? state:prestate "config" "signalNative" true)
+      (all-prestate-equal? state:prestate "config" "signalAborted" false)
+      (all-prestate-equal? state:prestate "before-request" "signalNative" true)
+      (all-prestate-equal? state:prestate "before-request" "signalAborted" false)
+      (all-prestate-equal? state:prestate "before-response" "signalNative" true)
+      (all-prestate-equal? state:prestate "before-response" "signalAborted" false)
+      (all-prestate-equal? state:prestate "after-request" "signalNative" true)
+      (all-prestate-equal? state:prestate "after-request" "signalAborted" false)
+      (all-prestate-equal? state:prestate "after-swap" "signalNative" true)
+      (all-prestate-equal? state:prestate "after-swap" "signalAborted" false)
+      (all-prestate-equal? state:prestate "finally" "signalNative" true)
+      (all-prestate-equal? state:prestate "finally" "signalAborted" false)
+      (all-prestate-equal? state:prestate "after-swap" "rawPresent" true)
+      (all-prestate-equal? state:prestate "after-swap" "rawSame" true)
+      (all-records-true? state "before-request" "hasSaved")
+      (all-records-true? state "before-request" "sameCtx")
+      (all-records-true? state "before-request" "sameRequest")
+      (all-records-true? state "before-request" "sameEvent")
+      (all-records-true? state "before-request" "sameSignal")
+      (all-records-true? state "before-request" "signalNative")
+      (all-records-equal? state "before-request" "signalAborted" false)
+      (all-records-equal? state "before-request" "indicatorCount" 1)
+      (all-records-equal? state "before-request" "disabledCount" 0)
+      (all-records-true? state "before-request" "requestClassPresent")
+      (all-records-equal? state "before-request" "requestCount" 1)
+      (all-records-true? state "before-request" "bodyIsNull")
+      (all-records-true? state "before-response" "sameCtx")
+      (all-records-true? state "before-response" "sameRequest")
+      (all-records-true? state "before-response" "sameSignal")
+      (all-records-true? state "before-response" "signalNative")
+      (all-records-equal? state "before-response" "signalAborted" false)
+      (all-records-true? state "before-response" "rawPresent")
+      (all-records-true? state "before-response" "rawSame")
+      (all-records-true? state "after-request" "sameCtx")
+      (all-records-true? state "after-request" "sameRequest")
+      (all-records-true? state "after-request" "sameEvent")
+      (all-records-true? state "after-request" "sameSignal")
+      (all-records-true? state "after-request" "signalNative")
+      (all-records-equal? state "after-request" "signalAborted" false)
+      (all-records-true? state "after-request" "rawSame")
+      (all-records-true? state "finally" "sameCtx")
+      (all-records-true? state "finally" "sameRequest")
+      (all-records-true? state "finally" "sameEvent")
+      (all-records-true? state "finally" "sameSignal")
+      (all-records-true? state "finally" "signalNative")
+      (all-records-equal? state "finally" "signalAborted" false)
+      (all-records-true? state "finally" "rawSame"))
+    "viewport original ctx/request/signal/raw phase identity mismatch")
+  null)
+(async (func finish-case
+  :args (:any state)
+  :returns :void
+  :body
+  (require-live state)
+  (bind initial-view (await (read-view state)))
+  (require-live state)
+  (await (await-response state initial-view:arrivalCount))
+  (bind view (await (read-view state)))
+  (require-live state)
+  (bind expected (if (= state:caseId "signed-root-margin") 3
+    (if (= state:caseId "intersect-repeat") 2
+      (if (= state:caseId "intersect-once") 1
+        (if (= state:caseId "first-entry") view:arrivalCount
+          (if (= state:caseId "threshold-crossing") view:arrivalCount 1))))))
+  (if (= state:caseId "threshold-crossing")
+    (assert (or (= expected 2) (= expected 3)) "threshold full-positive branch count outside 2/3") null)
+  (if (= state:caseId "first-entry")
+    (assert (or (= expected 1) (= expected 2)) "first-entry outcome outside 1/2") null)
+  (assert (= view:appAttemptCount expected) "viewport final app count mismatch")
+  (assert (= view:arrivalCount expected) "viewport final arrival count mismatch")
+  (assert (and (= view:globalAttemptCount (+ view:globalAttemptStart expected))
+      (= view:globalArrivalCount (+ view:globalArrivalStart expected)))
+    "viewport final global attempt/arrival vector mismatch")
+  (assert (and (= view:failed false) (= view:retired false)) "viewport terminal vector mismatch")
+  (assert (= (count-records state "config" "" "") expected) "viewport config count mismatch")
+  (verify-phases state expected)
+  (bind event-vector-valid
+    (if (= state:caseId "signed-root-margin")
+      (and (= (direct-count state:prestate "vp-positive") 1)
+        (= (config-count state "vp-positive") 1)
+        (= (direct-count state:prestate "vp-zero") 1)
+        (= (config-count state "vp-zero") 1)
+        (= (direct-count state:prestate "vp-negative") 1)
+        (= (config-count state "vp-negative") 1))
+      (if (= state:caseId "delegated-target")
+        (and (= (direct-count state:prestate "vp-target") 1)
+          (= (config-count state "vp-target") 1))
+        (if (= state:caseId "first-entry")
+          (and (= (+ (direct-count state:prestate "vp-peer-a")
+                (direct-count state:prestate "vp-peer-b")) expected)
+            (= (+ (config-count state "vp-peer-a") (config-count state "vp-peer-b")) expected))
+          (if (= state:caseId "cleanup-connected-target")
+            (and (= (direct-count state:prestate "vp-target") 1)
+              (= (config-count state "vp-target") 1))
+            (if (= state:caseId "intersect-once")
+              (and (= (direct-count state:prestate "vp-owner") 2)
+                (= (config-count state "vp-owner") 1))
+              (and (= (direct-count state:prestate "vp-owner") expected)
+                (= (config-count state "vp-owner") expected))))))))
+  (assert event-vector-valid "viewport direct/config event vector mismatch")
+  (bind expected-product-events (if (= state:caseId "intersect-once") 2 expected))
+  (assert (and (= (count-prestate state:prestate "product-intersect" "" "") expected-product-events)
+      (all-prestate-equal? state:prestate "product-intersect" "type" "intersect")
+      (all-prestate-equal? state:prestate "product-intersect" "bubbles" false)
+      (all-prestate-equal? state:prestate "product-intersect" "cancelable" true)
+      (all-prestate-equal? state:prestate "product-intersect" "composed" true)
+      (all-prestate-equal? state:prestate "product-intersect" "isTrusted" false)
+      (all-prestate-equal? state:prestate "product-intersect" "sameSavedTarget" true)
+      (all-prestate-fields-equal? state:prestate "product-intersect" "targetId" "currentTargetId")
+      (= (count-prestate state:prestate "window-error" "" "") 0)
+      (= (count-prestate state:prestate "unhandledrejection" "" "") 0)
+      (= (count-prestate state:prestate "phase-missing-context" "" "") 0))
+    "viewport actual public intersect event shape/reference mismatch")
+  (if (= state:caseId "cleanup-connected-target")
+    (assert (and (= (count-prestate state:prestate "before-cleanup" "" "") 1)
+        (= (count-prestate state:prestate "after-cleanup" "" "") 1)
+        (all-prestate-equal? state:prestate "before-cleanup" "expectedOwner" true)
+        (all-prestate-equal? state:prestate "before-cleanup" "rawPresent" true)
+        (all-prestate-equal? state:prestate "before-cleanup" "sameSavedRaw" true)
+        (all-prestate-equal? state:prestate "before-cleanup" "poweredAttribute" true)
+        (all-prestate-equal? state:prestate "before-cleanup" "connected" true)
+        (all-prestate-equal? state:prestate "after-cleanup" "expectedOwner" true)
+        (all-prestate-equal? state:prestate "after-cleanup" "rawPresent" true)
+        (all-prestate-equal? state:prestate "after-cleanup" "sameSavedRaw" true)
+        (all-prestate-equal? state:prestate "after-cleanup" "poweredAttribute" false)
+        (all-prestate-equal? state:prestate "after-cleanup" "connected" true))
+      "viewport cleanup raw/power/target witness mismatch") null)
+  (assert (all-prestate-equal? state:prestate "finally" "eventTargetDocument"
+      (= state:caseId "cleanup-connected-target"))
+    "viewport actual request-finally event endpoint mismatch")
+  (bind output-target (if (= state:caseId "cleanup-connected-target") state:cleanupRegion state:result))
+  (bind last-target (get view:acceptedTargets (- expected 1)))
+  (bind last-stage (get view:acceptedStages (- expected 1)))
+  (bind expected-html (if (= state:caseId "cleanup-connected-target") "cleanup-replacement"
+    (template state:caseId ":" last-target ":" (- expected 1) ":" last-stage)))
+  (assert (and output-target output-target:isConnected
+      (= output-target:textContent expected-html)
+      (= state:result state:initialResult)
+      (= state:outside state:initialOutside)
+      (= state:outside:textContent "outside-original"))
+    "viewport final actual DOM target/reference mismatch")
+  (assert (and (= (count-records state "trusted-start" "" "") 1)
+      (all-records-true? state "trusted-start" "trusted")
+      (all-records-true? state "trusted-start" "cancelable")
+      (= (count-records state "trusted-start" "targetId" "vp-start") 1))
+    "viewport did not have exactly one trusted, cancelable Start click")
+  (bind final-source-valid
+    (if (= state:caseId "cleanup-connected-target")
+      (all-records-equal? state "finally" "sourceId" "vp-cleanup-region")
+      (if (= state:caseId "signed-root-margin")
+        (and (= (count-records state "config" "sourceId" "vp-positive") 1)
+          (= (count-records state "config" "sourceId" "vp-zero") 1)
+          (= (count-records state "config" "sourceId" "vp-negative") 1)
+          (= (count-records state "finally" "sourceId" "vp-positive") 1)
+          (= (count-records state "finally" "sourceId" "vp-zero") 1)
+          (= (count-records state "finally" "sourceId" "vp-negative") 1))
+        (all-records-equal? state "finally" "sourceId" "vp-owner"))))
+  (assert final-source-valid "viewport request-finally source identity mismatch")
+  (verify-extension-api state)
+  (record state "prestate-snapshot" (obj :records state:prestate:records
+    :passiveBatches state:prestate:passiveBatches
+    :passiveSpecs state:prestate:passiveSpecs
+    :initialNegative (Array:from state:prestate:initialNegative)
+    :publicIntersectCount state:prestate:intersectEvents:length
+    :bodyProcessSeen state:prestate:bodyProcessSeen))
+  (record state "case-passed" (obj :case state:caseId :apps expected
+    :directEvents state:prestate:intersectEvents:length :records state:records:length))
+  (set! state:passed true)
+  (if state:programTimer (globalThis:clearTimeout state:programTimer) null)
+  (set! state:programTimer null)
+  (set! state:startButton:disabled true)
+  (set! state:status:textContent (template "PASS " state:caseId " " state:mode))
+  null))
+(async (func activate-viewport
+  :args (:any selected-htmx :string selected-mode)
+  :returns :void
+  :body
+  (bind htmx selected-htmx)
+  (bind prestate (document:getElementById "vp-prestate"))
+  (bind status (document:getElementById "vp-status"))
+  (bind start-button (document:getElementById "vp-start"))
+  (bind root (or (document:getElementById "vp-root")
+    (document:getElementById "vp-zero-root")))
+  (bind result (document:getElementById "vp-result"))
+  (bind outside (document:getElementById "vp-outside"))
+  (bind cleanup-region (document:getElementById "vp-cleanup-region"))
+  (assert (and prestate status start-button start-button:disabled root root:isConnected
+      result result:isConnected outside outside:isConnected
+      (= result:textContent "initial-result") (= outside:textContent "outside-original")
+      (= prestate:bodyProcessSeen (if prestate:bodyProcessSeen true false)))
+    "viewport selected DOM/pre-core baseline is missing")
+  (bind state (obj :mode selected-mode :runId prestate:runId :nonce prestate:nonce
+    :caseId prestate:caseId :prestate prestate :records (array) :failed false :ready false :passed false
+    :failureSent false :programTimer null :currentStage "initial-clipped" :htmx htmx :internalApi null
+    :startButton start-button :status status :root root :result result :outside outside
+    :cleanupRegion cleanup-region :lastViewRead null :productSpecs (array) :specsReady false
+    :cleanupOwner null :cleanupRaw null
+    :passiveInitialReady false :bodyRefreshSeen false :firstEntryObserver null :initialResult prestate:initialResult
+    :initialOutside prestate:initialOutside :contextRefs prestate:contextRefs :rawRefs prestate:rawRefs))
+  (bind extension (obj :init (fn (:any actual-api)
+      (if (= state:internalApi null) (set! state:internalApi actual-api) null)
+      (record state "extension-init" (obj :count (count-records state "extension-init" "" "")
+        :distinct (if actual-api (!= actual-api htmx) false)
+        :HCON (if actual-api (if actual-api:HCON true false) false)
+        :attributeValue (if actual-api (if (= (typeof actual-api:attributeValue) "function") true false) false)
+        :htmxProp (if actual-api (if (= (typeof actual-api:htmxProp) "function") true false) false)
+        :triggerHtmxEvent (if actual-api (if (= (typeof actual-api:triggerHtmxEvent) "function") true false) false)
+        :parseTriggerSpecs (if actual-api (if (= (typeof actual-api:parseTriggerSpecs) "function") true false) false)
+        :onTrigger (if actual-api (if (= (typeof actual-api:onTrigger) "function") true false) false)
+        :publicProcess (= (typeof htmx:process) "function")
+        :publicTrigger (= (typeof htmx:trigger) "function"))))
+    :htmx_config_request (fn (:any source :any detail)
+      (bind ctx (if detail detail:ctx null))
+      (bind event (if ctx ctx:sourceEvent null))
+      (if (or (= state:failed true) (not event) (not (= event:type "intersect")))
+        (return false) null)
+      (bind prior-events (state:prestate:targetEventRefs:get event:target:id))
+      (bind prelude-event-seen (cell false))
+      (if prior-events
+        (for-of prior-event prior-events
+          (if (= prior-event event) (reset! prelude-event-seen true) null)) null)
+      (assert (express prelude-event-seen) "viewport config event was not independently observed on its source")
+      (if (not (state:contextRefs:has ctx))
+        (state:contextRefs:set ctx (obj :ctx ctx :request ctx:request :source ctx:sourceElement
+          :event ctx:sourceEvent :signal ctx:request:signal :configuredBody ctx:request:body)) null)
+      (Object:defineProperty ctx:request:headers "X-S05-Event"
+        (obj :value event:type :enumerable true :configurable true :writable true))
+      (Object:defineProperty ctx:request:headers "X-S05-Observed-Target"
+        (obj :value event:target:id :enumerable true :configurable true :writable true))
+      (Object:defineProperty ctx:request:headers "X-S05-Stage"
+        (obj :value state:currentStage :enumerable true :configurable true :writable true))
+      (record state "config" (obj :sourceId source:id :targetId event:target:id
+        :eventType event:type :stage state:currentStage :preludeEventSeen (express prelude-event-seen)
+        :configuredBodyType (typeof ctx:request:body)
+        :signalNative (instanceof ctx:request:signal AbortSignal)
+        :signalAborted ctx:request:signal:aborted))
+      true)))
+  (htmx:registerExtension "viewport-observer" extension)
+  (document:addEventListener "htmx@before@request" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (bind saved (if ctx (state:contextRefs:get ctx) null))
+    (record state "before-request" (obj :hasSaved (if saved true false)
+      :sameCtx (if saved (= saved:ctx ctx) false)
+      :sameRequest (if saved (= saved:request ctx:request) false)
+      :sameEvent (if saved (= saved:event ctx:sourceEvent) false)
+      :sameSignal (if saved (= saved:signal ctx:request:signal) false)
+      :signalNative (instanceof ctx:request:signal AbortSignal)
+      :signalAborted ctx:request:signal:aborted
+      :indicatorCount (if ctx:indicators ctx:indicators:length 0)
+      :disabledCount (if ctx:disabledElements ctx:disabledElements:length 0)
+      :requestClassPresent (if ctx:sourceElement (ctx:sourceElement:classList:contains "htmx-request") false)
+      :requestCount (if ctx:sourceElement (if ctx:sourceElement:_htmx_state ctx:sourceElement:_htmx_state:rc 0) 0)
+      :bodyIsNull (if ctx (= ctx:request:body null) false)
+      :targetId (if ctx ctx:target:id "")))
+    (if (= state:failed true) (event:preventDefault) null)))
+  (document:addEventListener "htmx@before@response" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (bind saved (if ctx (state:contextRefs:get ctx) null))
+    (if ctx
+      (do
+        (bind raw (if ctx:response ctx:response:raw null))
+        (if (not (state:rawRefs:has ctx)) (state:rawRefs:set ctx raw) null)
+        (record state "before-response" (obj :sameCtx (if saved (= saved:ctx ctx) false)
+          :sameRequest (if saved (= saved:request ctx:request) false)
+          :sameSignal (if saved (= saved:signal ctx:request:signal) false)
+          :signalNative (instanceof ctx:request:signal AbortSignal)
+          :signalAborted ctx:request:signal:aborted
+          :rawPresent (if raw true false) :rawSame (if (state:rawRefs:has ctx) (= raw (state:rawRefs:get ctx)) false)))
+        null)
+      (record state "phase-missing" (obj :phase "before-response")))))
+  (document:addEventListener "htmx@after@request" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (bind saved (if ctx (state:contextRefs:get ctx) null))
+    (record state "after-request" (obj :hasSaved (if saved true false)
+      :sameCtx (if saved (= saved:ctx ctx) false)
+      :sameRequest (if saved (= saved:request ctx:request) false)
+      :sameEvent (if saved (= saved:event ctx:sourceEvent) false)
+      :sameSignal (if saved (= saved:signal ctx:request:signal) false)
+      :signalNative (instanceof ctx:request:signal AbortSignal)
+      :signalAborted ctx:request:signal:aborted
+      :sourceId (if ctx ctx:sourceElement:id "")
+      :rawSame (if saved (if ctx:response (= (state:rawRefs:get ctx) ctx:response:raw) false) false)))))
+  (document:addEventListener "htmx@finally@request" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (bind saved (if ctx (state:contextRefs:get ctx) null))
+    (record state "finally" (obj :hasSaved (if saved true false)
+      :sameCtx (if saved (= saved:ctx ctx) false)
+      :sameRequest (if saved (= saved:request ctx:request) false)
+      :sameEvent (if saved (= saved:event ctx:sourceEvent) false)
+      :sameSignal (if saved (= saved:signal ctx:request:signal) false)
+      :signalNative (instanceof ctx:request:signal AbortSignal)
+      :signalAborted ctx:request:signal:aborted
+      :sourceId (if ctx ctx:sourceElement:id "")
+      :rawSame (if saved (if ctx:response (= (state:rawRefs:get ctx) ctx:response:raw) false) false)))))
+  (globalThis:addEventListener "error" (fn (:any event)
+    (if (= state:failed false) (fail-case state event:error) null)))
+  (globalThis:addEventListener "unhandledrejection" (fn (:any event)
+    (if (= state:failed false) (fail-case state event:reason) null)))
+  (document:addEventListener "htmx@after@process" (fn (:any event)
+    (if (= event:target document:body)
+      (do
+        (set! state:bodyRefreshSeen true)
+        (refresh-ready-join state)
+        (record state "body-process-refresh" (obj :targetBody true
+          :preludeBodyCount (count-prestate prestate "body-process" "targetBody" true)
+          :specsReady state:specsReady :passiveInitialReady state:passiveInitialReady))) null)))
+  (if prestate:bodyProcessSeen
+    (do
+      (set! state:bodyRefreshSeen true)
+      (refresh-ready-join state)
+      (record state "body-process-refresh-catchup" (obj :targetBody true
+        :preludeBodyCount (count-prestate prestate "body-process" "targetBody" true)
+        :specsReady state:specsReady :passiveInitialReady state:passiveInitialReady))) null)
+  (refresh-ready-join state)
+  (bind activation-start (globalThis:performance:now))
+  (await (wait-ready state))
+  (require-live state)
+  (if (= state:caseId "cleanup-connected-target")
+    (do
+      (bind cleanup-owner (document:getElementById "vp-owner"))
+      (assert (and cleanup-owner cleanup-owner:isConnected cleanup-owner:_htmx
+          (cleanup-owner:hasAttribute "data-htmx-powered"))
+        "viewport cleanup owner was not initially powered")
+      (set! prestate:cleanupOwner cleanup-owner)
+      (set! prestate:cleanupRaw cleanup-owner:_htmx)
+      (set! state:cleanupOwner cleanup-owner)
+      (set! state:cleanupRaw cleanup-owner:_htmx)) null)
+  (verify-visible-layout state)
+  (bind initial-result prestate:initialResult)
+  (bind initial-outside prestate:initialOutside)
+  (assert (and initial-result initial-outside
+      (= initial-result:textContent "initial-result") (= initial-outside:textContent "outside-original")
+      (= (count-prestate prestate "passive-batch" "" "") prestate:passiveBatches:length))
+    "viewport pre-core DOM baseline did not survive core startup")
+  (record state "ready" (obj :mode selected-mode :case state:caseId :bodySeen prestate:bodyProcessSeen
+    :extensionCount (count-records state "extension-init" "" "")
+    :activeTargets prestate:activeTargets:length :initialResultText initial-result:textContent
+    :initialOutsideText initial-outside:textContent :activationStarted activation-start))
+  (set! start-button:disabled false)
+  (set! status:textContent (template "Ready " state:caseId " " selected-mode))
+  (start-button:addEventListener "click" (fn (:any event)
+    (if (and (= state:failed false) (= state:ready true) (= state:passed false))
+      (do
+        (set! state:ready false)
+        (set! start-button:disabled true)
+        (record state "trusted-start" (obj :type event:type :trusted event:isTrusted
+          :cancelable event:cancelable :targetId event:target:id))
+        (set! state:programTimer (globalThis:setTimeout
+          (fn () (fail-case state (new Error "viewport 45-second case cap expired"))) 45000))
+        (run-program state)) null)))
+  null))

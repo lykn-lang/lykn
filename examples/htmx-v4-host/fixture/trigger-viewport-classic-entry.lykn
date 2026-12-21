@@ -1,0 +1,4 @@
+(import "/assets/trigger-viewport-host.js" (activate-viewport))
+(if (not globalThis:htmx)
+  (throw (new Error "classic viewport runtime did not install globalThis.htmx")))
+(activate-viewport globalThis:htmx document:body:dataset:mode)

@@ -1,0 +1,285 @@
+(import "./controls-reader.js" (bounded-json-body))
+(bind base-url (?? (get Deno.args 0) "http://127.0.0.1:8250"))
+(bind nonce "viewport-protocol-nonce-001")
+(bind mode "candidate-esm")
+(bind cases (array "threshold-crossing" "default-threshold" "signed-root-margin"
+  "delegated-target" "first-entry" "revealed" "intersect-repeat" "intersect-once"
+  "cleanup-connected-target"))
+(bind plans (array
+  (array (array "vp-owner" "threshold-full-1") (array "vp-owner" "threshold-quarter") (array "vp-owner" "threshold-full-2"))
+  (array (array "vp-owner" "default-full-1"))
+  (array (array "vp-positive" "margin-positive") (array "vp-zero" "margin-zero") (array "vp-negative" "margin-negative"))
+  (array (array "vp-target" "delegated-target-in"))
+  (array (array "vp-peer-a" "first-entry") (array "vp-peer-b" "first-entry"))
+  (array (array "vp-owner" "revealed-first"))
+  (array (array "vp-owner" "repeat-first") (array "vp-owner" "repeat-second"))
+  (array (array "vp-owner" "once-first"))
+  (array (array "vp-target" "cleanup-first"))))
+(func assert
+  :args (:boolean condition :string message)
+  :returns :void
+  :body
+  (if condition null (throw (new Error message))))
+(func source-for
+  :args (:string case-id :string target-id)
+  :returns :string
+  :body
+  (if (= case-id "signed-root-margin") (template "button#" target-id) "button#vp-owner"))
+(func target-for
+  :args (:string case-id)
+  :returns :string
+  :body
+  (if (= case-id "cleanup-connected-target") "div#vp-cleanup-region" "div#vp-result"))
+(func app-query
+  :args (:string run-id :string case-id)
+  :returns :string
+  :body
+  (template "?runId=" run-id "&mode=" mode "&nonce=" nonce "&case=" case-id))
+(async (func bounded-json
+  :args (:any response :string label)
+  :returns :any
+  :body
+  (assert response:ok (template label " status " response:status))
+  (await (bounded-json-body response label))))
+(async (func page
+  :args (:string run-id :string case-id)
+  :returns :any
+  :body
+  (bind url (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+  (await (globalThis:fetch url))))
+(func send-app-wire
+  :args (:string run-id :string case-id :string target-id :string stage
+    :string hx-source :string hx-target :string event-type :boolean include-event :string query)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Accept" "text/html")
+  (headers:set "HX-Request" "true")
+  (headers:set "HX-Request-Type" "partial")
+  (headers:set "HX-Source" hx-source)
+  (headers:set "HX-Target" hx-target)
+  (headers:set "HX-Current-URL" (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+  (if include-event (headers:set "X-S05-Event" event-type) null)
+  (headers:set "X-S05-Observed-Target" target-id)
+  (headers:set "X-S05-Stage" stage)
+  (globalThis:fetch (template base-url "/trigger-viewport/app/" case-id query)
+    (obj :method "GET" :headers headers)))
+(func send-app-missing-header
+  :args (:string run-id :string case-id :string target-id :string stage :string missing :string query)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Accept" "text/html")
+  (headers:set "HX-Request" "true")
+  (headers:set "HX-Request-Type" "partial")
+  (headers:set "HX-Source" (source-for case-id target-id))
+  (headers:set "HX-Target" (target-for case-id))
+  (headers:set "HX-Current-URL" (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+  (headers:set "X-S05-Event" "intersect")
+  (if (!= missing "X-S05-Observed-Target") (headers:set "X-S05-Observed-Target" target-id) null)
+  (if (!= missing "X-S05-Stage") (headers:set "X-S05-Stage" stage) null)
+  (globalThis:fetch (template base-url "/trigger-viewport/app/" case-id query)
+    (obj :method "GET" :headers headers)))
+(func send-app-post
+  :args (:string run-id :string case-id :string target-id :string stage)
+  :returns :any
+  :body
+  (bind headers (new Headers))
+  (headers:set "Accept" "text/html")
+  (headers:set "HX-Request" "true")
+  (headers:set "HX-Request-Type" "partial")
+  (headers:set "HX-Source" (source-for case-id target-id))
+  (headers:set "HX-Target" (target-for case-id))
+  (headers:set "HX-Current-URL" (template base-url "/?mode=" mode "&runId=" run-id "&nonce=" nonce "&case=" case-id))
+  (headers:set "X-S05-Event" "intersect")
+  (headers:set "X-S05-Observed-Target" target-id)
+  (headers:set "X-S05-Stage" stage)
+  (globalThis:fetch (template base-url "/trigger-viewport/app/" case-id (app-query run-id case-id))
+    (obj :method "POST" :headers headers :body "x")))
+(func send-app
+  :args (:string run-id :string case-id :string target-id :string stage)
+  :returns :any
+  :body
+  (send-app-wire run-id case-id target-id stage (source-for case-id target-id)
+    (target-for case-id) "intersect" true (app-query run-id case-id)))
+(async (func read-view
+  :args (:string run-id :string case-id)
+  :returns :any
+  :body
+  (bind response (await (globalThis:fetch (template base-url "/trigger-viewport/view?runId=" run-id
+    "&mode=" mode "&nonce=" nonce "&case=" case-id))))
+  (await (bounded-json response "viewport-protocol-view"))))
+(async (func expect-invalid
+  :args (:any response :number status :string label)
+  :returns :void
+  :body
+  (assert (= response:status status) (template label " status " response:status " expected " status))
+  (bind actual (await (bounded-json-body response label)))
+  (assert (= actual:accepted false) (template label " did not return accepted=false"))
+  null))
+(async (func run-case
+  :args (:number index :string run-id)
+  :returns :number
+  :body
+  (bind case-id (get cases index))
+  (bind identity (await (page run-id case-id)))
+  (assert identity:ok (template "viewport page registration " case-id " status " identity:status))
+  (await (identity:text))
+  (bind first-view (await (read-view run-id case-id)))
+  (assert (and (= first-view:appAttemptCount 0) (= first-view:arrivalCount 0)
+      (= first-view:failed false) (= first-view:retired false))
+    (template "viewport registration was not passive " case-id))
+  (bind plan (get plans index))
+  (bind ordinal (cell 0))
+  (for-of item plan
+    (do
+      (bind target-id (get item 0))
+      (bind stage (get item 1))
+      (bind app (await (send-app run-id case-id target-id stage)))
+      (assert (= app:status 200) (template "viewport accepted app status " case-id " " app:status))
+      (bind html (await (app:text)))
+      (if (= case-id "cleanup-connected-target")
+        (assert (= html "<span id=\"vp-replacement\">cleanup-replacement</span>")
+          "viewport cleanup response body mismatch")
+        (assert (= html (template "<span id=\"vp-output\">" case-id ":" target-id ":"
+          (express ordinal) ":" stage "</span>")) "viewport response body mismatch"))
+      (reset! ordinal (+ (express ordinal) 1))))
+  (bind view (await (read-view run-id case-id)))
+  (assert (and (= view:appAttemptCount (express ordinal)) (= view:arrivalCount (express ordinal))
+      (= view:globalAttemptCount (+ view:globalAttemptStart (express ordinal)))
+      (= view:globalArrivalCount (+ view:globalArrivalStart (express ordinal)))
+      (= view:failed false) (= view:retired false))
+    (template "viewport final protocol vector mismatch " case-id))
+  (express ordinal)))
+(async (func main
+  :returns :void
+  :body
+  (bind health-response (await (globalThis:fetch (template base-url "/health"))))
+  (bind health (await (bounded-json health-response "viewport-initial-health")))
+  (assert (and (= health:attempts 0) (= health:arrivals 0) (= health:controls 0) (= health:runs 0))
+    "viewport protocol requires a fresh zero receiver")
+  (bind favicon (await (globalThis:fetch (template base-url "/favicon.ico"))))
+  (assert (= favicon:status 204) "viewport inert favicon GET status mismatch")
+  (bind favicon-health-response (await (globalThis:fetch (template base-url "/health"))))
+  (bind favicon-health (await (bounded-json favicon-health-response "viewport-favicon-health")))
+  (assert (and (= favicon-health:attempts 0) (= favicon-health:arrivals 0)
+      (= favicon-health:controls 0) (= favicon-health:runs 0))
+    "viewport inert favicon changed receiver state")
+  (bind total (cell 0))
+  (for-of index (array 0 1 2 3 4 5 6 7 8)
+    (reset! total (+ (express total) (await (run-case index (template "viewport-run-" index "-0001"))))))
+  (bind receipts-response (await (globalThis:fetch (template base-url "/trigger-viewport/receipts"))))
+  (bind receipts (await (bounded-json receipts-response "viewport-final-receipts")))
+  (assert (and (= (express total) 15) (= receipts:attempts:length 15)
+      (= receipts:arrivals:length 15) (= receipts:controls:length 19))
+    "viewport protocol raw final vector mismatch")
+  (bind bad-query (await (globalThis:fetch (template base-url "/?mode=" mode "&runId=viewport-negative-0001&nonce=" nonce
+    "&case=default-threshold&extra=x"))))
+  (assert (= bad-query:status 400) "viewport exact page query negative status mismatch")
+  (bind bad-query-body (await (bad-query:text)))
+  (assert (= bad-query-body "invalid viewport identity") "viewport exact page query negative body mismatch")
+  (bind wrong-target-page (await (page "viewport-wrong-target-0001" "default-threshold")))
+  (assert wrong-target-page:ok "viewport wrong-target case registration failed")
+  (await (wrong-target-page:text))
+  (bind wrong-target (await (send-app "viewport-wrong-target-0001" "default-threshold" "vp-absent" "default-full-1")))
+  (await (expect-invalid wrong-target 422 "viewport wrong target negative"))
+  (bind wrong-source (await (send-app-wire "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "button#wrong-source" "div#vp-result" "intersect" true
+    (app-query "viewport-wrong-target-0001" "default-threshold"))))
+  (await (expect-invalid wrong-source 422 "viewport wrong source negative"))
+  (bind wrong-hx-target (await (send-app-wire "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "button#vp-owner" "div#wrong-target" "intersect" true
+    (app-query "viewport-wrong-target-0001" "default-threshold"))))
+  (await (expect-invalid wrong-hx-target 422 "viewport HX-Target negative"))
+  (bind extra-app-query (await (send-app-wire "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "button#vp-owner" "div#vp-result" "intersect" true
+    (template (app-query "viewport-wrong-target-0001" "default-threshold") "&extra=x"))))
+  (await (expect-invalid extra-app-query 422 "viewport extra app query field negative"))
+  (bind duplicate-app-query (await (send-app-wire "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "button#vp-owner" "div#vp-result" "intersect" true
+    (template (app-query "viewport-wrong-target-0001" "default-threshold") "&case=default-threshold"))))
+  (await (expect-invalid duplicate-app-query 422 "viewport duplicate app query field negative"))
+  (bind reordered-app-query (await (send-app-wire "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "button#vp-owner" "div#vp-result" "intersect" true
+    (template "?mode=" mode "&runId=viewport-wrong-target-0001&nonce=" nonce "&case=default-threshold"))))
+  (await (expect-invalid reordered-app-query 422 "viewport app query order negative"))
+  (bind wrong-stage (await (send-app "viewport-wrong-target-0001" "default-threshold" "vp-owner" "wrong-stage")))
+  (await (expect-invalid wrong-stage 422 "viewport wrong-stage negative"))
+  (bind wrong-event (await (send-app-wire "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "button#vp-owner" "div#vp-result" "load" true
+    (app-query "viewport-wrong-target-0001" "default-threshold"))))
+  (await (expect-invalid wrong-event 422 "viewport wrong event negative"))
+  (bind missing-event-header (await (send-app-wire "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "button#vp-owner" "div#vp-result" "intersect" false
+    (app-query "viewport-wrong-target-0001" "default-threshold"))))
+  (await (expect-invalid missing-event-header 422 "viewport missing required event header negative"))
+  (bind missing-target-header (await (send-app-missing-header "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "X-S05-Observed-Target"
+    (app-query "viewport-wrong-target-0001" "default-threshold"))))
+  (await (expect-invalid missing-target-header 422 "viewport missing observed-target header negative"))
+  (bind missing-stage-header (await (send-app-missing-header "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1" "X-S05-Stage"
+    (app-query "viewport-wrong-target-0001" "default-threshold"))))
+  (await (expect-invalid missing-stage-header 422 "viewport missing stage header negative"))
+  (bind post-with-body (await (send-app-post "viewport-wrong-target-0001" "default-threshold"
+    "vp-owner" "default-full-1")))
+  (await (expect-invalid post-with-body 422 "viewport POST with body negative"))
+  (bind recovered-app (await (send-app "viewport-wrong-target-0001" "default-threshold" "vp-owner" "default-full-1")))
+  (assert (= recovered-app:status 200) "viewport valid request after rejected fields was not admitted")
+  (bind recovered-html (await (recovered-app:text)))
+  (assert (= recovered-html "<span id=\"vp-output\">default-threshold:vp-owner:0:default-full-1</span>")
+    "viewport recovered first app body mismatch")
+  (bind recovered-view (await (read-view "viewport-wrong-target-0001" "default-threshold")))
+  (assert (and (= recovered-view:appAttemptCount 13) (= recovered-view:arrivalCount 1)
+      (= recovered-view:globalAttemptCount (+ recovered-view:globalAttemptStart 13))
+      (= recovered-view:globalArrivalCount (+ recovered-view:globalArrivalStart 1)))
+    "viewport rejected requests changed accepted run ordering")
+  (bind skipped-quarter-page (await (page "viewport-threshold-skip-0001" "threshold-crossing")))
+  (assert skipped-quarter-page:ok "viewport skipped-quarter case registration failed")
+  (await (skipped-quarter-page:text))
+  (bind skipped-full-1 (await (send-app "viewport-threshold-skip-0001" "threshold-crossing" "vp-owner" "threshold-full-1")))
+  (assert (= skipped-full-1:status 200) "viewport skipped-quarter full-1 failed")
+  (await (skipped-full-1:text))
+  (bind skipped-full-2 (await (send-app "viewport-threshold-skip-0001" "threshold-crossing" "vp-owner" "threshold-full-2")))
+  (assert (= skipped-full-2:status 200) "viewport skipped-quarter full-2 failed")
+  (await (skipped-full-2:text))
+  (bind skipped-duplicate (await (send-app "viewport-threshold-skip-0001" "threshold-crossing" "vp-owner" "threshold-full-2")))
+  (await (expect-invalid skipped-duplicate 422 "viewport duplicate full-2 after skipped quarter negative"))
+  (bind skipped-view (await (read-view "viewport-threshold-skip-0001" "threshold-crossing")))
+  (assert (and (= skipped-view:appAttemptCount 3) (= skipped-view:arrivalCount 2)
+      (= (get skipped-view:acceptedStages 1) "threshold-full-2"))
+    "viewport skipped-quarter ordinal-2 vector mismatch")
+  (bind unknown-run (await (send-app "viewport-unknown-0001" "default-threshold" "vp-owner" "default-full-1")))
+  (await (expect-invalid unknown-run 422 "viewport unknown run negative"))
+  (bind terminal-run "viewport-terminal-0001")
+  (bind terminal-page (await (page terminal-run "revealed")))
+  (assert terminal-page:ok "viewport failure case registration failed")
+  (await (terminal-page:text))
+  (bind failure-response (await (globalThis:fetch (template base-url "/trigger-viewport/fail?runId=" terminal-run
+    "&mode=" mode "&nonce=" nonce "&case=revealed")
+    (obj :method "POST" :headers (new Headers (array (array "Content-Type" "application/x-www-form-urlencoded")))
+      :body (template "mode=" mode "&nonce=" nonce "&case=revealed&failure=true")))))
+  (bind failure (await (bounded-json failure-response "viewport-failure-retirement")))
+  (assert (and (= failure:accepted true) (= failure:failureOnly true) (= failure:failureRetirements 1))
+    "viewport failure retirement mismatch")
+  (bind app-after-retirement (await (send-app terminal-run "revealed" "vp-owner" "revealed-first")))
+  (await (expect-invalid app-after-retirement 422 "viewport app after terminal retirement"))
+  (bind repeated-failure (await (globalThis:fetch (template base-url "/trigger-viewport/fail?runId=" terminal-run
+    "&mode=" mode "&nonce=" nonce "&case=revealed")
+    (obj :method "POST" :headers (new Headers (array (array "Content-Type" "application/x-www-form-urlencoded")))
+      :body (template "mode=" mode "&nonce=" nonce "&case=revealed&failure=true")))))
+  (await (expect-invalid repeated-failure 409 "viewport repeated terminal failure"))
+  (bind final-receipts-response (await (globalThis:fetch (template base-url "/trigger-viewport/receipts"))))
+  (bind final-receipts (await (bounded-json final-receipts-response "viewport-final-receipts")))
+  (assert (and (= final-receipts:attempts:length 33)
+      (= final-receipts:arrivals:length 18) (= final-receipts:controls:length 24))
+    "viewport full raw final receipt vector mismatch")
+  (bind end-health-response (await (globalThis:fetch (template base-url "/health"))))
+  (bind end-health (await (bounded-json end-health-response "viewport-final-health")))
+  (assert (and (= end-health:attempts 33) (= end-health:arrivals 18) (= end-health:controls 24))
+    "viewport final global protocol counters mismatch")
+  (console:log (template "viewport protocol passed baseline-apps=" (express total)
+    " accepted-including-diagnostics=18"
+    " protocol-arrivals=18 app-negatives=15 controls=24"))
+  null))
+(await (main))

@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="htmx-config" content='{"metaCharacter":"@","extensions":"viewport-observer"}'>
+  <title>S05 native viewport fixture</title>
+  <style>
+    html, body { margin: 0; font: 16px sans-serif; }
+    body { min-height: 1300px; padding: 8px; }
+    #vp-status { min-height: 24px; }
+    #vp-stage { min-height: 240px; }
+    #vp-result, #vp-outside { min-height: 24px; margin: 8px; }
+    .vp-root { box-sizing: border-box; position: fixed; top: 118px; height: 200px;
+      width: 120px; padding: 0; overflow: auto; border: 0; outline: 1px solid #333; background: #eef; }
+    .vp-spacer { height: 300px; width: 1px; }
+    .vp-root::after { content: ""; display: block; height: 300px; width: 1px; }
+    .vp-target { display: block; box-sizing: border-box; width: 100px; height: 100px;
+      background: #9c9; border: 1px solid #060; }
+    .vp-small { height: 40px; width: 90px; }
+    #vp-zero-root { left: 10px; }
+    #vp-positive-root { left: 150px; }
+    #vp-negative-root { left: 290px; }
+    #vp-owner { position: relative; z-index: 1; }
+    #vp-start { position: relative; z-index: 3; }
+    #vp-outside { margin-top: 900px; }
+    .vp-owner-outside { position: absolute; top: 980px; left: 12px; }
+  </style>
+</head>
+<body data-mode="__MODE__" data-run-id="__RUN_ID__" data-nonce="__NONCE__" data-case="__CASE__">
+  <div id="vp-prestate" hidden></div>
+  <p id="vp-status" role="status" aria-live="polite">Waiting for native body processing and observers.</p>
+  <pre id="vp-trace" aria-live="polite"></pre>
+  <main id="vp-stage"></main>
+  <div id="vp-result"><span id="vp-output">initial-result</span></div>
+  <div id="vp-outside">outside-original</div>
+  <div id="vp-templates" hidden>
+    <template id="vp-template-threshold-crossing">
+      <button id="vp-start" type="button" disabled>Start threshold-crossing</button>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-owner" class="vp-target" type="button" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0.5" hx-get="/trigger-viewport/app/threshold-crossing?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=threshold-crossing" hx-trigger="intersect root:#vp-root threshold:0.5" hx-target="#vp-result">threshold</button>
+      </div>
+    </template>
+    <template id="vp-template-default-threshold">
+      <button id="vp-start" type="button" disabled>Start default-threshold</button>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-owner" class="vp-target" type="button" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0" hx-get="/trigger-viewport/app/default-threshold?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=default-threshold" hx-trigger="intersect root:#vp-root" hx-target="#vp-result">default</button>
+      </div>
+    </template>
+    <template id="vp-template-signed-root-margin">
+      <button id="vp-start" type="button" disabled>Start signed-root-margin</button>
+      <div id="vp-zero-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-zero" class="vp-target vp-small" type="button" data-vp-observe data-vp-root="vp-zero-root" data-vp-margin="0px" data-vp-threshold="0" hx-get="/trigger-viewport/app/signed-root-margin?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=signed-root-margin" hx-trigger="intersect root:#vp-zero-root" hx-target="#vp-result">zero</button>
+      </div>
+      <div id="vp-positive-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-positive" class="vp-target vp-small" type="button" data-vp-observe data-vp-root="vp-positive-root" data-vp-margin="0px 0px 60px 0px" data-vp-threshold="0" hx-get="/trigger-viewport/app/signed-root-margin?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=signed-root-margin" hx-trigger="intersect root:#vp-positive-root rootMargin:'0px 0px 60px 0px'" hx-target="#vp-result">positive</button>
+      </div>
+      <div id="vp-negative-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-negative" class="vp-target vp-small" type="button" data-vp-observe data-vp-root="vp-negative-root" data-vp-margin="0px 0px -40px 0px" data-vp-threshold="0" hx-get="/trigger-viewport/app/signed-root-margin?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=signed-root-margin" hx-trigger="intersect root:#vp-negative-root rootMargin:'0px 0px -40px 0px'" hx-target="#vp-result">negative</button>
+      </div>
+    </template>
+    <template id="vp-template-delegated-target">
+      <button id="vp-start" type="button" disabled>Start delegated-target</button>
+      <button id="vp-owner" class="vp-owner-outside" type="button" hx-get="/trigger-viewport/app/delegated-target?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=delegated-target" hx-trigger="intersect from:#vp-target root:#vp-root" hx-target="#vp-result">delegated owner</button>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <div id="vp-target" class="vp-target" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0">delegated target</div>
+      </div>
+    </template>
+    <template id="vp-template-first-entry">
+      <button id="vp-start" type="button" disabled>Start first-entry</button>
+      <button id="vp-owner" class="vp-owner-outside" type="button" hx-get="/trigger-viewport/app/first-entry?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=first-entry" hx-trigger="intersect from:.vp-peer root:#vp-root" hx-target="#vp-result">batch owner</button>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <div id="vp-peer-a" class="vp-target vp-small vp-peer" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0"></div>
+        <div id="vp-peer-b" class="vp-target vp-small vp-peer" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0"></div>
+      </div>
+    </template>
+    <template id="vp-template-revealed">
+      <button id="vp-start" type="button" disabled>Start revealed</button>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-owner" class="vp-target" type="button" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0" hx-get="/trigger-viewport/app/revealed?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=revealed" hx-trigger="revealed root:#vp-root" hx-target="#vp-result">revealed</button>
+      </div>
+    </template>
+    <template id="vp-template-intersect-repeat">
+      <button id="vp-start" type="button" disabled>Start intersect-repeat</button>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-owner" class="vp-target" type="button" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0" hx-get="/trigger-viewport/app/intersect-repeat?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=intersect-repeat" hx-trigger="intersect root:#vp-root" hx-target="#vp-result">repeat</button>
+      </div>
+    </template>
+    <template id="vp-template-intersect-once">
+      <button id="vp-start" type="button" disabled>Start intersect-once</button>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <button id="vp-owner" class="vp-target" type="button" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0" hx-get="/trigger-viewport/app/intersect-once?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=intersect-once" hx-trigger="intersect once root:#vp-root" hx-target="#vp-result">once</button>
+      </div>
+    </template>
+    <template id="vp-template-cleanup-connected-target">
+      <button id="vp-start" type="button" disabled>Start cleanup-connected-target</button>
+      <div id="vp-cleanup-region">
+        <button id="vp-owner" type="button" class="vp-owner-outside" hx-get="/trigger-viewport/app/cleanup-connected-target?runId=__RUN_ID__&amp;mode=__MODE__&amp;nonce=__NONCE__&amp;case=cleanup-connected-target" hx-trigger="intersect from:#vp-target root:#vp-root" hx-target="#vp-cleanup-region">cleanup owner</button>
+      </div>
+      <div id="vp-root" class="vp-root">
+        <div class="vp-spacer"></div>
+        <div id="vp-target" class="vp-target" data-vp-observe data-vp-root="vp-root" data-vp-margin="0px" data-vp-threshold="0">persistent target</div>
+      </div>
+    </template>
+  </div>
+  <script src="/assets/trigger-viewport-prelude.js"></script>
+  __CORE_SCRIPT__
+  <script type="module" src="__ENTRY_SCRIPT__"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+(import "/upstream/htmx.esm.js" upstream-htmx)
+(import "/assets/trigger-viewport-host.js" (activate-viewport))
+(if (!= globalThis:htmx upstream-htmx)
+  (throw (new Error "upstream viewport ESM did not install its runtime globally")))
+(activate-viewport upstream-htmx "upstream-esm")
