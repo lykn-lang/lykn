@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: in_progress
-version: "1.35"
+version: "1.36"
 ---
 
 # Triggered activation and lifecycle
@@ -988,3 +988,23 @@ accepts the timed batch with no cap reset or whole S05 closure. Remaining ESM
 predecessor delivery, viewport RF04, docs/package/finalmake and complete owner
 acceptance stay open. Continue under standing Arc09 authority with an exact
 initial delivery assignment before its source mutation. No S06 or integration.
+
+## Current assignment — ESM predecessor delivery
+
+[Iteration21](cc-prompt-iteration21.md) opens the planned remaining predecessor
+ESM lane after accepted timed matrix 738986fb. It owns only five existing
+fixture servers: S2 examples/htmx-v4/fixture/main.lykn, and the finite main,
+controls, response and sync servers in examples/htmx-v4-host/fixture. Serve the
+actual private v4-triggers.js through each closed candidate route. S2 also
+requires its exact static GET classification. Product, observers, old actions,
+wire/ACK predicates, package/IIFE and every other fixture stay unchanged.
+
+Source baseline is clean c326f663/tree a3d0706b. Same original selected roles,
+preserved cap and no post-return repair authority. Focused source/gates and
+actual emitted routes precede independent frozen review, real served linkage
+and Root's exact old candidate ESM packets. S2 retains its 44-action and six
+module graph contract, with no new extension ABI observer. Six live fields
+belong to original lanes already observing extension init. The unchanged S04
+request-core evidence retains its explicit CRC applicability, without a new
+timing-server edit or duplicate fifteen-case replay. Viewport/final gates stay
+open. No native action or source result is asserted by this issue.

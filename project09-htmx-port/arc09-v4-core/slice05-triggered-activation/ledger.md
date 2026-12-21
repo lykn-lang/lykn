@@ -383,3 +383,13 @@ scope correction are preserved. Each owner retired after capture, all 32
 post-stop hashes passed and clean source c326f663 stayed unchanged. No cap
 reset or whole RF/S05 close. Continue remaining ESM/viewport and final
 obligations within Arc09, with no integration, push or Arc04 authority.
+
+[Iteration21](cc-prompt-iteration21.md) is issued after timed acceptance738986fb
+for the exact five existing predecessor fixture hosts. Only delivery of real
+v4-triggers.js and S2's necessary static-path classification are owned. No
+product/observer/HTML/entry/predicate change, cap reset or late repair allowance.
+All old denominators and Source/init evidence limits remain. Original CC/CRC
+continue from clean c326f663. Focused real gates, actual emitted-chain review,
+independent source/served applicability and Root-only fresh guards/native cases
+are required. No current native/source result or whole S05 close follows from
+issue. Viewport and final acceptance remain open.
