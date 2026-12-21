@@ -5,6 +5,9 @@
 [independent composition check](cdc-verification.md) and
 [arc retrospective](cdc-retrospective.md).
 
+The exact compiler and Book pair was promoted later the same day.
+[Hosted CI and Book deployment receipt](artifacts/promotion-receipt.md).
+
 | Slice | Delivered capability |
 | --- | --- |
 | [01 · isolated monomorphic producer](slice01-monomorphic-producer/closing-report.md) | Explicit owner selection, complete outer descriptors before escape, and checked/stripped and v1 controls. |

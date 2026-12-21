@@ -13,6 +13,8 @@ Implementation opens after the F1 and migration gates.
 The [F1 producer handoff](../arc15-frozen-outer-adt-producers/slice03-applied-producers/artifacts/l3-handoff.md)
 supplies the verified private compiler and both profile controls for
 the receiving census. Slice 01 implementation retains its approval gate.
+The census now uses the [promoted F1 pair](../arc15-frozen-outer-adt-producers/artifacts/promotion-receipt.md).
+The earlier L2 release remains the writable comparison.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero
