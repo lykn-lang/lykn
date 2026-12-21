@@ -1,12 +1,12 @@
 # Receiving the parametric type contract
 
-**Accepted scopes · 2026-12-20 · no release assigned.** Project03 owns
+**Accepted scopes · 2026-12-20 · L0 promoted 2026-12-21.** Project03 owns
 compiler and build work. Project11 owns the [language contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
 and consumer acceptance. These names divide the work for review. Open
 each implementation slice separately on the then-current release.
-[Arc11](../arc11-annotation-and-function-head-diagnostics/closing-report.md)
-verified L0a and L0b privately. Before opening L1, ensure the compiler
-base contains both fixes. Arc04, Arc06 and Arc10 retain their acceptance.
+[Arc11](../arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md)
+delivered L0a and L0b on `release/0.6.x` at `ee48ef22`. L1 and later
+scopes remain unassigned to a release. Arc04, Arc06 and Arc10 retain their acceptance.
 
 ## Start with the two ways an old compiler can mislead us
 

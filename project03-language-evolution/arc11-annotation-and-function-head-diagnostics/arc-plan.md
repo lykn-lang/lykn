@@ -2,15 +2,16 @@
 project: project03-language-evolution
 arc: arc11-annotation-and-function-head-diagnostics
 status: closed
-version: "1.1"
+version: "1.2"
 planned-release: null
 ---
 
 # Keep unsupported type syntax out of compilation
 
-Closed locally on 2026-12-20. See the [verified pair](closing-report.md)
-and [independent assessment](cdc-verification.md). Release integration
-and publication remain separate.
+Closed locally on 2026-12-20. [Promoted on 2026-12-21](artifacts/promotion-receipt.md)
+to `release/0.6.x` and Book `main` after [independent assessment](cdc-verification.md).
+The [closing report](closing-report.md) preserves the verification scope.
+The original private assignment follows.
 
 2026-12-20. Implement the [two accepted L0 corrections](../artifacts/parametric-delivery.md)
 in parallel from release/0.6.x `c2fdff16`. Pair with Book main `262e1d3`

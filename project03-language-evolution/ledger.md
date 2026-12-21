@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc11 promotion](arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md)
+delivers both diagnostics on `ee48ef22` with Book `c711761`. The original
+private verification and the release receipt have the same source hashes.
+
 2026-12-20. [Arc11 private close](arc11-annotation-and-function-head-diagnostics/closing-report.md)
 verifies RA-01–04 and FH-01–04 at `ee48ef22` with Book `c711761`.
 Promote separately. No generic syntax or producer transition is active.

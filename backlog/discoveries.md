@@ -2729,8 +2729,9 @@ The original witness prints 17 then 41. Delivery remains separate.
 
 ## D-2612-RLST — list-shaped function returns lose their annotation
 
-2026-12-20 · [Verified privately](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice01-list-return-diagnostics/closing-report.md)
-at `ee48ef22`. Promotion pending. Keep the original evidence below.
+2026-12-21 · [Resolved on release/0.6.x](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md)
+at `ee48ef22`. [Return-slot verification](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice01-list-return-diagnostics/closing-report.md).
+Original evidence follows.
 
 2026-12-20 · Probe · Kind: trap · Severity guess: high for migration.
 Status: routed to [Project11 Arc04 PA-01/03/04](../project11-adt-research/arc04-local-parametric-adts/ledger.md)
@@ -2747,8 +2748,9 @@ migration policy and test the negative controls before changing it.
 
 ## D-2612-FHED — list-shaped function names panic in the native binder
 
-2026-12-20 · [Verified privately](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice02-function-head-diagnostics/closing-report.md)
-at `ee48ef22`. Promotion pending. Keep the original evidence below.
+2026-12-21 · [Resolved on release/0.6.x](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md)
+at `ee48ef22`. [Function-head verification](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice02-function-head-diagnostics/closing-report.md).
+Original evidence follows.
 
 2026-12-20 · Probe · Kind: bug · Severity guess: medium now, high for
 callable syntax migration. Status: routed to

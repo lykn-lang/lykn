@@ -2,6 +2,11 @@
 
 ## Current opening order
 
+**2026-12-21 · [L0 promoted](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md).**
+The compiler branch `release/0.6.x` now includes `ee48ef22` and Book
+`main` includes `c711761`. Open L1 separately on a verified descendant.
+The entries below preserve earlier decisions.
+
 **2026-12-20 · [L0 verified privately](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/closing-report.md).**
 Integrate the paired diagnostic fixes before basing L1 on the release.
 Start L1 with lexical parameter scope, arity, duplicate parameters and
