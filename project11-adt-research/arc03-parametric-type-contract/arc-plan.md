@@ -2,12 +2,19 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
+
+2026-12-20. [S03a recommendation](slice03a-immutable-adt-defaults/closing-report.md)
+awaits the operator's representation decision. A shallow guarantee would
+protect the case's own fields and leave reachable JS objects alone.
+Keep the [compatibility baseline](slice03a-immutable-adt-defaults/artifacts/migration.md)
+and [Book companion](slice03a-immutable-adt-defaults/artifacts/book-receipt.md)
+together. Do not start S04 or assume a default before review.
 
 2026-12-20. [S03 accepted](slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md).
 Insert [S03a](slice03a-immutable-adt-defaults/slice-plan.md) before S04.
@@ -70,7 +77,7 @@ concrete planned arcs on 2026-12-19.
 | S02 type constructors and parameter binding | Compare relevant language models and settle parameter declaration/application syntax, scope, arity, substitution, recursive shapes and nominal identity under instantiation. Specify the applicable kind/arity rules and diagnostic domain. | S01 concrete evidence |
 | S03 callable relationships and gradual boundaries | Decide explicitly how generic functions, callback types, instantiation/inference, constraints and variance operate where applicable; distinguish known type relationships from dynamic or foreign values. Set runtime guard, type erasure/reification and declaration policies. | S02 contract; S01 use cases |
 | S03a immutable ADT defaults | Compare runtime and language guarantees, migration cost, escapes and updates. Return a decision before S04. | S03 accepted, qualified ADT ABI, Arc10 |
-| S04 integration and staged delivery contract | Reconcile both compilers, module/type metadata and the existing qualified ADT/exhaustiveness work. Freeze acceptance examples, migration, permitted dynamic behavior and separate Project03 receiving implementation scopes. | S01–03, specific accepted Project03 contracts |
+| S04 integration and staged delivery contract | Reconcile both compilers, module/type metadata and the existing qualified ADT/exhaustiveness work. Freeze acceptance examples, migration, permitted dynamic behavior and separate Project03 receiving implementation scopes. | S01–03, operator disposition of S03a, specific accepted Project03 contracts |
 
 These are candidate slices, sized and opened near execution. Research and
 contract review may progress independently of unfinished imported ADT
@@ -137,6 +144,7 @@ in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
 
+- 2026-12-20 v1.1 — Record the immutability recommendation and unresolved transition.
 - 2026-12-20 v1.0 — Accept callable rules and investigate immutability before S04.
 - 2026-12-20 v0.9 — Present the callable proposal, binder panic and Chapter 10 preview.
 - 2026-12-20 v0.8 — Accept PT-02 and open S03 with a private Book companion.

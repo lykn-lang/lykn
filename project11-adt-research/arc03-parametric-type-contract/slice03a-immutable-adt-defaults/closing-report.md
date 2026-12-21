@@ -6,6 +6,12 @@ Freeze each case at construction, shallowly. Keep ordinary JavaScript
 objects under their owners' control. Preserve the current producer ABI
 until that transition is designed and approved. S04 remains unopened.
 
+[Independent review](cdc-verification.md) found no material blocker
+to discussion. The [retrospective](cdc-retrospective.md) and
+[ledger](ledger.md) identify the evidence and remaining gates.
+The final wording clarification and generated declaration comparison
+are arbiter follow-ups to the pinned review.
+
 ## The contract a reader should be able to remember
 
 *A case keeps the fields it was built with. A field can still point to
@@ -40,6 +46,10 @@ non-extensibility. Measure before choosing the mechanism. See the
 [controls](artifacts/controls.md), [independent replay](artifacts/independent/replay.md),
 [CC comparison](artifacts/alternatives.md), [migration inventory](artifacts/migration.md)
 and [original CC return](artifacts/cc-return.md).
+
+The existing [generated declaration](artifacts/controls.md#generated-declaration-control)
+also exposes the field as writable. Changing only runtime behavior would
+invite TypeScript callers to perform a write that fails.
 
 ## What the checker may learn
 

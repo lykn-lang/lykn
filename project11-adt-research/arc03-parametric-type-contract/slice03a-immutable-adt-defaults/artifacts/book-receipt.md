@@ -50,3 +50,10 @@ Inspected both outputs for the rank discussion, experiment results,
 updated links and destinations. No device pagination, deployment or
 unrelated Book-wide test claim. On activation update the [migration
 sites](migration.md#expanded-census) and Guides 04–06 together.
+
+After independent review, `bcd896d0444f047981070314e96d33db08b306b4`
+clarifies that identity returns the very same customer object. The
+re-extracted runnable inputs and reader log match the reviewed evidence
+byte for byte. The arbiter rebuilt the Book and checked that the
+clarification, link and owner-matching output appear in both formats.
+Archive integrity passed again.
