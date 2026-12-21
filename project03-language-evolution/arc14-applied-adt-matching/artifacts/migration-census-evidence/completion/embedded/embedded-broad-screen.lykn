@@ -1,0 +1,52 @@
+(func read-text :args (:string path) :returns :string :body
+  (Deno:read-text-file-sync path))
+
+(func normalize-literal-whitespace :args (:string source) :returns :string :body
+  (bind slash (String:from-char-code 92))
+  (bind continued (source:replace-all (template slash "n" slash) " "))
+  (bind newline (continued:replace-all (template slash "n") " "))
+  (bind carriage (newline:replace-all (template slash "r") " "))
+  (carriage:replace-all (template slash "t") " "))
+
+(func has-pattern :args (:string source :string pattern) :returns :boolean :body
+  (bind regex (new RegExp pattern "i"))
+  (regex:test source))
+
+(func line-of :args (:string source :number offset) :returns :number :body
+  (bind prefix (source:slice 0 offset))
+  (bind segments (prefix:split "\n"))
+  segments:length)
+
+(func first-offset :args (:string source :string pattern) :returns :number :body
+  (bind regex (new RegExp pattern "i"))
+  (bind found (regex:exec source))
+  (if found found:index -1))
+
+(func inspect-file :args (:string root :string rel) :returns :any :body
+  (bind path (template root "/" rel))
+  (bind raw (read-text path))
+  (bind normalized (normalize-literal-whitespace raw))
+  (bind generic-pattern "\\(\\s*type\\s+\\(\\s*[A-Za-z][A-Za-z0-9_-]*(?:\\s+[A-Z][A-Za-z0-9_-]*)+\\s*\\)")
+  (bind match-pattern "\\b(?:match|if-let|when-let)\\b")
+  (bind has-generic (has-pattern normalized generic-pattern))
+  (bind has-matchish (has-pattern normalized match-pattern))
+  (bind generic-offset (first-offset normalized generic-pattern))
+  (bind match-offset (first-offset normalized match-pattern))
+  (obj :path rel :generic-declaration has-generic :match-or-conditional-signal has-matchish
+    :generic-line (if (>= generic-offset 0) (line-of normalized generic-offset) null)
+    :match-or-conditional-line (if (>= match-offset 0) (line-of normalized match-offset) null)
+    :overlap (and has-generic has-matchish)))
+
+(func main :args (:string root :string manifest :string output) :returns :any :body
+  (bind listing (read-text manifest))
+  (bind paths (listing:split "\n"))
+  (bind rows #a())
+  (for-of rel paths (if (> rel:length 0) (rows:push (inspect-file root rel))))
+  (bind overlaps #a())
+  (for-of row rows (if row:overlap (overlaps:push row)))
+  (bind report (obj :schema "embedded-source-broad-cross-check-v1"
+    :population rows:length :overlap-count overlaps:length :overlaps overlaps :rows rows))
+  (Deno:write-text-file-sync output (JSON:stringify report null 2)))
+
+(bind args Deno:args)
+(main (get args 0) (get args 1) (get args 2))

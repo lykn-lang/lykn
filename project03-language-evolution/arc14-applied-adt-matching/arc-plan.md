@@ -15,8 +15,10 @@ supplies the verified private compiler and both profile controls for
 the receiving census. Slice 01 implementation retains its approval gate.
 The census now uses the [promoted F1 pair](../arc15-frozen-outer-adt-producers/artifacts/promotion-receipt.md).
 The earlier L2 release remains the writable comparison.
-The [initial census](artifacts/migration-census.md) records inherited
-route differences and the inputs that still need full provenance review.
+The [completed census](artifacts/migration-census-close.md) records the
+inherited route differences, reconciled provenance and explicit
+context limits. Review the [migration priorities](artifacts/migration-priority-review.md)
+before approving Slice 01.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero

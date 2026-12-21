@@ -1,0 +1,112 @@
+REJECTED compiler/crates/lykn-cli/tests/fixtures/await-authority/macro-computed-key.lykn await is not allowed in formal initializer; use an async callable or await at module level
+REJECTED compiler/crates/lykn-cli/tests/fixtures/await-authority/one.lykn unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/crates/lykn-cli/tests/fixtures/await-authority/two.lykn unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/crates/lykn-cli/tests/fixtures/formal-origin/macro-formal.lykn await is not allowed in formal initializer; use an async callable or await at module level
+REJECTED compiler/docs/guides/00-lykn-surface-forms.md:1414 unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/docs/guides/00-lykn-surface-forms.md:1444 macro module not found: ./lib.lykn
+REJECTED compiler/docs/guides/00-lykn-surface-forms.md:1451 macro module not found: ./lib.lykn
+REJECTED compiler/docs/guides/00-lykn-surface-forms.md:1464 import-macros: could not resolve "my-macros"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+REJECTED compiler/docs/guides/16-testing.md:26 duplicate import-macros for testing
+REJECTED compiler/docs/guides/16-testing.md:62 duplicate import-macros for testing
+REJECTED compiler/examples/surface/fs-read-file.lykn macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED compiler/examples/surface/increment-json-async.lykn macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED compiler/examples/surface/increment-json-sync.lykn macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED compiler/skills/lykn/SKILL.md:157 macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED compiler/test/fixtures/await-computed-key/macro-computed-formal.lykn await is not allowed in formal initializer; use an async callable or await at module level
+REJECTED compiler/test/fixtures/companion-producer/consumer.lykn macro module not found: ./current/first-probe/mod.lykn
+REJECTED compiler/test/fixtures/fs-read/errors.lykn macro module not found: ./current/fs/mod.lykn
+REJECTED compiler/test/fixtures/fs-read/matrix.lykn macro module not found: ./current/fs/mod.lykn
+REJECTED compiler/test/fixtures/fs-read/mock.lykn macro module not found: ./current/fs/mod.lykn
+REJECTED compiler/test/fixtures/fs-read/pending-sync-default.lykn macro module not found: ./current/fs/mod.lykn
+REJECTED compiler/test/fixtures/fs-read/pending-sync-explicit.lykn macro module not found: ./current/fs/mod.lykn
+REJECTED compiler/test/fixtures/fs-write/matrix.lykn macro module not found: ./current/fs/mod.lykn
+REJECTED compiler/test/fixtures/fs-write/mock.lykn macro module not found: ./current/fs/mod.lykn
+REJECTED compiler/test/fixtures/macros/advanced-control.lykn unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/test/fixtures/macros/basic-control.lykn unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/test/fixtures/macros/circular-a.lykn circular macro module dependency: circular-b.lykn → circular-a.lykn → circular-b.lykn
+REJECTED compiler/test/fixtures/macros/circular-b.lykn circular macro module dependency: circular-a.lykn → circular-b.lykn → circular-a.lykn
+REJECTED compiler/test/fixtures/macros/unexported.lykn unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/test/fixtures/named-options/file-consumer.lykn macro module not found: ./current/file-probe/mod.lykn
+REJECTED compiler/test/fixtures/named-options/palette-consumer.lykn macro module not found: ./current/palette-probe/mod.lykn
+REJECTED compiler/test/integration/publishing/fixtures/synthetic/pkg-macro-module/mod.lykn unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/test/regression/surface-macros/instance-identity/ordinary.lykn unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED compiler/tools/companion-producer-test.lykn if in expression position requires an else branch — add an else branch, or restructure as a statement
+REJECTED book/src/part2/chapter10/6-match-expression.md:51 non-exhaustive match: missing '(Delivery:Collected _)'
+REJECTED book/src/part2/chapter10/7-exhaustiveness.md:25 non-exhaustive match: missing '(Delivery:Collected _)'
+REJECTED book/src/part2/chapter10/7-exhaustiveness.md:171 non-exhaustive match: missing '(Reading:Missing)'
+REJECTED book/src/part2/chapter10/7-exhaustiveness.md:231 non-exhaustive match: missing '(Reading:Value _)'
+REJECTED book/src/part2/chapter10/7-exhaustiveness.md:251 constructor 'Missing' belongs to a different type; expected a constructor from 'Record'
+REJECTED book/src/part2/chapter10/7-exhaustiveness.md:320 non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'
+REJECTED book/src/part2/chapter10/7-exhaustiveness.md:345 non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'
+REJECTED book/src/part2/chapter10/8-option-result.md:70 parametric type construction: cannot infer 'Option.T'; add a fully applied typed bind
+REJECTED book/src/part2/chapter10/8-option-result.md:103 parametric type application: 'Result' expects 2 arguments, got 1
+REJECTED book/src/part2/chapter10/8-option-result.md:122 parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind
+REJECTED book/src/part2/chapter10/8-option-result.md:147 parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'
+REJECTED book/src/part3/chapter12/3-keywords-as-keys.md:27 match: clause 1 must be (pattern body...) or (pattern :when guard body...)
+REJECTED book/src/part3/chapter16/5-alias-everywhere.md:21 macro module not found: ./measure.lykn
+REJECTED book/src/part5/chapter25/2-json.md:78 macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED book/src/part5/chapter25/2-json.md:121 macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED book/src/part6/chapter28/3-file-system.md:70 macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED book/src/part6/chapter28/3-file-system.md:99 macro module not found: ../../target/fs/current/fs/mod.lykn
+REJECTED book/src/part6/chapter29/1-philosophy.md:20 import-macros: could not resolve "testing"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+REJECTED book/src/part6/chapter29/2-writing-tests.md:5 import-macros: could not resolve "testing"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+REJECTED book/src/part6/chapter29/2-writing-tests.md:20 import-macros: could not resolve "testing"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+REJECTED book/src/part6/chapter29/5-test-compiles.md:9 import-macros: could not resolve "testing"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+REJECTED book/src/part6/chapter29/7-running-tests.md:19 import-macros: could not resolve "testing"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+REJECTED book/src/part7/chapter33/3-macros.md:61 unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+REJECTED book/src/part7/chapter33/3-macros.md:70 macro module not found: ./measure.lykn
+REJECTED book/src/part7/chapter33/3-macros.md:140 macro module not found: ./target/delivery/current/shape-probe/mod.lykn
+COVERAGE compiler {"read":949,"parseErrors":0,"selected":226,"expanded":193,"rejected":33,"toolErrors":0,"patternUnits":29,"qualifiedRequests":147,"resolvedRequests":147,"genericExpansionUnits":4,"genericPatternUnits":0,"macroOnlyPatternUnits":0}
+COVERAGE book {"read":550,"parseErrors":0,"selected":88,"expanded":63,"rejected":25,"toolErrors":0,"patternUnits":12,"qualifiedRequests":34,"resolvedRequests":34,"genericExpansionUnits":12,"genericPatternUnits":0,"macroOnlyPatternUnits":0}
+COVERAGE htmx-port {"read":7,"parseErrors":0,"selected":0,"expanded":0,"rejected":0,"toolErrors":0,"patternUnits":0,"qualifiedRequests":0,"resolvedRequests":0,"genericExpansionUnits":0,"genericPatternUnits":0,"macroOnlyPatternUnits":0}
+COVERAGE canopy {"read":3,"parseErrors":0,"selected":0,"expanded":0,"rejected":0,"toolErrors":0,"patternUnits":0,"qualifiedRequests":0,"resolvedRequests":0,"genericExpansionUnits":0,"genericPatternUnits":0,"macroOnlyPatternUnits":0}
+DIAGNOSTIC 3 await is not allowed in formal initializer; use an async callable or await at module level
+DIAGNOSTIC 9 unexpected macro definition in expansion pass (macros should be processed in Pass 1)
+DIAGNOSTIC 2 macro module not found: ./lib.lykn
+DIAGNOSTIC 1 import-macros: could not resolve "my-macros"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+DIAGNOSTIC 2 duplicate import-macros for testing
+DIAGNOSTIC 8 macro module not found: ../../target/fs/current/fs/mod.lykn
+DIAGNOSTIC 1 macro module not found: ./current/first-probe/mod.lykn
+DIAGNOSTIC 7 macro module not found: ./current/fs/mod.lykn
+DIAGNOSTIC 1 circular macro module dependency: circular-b.lykn → circular-a.lykn → circular-b.lykn
+DIAGNOSTIC 1 circular macro module dependency: circular-a.lykn → circular-b.lykn → circular-a.lykn
+DIAGNOSTIC 1 macro module not found: ./current/file-probe/mod.lykn
+DIAGNOSTIC 1 macro module not found: ./current/palette-probe/mod.lykn
+DIAGNOSTIC 1 if in expression position requires an else branch — add an else branch, or restructure as a statement
+DIAGNOSTIC 2 non-exhaustive match: missing '(Delivery:Collected _)'
+DIAGNOSTIC 1 non-exhaustive match: missing '(Reading:Missing)'
+DIAGNOSTIC 1 non-exhaustive match: missing '(Reading:Value _)'
+DIAGNOSTIC 1 constructor 'Missing' belongs to a different type; expected a constructor from 'Record'
+DIAGNOSTIC 2 non-exhaustive match: missing '(Delivery:Collected _)', '(Delivery:Waiting)'
+DIAGNOSTIC 1 parametric type construction: cannot infer 'Option.T'; add a fully applied typed bind
+DIAGNOSTIC 1 parametric type application: 'Result' expects 2 arguments, got 1
+DIAGNOSTIC 1 parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind
+DIAGNOSTIC 1 parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'
+DIAGNOSTIC 1 match: clause 1 must be (pattern body...) or (pattern :when guard body...)
+DIAGNOSTIC 2 macro module not found: ./measure.lykn
+DIAGNOSTIC 5 import-macros: could not resolve "testing"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+DIAGNOSTIC 1 macro module not found: ./target/delivery/current/shape-probe/mod.lykn

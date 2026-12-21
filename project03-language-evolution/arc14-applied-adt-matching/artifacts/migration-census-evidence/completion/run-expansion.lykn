@@ -1,0 +1,24 @@
+(bind config (get Deno:args 0))
+(bind permissions (get Deno:args 1))
+(bind cases (JSON:parse (Deno:read-text-file-sync "target/expansion-inputs.json")))
+(bind output #a())
+(bind decoder (new TextDecoder))
+(async (func inspect :args (:object candidate) :body
+  (try
+    (bind args #a("run" "--no-prompt" "--no-lock" "--cached-only" "--config" config permissions
+                  "target/inspect-expansion.js" candidate:input))
+    (bind command (new Deno:Command (Deno:exec-path)
+      (obj :args args :stdout "piped" :stderr "piped" :signal (AbortSignal:timeout 4000))))
+    (bind result (await (command:output)))
+    (bind out (decoder:decode result:stdout))
+    (bind err (decoder:decode result:stderr))
+    (return
+      (if (= result:code 0)
+        (obj :code result:code :report (JSON:parse out) :stderr err)
+        (obj :code result:code :stderr err :stdout out :report (obj :state "tool-error"))))
+    (catch error (return (obj :report (obj :state "tool-error" :diagnostic error:message)))))))
+(for-of candidate cases
+  (bind result (await (inspect candidate)))
+  (output:push (obj :input candidate :result result)))
+(Deno:write-text-file-sync "target/expansion-receipts.json" (JSON:stringify output null 2))
+(console:log output:length "actual execution attempts")

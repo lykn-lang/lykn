@@ -1,0 +1,27 @@
+(import "lang/reader.js" (read))
+(import "lang/expander-core.js" (prepareExpansionUnit))
+(import "lang/macro-imports-deno.js" (pass0ImportMacros))
+
+(func import-macros-for-source :args (:array forms :object context) :returns :array :body
+  (pass0ImportMacros forms
+    (obj :filePath context:filePath :compilationStack context:compilationStack
+         :resolveSpecifier (fn (:string specifier) (import:meta:resolve specifier)))))
+
+(func run :args (:object input) :returns :object :body
+  (try
+    (bind forms (read input:source))
+    (bind prepared (prepareExpansionUnit forms
+      (obj :filePath input:filePath :strict (not input:kernel) :kernelDialect input:kernel)
+      import-macros-for-source))
+    (bind requests (prepared:typeContext:inspect-requests))
+    (bind patterns #a())
+    (for-of request requests
+      (if (= request:kind "qualified-pattern")
+        (patterns:push (obj :owner request:rawName :case request:caseName
+          :resolved (Boolean request:caseResolution) :slot request:slot
+          :clause request:clauseIndex :in-callable (Boolean request:callable)))))
+    (obj :state "expanded" :qualified-patterns patterns)
+    (catch error (obj :state "rejected" :diagnostic error:message))))
+
+(bind input (JSON:parse (await (Deno:read-text-file (get Deno:args 0)))))
+(console:log (JSON:stringify (run input)))

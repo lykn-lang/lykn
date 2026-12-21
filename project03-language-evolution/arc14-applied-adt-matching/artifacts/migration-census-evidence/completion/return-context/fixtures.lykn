@@ -1,0 +1,14 @@
+(bind declares "(type (Reading T) (Recorded :T grams) Missing)\n(type (Option T) (Some :T value) None)\n")
+(bind match-source "(match reading ((Reading:Recorded grams) (Option:Some grams)) (Reading:Missing Option:None))")
+(bind signature "(func lift :args ((:Reading :number) reading) :returns (:Option :number) :body ")
+(bind call ")\n(console:log (get (lift (Reading:Recorded 7)) \"tag\"))")
+
+(bind inputs #a(
+  (obj :name "applied-return-annotation-explicit" :family "return-context" :owner "Reading"
+    :source (template declares signature "(do (return " match-source "))" call))
+  (obj :name "applied-return-annotation-tail" :family "return-context" :owner "Reading"
+    :source (template declares signature match-source call))))
+(Deno:mkdir-sync "target/fixtures" (obj :recursive true))
+(for-of row inputs
+  (Deno:write-text-file-sync (template "target/fixtures/" row:name ".lykn") row:source))
+(Deno:write-text-file-sync "target/fixtures/manifest.json" (JSON:stringify inputs null 2))

@@ -1,0 +1,7 @@
+5 existing diagnostic fixture
+9 exported macro provider
+31 needs module context
+1 existing tool frontend diagnostic
+7 marked compile-fail example
+4 marked skip example
+1 marked fragment

@@ -1,0 +1,83 @@
+(import "lang/reader.js" (read))
+
+(bind decoder (new TextDecoder))
+(bind candidates #a())
+(bind scope #a())
+(bind categories #a("match" "if-let" "when-let" "macro" "import-macros"))
+(bind quoted-heads #a("quote" "quasiquote" "syntax-quote"))
+(bind fence-pattern (new RegExp "^\x60\x60\x60(?:lisp|lykn)[^\\n]*\\n([\\s\\S]*?)^\x60\x60\x60" "gm"))
+
+(func syntax-candidates :args (:any node :object hits) :returns :void :body
+  (if (= node:type "cons")
+    (do (syntax-candidates node:car hits) (syntax-candidates node:cdr hits) (return)))
+  (if (!= node:type "list") (return))
+  (bind head (get node:values 0))
+  (if (not head) (return))
+  (if (and (= head:type "atom") (quoted-heads:includes head:value))
+    (return))
+  (if (and (= head:type "atom") (categories:includes head:value))
+    (hits:heads:push head:value))
+  (if (and (= head:type "atom") (= head:value "type"))
+    (do (bind declaration (get node:values 1))
+        (if (and declaration (= declaration:type "list") (> declaration:values:length 1))
+          (do (bind owner (get declaration:values 0))
+              (if (= owner:type "atom") (hits:generic:push owner:value))))))
+  (for-of child node:values (syntax-candidates child hits)))
+
+(func observe :args (:string root-label :string relative-path :string input-path :string source
+  :number opening-line :boolean kernel :string fence-heading) :returns :void :body
+  (try
+    (bind forms (read source))
+    (bind hits (obj :heads #a() :generic #a()))
+    (for-of form forms (syntax-candidates form hits))
+    (bind selected (or kernel (> hits:heads:length 0) (> hits:generic:length 0)))
+    (scope:push (obj :root root-label :file relative-path :line opening-line :kernel kernel :fence fence-heading
+      :parse "read" :selected selected :heads hits:heads :generic hits:generic))
+    (if selected
+      (do
+        (bind id candidates:length)
+        (bind scratch (template "target/inputs/" id ".json"))
+        (Deno:write-text-file-sync scratch (JSON:stringify (obj :filePath input-path :source source :kernel kernel)))
+        (candidates:push (obj :id id :input scratch :root root-label :file relative-path :line opening-line :fence fence-heading
+          :heads hits:heads :generic hits:generic :kernel kernel))))
+    (catch error
+      (scope:push (obj :root root-label :file relative-path :line opening-line :parse "rejected" :diagnostic error:message)))))
+
+(func tracked :args (:string root) :returns :array :body
+  (bind command (new Deno:Command "git" (obj :args #a("-C" root "ls-files" "-z") :stdout "piped" :stderr "piped")))
+  (bind result (command:output-sync))
+  (if (!= result:code 0) (throw (new Error (decoder:decode result:stderr))))
+  (bind listing (decoder:decode result:stdout))
+  (listing:split "\u0000"))
+
+(func inspect-root :args (:string label :string root :string path-prefix) :returns :void :body
+  (for-of path (tracked root)
+    (if (or (= path "") (and (!= path-prefix "") (not (path:starts-with path-prefix)))) (continue))
+    (bind full (template root "/" path))
+    (cond
+      ((or (path:ends-with ".lykn") (path:ends-with ".lyk"))
+       (observe label path full (Deno:read-text-file-sync full) 0 (path:ends-with ".lyk") ""))
+      ((and (= path-prefix "") (path:ends-with ".md")
+        (or (path:starts-with "src/") (path:starts-with "docs/") (path:starts-with "skills/")))
+       (do
+         (bind content (Deno:read-text-file-sync full))
+         (for-of fence (content:match-all fence-pattern)
+           (bind before (content:slice 0 fence:index))
+           (bind lines (before:split "\n"))
+           (bind line lines:length)
+           (bind whole-fence (get fence 0))
+           (bind fence-lines (whole-fence:split "\n"))
+           (observe label path full (get fence 1) line false (get fence-lines 0))))))))
+
+(Deno:mkdir-sync "target/inputs" (obj :recursive true))
+(inspect-root "compiler" (get Deno:args 0) "")
+(inspect-root "book" (get Deno:args 1) "")
+(inspect-root "htmx-port" (get Deno:args 2) "lib/htmx/")
+(bind canopy (get Deno:args 3))
+(for-of name #a("campaigns.lykn" "login.lykn" "stream.lykn")
+  (bind rel (template "services/canopy-web/static/" name))
+  (bind absolute (template canopy "/" rel))
+  (observe "canopy" rel absolute (Deno:read-text-file-sync absolute) 0 false ""))
+(Deno:write-text-file-sync "target/source-scope.json" (JSON:stringify scope null 2))
+(Deno:write-text-file-sync "target/expansion-inputs.json" (JSON:stringify candidates null 2))
+(console:log scope:length "read attempts," candidates:length "expansion candidates")

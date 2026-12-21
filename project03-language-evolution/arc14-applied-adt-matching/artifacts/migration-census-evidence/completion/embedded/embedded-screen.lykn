@@ -1,0 +1,56 @@
+(func read-lines :args (:string path) :returns :array :body
+  (bind source (Deno:read-text-file-sync path))
+  (source:split "\n"))
+
+(func line-hits :args (:array lines :string pattern) :returns :array :body
+  (bind hits #a())
+  (bind regex (new RegExp pattern))
+  (bind index (cell 0))
+  (for-of line lines
+    (if (regex:test line) (hits:push (+ (express index) 1)))
+    (reset! index (+ (express index) 1)))
+  hits)
+
+(func has :args (:array values) :returns :boolean :body (> values:length 0))
+
+(func inspect-file :args (:string root :string rel) :returns :any :body
+  (bind path (template root "/" rel))
+  (bind lines (read-lines path))
+  (bind generic-hits (line-hits lines "\\(type \\("))
+  (bind match-hits (line-hits lines "\\((match|if-let|when-let)([ \\t]|$)"))
+  (bind qualified-hits (line-hits lines "[A-Z][A-Za-z0-9_-]*:[A-Z][A-Za-z0-9_-]*"))
+  (bind template-hits (line-hits lines "`|\\$\\{|format!\\(|concat!\\("))
+  (bind disposition
+    (if (and (has generic-hits) (has match-hits) (has qualified-hits))
+      "review-file-context-and-literal-boundaries"
+      (if (and (has generic-hits) (has qualified-hits))
+        "generic-and-qualified-text-without-match-or-conditional-marker"
+        (if (has generic-hits)
+          "generic-declaration-text-only"
+          (if (has match-hits)
+            "match-or-conditional-text-without-generic-declaration"
+            "no-generic-declaration-marker")))))
+  (obj :path rel :line-count lines:length
+    :generic-type-lines generic-hits
+    :match-or-conditional-lines match-hits
+    :qualified-case-lines qualified-hits
+    :template-or-assembly-lines template-hits
+    :disposition disposition
+    :needs-correlation (and (has generic-hits) (has match-hits) (has qualified-hits))))
+
+(func main :args (:string root :string manifest :string output) :returns :any :body
+  (bind paths (read-lines manifest))
+  (bind rows #a())
+  (for-of rel paths
+    (if (> rel:length 0) (rows:push (inspect-file root rel))))
+  (bind pending (cell 0))
+  (for-of row rows (if row:needs-correlation (reset! pending (+ (express pending) 1))))
+  (bind result (obj :schema "embedded-source-lexical-screen-v1"
+    :scope "tracked Rust/JavaScript candidate files from the supplied manifest"
+    :population rows:length :correlation-candidates (express pending)
+    :disposition-rule "Files without all three lexical signals are excluded from conjunctive candidates; flagged files require source/context review. Signals may occur in separate strings or code and do not prove one Lykn literal."
+    :rows rows))
+  (Deno:write-text-file-sync output (JSON:stringify result null 2)))
+
+(bind args Deno:args)
+(main (get args 0) (get args 1) (get args 2))

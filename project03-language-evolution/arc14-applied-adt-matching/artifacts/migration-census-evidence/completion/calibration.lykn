@@ -1,0 +1,8 @@
+(bind baseline (get Deno:args 0))
+(bind names #a("macro-generated-match" "quoted-macro-template" "shadowed-match" "tagged-host-structural" "tagged-host-qualified-fallback" "mono-conditional-patterns"))
+(Deno:mkdir-sync "target/controls" (obj :recursive true))
+(for-of name names
+  (bind path (template baseline "/" name ".lykn"))
+  (bind source (Deno:read-text-file-sync path))
+  (Deno:write-text-file-sync (template "target/controls/" name ".json")
+    (JSON:stringify (obj :filePath path :source source :kernel false))))

@@ -1,0 +1,66 @@
+(bind manifest (JSON:parse (Deno:read-text-file-sync "target/source-scope.json")))
+(bind receipts (JSON:parse (Deno:read-text-file-sync "target/expansion-receipts.json")))
+(bind index (new Map))
+(bind counts (new Map))
+(bind by-error (new Map))
+(func metrics :args (:string root) :returns :object :body
+  (bind current (counts:get root))
+  (if current (return current))
+  (bind row (obj :read 0 :parse-errors 0 :selected 0 :expanded 0 :rejected 0 :tool-errors 0
+      :pattern-units 0 :qualified-requests 0 :resolved-requests 0 :generic-expansion-units 0
+      :generic-pattern-units 0 :macro-only-pattern-units 0))
+  (counts:set root row)
+  row)
+(for-of row manifest
+  (bind current (metrics row:root))
+  (if (= row:parse "read") (set! current:read (+ current:read 1))
+    (set! current:parseErrors (+ current:parseErrors 1)))
+  (if row:selected (set! current:selected (+ current:selected 1))))
+(for-of receipt receipts
+  (bind item receipt:input)
+  (if (index:has item:id) (throw (new Error "duplicate candidate")))
+  (index:set item:id true)
+  (bind observed receipt:result:report)
+  (bind current (metrics item:root))
+  (bind location (template item:root "/" item:file (? (> item:line 0) (template ":" item:line) "")))
+  (cond
+    ((= observed:state "expanded")
+      (do
+        (set! current:expanded (+ current:expanded 1))
+        (bind has-generic (> item:generic:length 0))
+        (bind patterns observed:qualifiedPatterns)
+        (if has-generic
+          (set! current:genericExpansionUnits (+ current:genericExpansionUnits 1)))
+        (if (> patterns:length 0)
+          (do
+            (set! current:patternUnits (+ current:patternUnits 1))
+            (set! current:qualifiedRequests (+ current:qualifiedRequests patterns:length))
+            (for-of request patterns
+              (if request:resolved (set! current:resolvedRequests (+ current:resolvedRequests 1))))
+            (if has-generic
+              (do (set! current:genericPatternUnits (+ current:genericPatternUnits 1))
+                  (console:log "GENERIC WITH PATTERN" location (JSON:stringify patterns))))
+            (if (not (item:heads:some (fn (:string head)
+              (or (= head "match") (= head "if-let") (= head "when-let")))))
+              (do
+                (set! current:macroOnlyPatternUnits (+ current:macroOnlyPatternUnits 1))
+                (console:log "PATTERN WITHOUT DIRECT HEAD" location (JSON:stringify item:heads)
+                  (JSON:stringify patterns)))
+              null))
+          null)))
+    ((= observed:state "rejected")
+      (do
+        (set! current:rejected (+ current:rejected 1))
+        (bind kind observed:diagnostic)
+        (by-error:set kind (+ (?? (by-error:get kind) 0) 1))
+        (console:log "REJECTED" location kind)))
+    (:else (do (set! current:toolErrors (+ current:toolErrors 1))
+      (console:log "TOOL ERROR" location (JSON:stringify receipt:result))))))
+(bind expected (cell 0))
+(for-of #a(root current) counts
+  (if (!= current:selected (+ current:expanded current:rejected current:toolErrors))
+    (throw (new Error (template "Incomplete accounting for " root))))
+  (reset! expected (+ (express expected) current:selected))
+  (console:log "COVERAGE" root (JSON:stringify current)))
+(if (!= (express expected) receipts:length) (throw (new Error "Incomplete receipt set")))
+(for-of #a(error count) by-error (console:log "DIAGNOSTIC" count error))

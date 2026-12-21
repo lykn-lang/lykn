@@ -1,0 +1,6 @@
+target/controls/macro-generated-match.json {"state":"expanded","qualifiedPatterns":[{"owner":"Reading","case":"Recorded","resolved":true,"slot":null,"clause":null,"inCallable":false},{"owner":"Reading","case":"Missing","resolved":true,"slot":null,"clause":null,"inCallable":false}]}
+target/controls/mono-conditional-patterns.json {"state":"expanded","qualifiedPatterns":[{"owner":"Reading","case":"Recorded","resolved":true,"slot":null,"clause":null,"inCallable":false},{"owner":"Reading","case":"Recorded","resolved":true,"slot":null,"clause":null,"inCallable":false}]}
+target/controls/quoted-macro-template.json {"state":"expanded","qualifiedPatterns":[]}
+target/controls/shadowed-match.json {"state":"expanded","qualifiedPatterns":[]}
+target/controls/tagged-host-qualified-fallback.json {"state":"expanded","qualifiedPatterns":[{"owner":"Reading","case":"Recorded","resolved":true,"slot":null,"clause":null,"inCallable":false}]}
+target/controls/tagged-host-structural.json {"state":"expanded","qualifiedPatterns":[]}
