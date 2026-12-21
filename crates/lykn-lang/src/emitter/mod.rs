@@ -98,7 +98,15 @@ pub fn emit(
             .collect();
         ctx.named_type_guards.insert(
             source_ordinal,
-            context::NamedTypeGuard { owner_token, cases },
+            context::NamedTypeGuard {
+                owner_token,
+                cases,
+                type_parameters: declaration
+                    .parameters
+                    .iter()
+                    .map(|parameter| parameter.name.clone())
+                    .collect(),
+            },
         );
     }
     let mut pattern_specs = unit.qualified_pattern_specs();

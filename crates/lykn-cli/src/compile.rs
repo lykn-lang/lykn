@@ -123,9 +123,9 @@ fn prepare_source(
     classify_opts: classifier::ClassifierOptions,
 ) -> Result<analysis::AnalyzedUnit, CompileError> {
     let forms = reader::read(source)?;
-    let source_has_parametric_declaration =
-        classifier::has_parametric_declaration_candidate(&forms);
-    if classify_opts.strict && !classify_opts.kernel_only && source_has_parametric_declaration {
+    let strict_source = classify_opts.strict && !classify_opts.kernel_only;
+    let mut direct_type_spans = Vec::new();
+    if strict_source && classifier::has_parametric_declaration_candidate(&forms) {
         let source_forms = resolver::resolve(&forms);
         let diagnostics = classifier::validate_parametric_declaration_source(&source_forms);
         if !diagnostics.is_empty() {
@@ -137,6 +137,8 @@ fn prepare_source(
                     .join("\n"),
             ));
         }
+        direct_type_spans
+            .extend(resolved_parametric_declarations(&source_forms).map(|form| form.span()));
     }
     let imports: Option<HashMap<String, String>> =
         crate::config::read_effective_project_config_optional()
@@ -145,23 +147,10 @@ fn prepare_source(
     // Resolve before checking macro-produced generic declarations so a
     // lexically bound `type` remains an ordinary call after expansion.
     let forms = resolver::resolve(&forms);
-    if classify_opts.strict
-        && !classify_opts.kernel_only
-        && !source_has_parametric_declaration
-        && has_resolved_parametric_declaration_candidate(&forms)
+    if strict_source
+        && let Some(declaration) = resolved_parametric_declarations(&forms)
+            .find(|form| !direct_type_spans.contains(&form.span()))
     {
-        let declaration = forms
-            .iter()
-            .find(|form| {
-                form.as_list().is_some_and(|values| {
-                    values
-                        .first()
-                        .and_then(lykn_lang::ast::sexpr::SExpr::as_form_head)
-                        == Some("type")
-                        && values.get(1).is_some_and(|head| head.as_list().is_some())
-                })
-            })
-            .expect("candidate predicate has a direct generic declaration");
         return Err(CompileError::Analysis(format!(
             "parametric type module: generic declarations must be written directly at module scope at {}",
             declaration.span()
@@ -188,8 +177,10 @@ fn prepare_source(
     analyzed.map_err(|failure| CompileError::Analysis(failure.to_string()))
 }
 
-fn has_resolved_parametric_declaration_candidate(forms: &[lykn_lang::ast::sexpr::SExpr]) -> bool {
-    forms.iter().any(|form| {
+fn resolved_parametric_declarations(
+    forms: &[lykn_lang::ast::sexpr::SExpr],
+) -> impl Iterator<Item = &lykn_lang::ast::sexpr::SExpr> {
+    forms.iter().filter(|form| {
         let Some(values) = form.as_list() else {
             return false;
         };
@@ -1609,13 +1600,13 @@ mod tests {
                 "module",
             ),
             (
-                "macro before declaration",
-                "(macro preserve (form) form) (type (Box T) (Wrap :T value))",
+                "macro-produced declaration",
+                "(macro preserve (form) form) (preserve (type (Box T) (Wrap :T value)))",
                 "module",
             ),
             (
-                "macro-produced declaration",
-                "(macro preserve (form) form) (preserve (type (Box T) (Wrap :T value)))",
+                "macro-produced declaration alongside direct owner",
+                "(type (Box T) (Wrap :T value)) (macro preserve (form) form) (preserve (type (Other U) (Another :U value)))",
                 "module",
             ),
         ];
@@ -1644,6 +1635,20 @@ mod tests {
                 );
             }
         }
+
+        let ordinary_macro_and_direct_owner = "(macro preserve (form) form)\n\
+            (type (Box T) (Wrap :T value))\n\
+            (bind box (Box:Wrap 42))\n\
+            (console:log box:value)";
+        check_strict(ordinary_macro_and_direct_owner, path)
+            .expect("an unused macro definition may coexist with direct generic code");
+        let javascript = compile_source(ordinary_macro_and_direct_owner, Some(path), false, false)
+            .expect("direct generic code remains compilable with an unused macro");
+        assert!(javascript.contains("Box.Wrap(42)"), "{javascript}");
+        assert!(
+            javascript.contains("console.log(box.value)"),
+            "{javascript}"
+        );
     }
 
     #[test]
@@ -1701,6 +1706,98 @@ mod tests {
             javascript.contains("function test"),
             "missing ordinary function: {javascript}"
         );
+    }
+
+    #[test]
+    fn checked_applied_callable_parameters_keep_nominal_and_fixed_field_guards() {
+        use std::process::Command;
+
+        let source = "(type (Option T) (Some :T value) None)\n\
+                      (type (Result T E) (Ok :T value) (Err :E error))\n\
+                      (type (Box T) (Wrap :number id :T value))\n\
+                      (func accept-some :args ((:Option :number) item) :body item)\n\
+                      (func accept-ok :args ((:Result :number :string) item) :body item)\n\
+                      (func accept-err :args ((:Result :number :string) item) :body item)\n\
+                      (func accept-box :args ((:Box :string) item) :body item)\n\
+                      (console:log (get (accept-some (Option:Some 42)) \"value\")\n\
+                                   (get (accept-ok (Result:Ok 43)) \"value\")\n\
+                                   (get (accept-err (Result:Err \"missing\")) \"error\")\n\
+                                   (get (accept-box (Box:Wrap 44 \"fixed\")) \"id\"))";
+        let javascript = compile_source(
+            source,
+            Some(Path::new("parametric-callable.lykn")),
+            false,
+            false,
+        )
+        .expect("static contexts admit the checked generic arguments");
+        assert!(javascript.contains("expected Option"), "{javascript}");
+        assert!(javascript.contains("expected Result"), "{javascript}");
+        assert!(javascript.contains("expected Box"), "{javascript}");
+        assert!(
+            javascript.contains("field 'id' expected number"),
+            "{javascript}"
+        );
+        assert!(
+            !javascript.contains("field 'value' expected T"),
+            "{javascript}"
+        );
+        assert!(
+            !javascript.contains("field 'error' expected E"),
+            "{javascript}"
+        );
+
+        let directory = tempfile::tempdir().expect("create callable output fixture");
+        let module = directory.path().join("parametric-callable.mjs");
+        std::fs::write(&module, format!("{javascript}\nexport {{}};\n"))
+            .expect("write checked callable module");
+        let deno = std::env::var_os("LYKN_TEST_DENO").unwrap_or_else(|| "deno".into());
+        let result = Command::new(deno)
+            .args([
+                "run",
+                "--no-config",
+                "--no-prompt",
+                "--no-npm",
+                "--cached-only",
+            ])
+            .arg(&module)
+            .output()
+            .expect("execute checked callable module with Deno");
+        assert!(
+            result.status.success(),
+            "checked callable output failed: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            "42 43 missing 44\n"
+        );
+    }
+
+    #[test]
+    fn none_conditional_payload_conflict_remains_primary_in_all_native_routes() {
+        let source = "(type (Option T) (Some :T value) None)\n\
+                      (bind (:Option :string) value (? (Boolean 1) Option:None (Option:Some 42)))";
+        let path = Path::new("none-conflict.lykn");
+        let checked =
+            check_strict(source, path).expect_err("incompatible Some payload must fail check");
+        assert!(checked.to_string().contains("Option.T"), "{checked}");
+        assert!(
+            !checked
+                .to_string()
+                .contains("no checked construction evidence"),
+            "{checked}"
+        );
+        for strip_assertions in [false, true] {
+            let compiled = compile_source(source, Some(path), strip_assertions, false)
+                .expect_err("incompatible Some payload must fail checked and stripped compile");
+            assert!(compiled.to_string().contains("Option.T"), "{compiled}");
+            assert!(
+                !compiled
+                    .to_string()
+                    .contains("no checked construction evidence"),
+                "{compiled}"
+            );
+        }
     }
 
     #[test]

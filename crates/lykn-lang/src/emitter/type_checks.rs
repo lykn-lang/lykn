@@ -104,6 +104,7 @@ pub(super) fn emit_annotation_type_check(
             },
             &guard,
             true,
+            annotation.application.is_some(),
             ctx,
         ))
     } else {
@@ -147,6 +148,7 @@ pub(super) fn emit_annotation_return_type_check(
                 },
                 &guard,
                 true,
+                annotation.application.is_some(),
                 ctx,
             ))
         },
@@ -166,6 +168,7 @@ fn emit_named_type_check(
     metadata: NamedTypeCheckMetadata<'_>,
     guard: &NamedTypeGuard,
     validate_fields: bool,
+    skip_type_parameters: bool,
     ctx: &mut EmitterContext,
 ) -> SExpr {
     let message = build_error_message(
@@ -229,7 +232,13 @@ fn emit_named_type_check(
         for case in &guard.cases {
             let mut case_steps = Vec::new();
             for field in &case.fields {
-                if field.type_name == "any" {
+                if field.type_name == "any"
+                    || (skip_type_parameters
+                        && guard
+                            .type_parameters
+                            .iter()
+                            .any(|parameter| parameter == &field.type_name))
+                {
                     continue;
                 }
                 let value_name = ctx.gensym.next("named_field");
@@ -254,6 +263,7 @@ fn emit_named_type_check(
                                     span: metadata.span,
                                 },
                                 &nested,
+                                false,
                                 false,
                                 ctx,
                             )

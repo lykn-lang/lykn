@@ -27,6 +27,7 @@ pub(super) struct NamedCaseGuard {
 pub(super) struct NamedTypeGuard {
     pub(super) owner_token: String,
     pub(super) cases: Vec<NamedCaseGuard>,
+    pub(super) type_parameters: Vec<String>,
 }
 
 /// Describes how the result of an emitted expression will be used.
