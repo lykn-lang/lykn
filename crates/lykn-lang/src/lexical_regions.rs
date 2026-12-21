@@ -176,7 +176,8 @@ pub(crate) fn source_function_regions(form: &SExpr, generator: bool) -> Option<F
     if values.first().and_then(SExpr::as_atom) != Some(if generator { "genfunc" } else { "func" }) {
         return None;
     }
-    let name_path = values.get(1).map(|_| OccurrencePath(vec![1]));
+    values.get(1)?.as_atom()?;
+    let name_path = Some(OccurrencePath(vec![1]));
     let rest = values.get(2..)?;
     if rest.is_empty() {
         return None;
@@ -617,6 +618,30 @@ pub(crate) fn at_path<'a>(root: &'a SExpr, path: &OccurrencePath) -> Option<&'a 
 mod tests {
     use super::*;
     use crate::reader;
+
+    #[test]
+    fn source_function_regions_require_an_atom_name_slot() {
+        for source in [
+            "(func (f A) :args () :body 1)",
+            "(func :args () :body 1)",
+            "(genfunc (f A) :args () :body 1)",
+            "(genfunc :args () :body 1)",
+        ] {
+            let forms = reader::read(source).expect("function fixture parses");
+            assert!(
+                function_regions(&forms[0]).is_none(),
+                "malformed source function received lexical regions: {source}"
+            );
+        }
+
+        for source in [
+            "(func named :args () :body 1)",
+            "(genfunc named :args () :body 1)",
+        ] {
+            let forms = reader::read(source).expect("function fixture parses");
+            assert!(function_regions(&forms[0]).is_some(), "{source}");
+        }
+    }
 
     #[test]
     fn computed_keys_and_defaults_retain_roles_and_paths() {

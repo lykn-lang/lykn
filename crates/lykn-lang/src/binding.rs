@@ -1575,6 +1575,22 @@ mod tests {
     }
 
     #[test]
+    fn malformed_source_function_names_do_not_reach_the_native_binder() {
+        for source in [
+            "(func (f A) :args () :returns :number :body 1)",
+            "(func :args () :returns :number :body 1)",
+            "(genfunc (f A) :args () :yields :number :body 1)",
+            "(genfunc :args () :yields :number :body 1)",
+        ] {
+            assert!(
+                walk_bindings(&read(source).expect("malformed function-name fixture parses"))
+                    .is_empty(),
+                "malformed function header introduced a binding: {source}"
+            );
+        }
+    }
+
+    #[test]
     fn class_method_params() {
         let src = "(class C () (constructor (name) (assign this:x name)) (speak (a b) (+ a b)))";
         assert_eq!(

@@ -2671,7 +2671,12 @@ fn classify_func<'tree>(
     }
     let name = match args[0].atom_parts() {
         Some((value, nspan)) => (value.to_string(), nspan),
-        None => return Err(err("func: first argument must be a function name", span)),
+        None => {
+            return Err(err(
+                "func: first argument must be a function name",
+                args[0].span(),
+            ));
+        }
     };
     record_binding(capture, &args[0], BindingKind::Bind);
 
@@ -2858,7 +2863,12 @@ fn classify_genfunc<'tree>(
     }
     let name = match args[0].atom_parts() {
         Some((value, nspan)) => (value.to_string(), nspan),
-        None => return Err(err("genfunc: first argument must be a function name", span)),
+        None => {
+            return Err(err(
+                "genfunc: first argument must be a function name",
+                args[0].span(),
+            ));
+        }
     };
     record_binding(capture, &args[0], BindingKind::Bind);
 

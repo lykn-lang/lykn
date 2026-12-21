@@ -917,6 +917,44 @@ mod tests {
     }
 
     #[test]
+    fn non_atom_source_function_names_keep_located_classifier_errors() {
+        let path = Path::new("surface.lykn");
+        for (source, location) in [
+            (
+                "(func (f A) :args () :returns :number :body 1)",
+                "1:7: error:",
+            ),
+            ("(func :args () :returns :number :body 1)", "1:7: error:"),
+            (
+                "(genfunc (f A) :args () :yields :number :body 1)",
+                "1:10: error:",
+            ),
+            ("(genfunc :args () :yields :number :body 1)", "1:10: error:"),
+        ] {
+            let error = compile_source(source, Some(path), false, false)
+                .expect_err("non-atom function name must be rejected");
+            assert!(
+                error
+                    .to_string()
+                    .contains("first argument must be a function name"),
+                "{error}"
+            );
+            assert!(error.to_string().starts_with(location), "{error}");
+            assert!(!error.to_string().contains("panicked"), "{error}");
+
+            let error = check_strict(source, path).expect_err("check must reject non-atom names");
+            assert!(
+                error
+                    .to_string()
+                    .contains("first argument must be a function name"),
+                "{error}"
+            );
+            assert!(error.to_string().starts_with(location), "{error}");
+            assert!(!error.to_string().contains("panicked"), "{error}");
+        }
+    }
+
+    #[test]
     fn binding_pattern_aliases_gate_loop_and_bind_outputs_in_all_modes() {
         use std::process::Command;
 
