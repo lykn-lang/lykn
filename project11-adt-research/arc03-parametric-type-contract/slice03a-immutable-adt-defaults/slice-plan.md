@@ -2,16 +2,16 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 slice: slice03a-immutable-adt-defaults
-status: ready-for-review
-version: "1.1"
+status: closed
+version: "1.2"
 planned-release: null
 ---
 
 # Should Lykn cases be immutable by default?
 
-2026-12-20 v1.1. [Research recommendation](closing-report.md)
-and [Book evidence](artifacts/book-receipt.md) prepared for operator
-review. S04 and changes to defaults await disposition.
+2026-12-20 v1.2. [Decision accepted](artifacts/representation-decision.md)
+after [research](closing-report.md) and [Book evidence](artifacts/book-receipt.md).
+S04 may now design the transition.
 
 2026-12-20. Under the [accepted callable rules](../slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
 investigate whether changing a case field should require constructing a

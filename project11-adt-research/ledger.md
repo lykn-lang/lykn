@@ -1,5 +1,8 @@
 # Project11 verification ledger
 
+2026-12-20 v1.33. [S03a accepted](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md).
+Carry outer freezing and mixed producers into AD-05–07. Delivery remains open.
+
 2026-12-20 v1.32. [Current and explicitly frozen cases](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/controls.md)
 inform AD-06/07 and the [private Book](arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/book-receipt.md)
 informs AD-05. A versioned default still needs approval. The assignment
