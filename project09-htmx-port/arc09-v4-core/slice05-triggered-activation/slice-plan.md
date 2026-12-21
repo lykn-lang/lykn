@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.29"
+status: active
+version: "1.30"
 ---
 
 # Triggered activation and lifecycle
@@ -855,3 +855,23 @@ contains the complete effect-boundary register and ready-to-first-case audit,
 with unchanged 14 programs/29 normal apps and explicit in-flight/teardown scope.
 It awaits Operator authorization at the preserved cap. No next prompt/patch
 is issued. All RF/VC, remaining S05 obligations and S06 entrance stay OPEN.
+
+## Current assignment — iteration19
+
+On 2026-12-20 the Operator approved the exact host-only proposal in ed39d2c3,
+SHA256 70b2110214d19bd8f46b905d4593b0ef8c35a29a640ac5d0516316dc4652db3a.
+Current assignment is [cc-prompt-iteration19.md](cc-prompt-iteration19.md),
+following iteration18. This is one bounded authorized round at the preserved
+cap, with the original Sol6.1/high CDC and distinct original Luna6/high CC/CRC.
+Only trigger-timed-host.lykn may change from clean source 256e3599.
+
+[Authority and pre-issue reconciliation](artifacts/timed-load-iteration19-approval.md)
+records the guarded host-only pre-swap baseline bridge, actual Boolean and guest
+producer predicates, and timing readback disposition from the complete-path
+audit. The approved effect register, internal/public init distinction and owned
+terminal auto-guest cleanup remain binding. Prelude and all other inputs,
+14 programs/29 normal apps, timings, stimuli and held stages remain unchanged.
+Focused source/build/timed emission gates and independent complete-path review
+precede root's exact guard and all four fresh upstream-first IAB modes.
+No native result, slice close or next slice is claimed by issue. All RF/VC and
+remaining S05 obligations stay open. No integration, push or Arc04.
