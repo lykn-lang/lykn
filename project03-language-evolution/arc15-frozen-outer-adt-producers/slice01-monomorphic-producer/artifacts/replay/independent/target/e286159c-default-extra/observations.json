@@ -1,0 +1,66 @@
+[
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "checked",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-default-extra/checked-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "stripped",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-default-extra/stripped-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "public",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-default-extra/public-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "browser",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-default-extra/browser-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  }
+]

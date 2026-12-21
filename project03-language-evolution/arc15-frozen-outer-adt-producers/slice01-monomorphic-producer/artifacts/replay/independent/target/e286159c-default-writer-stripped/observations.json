@@ -1,0 +1,43 @@
+{
+  "producer": {
+    "args": [
+      "compile",
+      "target/e286159c-default-writer-stripped/producer.lykn",
+      "--strip-assertions"
+    ],
+    "code": 0,
+    "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Reading = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(measurement) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Recorded\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"measurement\"]: { \"__proto__\": null, [\"value\"]: measurement, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Missing\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Recorded\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Missing\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst shared = { grams: 0 };\nglobalThis.original = shared;\nglobalThis.subject = Reading.Recorded(shared);\n",
+    "err": ""
+  },
+  "writer": {
+    "args": [
+      "compile",
+      "target/e286159c-default-writer-stripped/writer.lykn"
+    ],
+    "code": 0,
+    "out": "globalThis.didThrow = false;\ntry {\n  globalThis.subject.measurement = { grams: 23 };\n} catch (error) {\n  globalThis.didThrow = error.name === \"TypeError\";\n}\nconsole.log(JSON.stringify([globalThis.didThrow, globalThis.subject.measurement.grams, globalThis.subject.measurement === globalThis.original]));\n",
+    "err": ""
+  },
+  "strict": {
+    "args": [
+      "run",
+      "--no-config",
+      "target/e286159c-default-writer-stripped/strict.js"
+    ],
+    "code": 0,
+    "out": "[false,23,false]\n",
+    "err": ""
+  },
+  "sloppy": {
+    "args": [
+      "run",
+      "--no-config",
+      "--allow-read",
+      "target/e286159c-default-writer-stripped/sloppy.js"
+    ],
+    "code": 0,
+    "out": "[false,23,false]\n",
+    "err": ""
+  },
+  "ok": true
+}

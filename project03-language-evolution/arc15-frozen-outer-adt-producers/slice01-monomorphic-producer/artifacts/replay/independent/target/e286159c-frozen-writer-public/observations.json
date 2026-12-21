@@ -1,0 +1,52 @@
+{
+  "producer": {
+    "args": [
+      "run",
+      "--cached-only",
+      "--config",
+      "/private/tmp/lykn-f1-s01.XCQGaiIy/verified-final/staged/project.json",
+      "--allow-read",
+      "--allow-write",
+      "target/compile-public.js",
+      "public",
+      "target/e286159c-frozen-writer-public/producer.lykn",
+      "target/e286159c-frozen-writer-public/producer.js",
+      "frozen-outer-v2",
+      "Reading"
+    ],
+    "code": 0,
+    "out": "",
+    "err": ""
+  },
+  "writer": {
+    "args": [
+      "compile",
+      "target/e286159c-frozen-writer-public/writer.lykn"
+    ],
+    "code": 0,
+    "out": "globalThis.didThrow = false;\ntry {\n  globalThis.subject.measurement = { grams: 23 };\n} catch (error) {\n  globalThis.didThrow = error.name === \"TypeError\";\n}\nconsole.log(JSON.stringify([globalThis.didThrow, globalThis.subject.measurement.grams, globalThis.subject.measurement === globalThis.original]));\n",
+    "err": ""
+  },
+  "strict": {
+    "args": [
+      "run",
+      "--no-config",
+      "target/e286159c-frozen-writer-public/strict.js"
+    ],
+    "code": 0,
+    "out": "[true,0,true]\n",
+    "err": ""
+  },
+  "sloppy": {
+    "args": [
+      "run",
+      "--no-config",
+      "--allow-read",
+      "target/e286159c-frozen-writer-public/sloppy.js"
+    ],
+    "code": 0,
+    "out": "[false,0,true]\n",
+    "err": ""
+  },
+  "ok": true
+}

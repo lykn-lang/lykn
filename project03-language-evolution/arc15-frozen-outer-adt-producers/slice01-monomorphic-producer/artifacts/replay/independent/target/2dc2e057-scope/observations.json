@@ -1,0 +1,145 @@
+[
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "profile": "frozen-outer-v2",
+    "route": "check",
+    "expected": "23\n",
+    "compile": {
+      "args": [
+        "check",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "target/2dc2e057-scope/nested-local-does-not-taint-outer.lykn: error: 6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value\n  suggestion: construct a new value instead of mutating the frozen producer\n"
+    },
+    "primary": "target/2dc2e057-scope/nested-local-does-not-taint-outer.lykn: error: 6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+    "run": null,
+    "ok": false
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "profile": "frozen-outer-v2",
+    "route": "checked",
+    "expected": "23\n",
+    "compile": {
+      "args": [
+        "compile",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value\n  suggestion: construct a new value instead of mutating the frozen producer\n"
+    },
+    "primary": "6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+    "run": null,
+    "ok": false
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "profile": "frozen-outer-v2",
+    "route": "stripped",
+    "expected": "23\n",
+    "compile": {
+      "args": [
+        "compile",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading",
+        "--strip-assertions"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value\n  suggestion: construct a new value instead of mutating the frozen producer\n"
+    },
+    "primary": "6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+    "run": null,
+    "ok": false
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "profile": "frozen-outer-v2",
+    "route": "public",
+    "expected": "23\n",
+    "compile": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--config",
+        "/private/tmp/lykn-f1-s01.XCQGaiIy/verified/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "public",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer.lykn",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer-public.js",
+        "frozen-outer-v2",
+        "Reading"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "primary": "",
+    "run": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-config",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer-public.js"
+      ],
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "profile": "frozen-outer-v2",
+    "route": "browser",
+    "expected": "23\n",
+    "compile": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--config",
+        "/private/tmp/lykn-f1-s01.XCQGaiIy/verified/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "browser",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer.lykn",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer-browser.js",
+        "frozen-outer-v2",
+        "Reading"
+      ],
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "primary": "",
+    "run": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-config",
+        "target/2dc2e057-scope/nested-local-does-not-taint-outer-browser.js"
+      ],
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    },
+    "ok": true
+  }
+]

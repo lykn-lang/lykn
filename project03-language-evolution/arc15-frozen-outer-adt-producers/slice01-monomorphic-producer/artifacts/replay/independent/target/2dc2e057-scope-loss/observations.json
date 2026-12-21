@@ -1,0 +1,145 @@
+[
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "profile": "frozen-outer-v2",
+    "route": "check",
+    "expected": "reject",
+    "compile": {
+      "args": [
+        "check",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 0,
+      "out": "",
+      "err": "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer.lykn: ok (7 top-level expressions)\n"
+    },
+    "primary": "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer.lykn: ok (7 top-level expressions)",
+    "run": null,
+    "ok": false
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "profile": "frozen-outer-v2",
+    "route": "checked",
+    "expected": "reject",
+    "compile": {
+      "args": [
+        "compile",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Reading = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(measurement) {\n    if (typeof measurement !== \"object\" || measurement === null) {\n      throw new lyknIntrinsicTypeError0(\"Recorded: field 'measurement' expected object, got \" + typeof measurement);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Recorded\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"measurement\"]: { \"__proto__\": null, [\"value\"]: measurement, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Missing\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Recorded\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Missing\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst shared = { grams: 0 };\nconst recorded = Reading.Recorded(shared);\nfunction inspect(recorded) {\n  if (typeof recorded !== \"object\" || recorded === null) {\n    throw new lyknIntrinsicTypeError0(\"inspect: arg 'recorded' expected object, got \" + typeof recorded);\n  }\n  const result__gensym6 = recorded;\n  if (typeof result__gensym6 !== \"object\" || result__gensym6 === null) {\n    throw new lyknIntrinsicTypeError0(\"inspect: return value expected object, got \" + typeof result__gensym6);\n  }\n  return result__gensym6;\n}\nconst keys = Object.keys(recorded);\nrecorded.measurement = { grams: 23 };\nconsole.log(recorded.measurement.grams, keys.length);\n",
+      "err": "5:30: warning: binding 'recorded' shadows an outer binding\n5:7: warning: unused binding 'inspect'\n  suggestion: prefix with underscore: _inspect\n"
+    },
+    "primary": "",
+    "run": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-config",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer-checked.js"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: Cannot assign to read only property 'measurement' of object '#<Object>'\nrecorded.measurement = { grams: 23 };\n                     ^\n    at file:///private/tmp/lykn-f1-s01.XCQGaiIy/cdc/target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer-checked.js:35:22\n"
+    },
+    "ok": false
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "profile": "frozen-outer-v2",
+    "route": "stripped",
+    "expected": "reject",
+    "compile": {
+      "args": [
+        "compile",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading",
+        "--strip-assertions"
+      ],
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Reading = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(measurement) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Recorded\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"measurement\"]: { \"__proto__\": null, [\"value\"]: measurement, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Missing\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Recorded\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"Missing\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nconst shared = { grams: 0 };\nconst recorded = Reading.Recorded(shared);\nfunction inspect(recorded) {\n  return recorded;\n}\nconst keys = Object.keys(recorded);\nrecorded.measurement = { grams: 23 };\nconsole.log(recorded.measurement.grams, keys.length);\n",
+      "err": "5:30: warning: binding 'recorded' shadows an outer binding\n5:7: warning: unused binding 'inspect'\n  suggestion: prefix with underscore: _inspect\n"
+    },
+    "primary": "",
+    "run": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--no-config",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer-stripped.js"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: Cannot assign to read only property 'measurement' of object '#<Object>'\nrecorded.measurement = { grams: 23 };\n                     ^\n    at file:///private/tmp/lykn-f1-s01.XCQGaiIy/cdc/target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer-stripped.js:24:22\n"
+    },
+    "ok": false
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "profile": "frozen-outer-v2",
+    "route": "public",
+    "expected": "reject",
+    "compile": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--config",
+        "/private/tmp/lykn-f1-s01.XCQGaiIy/verified/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "public",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer.lykn",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer-public.js",
+        "frozen-outer-v2",
+        "Reading"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Reading' forbids direct writes to known local case values\n"
+    },
+    "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+    "run": null,
+    "ok": true
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "profile": "frozen-outer-v2",
+    "route": "browser",
+    "expected": "reject",
+    "compile": {
+      "args": [
+        "run",
+        "--cached-only",
+        "--config",
+        "/private/tmp/lykn-f1-s01.XCQGaiIy/verified/staged/project.json",
+        "--allow-read",
+        "--allow-write",
+        "target/compile-public.js",
+        "browser",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer.lykn",
+        "target/2dc2e057-scope-loss/inner-shadow-does-not-erase-frozen-outer-browser.js",
+        "frozen-outer-v2",
+        "Reading"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Reading' forbids direct writes to known local case values\n"
+    },
+    "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+    "run": null,
+    "ok": true
+  }
+]

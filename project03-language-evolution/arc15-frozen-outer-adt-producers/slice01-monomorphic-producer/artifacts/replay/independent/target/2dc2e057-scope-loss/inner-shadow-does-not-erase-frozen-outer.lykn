@@ -1,0 +1,8 @@
+(type Reading (Recorded :object measurement) Missing)
+(bind shared (obj :grams 0))
+(bind recorded (Reading:Recorded shared))
+
+(func inspect :args (:object recorded) :returns :object :body recorded)
+(bind keys (Object:keys recorded))
+(set! recorded:measurement (obj :grams 23))
+(console:log recorded:measurement:grams keys:length)

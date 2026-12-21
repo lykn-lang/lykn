@@ -1,0 +1,35 @@
+(bind root "target/")
+(bind pin (?? (get Deno:args 0) "2dc2e057"))
+(bind labels (? (= pin "2dc2e057")
+ #a("2dc2e057-default" "2dc2e057-frozen" "2dc2e057-scope" "2dc2e057-scope-loss")
+ #a((template pin "-default") (template pin "-frozen"))))
+(bind counts (obj :matrixSources 0 :matrixChecks 0 :matrixExecutions 0 :matrixFailures 0
+ :scopeChecks 0 :scopeExecutions 0 :scopeFailures 0))
+(bind diagnostics #a())
+(for-of label labels
+ (bind report (JSON:parse (Deno:read-text-file-sync (template root label "/observations.json"))))
+ (bind scope (label:includes "scope"))
+ (if (not scope) (set! counts:matrixSources (+ counts:matrixSources (/ report:length 5))))
+ (for-of row report
+  (if scope
+   (do (set! counts:scopeChecks (+ counts:scopeChecks 1))
+    (if row:run (set! counts:scopeExecutions (+ counts:scopeExecutions 1)))
+    (if (not row:ok) (set! counts:scopeFailures (+ counts:scopeFailures 1))))
+   (do (set! counts:matrixChecks (+ counts:matrixChecks 1))
+    (if row:run (set! counts:matrixExecutions (+ counts:matrixExecutions 1)))
+    (if (not row:ok) (set! counts:matrixFailures (+ counts:matrixFailures 1)))))
+  (if (= row:expected "reject")
+   (do
+    (bind category (cond
+     ((row:case:includes "macro") "macro")
+     ((row:case:includes "export") "public")
+     ((row:case:includes "generic") "monomorphic")
+     (:else "forbid")))
+    (bind expression (new RegExp category "i"))
+    (diagnostics:push (obj :case row:case :route row:route :primary row:primary
+     :expectedCategory category :semanticCategoryMatches (and (= row:compile:code 1) (expression:test row:compile:err))))))))
+(bind summary (obj :counts counts :diagnostics diagnostics))
+(Deno:write-text-file-sync (template root pin "-assessment.json") (JSON:stringify summary null 2))
+(console:log (JSON:stringify counts))
+(bind matched (diagnostics:filter (fn (:any row) row:semanticCategoryMatches)))
+(console:log "Expected-rejection primary categories correct" matched:length "/" diagnostics:length)

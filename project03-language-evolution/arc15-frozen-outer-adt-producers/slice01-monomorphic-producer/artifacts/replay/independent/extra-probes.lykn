@@ -1,0 +1,65 @@
+;; args: native config label profile. Real native flag and module-load probes.
+(bind native (get Deno:args 0))
+(bind config (get Deno:args 1))
+(bind label (get Deno:args 2))
+(bind profile (get Deno:args 3))
+(bind root (template "target/" label "-extra"))
+(Deno:mkdir-sync root (obj :recursive true))
+(bind decoder (new TextDecoder))
+(bind report #a())
+(func invoke :args (:string executable :array args) :returns :object :body
+ (bind command (new Deno:Command executable (obj :args args :stdout "piped" :stderr "piped")))
+ (bind result (command:output-sync))
+ (obj :args args :code result:code :out (decoder:decode result:stdout) :err (decoder:decode result:stderr)))
+(bind producer (template root "/producer.lykn"))
+(Deno:write-text-file-sync producer "
+(type Reading (Recorded :object measurement) Missing)
+(bind r (Reading:Recorded (obj :grams 0)))
+(globalThis:tokens:push (get r (Symbol:for \"lykn.adt.owner.v1\")))
+(globalThis:singletons:push Reading:Missing)
+")
+(for-of route #a("checked" "stripped" "public" "browser")
+ (bind modules #a())
+ (for-of suffix #a("first" "second")
+  (bind output (template root "/" route "-" suffix ".js"))
+  (bind args #a("compile" producer))
+  (if (!= profile "default") (args:push "--adt-producer-profile" profile "--adt-producer-owner" "Reading"))
+  (if (= route "stripped") (args:push "--strip-assertions"))
+  (bind compilation (? (or (= route "public") (= route "browser"))
+   (invoke (Deno:exec-path) #a("run" "--cached-only" "--config" config "--allow-read" "--allow-write"
+    "target/compile-public.js" route producer output profile (? (= profile "default") "absent" "Reading")))
+   (invoke native args)))
+  (if (!= compilation:code 0) (throw (new Error (JSON:stringify compilation))))
+  (if (or (= route "checked") (= route "stripped")) (Deno:write-text-file-sync output compilation:out))
+  (modules:push output))
+ ;; Dynamic import preserves initialization before either actual module executes.
+ (bind entry (template root "/" route "-entry.lykn"))
+ (Deno:write-text-file-sync entry (template
+  "(set! globalThis:tokens #a())\n(set! globalThis:singletons #a())\n"
+  "(await (dynamic-import " (JSON:stringify (template "./" route "-first.js")) "))\n"
+  "(await (dynamic-import " (JSON:stringify (template "./" route "-second.js")) "))\n"
+  "(console:log (!= (get globalThis:tokens 0) (get globalThis:tokens 1)) "
+  "(!= (get globalThis:singletons 0) (get globalThis:singletons 1)))\n"))
+ (bind entry-compile (invoke native #a("compile" entry)))
+ (if (!= entry-compile:code 0) (throw (new Error (JSON:stringify entry-compile))))
+ (bind entry-js (template root "/" route "-entry.js"))
+ (Deno:write-text-file-sync entry-js entry-compile:out)
+ (bind execution (invoke (Deno:exec-path) #a("run" "--no-config" "--allow-read" entry-js)))
+ (report:push (obj :kind "independent-module-owner-and-singleton" :route route :run execution
+  :ok (and (= execution:code 0) (= execution:out "true true\n")))))
+(if (!= profile "default")
+ (for-of flags #a(
+  #a("--adt-producer-profile" "unknown" "--adt-producer-owner" "Reading")
+  #a("--adt-producer-profile" "frozen-outer-v2")
+  #a("--adt-producer-owner" "Reading")
+  #a("--adt-producer-profile" "frozen-outer-v2" "--adt-producer-owner" "MissingOwner")
+  #a("--adt-producer-profile" "frozen-outer-v2" "--adt-producer-owner" "Reading:Recorded")
+  #a("--adt-producer-profile" "frozen-outer-v2" "--adt-producer-owner" ""))
+  (for-of command #a("check" "compile")
+   (bind result (invoke native #a(command producer ...flags)))
+   (report:push (obj :kind "malformed-selection" :compile result
+    :ok (and (!= result:code 0) (> result:err:length 0) (= result:out "")))))))
+(Deno:write-text-file-sync (template root "/observations.json") (JSON:stringify report null 2))
+(bind ok (report:every (fn (:any row) row:ok)))
+(console:log label "extra probes" report:length ok)
+(if (not ok) (Deno:exit 1))

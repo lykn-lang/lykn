@@ -1,0 +1,142 @@
+;; Independent real-producer cases. All fixture and command logic is Lykn.
+(bind cases #a())
+(func add :args (:string name :string source :any current :any frozen) :returns :void :body
+  (cases:push (obj :name name :source source :current current :frozen frozen)))
+(bind prefix "(type Reading (Recorded :object measurement) Missing)\n(bind shared (obj :grams 0))\n(bind recorded (Reading:Recorded shared))\n")
+(add "descriptors" (template prefix "
+(bind field (Object:get-own-property-descriptor recorded \"measurement\"))
+(bind tag (Object:get-own-property-descriptor recorded \"tag\"))
+(bind key (get (Object:get-own-property-symbols recorded) 0))
+(bind brand (Object:get-own-property-descriptor recorded key))
+(console:log (JSON:stringify #a((Object:is-frozen recorded) (Object:is-extensible recorded)
+ field:writable field:enumerable field:configurable tag:writable tag:enumerable tag:configurable
+ brand:writable brand:enumerable brand:configurable (= brand:value (get Reading:Missing key))
+ (= (Object:get-prototype-of recorded) Object:prototype)
+ (Object:is-frozen Reading:Missing) (= Reading:Missing Reading:Missing)
+ (!= recorded (Reading:Recorded shared)))))")
+ #a(false true true true true false true false false false false true true true true true)
+ #a(true false false true false false true false false false false true true true true true))
+(add "shallow-reference" (template prefix "
+(bind snapshot shared:grams)
+(bind original recorded:measurement)
+(bind changed (Reflect:set shared \"grams\" 17))
+(bind replacement (obj :grams 23))
+(bind next (Reading:Recorded replacement))
+(console:log (JSON:stringify #a(snapshot changed recorded:measurement:grams
+ (= original recorded:measurement) (= shared recorded:measurement)
+ (= next:measurement replacement) (!= next recorded) shared:grams)))")
+ #a(0 true 17 true true true true 17) #a(0 true 17 true true true true 17))
+(add "reflect-writes" (template prefix "
+(bind replacement (obj :grams 23))
+(bind result (Reflect:set recorded \"measurement\" replacement))
+(bind extra (Reflect:set recorded \"extra\" 1))
+(bind deletion (Reflect:delete-property recorded \"measurement\"))
+(console:log (JSON:stringify #a(result extra deletion (Object:has-own recorded \"measurement\")
+ (Object:has-own recorded \"extra\"))))") #a(true true true false true) #a(false false false true false))
+(add "genuine-descriptor-prototype" (template prefix "
+(bind replacement (obj :grams 23))
+(bind identical (Reflect:define-property recorded \"measurement\" (obj :value shared)))
+(bind changed (Reflect:define-property recorded \"measurement\" (obj :value replacement)))
+(bind same-prototype (Reflect:set-prototype-of recorded Object:prototype))
+(bind different-prototype (Reflect:set-prototype-of recorded (obj)))
+(console:log (JSON:stringify #a(identical changed same-prototype different-prototype
+ (= recorded:measurement shared))))") #a(true true true true false) #a(true false true false true))
+(add "object-descriptor-throws" (template prefix "
+(bind result (obj :threw false))
+(try (Object:define-property recorded \"measurement\" (obj :value (obj :grams 23)))
+ (catch error (set! result:threw (= error:name \"TypeError\"))))
+(console:log (JSON:stringify #a(result:threw (= recorded:measurement shared))))")
+ #a(false false) #a(true true))
+(add "unselected-qualified-and-flat" "
+(type Reading (Recorded :object measurement) Missing)
+(type Other (Present :number value) Empty)
+(type Flat (FlatCase :number value))
+(bind r (Reading:Recorded (obj :grams 0)))
+(bind o (Other:Present 0))
+(bind f (FlatCase 0))
+(console:log (JSON:stringify #a((Object:is-frozen r) (Object:is-frozen o)
+ (Reflect:set o \"value\" 17) o:value (Object:is-frozen f) (Reflect:set f \"value\" 23) f:value)))"
+ #a(false false true 17 false true 23) #a(true false true 17 false true 23))
+(add "owner-shadow" (template prefix "
+(func inspect :args (:object Reading) :returns :number :body Reading:grams)
+(console:log (JSON:stringify #a((inspect (obj :grams 9)) (Object:is-frozen recorded)
+ (= recorded:measurement shared))))") #a(9 false true) #a(9 true true))
+(add "host-shadow" "
+(type Reading (Recorded :object measurement) Missing)
+(func make :args (:number Object :number Symbol :number Reflect) :returns :object :body
+ (Reading:Recorded (obj :grams (+ Object Symbol Reflect))))
+(bind r (make 1 2 3))
+(console:log (JSON:stringify #a(r:measurement:grams (Object:is-frozen r))))"
+ #a(6 false) #a(6 true))
+(add "same-type-direct" (template prefix "(set! recorded:measurement (obj :grams 23))\n(console:log recorded:measurement:grams)") "23\n" "reject")
+(add "same-type-alias" (template prefix "(bind alias recorded)\n(set! alias:measurement (obj :grams 23))\n(console:log alias:measurement:grams)") "23\n" "reject")
+(add "same-type-alias-chain" (template prefix "(bind first recorded)\n(bind second first)\n(set! second:measurement (obj :grams 23))\n(console:log second:measurement:grams)") "23\n" "reject")
+(add "same-type-after-reflection" (template prefix "(bind keys (Object:keys recorded))\n(set! recorded:measurement (obj :grams 23))\n(console:log recorded:measurement:grams keys:length)") "23 2\n" "reject")
+(add "same-type-set-symbol" (template prefix "(set-symbol! recorded \"measurement\" (obj :grams 23))\n(console:log recorded:measurement:grams)") "23\n" "reject")
+(add "payload-alias-mutable" (template prefix "(bind alias recorded:measurement)\n(set! alias:grams 23)\n(console:log recorded:measurement:grams)") "23\n" "23\n")
+(add "payload-path-mutable" (template prefix "(set! recorded:measurement:grams 23)\n(console:log recorded:measurement:grams)") "23\n" "23\n")
+(add "macro-same-type-write" (template
+ "(macro replace (target value) `(set! ,target ,value))\n" prefix
+ "(replace recorded:measurement (obj :grams 23))\n(console:log recorded:measurement:grams)") "23\n" "reject")
+(add "unused-macro-write" (template
+ "(macro replace (target value) `(set! ,target ,value))\n" prefix
+ "(console:log recorded:measurement:grams)") "0\n" "0\n")
+(add "host-shadow-root" "
+(bind Object 1)
+(bind Symbol 2)
+(bind Reflect 3)
+(type Reading (Recorded :object measurement) Missing)
+(bind r (Reading:Recorded (obj :grams (+ Object Symbol Reflect))))
+(console:log (JSON:stringify #a(r:measurement:grams (globalThis:Object:is-frozen r))))"
+ #a(6 false) #a(6 true))
+(add "unknown-object-writable" (template prefix "
+(func edit :args (:object target) :returns :number :body
+ (set! target:measurement (obj :grams 23)) target:measurement:grams)
+(console:log (edit (obj :measurement (obj :grams 0))))") "23\n" "23\n")
+(add "evaluation-order-once" "
+(type Reading (Pair :number left :number right) Missing)
+(bind order #a())
+(func tick :args (:number value) :returns :number :body (order:push value) value)
+(bind pair (Reading:Pair (tick 1) (tick 2)))
+(console:log (JSON:stringify #a(order pair:left pair:right (Object:is-frozen pair))))"
+ #a(#a(1 2) 1 2 false) #a(#a(1 2) 1 2 true))
+(add "shadowed-local-alias" (template prefix "
+(bind alias recorded)
+(func edit :args (:object alias) :returns :number :body
+ (set! alias:measurement (obj :grams 23)) alias:measurement:grams)
+(console:log (JSON:stringify #a((edit (obj :measurement (obj :grams 0)))
+ (= alias:measurement shared) (Object:is-frozen alias))))") #a(23 true false) #a(23 true true))
+(add "catch-shadows-instance" (template prefix "
+(bind state (obj :result 0))
+(try (throw (obj :measurement (obj :grams 1)))
+ (catch recorded
+  (set! recorded:measurement (obj :grams 23))
+  (set! state:result recorded:measurement:grams)))
+(console:log state:result recorded:measurement:grams)") "23 0\n" "23 0\n")
+(add "nested-local-does-not-taint-outer" "
+(type Reading (Recorded :object measurement) Missing)
+(bind recorded (obj :measurement (obj :grams 0)))
+(func make :args () :returns :object :body
+ (bind recorded (Reading:Recorded (obj :grams 1))) recorded)
+(set! recorded:measurement (obj :grams 23))
+(console:log recorded:measurement:grams)
+" "23\n" "23\n")
+(add "inner-shadow-does-not-erase-frozen-outer" (template prefix "
+(func inspect :args (:object recorded) :returns :object :body recorded)
+(bind keys (Object:keys recorded))
+(set! recorded:measurement (obj :grams 23))
+(console:log recorded:measurement:grams keys:length)") "23 2\n" "reject")
+(add "public-export-held" "(type Reading (Recorded :object measurement) Missing)\n(exports (type Reading))\n" "" "reject")
+(add "generic-held" "(type (Reading T) (Recorded :T measurement) Missing)\n(bind r (Reading:Recorded 0))\n(console:log r:measurement)\n" "0\n" "reject")
+(add "checked-before-escape" "
+(type Reading (Recorded :object measurement) Missing)
+(bind state (obj :threw false :escaped false))
+(try (bind r (Reading:Recorded (JSON:parse \"17\")))
+ (set! state:escaped true)
+ (catch error (set! state:threw (= error:name \"TypeError\"))))
+(console:log (JSON:stringify #a(state:threw state:escaped)))"
+ #a(true false) #a(true false))
+(bind checked-case (get cases (- cases:length 1)))
+(set! checked-case:stripped #a(false true))
+(Deno:write-text-file-sync "target/cases.json" (JSON:stringify cases null 2))
+(console:log "Prepared" cases:length "independent cases")

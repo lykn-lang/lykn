@@ -2,12 +2,15 @@
 project: project03-language-evolution
 arc: arc15-frozen-outer-adt-producers
 slice: slice01-monomorphic-producer
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 planned-release: null
 ---
 
 # F1.1 · prove one isolated monomorphic producer profile
+
+[Verified privately](closing-report.md) on compiler `e286159c` and
+Book `68939ec`.
 
 Compile a defining module that constructs a qualified `Reading:Recorded`
 and its `Reading:Missing` singleton, first in the current profile and then

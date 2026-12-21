@@ -1,0 +1,328 @@
+{
+  "counts": {
+    "matrixSources": 54,
+    "matrixChecks": 270,
+    "matrixExecutions": 180,
+    "matrixFailures": 0,
+    "scopeChecks": 0,
+    "scopeExecutions": 0,
+    "scopeFailures": 0
+  },
+  "diagnostics": [
+    {
+      "case": "same-type-direct",
+      "route": "check",
+      "primary": "target/e286159c-frozen/same-type-direct.lykn: error: 4:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-direct",
+      "route": "checked",
+      "primary": "4:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-direct",
+      "route": "stripped",
+      "primary": "4:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-direct",
+      "route": "public",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-direct",
+      "route": "browser",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias",
+      "route": "check",
+      "primary": "target/e286159c-frozen/same-type-alias.lykn: error: 5:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias",
+      "route": "checked",
+      "primary": "5:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias",
+      "route": "stripped",
+      "primary": "5:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias",
+      "route": "public",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias",
+      "route": "browser",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias-chain",
+      "route": "check",
+      "primary": "target/e286159c-frozen/same-type-alias-chain.lykn: error: 6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias-chain",
+      "route": "checked",
+      "primary": "6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias-chain",
+      "route": "stripped",
+      "primary": "6:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias-chain",
+      "route": "public",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-alias-chain",
+      "route": "browser",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-after-reflection",
+      "route": "check",
+      "primary": "target/e286159c-frozen/same-type-after-reflection.lykn: error: 5:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-after-reflection",
+      "route": "checked",
+      "primary": "5:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-after-reflection",
+      "route": "stripped",
+      "primary": "5:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-after-reflection",
+      "route": "public",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-after-reflection",
+      "route": "browser",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-set-symbol",
+      "route": "check",
+      "primary": "target/e286159c-frozen/same-type-set-symbol.lykn: error: 4:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-set-symbol",
+      "route": "checked",
+      "primary": "4:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-set-symbol",
+      "route": "stripped",
+      "primary": "4:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-set-symbol",
+      "route": "public",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "same-type-set-symbol",
+      "route": "browser",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "macro-same-type-write",
+      "route": "check",
+      "primary": "target/e286159c-frozen/macro-same-type-write.lykn: error: frozen-outer-v2 does not accept user macro invocations",
+      "expectedCategory": "macro",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "macro-same-type-write",
+      "route": "checked",
+      "primary": "frozen-outer-v2 does not accept user macro invocations",
+      "expectedCategory": "macro",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "macro-same-type-write",
+      "route": "stripped",
+      "primary": "frozen-outer-v2 does not accept user macro invocations",
+      "expectedCategory": "macro",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "macro-same-type-write",
+      "route": "public",
+      "primary": "frozen ADT producer 'Reading' does not support macro calls in selected modules",
+      "expectedCategory": "macro",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "macro-same-type-write",
+      "route": "browser",
+      "primary": "frozen ADT producer 'Reading' does not support macro calls in selected modules",
+      "expectedCategory": "macro",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "inner-shadow-does-not-erase-frozen-outer",
+      "route": "check",
+      "primary": "target/e286159c-frozen/inner-shadow-does-not-erase-frozen-outer.lykn: error: 7:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "inner-shadow-does-not-erase-frozen-outer",
+      "route": "checked",
+      "primary": "7:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "inner-shadow-does-not-erase-frozen-outer",
+      "route": "stripped",
+      "primary": "7:1: error: frozen-outer-v2 forbids writes to a `Reading` constructor value",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "inner-shadow-does-not-erase-frozen-outer",
+      "route": "public",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "inner-shadow-does-not-erase-frozen-outer",
+      "route": "browser",
+      "primary": "frozen ADT producer 'Reading' forbids direct writes to known local case values",
+      "expectedCategory": "forbid",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "public-export-held",
+      "route": "check",
+      "primary": "target/e286159c-frozen/public-export-held.lykn: error: 1:7: error: frozen-outer-v2 owner `Reading` cannot be publicly exported",
+      "expectedCategory": "public",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "public-export-held",
+      "route": "checked",
+      "primary": "1:7: error: frozen-outer-v2 owner `Reading` cannot be publicly exported",
+      "expectedCategory": "public",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "public-export-held",
+      "route": "stripped",
+      "primary": "1:7: error: frozen-outer-v2 owner `Reading` cannot be publicly exported",
+      "expectedCategory": "public",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "public-export-held",
+      "route": "public",
+      "primary": "frozen ADT producer owner 'Reading' cannot be publicly type-exported",
+      "expectedCategory": "public",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "public-export-held",
+      "route": "browser",
+      "primary": "frozen ADT producer owner 'Reading' cannot be publicly type-exported",
+      "expectedCategory": "public",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "generic-held",
+      "route": "check",
+      "primary": "target/e286159c-frozen/generic-held.lykn: error: 1:8: error: frozen-outer-v2 owner `Reading` must be monomorphic",
+      "expectedCategory": "monomorphic",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "generic-held",
+      "route": "checked",
+      "primary": "1:8: error: frozen-outer-v2 owner `Reading` must be monomorphic",
+      "expectedCategory": "monomorphic",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "generic-held",
+      "route": "stripped",
+      "primary": "1:8: error: frozen-outer-v2 owner `Reading` must be monomorphic",
+      "expectedCategory": "monomorphic",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "generic-held",
+      "route": "public",
+      "primary": "frozen ADT producer owner 'Reading' must be monomorphic",
+      "expectedCategory": "monomorphic",
+      "semanticCategoryMatches": true
+    },
+    {
+      "case": "generic-held",
+      "route": "browser",
+      "primary": "frozen ADT producer owner 'Reading' must be monomorphic",
+      "expectedCategory": "monomorphic",
+      "semanticCategoryMatches": true
+    }
+  ]
+}

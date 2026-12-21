@@ -1,0 +1,4 @@
+(type Reading (Recorded :object measurement) Missing)
+(bind reading (Reading:Recorded (obj :grams 0)))
+(bind alias reading)
+(set! alias:measurement (obj :grams 23))

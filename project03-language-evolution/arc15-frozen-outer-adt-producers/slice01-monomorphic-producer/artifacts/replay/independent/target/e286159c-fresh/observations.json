@@ -1,0 +1,650 @@
+[
+  {
+    "case": "descriptors",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "descriptors",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "descriptors",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "descriptors",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shallow-reference",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shallow-reference",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shallow-reference",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shallow-reference",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "reflect-writes",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "reflect-writes",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "reflect-writes",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "reflect-writes",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "genuine-descriptor-prototype",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "genuine-descriptor-prototype",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "genuine-descriptor-prototype",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "genuine-descriptor-prototype",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "object-descriptor-throws",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "object-descriptor-throws",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "object-descriptor-throws",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "object-descriptor-throws",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unselected-qualified-and-flat",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unselected-qualified-and-flat",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unselected-qualified-and-flat",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unselected-qualified-and-flat",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "owner-shadow",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "owner-shadow",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "owner-shadow",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "owner-shadow",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-direct",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-direct",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-direct",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-direct",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias-chain",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias-chain",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias-chain",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-alias-chain",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-after-reflection",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-after-reflection",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-after-reflection",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-after-reflection",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-set-symbol",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-set-symbol",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-set-symbol",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "same-type-set-symbol",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-alias-mutable",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-alias-mutable",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-alias-mutable",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-alias-mutable",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-path-mutable",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-path-mutable",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-path-mutable",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "payload-path-mutable",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "macro-same-type-write",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "macro-same-type-write",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "macro-same-type-write",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "macro-same-type-write",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unused-macro-write",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unused-macro-write",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unused-macro-write",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unused-macro-write",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow-root",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow-root",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow-root",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "host-shadow-root",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unknown-object-writable",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unknown-object-writable",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unknown-object-writable",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "unknown-object-writable",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "evaluation-order-once",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "evaluation-order-once",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "evaluation-order-once",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "evaluation-order-once",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shadowed-local-alias",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shadowed-local-alias",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shadowed-local-alias",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "shadowed-local-alias",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "catch-shadows-instance",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "catch-shadows-instance",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "catch-shadows-instance",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "catch-shadows-instance",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "nested-local-does-not-taint-outer",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "inner-shadow-does-not-erase-frozen-outer",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "public-export-held",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "public-export-held",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "public-export-held",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "public-export-held",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "generic-held",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "generic-held",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "generic-held",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "generic-held",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "checked-before-escape",
+    "route": "checked",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "checked-before-escape",
+    "route": "stripped",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "checked-before-escape",
+    "route": "public",
+    "baselineEqual": true,
+    "freshEqual": true
+  },
+  {
+    "case": "checked-before-escape",
+    "route": "browser",
+    "baselineEqual": true,
+    "freshEqual": true
+  }
+]

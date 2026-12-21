@@ -1,0 +1,7 @@
+
+(type Reading (Recorded :object measurement) Missing)
+(bind recorded (obj :measurement (obj :grams 0)))
+(func make :args () :returns :object :body
+ (bind recorded (Reading:Recorded (obj :grams 1))) recorded)
+(set! recorded:measurement (obj :grams 23))
+(console:log recorded:measurement:grams)

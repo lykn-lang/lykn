@@ -1,0 +1,140 @@
+[
+  {
+    "route": "public",
+    "productsWritten": true,
+    "defaultsByteEqualInformational": false
+  },
+  {
+    "route": "public",
+    "options": {
+      "adtProducerProfile": "unknown",
+      "adtProducerOwner": "Reading"
+    },
+    "rejected": true,
+    "message": "unsupported ADT producer profile",
+    "defaultProduct": "target/e286159c-frozen-api/public-after-error-1.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "public",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2"
+    },
+    "rejected": true,
+    "message": "'adtProducerProfile' and 'adtProducerOwner' must be supplied together",
+    "defaultProduct": "target/e286159c-frozen-api/public-after-error-2.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "public",
+    "options": {
+      "adtProducerOwner": "Reading"
+    },
+    "rejected": true,
+    "message": "'adtProducerProfile' and 'adtProducerOwner' must be supplied together",
+    "defaultProduct": "target/e286159c-frozen-api/public-after-error-3.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "public",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2",
+      "adtProducerOwner": "MissingOwner"
+    },
+    "rejected": true,
+    "message": "frozen ADT producer owner 'MissingOwner' must name one unambiguous top-level local type",
+    "defaultProduct": "target/e286159c-frozen-api/public-after-error-4.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "public",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2",
+      "adtProducerOwner": "Reading:Recorded"
+    },
+    "rejected": true,
+    "message": "frozen ADT producer owner 'Reading:Recorded' must name one unambiguous top-level local type",
+    "defaultProduct": "target/e286159c-frozen-api/public-after-error-5.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "public",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2",
+      "adtProducerOwner": ""
+    },
+    "rejected": true,
+    "message": "'adtProducerOwner' must be a nonempty string",
+    "defaultProduct": "target/e286159c-frozen-api/public-after-error-6.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "browser",
+    "productsWritten": true,
+    "defaultsByteEqualInformational": false
+  },
+  {
+    "route": "browser",
+    "options": {
+      "adtProducerProfile": "unknown",
+      "adtProducerOwner": "Reading"
+    },
+    "rejected": true,
+    "message": "unsupported ADT producer profile",
+    "defaultProduct": "target/e286159c-frozen-api/browser-after-error-8.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "browser",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2"
+    },
+    "rejected": true,
+    "message": "'adtProducerProfile' and 'adtProducerOwner' must be supplied together",
+    "defaultProduct": "target/e286159c-frozen-api/browser-after-error-9.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "browser",
+    "options": {
+      "adtProducerOwner": "Reading"
+    },
+    "rejected": true,
+    "message": "'adtProducerProfile' and 'adtProducerOwner' must be supplied together",
+    "defaultProduct": "target/e286159c-frozen-api/browser-after-error-10.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "browser",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2",
+      "adtProducerOwner": "MissingOwner"
+    },
+    "rejected": true,
+    "message": "frozen ADT producer owner 'MissingOwner' must name one unambiguous top-level local type",
+    "defaultProduct": "target/e286159c-frozen-api/browser-after-error-11.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "browser",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2",
+      "adtProducerOwner": "Reading:Recorded"
+    },
+    "rejected": true,
+    "message": "frozen ADT producer owner 'Reading:Recorded' must name one unambiguous top-level local type",
+    "defaultProduct": "target/e286159c-frozen-api/browser-after-error-12.js",
+    "defaultByteEqualInformational": false
+  },
+  {
+    "route": "browser",
+    "options": {
+      "adtProducerProfile": "frozen-outer-v2",
+      "adtProducerOwner": ""
+    },
+    "rejected": true,
+    "message": "'adtProducerOwner' must be a nonempty string",
+    "defaultProduct": "target/e286159c-frozen-api/browser-after-error-13.js",
+    "defaultByteEqualInformational": false
+  }
+]

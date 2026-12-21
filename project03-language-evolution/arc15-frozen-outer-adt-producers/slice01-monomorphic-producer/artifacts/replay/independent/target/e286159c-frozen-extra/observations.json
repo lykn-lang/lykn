@@ -1,0 +1,262 @@
+[
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "checked",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-frozen-extra/checked-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "stripped",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-frozen-extra/stripped-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "public",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-frozen-extra/public-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "kind": "independent-module-owner-and-singleton",
+    "route": "browser",
+    "run": {
+      "args": [
+        "run",
+        "--no-config",
+        "--allow-read",
+        "target/e286159c-frozen-extra/browser-entry.js"
+      ],
+      "code": 0,
+      "out": "true true\n",
+      "err": ""
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "check",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "unknown",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 2,
+      "out": "",
+      "err": "error: invalid value 'unknown' for '--adt-producer-profile <ADT_PRODUCER_PROFILE>'\n  [possible values: frozen-outer-v2]\n\nFor more information, try '--help'.\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "compile",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "unknown",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 2,
+      "out": "",
+      "err": "error: invalid value 'unknown' for '--adt-producer-profile <ADT_PRODUCER_PROFILE>'\n  [possible values: frozen-outer-v2]\n\nFor more information, try '--help'.\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "check",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: --adt-producer-profile requires --adt-producer-owner\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "compile",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: --adt-producer-profile requires --adt-producer-owner\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "check",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: --adt-producer-owner requires --adt-producer-profile\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "compile",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-owner",
+        "Reading"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: --adt-producer-owner requires --adt-producer-profile\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "check",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "MissingOwner"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "target/e286159c-frozen-extra/producer.lykn: error: frozen-outer-v2 owner `MissingOwner` must name one direct authored top-level type declaration\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "compile",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "MissingOwner"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "frozen-outer-v2 owner `MissingOwner` must name one direct authored top-level type declaration\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "check",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading:Recorded"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "target/e286159c-frozen-extra/producer.lykn: error: frozen-outer-v2 owner `Reading:Recorded` must name one direct authored top-level type declaration\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "compile",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        "Reading:Recorded"
+      ],
+      "code": 1,
+      "out": "",
+      "err": "frozen-outer-v2 owner `Reading:Recorded` must name one direct authored top-level type declaration\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "check",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        ""
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: frozen-outer-v2 requires a non-empty --adt-producer-owner\n"
+    },
+    "ok": true
+  },
+  {
+    "kind": "malformed-selection",
+    "compile": {
+      "args": [
+        "compile",
+        "target/e286159c-frozen-extra/producer.lykn",
+        "--adt-producer-profile",
+        "frozen-outer-v2",
+        "--adt-producer-owner",
+        ""
+      ],
+      "code": 1,
+      "out": "",
+      "err": "error: frozen-outer-v2 requires a non-empty --adt-producer-owner\n"
+    },
+    "ok": true
+  }
+]

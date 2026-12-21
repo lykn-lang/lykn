@@ -1,0 +1,5 @@
+(macro keep (value) value)
+(type Reading (Recorded :object measurement) Missing)
+(bind reading (Reading:Recorded (obj :grams (keep 17))))
+(bind measurement reading:measurement)
+(console:log (Object:is-frozen reading) measurement:grams)

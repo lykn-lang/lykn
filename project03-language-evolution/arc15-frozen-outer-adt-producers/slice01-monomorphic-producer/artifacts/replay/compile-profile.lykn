@@ -1,0 +1,13 @@
+(import "lang/mod.js" (lykn))
+(import "browser/compiler.js" (compileLykn))
+(bind route (get Deno:args 0))
+(bind case-file (get Deno:args 1))
+(bind output (get Deno:args 2))
+(bind profile (get Deno:args 3))
+(bind compiler (if (= route "public") lykn compileLykn))
+(bind source (Deno:read-text-file-sync case-file))
+(bind js
+  (if (= profile "writable")
+    (compiler source)
+    (compiler source (obj :adtProducerProfile "frozen-outer-v2" :adtProducerOwner "Reading"))))
+(Deno:write-text-file-sync output js)
