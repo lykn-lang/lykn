@@ -18,6 +18,10 @@ output, lykn/surface syntax throughout.
 **Summary**: Use `func` for named, module-level functions. `func`
 provides type annotations, contracts, and multi-clause dispatch.
 
+Put the bare function name after `func`. Write `(func parse-config
+:args (:string raw) …)`. A list such as `(parse-config raw)` belongs
+at a call site. Used as the name in a definition, it is a compile error.
+
 ```lykn
 ;; Good — named function with types
 (exports parse-config)

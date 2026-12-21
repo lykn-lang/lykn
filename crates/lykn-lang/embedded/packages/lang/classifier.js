@@ -84,6 +84,13 @@ function allocatorFor(syntax, generatedNames, rawGensym = gensym) {
   return allocator;
 }
 
+function assertReturnAnnotationShape(clauses) {
+  const returnType = clauses.get("returns")?.[0];
+  if (returnType?.type === "list") {
+    throw new Error(":returns expects a type keyword, got a list");
+  }
+}
+
 // Detection reads syntax only. Macro execution remains owned by the expander.
 // The deferred exit adapter handles try and throw in result positions.
 export function mayHaveTailTry(node) {
@@ -658,6 +665,7 @@ function captureParameterOwnerRequests(typeContext, ownerScope, params, metadata
 
 function captureCallableClauseOwnerRequests(typeContext, ownerScope, clauseArgs, metadata) {
   const clauses = parseKeywordClauses(clauseArgs);
+  assertReturnAnnotationShape(clauses);
   const args = clauses.get("args");
   if (args?.length === 1 && isArray(args[0])) {
     captureParameterOwnerRequests(typeContext, ownerScope, parseTypedParams(args[0]), metadata);
@@ -1616,6 +1624,7 @@ export function emitGenfuncMacro(args,
     throw new Error("genfunc: multiple clauses are not supported");
   }
   const clauses = parseKeywordClauses(clauseArgs);
+  assertReturnAnnotationShape(clauses);
   const argsClause = clauses.get("args");
   const yieldsClause = clauses.get("yields");
   const _returnsClause = clauses.get("returns");

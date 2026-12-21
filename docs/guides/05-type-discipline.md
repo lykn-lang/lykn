@@ -70,8 +70,11 @@ remove checks in production builds.
 
 **Strength**: SHOULD
 
-**Summary**: Declare the return type with `:returns` to get
-compile-time return value checking.
+Declare the return type with a keyword such as `:returns :number`.
+For a concrete ADT, name the declared family, for example `:returns :Reading`.
+The field types belong in the ADT declaration. A list such as
+`:returns (:Reading :number)` is rejected during compilation, including
+when compiling with `--strip-assertions`.
 
 ```lykn
 (import "@lykn/consl" consl)
@@ -94,10 +97,10 @@ compile-time return value checking.
   :body (users:get id))
 ```
 
-**Rationale**: `:returns :number` ensures the function actually returns
-a number — the compiler inserts a check on the return value. This
-catches bugs where a code path accidentally returns `undefined` or the
-wrong type.
+For an ordinary function with `:returns :number`, checked output tests
+the returned value when the function runs. A wrong value can compile
+successfully and then raise a `TypeError` on the call. Stripping
+assertions removes this runtime check.
 
 ---
 

@@ -1298,24 +1298,106 @@ fn no_else_cond_expression_diagnostic(span: Span) -> Diagnostic {
 }
 
 fn walk_nested_fn_params(expr: &SExpr, out: &mut Vec<Diagnostic>) {
+    walk_nested_fn_params_with_named_headers(expr, out, true);
+}
+
+fn walk_nested_fn_params_with_named_headers(
+    expr: &SExpr,
+    out: &mut Vec<Diagnostic>,
+    check_named_headers: bool,
+) {
     match expr {
         SExpr::List { values, .. } => {
-            if let Some("fn" | "lambda" | "genfn") = values.first().and_then(|e| e.as_form_head())
+            let head = values.first().and_then(SExpr::as_form_head);
+            if matches!(head, Some("quote" | "type")) {
+                for value in values {
+                    walk_nested_fn_params_with_named_headers(value, out, false);
+                }
+                return;
+            }
+            if check_named_headers && matches!(head, Some("func" | "genfunc")) {
+                if let Err(diag) = validate_typed_source_function_header(expr) {
+                    out.push(diag);
+                    return;
+                }
+                if let Some(regions) = crate::lexical_regions::function_regions(expr) {
+                    walk_function_region_expressions(expr, &regions, out, check_named_headers);
+                    return;
+                }
+            }
+            if let Some("fn" | "lambda" | "genfn") = head
                 && matches!(values.get(1), Some(SExpr::List { .. } | SExpr::Cons { .. }))
                 && let Err(diag) = classify_form(expr)
                 && diag.message != ":void is only supported in :returns"
             {
                 out.push(diag);
             }
+            if matches!(
+                head,
+                Some(
+                    "function"
+                        | "function*"
+                        | "kernel:function"
+                        | "kernel:function*"
+                        | "kernel:=>"
+                        | "=>"
+                )
+            ) && let Some(regions) = crate::lexical_regions::function_regions(expr)
+            {
+                walk_function_region_expressions(expr, &regions, out, check_named_headers);
+                return;
+            }
+            if head == Some("match") {
+                if let Some(subject) = values.get(1) {
+                    walk_nested_fn_params_with_named_headers(subject, out, check_named_headers);
+                }
+                for clause in match_clause_scopes(expr).into_iter().flatten() {
+                    walk_nested_fn_params_with_named_headers(clause.pattern_input, out, false);
+                    if let Some((_, guard)) = clause.guard {
+                        walk_nested_fn_params_with_named_headers(guard, out, check_named_headers);
+                    }
+                    for body in clause.body {
+                        walk_nested_fn_params_with_named_headers(body, out, check_named_headers);
+                    }
+                }
+                return;
+            }
             for v in values {
-                walk_nested_fn_params(v, out);
+                walk_nested_fn_params_with_named_headers(v, out, check_named_headers);
             }
         }
         SExpr::Cons { car, cdr, .. } => {
-            walk_nested_fn_params(car, out);
-            walk_nested_fn_params(cdr, out);
+            walk_nested_fn_params_with_named_headers(car, out, check_named_headers);
+            walk_nested_fn_params_with_named_headers(cdr, out, check_named_headers);
         }
         _ => {}
+    }
+}
+
+fn walk_function_region_expressions(
+    form: &SExpr,
+    regions: &crate::lexical_regions::FunctionRegions,
+    out: &mut Vec<Diagnostic>,
+    check_named_headers: bool,
+) {
+    for clause in &regions.clauses {
+        if let Some(path) = &clause.params_path
+            && let Some(params) = crate::lexical_regions::at_path(form, path)
+        {
+            walk_nested_fn_params_with_named_headers(params, out, false);
+        }
+        for path in clause
+            .pattern_paths
+            .iter()
+            .map(|path| &path.path)
+            .chain(clause.pre_paths.iter())
+            .chain(clause.body_paths.iter())
+            .chain(clause.post_paths.iter())
+        {
+            if let Some(expression) = crate::lexical_regions::at_path(form, path) {
+                walk_nested_fn_params_with_named_headers(expression, out, check_named_headers);
+            }
+        }
     }
 }
 
@@ -2671,7 +2753,12 @@ fn classify_func<'tree>(
     }
     let name = match args[0].atom_parts() {
         Some((value, nspan)) => (value.to_string(), nspan),
-        None => return Err(err("func: first argument must be a function name", span)),
+        None => {
+            return Err(err(
+                "func: first argument must be a function name",
+                args[0].span(),
+            ));
+        }
     };
     record_binding(capture, &args[0], BindingKind::Bind);
 
@@ -2787,6 +2874,8 @@ fn parse_func_clause_from_args<'tree>(
         Vec::new()
     };
 
+    validate_return_annotation_shape(&kw_map)?;
+
     let returns = kw_map.get("returns").and_then(|v| v.first()).and_then(|e| {
         if let SExpr::Keyword {
             value,
@@ -2844,6 +2933,16 @@ pub(crate) fn parse_keyword_clauses(args: &[SExpr]) -> HashMap<&str, Vec<&SExpr>
     map
 }
 
+fn validate_return_annotation_shape(
+    clauses: &HashMap<&str, Vec<&SExpr>>,
+) -> Result<(), Diagnostic> {
+    if let Some(SExpr::List { span, .. }) = clauses.get("returns").and_then(|values| values.first())
+    {
+        return Err(err(":returns expects a type keyword, got a list", *span));
+    }
+    Ok(())
+}
+
 // ---------------------------------------------------------------------------
 // Genfunc / Genfn classification
 // ---------------------------------------------------------------------------
@@ -2858,7 +2957,12 @@ fn classify_genfunc<'tree>(
     }
     let name = match args[0].atom_parts() {
         Some((value, nspan)) => (value.to_string(), nspan),
-        None => return Err(err("genfunc: first argument must be a function name", span)),
+        None => {
+            return Err(err(
+                "genfunc: first argument must be a function name",
+                args[0].span(),
+            ));
+        }
     };
     record_binding(capture, &args[0], BindingKind::Bind);
 
@@ -2939,6 +3043,7 @@ fn parse_genfunc_clause_from_args<'tree>(
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<GenfuncClause, Diagnostic> {
     let kw_map = parse_keyword_clauses(args);
+    validate_return_annotation_shape(&kw_map)?;
     let typed_args = if let Some(args_val) = kw_map.get("args") {
         if let Some(SExpr::List {
             values,
@@ -5455,8 +5560,9 @@ mod tests {
     }
 
     #[test]
-    fn test_classify_func_single_clause_returns_non_keyword_ignored() {
-        // :returns followed by a non-keyword should yield None for returns
+    fn test_classify_func_single_clause_returns_non_keyword_atom_is_ignored() {
+        // Preserve the historical atom behavior; list-shaped annotations are
+        // rejected separately because they look like a type application.
         let result = form(
             "func",
             vec![
@@ -5476,6 +5582,48 @@ mod tests {
             }
             other => panic!("expected Func, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn test_classify_func_rejects_list_shaped_return_annotation_at_annotation() {
+        let source = "(func f :args () :returns (:Option :number) :body 42)";
+        let expr = crate::reader::read(source).unwrap().remove(0);
+        let error = crate::classifier::classify_expr(&expr).unwrap_err();
+
+        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let annotation_start = source.find("(:Option").unwrap();
+        let start_column = annotation_start as u32 + 1;
+        assert_eq!(error.span.start.line, 1);
+        assert_eq!(error.span.start.column, start_column);
+        assert_eq!(
+            error.span.end.column,
+            start_column + "(:Option :number)".len() as u32
+        );
+    }
+
+    #[test]
+    fn test_classify_multi_clause_func_rejects_list_shaped_return_annotation() {
+        let source = "(func f (:args (:number n) :returns :number :body n) (:args (:string s) :returns (:Option :number) :body 42))";
+        let expr = crate::reader::read(source).unwrap().remove(0);
+        let error = crate::classifier::classify_expr(&expr).unwrap_err();
+
+        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let annotation_start = source.find("(:Option").unwrap();
+        assert_eq!(error.span.start.line, 1);
+        assert_eq!(error.span.start.column, annotation_start as u32 + 1);
+    }
+
+    #[test]
+    fn test_classify_genfunc_rejects_list_shaped_return_annotation() {
+        let source =
+            "(genfunc stream :args () :returns (:Option :number) :yields :number :body (yield 42))";
+        let expr = crate::reader::read(source).unwrap().remove(0);
+        let error = crate::classifier::classify_expr(&expr).unwrap_err();
+
+        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let annotation_start = source.find("(:Option").unwrap();
+        assert_eq!(error.span.start.line, 1);
+        assert_eq!(error.span.start.column, annotation_start as u32 + 1);
     }
 
     #[test]
