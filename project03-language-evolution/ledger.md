@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc13 L2](arc13-local-parametric-construction/ledger.md)
+opens checked local construction and applied typed bind. The
+[packaged-size backlog](artifacts/browser-packaged-size-backlog.md)
+records the approved temporary 96 KiB cap and deferred investigations.
+
 2026-12-21. [Arc12 private close](arc12-lexical-type-parameters/closing-report.md)
 verifies LT-01–05 at `06cc2343` with Book `b5bf4d1`. The browser has
 16 bytes left. Keep L2, promotion and publication separate.
