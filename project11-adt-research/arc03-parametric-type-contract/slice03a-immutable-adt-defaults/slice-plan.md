@@ -13,6 +13,8 @@ planned-release: null
 after [research](closing-report.md) and [Book evidence](artifacts/book-receipt.md).
 S04 may now design the transition.
 
+## Original research assignment
+
 2026-12-20. Under the [accepted callable rules](../slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
 investigate whether changing a case field should require constructing a
 new case. Preserve the current ABI throughout this research. No decision

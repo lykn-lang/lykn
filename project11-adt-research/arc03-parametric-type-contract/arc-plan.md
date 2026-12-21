@@ -2,12 +2,18 @@
 project: project11-adt-research
 arc: arc03-parametric-type-contract
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric type contract
+
+2026-12-20. [S04 integration proposal](slice04-integration-and-staged-delivery/closing-report.md)
+separates v1 identity, a versioned graph, frozen producers and trusted
+helper results. Review the [Project03 intake](../../project03-language-evolution/artifacts/parametric-delivery.md)
+before opening implementation. The [Book lesson](slice04-integration-and-staged-delivery/artifacts/book-receipt.md)
+remains private. Earlier assignments below are historical.
 
 2026-12-20. [S03a accepted](slice03a-immutable-adt-defaults/artifacts/representation-decision.md).
 Fully freeze the outer case under a versioned producer transition.
@@ -144,6 +150,7 @@ in its baseline. Freeze expected outcomes before implementation.
 
 ## Version history
 
+- 2026-12-20 v1.3 — Return PT-04 integration, Book and receiving scopes for review.
 - 2026-12-20 v1.2 — Accept the frozen outer case and versioned transition.
 - 2026-12-20 v1.1 — Record the immutability recommendation and unresolved transition.
 - 2026-12-20 v1.0 — Accept callable rules and investigate immutability before S04.

@@ -68,8 +68,9 @@ Chapter 16 and guide 05. Package implementation is a separate assignment.
 a concrete Result to explicit matching independently of generic modules.
 Project03 owns the control-flow implementation for RP-02/06. Imported
 delivery waits for M2, M3 and real optional owners under RP-03/04.
-Chapters 10 and 21 track one evaluation, lexical completion, cleanup and
-async rejection. RP-05/08 retain the [file comparison](../../project11-adt-research/arc06-option-result-and-propagation/arc-plan.md#reference-application),
+Chapter 10 tracks one evaluation and lexical completion. Pair cleanup
+with §9.5 and rejection with §17.4. Revisit Chapter 21 only for a
+generator-specific decision. RP-05/08 retain the [file comparison](../../project11-adt-research/arc06-option-result-and-propagation/arc-plan.md#reference-application),
 unchanged control, typed application and human review. No propagation
 spelling or implicit conversion is approved here.
 
