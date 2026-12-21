@@ -379,10 +379,15 @@ pub fn write_frozen_outer_package(
     })?;
     let mut cleanup = TrialPackageCleanup {
         path: out_dir.to_path_buf(),
+        owned_files: Vec::new(),
         committed: false,
     };
-    write_new_package_file(&out_dir.join("mod.js"), javascript.as_bytes())?;
-    write_new_package_file(&out_dir.join("mod.d.ts"), declarations.as_bytes())?;
+    write_new_package_file(&out_dir.join("mod.js"), javascript.as_bytes(), &mut cleanup)?;
+    write_new_package_file(
+        &out_dir.join("mod.d.ts"),
+        declarations.as_bytes(),
+        &mut cleanup,
+    )?;
     const PACKAGE_JSON: &str = concat!(
         "{\n",
         "  \"name\": \"@lykn-trial/frozen-outer\",\n",
@@ -397,7 +402,11 @@ pub fn write_frozen_outer_package(
         "  }\n",
         "}\n"
     );
-    write_new_package_file(&out_dir.join("package.json"), PACKAGE_JSON.as_bytes())?;
+    write_new_package_file(
+        &out_dir.join("package.json"),
+        PACKAGE_JSON.as_bytes(),
+        &mut cleanup,
+    )?;
     cleanup.committed = true;
     Ok(())
 }
@@ -412,7 +421,11 @@ fn is_ordinary_build_or_dist_destination(path: &Path) -> bool {
     })
 }
 
-fn write_new_package_file(path: &Path, contents: &[u8]) -> Result<(), CompileError> {
+fn write_new_package_file(
+    path: &Path,
+    contents: &[u8],
+    cleanup: &mut TrialPackageCleanup,
+) -> Result<(), CompileError> {
     let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -421,6 +434,7 @@ fn write_new_package_file(path: &Path, contents: &[u8]) -> Result<(), CompileErr
             path: path.to_path_buf(),
             source,
         })?;
+    cleanup.owned_files.push(path.to_path_buf());
     file.write_all(contents)
         .and_then(|()| file.write_all(b"\n"))
         .map_err(|source| CompileError::TrialPackageIo {
@@ -431,13 +445,17 @@ fn write_new_package_file(path: &Path, contents: &[u8]) -> Result<(), CompileErr
 
 struct TrialPackageCleanup {
     path: std::path::PathBuf,
+    owned_files: Vec<std::path::PathBuf>,
     committed: bool,
 }
 
 impl Drop for TrialPackageCleanup {
     fn drop(&mut self) {
         if !self.committed {
-            let _ = std::fs::remove_dir_all(&self.path);
+            for file in &self.owned_files {
+                let _ = std::fs::remove_file(file);
+            }
+            let _ = std::fs::remove_dir(&self.path);
         }
     }
 }
@@ -2387,10 +2405,48 @@ mod tests {
 
         let error = write_frozen_outer_package(&package, "changed", "changed")
             .expect_err("existing package destinations are never overwritten");
-        assert!(error.to_string().contains("File exists"), "{error}");
+        assert!(
+            matches!(&error, CompileError::TrialPackageIo { source, .. }
+                if source.kind() == std::io::ErrorKind::AlreadyExists),
+            "{error}"
+        );
         assert_eq!(
             std::fs::read_to_string(package.join("mod.js")).expect("original JS remains"),
             "export const Reading = {};\n"
+        );
+    }
+
+    #[test]
+    fn frozen_outer_cleanup_preserves_a_foreign_file_after_create_new_refusal() {
+        let root = tempfile::tempdir().expect("temporary root");
+        let package = root.path().join("producer");
+        std::fs::create_dir(&package).expect("fresh package directory");
+        let owned_js = package.join("mod.js");
+        let foreign_package_json = package.join("package.json");
+        let foreign_bytes = b"foreign package state\n";
+        let mut cleanup = TrialPackageCleanup {
+            path: package.clone(),
+            owned_files: Vec::new(),
+            committed: false,
+        };
+        write_new_package_file(&owned_js, b"owned js", &mut cleanup)
+            .expect("first artifact belongs to this writer");
+        std::fs::write(&foreign_package_json, foreign_bytes).expect("concurrent foreign file");
+
+        let error =
+            write_new_package_file(&foreign_package_json, b"attempted metadata", &mut cleanup)
+                .expect_err("create_new refuses the foreign metadata path");
+        assert!(error.to_string().contains("File exists"), "{error}");
+        drop(cleanup);
+
+        assert!(!owned_js.exists(), "the first owned artifact is cleaned up");
+        assert_eq!(
+            std::fs::read(&foreign_package_json).expect("foreign bytes remain"),
+            foreign_bytes
+        );
+        assert!(
+            package.is_dir(),
+            "non-recursive cleanup leaves foreign state"
         );
     }
 

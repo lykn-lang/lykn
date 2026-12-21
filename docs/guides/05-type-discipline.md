@@ -144,6 +144,13 @@ checked and stripped builds. The compiler rejects a direct outer write
 it can trace to that producer. A field can still refer to a mutable
 object. Ordinary producer builds retain writable payload slots.
 
+To try that owner across a module boundary, declare
+`(exports (type Reading))` and add
+`--adt-producer-out-dir PATH` to the same native compile command. Choose
+a fresh directory under an existing scratch parent. The private package
+contains JavaScript and a TypeScript declaration whose case fields are
+readonly. A case's nested references still follow their own types.
+
 **See also**: `01-core-idioms.md` ID-30, `02-api-design.md` ID-11
 
 ---
