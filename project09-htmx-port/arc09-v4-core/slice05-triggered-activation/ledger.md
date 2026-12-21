@@ -428,3 +428,12 @@ and native event/app evidence have separate strengths. Original author/CRC and
 Root-only guards/IAB continue, upstream-first. No product or old fixture changes,
 post-return repair, cap reset, source result or native acceptance at issue.
 Viewport RF04, all final crosswalk/docs/package/make and S05 close remain open.
+
+Iteration22 pre-implementation [phase addendum](artifacts/viewport-iteration22-request-phase-addendum.md)
+clarifies the preserved prompt's body/reference wording. Actual config FormData
+and selector are saved/verified separately from issued GET body=null and resolved
+target Element. Same ctx/request/native signal/original event refs span all
+phases. Unnamed type=button owners keep the exact four-field query. This follows
+actual pinned510–539 and preserves every wire/type/identity assertion. CC was
+notified during intake before dependent implementation, with no returned finding,
+source/native failure, source scope change or review-cap reset.

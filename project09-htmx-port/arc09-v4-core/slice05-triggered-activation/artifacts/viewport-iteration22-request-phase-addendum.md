@@ -1,0 +1,27 @@
+# Iteration22 request body and target phase clarification
+
+The issued prompt SHA96f79f2c496a8ca581fbf4c89ee1be7068dbc98c5019d9b5a518157836e77c98
+stays unchanged. This clarifies its body/reference sentence before dependent
+implementation, based on the exact actual pinned request pipeline. No candidate
+has been returned and no source/native failure or additional round is claimed.
+
+Pinned upstream b3ad39a9 src/htmx.js506–515 assigns actual native FormData to
+ctx.request.body before htmx:config:request. Its GET branch523–539 encodes any
+successful fields into the query and then sets the SAME ctx.request.body=null.
+The actual target also resolves from the authored selector to its Element in
+the issuance path. The candidate follows those selected phase contracts.
+
+Save the original config FormData privately and verify native type, empty
+entries and phase-correct selector. At actual before-request capture the
+issued body=null and resolved actual target Element, then compare those values
+through before-response/after-request/finally. Original ctx/request/native
+AbortSignal and original direct public event refs remain identical across ALL
+phases. Do not compare config's FormData to issuance's null or config selector
+text to the issued Element. No response exists at config/before-request, so raw
+response capture starts at the first real before-response and compares later.
+
+The literal request owners are unnamed type=button with no FORM. Thus successful
+control collection adds no query value. All case routes retain the exact four
+ordered identity fields and empty wire body. This is a phase-correct positive
+and negative oracle, without dropping any native-type/identity/body/query check.
+The author was notified immediately during intake before source/gate freeze.
