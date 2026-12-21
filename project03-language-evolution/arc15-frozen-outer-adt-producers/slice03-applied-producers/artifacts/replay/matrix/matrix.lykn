@@ -1,0 +1,25 @@
+(bind cases #a())
+(bind kinds #a(
+  (obj :name "some" :declaration "(type (Option T) (Some :T value) None)" :type "(:Option :number)" :constructor "(Option:Some 42)" :other "Option:None" :conflict "(:Option :string)" :missing false)
+  (obj :name "none" :declaration "(type (Option T) (Some :T value) None)" :type "(:Option :number)" :constructor "Option:None" :other "(Option:Some 42)" :conflict "(:Option :string)" :missing true)
+  (obj :name "ok" :declaration "(type (Result T E) (Ok :T value) (Err :E error))" :type "(:Result :number :string)" :constructor "(Result:Ok 42)" :other "(Result:Err \"missing\")" :conflict "(:Result :string :string)" :missing true)
+  (obj :name "err" :declaration "(type (Result T E) (Ok :T value) (Err :E error))" :type "(:Result :number :string)" :constructor "(Result:Err \"missing\")" :other "(Result:Ok 42)" :conflict "(:Result :number :boolean)" :missing true)))
+(for-of kind kinds
+  (bind contexts #a(
+    #a("return" (template "(func f :args () :returns " kind:type " :body " kind:constructor ") (console:log (get (f) \"tag\"))") "accept" "C3")
+    #a("parameter" (template "(func f :args (" kind:type " value) :body value) (console:log (get (f " kind:constructor ") \"tag\"))") "accept" "C3")
+    #a("join" (template "(bind value (? (Boolean 1) " kind:constructor " " kind:other ")) (console:log value:tag)") "accept" "C2")
+    #a("typed-bind" (template "(bind " kind:type " value " kind:constructor ") (console:log value:tag)") "accept" "C1")
+    #a("none" (template "(bind value " kind:constructor ") (console:log value:tag)") (? kind:missing "reject-unsolved" "accept") "C1")
+    #a("conflict" (template "(bind " kind:conflict " value " (? (= kind:name "none") (template "(? (Boolean 1) " kind:constructor " " kind:other ")") kind:constructor) ")") "reject-payload" "C2")))
+  (for-of #a(context body expected checkpoint) contexts
+    (cases:push (obj :name (template kind:name "-" context) :source (template kind:declaration "\n" body) :expected expected :checkpoint checkpoint
+      :category (cond ((= expected "reject-unsolved") "unresolved") ((= expected "reject-payload") "incompatible") (:else "accept"))
+      :owner (? (or (= kind:name "some") (= kind:name "none")) "Option" "Result")
+      :parameter (? (= kind:name "ok") "E" "T")
+      :stdout (template (cond ((= kind:name "some") "Some") ((= kind:name "none") "None") ((= kind:name "ok") "Ok") (:else "Err")) "\n")))))
+(Deno:mkdir-sync "target/matrix" (obj :recursive true))
+(for-of row cases
+  (Deno:write-text-file-sync (template "target/matrix/" row:name ".lykn") row:source))
+(Deno:write-text-file-sync "target/matrix/cases.json" (JSON:stringify cases null 2))
+(console:log "Wrote original 24 constructor/context cells; C3 contains eight callable-boundary cells.")

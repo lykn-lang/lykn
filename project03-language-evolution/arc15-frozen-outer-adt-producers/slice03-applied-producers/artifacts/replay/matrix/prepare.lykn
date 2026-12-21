@@ -1,0 +1,13 @@
+;; Preserve original 24+10 sources. Owner below denotes primary producer,
+;; while original row.owner denotes the diagnostic's missing/conflicting slot.
+(bind matrix (JSON:parse (Deno:read-text-file-sync "target/matrix/cases.json")))
+(bind edges (JSON:parse (Deno:read-text-file-sync "target/acceptance/edges.json")))
+(bind originals #a(...matrix ...edges))
+(for-of row originals
+  (set! row:producer (? (row:source:starts-with "(type (Option ") "Option" "Result"))
+  (set! row:population "original")
+  (if (= row:name "real-generic-abi")
+    (set! row:v2-stdout "true true\nfalse false true\nfalse false true\nfalse false false true\ntrue true\ntrue 3 2\n42\n")))
+(Deno:mkdir-sync "target/fixtures" (obj :recursive true))
+(Deno:write-text-file-sync "target/fixtures/originals.json" (JSON:stringify originals null 2))
+(console:log "Original sources" originals:length)

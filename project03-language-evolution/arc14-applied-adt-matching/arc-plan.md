@@ -10,6 +10,9 @@ planned-release: null
 
 Operator approved the scope and F1-first sequence on 2026-12-21.
 Implementation opens after the F1 and migration gates.
+The [F1 producer handoff](../arc15-frozen-outer-adt-producers/slice03-applied-producers/artifacts/l3-handoff.md)
+supplies the verified private compiler and both profile controls for
+the receiving census. Slice 01 implementation retains its approval gate.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero

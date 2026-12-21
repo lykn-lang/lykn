@@ -1,0 +1,36 @@
+;; Exact negative message and v1 runtime/output regression comparison.
+;; args baseline-json candidate-json output-json
+(bind baseline (JSON:parse (Deno:read-text-file-sync (get Deno:args 0))))
+(bind candidate (JSON:parse (Deno:read-text-file-sync (get Deno:args 1))))
+(bind indexed (new Map))
+(for-of row baseline
+  (if (= row:profile "v1")
+    (indexed:set (template row:name "/" row:mode) row)))
+(bind comparisons #a())
+(func output-path :args (:any row) :returns :string :body
+  (get row:compile:args (- row:compile:args:length (? (or (= row:mode "browser") (row:mode:starts-with "public")) 3 1))))
+(for-of row candidate
+  (bind before (indexed:get (template row:name "/" row:mode)))
+  (if (not before) (throw (new Error (template "Missing baseline " row:name "/" row:mode))))
+  (bind compare-primary (and (= before:compile:code 1)
+    (or (= row:profile "v1")
+      (and (!= row:mode "public-nonstrict") (!= row:name "direct-alias-outer-writer")))))
+  (bind selected-export (and (= row:profile "v2") (= row:name "held-generic-export")
+    (or (= row:mode "native-check") (= row:mode "checked") (= row:mode "stripped"))))
+  (bind primary-ok (? selected-export
+    (or (= row:primary before:primary)
+      (= row:primary "frozen-outer-v2 generic owner `Option` cannot be publicly exported on this route")
+      (= row:primary "frozen-outer-v2 owner `Option` cannot be publicly exported on this route"))
+    (? compare-primary (= before:primary row:primary) true)))
+  (bind run-ok (? (and (= row:profile "v1") before:run)
+    (and row:run (= before:run:code row:run:code) (= before:run:out row:run:out) (= before:run:err row:run:err)) true))
+  (bind compare-output (and (= row:profile "v1") before:run row:run (= before:compile:code 0) (= row:compile:code 0)))
+  (bind output-ok (? compare-output
+    (= (Deno:read-text-file-sync (output-path before))
+       (Deno:read-text-file-sync (output-path row))) true))
+  (comparisons:push (obj :name row:name :profile row:profile :mode row:mode :comparedPrimary compare-primary :primarySame primary-ok :beforePrimary before:primary :afterPrimary row:primary :v1RunSame run-ok :comparedOutput compare-output :v1OutputSame output-ok :ok (and primary-ok run-ok output-ok))))
+(Deno:write-text-file-sync (get Deno:args 2) (JSON:stringify comparisons null 2))
+(bind failed (comparisons:filter (fn (:any row) (not row:ok))))
+(console:log "Exact regression comparisons" comparisons:length "failures" failed:length)
+(for-of row failed (console:error (JSON:stringify row)))
+(if (> failed:length 0) (Deno:exit 1))

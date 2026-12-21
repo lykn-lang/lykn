@@ -1,0 +1,62 @@
+[
+  {
+    "name": "reflection-before-inner-mutation",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Other T) (Some :T value) None) (type (Reading T) (Recorded :T amount))\n(bind payload (Reading:Recorded 17)) (bind (:Option (:Reading :number)) first (Option:Some payload)) (bind (:Option (:Reading :number)) second (Option:Some payload)) (bind (:Other (:Reading :number)) other (Other:Some payload))\n(bind (:Option :number) absent-number Option:None) (bind (:Option :string) absent-string Option:None)\n(bind field (Object:get-own-property-descriptor first \"value\")) (bind tag (Object:get-own-property-descriptor first \"tag\")) (bind brand (Symbol:for \"lykn.adt.owner.v1\")) (bind owner (Object:get-own-property-descriptor first brand))\n(console:log (Object:is-frozen first) (Object:is-extensible first) (= (Object:get-prototype-of first) Object:prototype))\n(console:log field:writable field:configurable field:enumerable) (console:log tag:writable tag:configurable tag:enumerable) (console:log owner:writable owner:configurable owner:enumerable (= (Object:get-prototype-of owner:value) Symbol:prototype))\n(console:log (= first:value payload) (!= first second) (= (get first brand) (get second brand)) (!= (get first brand) (get other brand)))\n(console:log (= absent-number absent-string) (Object:is-frozen absent-number) (get (Reflect:own-keys first) \"length\") (get (Reflect:own-keys absent-number) \"length\") (Object:is-frozen other))\n(set! payload:amount 23) (console:log first:value:amount (Object:is-frozen payload))",
+    "producer": "Option",
+    "category": "accept",
+    "stdout": "false true true\ntrue true true\nfalse false true\nfalse false false true\ntrue true true true\ntrue true 3 2 false\n23 false\n",
+    "v2Category": "accept",
+    "v2Stdout": "true false true\nfalse false true\nfalse false true\nfalse false false true\ntrue true true true\ntrue true 3 2 false\n23 false\n",
+    "population": "composition"
+  },
+  {
+    "name": "direct-alias-outer-writer",
+    "source": "(type (Option T) (Some :T value) None)\n(bind original (Option:Some 17)) (bind alias original) (set! alias:value 23) (console:log original:value)",
+    "producer": "Option",
+    "category": "accept",
+    "stdout": "23\n",
+    "v2Category": "frozen-write",
+    "v2Stdout": "",
+    "population": "composition"
+  },
+  {
+    "name": "recursive-reference-identity",
+    "source": "(type (List T) Nil (Cons :T head (:List :T) tail))\n(bind (:List :number) tail (List:Cons 2 List:Nil)) (bind (:List :number) root (List:Cons 1 tail)) (bind (:List :number) replacement (List:Cons 3 tail)) (bind (:List :string) empty-text List:Nil) (bind (:List :number) empty-number List:Nil) (console:log root:head root:tail:head (= root:tail tail) (= replacement:tail tail) (!= root replacement)) (console:log (Object:is-frozen root) (Object:is-frozen tail) (Object:is-frozen empty-number) (= empty-text empty-number))",
+    "producer": "List",
+    "category": "accept",
+    "stdout": "1 2 true true true\nfalse false true true\n",
+    "v2Category": "accept",
+    "v2Stdout": "1 2 true true true\ntrue true true true\n",
+    "population": "composition"
+  },
+  {
+    "name": "nested-outer-owner-only",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n(bind (:Result :number :string) payload (Result:Ok 17)) (bind (:Option (:Result :number :string)) outer (Option:Some payload)) (console:log (= outer:value payload) (Object:is-frozen outer) (Object:is-frozen payload)) (set! payload:value 23) (console:log outer:value:value)",
+    "producer": "Option",
+    "category": "accept",
+    "stdout": "true false false\n23\n",
+    "v2Category": "accept",
+    "v2Stdout": "true true false\n23\n",
+    "population": "composition"
+  },
+  {
+    "name": "held-generic-export",
+    "source": "(type (Option T) (Some :T value) None)\n(exports (type Option)) (bind number (Option:Some 17))",
+    "producer": "Option",
+    "category": "other",
+    "stdout": "",
+    "v2Category": "other",
+    "v2Stdout": "",
+    "population": "composition",
+    "baselineNativeCategory": "other"
+  },
+  {
+    "name": "ordinary-destructure-control",
+    "source": "(bind (object amount) (obj :amount 17)) (console:log amount)",
+    "producer": null,
+    "category": "accept",
+    "stdout": "17\n",
+    "nonstrict": "accept",
+    "population": "control"
+  }
+]

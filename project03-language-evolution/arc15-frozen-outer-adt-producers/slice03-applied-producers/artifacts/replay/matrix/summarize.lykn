@@ -1,0 +1,10 @@
+(bind observations (JSON:parse (Deno:read-text-file-sync (get Deno:args 0))))
+(bind groups (new Map))
+(for-of row observations
+  (bind key (template row:profile "/" row:mode))
+  (bind count (?? (groups:get key) (obj :observations 0 :executions 0 :failed 0)))
+  (set! count:observations (+ count:observations 1))
+  (if row:run (set! count:executions (+ count:executions 1)))
+  (if (not row:ok) (set! count:failed (+ count:failed 1)))
+  (groups:set key count))
+(console:log (JSON:stringify (Array:from (groups:entries)) null 2))

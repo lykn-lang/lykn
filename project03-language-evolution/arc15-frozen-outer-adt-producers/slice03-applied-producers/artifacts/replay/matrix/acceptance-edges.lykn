@@ -1,0 +1,23 @@
+;; Only branch/ABI dimensions absent from the original 24-cell matrix.
+(bind option "(type (Option T) (Some :T value) None)\n")
+(bind result "(type (Result T E) (Ok :T value) (Err :E error))\n")
+(bind edges #a(
+  #a("dead-false-payload" option "(bind value (if true (Option:Some 42) (Option:Some \"tea\"))) (console:log value:value)" "accept" "42\n" "Option" "T")
+  #a("dead-true-payload" option "(bind value (if false (Option:Some 42) (Option:Some \"tea\"))) (console:log value:value)" "accept" "tea\n" "Option" "T")
+  #a("typed-dead-payload" option "(bind (:Option :number) value (if true (Option:Some 42) (Option:Some \"tea\"))) (console:log value:value)" "accept" "42\n" "Option" "T")
+  #a("nested-typed-dead-payload" (template option result) "(bind (:Option (:Result :number :string)) value (if true (Option:Some (Result:Ok 42)) (Option:Some (Result:Ok \"tea\")))) (console:log value:value:value)" "accept" "42\n" "Result" "T")
+  #a("dead-some-cannot-solve-none" option "(bind value (if true Option:None (Option:Some 42)))" "unresolved" "" "Option" "T")
+  #a("dead-error-cannot-solve-ok" result "(bind value (if false (Result:Err \"missing\") (Result:Ok 42)))" "unresolved" "" "Result" "E")
+  #a("cond-dead-alternative" option "(bind (:Option :number) value (cond (true (Option:Some 42)) (:else (Option:Some \"tea\")))) (console:log value:value)" "accept" "42\n" "Option" "T")
+  #a("cond-false-cannot-solve" result "(bind value (cond (false (Result:Err \"missing\")) (:else (Result:Ok 42))))" "unresolved" "" "Result" "E")
+  #a("live-nested-conflict" (template option result) "(bind (:Option (:Result :number :string)) value (if (Boolean 1) (Option:Some (Result:Ok 42)) (Option:Some (Result:Ok \"tea\"))))" "incompatible" "" "Result" "T")
+  #a("real-generic-abi" "(type (Option T) (Some :T value) None) (type (Other T) (Some :T value) None)\n"
+    "(bind first (Option:Some 42)) (bind second (Option:Some \"tea\")) (bind other (Other:Some 42)) (bind (:Option :number) absent-number Option:None) (bind (:Option :string) absent-string Option:None) (bind field (Object:get-own-property-descriptor first \"value\")) (bind tag (Object:get-own-property-descriptor first \"tag\")) (bind brand (Symbol:for \"lykn.adt.owner.v1\")) (bind owner (Object:get-own-property-descriptor first brand)) (console:log (= absent-number absent-string) (Object:is-frozen absent-number)) (console:log field:writable field:configurable field:enumerable) (console:log tag:writable tag:configurable tag:enumerable) (console:log owner:writable owner:configurable owner:enumerable (= (Object:get-prototype-of owner:value) Symbol:prototype)) (console:log (= (get first brand) (get second brand)) (!= (get first brand) (get other brand))) (console:log (= (Object:get-prototype-of first) Object:prototype) (get (Reflect:own-keys first) \"length\") (get (Reflect:own-keys absent-number) \"length\")) (Reflect:set first \"value\" \"changed\") (console:log first:value)"
+    "accept" "true true\ntrue true true\nfalse false true\nfalse false false true\ntrue true\ntrue 3 2\nchanged\n" "Option" "T")
+))
+(bind rows (edges:map (fn (:array entry)
+  (obj :name (get entry 0) :source (template (get entry 1) (get entry 2)) :expected (get entry 3)
+       :category (get entry 3) :stdout (get entry 4) :owner (get entry 5) :parameter (get entry 6) :checkpoint "C2"))))
+(Deno:mkdir-sync "target/acceptance" (obj :recursive true))
+(Deno:write-text-file-sync "target/acceptance/edges.json" (JSON:stringify rows null 2))
+(console:log "Prepared" rows:length "additional branch/ABI cases.")

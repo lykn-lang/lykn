@@ -1,0 +1,36 @@
+(bind option "(type (Option T) (Some :T value) None)\n")
+(bind result "(type (Result T E) (Ok :T value) (Err :E error))\n")
+(bind rows #a())
+(func add :args (:string name :string source :string producer :string category :string stdout :string v2-category :string v2-stdout) :returns :void :body
+  (rows:push (obj :name name :source source :producer producer :category category :stdout stdout :v2Category v2-category :v2Stdout v2-stdout :population "composition")))
+(add "reflection-before-inner-mutation"
+  (template option "(type (Other T) (Some :T value) None) (type (Reading T) (Recorded :T amount))\n"
+    "(bind payload (Reading:Recorded 17)) (bind (:Option (:Reading :number)) first (Option:Some payload)) (bind (:Option (:Reading :number)) second (Option:Some payload)) (bind (:Other (:Reading :number)) other (Other:Some payload))\n"
+    "(bind (:Option :number) absent-number Option:None) (bind (:Option :string) absent-string Option:None)\n"
+    "(bind field (Object:get-own-property-descriptor first \"value\")) (bind tag (Object:get-own-property-descriptor first \"tag\")) (bind brand (Symbol:for \"lykn.adt.owner.v1\")) (bind owner (Object:get-own-property-descriptor first brand))\n"
+    "(console:log (Object:is-frozen first) (Object:is-extensible first) (= (Object:get-prototype-of first) Object:prototype))\n"
+    "(console:log field:writable field:configurable field:enumerable) (console:log tag:writable tag:configurable tag:enumerable) (console:log owner:writable owner:configurable owner:enumerable (= (Object:get-prototype-of owner:value) Symbol:prototype))\n"
+    "(console:log (= first:value payload) (!= first second) (= (get first brand) (get second brand)) (!= (get first brand) (get other brand)))\n"
+    "(console:log (= absent-number absent-string) (Object:is-frozen absent-number) (get (Reflect:own-keys first) \"length\") (get (Reflect:own-keys absent-number) \"length\") (Object:is-frozen other))\n"
+    "(set! payload:amount 23) (console:log first:value:amount (Object:is-frozen payload))")
+  "Option" "accept" "false true true\ntrue true true\nfalse false true\nfalse false false true\ntrue true true true\ntrue true 3 2 false\n23 false\n"
+  "accept" "true false true\nfalse false true\nfalse false true\nfalse false false true\ntrue true true true\ntrue true 3 2 false\n23 false\n")
+(add "direct-alias-outer-writer"
+  (template option "(bind original (Option:Some 17)) (bind alias original) (set! alias:value 23) (console:log original:value)")
+  "Option" "accept" "23\n" "frozen-write" "")
+(add "recursive-reference-identity"
+  "(type (List T) Nil (Cons :T head (:List :T) tail))\n(bind (:List :number) tail (List:Cons 2 List:Nil)) (bind (:List :number) root (List:Cons 1 tail)) (bind (:List :number) replacement (List:Cons 3 tail)) (bind (:List :string) empty-text List:Nil) (bind (:List :number) empty-number List:Nil) (console:log root:head root:tail:head (= root:tail tail) (= replacement:tail tail) (!= root replacement)) (console:log (Object:is-frozen root) (Object:is-frozen tail) (Object:is-frozen empty-number) (= empty-text empty-number))"
+  "List" "accept" "1 2 true true true\nfalse false true true\n" "accept" "1 2 true true true\ntrue true true true\n")
+(add "nested-outer-owner-only"
+  (template option result "(bind (:Result :number :string) payload (Result:Ok 17)) (bind (:Option (:Result :number :string)) outer (Option:Some payload)) (console:log (= outer:value payload) (Object:is-frozen outer) (Object:is-frozen payload)) (set! payload:value 23) (console:log outer:value:value)")
+  "Option" "accept" "true false false\n23\n" "accept" "true true false\n23\n")
+(add "held-generic-export"
+  (template option "(exports (type Option)) (bind number (Option:Some 17))")
+  "Option" "other" "" "other" "")
+(bind held-export (get rows 4))
+(set! held-export:baselineNativeCategory "other")
+(bind ordinary (obj :name "ordinary-destructure-control" :source "(bind (object amount) (obj :amount 17)) (console:log amount)" :producer null :category "accept" :stdout "17\n" :nonstrict "accept" :population "control"))
+(rows:push ordinary)
+(Deno:write-text-file-sync "target/fixtures/extras.json" (JSON:stringify rows null 2))
+(for-of row rows (Deno:write-text-file-sync (template "target/fixtures/" row:name ".lykn") row:source))
+(console:log "Composition sources" rows:length)

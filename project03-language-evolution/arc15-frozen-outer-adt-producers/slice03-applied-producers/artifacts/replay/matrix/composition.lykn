@@ -1,0 +1,47 @@
+;; Same real compiler process crosses all three F1 checkpoints.
+(import "lang/mod.js" (lykn))
+(import "browser/compiler.js" ((alias compileLykn browser-compile)))
+(bind root "target/arc-composition")
+(Deno:mkdir-sync root (obj :recursive true))
+(bind decoder (new TextDecoder))
+(bind observations #a())
+(bind generic "(type (Option T) (Some :T value) None) (bind value (Option:Some 17)) (bind d (Object:get-own-property-descriptor value \"value\")) (console:log (Object:is-frozen value) d:writable)")
+(bind monomorphic "(type Reading (Value :object amount) Missing) (exports (type Reading))")
+(bind generic-export "(type (Option T) (Some :T value) None) (exports (type Option))")
+(bind consumer-template "(import \"./ROUTE-monomorphic.js\" (Reading __lykn_adt_v2_owner_Reading __lykn_adt_v2_case_Reading_Value __lykn_adt_v2_case_Reading_Missing)) (bind payload (obj :grams 17)) (bind value (Reading:Value payload)) (bind brand (Symbol:for \"lykn.adt.owner.v1\")) (console:log (Object:is-frozen value) (= value:amount payload) (= (get value brand) __lykn_adt_v2_owner_Reading) (= Reading:Value __lykn_adt_v2_case_Reading_Value) (= Reading:Missing __lykn_adt_v2_case_Reading_Missing) (Reflect:set value \"amount\" (obj :grams 99))) (set! payload:grams 23) (console:log value:amount:grams)")
+(func execute :args (:string path :string expected) :returns :object :body
+  (bind command (new Deno:Command (Deno:exec-path) (obj :args #a("run" "--cached-only" "--no-config" "--no-lock" path) :stdout "piped" :stderr "piped")))
+  (bind result (command:output-sync))
+  (bind stdout (decoder:decode result:stdout))
+  (bind stderr (decoder:decode result:stderr))
+  (obj :path path :code result:code :out stdout :err stderr :expected expected :ok (and (= result:code 0) (= stdout expected))))
+(for-of route #a("public" "browser")
+  (bind compile (? (= route "public") lykn browser-compile))
+  (for-of step #a("default-before" "generic-frozen" "monomorphic" "generic-error" "default-after-error" "generic-after-error")
+    (bind selected (or (= step "generic-frozen") (= step "generic-after-error") (= step "monomorphic")))
+    (bind options (? selected
+      (obj :adtProducerProfile "frozen-outer-v2" :adtProducerOwner (? (= step "monomorphic") "Reading" "Option")) (obj)))
+    (if (= step "generic-error")
+      (do
+        (bind rejected (obj :yes false :message ""))
+        (try
+          (compile generic-export (obj :adtProducerProfile "frozen-outer-v2" :adtProducerOwner "Option"))
+          (catch error
+            (set! rejected:yes true)
+            (set! rejected:message error:message)))
+        (observations:push (obj :route route :step step :message rejected:message :ok (and rejected:yes (= rejected:message "parametric type cannot be exported: generic owner exports are not supported in L2")))))
+      (do
+        (bind path (template root "/" route "-" step ".js"))
+        (Deno:write-text-file-sync path (compile (? (= step "monomorphic") monomorphic generic) options))
+        (if (= step "monomorphic")
+          (do
+            (bind consumer (template root "/" route "-consumer.js"))
+            (Deno:write-text-file-sync consumer (compile (consumer-template:replace-all "ROUTE" route)))
+            (observations:push (obj :route route :step step :result (execute consumer "true true true true true false\n23\n"))))
+          (observations:push (obj :route route :step step :result (execute path (? selected "true false\n" "false true\n")))))))))
+(for-of row observations (if row:result (set! row:ok row:result:ok)))
+(Deno:write-text-file-sync (template root "/observations.json") (JSON:stringify observations null 2))
+(bind failed (observations:filter (fn (:any row) (not row:ok))))
+(console:log "Cross-slice same-process observations" observations:length "failures" failed:length)
+(for-of row failed (console:error (JSON:stringify row)))
+(if (> failed:length 0) (Deno:exit 1))

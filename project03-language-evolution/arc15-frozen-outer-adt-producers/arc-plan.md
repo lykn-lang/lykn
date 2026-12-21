@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc15-frozen-outer-adt-producers
-status: active
+status: complete
 version: "1.0"
 planned-release: null
 ---
@@ -14,6 +14,9 @@ The Operator approved the plan and opened Slice 01 on 2026-12-21.
 with real JavaScript and TypeScript consumers of the versioned package.
 Slice 03 receives both monomorphic proofs and owns applied composition
 before L3 can proceed.
+[Slice 03 and the composed F1 arc verified privately](closing-report.md).
+The [L3 handoff](slice03-applied-producers/artifacts/l3-handoff.md)
+records both producer profiles and the next entry gates.
 
 Give a qualified ADT producer an explicit, versioned build profile that
 freezes each completed case before its first escape. A producer can hand out
@@ -87,7 +90,7 @@ spelling while reviewing the initial slice. Ordinary `strict` and native
 | --- | --- | --- |
 | [01 · Isolated monomorphic producer](slice01-monomorphic-producer/slice-plan.md) | Compile an explicitly selected qualified `Reading` in its own trial output. Prove the existing baseline and v2 against both emitters and the real browser route. Verify factory finalization, stable identities, declared-member writes, nested reference sharing and profile isolation before adding exported v2 artifacts. | §10.2 and §14.4. Follow the same measurement across the writable and frozen builds. Predict a failed outer replacement and a successful inner update, then construct a new case. |
 | [02 · Monomorphic exports and consumers](slice02-monomorphic-exports/slice-plan.md) | Emit version-distinct v2 owner/case names, consistent declarations with readonly outer fields, and real isolated package fixtures. Replay raw JS and strict TypeScript users, loader-distinct identities, aliases and real forwarding of v1/v2 producers. Keep default staging and managed negotiation as separate controls. | §14.4 links the local replacement example to §16.6, where a real consumer loads the trial producer. |
-| 03 · Applied producers and L3 handoff | Compose selected frozen producers with the admitted L2 Option/Result surface. Replay the original construction matrix, erased type applications, regular recursion, unchanged field reference identity, and the deliberate writable mutation controls. Compose both profiles against real workspace and staged outputs and pass the full compiler and Book gates. | §10.8 contrasts the same typed `Option` construction under the two profiles. Show one shared `None` per owner, and distinguish a fixed field slot from current evidence about an inner payload. |
+| [03 · Applied producers and L3 handoff](slice03-applied-producers/slice-plan.md) | Compose selected frozen producers with the admitted L2 Option/Result surface. Replay the original construction matrix, erased type applications, regular recursion, unchanged field reference identity, and the deliberate writable mutation controls. Compose both profiles against real workspace and staged outputs and pass the full compiler and Book gates. | §10.8 runs the same typed `Option` construction under both profiles. Show one shared `None` per owner and a fixed field that holds a changing reading. |
 
 At each checkpoint preserve ordinary objects and flat constructors, baseline
 qualified exports, and documented writable cases in Chapter 10. Pair

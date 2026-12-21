@@ -1,0 +1,6 @@
+(bind chapter (Deno:read-text-file-sync (get Deno:args 0)))
+(bind section (get (chapter:split "### A fixed case field can hold a changing reading\n") 1))
+(if (= section undefined) (throw (new Error "The applied producer section is missing")))
+(bind example (get (section:split "```lisp,run\n") 1))
+(if (= example undefined) (throw (new Error "The applied producer fence is missing")))
+(Deno:write-text-file-sync (get Deno:args 1) (template (get (example:split "\n```") 0) "\n"))

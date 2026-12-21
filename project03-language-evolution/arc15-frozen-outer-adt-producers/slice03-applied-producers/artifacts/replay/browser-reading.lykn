@@ -1,0 +1,15 @@
+(bind response (await (fetch "./reading.lykn")))
+(if (not response:ok) (throw (new Error "Could not load the Book's reading source")))
+(bind source (await (response:text)))
+(bind compiler globalThis:lykn)
+(bind ordinary (compiler:compile source))
+(bind selection (obj :adtProducerProfile "frozen-outer-v2" :adtProducerOwner "Option"))
+(bind frozen (compiler:compile source selection))
+
+(console:log "F1.3 ordinary")
+(await (dynamic-import (template "data:text/javascript," (encodeURIComponent ordinary))))
+(console:log "F1.3 frozen")
+(await (dynamic-import (template "data:text/javascript," (encodeURIComponent frozen))))
+
+(bind output (document:get-element-by-id "trial-result"))
+(set! output:text-content "Both applied producer profiles compiled and ran in the browser.")

@@ -2,12 +2,15 @@
 project: project03-language-evolution
 arc: arc15-frozen-outer-adt-producers
 slice: slice03-applied-producers
-status: active
+status: complete
 version: "1.0"
 planned-release: null
 ---
 
 # F1.3 · applied frozen-outer producers and L3 handoff
+
+[Verified privately](closing-report.md) on compiler `51bc61c1`
+and Book `cbe99707`. See the [ledger](ledger.md) for evidence.
 
 Authorized on 2026-12-21 in Autonomous Mode. Start from the verified
 [F1.2 pair](../slice02-monomorphic-exports/closing-report.md),

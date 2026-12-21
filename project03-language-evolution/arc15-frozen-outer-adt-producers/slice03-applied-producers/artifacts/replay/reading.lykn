@@ -1,0 +1,13 @@
+(type (Option T) (Some :T value) None)
+(type (Reading T) (Recorded :T grams))
+
+(bind measurement (Reading:Recorded 0))
+(bind (:Option (:Reading :number)) recorded (Option:Some measurement))
+(bind (:Option :number) missing-weight Option:None)
+(bind (:Option :string) missing-customer Option:None)
+
+(console:log (= missing-weight missing-customer))
+(bind replacement (Reading:Recorded 17))
+(console:log (Reflect:set recorded "value" replacement))
+(set! measurement:grams 23)
+(console:log (= recorded:value measurement) recorded:value:grams)

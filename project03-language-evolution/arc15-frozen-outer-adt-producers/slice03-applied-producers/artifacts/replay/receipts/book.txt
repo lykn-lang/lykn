@@ -1,0 +1,12 @@
+from-book.lykn: ok (11 top-level expressions)
+Ordinary
+true
+true
+false 17
+Frozen checked and stripped
+true
+false
+true 23
+11:1: error: frozen-outer-v2 forbids writes to a `Option` constructor value
+11:1: error: frozen-outer-v2 forbids writes to a `Option` constructor value
+2:16: error: generic owner values and constructor aliases are not supported outside a directly checked bind

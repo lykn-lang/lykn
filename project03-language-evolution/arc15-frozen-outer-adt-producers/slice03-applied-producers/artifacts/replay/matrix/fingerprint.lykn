@@ -1,0 +1,22 @@
+;; args output-json root... ; exact file inventory and SHA-256 from real bytes.
+(bind paths #a())
+(func collect :args (:string root) :returns :void :body
+  (bind info (Deno:lstat-sync root))
+  (cond
+    (info:isFile (paths:push root))
+    (info:isDirectory
+      (for-of entry (Deno:read-dir-sync root)
+        (collect (template root "/" entry:name))))
+    (:else (throw (new Error (template "Unexpected non-file input " root))))))
+(for-of root (Deno:args:slice 1) (collect root))
+(paths:sort)
+(bind manifest #a())
+(for-of path paths
+  (bind bytes (Deno:read-file-sync path))
+  (bind digest (await (crypto:subtle:digest "SHA-256" bytes)))
+  (bind hash (-> (Array:from (new Uint8Array digest))
+    (:map (fn (:number value) (-> (value:to-string 16) (:pad-start 2 "0"))))
+    (:join "")))
+  (manifest:push (obj :path path :bytes bytes:length :sha256 hash)))
+(Deno:write-text-file-sync (get Deno:args 0) (JSON:stringify manifest null 2))
+(console:log "Fingerprinted" manifest:length "real files")
