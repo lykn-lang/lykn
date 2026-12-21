@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: in_progress
-version: "1.34"
+version: "1.35"
 ---
 
 # Triggered activation and lifecycle
@@ -971,3 +971,20 @@ assigns fresh ports 8207–8210 upstream-first modes with all 14/29 and original
 Root independently cleared the first live guard covering 32 files, five routes and zero state, then
 received explicit upstream ESM IAB release. Native mode completion and whole
 matrix acceptance remain pending. All other S05/Arc09 gates stay open.
+
+## Current checkpoint — accepted timed/load matrix
+
+[Batch acceptance](artifacts/timed-load-iteration20-native-matrix-acceptance.md)
+records all four fresh modes at source c326f663 and TIMED output 5eb5266c.
+Root operated all 56 programs with 116/116 normal attempts/arrivals, eight real
+held advances and 56 original strict app prefixes. Independent mode reviews
+and the [matrix recommendation](artifacts/timed-load-iteration20-candidate-classic-native-crc.md)
+reconcile originals, clocks, actual echoes and bounds. Rejection behavior is
+static-only. The transparent CE receipt scope addendum stays attached.
+
+All four receivers are stopped, each 32-file post-stop manifest passed and
+source remains clean. Exact mode primaries and raw archives are durable. This
+accepts the timed batch with no cap reset or whole S05 closure. Remaining ESM
+predecessor delivery, viewport RF04, docs/package/finalmake and complete owner
+acceptance stay open. Continue under standing Arc09 authority with an exact
+initial delivery assignment before its source mutation. No S06 or integration.

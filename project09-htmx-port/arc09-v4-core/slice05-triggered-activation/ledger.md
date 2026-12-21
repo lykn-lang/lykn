@@ -372,3 +372,14 @@ Root's first live zero/known-byte guard passed on 8207 and explicit UE IAB relea
 was issued under the [frozen packet](artifacts/timed-load-iteration20-native-operator-packet.md).
 All four 14/29 native modes and remaining owners/final gates still require their
 actual evidence. No current native total or S05 close is claimed here.
+
+Iteration20 timed batch accepted: [matrix disposition](artifacts/timed-load-iteration20-native-matrix-acceptance.md)
+and [independent recommendation](artifacts/timed-load-iteration20-candidate-classic-native-crc.md)
+bind all 56 fresh programs, 116/116 apps and eight actual held advances across
+upstream ESM/classic then candidate ESM/classic. All 56 original app prefixes,
+actual clocks/echoes and terminal/console observations reconcile. Rejection
+paths remain static-only. Per-mode primary/CRC/raw archives and CE wording
+scope correction are preserved. Each owner retired after capture, all 32
+post-stop hashes passed and clean source c326f663 stayed unchanged. No cap
+reset or whole RF/S05 close. Continue remaining ESM/viewport and final
+obligations within Arc09, with no integration, push or Arc04 authority.
