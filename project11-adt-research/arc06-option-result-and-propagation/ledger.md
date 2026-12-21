@@ -1,5 +1,9 @@
 # Arc06 Option, Result and propagation ledger
 
+2026-12-20. [R1 and R2](../../project03-language-evolution/artifacts/parametric-delivery.md#library-and-language-consumers)
+receive prelude migration and propagation. Preserve optional package
+ownership and the unchanged file comparison separately.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | RP-01 | Optional API and local propagation contract are accepted | Actual concrete Result and filesystem/decoder cases, review of owner recognition, failure values, effect/return target and error conversion decisions | correctness-grade | DD-17, Arc02 proposal, Project07 operator discussion | open | — |

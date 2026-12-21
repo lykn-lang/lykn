@@ -13,7 +13,8 @@ related: [project03-language-evolution, project07-core-library-research]
 Fully freeze the outer case under a versioned producer transition.
 Keep the [compatibility baseline](slice03a-immutable-adt-defaults/artifacts/migration.md)
 and [Book companion](slice03a-immutable-adt-defaults/artifacts/book-receipt.md)
-together. S04 is authorized for integration design. Older entries follow.
+together. [S04](slice04-integration-and-staged-delivery/slice-plan.md)
+opens for integration design. Older entries follow.
 
 2026-12-20. [S03 accepted](slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md).
 Insert [S03a](slice03a-immutable-adt-defaults/slice-plan.md) before S04.

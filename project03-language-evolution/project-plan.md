@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.101"
+version: "1.102"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,13 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 ---
 
 # Language evolution
+
+## Parametric types · proposed intake · 2026-12-20
+
+[Receiving scopes](artifacts/parametric-delivery.md) separate local
+work, frozen producers, imported evidence and library consumers. These
+are unassigned to a release and await design review. LI-01 retains
+the original v1 milestone. No implementation arc opens here.
 
 ## ADT evidence through local value flow · 2026-12-20
 
@@ -1363,6 +1370,7 @@ implementation definition of done is not established by this migration.
 
 ## Version history
 
+- 2026-12-20 v1.102 — Route the Project11 parametric design for review.
 - 2026-12-20 v1.101 — Verify Arc10 on the release branch and in both published Book editions.
 
 - 2026-12-20 v1.100 — Close Arc10 on the private compiler and Book pair, including mutation emission, escape analysis, strict Public and browser delivery.

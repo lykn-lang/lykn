@@ -1,0 +1,89 @@
+# Receiving the parametric type contract
+
+**Proposed scopes · 2026-12-20 · no release assigned.** Project03 owns
+compiler and build work. Project11 owns the [language contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
+and consumer acceptance. These names divide the work for review. Open
+each implementation slice separately on the then-current release. No
+change to Arc04, Arc06 or Arc10 acceptance follows from this proposal.
+
+## Start with the two ways an old compiler can mislead us
+
+| Scope | Entry and exit | Review and paired lesson |
+| --- | --- | --- |
+| L0a · return shapes | Reproduce [D-2612-RLST](../../project11-adt-research/arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/release-controls.md). Census list returns, source and expansion. Until supported, reject unsupported shapes at the annotation. Never drop them or check against `undefined`. Preserve named returns. | PA-01/03/04. Chapter 10 contrasts a named result, an unsupported list and its correction. |
+| L0b · function heads | Independently reproduce [D-2612-FHED](../../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md). A malformed or unsupported head must result in a located diagnostic before binding or emission. Retain ordinary, exported and multi-clause controls. | PG-01/05. Chapter 10 shows the old failure and the supported spelling for this stage. |
+
+Run the censuses in parallel. Check real applications, libraries, macros,
+tests and Book examples. Classify existing valid uses, malformed fixtures
+and intentional negatives separately. Resolve migration before changing
+the grammar. Compose both repairs before changing shared annotation logic.
+
+## Local compiler work
+
+| Scope | Depends on | Acceptance and teaching |
+| --- | --- | --- |
+| L1 · lexical types | L0 | PA-01. Named parameter scopes, duplicate and arity diagnostics, regular recursion and legacy controls in reader, formatter, expansion and both analyses. Teach the head, parameter shadowing and malformed declarations in §10.8. |
+| L2 · construction | L1 | PA-02/05. Retain ordered arguments, typed `bind`, partial constructor context and exact joins. Pair the empty case and success-only ambiguity with their fixes in §10.8. |
+| F1 · producer | Accepted [representation](../../project11-adt-research/arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md), Arc04 local/export baseline | Isolate a candidate profile for monomorphic values first. Extend to L2. Compare real JS descriptors, typed writes, readonly declarations, brand and singleton identity, stable host and protected host behavior. Teach §10.8 and Chapter 14 using the same caller before and after migration. No public switch here. |
+| L3 · pattern and boundary composition | L2, F1, [Arc10](../arc10-adt-subject-evidence/closing-report.md) | PA-03/04/06/07. Compose qualified match, guards and aliases with substitution, erased output, writable controls and nested invalidation. Chapters 5 and 10 explain missing siblings versus unknown data and reconstruct a value. |
+| C1 · rank-one definitions | L1 and L0b for initial work, L3 for acceptance | PG-01/05. Check rigid parameters before use, fresh direct calls and exact monomorphic storage. Chapter 10 compares identity with a constant body even when nobody calls it. |
+| C2 · higher-order calls | C1 and L3 | PG-02/04 local component. Test inference, joins, skipped callbacks, explicit error conversion, threaded calls and opaque effects. Chapters 10 and 14 follow one changing success type and one retained error. |
+
+F1 monomorphic work and L1 can proceed independently. Coordinate edits to
+the two type representations and emitters by integrating one change at a
+time. A fielded case in the candidate profile cannot escape before freezing.
+Profile selection belongs to the producer build. Fence candidate products
+and invalidate caches across profiles. Preserve old source and build
+defaults during evaluation. Re-run the [Arc04 purity gates](../arc04-qualified-adts/slice13-trusted-initialization-purity/ledger.md)
+on applicable paths without treating them as already delivered.
+
+## Imported evidence and rollout
+
+| Scope | Depends on | Acceptance and teaching |
+| --- | --- | --- |
+| [Arc06 LI-01](../arc06-adt-modules-and-library-integration/ledger.md) | Arc04 owner/export contracts and the actual accepted naming inputs | Independently implement and verify the original exact v1 graph with real loaders and factories. Chapter 16 follows a renamed case through a barrel. Can proceed beside local work. |
+| M1 · v2 interface | LI-01, L3, C2 for complete signatures | PG-03/06. Validate exact mixed graphs, binder scope, substitution, identity and real output provenance without running modules. Reject stale, unsupported or inconsistent required inputs. Chapter 16 compares two installations and one re-export. |
+| M2 · helper proof | M1 and C2 | PG-07. Bind every normal exit to the actual producing function and mode. Prove family separately from instantiation and field facts. Compare direct, verified and declaration-only producers in Chapters 10, 14 and 16. |
+| M3 · compatibility rehearsal | F1, M1, M2 | PG-03/04/06/07. Run staged old/new clients, raw JS, strict TS, package selection and measured release gates. Chapter 14 migrates a writer, Chapter 16 explains the version diagnostic, Chapter 33 describes measured build consequences. |
+
+M3 must demonstrate rejection before evaluation on unsupported managed
+paths, including transitive dependencies. If historical installers cannot
+enforce this, isolate publication by a separately selected incompatible
+package line and prove the actual supported installation paths. Hold
+activation if the protection cannot be demonstrated. Explicit release
+selection, migration window, distribution and rollback are later decisions.
+Roll back the producer and its dependent graph together. Never relabel a
+cached artifact. Retain LI-02–06 separately.
+
+## Library and language consumers
+
+**R1 · prelude migration.** Project03 owns D-2612-SOME. Reproduce the
+original unbound constructor and preserve independent local shadow cases.
+Require a clear missing-import diagnostic and real optional imports in
+separate package graphs. Coordinate retirement with RP-07 and the optional
+library owner after API approval. Do not inject constructors. Pair §10.8,
+Chapter 16 and guide 05. Package implementation is a separate assignment.
+
+**R2 · propagation.** After RP-01, a bounded local experiment may compare
+a concrete Result to explicit matching independently of generic modules.
+Project03 owns the control-flow implementation for RP-02/06. Imported
+delivery waits for M2, M3 and real optional owners under RP-03/04.
+Chapters 10 and 21 track one evaluation, lexical completion, cleanup and
+async rejection. RP-05/08 retain the [file comparison](../../project11-adt-research/arc06-option-result-and-propagation/arc-plan.md#reference-application),
+unchanged control, typed application and human review. No propagation
+spelling or implicit conversion is approved here.
+
+## Before accepting any stage
+
+Pin both compiler routes, the package graph where relevant, guides and
+Book. Compare supported checked and stripped output, diagnostics and
+actual runtime behavior. Record unavailable modes explicitly. Require
+reader, formatter, macro, kernel, browser, embedded and package regression
+checks where affected. Preserve no-Node builds. Compare one and many
+instantiations, allocation and throughput, emitted bytes, used and unused
+bundles, effects and the existing 90 KiB browser gate on actual candidates.
+No cost claims from manual freezing. Run the applicable real project checks,
+inspect HTML and EPUB, execute runnable examples, check failing examples
+against real diagnostics and review guide 00 and guides 03–06, 10, 15–16
+as applicable. Record independent verification against exact revisions.
+Keep wider release, human and publication gates separate.

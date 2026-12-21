@@ -1,0 +1,11 @@
+running 8 tests from ./test/forms/public-adt-subject-evidence.test.js
+Public and browser keep macro-produced ADT provenance local to the real owner ... ok (88ms)
+Public requires every sibling across writes and joins, while payload writes preserve owner ... ok (110ms)
+Public tracks safe singleton aliases and drops evidence after a value escape ... ok (94ms)
+an inner same-name let shadow preserves the outer subject evidence ... ok (46ms)
+direct :any remains a separate Public control with runtime unmatched-pattern defense ... ok (44ms)
+Public keeps capture, grouped mutation, branch, and guarded-owner boundaries ... ok (83ms)
+abrupt let, do, and block tails do not erase retained owner evidence ... ok (32ms)
+non-strict Public remains a separate raw compilation control ... ok (2ms)
+
+ok | 8 passed | 0 failed (504ms)

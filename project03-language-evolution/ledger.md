@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-20. [Proposed receiving scopes](artifacts/parametric-delivery.md)
+assign L0–L3, F1, C1–C2, M1–M3 and R1–R2. Each requires separate
+execution evidence. Neither LI-01 nor imported proof is claimed.
+
 2026-12-20. [Arc10 promotion](arc10-adt-subject-evidence/artifacts/promotion-receipt.md)
 verifies P-AE on the compiler release branch and the published Book.
 
