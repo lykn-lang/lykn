@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-21 v1.37. [AD-05 receives the two published L0 lessons](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/artifacts/promotion-receipt.md).
+Use compiler `ee48ef22` and Book `c711761` as the delivery floor for L1.
+PA and PG retain their generic-language and Book obligations.
+
 2026-12-20 v1.36. [L0 pair verified privately](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/closing-report.md).
 AD-05 receives two current-language lessons. PA and PG retain their
 generic implementation, composition and Book obligations.

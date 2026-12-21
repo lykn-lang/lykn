@@ -1,10 +1,14 @@
 # Function diagnostics before parametric syntax
 
+**Promoted on 2026-12-21.** The [promotion receipt](artifacts/promotion-receipt.md)
+records the compiler and Book fast-forwards, CI and verification of
+both published editions. The earlier local acceptance record follows.
+
 **Verified locally on 2026-12-20.** The compiler branch is
 `codex/p03-l0-compiler-diagnostics` at `ee48ef22b25b24bd97e9b6913c0c2dd5e60e9d3e`
 over `c2fdff16`. The paired Book is `codex/p03-l0-book-diagnostics` at
-`c711761bd412c8b56eae98d3bad6c11a428c5488` over `262e1d3e`. Nothing
-was promoted or published. [Slice 04](../../project11-adt-research/arc03-parametric-type-contract/slice04-integration-and-staged-delivery/closing-report.md)
+`c711761bd412c8b56eae98d3bad6c11a428c5488` over `262e1d3e`.
+[Slice 04](../../project11-adt-research/arc03-parametric-type-contract/slice04-integration-and-staged-delivery/closing-report.md)
 is accepted as design. This pair adds no parametric syntax.
 
 ## What readers can rely on
@@ -62,5 +66,5 @@ for keyword loss, D-2612-FATM for invalid emitted atom spellings,
 D-2612-FSCN for stale audit tooling and D-2612-IMFN for native import
 emission. No unrelated fixes are included. Macro-produced locations
 can still be synthetic. The next dependent scope is
-[L1 lexical types](../artifacts/parametric-delivery.md). Recheck both
-private tips against the intended integration bases before promotion.
+[L1 lexical types](../artifacts/parametric-delivery.md). Use the promoted
+diagnostics as its starting point.
