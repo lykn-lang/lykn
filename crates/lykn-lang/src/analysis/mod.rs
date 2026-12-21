@@ -4,6 +4,7 @@ mod local_types;
 pub mod maranget;
 pub mod match_check;
 mod match_subject;
+mod parametric_construction;
 pub mod pattern;
 pub mod prelude;
 pub mod scope;
@@ -274,6 +275,13 @@ fn analyze_inner(
     strict_source: bool,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
     let mut collected = collect_analysis_inputs(&forms, strict_source);
+    if strict_source {
+        collected.diagnostics.extend(parametric_construction::check(
+            &forms,
+            &collected.local_types,
+            &collected.lexical_owners,
+        ));
+    }
     let mut match_observations = match_subject::observe_forms(&forms, &collected)
         .into_iter()
         .peekable();
@@ -1536,6 +1544,7 @@ mod tests {
                                 name: "number".into(),
                                 span: span(),
                                 occurrence: None,
+                                application: None,
                             },
                             name: "a".into(),
                             name_span: span(),
@@ -1547,6 +1556,7 @@ mod tests {
                                 name: "number".into(),
                                 span: span(),
                                 occurrence: None,
+                                application: None,
                             },
                             name: "b".into(),
                             name_span: span(),
@@ -1558,6 +1568,7 @@ mod tests {
                         name: "number".into(),
                         span: span(),
                         occurrence: None,
+                        application: None,
                     }),
                     pre: None,
                     post: None,
@@ -1618,6 +1629,7 @@ mod tests {
                                 name: "number".into(),
                                 span: span(),
                                 occurrence: None,
+                                application: None,
                             },
                             name: "a".into(),
                             name_span: span(),
@@ -1629,6 +1641,7 @@ mod tests {
                                 name: "number".into(),
                                 span: span(),
                                 occurrence: None,
+                                application: None,
                             },
                             name: "b".into(),
                             name_span: span(),
@@ -1754,6 +1767,7 @@ mod tests {
                 name: "number".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             }),
             value: SExpr::Number {
                 value: 42.0,
@@ -1781,6 +1795,7 @@ mod tests {
                 name: "number".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             }),
             value: SExpr::String {
                 value: "hello".into(),
@@ -1809,6 +1824,7 @@ mod tests {
                     name: "number".into(),
                     span: span(),
                     occurrence: None,
+                    application: None,
                 }),
                 value: SExpr::String {
                     value: "wrong".into(),
@@ -1839,6 +1855,7 @@ mod tests {
                 name: "any".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             }),
             value: SExpr::String {
                 value: "hello".into(),
@@ -1866,6 +1883,7 @@ mod tests {
                 name: "number".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             }),
             value: SExpr::atom("NaN", span()),
             span: span(),
@@ -1888,6 +1906,7 @@ mod tests {
                 name: "number".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             }),
             value: SExpr::List {
                 values: vec![SExpr::atom("compute", span())],
@@ -1915,6 +1934,7 @@ mod tests {
                 name: "number".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             }),
             value: SExpr::Null { span: span() },
             span: span(),
@@ -1947,6 +1967,7 @@ mod tests {
                 name: "number".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             },
             name: name.into(),
             name_span: span(),
@@ -2115,6 +2136,7 @@ mod tests {
                 name: "boolean".into(),
                 span: span(),
                 occurrence: None,
+                application: None,
             }),
             value: SExpr::Bool {
                 value: true,

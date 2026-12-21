@@ -769,6 +769,7 @@ fn emit_bind_pattern_dts(
                     name: "any".to_string(),
                     span: binding.span,
                     occurrence: None,
+                    application: None,
                 },
                 exported,
                 None,
@@ -913,6 +914,7 @@ mod tests {
             name: name.to_string(),
             span: s(),
             occurrence: None,
+            application: None,
         }
     }
 

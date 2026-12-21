@@ -4784,6 +4784,7 @@ mod tests {
                             name: "any".to_owned(),
                             span,
                             occurrence: None,
+                            application: None,
                         },
                         name: "undefined".to_owned(),
                         name_span: span,

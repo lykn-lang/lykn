@@ -6,6 +6,10 @@ pub struct TypeAnnotation {
     pub name: String,
     pub span: Span,
     pub(crate) occurrence: Option<AnnotationOccurrenceId>,
+    /// Complete type-slot syntax when the annotation is an application.
+    /// `name` remains the owner keyword for compatibility with existing
+    /// monomorphic annotation consumers.
+    pub(crate) application: Option<Box<TypeReference>>,
 }
 
 impl TypeAnnotation {
@@ -16,13 +20,14 @@ impl TypeAnnotation {
             name: name.into(),
             span,
             occurrence: None,
+            application: None,
         }
     }
 }
 
 impl PartialEq for TypeAnnotation {
     fn eq(&self, other: &Self) -> bool {
-        self.name == other.name && self.span == other.span
+        self.name == other.name && self.span == other.span && self.application == other.application
     }
 }
 
@@ -551,6 +556,7 @@ mod tests {
                 name: ty.to_string(),
                 span: s(),
                 occurrence: None,
+                application: None,
             },
             name: name.to_string(),
             name_span: s(),
@@ -600,6 +606,7 @@ mod tests {
                         name: "object".to_string(),
                         span: s(),
                         occurrence: None,
+                        application: None,
                     },
                     pattern: Box::new(inner),
                     span: s(),
@@ -654,6 +661,7 @@ mod tests {
                         name: "object".to_string(),
                         span: s(),
                         occurrence: None,
+                        application: None,
                     },
                     pattern: Box::new(inner),
                     span: s(),
@@ -724,6 +732,7 @@ mod tests {
                 name: "number".to_string(),
                 span: s(),
                 occurrence: None,
+                application: None,
             },
             name: "x".to_string(),
             name_span: custom_span,

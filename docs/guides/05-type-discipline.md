@@ -615,10 +615,21 @@ Keep the original parameters in order when referring back to the same
 family. Here every tail is another `History` of the same `A`. Changing
 those arguments or forming a cycle across declarations is unsupported.
 
-Only strict, direct, declaration-only files can introduce generic
-families at this stage. They supply no runtime generic constructors.
-Use concrete families for values. Callable parameters still require
-their own annotations. Use `:any` when the result really is dynamic.
+A qualified constructor can infer only the slots its payloads determine.
+Give a complete expected type when an argument is missing.
+
+```lykn
+(type (Result T E) (Ok :T value) (Err :E error))
+(bind (:Result :number :string) reading (Result:Ok 42))
+(console:log reading:value)
+```
+
+The constructor contributes a numeric success. The annotation supplies
+the string failure type and checks the success payload. Omitting it
+leaves `Result.E` unresolved. An explicit `:any` opts out of an
+argument relationship where supported. An unresolved parameter remains
+an error. Reusing an already constructed value requires the same
+instance, with evidence that its payloads still fit.
 
 ```lykn
 ;; A dynamic search result carries no static element relationship.

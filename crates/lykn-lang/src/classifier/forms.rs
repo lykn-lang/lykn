@@ -535,10 +535,20 @@ pub(crate) fn nested_declared_type_export_diagnostics(forms: &[SExpr]) -> Vec<Di
     diagnostics
 }
 
-/// Enforces L1's declaration-only boundary after macro expansion and name
-/// resolution. Generic heads in nested executable positions are rejected even
-/// when no direct generic declaration exists at module scope.
+/// Prevent generic owner values from escaping through paths whose static
+/// constructor relationship is not checked. Direct top-level binds are
+/// checked by native analysis; other forms cannot use a generic owner value.
 pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnostic> {
+    let generic_owners: HashSet<&str> = forms
+        .iter()
+        .filter_map(|form| {
+            let values = form.as_list()?;
+            (values.first().and_then(SExpr::as_form_head) == Some("type")
+                && values.get(1).is_some_and(|head| head.as_list().is_some()))
+            .then(|| values.get(1)?.as_list()?.first()?.as_atom())
+            .flatten()
+        })
+        .collect();
     let has_generic_declaration = forms.iter().any(|form| {
         let Some(values) = form.as_list() else {
             return false;
@@ -556,21 +566,104 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
         (direct_type && values.get(1).is_some_and(|head| head.as_list().is_some())) || inline_type
     });
 
-    if has_generic_declaration
-        && let Some(form) = forms.iter().find(|form| {
+    if has_generic_declaration {
+        let applied_local_functions = forms
+            .iter()
+            .filter_map(|form| {
+                let values = form.as_list()?;
+                if values.first().and_then(SExpr::as_form_head) != Some("func") {
+                    return None;
+                }
+                let name = values.get(1)?.as_atom()?;
+                let has_applied_boundary = values.windows(2).any(|pair| {
+                    let relevant_key = matches!(
+                        &pair[0],
+                        SExpr::Keyword { value, .. } if value == "args" || value == "returns"
+                    );
+                    relevant_key
+                        && pair[1].as_list().is_some_and(|types| {
+                            matches!(types.first(), Some(SExpr::Keyword { .. }))
+                                || types.iter().any(|value| {
+                                    value.as_list().is_some_and(|application| {
+                                        application.first().is_some_and(|head| {
+                                            matches!(head, SExpr::Keyword { .. })
+                                        })
+                                    })
+                                })
+                        })
+                });
+                has_applied_boundary.then_some(name)
+            })
+            .collect::<HashSet<_>>();
+        for form in forms {
             let Some(values) = form.as_list() else {
-                return true;
+                continue;
             };
-            values.first().and_then(SExpr::as_form_head) != Some("type")
-        })
-    {
-        return vec![err(
-            "parametric type module: generic declarations require a module of direct type declarations",
-            form.span(),
-        )];
+            if values.first().and_then(SExpr::as_form_head) == Some("export")
+                && values.get(1).and_then(SExpr::as_list).is_some_and(|inner| {
+                    inner.first().and_then(SExpr::as_form_head) == Some("type")
+                        && inner.get(1).is_some_and(|head| head.as_list().is_some())
+                })
+            {
+                return vec![err(
+                    "generic owner exports are deferred to a later module-delivery stage",
+                    form.span(),
+                )];
+            }
+            if values.first().and_then(SExpr::as_form_head) == Some("type") {
+                continue;
+            }
+            if values.first().and_then(SExpr::as_form_head) == Some("bind") {
+                continue;
+            }
+            if values.first().and_then(SExpr::as_form_head) == Some("func")
+                && values
+                    .get(1)
+                    .and_then(SExpr::as_atom)
+                    .is_some_and(|name| applied_local_functions.contains(name))
+            {
+                continue;
+            }
+            if values
+                .first()
+                .and_then(SExpr::as_atom)
+                .is_some_and(|name| applied_local_functions.contains(name))
+            {
+                continue;
+            }
+            if let Some(span) = generic_owner_access_span(form, &generic_owners) {
+                return vec![err(
+                    "generic owner values and constructor aliases are not supported outside a directly checked bind",
+                    span,
+                )];
+            }
+        }
     }
 
     Vec::new()
+}
+
+fn generic_owner_access_span(expr: &SExpr, owners: &HashSet<&str>) -> Option<Span> {
+    match expr {
+        SExpr::Atom(_) => {
+            let name = expr.as_atom()?;
+            if owners.contains(name) {
+                return Some(expr.span());
+            }
+            let owner = name.split_once(':').map(|(owner, _)| owner)?;
+            owners.contains(owner).then_some(expr.span())
+        }
+        SExpr::List { values, .. } => values
+            .iter()
+            .find_map(|child| generic_owner_access_span(child, owners)),
+        SExpr::Cons { car, cdr, .. } => generic_owner_access_span(car, owners)
+            .or_else(|| generic_owner_access_span(cdr, owners)),
+        SExpr::Keyword { .. }
+        | SExpr::String { .. }
+        | SExpr::Number { .. }
+        | SExpr::Bool { .. }
+        | SExpr::Null { .. } => None,
+    }
 }
 
 pub(crate) fn legacy_generic_head_diagnostic(form: &SExpr) -> Diagnostic {
@@ -1889,23 +1982,26 @@ fn classify_bind(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
             span,
         }),
         3 => {
-            let type_ann = match &args[0] {
+            if !matches!(args[0], SExpr::Keyword { .. } | SExpr::List { .. }) {
+                return Err(err(
+                    "bind with 3 arguments requires a type keyword as first argument (or a type application)",
+                    span,
+                ));
+            }
+            let type_ref = parse_type_reference(&args[0])?;
+            let occurrence = match &args[0] {
                 SExpr::Keyword {
-                    value,
-                    span: kspan,
                     annotation_occurrence,
-                } => Some(TypeAnnotation {
-                    name: value.clone(),
-                    span: *kspan,
-                    occurrence: *annotation_occurrence,
-                }),
-                _ => {
-                    return Err(err(
-                        "bind with 3 arguments requires a type keyword as first argument",
-                        span,
-                    ));
-                }
+                    ..
+                } => *annotation_occurrence,
+                _ => None,
             };
+            let type_ann = Some(TypeAnnotation {
+                name: type_ref.name.clone(),
+                span: type_ref.name_span,
+                occurrence,
+                application: type_ref.is_application.then(|| Box::new(type_ref)),
+            });
             Ok(SurfaceForm::Bind {
                 name: args[1].clone(),
                 type_ann,
@@ -2355,19 +2451,22 @@ pub(super) fn bind_binding_arg_slots(
             return slots;
         }
         3 => {
-            if let SExpr::Keyword {
-                value,
-                span,
-                annotation_occurrence,
-            } = &args[0]
-            {
+            if let Ok(type_ref) = parse_type_reference(&args[0]) {
+                let occurrence = match &args[0] {
+                    SExpr::Keyword {
+                        annotation_occurrence,
+                        ..
+                    } => *annotation_occurrence,
+                    _ => None,
+                };
                 slots.push((
                     1,
                     2,
                     Some(TypeAnnotation {
-                        name: value.clone(),
-                        span: *span,
-                        occurrence: *annotation_occurrence,
+                        name: type_ref.name.clone(),
+                        span: type_ref.name_span,
+                        occurrence,
+                        application: type_ref.is_application.then(|| Box::new(type_ref)),
                     }),
                 ));
             }
@@ -2378,22 +2477,27 @@ pub(super) fn bind_binding_arg_slots(
 
     let mut i = 0;
     while i < args.len() {
-        if let Some(SExpr::Keyword {
-            value,
-            span,
-            annotation_occurrence,
-        }) = args.get(i)
+        if let Some(expr) = args.get(i)
+            && let Ok(type_ref) = parse_type_reference(expr)
         {
             if i + 2 >= args.len() {
                 break;
             }
+            let occurrence = match expr {
+                SExpr::Keyword {
+                    annotation_occurrence,
+                    ..
+                } => *annotation_occurrence,
+                _ => None,
+            };
             slots.push((
                 i + 1,
                 i + 2,
                 Some(TypeAnnotation {
-                    name: value.clone(),
-                    span: *span,
-                    occurrence: *annotation_occurrence,
+                    name: type_ref.name.clone(),
+                    span: type_ref.name_span,
+                    occurrence,
+                    application: type_ref.is_application.then(|| Box::new(type_ref)),
                 }),
             ));
             i += 3;
@@ -2971,20 +3075,20 @@ fn parse_func_clause_from_args<'tree>(
 
     validate_return_annotation_shape(&kw_map)?;
 
-    let returns = kw_map.get("returns").and_then(|v| v.first()).and_then(|e| {
-        if let SExpr::Keyword {
-            value,
-            span,
-            annotation_occurrence,
-        } = e
-        {
-            Some(TypeAnnotation {
-                name: value.clone(),
-                span: *span,
-                occurrence: *annotation_occurrence,
-            })
-        } else {
-            None
+    let returns = kw_map.get("returns").and_then(|v| v.first()).map(|expr| {
+        let reference = parse_type_reference(expr).expect("return annotation shape validated");
+        let occurrence = match expr {
+            SExpr::Keyword {
+                annotation_occurrence,
+                ..
+            } => *annotation_occurrence,
+            _ => None,
+        };
+        TypeAnnotation {
+            name: reference.name.clone(),
+            span: reference.name_span,
+            occurrence,
+            application: reference.is_application.then(|| Box::new(reference)),
         }
     });
 
@@ -3031,9 +3135,13 @@ pub(crate) fn parse_keyword_clauses(args: &[SExpr]) -> HashMap<&str, Vec<&SExpr>
 fn validate_return_annotation_shape(
     clauses: &HashMap<&str, Vec<&SExpr>>,
 ) -> Result<(), Diagnostic> {
-    if let Some(SExpr::List { span, .. }) = clauses.get("returns").and_then(|values| values.first())
+    if let Some(value) = clauses.get("returns").and_then(|values| values.first())
+        && let Err(mut diagnostic) = parse_type_reference(value)
     {
-        return Err(err(RETURNS_REQUIRES_KEYWORD, *span));
+        if matches!(value, SExpr::List { .. }) {
+            diagnostic.message = RETURNS_REQUIRES_KEYWORD.into();
+        }
+        return Err(diagnostic);
     }
     Ok(())
 }
@@ -3161,6 +3269,7 @@ fn parse_genfunc_clause_from_args<'tree>(
                 name: value.clone(),
                 span: *span,
                 occurrence: *annotation_occurrence,
+                application: None,
             })
         } else {
             None
@@ -3178,6 +3287,7 @@ fn parse_genfunc_clause_from_args<'tree>(
                 name: value.clone(),
                 span: *span,
                 occurrence: *annotation_occurrence,
+                application: None,
             })
         } else {
             None
@@ -3245,6 +3355,7 @@ fn classify_genfn<'tree>(
                 name: value.clone(),
                 span: *yspan,
                 occurrence: *annotation_occurrence,
+                application: None,
             }),
             _ => None,
         });
@@ -3776,6 +3887,7 @@ fn parse_simple_typed_params_with_capture<'tree>(
                         name: type_ref.name,
                         span: type_ref.name_span,
                         occurrence,
+                        application: None,
                     },
                     name: name.to_string(),
                     name_span: nspan,
@@ -3806,6 +3918,37 @@ fn parse_typed_params_with_capture<'tree>(
                 span: lspan,
                 ..
             } => {
+                if matches!(inner.first(), Some(SExpr::Keyword { .. })) {
+                    if i + 1 >= values.len() {
+                        return Err(err("type application has no parameter name", *lspan));
+                    }
+                    let type_ref = parse_type_reference(&values[i])?;
+                    let Some((name, nspan)) = values[i + 1].atom_parts() else {
+                        return Err(err("parameter name must be an atom", values[i + 1].span()));
+                    };
+                    let occurrence = match inner.first() {
+                        Some(SExpr::Keyword {
+                            annotation_occurrence,
+                            ..
+                        }) => *annotation_occurrence,
+                        _ => None,
+                    };
+                    record_binding(capture, &values[i + 1], BindingKind::Param);
+                    params.push(ParamShape::Simple(TypedParam {
+                        type_ann: TypeAnnotation {
+                            name: type_ref.name.clone(),
+                            span: type_ref.name_span,
+                            occurrence,
+                            application: Some(Box::new(type_ref)),
+                        },
+                        name: name.to_string(),
+                        name_span: nspan,
+                        default_value: None,
+                        is_rest: false,
+                    }));
+                    i += 2;
+                    continue;
+                }
                 let head = inner.first().and_then(|e| e.as_atom()).unwrap_or("");
                 match head {
                     "object" | "array" => {
@@ -3835,6 +3978,7 @@ fn parse_typed_params_with_capture<'tree>(
                                         name: type_name.clone(),
                                         span: *kspan,
                                         occurrence: *annotation_occurrence,
+                                        application: None,
                                     },
                                     name: name.to_string(),
                                     name_span: nspan,
@@ -3869,6 +4013,7 @@ fn parse_typed_params_with_capture<'tree>(
                                         name: type_name.clone(),
                                         span: *kspan,
                                         occurrence: *annotation_occurrence,
+                                        application: None,
                                     },
                                     name: name.to_string(),
                                     name_span: nspan,
@@ -3911,6 +4056,7 @@ fn parse_typed_params_with_capture<'tree>(
                                 name: type_name.clone(),
                                 span: *kspan,
                                 occurrence: *annotation_occurrence,
+                                application: None,
                             },
                             name: name.to_string(),
                             name_span: nspan,
@@ -4093,6 +4239,7 @@ fn parse_object_destructure<'tree>(
                                 name: type_name.clone(),
                                 span: *kspan,
                                 occurrence: *annotation_occurrence,
+                                application: None,
                             },
                             name: name.to_string(),
                             name_span: nspan,
@@ -4143,6 +4290,7 @@ fn parse_type_and_name(
                     name: type_name.clone(),
                     span: *kspan,
                     occurrence: *annotation_occurrence,
+                    application: None,
                 },
                 name.to_string(),
                 nspan,
@@ -4285,6 +4433,7 @@ fn parse_array_destructure<'tree>(
                                 name: type_name.clone(),
                                 span: *kspan,
                                 occurrence: *annotation_occurrence,
+                                application: None,
                             },
                             name: name.to_string(),
                             name_span: nspan,
@@ -4333,6 +4482,7 @@ fn parse_rest_element(values: &[SExpr], span: Span) -> Result<TypedParam, Diagno
                     name: type_name.clone(),
                     span: *kspan,
                     occurrence: *annotation_occurrence,
+                    application: None,
                 },
                 name: name.to_string(),
                 name_span: nspan,

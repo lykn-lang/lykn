@@ -546,10 +546,9 @@ fn emit_form_inner(
             constructors,
             ..
         } => {
-            if !parameters.is_empty() {
-                Vec::new()
-            } else if ctx.active_local_type {
-                let mut emitted = emit_active_local_type(name, constructors, ctx);
+            if ctx.active_local_type {
+                let mut emitted =
+                    emit_active_local_type(name, constructors, ctx, !parameters.is_empty());
                 if ctx.public_local_type {
                     let owner = crate::codegen::names::to_js_identifier(name);
                     let mut names = vec![SExpr::atom(name, Span::default())];
@@ -563,6 +562,8 @@ fn emit_form_inner(
                     emitted.push(emit_exports(&names));
                 }
                 emitted
+            } else if !parameters.is_empty() {
+                Vec::new()
             } else {
                 emit_type(constructors, ctx, registry)
             }
@@ -4149,6 +4150,7 @@ fn emit_active_local_type(
     name: &str,
     constructors: &[Constructor],
     ctx: &mut EmitterContext,
+    erase_parameterized_fields: bool,
 ) -> Vec<SExpr> {
     let linked_owner_token = ctx.active_local_owner_token.is_some() || ctx.public_local_type;
     let owner_token_name = if ctx.public_local_type {
@@ -4231,7 +4233,7 @@ fn emit_active_local_type(
             let instance = atom(&ctx.gensym.next("adt_instance"));
             let descriptors = atom(&ctx.gensym.next("adt_descriptors"));
             let mut body = Vec::new();
-            if !ctx.strip_assertions {
+            if !ctx.strip_assertions && !erase_parameterized_fields {
                 for field in &constructor.fields {
                     if let Some(check) = emit_annotation_type_check(
                         &atom(&field.name),
@@ -8625,6 +8627,7 @@ mod tests {
             name: name.to_string(),
             span: s(),
             occurrence: None,
+            application: None,
         }
     }
 

@@ -1599,11 +1599,6 @@ mod tests {
                 "cycle",
             ),
             (
-                "mixed module",
-                "(type (Box T) (Wrap :T value)) (bind value 42)",
-                "module",
-            ),
-            (
                 "inline export",
                 "(export (type (Box T) (Wrap :T value)))",
                 "module",
@@ -1678,6 +1673,33 @@ mod tests {
         assert!(
             !declarations.contains("Wrap"),
             "generic case leaked into .d.ts: {declarations}"
+        );
+    }
+
+    #[test]
+    fn strict_parametric_module_keeps_ordinary_code_and_shadowed_bind() {
+        let path = Path::new("mixed-parametric-source.lykn");
+        let source = concat!(
+            "(type (Option T) (Some :T value) None)\n",
+            "(bind (:Option :number) present (Option:Some 42))\n",
+            "(func test :args (:function bind) :body (bind #a(42)))\n",
+            "(console:log (test (fn (:array values) (get values 0))))",
+        );
+        check_strict(source, path)
+            .expect("ordinary source coexists with a direct generic constructor");
+        let (javascript, _, _) = compile_source_with_dts(source, Some(path), false, false)
+            .expect("mixed source compiles through the strict native route");
+        assert!(
+            javascript.contains("Option.Some(42)"),
+            "missing constructor: {javascript}"
+        );
+        assert!(
+            javascript.contains("console.log"),
+            "missing ordinary expression: {javascript}"
+        );
+        assert!(
+            javascript.contains("function test"),
+            "missing ordinary function: {javascript}"
         );
     }
 
