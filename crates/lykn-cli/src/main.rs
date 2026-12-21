@@ -33,6 +33,7 @@ enum AdtProducerProfile {
 struct AdtProducerSelection {
     profile: Option<AdtProducerProfile>,
     owner: Option<String>,
+    output_dir: Option<PathBuf>,
 }
 
 /// Options stop at FILE: even recognized flags after it belong to the program.
@@ -207,6 +208,9 @@ enum Commands {
         /// Exact direct local type owner selected by the producer profile
         #[arg(long)]
         adt_producer_owner: Option<String>,
+        /// Write an isolated package for the explicitly exported selected owner
+        #[arg(long, value_name = "PATH")]
+        adt_producer_out_dir: Option<PathBuf>,
     },
     /// Run a .lykn or .js file
     Run(Box<RunArgs>),
@@ -401,6 +405,7 @@ fn dispatch(
             AdtProducerSelection {
                 profile: adt_producer_profile,
                 owner: adt_producer_owner,
+                output_dir: None,
             },
         ),
         Commands::Compile {
@@ -412,6 +417,7 @@ fn dispatch(
             no_strict,
             adt_producer_profile,
             adt_producer_owner,
+            adt_producer_out_dir,
         } => cmd_compile(
             &file,
             output.as_deref(),
@@ -422,6 +428,7 @@ fn dispatch(
             AdtProducerSelection {
                 profile: adt_producer_profile,
                 owner: adt_producer_owner,
+                output_dir: adt_producer_out_dir,
             },
         ),
         Commands::Run(run) => cmd_run(&run),
@@ -717,6 +724,7 @@ fn cmd_compile(
         None => file.to_path_buf(),
     };
 
+    let output_dir = selection.output_dir.clone();
     let selected_owner = match resolve_adt_producer_owner(selection) {
         Ok(owner) => owner,
         Err(message) => {
@@ -724,10 +732,16 @@ fn cmd_compile(
             process::exit(1);
         }
     };
+    if output_dir.is_some() && selected_owner.is_none() {
+        eprintln!(
+            "error: --adt-producer-out-dir requires --adt-producer-profile and --adt-producer-owner"
+        );
+        process::exit(1);
+    }
     if let Some(owner_name) = selected_owner.as_deref() {
         if output.is_some() || kernel_json || no_strict {
             eprintln!(
-                "error: frozen-outer-v2 compile requires strict JavaScript output to stdout; -o, --kernel-json, and --no-strict are unsupported"
+                "error: frozen-outer-v2 compile requires strict JavaScript output; -o, --kernel-json, and --no-strict are unsupported"
             );
             process::exit(1);
         }
@@ -738,21 +752,44 @@ fn cmd_compile(
                 process::exit(1);
             }
         };
-        match compile::compile_source_with_frozen_outer(
-            &source,
-            &resolve_path,
-            strip_assertions,
-            owner_name,
-        ) {
-            Ok(javascript) => {
-                if std::io::stdout().is_terminal() {
-                    eprintln!("note: frozen-outer-v2 compiled output is going to stdout");
+        if let Some(output_dir) = output_dir {
+            match compile::compile_source_with_exported_frozen_outer(
+                &source,
+                &resolve_path,
+                strip_assertions,
+                owner_name,
+            ) {
+                Ok((javascript, declarations)) => {
+                    if let Err(error) =
+                        compile::write_frozen_outer_package(&output_dir, &javascript, &declarations)
+                    {
+                        eprintln!("{error}");
+                        process::exit(1);
+                    }
+                    eprintln!("wrote frozen-outer-v2 package to {}", output_dir.display());
                 }
-                print!("{javascript}");
+                Err(error) => {
+                    eprintln!("{error}");
+                    process::exit(1);
+                }
             }
-            Err(error) => {
-                eprintln!("{error}");
-                process::exit(1);
+        } else {
+            match compile::compile_source_with_frozen_outer(
+                &source,
+                &resolve_path,
+                strip_assertions,
+                owner_name,
+            ) {
+                Ok(javascript) => {
+                    if std::io::stdout().is_terminal() {
+                        eprintln!("note: frozen-outer-v2 compiled output is going to stdout");
+                    }
+                    print!("{javascript}");
+                }
+                Err(error) => {
+                    eprintln!("{error}");
+                    process::exit(1);
+                }
             }
         }
         process::exit(0);
@@ -1570,6 +1607,7 @@ mod tests {
             resolve_adt_producer_owner(AdtProducerSelection {
                 profile: adt_producer_profile,
                 owner: adt_producer_owner,
+                output_dir: None,
             }),
             Ok(Some("Reading".to_owned()))
         );
@@ -1577,8 +1615,40 @@ mod tests {
             resolve_adt_producer_owner(AdtProducerSelection {
                 profile: Some(AdtProducerProfile::FrozenOuterV2),
                 owner: None,
+                output_dir: None,
             })
             .is_err()
+        );
+
+        let compiled = Cli::try_parse_from([
+            "lykn",
+            "compile",
+            "source.lykn",
+            "--adt-producer-profile",
+            "frozen-outer-v2",
+            "--adt-producer-owner",
+            "Reading",
+            "--adt-producer-out-dir",
+            "target/f1-export-trial/producer",
+        ])
+        .expect("the explicit package route spelling parses");
+        let Commands::Compile {
+            adt_producer_profile,
+            adt_producer_owner,
+            adt_producer_out_dir,
+            ..
+        } = compiled.command
+        else {
+            panic!("expected compile command");
+        };
+        assert_eq!(
+            adt_producer_profile,
+            Some(AdtProducerProfile::FrozenOuterV2)
+        );
+        assert_eq!(adt_producer_owner.as_deref(), Some("Reading"));
+        assert_eq!(
+            adt_producer_out_dir.as_deref(),
+            Some(Path::new("target/f1-export-trial/producer"))
         );
     }
 

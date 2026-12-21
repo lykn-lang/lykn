@@ -108,6 +108,18 @@ impl AnalyzedUnit {
         self.public_type_names.get(name).map(String::as_str)
     }
 
+    /// Whether the exact named local type is both explicitly exported and
+    /// selected by the frozen-outer profile.
+    pub fn is_public_frozen_outer_owner(&self, name: &str) -> bool {
+        self.forms.iter().enumerate().any(|(ordinal, _)| {
+            self.local_types
+                .declaration_at_forms(&self.forms, ordinal)
+                .is_some_and(|declaration| declaration.name == name)
+                && self.local_types.is_frozen_outer_at(ordinal)
+                && self.local_types.is_public_export_at(ordinal)
+        })
+    }
+
     pub(crate) fn root_export_is_local_case(&self, source_ordinal: usize, name: &str) -> bool {
         let Some(owner) = self.local_types.owner_at(source_ordinal) else {
             return false;
@@ -256,7 +268,7 @@ impl std::error::Error for AnalysisFailure {}
 /// let _ = emitter::emit(&forms, &registry, false);
 /// ```
 pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, false, None)
+    analyze_inner(forms, false, None, false)
 }
 
 /// Analyze forms classified from a strict `.lykn` Source unit.
@@ -271,7 +283,7 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
 /// Returns all analysis diagnostics, including unknown qualified cases,
 /// zero-field case calls, and fixed-arity mismatches.
 pub fn analyze_strict_source(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, None)
+    analyze_inner(forms, true, None, false)
 }
 
 /// Analyze strict Source with one exact private monomorphic owner selected for
@@ -283,15 +295,30 @@ pub fn analyze_strict_source_with_frozen_outer(
     forms: Vec<SurfaceForm>,
     owner_name: &str,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, Some(owner_name))
+    analyze_inner(forms, true, Some(owner_name), false)
+}
+
+/// Analyze an explicitly exported monomorphic owner for the isolated F1.2
+/// frozen-outer package route.
+pub fn analyze_strict_source_with_exported_frozen_outer(
+    forms: Vec<SurfaceForm>,
+    owner_name: &str,
+) -> Result<AnalyzedUnit, AnalysisFailure> {
+    analyze_inner(forms, true, Some(owner_name), true)
 }
 
 fn analyze_inner(
     forms: Vec<SurfaceForm>,
     strict_source: bool,
     frozen_outer_owner: Option<&str>,
+    allow_frozen_outer_export: bool,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    let mut collected = collect_analysis_inputs(&forms, strict_source, frozen_outer_owner);
+    let mut collected = collect_analysis_inputs(
+        &forms,
+        strict_source,
+        frozen_outer_owner,
+        allow_frozen_outer_export,
+    );
     if strict_source {
         collected.diagnostics.extend(parametric_construction::check(
             &forms,
@@ -406,6 +433,7 @@ fn collect_analysis_inputs(
     forms: &[SurfaceForm],
     strict_source: bool,
     frozen_outer_owner: Option<&str>,
+    allow_frozen_outer_export: bool,
 ) -> CollectedAnalysisInputs {
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
@@ -465,6 +493,7 @@ fn collect_analysis_inputs(
         strict_source,
         &mut local_types,
         &lexical_owners,
+        frozen_outer_owner.filter(|_| allow_frozen_outer_export),
     ));
     if let Some(owner_name) = frozen_outer_owner {
         diagnostics.extend(select_frozen_outer_owner(
@@ -472,6 +501,7 @@ fn collect_analysis_inputs(
             owner_name,
             &mut local_types,
             &lexical_owners,
+            allow_frozen_outer_export,
         ));
     }
 
@@ -561,6 +591,7 @@ fn select_frozen_outer_owner(
     owner_name: &str,
     local_types: &mut LocalTypes,
     lexical_owners: &LexicalOwners,
+    allow_public_export: bool,
 ) -> Vec<Diagnostic> {
     let candidates = forms
         .iter()
@@ -598,9 +629,13 @@ fn select_frozen_outer_owner(
             declaration.name_span,
         )];
     }
-    if declaration.inline_export || local_types.is_public_export_at(*ordinal) {
+    if declaration.inline_export
+        || (local_types.is_public_export_at(*ordinal) && !allow_public_export)
+    {
         return vec![error(
-            format!("frozen-outer-v2 owner `{owner_name}` cannot be publicly exported"),
+            format!(
+                "frozen-outer-v2 owner `{owner_name}` cannot be publicly exported on this route"
+            ),
             declaration.name_span,
         )];
     }
@@ -643,6 +678,7 @@ fn resolve_public_type_exports(
     strict_source: bool,
     local_types: &mut LocalTypes,
     lexical_owners: &LexicalOwners,
+    frozen_outer_v2_owner: Option<&str>,
 ) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let mut requested = std::collections::HashSet::new();
@@ -718,14 +754,19 @@ fn resolve_public_type_exports(
         let Some(span) = selected_spans.get(owner_name).copied() else {
             continue;
         };
+        let version = if frozen_outer_v2_owner == Some(owner_name.as_str()) {
+            "v2"
+        } else {
+            "v1"
+        };
         let mut names = vec![
             owner_key.clone(),
-            format!("__lykn_adt_v1_owner_{owner_key}"),
+            format!("__lykn_adt_{version}_owner_{owner_key}"),
         ];
         if let Some(declaration) = local_types.declaration_at_forms(forms, *ordinal) {
             names.extend(declaration.constructors.iter().map(|case| {
                 format!(
-                    "__lykn_adt_v1_case_{owner_key}_{}",
+                    "__lykn_adt_{version}_case_{owner_key}_{}",
                     crate::codegen::names::to_js_identifier(&case.name)
                 )
             }));
@@ -2671,7 +2712,7 @@ mod tests {
             },
         )
         .expect("alias source classifies");
-        let collected = collect_analysis_inputs(&forms, true, None);
+        let collected = collect_analysis_inputs(&forms, true, None, false);
         let (alias_ordinal, alias_span, owner) = collected
             .lexical_owners
             .root_binding("Text")

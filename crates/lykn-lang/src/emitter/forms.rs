@@ -557,11 +557,12 @@ fn emit_form_inner(
                 );
                 if ctx.public_local_type {
                     let owner = crate::codegen::names::to_js_identifier(name);
+                    let version = if ctx.frozen_outer_type { "v2" } else { "v1" };
                     let mut names = vec![SExpr::atom(name, Span::default())];
-                    names.push(atom(&format!("__lykn_adt_v1_owner_{owner}")));
+                    names.push(atom(&format!("__lykn_adt_{version}_owner_{owner}")));
                     names.extend(constructors.iter().map(|constructor| {
                         atom(&format!(
-                            "__lykn_adt_v1_case_{owner}_{}",
+                            "__lykn_adt_{version}_case_{owner}_{}",
                             crate::codegen::names::to_js_identifier(&constructor.name)
                         ))
                     }));
@@ -4161,8 +4162,9 @@ fn emit_active_local_type(
 ) -> Vec<SExpr> {
     let linked_owner_token = ctx.active_local_owner_token.is_some() || ctx.public_local_type;
     let owner_token_name = if ctx.public_local_type {
+        let version = if ctx.frozen_outer_type { "v2" } else { "v1" };
         format!(
-            "__lykn_adt_v1_owner_{}",
+            "__lykn_adt_{version}_owner_{}",
             crate::codegen::names::to_js_identifier(name)
         )
     } else {
@@ -4194,9 +4196,10 @@ fn emit_active_local_type(
     let mut namespace_properties = Vec::with_capacity(constructors.len());
 
     for constructor in constructors {
+        let version = if ctx.frozen_outer_type { "v2" } else { "v1" };
         let case_binding = atom(&if ctx.public_local_type {
             format!(
-                "__lykn_adt_v1_case_{}_{}",
+                "__lykn_adt_{version}_case_{}_{}",
                 crate::codegen::names::to_js_identifier(name),
                 crate::codegen::names::to_js_identifier(&constructor.name)
             )
@@ -4326,9 +4329,10 @@ fn emit_active_local_type(
         list(vec![initializer_function]),
     ]));
     if ctx.public_local_type {
+        let version = if ctx.frozen_outer_type { "v2" } else { "v1" };
         for constructor in constructors {
             let public_name = format!(
-                "__lykn_adt_v1_case_{}_{}",
+                "__lykn_adt_{version}_case_{}_{}",
                 crate::codegen::names::to_js_identifier(name),
                 crate::codegen::names::to_js_identifier(&constructor.name)
             );

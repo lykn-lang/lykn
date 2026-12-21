@@ -3738,7 +3738,7 @@ mod tests {
             },
         )
         .expect("source classifies");
-        let collected = super::super::collect_analysis_inputs(&forms, true, None);
+        let collected = super::super::collect_analysis_inputs(&forms, true, None, false);
         let observations = observe_forms(&forms, &collected);
         let proof = observations
             .iter()
@@ -3963,7 +3963,7 @@ mod tests {
                 });
             }
         };
-        let collected = super::super::collect_analysis_inputs(&forms, false, None);
+        let collected = super::super::collect_analysis_inputs(&forms, false, None, false);
         let observations = observe_forms(&forms, &collected);
         // This is the current analysis result; the Gate A census is a frozen
         // historical artifact and must not be inferred from this live seam.
@@ -4052,7 +4052,7 @@ mod tests {
         let parsed = reader::read(source).expect("source parses");
         let resolved = resolver::resolve(&parsed);
         let forms = classifier::classify(&resolved).expect("source classifies");
-        let collected = super::super::collect_analysis_inputs(&forms, false, None);
+        let collected = super::super::collect_analysis_inputs(&forms, false, None, false);
         (forms, collected)
     }
 
@@ -4085,7 +4085,7 @@ mod tests {
             },
         )
         .expect("source classifies");
-        let collected = super::super::collect_analysis_inputs(&forms, true, None);
+        let collected = super::super::collect_analysis_inputs(&forms, true, None, false);
         let (ordinal, form) = forms
             .iter()
             .enumerate()
@@ -4689,7 +4689,7 @@ mod tests {
         let expanded = crate::expander::expand(parsed, None, None).expect("real macro expansion");
         let resolved = resolver::resolve(&expanded);
         let forms = classifier::classify(&resolved).expect("expanded source classifies");
-        let collected = super::super::collect_analysis_inputs(&forms, false, None);
+        let collected = super::super::collect_analysis_inputs(&forms, false, None, false);
         let observations = observe_forms(&forms, &collected);
         assert_eq!(observations.len(), 2, "{observations:#?}");
         assert!(

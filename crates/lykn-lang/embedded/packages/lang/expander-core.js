@@ -3152,20 +3152,18 @@ function validateProducerSelection(forms, profile, ownerName) {
   const matches = [];
   const normalized = toJsIdentifier(ownerName);
   let normalizedCollision = false;
-  const exportsSelectedOwner = forms.some((form) => {
+  const unsupportedOwnerExport = forms.some((form) => {
     const head = form?.type === "list" ? form.values[0]?.value : null;
-    const entries = head === "exports" ? form.values.slice(1)
-      : head === "export" ? form.values.slice(1, 2)
-      : [];
-    return entries.some((entry) => {
-      if (entry?.type !== "list" || entry.values[0]?.value !== "type") return false;
-      const declaration = entry.values[1];
-      const name = declaration?.type === "list" ? declaration.values[0]?.value : declaration?.value;
-      return name === ownerName;
-    });
+    if (head !== "export") return false;
+    const entry = form.values[1];
+    const declaration = entry?.type === "list" && entry.values[0]?.value === "type"
+      ? entry.values[1]
+      : null;
+    const name = declaration?.type === "list" ? declaration.values[0]?.value : declaration?.value;
+    return name === ownerName;
   });
-  if (exportsSelectedOwner) {
-    throw new Error(`frozen ADT producer owner '${ownerName}' cannot be publicly type-exported`);
+  if (unsupportedOwnerExport) {
+    throw new Error(`frozen ADT producer owner '${ownerName}' only supports explicit exports through (exports (type ${ownerName}))`);
   }
   for (const form of forms) {
     const isType = directTypeForm(form, bindings);

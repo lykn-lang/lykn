@@ -1398,22 +1398,30 @@ export function createSurfaceTypeContext({
         if (!selectedProducerOwner || !moduleOwners.has(selectedProducerOwner)) {
           throw new Error("selected ADT producer owner was not emitted as a top-level local type");
         }
-        if (publicTypeExportOwners.has(selectedProducerOwner) || exportedOwners.has(selectedProducerOwner)) {
+        if (exportedOwners.has(selectedProducerOwner)) {
           const ownerName = ownerFacts.get(selectedProducerOwner)?.rawName ?? "<unknown>";
           throw new Error(`frozen ADT producer owner '${ownerName}' cannot be publicly type-exported`);
         }
         active.add(selectedProducerOwner);
       }
+      const publicApiNames = (owner, ownerFact) => {
+        const normalizedOwner = toJsIdentifier(ownerFact.rawName);
+        const version = owner === selectedProducerOwner ? "v2" : "v1";
+        return [
+          `__lykn_adt_${version}_owner_${normalizedOwner}`,
+          ...[...(ownerFact?.casesByRawName.values() ?? [])].map((handle) =>
+            `__lykn_adt_${version}_case_${normalizedOwner}_${caseFacts.get(handle).normalizedName}`
+          ),
+        ];
+      };
       const emittedNameClaims = new Map();
       for (const owner of publicTypeExportOwners) {
         const ownerFact = ownerFacts.get(owner);
-        const normalizedOwner = toJsIdentifier(ownerFact.rawName);
         const names = [
           { name: ownerFact.rawName, role: "namespace" },
-          { name: `__lykn_adt_v1_owner_${normalizedOwner}`, role: "owner token" },
-          ...[...(ownerFact?.casesByRawName.values() ?? [])].map((handle) => ({
-            name: `__lykn_adt_v1_case_${normalizedOwner}_${caseFacts.get(handle).normalizedName}`,
-            role: "case",
+          ...publicApiNames(owner, ownerFact).map((name, index) => ({
+            name,
+            role: index === 0 ? "owner token" : "case",
           })
           ),
         ];
@@ -1494,13 +1502,7 @@ export function createSurfaceTypeContext({
           const ownerFact = ownerFacts.get(owner);
           const replacementForms = [...activeResult.forms];
           if (publicTypeExportOwners.has(owner)) {
-            const normalizedOwner = toJsIdentifier(ownerFact.rawName);
-            const apiNames = [
-              `__lykn_adt_v1_owner_${normalizedOwner}`,
-              ...[...(ownerFact?.casesByRawName.values() ?? [])].map((handle) =>
-                `__lykn_adt_v1_case_${normalizedOwner}_${caseFacts.get(handle).normalizedName}`
-              ),
-            ];
+            const apiNames = publicApiNames(owner, ownerFact);
             replacementForms.push(markKernel({
               type: "list",
               values: [{ type: "atom", value: "const" },

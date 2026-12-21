@@ -329,6 +329,7 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                     declaration.name,
                     declaration.constructors,
                     &public_brand,
+                    unit.frozen_outer_type_at(source_ordinal),
                     public_variant_aliases
                         .get(&source_ordinal)
                         .map(Vec::as_slice)
@@ -503,12 +504,14 @@ fn emit_public_local_type_dts<'a>(
     name: &str,
     constructors: &[Constructor],
     brand: &str,
+    frozen_outer_v2: bool,
     variant_aliases: &[String],
     declare_brand: bool,
     mut captured_field: impl FnMut(usize, usize) -> Option<&'a str>,
 ) -> String {
     let owner = to_js_identifier(name);
-    let token = format!("__lykn_adt_v1_owner_{owner}");
+    let version = if frozen_outer_v2 { "v2" } else { "v1" };
+    let token = format!("__lykn_adt_{version}_owner_{owner}");
     let mut out = String::new();
     if declare_brand {
         out.push_str(&format!("declare const {brand}: unique symbol;\n"));
@@ -523,12 +526,15 @@ fn emit_public_local_type_dts<'a>(
                 &token,
                 constructor,
                 constructor_index,
+                frozen_outer_v2,
                 &mut captured_field,
             );
             let alias = variant_aliases
                 .get(constructor_index)
                 .cloned()
-                .unwrap_or_else(|| format!("__lykn_adt_v1_variant_{owner}_{constructor_index}"));
+                .unwrap_or_else(|| {
+                    format!("__lykn_adt_{version}_variant_{owner}_{constructor_index}")
+                });
             out.push_str(&format!("type {alias} = {variant};\n"));
             alias
         })
@@ -545,7 +551,7 @@ fn emit_public_local_type_dts<'a>(
     let mut namespace_members = Vec::with_capacity(constructors.len());
     for (constructor_index, constructor) in constructors.iter().enumerate() {
         let case = to_js_identifier(&constructor.name);
-        let abi_name = format!("__lykn_adt_v1_case_{owner}_{case}");
+        let abi_name = format!("__lykn_adt_{version}_case_{owner}_{case}");
         let variant = variants
             .get(constructor_index)
             .map(String::as_str)
@@ -619,10 +625,15 @@ fn public_variant_aliases(
             continue;
         }
         let owner = to_js_identifier(declaration.name);
+        let version = if unit.frozen_outer_type_at(source_ordinal) {
+            "v2"
+        } else {
+            "v1"
+        };
         let mut owner_aliases = Vec::with_capacity(declaration.constructors.len());
         for constructor in declaration.constructors {
             let case = to_js_identifier(&constructor.name);
-            let base = format!("__lykn_adt_v1_variant_{owner}_{case}");
+            let base = format!("__lykn_adt_{version}_variant_{owner}_{case}");
             let alias = (0..)
                 .map(|suffix| {
                     if suffix == 0 {
@@ -713,6 +724,7 @@ fn public_variant_type<'a>(
     token: &str,
     constructor: &Constructor,
     constructor_index: usize,
+    readonly_payload: bool,
     captured_field: &mut impl FnMut(usize, usize) -> Option<&'a str>,
 ) -> String {
     let tag = to_js_identifier(&constructor.name);
@@ -726,7 +738,8 @@ fn public_variant_type<'a>(
             captured_field(constructor_index, field_index),
         );
         members.push(format!(
-            "[{}]: {ty}",
+            "{}[{}]: {ty}",
+            if readonly_payload { "readonly " } else { "" },
             ts_string_literal(&to_js_identifier(&field.name))
         ));
     }

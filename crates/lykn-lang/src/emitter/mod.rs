@@ -51,8 +51,13 @@ pub fn emit(
         let token = if unit.public_local_type_at(source_ordinal) {
             unit.declared_type_at(source_ordinal)
                 .map(|declaration| {
+                    let version = if unit.frozen_outer_type_at(source_ordinal) {
+                        "v2"
+                    } else {
+                        "v1"
+                    };
                     format!(
-                        "__lykn_adt_v1_owner_{}",
+                        "__lykn_adt_{version}_owner_{}",
                         crate::codegen::names::to_js_identifier(declaration.name)
                     )
                 })

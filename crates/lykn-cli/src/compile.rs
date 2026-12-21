@@ -3,6 +3,7 @@
 //! The pipeline is: read -> expand -> classify -> analyze -> emit -> codegen.
 
 use std::collections::HashMap;
+use std::io::Write;
 use std::path::Path;
 
 use lykn_lang::analysis;
@@ -31,6 +32,14 @@ pub enum CompileError {
     /// A classification or static-analysis error.
     #[error("{0}")]
     Analysis(String),
+
+    /// An isolated frozen-outer trial package could not be written.
+    #[error("could not write frozen-outer-v2 package at {}: {source}", path.display())]
+    TrialPackageIo {
+        path: std::path::PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
 }
 
 /// DD-58 classifier mode for a source file, keyed on its extension.
@@ -112,6 +121,7 @@ pub fn check_strict(source: &str, file_path: &Path) -> Result<(), CompileError> 
         Some(file_path),
         classifier_options_for(Some(file_path)),
         None,
+        false,
     )
     .map(|_| ())
 }
@@ -127,6 +137,7 @@ pub fn check_strict_with_frozen_outer(
         Some(file_path),
         classifier_options_for(Some(file_path)),
         Some(owner_name),
+        true,
     )
     .map(|_| ())
 }
@@ -138,7 +149,7 @@ fn prepare_source(
     file_path: Option<&Path>,
     classify_opts: classifier::ClassifierOptions,
 ) -> Result<analysis::AnalyzedUnit, CompileError> {
-    prepare_source_with_frozen_outer(source, file_path, classify_opts, None)
+    prepare_source_with_frozen_outer(source, file_path, classify_opts, None, false)
 }
 
 fn prepare_source_with_frozen_outer(
@@ -146,6 +157,7 @@ fn prepare_source_with_frozen_outer(
     file_path: Option<&Path>,
     classify_opts: classifier::ClassifierOptions,
     frozen_outer_owner: Option<&str>,
+    allow_frozen_outer_export: bool,
 ) -> Result<analysis::AnalyzedUnit, CompileError> {
     if frozen_outer_owner.is_some() && !(classify_opts.strict && !classify_opts.kernel_only) {
         return Err(CompileError::Analysis(
@@ -244,7 +256,11 @@ fn prepare_source_with_frozen_outer(
 
     let analyzed = if classify_opts.strict && !classify_opts.kernel_only {
         if let Some(owner_name) = frozen_outer_owner {
-            analysis::analyze_strict_source_with_frozen_outer(classified, owner_name)
+            if allow_frozen_outer_export {
+                analysis::analyze_strict_source_with_exported_frozen_outer(classified, owner_name)
+            } else {
+                analysis::analyze_strict_source_with_frozen_outer(classified, owner_name)
+            }
         } else {
             analysis::analyze_strict_source(classified)
         }
@@ -267,6 +283,7 @@ pub fn compile_source_with_frozen_outer(
         Some(file_path),
         classifier_options_for(Some(file_path)),
         Some(owner_name),
+        false,
     )?;
     for diag in unit.diagnostics() {
         if diag.severity == Severity::Warning {
@@ -275,6 +292,154 @@ pub fn compile_source_with_frozen_outer(
     }
     let kernel = emitter::emit(&unit, strip_assertions)?;
     Ok(codegen::emit_module_js(&kernel)?)
+}
+
+/// Compile the selected explicitly exported owner and companion declaration
+/// file for the isolated F1.2 package route.
+pub fn compile_source_with_exported_frozen_outer(
+    source: &str,
+    file_path: &Path,
+    strip_assertions: bool,
+    owner_name: &str,
+) -> Result<(String, String), CompileError> {
+    let unit = prepare_source_with_frozen_outer(
+        source,
+        Some(file_path),
+        classifier_options_for(Some(file_path)),
+        Some(owner_name),
+        true,
+    )?;
+    if !unit.is_public_frozen_outer_owner(owner_name) {
+        return Err(CompileError::Analysis(format!(
+            "frozen-outer-v2 package output requires an explicit `(exports (type {owner_name}))` request"
+        )));
+    }
+    for diagnostic in unit.diagnostics() {
+        if diagnostic.severity == Severity::Warning {
+            eprintln!("{diagnostic}");
+        }
+    }
+    let kernel = emitter::emit(&unit, strip_assertions)?;
+    let javascript = codegen::emit_module_js(&kernel)?;
+    let (declarations, warnings) =
+        emitter::dts::emit_dts_module(&unit, &file_path.display().to_string());
+    for warning in warnings {
+        eprintln!("{warning}");
+    }
+    if declarations.is_empty() {
+        return Err(CompileError::Analysis(
+            "frozen-outer-v2 package output did not produce declarations".to_owned(),
+        ));
+    }
+    Ok((javascript, declarations))
+}
+
+/// Create a fresh, isolated package directory for one compiled v2 owner.
+/// Package metadata is installed last, so incomplete output is never a valid
+/// package. The destination must not already exist.
+pub fn write_frozen_outer_package(
+    out_dir: &Path,
+    javascript: &str,
+    declarations: &str,
+) -> Result<(), CompileError> {
+    let parent = out_dir
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    if !parent.is_dir() {
+        return Err(CompileError::TrialPackageIo {
+            path: parent.to_path_buf(),
+            source: std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "parent directory does not exist",
+            ),
+        });
+    }
+    let canonical_parent =
+        parent
+            .canonicalize()
+            .map_err(|source| CompileError::TrialPackageIo {
+                path: parent.to_path_buf(),
+                source,
+            })?;
+    let Some(final_name) = out_dir.file_name().filter(|name| !name.is_empty()) else {
+        return Err(CompileError::Analysis(
+            "frozen-outer-v2 output must name a fresh package directory".to_owned(),
+        ));
+    };
+    let canonical_destination = canonical_parent.join(final_name);
+    if is_ordinary_build_or_dist_destination(&canonical_destination) {
+        return Err(CompileError::Analysis(
+            "frozen-outer-v2 trial output cannot target an ordinary `target/lykn/build` or `target/lykn/dist` path".to_owned(),
+        ));
+    }
+    std::fs::create_dir(out_dir).map_err(|source| CompileError::TrialPackageIo {
+        path: out_dir.to_path_buf(),
+        source,
+    })?;
+    let mut cleanup = TrialPackageCleanup {
+        path: out_dir.to_path_buf(),
+        committed: false,
+    };
+    write_new_package_file(&out_dir.join("mod.js"), javascript.as_bytes())?;
+    write_new_package_file(&out_dir.join("mod.d.ts"), declarations.as_bytes())?;
+    const PACKAGE_JSON: &str = concat!(
+        "{\n",
+        "  \"name\": \"@lykn-trial/frozen-outer\",\n",
+        "  \"version\": \"0.0.0\",\n",
+        "  \"private\": true,\n",
+        "  \"type\": \"module\",\n",
+        "  \"exports\": {\n",
+        "    \".\": {\n",
+        "      \"types\": \"./mod.d.ts\",\n",
+        "      \"import\": \"./mod.js\"\n",
+        "    }\n",
+        "  }\n",
+        "}\n"
+    );
+    write_new_package_file(&out_dir.join("package.json"), PACKAGE_JSON.as_bytes())?;
+    cleanup.committed = true;
+    Ok(())
+}
+
+fn is_ordinary_build_or_dist_destination(path: &Path) -> bool {
+    let parts = path
+        .components()
+        .filter_map(|component| component.as_os_str().to_str())
+        .collect::<Vec<_>>();
+    parts.windows(3).any(|window| {
+        window[0] == "target" && window[1] == "lykn" && matches!(window[2], "build" | "dist")
+    })
+}
+
+fn write_new_package_file(path: &Path, contents: &[u8]) -> Result<(), CompileError> {
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(|source| CompileError::TrialPackageIo {
+            path: path.to_path_buf(),
+            source,
+        })?;
+    file.write_all(contents)
+        .and_then(|()| file.write_all(b"\n"))
+        .map_err(|source| CompileError::TrialPackageIo {
+            path: path.to_path_buf(),
+            source,
+        })
+}
+
+struct TrialPackageCleanup {
+    path: std::path::PathBuf,
+    committed: bool,
+}
+
+impl Drop for TrialPackageCleanup {
+    fn drop(&mut self) {
+        if !self.committed {
+            let _ = std::fs::remove_dir_all(&self.path);
+        }
+    }
 }
 
 fn resolved_parametric_declarations(
@@ -2117,5 +2282,126 @@ mod tests {
         let error = check_strict_with_frozen_outer(outer_instance, path, "Reading")
             .expect_err("a parameter shadow inside a local function cannot erase the outer fact");
         assert!(error.to_string().contains("frozen-outer-v2 forbids writes"));
+    }
+
+    #[test]
+    fn frozen_outer_export_uses_v2_abi_and_readonly_payload_types() {
+        let path = Path::new("frozen-outer-export.lykn");
+        let source = concat!(
+            "(type Reading (Recorded :object measurement) Missing) ",
+            "(type Partner (Made)) ",
+            "(exports (type Reading) (type Partner))"
+        );
+        check_strict_with_frozen_outer(source, path, "Reading")
+            .expect("explicit selected owner type export is accepted by check");
+        let (javascript, declarations) =
+            compile_source_with_exported_frozen_outer(source, path, false, "Reading")
+                .expect("explicit type export compiles for isolated package output");
+        assert!(
+            javascript.contains("__lykn_adt_v2_owner_Reading"),
+            "{javascript}"
+        );
+        assert!(
+            javascript.contains("__lykn_adt_v2_case_Reading_Recorded"),
+            "{javascript}"
+        );
+        assert!(
+            !javascript.contains("__lykn_adt_v1_owner_Reading"),
+            "{javascript}"
+        );
+        assert!(
+            javascript.contains("__lykn_adt_v1_owner_Partner"),
+            "{javascript}"
+        );
+        assert!(
+            declarations.contains("__lykn_adt_v2_owner_Reading"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("readonly [\"measurement\"]: object"),
+            "{declarations}"
+        );
+        assert!(
+            !declarations.contains("__lykn_adt_v1_case_Reading_"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("__lykn_adt_v1_owner_Partner"),
+            "{declarations}"
+        );
+        assert!(
+            compile_source_with_frozen_outer(source, path, false, "Reading").is_err(),
+            "the private stdout route does not publish v2 aliases"
+        );
+    }
+
+    #[test]
+    fn frozen_outer_export_collision_checks_use_the_selected_abi_version() {
+        let path = Path::new("frozen-outer-export-collision.lykn");
+        let v1_name_is_not_selected = concat!(
+            "(type Reading (Recorded :number measurement)) ",
+            "(bind __lykn_adt_v1_owner_Reading 1) ",
+            "(exports (type Reading))"
+        );
+        compile_source_with_exported_frozen_outer(v1_name_is_not_selected, path, false, "Reading")
+            .expect("selected Reading emits v2 names, so its old v1 name is ordinary source");
+
+        let v2_collision = concat!(
+            "(type Reading (Recorded :number measurement)) ",
+            "(bind __lykn_adt_v2_owner_Reading 1) ",
+            "(exports (type Reading))"
+        );
+        let error = compile_source_with_exported_frozen_outer(v2_collision, path, false, "Reading")
+            .expect_err("a source binding cannot collide with the selected v2 ABI");
+        assert!(error.to_string().contains("__lykn_adt_v2_owner_Reading"));
+    }
+
+    #[test]
+    fn frozen_outer_package_writer_is_fresh_and_installs_metadata_last() {
+        let root = tempfile::tempdir().expect("temporary root");
+        let package = root.path().join("producer");
+        write_frozen_outer_package(
+            &package,
+            "export const Reading = {};",
+            "export type Reading = never;",
+        )
+        .expect("new trial package writes");
+        assert_eq!(
+            std::fs::read_to_string(package.join("mod.js")).expect("JS artifact"),
+            "export const Reading = {};\n"
+        );
+        assert_eq!(
+            std::fs::read_to_string(package.join("mod.d.ts")).expect("declaration artifact"),
+            "export type Reading = never;\n"
+        );
+        let metadata: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(package.join("package.json")).expect("package metadata"),
+        )
+        .expect("valid package metadata");
+        assert_eq!(metadata["name"], "@lykn-trial/frozen-outer");
+        assert_eq!(metadata["version"], "0.0.0");
+        assert_eq!(metadata["private"], true);
+        assert_eq!(metadata["type"], "module");
+        assert_eq!(metadata["exports"]["."]["types"], "./mod.d.ts");
+        assert_eq!(metadata["exports"]["."]["import"], "./mod.js");
+
+        let error = write_frozen_outer_package(&package, "changed", "changed")
+            .expect_err("existing package destinations are never overwritten");
+        assert!(error.to_string().contains("File exists"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(package.join("mod.js")).expect("original JS remains"),
+            "export const Reading = {};\n"
+        );
+    }
+
+    #[test]
+    fn frozen_outer_package_writer_rejects_ordinary_build_and_dist_roots() {
+        let root = tempfile::tempdir().expect("temporary root");
+        let build = root.path().join("target/lykn/build/producer");
+        std::fs::create_dir_all(build.parent().expect("build parent")).expect("build root");
+        let error = write_frozen_outer_package(&build, "js", "dts")
+            .expect_err("trial output cannot touch normal build output");
+        assert!(error.to_string().contains("ordinary `target/lykn/build`"));
+        assert!(!build.exists());
     }
 }

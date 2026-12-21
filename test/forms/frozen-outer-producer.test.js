@@ -9,6 +9,10 @@ const PROFILE = Object.freeze({
 });
 const READING = "(type Reading (Value :number amount) Missing)";
 
+function assertStrictEquals(actual, expected) {
+  if (actual !== expected) throw new Error("expected identical values");
+}
+
 function assertProfileError(source, message, options = PROFILE) {
   for (const compile of [lykn, compileLykn]) {
     resetMacros();
@@ -33,6 +37,18 @@ async function execute(compile, source, options = {}) {
       throw new Error(`emitted program failed (${result.code}): ${stderr}`);
     }
     return new TextDecoder().decode(result.stdout);
+  } finally {
+    await Deno.remove(directory, { recursive: true });
+  }
+}
+
+async function importCompiled(compile, source, options = {}) {
+  resetMacros();
+  const directory = await Deno.makeTempDir({ prefix: "lykn-frozen-outer-module-" });
+  const outputPath = `${directory}/producer.mjs`;
+  try {
+    await Deno.writeTextFile(outputPath, compile(source, options));
+    return await import(`file://${outputPath}?${crypto.randomUUID()}`);
   } finally {
     await Deno.remove(directory, { recursive: true });
   }
@@ -88,8 +104,7 @@ Deno.test("profile selection rejects invalid options and unsupported owners", ()
   );
   assertProfileError("(type Other (Value :number amount) Missing)", "one unambiguous top-level local type");
   assertProfileError(`${READING}\n${READING}`, "one unambiguous top-level local type");
-  assertProfileError(`${READING}\n(exports (type Reading))`, "cannot be publicly type-exported");
-  assertProfileError(`${READING}\n(export (type Reading (Value :number amount) Missing))`, "cannot be publicly type-exported");
+  assertProfileError(`${READING}\n(export (type Reading (Value :number amount) Missing))`, "only supports explicit exports");
   assertProfileError(
     "(macro define-reading () `(type Reading (Value :number amount) Missing))\n(define-reading)",
     "one unambiguous top-level local type",
@@ -98,6 +113,28 @@ Deno.test("profile selection rejects invalid options and unsupported owners", ()
     "(func local :args () :body (type Reading (Value :number amount) Missing))",
     "one unambiguous top-level local type",
   );
+});
+
+Deno.test("selected explicit export uses only v2 names while other exports stay v1", async () => {
+  const source = `${READING}
+    (type Legacy (Old :number value) Gone)
+    (exports (type Reading) (type Legacy))`;
+  for (const compile of [lykn, compileLykn]) {
+    const producer = await importCompiled(compile, source, PROFILE);
+    assertEquals(Object.keys(producer.Reading), ["Value", "Missing"]);
+    assertEquals(Object.hasOwn(producer, "__lykn_adt_v1_owner_Reading"), false);
+    assertStrictEquals(producer.__lykn_adt_v2_case_Reading_Value, producer.Reading.Value);
+    assertStrictEquals(producer.__lykn_adt_v2_case_Reading_Missing, producer.Reading.Missing);
+    assertStrictEquals(producer.Reading.Value(23)[Symbol.for("lykn.adt.owner.v1")], producer.__lykn_adt_v2_owner_Reading);
+    assertStrictEquals(producer.__lykn_adt_v1_case_Legacy_Old, producer.Legacy.Old);
+    assertEquals(Object.isFrozen(producer.Reading.Value(23)), true);
+  }
+});
+
+Deno.test("selected v2 export claims reject source binding collisions", () => {
+  assertProfileError(`${READING}
+    (bind \\u005f_lykn_adt_v2_owner_Reading 1)
+    (exports (type Reading))`, "conflicts with emitted name '__lykn_adt_v2_owner_Reading'");
 });
 
 Deno.test("known direct outer writes through actual local aliases are rejected", () => {
