@@ -444,3 +444,11 @@ selector-to-issuance sentence in the phase note is withdrawn in its preserved
 correction. SAME Element identity spans all phases, as the original prompt
 requires. Only actual config FormData→issued GET null changes. CC was notified
 before dependent implementation, with no source/native failure or scope change.
+
+Iteration22 removal-specific source phase is fixed in the preserved phase
+addendum: original owner/wire/event at config/issuance, mutable ctx.sourceElement
+rebound to stable cleanupregion after swap, actual request-finally DOM fallback
+document from detached issuance owner. Same ctx/request/signal/event/target
+remain strict. Observers match saved ctx before checking mutable source fields.
+No added action/case or source scope. Root/CDC actual pinned1317–1323 and
+candidate690–699 source walk supplies the expected native oracle before freeze.
