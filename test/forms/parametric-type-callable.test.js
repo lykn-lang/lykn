@@ -60,4 +60,12 @@ Deno.test("local callable signatures reject uncalled body and direct argument mi
     (func forward :args ((:Option :number) value) :returns (:Option :number) :body value)
     (func mutate :args ((:Option :number) value) :returns (:Option :number) :body
       (do (set! value Option:None) value))`, "crosses a mutable operation");
+  assertCallableError(`${option}
+    (func takes :args ((:Option :void) value) :body value)`, ":void is return-only");
+  assertCallableError(`${option}
+    (func returns :args () :returns (:Option :void) :body Option:None)`, ":void is return-only");
+  assertCallableError(`${option}
+    (func bad :args () :returns (:number :string) :body 42)`, "unknown generic owner 'number'");
+  assertCallableError(`${option}
+    (func takes :args ((:number :string) value) :body value)`, "unknown generic owner 'number'");
 });

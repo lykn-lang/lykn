@@ -47,6 +47,14 @@ Deno.test("constructor evidence rejects missing slots, unsafe values, and mismat
   assertConstructionError(`${optionType} (bind (:Option :number) value (obj :tag "Some"))`, "requires a direct constructor call");
   assertConstructionError(`${optionType} (bind (:Option :number) value (get Option "Some"))`, "requires a direct constructor call");
   assertConstructionError(`${optionType} (bind (:Option :number) value (Option:Some foreign))`, "no admitted field fact");
+  assertConstructionError(`${optionType} (bind (:Option :void) value Option:None)`, ":void is return-only");
+  assertConstructionError(`${optionType} ${resultType} (bind (:Option (:Result :number :void)) value Option:None)`, ":void is return-only");
+  assertConstructionError(`${optionType} (bind (:Option :any) value (Option:Some Option))`, "bare generic owner 'Option'");
+  assertConstructionError(`${optionType} (bind (:Option :any) value (Option:Some (get Option "Some")))`, "bare generic owner 'Option'");
+  assertConstructionError(`${optionType}
+    (bind (:Option :any) a (Option:Some Option))
+    (bind owner a:value)
+    (console:log ((get owner "Some") 42))`, "bare generic owner 'Option'");
   assertConstructionError(`${optionType} (bind constructor Option:Some)`, "bare constructor 'Option:Some'");
   assertConstructionError(`${optionType} (bind (:Option :number) value Option)`, "requires a direct constructor call");
   assertConstructionError(`${optionType} (bind owner Option)`, "bare generic owner 'Option'");

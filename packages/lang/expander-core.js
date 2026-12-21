@@ -3301,6 +3301,7 @@ function checkParametricConstruction(forms, parametricTypes) {
 
   function parseType(node, currentOwner = null) {
     if (node?.type === "keyword") {
+      if (node.value === "void") parametricError("application", ":void is return-only and cannot be a generic argument");
       if (builtinFacts.has(node.value)) return node.value;
       const slot = currentOwner?.slots.get(node.value);
       if (slot) return slot;
@@ -3378,6 +3379,10 @@ function checkParametricConstruction(forms, parametricTypes) {
   }
 
   function inferExpression(node, expected = null, env = valueFacts, allowPartial = false) {
+    if (expected === "any") {
+      expected = null;
+      allowPartial = true;
+    }
     const literal = primitiveFact(node);
     if (literal) return literal;
     if (node?.type === "atom") {
@@ -3494,6 +3499,27 @@ function checkParametricConstruction(forms, parametricTypes) {
     }
   }
 
+  function rejectGenericOwnerAccess(node) {
+    if (node?.type === "atom") {
+      if (owners.get(node.value)?.generic) {
+        parametricError("construction", `bare generic owner '${node.value}' cannot escape through a payload`);
+      }
+      const parts = directMemberCallParts(node);
+      if (parts && owners.get(parts.base)?.generic && caseFact(owners.get(parts.base), parts.property)?.length > 0) {
+        parametricError("construction", `bare constructor '${parts.base}:${parts.property}' cannot escape through a payload`);
+      }
+      return;
+    }
+    if (node?.type !== "list" || node.values.length === 0) return;
+    const head = node.values[0];
+    if (head?.value === "quote" || head?.value === "quasiquote") return;
+    const parts = directMemberCallParts(head);
+    const constructor = parts && owners.get(parts.base)?.generic;
+    for (let index = constructor ? 1 : 0; index < node.values.length; index++) {
+      rejectGenericOwnerAccess(node.values[index]);
+    }
+  }
+
   function parseAppliedFunction(form) {
     if (form?.values?.[0]?.value !== "func" || form.values[0]?.binding === "ref" ||
         shadowedNames.has("func") ||
@@ -3592,6 +3618,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       if (known[slot.index] !== undefined) subst.set(slot, known[slot.index]);
     }
     for (let index = 0; index < fields.length; index++) {
+      rejectGenericOwnerAccess(argumentsList[index]);
       const field = fields[index];
       const fieldExpected = substituteField(field, subst);
       const actual = inferExpression(argumentsList[index], fieldExpected, env, allowPartial);
