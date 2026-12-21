@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-20 v1.36. [L0 pair verified privately](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/closing-report.md).
+AD-05 receives two current-language lessons. PA and PG retain their
+generic implementation, composition and Book obligations.
+
 2026-12-20 v1.35. [AD-06 accepted](arc03-parametric-type-contract/closing-report.md).
 The [L0 corrections](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/arc-plan.md)
 serve AD-05, PA-01/03/04 and PG-01/05. Earlier entries follow.

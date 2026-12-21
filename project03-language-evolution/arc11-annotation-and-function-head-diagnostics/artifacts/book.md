@@ -26,3 +26,8 @@ guards. Guide 06 shows the function name slot.
 in generated HTML and the corresponding EPUB chapters. `unzip -tq`
 found no archive errors. The known Mermaid 0.5.0 versus mdBook 0.5.4
 warning remains. No deployment or device-reader validation is claimed.
+
+Rechecked both changed pages with the final compiler `ee48ef22` after
+the clean full suite. The same six and four tests passed. Both
+intentional skips were compared byte-for-byte at the code block level
+and checked as real errors by the separate four-route replay.

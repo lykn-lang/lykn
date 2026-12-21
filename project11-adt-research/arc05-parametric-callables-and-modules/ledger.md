@@ -1,5 +1,10 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-20. [L0b private evidence](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice02-function-head-diagnostics/closing-report.md)
+establishes the malformed-head baseline for PG-01/05. Carry the
+class-method and object-key controls into callable syntax work.
+The callable implementation and its teaching obligations remain open.
+
 2026-12-20. [C1, C2, M1, M2 and M3](../../project03-language-evolution/artifacts/parametric-delivery.md)
 receive PG-01–07. Keep LI-01 identity distinct from helper-result proof.
 The [producer decision](../arc03-parametric-type-contract/slice03a-immutable-adt-defaults/artifacts/representation-decision.md)

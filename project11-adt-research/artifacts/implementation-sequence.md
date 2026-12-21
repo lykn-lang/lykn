@@ -2,6 +2,12 @@
 
 ## Current opening order
 
+**2026-12-20 · [L0 verified privately](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/closing-report.md).**
+Integrate the paired diagnostic fixes before basing L1 on the release.
+Start L1 with lexical parameter scope, arity, duplicate parameters and
+regular recursion. Carry both corrected lessons into the §10.8 work.
+F1 remains separately gated on producer compatibility. Neither has begun.
+
 **2026-12-20 · [S04 accepted](../arc03-parametric-type-contract/closing-report.md).**
 [Project03 Arc11](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/arc-plan.md)
 owns both L0 corrections. No generics or frozen producers in that delivery.

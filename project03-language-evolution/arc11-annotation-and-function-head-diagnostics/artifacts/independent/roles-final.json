@@ -1,0 +1,860 @@
+[
+  {
+    "name": "class-func",
+    "source": "(class C () (func () (return 42))) (bind c (new C)) (console:log (c:func))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/class-func.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "class-genfunc",
+    "source": "(class C () (genfunc () (return 42))) (bind c (new C)) (console:log (c:genfunc))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/class-genfunc.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "class-param",
+    "source": "(class C () (value (func) (return func))) (bind c (new C)) (console:log (c:value 42))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/class-param.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "constructor-param",
+    "source": "(class C () (constructor (func) (assign this:value func))) (bind c (new C 42)) (console:log c:value)",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/constructor-param.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "object-pair",
+    "source": "(bind value #o((func (+ 20 22)))) (console:log value:func)",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/object-pair.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "export-name",
+    "source": "(bind func 42) (exports func) (console:log func)",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/export-name.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "export-compat",
+    "source": "(bind func 42) (export (names func)) (console:log func)",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/export-compat.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "import-name",
+    "source": "(import \"./dependency.js\" (func)) (console:log func)",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/import-name.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: func requires at least a name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:27: error: func requires at least a name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "empty-args",
+    "source": "(func empty :args () :returns :number :body 42) (console:log (empty))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/empty-args.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "generator",
+    "source": "(genfunc values :args () :yields :number :body (yield 42)) (console:log (Array:from (values)))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/generator.lykn: ok (2 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "[ 42 ]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "[ 42 ]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "[ 42 ]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "[ 42 ]\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "anonymous",
+    "source": "(bind f (fn (:number n) (+ n 1))) (bind g (lambda (:number n) (+ n 1))) (bind h (genfn () (yield 42))) (console:log (f 41) (g 41) (Array:from (h)))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": "target/roles/anonymous.lykn: ok (4 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42 [ 42 ]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42 [ 42 ]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42 [ 42 ]\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "42 42 [ 42 ]\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "fn-nested-head",
+    "source": "(bind f (fn () (func (bad A) :args () :body 1) 42))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "target/roles/fn-nested-head.lykn: error: 1:22: error: func: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:22: error: func: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 1,
+          "err": "func: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "fn-nested-return",
+    "source": "(bind f (fn () (func bad :args () :returns (:number) :body 1) 42))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "target/roles/fn-nested-return.lykn: error: 1:44: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:44: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:44: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  },
+  {
+    "name": "lambda-nested-head",
+    "source": "(bind f (lambda () (genfunc (bad A) :args () :yields :number :body (yield 1)) 42))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "target/roles/lambda-nested-head.lykn: error: 1:29: error: genfunc: first argument must be a function name\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:29: error: genfunc: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:29: error: genfunc: first argument must be a function name\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 1,
+          "err": "genfunc: first argument must be a function name"
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 1,
+          "err": "genfunc: first argument must be a function name"
+        }
+      }
+    ]
+  },
+  {
+    "name": "genfn-nested-return",
+    "source": "(bind f (genfn () (genfunc bad :args () :returns (:number) :yields :number :body (yield 1)) (yield 42)))",
+    "routes": [
+      {
+        "route": "check",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "target/roles/genfn-nested-return.lykn: error: 1:50: error: :returns expects a type keyword, got a list\n"
+        }
+      },
+      {
+        "route": "checked",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:50: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "stripped",
+        "result": {
+          "code": 1,
+          "out": "",
+          "err": "1:50: error: :returns expects a type keyword, got a list\n"
+        },
+        "run": null
+      },
+      {
+        "route": "public",
+        "result": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      },
+      {
+        "route": "browser",
+        "result": {
+          "code": 1,
+          "err": ":returns expects a type keyword, got a list"
+        }
+      }
+    ]
+  }
+]
