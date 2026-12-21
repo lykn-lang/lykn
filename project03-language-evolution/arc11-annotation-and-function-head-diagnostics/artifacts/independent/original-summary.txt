@@ -1,0 +1,93 @@
+original-s02/target/observations.json 23
+return-number check 0 null  probes/return-number.lykn: ok (3 top-level expressions)
+
+return-number checked 0 0 42
+
+return-number stripped 0 0 42
+
+return-number public 0 1  error: Uncaught (in promise) TypeError: absent: return value expected undefined, got number
+    throw new lyknIntrinsicTypeError0("absent: return value expected undefined, got " + typeof result__gensym45);
+          ^
+    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/return-number-public.js:18:11)
+    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/return-number-public.js:22:13
+
+return-named check 0 null  probes/return-named.lykn: ok (3 top-level expressions)
+
+return-named checked 0 1  error: Uncaught (in promise) TypeError: absent: return value expected Option, got number
+    throw new lyknIntrinsicTypeError0("absent: return value expected Option, got " + typeof result__gensym0);
+          ^
+    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/return-named-checked.js:13:11)
+    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/return-named-checked.js:17:13
+
+return-named stripped 0 0 42
+
+return-named public 0 1  error: Uncaught (in promise) TypeError: absent: return value expected Option, got number
+      throw new lyknIntrinsicTypeError0("absent: return value expected Option, got " + typeof adtAnnotationValue__gensym47);
+            ^
+    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/return-named-public.js:20:13)
+    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/return-named-public.js:25:13
+
+active-named check 0 null  probes/active-named.lykn: ok (5 top-level expressions)
+
+active-named checked 0 1 { tag: "None" }
+ error: Uncaught (in promise) TypeError: absent: return 'return value' expected Option, got object
+      throw new lyknIntrinsicTypeError0("absent: return 'return value' expected Option, got " + typeof result__gensym9);
+            ^
+    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/active-named-checked.js:35:13)
+    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/active-named-checked.js:51:13
+
+active-named stripped 0 0 { tag: "None" }
+{ tag: "Wrong" }
+
+active-named public 0 1 { tag: "None" }
+ error: Uncaught (in promise) TypeError: absent: return value expected Option, got object
+        throw new lyknIntrinsicTypeError0("absent: return value expected Option, got " + typeof adtAnnotationValue__gensym91);
+              ^
+    at absent (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/active-named-public.js:133:15)
+    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s02/target/active-named-public.js:150:13
+
+active-list check 0 null  probes/active-list.lykn: ok (5 top-level expressions)
+
+active-list checked 0 0 { tag: "None" }
+{ tag: "Wrong" }
+
+active-list stripped 0 0 { tag: "None" }
+{ tag: "Wrong" }
+
+active-list public 0 0 { tag: "None" }
+{ tag: "Wrong" }
+
+original-s03/target/observations.json 17
+callable-return check 0 null  probes/callable-return.lykn: ok (2 top-level expressions)
+
+callable-return checked 0 0 42
+
+callable-return stripped 0 0 42
+
+callable-return public 0 1  error: Uncaught (in promise) TypeError: makeF: return value expected undefined, got number
+    throw new lyknIntrinsicTypeError0("makeF: return value expected undefined, got " + typeof result__gensym2);
+          ^
+    at makeF (file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s03/target/callable-return-public.js:5:11)
+    at file:///private/tmp/lykn-pt-l0.Q4S4EU0f/cdc/original-s03/target/callable-return-public.js:9:13
+
+plain-name check 0 null  probes/plain-name.lykn: ok (1 top-level expressions)
+
+plain-name checked 0 0
+plain-name stripped 0 0
+plain-name public 0 0
+list-name check 101 null
+thread 'main' (4876414) panicked at crates/lykn-lang/src/binding.rs:207:14:
+binding occurrence is an atom
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+list-name checked 101 null
+thread 'main' (4876424) panicked at crates/lykn-lang/src/binding.rs:207:14:
+binding occurrence is an atom
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+list-name stripped 101 null
+thread 'main' (4876427) panicked at crates/lykn-lang/src/binding.rs:207:14:
+binding occurrence is an atom
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+list-name public 1 null  func: first argument must be a function name

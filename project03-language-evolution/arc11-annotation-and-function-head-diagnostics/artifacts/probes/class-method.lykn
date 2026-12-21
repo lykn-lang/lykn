@@ -1,0 +1,3 @@
+(class C () (func () (return 42)))
+(bind c (new C))
+(console:log (c:func))

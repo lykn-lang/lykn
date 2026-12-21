@@ -1,0 +1,891 @@
+{
+  "files": 795,
+  "chunks": 954,
+  "namedForms": 832,
+  "anonymousForms": 552,
+  "malformedHeads": [
+    {
+      "source": "/private/tmp/lykn-pt-l0.Q4S4EU0f/book/src/part2/chapter7/1-func.md:offset1210",
+      "form": {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "func"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "double"
+              },
+              {
+                "type": "atom",
+                "value": "n"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "args"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "keyword",
+                "value": "number"
+              },
+              {
+                "type": "atom",
+                "value": "n"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "returns"
+          },
+          {
+            "type": "keyword",
+            "value": "number"
+          },
+          {
+            "type": "keyword",
+            "value": "body"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "*"
+              },
+              {
+                "type": "number",
+                "value": 2
+              },
+              {
+                "type": "atom",
+                "value": "n"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "listReturns": [
+    {
+      "source": "/private/tmp/lykn-pt-l0.Q4S4EU0f/book/src/part2/chapter10/2-type.md:offset3650",
+      "form": {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "func"
+          },
+          {
+            "type": "atom",
+            "value": "measure"
+          },
+          {
+            "type": "keyword",
+            "value": "args"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "keyword",
+                "value": "number"
+              },
+              {
+                "type": "atom",
+                "value": "degrees"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "returns"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "keyword",
+                "value": "Reading"
+              },
+              {
+                "type": "keyword",
+                "value": "number"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "body"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Reading:Sample"
+              },
+              {
+                "type": "atom",
+                "value": "degrees"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source": "/private/tmp/lykn-pt-l0.Q4S4EU0f/book/tools/book-audit/fences.lykn",
+      "form": {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "func"
+          },
+          {
+            "type": "atom",
+            "value": "empty-scan"
+          },
+          {
+            "type": "keyword",
+            "value": "returns"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "body"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "array"
+                  }
+                ]
+              },
+              {
+                "type": "atom",
+                "value": "nil"
+              },
+              {
+                "type": "number",
+                "value": 0
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "array"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source": "/private/tmp/lykn-pt-l0.Q4S4EU0f/book/tools/book-audit/fences.lykn",
+      "form": {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "func"
+          },
+          {
+            "type": "atom",
+            "value": "close-block"
+          },
+          {
+            "type": "keyword",
+            "value": "args"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "Scan"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "returns"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "body"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "bind"
+              },
+              {
+                "type": "atom",
+                "value": "body"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "->"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s:buffer"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "keyword",
+                        "value": "join"
+                      },
+                      {
+                        "type": "string",
+                        "value": "\n"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "?"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "="
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "->"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "body"
+                      },
+                      {
+                        "type": "list",
+                        "values": [
+                          {
+                            "type": "keyword",
+                            "value": "trim"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "Scan"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s:blocks"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "nil"
+                  },
+                  {
+                    "type": "number",
+                    "value": 0
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "array"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "Scan"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "conj"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "s:blocks"
+                      },
+                      {
+                        "type": "list",
+                        "values": [
+                          {
+                            "type": "atom",
+                            "value": "Block"
+                          },
+                          {
+                            "type": "atom",
+                            "value": "s:tag"
+                          },
+                          {
+                            "type": "atom",
+                            "value": "s:start"
+                          },
+                          {
+                            "type": "atom",
+                            "value": "body"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "atom",
+                    "value": "nil"
+                  },
+                  {
+                    "type": "number",
+                    "value": 0
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "array"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source": "/private/tmp/lykn-pt-l0.Q4S4EU0f/book/tools/book-audit/fences.lykn",
+      "form": {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "func"
+          },
+          {
+            "type": "atom",
+            "value": "open-block"
+          },
+          {
+            "type": "keyword",
+            "value": "args"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "Scan"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "type": "keyword",
+                "value": "string"
+              },
+              {
+                "type": "atom",
+                "value": "line"
+              },
+              {
+                "type": "keyword",
+                "value": "number"
+              },
+              {
+                "type": "atom",
+                "value": "index"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "returns"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "body"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              },
+              {
+                "type": "atom",
+                "value": "s:blocks"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "fence-tag"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "line"
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "+"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "index"
+                  },
+                  {
+                    "type": "number",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "array"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source": "/private/tmp/lykn-pt-l0.Q4S4EU0f/book/tools/book-audit/fences.lykn",
+      "form": {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "func"
+          },
+          {
+            "type": "atom",
+            "value": "append-line"
+          },
+          {
+            "type": "keyword",
+            "value": "args"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "Scan"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "type": "keyword",
+                "value": "string"
+              },
+              {
+                "type": "atom",
+                "value": "line"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "returns"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "body"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              },
+              {
+                "type": "atom",
+                "value": "s:blocks"
+              },
+              {
+                "type": "atom",
+                "value": "s:tag"
+              },
+              {
+                "type": "atom",
+                "value": "s:start"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "conj"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s:buffer"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "line"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source": "/private/tmp/lykn-pt-l0.Q4S4EU0f/book/tools/book-audit/fences.lykn",
+      "form": {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "func"
+          },
+          {
+            "type": "atom",
+            "value": "step"
+          },
+          {
+            "type": "keyword",
+            "value": "args"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "Scan"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "type": "keyword",
+                "value": "string"
+              },
+              {
+                "type": "atom",
+                "value": "line"
+              },
+              {
+                "type": "keyword",
+                "value": "number"
+              },
+              {
+                "type": "atom",
+                "value": "index"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "returns"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "Scan"
+              }
+            ]
+          },
+          {
+            "type": "keyword",
+            "value": "body"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "bind"
+              },
+              {
+                "type": "atom",
+                "value": "inside"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "not"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "js:eq"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "s:tag"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "null"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "?"
+              },
+              {
+                "type": "atom",
+                "value": "inside"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "?"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "fence-line?"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "close-block"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "s"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "append-line"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "s"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "line"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "?"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "fence-line?"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "line"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "open-block"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "s"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "line"
+                      },
+                      {
+                        "type": "atom",
+                        "value": "index"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "atom",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "readErrors": []
+}

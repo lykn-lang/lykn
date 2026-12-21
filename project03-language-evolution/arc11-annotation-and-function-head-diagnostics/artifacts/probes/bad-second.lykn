@@ -1,0 +1,3 @@
+(func measure
+  (:args () :returns :number :body 17)
+  (:args (:number n) :returns (:Reading :number) :body n))

@@ -1,0 +1,2 @@
+(func f :args () :returns :string :body (get (obj :returns (+ 20 22)) "returns") "ok")
+(console:log (f))

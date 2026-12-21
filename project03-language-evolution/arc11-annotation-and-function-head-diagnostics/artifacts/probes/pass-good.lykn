@@ -1,0 +1,3 @@
+(macro keep-good (form) form)
+(keep-good (func f :args () :returns :number :body 42))
+(console:log (f))

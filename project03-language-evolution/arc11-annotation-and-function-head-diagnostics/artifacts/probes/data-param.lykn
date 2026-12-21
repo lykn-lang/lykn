@@ -1,0 +1,2 @@
+(kernel:function f (func) (return func))
+(console:log (f 42))

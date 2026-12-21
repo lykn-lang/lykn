@@ -1,0 +1,2 @@
+(macro declare-list () `(func f :args () :returns (:Reading :number) :body 1))
+(declare-list)

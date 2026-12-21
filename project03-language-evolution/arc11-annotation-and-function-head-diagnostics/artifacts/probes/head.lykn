@@ -1,0 +1,2 @@
+(func (identity A) :args (:A x) :returns :A :body x)
+(console:log (identity 42) (identity "tea"))

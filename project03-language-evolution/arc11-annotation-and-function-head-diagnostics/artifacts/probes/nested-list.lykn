@@ -1,0 +1,1 @@
+(func outer :args () :body (func f :args () :returns (:Reading :number) :body 1) 42)

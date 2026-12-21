@@ -1,0 +1,65 @@
+;; Run from the candidate evidence directory after the real probe.
+(bind outcomes (JSON:parse (Deno:read-text-file-sync "target/observations.json")))
+(bind heads #a("method-head" "list-name" "head" "old-head" "gen-head" "export-head"
+               "async-head" "macro-head" "non-atom" "nested-head" "pass-head" "nested-gen-name"))
+(bind lists #a("method-list" "callable-return" "active-list" "return-number" "return"
+               "old-return" "bad-second" "empty-list" "gen-list" "async-list"
+               "export-list" "nested-list" "pass-list" "guarded-list" "nested-gen-list"))
+(func require-fact :args (:boolean ok :string label) :returns :void
+  :body (if (not ok) (throw (new Error label))))
+
+(func verify-fence :args (:string page :string witness) :returns :void
+  :body
+  (bind contents (Deno:read-text-file-sync page))
+  (bind code (Deno:read-text-file-sync (template "probes/" witness ".lykn")))
+  (require-fact (contents:includes (template "\n" (code:trim) "\n```")) witness))
+
+(verify-fence (get Deno:args 0) "old-head")
+(verify-fence (get Deno:args 0) "correct-head")
+(verify-fence (get Deno:args 1) "old-return")
+(verify-fence (get Deno:args 1) "correct-return")
+
+(require-fact (= outcomes:length 45) "population")
+(bind seen (new Set))
+(for-of entry outcomes
+  (bind name entry:name)
+  (require-fact (not (seen:has name)) name)
+  (seen:add name)
+  (bind routes entry:routes)
+  (require-fact (= routes:length 4) name)
+  (require-fact (= (JSON:stringify (routes:map (fn (:any route) route:route)))
+                   (JSON:stringify #a("check" "checked" "stripped" "public"))) name)
+  (for-of row routes
+    (bind label (template name " " row:route))
+    (bind compiled row:compile)
+    (bind run row:run)
+    (cond
+      ((= name "macro-list") (console:log label "tracked separately under QKEY"))
+      ((or (heads:includes name) (lists:includes name) (= name "gen-missing"))
+        (do
+          (require-fact (= compiled:code 1) label)
+          (bind diagnostic compiled:err)
+          (bind expected
+            (cond
+              ((= name "gen-missing") "requires at least a name")
+              ((heads:includes name) "first argument must be a function name")
+              (:else ":returns expects a type keyword, got a list")))
+          (require-fact (diagnostic:includes expected) label)))
+      (:else
+        (do
+          (require-fact (= compiled:code 0) label)
+          (if (not (= row:route "check"))
+            (if (and (or (= name "return-named") (= name "active-named"))
+                     (not (= row:route "stripped")))
+              (do
+                (require-fact (= run:code 1) label)
+                (bind message run:err)
+                (require-fact (message:includes "expected Option") label))
+              (do
+                (require-fact (= run:code 0) label)
+                (if (or (= name "correct-head") (= name "class-method") (= name "class-param"))
+                  (require-fact (= run:out "42\n") label))
+                (if (= name "correct-return") (require-fact (= run:out "17\n") label))
+                true))
+            true))))))
+(console:log "Verified 44 cases across four routes and four exact Book blocks.")

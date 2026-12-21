@@ -1,0 +1,1 @@
+(genfunc values :args () :yields :number :returns (:Reading :number) :body (yield 1))

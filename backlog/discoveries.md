@@ -2613,6 +2613,14 @@ still requires integration. Value-flow exhaustiveness remains with AE-02.
 
 ## D-2612-QKEY — literal keyword in a quasiquoted object
 
+2026-12-20. [Arc11](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/arc-plan.md)
+also observes a function-header example on `c2fdff16`. A quasiquoted
+`(func f :args () :returns (:Reading :number) :body 1)` emits ordinary
+identifiers for the clause names in native output. Public reports an
+unexpected undefined node. Passing the complete source form as a macro
+argument preserves its syntax. Track this alongside the object witness.
+The common cause still needs confirmation.
+
 2026-12-20 · **Kind** macro and diagnostic gap · **How found** CDC review
 of Project03 Arc10 S02 shared-span controls, minimized independently ·
 **Guess** medium, pre-existing behaviour with a working alternative · **Status** open.
@@ -2745,3 +2753,39 @@ exit 101 at `crates/lykn-lang/src/binding.rs:207`. Public rejects the
 function name. [Minimal pair and route evidence](../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/release-controls.md).
 Require a diagnostic for malformed heads independent of the eventual
 generic syntax choice. No current generic support is implied.
+
+## D-2612-FATM — an atom can emit an invalid JavaScript function name
+
+2026-12-20 · Probe · Kind bug · Severity guess medium · Status open.
+At `c2fdff16`, `(func || :args () :body 1)` compiles successfully to
+`function ||()`. Deno 2.9.6 rejects the emitted module at 1:10 with
+`SyntaxError: Expected ident`. Reproduced during the
+[L0b census](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice02-function-head-diagnostics/slice-plan.md).
+This is an atom and reaches emission without the non-atom binder panic.
+Scope identifier legality after name conversion separately, including
+supported operator spellings, escapes, reserved names and Public parity.
+No change to accepted atom spellings in the non-atom repair.
+
+## D-2612-FSCN — five unsupported Scan annotations in the Book audit tool
+
+2026-12-20 · CDC review and probe · Kind gap · Severity guess low for
+readers, medium for tool reuse · Status open. At Book main `262e1d3e`,
+`tools/book-audit/fences.lykn` uses `:returns (Scan)` at lines 39, 46,
+55, 60 and 67. This unverified tool predates the new diagnostics.
+Release `c2fdff16` already rejects four parenthesized method receivers
+before checking the returns. Review the complete module, including
+parameters and constructors. Run the repaired reader on real Book
+sources and preserve opening lines, tags, bodies and fence boundaries.
+Keep this separate from the [L0a correction](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice01-list-return-diagnostics/slice-plan.md).
+
+## D-2612-IMFN — native emission reads an import list as a declaration
+
+2026-12-20 · CDC review and probe · Kind bug · Severity guess medium · Status open.
+At `c2fdff16`, `(import "./dependency.js" (func)) (console:log func)`
+passes native check. Both native compilation modes report `func requires
+at least a name` at the import list. Public and the browser compiler
+execute against the [real export](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/artifacts/independent/dependency.lykn)
+and print 42. See `import-name` in the [release results](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/artifacts/independent/roles-release.json).
+Scope the emission traversal independently of validating function
+declarations. Keep the import check valid. Include named imports,
+aliases, re-exports and same-spelled calls when repairing emission.

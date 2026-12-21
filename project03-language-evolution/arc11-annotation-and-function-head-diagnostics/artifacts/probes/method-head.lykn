@@ -1,0 +1,1 @@
+(class C () (run () (func (f A) :args () :body 1) (return 42)))
