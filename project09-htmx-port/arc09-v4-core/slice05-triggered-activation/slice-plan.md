@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: in_progress
-version: "1.33"
+version: "1.34"
 ---
 
 # Triggered activation and lifecycle
@@ -945,3 +945,29 @@ gates and independent frozen/served review precede four fresh upstream-first
 IAB modes. Root remains sole native operator. Historical failures and the valid
 iteration19 UE normal results remain intact. No new result or close is claimed
 by issue. Every remaining RF/VC and final obligation stays open.
+
+## Iteration20 frozen readiness and native start
+
+Clean source c326f663e8cb3af190bfaaa93cac6ccfbeadb29d changes only the owned
+timed host. [Author](artifacts/timed-load-iteration20-author-return.md) and
+[intake](artifacts/timed-load-iteration20-pre-edit-intake.md) bind actual source
+bc3b2c03…88a2a9f and TIMED output 5eb5266c…59f9930, with final focused source
+check/lint, normal build and emitted check/lint all 0. The intermediate sandbox
+EPERM and the unsaved intermediate paired-source limitation remain disclosed.
+Only the genuine final saved pair supplies current applicability.
+
+[Independent CRC](artifacts/timed-load-iteration20-source-served-crc.md) clears
+the frozen helper, unchanged raw ACK admission, original rejection rethrow,
+first-failure clock, both callers and exact 32-file copy. [Served readiness](artifacts/timed-load-iteration20-served-readiness.md)
+records the real three-entry graph 0 and owned isolated retirement. The new
+manifest 0bd6ee64…f50b4e differs only in host from the prior 32. Unchanged final
+HTML/backend/protocol evidence retains exact-byte applicability. Rejected
+Fetch/body handling is statically reviewed, without injected native failure.
+
+[Readiness archive](artifacts/timed-load-iteration20-readiness-evidence.tar.gz)
+is 263,084 bytes, SHA 588ccf0482eb9f43f1e2f991f0cf847d4cf45d34d441282180f781388f398451.
+It excludes caches and current native runs. The [frozen root-operated packet](artifacts/timed-load-iteration20-native-operator-packet.md)
+assigns fresh ports 8207–8210 upstream-first modes with all 14/29 and original cutoffs.
+Root independently cleared the first live guard covering 32 files, five routes and zero state, then
+received explicit upstream ESM IAB release. Native mode completion and whole
+matrix acceptance remain pending. All other S05/Arc09 gates stay open.

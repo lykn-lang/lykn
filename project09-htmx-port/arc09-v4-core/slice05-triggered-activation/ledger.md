@@ -360,3 +360,15 @@ stage, cleanup adjacency and all 14/29 inputs. Unchanged backend evidence stays
 qualified by exact identities. No native action, gate result or slice acceptance
 is claimed at issue. Root alone runs the fresh guarded four-mode matrix after
 independent readiness. Foreign planning is preserved. All final rows stay open.
+
+Iteration20 readiness: clean source c326f663, tree a3d0706b, exactly one host,
+saved source bc3b2c03/output 5eb5266c. [Author return](artifacts/timed-load-iteration20-author-return.md)
+retains all final focused gates 0, prior sandbox failure and intermediate-pair
+qualification. [CRC](artifacts/timed-load-iteration20-source-served-crc.md)
+independently clears source/copy/served readiness. [Served receipt](artifacts/timed-load-iteration20-served-readiness.md)
+and [raw archive](artifacts/timed-load-iteration20-readiness-evidence.tar.gz)
+retain real graph 0, closed read scope, isolated retirement and 32-file integrity.
+Root's first live zero/known-byte guard passed on 8207 and explicit UE IAB release
+was issued under the [frozen packet](artifacts/timed-load-iteration20-native-operator-packet.md).
+All four 14/29 native modes and remaining owners/final gates still require their
+actual evidence. No current native total or S05 close is claimed here.
