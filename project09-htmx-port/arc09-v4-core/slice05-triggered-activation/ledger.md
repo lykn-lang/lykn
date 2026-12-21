@@ -462,3 +462,14 @@ cover their existing criteria. Compound633 repeated-click duplicate count is
 not directly measured, with shared source guard/native positive kept distinct.
 No new trial or S05-level behavior family is inferred. Nine viewport profiles,
 final docs/package/fullmake and whole-row independent close remain pending.
+
+Iteration22 [real protocol checkpoint](artifacts/viewport-iteration22-protocol-checkpoint.md)
+and [original evidence](artifacts/viewport-iteration22-protocol-evidence.tar.gz)
+preserve initial launch/loop/missing-header failures, two success-printing
+reported exit1 runs, and Root's one authorized same-byte native-time diagnostic.
+The latter completed exit0 with exact33 attempts/18 arrivals/15 rejected apps/
+24 controls from actual zero. Distinct CRC reconciled the six unchanged inputs
+and full receiver evidence. Earlier exit1 causes remain unknown. The archival
+receipt adds control25 while health is passive. All owners retired/posthash0.
+Host remains mutable before formal return. No native viewport action, source
+readiness, review-cap reset or whole-S05 acceptance follows from receiver proof.
