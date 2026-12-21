@@ -437,3 +437,10 @@ phases. Unnamed type=button owners keep the exact four-field query. This follows
 actual pinned510–539 and preserves every wire/type/identity assertion. CC was
 notified during intake before dependent implementation, with no returned finding,
 source/native failure, source scope change or review-cap reset.
+
+Immediate target clarification correction: extended actual create-context source
+at pinned418 and candidate948–978 resolves target before config. The earlier
+selector-to-issuance sentence in the phase note is withdrawn in its preserved
+correction. SAME Element identity spans all phases, as the original prompt
+requires. Only actual config FormData→issued GET null changes. CC was notified
+before dependent implementation, with no source/native failure or scope change.
