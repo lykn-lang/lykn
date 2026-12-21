@@ -633,6 +633,31 @@ mod tests {
     }
 
     #[test]
+    fn check_strict_rejects_list_shaped_return_annotations() {
+        let path = Path::new("surface.lykn");
+        for source in [
+            "(func bad :args () :returns (:number) :body 42)",
+            "(func bad (:args () :returns (:number) :body 42))",
+            "(genfunc bad :args () :returns (:number) :yields :number :body (yield 42))",
+        ] {
+            let error = check_strict(source, path).expect_err("list return annotation is invalid");
+            let message = error.to_string();
+            assert!(
+                message.contains(":returns expects a type keyword, got a list"),
+                "expected a located return annotation diagnostic for {source}, got: {message}"
+            );
+        }
+
+        for source in [
+            "(func valid :args () :returns :number :body 42)",
+            "(func valid :args () :returns :Named :body Named:Value)",
+            "(func valid :args () :body 42)",
+        ] {
+            check_strict(source, path).expect("keyword, named, and omitted returns remain valid");
+        }
+    }
+
+    #[test]
     fn compile_source_strict_kernel_escape_compiles_in_lykn() {
         // The `(kernel:<form> …)` escape is the sanctioned resolution.
         let path = Path::new("surface.lykn");

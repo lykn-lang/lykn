@@ -2787,6 +2787,8 @@ fn parse_func_clause_from_args<'tree>(
         Vec::new()
     };
 
+    validate_return_annotation_shape(&kw_map)?;
+
     let returns = kw_map.get("returns").and_then(|v| v.first()).and_then(|e| {
         if let SExpr::Keyword {
             value,
@@ -2842,6 +2844,16 @@ pub(crate) fn parse_keyword_clauses(args: &[SExpr]) -> HashMap<&str, Vec<&SExpr>
         );
     }
     map
+}
+
+fn validate_return_annotation_shape(
+    clauses: &HashMap<&str, Vec<&SExpr>>,
+) -> Result<(), Diagnostic> {
+    if let Some(SExpr::List { span, .. }) = clauses.get("returns").and_then(|values| values.first())
+    {
+        return Err(err(":returns expects a type keyword, got a list", *span));
+    }
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------
@@ -2939,6 +2951,7 @@ fn parse_genfunc_clause_from_args<'tree>(
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<GenfuncClause, Diagnostic> {
     let kw_map = parse_keyword_clauses(args);
+    validate_return_annotation_shape(&kw_map)?;
     let typed_args = if let Some(args_val) = kw_map.get("args") {
         if let Some(SExpr::List {
             values,
@@ -5455,8 +5468,9 @@ mod tests {
     }
 
     #[test]
-    fn test_classify_func_single_clause_returns_non_keyword_ignored() {
-        // :returns followed by a non-keyword should yield None for returns
+    fn test_classify_func_single_clause_returns_non_keyword_atom_is_ignored() {
+        // Preserve the historical atom behavior; list-shaped annotations are
+        // rejected separately because they look like a type application.
         let result = form(
             "func",
             vec![
@@ -5476,6 +5490,48 @@ mod tests {
             }
             other => panic!("expected Func, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn test_classify_func_rejects_list_shaped_return_annotation_at_annotation() {
+        let source = "(func f :args () :returns (:Option :number) :body 42)";
+        let expr = crate::reader::read(source).unwrap().remove(0);
+        let error = crate::classifier::classify_expr(&expr).unwrap_err();
+
+        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let annotation_start = source.find("(:Option").unwrap();
+        let start_column = annotation_start as u32 + 1;
+        assert_eq!(error.span.start.line, 1);
+        assert_eq!(error.span.start.column, start_column);
+        assert_eq!(
+            error.span.end.column,
+            start_column + "(:Option :number)".len() as u32
+        );
+    }
+
+    #[test]
+    fn test_classify_multi_clause_func_rejects_list_shaped_return_annotation() {
+        let source = "(func f (:args (:number n) :returns :number :body n) (:args (:string s) :returns (:Option :number) :body 42))";
+        let expr = crate::reader::read(source).unwrap().remove(0);
+        let error = crate::classifier::classify_expr(&expr).unwrap_err();
+
+        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let annotation_start = source.find("(:Option").unwrap();
+        assert_eq!(error.span.start.line, 1);
+        assert_eq!(error.span.start.column, annotation_start as u32 + 1);
+    }
+
+    #[test]
+    fn test_classify_genfunc_rejects_list_shaped_return_annotation() {
+        let source =
+            "(genfunc stream :args () :returns (:Option :number) :yields :number :body (yield 42))";
+        let expr = crate::reader::read(source).unwrap().remove(0);
+        let error = crate::classifier::classify_expr(&expr).unwrap_err();
+
+        assert_eq!(error.message, ":returns expects a type keyword, got a list");
+        let annotation_start = source.find("(:Option").unwrap();
+        assert_eq!(error.span.start.line, 1);
+        assert_eq!(error.span.start.column, annotation_start as u32 + 1);
     }
 
     #[test]
