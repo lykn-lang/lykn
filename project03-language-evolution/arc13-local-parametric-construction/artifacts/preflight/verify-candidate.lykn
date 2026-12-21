@@ -1,0 +1,95 @@
+;; Actual compiler/API acceptance. No implementation substitute or fake process.
+;; args: native-cli candidate-project-config output-label [stage=C3] [routes=all]
+(bind native (get Deno:args 0))
+(bind config (get Deno:args 1))
+(bind label (get Deno:args 2))
+(bind stage (?? (get Deno:args 3) "C3"))
+(bind selection (?? (get Deno:args 4) "all"))
+(bind selected-case (get Deno:args 5))
+(bind decoder (new TextDecoder))
+(bind report #a())
+(bind failures (cell 0))
+(func require-fact :args (:boolean ok :string message) :returns :void :body
+  (if (not ok) (throw (new Error message))))
+(func invoke :args (:string executable :array args) :returns :object :body
+  (bind command (new Deno:Command executable (obj :args args :stdout "piped" :stderr "piped")))
+  (bind result (command:output-sync))
+  (obj :executable executable :args args :code result:code :out (decoder:decode result:stdout) :err (decoder:decode result:stderr)))
+(func matches? :args (:string text :string pattern) :returns :boolean :body
+  (bind expression (new RegExp pattern "i"))
+  (expression:test text))
+(func primary-diagnostic :args (:string text) :returns :string :body
+  (bind lines (text:split "\n"))
+  (bind semantic (lines:find (fn (:string line)
+    (and (not (matches? line "warning:|suggestion:|unused binding"))
+         (matches? line "(?:^|\\s)error:|^parametric type |^:returns|^type:|^expected |^generic |^constructor |^cannot infer|^typed bind|^bound value|^normal branches|^payload ")))))
+  (?? semantic ""))
+(func category :args (:string primary) :returns :string :body
+  (cond
+    ((matches? primary "panicked|internal compiler|stack overflow") "internal")
+    ((matches? primary "cannot infer|unresolved|unsolved|cannot solve") "unresolved")
+    ((matches? primary "deferred|not supported|outside.*checkpoint|requires.*direct|no admitted.*fact|cannot establish") "held-proof")
+    ((matches? primary "conflict|incompatib|mismatch|payload.*expect|expected.*found|wrong.*(?:payload|type)|return.*expect") "incompatible")
+    ((matches? primary "argument.*(?:count|arity)|expects [0-9]+|proper type|cannot apply") "kind-arity")
+    ((matches? primary "type keyword.*list|first argument must be a type name|type expression") "syntax")
+    (:else "other")))
+(func expected-run :args (:any row :any run) :returns :boolean :body
+  (and run (= run:code 0) (= run:out row:stdout)))
+(func rejection-ok :args (:any row :any compile :string primary :string actual-category) :returns :boolean :body
+  (and (= compile:code 1) (> primary:length 0) (= actual-category row:category)
+       (not (matches? compile:err "panicked|internal compiler|Uncaught|Module not found|PermissionDenied"))
+       (? (= row:category "unresolved")
+          (and (primary:includes row:owner) (primary:includes (template "." row:parameter)))
+          true)))
+(bind matrix (JSON:parse (Deno:read-text-file-sync "target/matrix/cases.json")))
+(bind edges (JSON:parse (Deno:read-text-file-sync "target/acceptance/edges.json")))
+(require-fact (= matrix:length 24) "original four-by-six matrix must remain 24 cells")
+(require-fact (= edges:length 10) "only ten new branch/ABI cases")
+(bind sources #a(...matrix ...edges))
+(bind output-root (template "target/acceptance/" label))
+(Deno:mkdir-sync output-root (obj :recursive true))
+(for-of row sources
+  (if (and (<= row:checkpoint stage) (or (not selected-case) (= selected-case row:name)))
+    (do
+      (bind path (template output-root "/" row:name ".lykn"))
+      (Deno:write-text-file-sync path row:source)
+      (bind routes #a())
+      (bind modes (cond
+        ((= selection "public") #a("public-strict" "browser" "public-nonstrict"))
+        ((= selection "native") #a("native-check" "checked" "stripped"))
+        (:else #a("native-check" "checked" "stripped" "public-strict" "browser" "public-nonstrict"))))
+      (for-of mode modes
+        (bind output (template output-root "/" row:name "-" mode ".js"))
+        (bind compile
+          (cond
+            ((= mode "native-check") (invoke native #a("check" path)))
+            ((= mode "checked") (invoke native #a("compile" path "-o" output)))
+            ((= mode "stripped") (invoke native #a("compile" path "--strip-assertions" "-o" output)))
+            (:else (invoke (Deno:exec-path) #a("run" "--cached-only" "--config" config
+               "--allow-read=target/acceptance" "--allow-write=target/acceptance" "target/compile-public.js" mode path output)))))
+        (bind primary (primary-diagnostic compile:err))
+        (bind diagnostic-category (category primary))
+        (bind run (? (and (= compile:code 0) (!= mode "native-check"))
+                     (invoke (Deno:exec-path) #a("run" "--cached-only" "--no-config" output)) null))
+        (bind ok
+          (cond
+            ((= mode "public-nonstrict")
+              (and (= compile:code 1) (> primary:length 0)
+                   (matches? primary "first argument must be a type name|parametric.*not supported|requires.*strict|generic.*strict")))
+            ((= row:category "accept")
+              (and (= compile:code 0) (= primary "")
+                   (or (= mode "native-check") (expected-run row run))))
+            (:else (rejection-ok row compile primary diagnostic-category))))
+        (routes:push (obj :mode mode :compile compile :primary primary :category diagnostic-category :run run :ok ok))
+        (if (not ok)
+          (do (swap! failures (fn (:number n) (+ n 1)))
+              (console:error row:name mode "expected" row:category "got" diagnostic-category (JSON:stringify compile) (JSON:stringify run)))))
+      (report:push (obj :name row:name :source row:source :expected row:category :stdout row:stdout :checkpoint row:checkpoint :routes routes)))))
+(Deno:write-text-file-sync (template output-root "/observations.json") (JSON:stringify report null 2))
+(bind counts (obj :sources report:length :observations 0 :executions 0 :failures (express failures)))
+(for-of row report
+  (for-of route row:routes
+    (set! counts:observations (+ counts:observations 1))
+    (if route:run (set! counts:executions (+ counts:executions 1)))))
+(console:log label stage selection (JSON:stringify counts))
+(if (> (express failures) 0) (Deno:exit 1))

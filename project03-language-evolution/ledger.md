@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc13 private close](arc13-local-parametric-construction/closing-report.md)
+verifies L2 construction and direct local callable contexts at `c11e41bf`
+with Book `60da4c0`. The final browser bundle leaves 2,456 bytes under
+96 KiB. Preserve separate acceptance for L3 and promotion.
+
 2026-12-21. [Arc13 L2](arc13-local-parametric-construction/ledger.md)
 opens checked local construction and applied typed bind. The
 [packaged-size backlog](artifacts/browser-packaged-size-backlog.md)

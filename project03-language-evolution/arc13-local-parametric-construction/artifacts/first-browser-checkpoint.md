@@ -26,3 +26,34 @@ compiled and then failed at runtime. Those are open C1 correctness
 checks. The measurement records browser size and the first executable
 construction examples. Independent acceptance of the complete pair
 requires the fixed escape controls and native replay.
+
+## Integrated C1 follow-up
+
+The follow-up compiled the native binary and built the current Public
+packages with the real CLI. Repeating all 37 sources across native
+check, native checked and stripped emission, strict Public and
+browser gave 185 passing route observations. The two namespace forms
+and a direct constructor alias now report errors instead of escaping
+the checker. Mixed ordinary destructuring and a shadowed `bind`
+retain their behavior. The paired Book fence tests passed five blocks
+in §10.2 and nine in §10.8. The separate replay executed the new
+examples and exercised the deliberately skipped errors.
+
+This follow-up is evidence of the working construction scope. Nested
+instances, joins, local callable contexts and final independent
+verification remain open.
+
+## C2 follow-up
+
+After fixing partial branch merging and evidence invalidation, the
+arbiter replayed 53 sources across all five semantic routes with
+265 passing observations. The actual classic script agreed with the
+browser module for 53 cases in Deno. It exercises the bundled API
+and execution. DOM startup has its own behavior.
+
+The corrected Public C2 build measured 94,724 gzip bytes under the
+unchanged recipe, with 3,580 bytes left. The replay covered nested
+and recursive fields, complementary constructor branches, conflicts,
+legacy mixed branches and writes through both explicit mutation and
+an opaque call. Literal reachability and the original matrix have
+additional independent controls. C3 and the final size gate remain open.

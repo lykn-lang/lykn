@@ -1,12 +1,15 @@
 ---
 project: project03-language-evolution
 arc: arc13-local-parametric-construction
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 planned-release: null
 ---
 
 # L2 · local parametric construction
+
+[Private close and final gates](closing-report.md) record the verified
+compiler and Book pair.
 
 Receive [L2](../artifacts/parametric-delivery.md) and
 [PA-02 and PA-05](../../project11-adt-research/arc04-local-parametric-adts/ledger.md).

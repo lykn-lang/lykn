@@ -1,0 +1,4606 @@
+[
+  {
+    "name": "qualified-literal",
+    "source": "(type (Option T) (Some :T value) None)\n(bind present (Option:Some 0)) (console:log present:tag present:value)",
+    "expected": "Some 0\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/qualified-literal.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some 0\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some 0\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some 0\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some 0\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "same-singleton",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :number) a Option:None) (bind (:Option :string) b Option:None) (console:log (= a b) a:tag)",
+    "expected": "true None\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/same-singleton.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true None\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "explicit-dynamic",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :any) a (Option:Some 42)) (console:log a:value)",
+    "expected": "42\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/explicit-dynamic.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "result-both",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind (:Result :number :string) ok (Result:Ok 42)) (bind (:Result :number :string) err (Result:Err \"offline\")) (console:log ok:tag ok:value err:tag err:error)",
+    "expected": "Ok 42 Err offline\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/result-both.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42 Err offline\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42 Err offline\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42 Err offline\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42 Err offline\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "bare-result",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind failure (Result:Err \"offline\"))",
+    "expected": "error:Result",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/bare-result.lykn: error: 2:15: error: cannot infer Result.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:15: error: cannot infer Result.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:15: error: cannot infer Result.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.T'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.T'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "isolated-ok",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind ok (Result:Ok 42))",
+    "expected": "error:Result",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/isolated-ok.lykn: error: 2:10: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:10: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:10: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "isolated-none",
+    "source": "(type (Option T) (Some :T value) None)\n(bind empty Option:None)",
+    "expected": "error:Option",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/isolated-none.lykn: error: 2:13: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:13: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:13: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Option.T'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Option.T'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "wrong-payload",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind (:Result :number :string) a (Result:Ok \"42\"))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-payload.lykn: error: 2:46: error: constructor payload type :string does not match expected :number\n2:46: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:46: error: constructor payload type :string does not match expected :number\n2:46: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:46: error: constructor payload type :string does not match expected :number\n2:46: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "wrong-owner",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n(bind (:Option :number) a (Result:Ok 42))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-owner.lykn: error: 3:27: error: constructor belongs to `Result` but the expected type has another owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "3:27: error: constructor belongs to `Result` but the expected type has another owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "3:27: error: constructor belongs to `Result` but the expected type has another owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: expected 'Option', found 'Result'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: expected 'Option', found 'Result'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "wrong-arity",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :number :string) a (Option:Some 42))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-arity.lykn: error: 2:7: error: type application `Option` expects 1 arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:7: error: type application `Option` expects 1 arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:7: error: type application `Option` expects 1 arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Option' expects 1 arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Option' expects 1 arguments, got 2\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "wrong-case-arity",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :number) a (Option:Some 42 43))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-case-arity.lykn: error: 2:27: error: case 'Option:Some' expects 1 argument(s), got 2\n2:28: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:27: error: case 'Option:Some' expects 1 argument(s), got 2\n2:28: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:27: error: case 'Option:Some' expects 1 argument(s), got 2\n2:28: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: 'Option:Some' expects 1 field(s), got 2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: 'Option:Some' expects 1 field(s), got 2\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "zero-case-call",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :number) a (Option:None))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/zero-case-call.lykn: error: 2:27: error: zero-field case 'Option:None' is a value and cannot be called\n2:28: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:27: error: zero-field case 'Option:None' is a value and cannot be called\n2:28: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:27: error: zero-field case 'Option:None' is a value and cannot be called\n2:28: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "zero-field case 'Option:None' is a value and cannot be called\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "zero-field case 'Option:None' is a value and cannot be called\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-value",
+    "source": "(type (Option T) (Some :T value) None)\n(bind owner Option)",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-value.lykn: error: 2:13: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:13: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:13: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare generic owner 'Option' has no value instance\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare generic owner 'Option' has no value instance\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-alias",
+    "source": "(type (Option T) (Some :T value) None)\n(bind make Option:Some) (console:log (make \"unchecked\"))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-alias.lykn: error: 2:12: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:12: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:12: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare constructor 'Option:Some' has no instance; call it directly or use a typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare constructor 'Option:Some' has no instance; call it directly or use a typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-get",
+    "source": "(type (Option T) (Some :T value) None)\n(bind make (get Option \"Some\"))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-get.lykn: error: 2:17: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:17: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:17: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare generic owner 'Option' has no value instance\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare generic owner 'Option' has no value instance\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-explicit-dynamic",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :any) a (Option:Some Option)) (bind owner a:value) (console:log ((get owner \"Some\") 42))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-explicit-dynamic.lykn: error: 2:37: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n2:37: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:37: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n2:37: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:37: error: generic owner `Option` cannot escape as an untyped value or constructor alias\n  suggestion: construct a qualified case directly inside a checked bind\n2:37: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare generic owner 'Option' cannot escape through a payload\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bare generic owner 'Option' cannot escape through a payload\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "void-application",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :void) a Option:None)",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/void-application.lykn: error: 2:16: error: type argument `:void` is not supported for local ADT construction\n2:25: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:16: error: type argument `:void` is not supported for local ADT construction\n2:25: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:16: error: type argument `:void` is not supported for local ADT construction\n2:25: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: :void is return-only and cannot be a generic argument\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: :void is return-only and cannot be a generic argument\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-export",
+    "source": "(type (Option T) (Some :T value) None)\n(exports (type Option))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-export.lykn: error: 2:16: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:16: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:16: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type cannot be exported: generic owner exports are not supported in L2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type cannot be exported: generic owner exports are not supported in L2\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-foreign-payload",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :number) a (Option:Some (Number \"42\")))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-foreign-payload.lykn: error: 2:40: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:40: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:40: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Option:Some' has no admitted field fact\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Option:Some' has no admitted field fact\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-fake-brand",
+    "source": "(type (Option T) (Some :T value) None)\n(bind (:Option :number) a (obj :tag \"Some\" :value 42))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-fake-brand.lykn: error: 2:27: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n2:1: error: bind 'a': type annotation :Option is incompatible with object literal\n  suggestion: change the type annotation to :object or use a different value\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:27: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n2:1: error: bind 'a': type annotation :Option is incompatible with object literal\n  suggestion: change the type annotation to :object or use a different value\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:27: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n2:1: error: bind 'a': type annotation :Option is incompatible with object literal\n  suggestion: change the type annotation to :object or use a different value\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "escape-macro",
+    "source": "(type (Option T) (Some :T value) None)\n(macro keep (x) x) (keep (bind (:Option :number) a (Option:Some \"wrong\")))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/escape-macro.lykn: error: 2:53: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:53: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:53: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "unused-macro-definition",
+    "source": "(macro keep (x) x)\n(type (Option T) (Some :T value) None)\n(bind a (Option:Some 42)) (console:log a:value)",
+    "expected": "42\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/unused-macro-definition.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "mixed-macro-generated-type",
+    "source": "(type (Option T) (Some :T value) None)\n(macro keep (x) x) (keep (type (Other U) (Another :U value)))",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/mixed-macro-generated-type.lykn: error: parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type module: generic declarations must be written directly at module scope at 0:0-0:0\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "mixed-destructure",
+    "source": "(type (Option T) (Some :T value) None)\n(bind #a(n) #a(42)) (console:log n)",
+    "expected": "42\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/mixed-destructure.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "mixed-shadowed-bind",
+    "source": "(type (Option T) (Some :T value) None)\n(func test :args (:function bind) :body (bind #a(42))) (console:log (test (fn (:array values) (get values 0))))",
+    "expected": "42\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/mixed-shadowed-bind.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "writable-shape",
+    "source": "(type (Option T) (Some :T value) None)\n(bind a (Option:Some 42)) (bind d (Object:get-own-property-descriptor a \"value\")) (console:log d:writable d:configurable d:enumerable)",
+    "expected": "true true true\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/writable-shape.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true true\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true true\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true true\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "true true true\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "legacy",
+    "source": "(type Regular (Recorded :number amount) Missing) (bind a (Regular:Recorded 42)) (console:log a:amount)",
+    "expected": "42\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/legacy.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "monomorphic-application",
+    "source": "(type Reading (Sample :number value)) (bind (:Reading :number) a (Reading:Sample 42)) (console:log a:value)",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/monomorphic-application.lykn: error: 1:46: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "1:46: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "1:46: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "bind requires 2 arguments, 3 typed arguments, or grouped name/value pairs\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "bind requires 2 arguments, 3 typed arguments, or grouped name/value pairs\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "shadowed-bind",
+    "source": "(func test :args (:function bind) :body (bind #a(42))) (console:log (test (fn (:array values) (get values 0))))",
+    "expected": "42\n",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/shadowed-bind.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "nested",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n(bind (:Option (:Result :number :string)) a (Option:Some (Result:Ok 42))) (console:log a:tag)",
+    "expected": "Some\n",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/nested.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Some\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "nested-missing",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n(bind a (Option:Some (Result:Ok 42)))",
+    "expected": "error:Result",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/nested-missing.lykn: error: 3:9: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "3:9: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "3:9: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "regular",
+    "source": "(type (List T) Nil (Cons :T head (:List :T) tail))\n(bind (:List :number) a (List:Cons 1 (List:Cons 2 List:Nil))) (console:log a:head)",
+    "expected": "1\n",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/regular.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "1\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "1\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "1\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "1\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "wrong-nested",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n(bind (:Option (:Result :number :string)) a (Option:Some (Result:Ok \"42\")))",
+    "expected": "error:",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-nested.lykn: error: 3:69: error: constructor payload type :string does not match expected :number\n3:69: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "3:69: error: constructor payload type :string does not match expected :number\n3:69: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "3:69: error: constructor payload type :string does not match expected :number\n3:69: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "join",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind flag (= 1 1)) (bind a (if flag (Result:Ok 42) (Result:Err \"offline\"))) (console:log a:tag)",
+    "expected": "Ok\n",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/join.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "join-option",
+    "source": "(type (Option T) (Some :T value) None)\n(bind flag (= 1 2)) (bind a (if flag (Option:Some 42) Option:None)) (console:log a:tag)",
+    "expected": "None\n",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/join-option.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "throw-no-error-type",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind flag (= 1 1)) (bind a (if flag (Result:Ok 42) (throw (new Error \"offline\"))))",
+    "expected": "error:Result",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/throw-no-error-type.lykn: error: 2:29: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:29: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:29: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a typed bind or another normal branch\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a typed bind or another normal branch\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "join-conflict",
+    "source": "(type (Option T) (Some :T value) None)\n(bind flag (= 1 1)) (bind a (if flag (Option:Some 42) (Option:Some \"forty two\")))",
+    "expected": "error:",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/join-conflict.lykn: error: 2:55: error: normal branches have incompatible constructor instances: Option<:number> and Option<:string>\n  suggestion: make the normal branches construct the same exact type instance\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:55: error: normal branches have incompatible constructor instances: Option<:number> and Option<:string>\n  suggestion: make the normal branches construct the same exact type instance\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:55: error: normal branches have incompatible constructor instances: Option<:number> and Option<:string>\n  suggestion: make the normal branches construct the same exact type instance\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: normal branches have conflicting constructor instances\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: normal branches have conflicting constructor instances\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "mixed-ordinary-if",
+    "source": "(type (Option T) (Some :T value) None)\n(bind flag (= 1 1)) (bind a (if flag 42 \"forty two\")) (console:log a)",
+    "expected": "42\n",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/mixed-ordinary-if.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "widen-existing",
+    "source": "(type (Option T) (Some :T value) None)\n(bind a (Option:Some 42)) (bind (:Option :any) b a)",
+    "expected": "error:",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/widen-existing.lykn: error: 2:50: error: constructor payload type Option<:number> does not match expected Option<:any>\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:50: error: constructor payload type Option<:number> does not match expected Option<:any>\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:50: error: constructor payload type Option<:number> does not match expected Option<:any>\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bound value does not match the typed bind instance\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: bound value does not match the typed bind instance\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "reuse-before-write",
+    "source": "(type (Option T) (Some :T value) None)\n(bind a (Option:Some 42)) (bind (:Option :number) b a) (console:log b:value)",
+    "expected": "42\n",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/reuse-before-write.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "reuse-after-write",
+    "source": "(type (Option T) (Some :T value) None)\n(bind a (Option:Some 42)) (set! a:value \"wrong\") (bind (:Option :number) b a)",
+    "expected": "error:",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/reuse-after-write.lykn: error: 2:76: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:76: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:76: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "reuse-after-opaque",
+    "source": "(type (Option T) (Some :T value) None)\n(bind a (Option:Some 42)) (Object:assign a (obj :value \"wrong\")) (bind (:Option :number) b a)",
+    "expected": "error:",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/reuse-after-opaque.lykn: error: 2:92: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:92: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:92: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "reuse-after-opaque-initializer",
+    "source": "(type (Option T) (Some :T value) None)\n(bind a (Option:Some 42)) (bind result (Object:assign a (obj :value \"wrong\"))) (bind (:Option :number) b a)",
+    "expected": "error:",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/reuse-after-opaque-initializer.lykn: error: 2:106: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:106: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:106: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: typed bind for 'Option' requires a direct constructor call or a proven local value\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "return-context",
+    "source": "(type (Option T) (Some :T value) None)\n(func absent :args () :returns (:Option :number) :body Option:None) (bind a (absent)) (console:log a:tag)",
+    "expected": "None\n",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/return-context.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "parameter-context",
+    "source": "(type (Option T) (Some :T value) None)\n(func show :args ((:Option :number) item) :body (console:log item:tag)) (show Option:None)",
+    "expected": "None\n",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/parameter-context.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "parameter-context-in-consumer",
+    "source": "(type (Option T) (Some :T value) None)\n(func identity-option :args ((:Option :number) item) :body item) (console:log (get (identity-option Option:None) \"tag\"))",
+    "expected": "None\n",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/parameter-context-in-consumer.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "parameter-number-payload",
+    "source": "(type (Option T) (Some :T value) None)\n(func identity-option :args ((:Option :number) item) :body item) (console:log (get (identity-option (Option:Some 42)) \"value\"))",
+    "expected": "42\n",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/parameter-number-payload.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "parameter-result-ok",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(func identity-result :args ((:Result :number :string) item) :body item) (console:log (get (identity-result (Result:Ok 42)) \"value\"))",
+    "expected": "42\n",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/parameter-result-ok.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "42\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "parameter-result-err",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(func identity-result :args ((:Result :number :string) item) :body item) (console:log (get (identity-result (Result:Err \"offline\")) \"error\"))",
+    "expected": "offline\n",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/parameter-result-err.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "offline\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "offline\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "offline\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "offline\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "wrong-return",
+    "source": "(type (Option T) (Some :T value) None)\n(func absent :args () :returns (:Option :number) :body (Option:Some \"wrong\"))",
+    "expected": "error:",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-return.lykn: error: 2:69: error: constructor payload type :string does not match expected :number\n2:69: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:69: error: constructor payload type :string does not match expected :number\n2:69: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:69: error: constructor payload type :string does not match expected :number\n2:69: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Option:Some' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Option:Some' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "monomorphic-return-application",
+    "source": "(type Reading (Sample :number value)) (func take-sample :args () :returns (:Reading :number) :body (Reading:Sample 42))",
+    "expected": "error:",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/monomorphic-return-application.lykn: error: 1:76: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "1:76: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "1:76: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": ":returns expects a type keyword, got a list\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": ":returns expects a type keyword, got a list\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "monomorphic-param-application",
+    "source": "(type Reading (Sample :number value)) (func show :args ((:Reading :number) reading) :body (console:log reading:value)) (show (Reading:Sample 42))",
+    "expected": "error:",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/monomorphic-param-application.lykn: error: 1:58: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "1:58: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "1:58: error: type application `:Reading` does not name a local parameterized owner\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got 'list'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got 'list'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "callable-alias",
+    "source": "(type (Option T) (Some :T value) None)\n(func show :args ((:Option :number) item) :body (console:log item:tag)) (bind call show) (call (Option:Some \"wrong\"))",
+    "expected": "error:",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/callable-alias.lykn: error: 2:97: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:97: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:97: error: generic owner values and constructor aliases are not supported outside a directly checked bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: applied callable 'show' cannot be aliased\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: applied callable 'show' cannot be aliased\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "wrong-arg",
+    "source": "(type (Option T) (Some :T value) None)\n(func show :args ((:Option :number) item) :body (console:log item:tag)) (show (Option:Some \"wrong\"))",
+    "expected": "error:",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/wrong-arg.lykn: error: 2:92: error: constructor payload type :string does not match expected :number\n2:92: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:92: error: constructor payload type :string does not match expected :number\n2:92: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:92: error: constructor payload type :string does not match expected :number\n2:92: error: cannot establish the payload type for Option.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Option:Some' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Option:Some' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-0",
+    "source": "(type Option (Some :number value) None)\n\n(bind weight (Option:Some 0))\n(console:log\n  (match weight\n    ((Option:Some grams) (template grams \" g\"))\n    (Option:None \"unknown\")))\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-0.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-1",
+    "source": "(type (Option T)\n  (Some :T value)\n  None)\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-1.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-2",
+    "source": "(type (Option T) (Some :T value) None)\n\n(bind present (Option:Some 0))\n(bind (:Option :number) missing-weight Option:None)\n(bind (:Option :string) missing-name Option:None)\n\n(console:log present:value)\n(console:log missing-weight:tag missing-name:tag)\n(console:log (= missing-weight missing-name))\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-2.lykn: ok (7 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0\nNone None\ntrue\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0\nNone None\ntrue\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0\nNone None\ntrue\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0\nNone None\ntrue\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-3",
+    "source": "(type (Option T) (Some :T value) None)\n(bind missing Option:None)\n",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/book-10-8-3.lykn: error: 2:15: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:15: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:15: error: cannot infer Option.T from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Option :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Option.T'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Option.T'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-4",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n\n(type (Lookup A)\n  (Reply (:Result (:Option :A) :string) answer))\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-4.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-5",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A) answer))\n",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/book-10-8-5.lykn: error: 2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:25: error: parametric type application: `Result` expects 2 type arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Result' expects 2 arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type application: 'Result' expects 2 arguments, got 1\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-6",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(type (Lookup A) (Reply (:Result :A :string) answer))\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-6.lykn: ok (2 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-7",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind answer (Result:Ok 42))\n",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/book-10-8-7.lykn: error: 2:14: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:14: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:14: error: cannot infer Result.E from this constructor; the type argument is unresolved\n  suggestion: add a complete typed bind such as `(:Result :number :number)`\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: cannot infer 'Result.E'; add a fully applied typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-8",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n\n(bind (:Result :number :string) answer (Result:Ok 42))\n(bind (:Result :number :string) offline (Result:Err \"server unavailable\"))\n(console:log answer:tag answer:value)\n(console:log offline:tag offline:error)\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-8.lykn: ok (5 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42\nErr server unavailable\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42\nErr server unavailable\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42\nErr server unavailable\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok 42\nErr server unavailable\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-9",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n(bind (:Result :number :string) answer (Result:Ok \"42\"))\n",
+    "expected": "error:",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "target/probes/book-10-8-9.lykn: error: 2:51: error: constructor payload type :string does not match expected :number\n2:51: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:51: error: constructor payload type :string does not match expected :number\n2:51: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "2:51: error: constructor payload type :string does not match expected :number\n2:51: error: cannot establish the payload type for Result.T from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 1,
+          "out": "",
+          "err": "parametric type construction: payload for 'Result:Ok' expects 'number', found 'string'\n"
+        },
+        "run": null,
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-10",
+    "source": "(type T Token)\n(type (Box T) (Wrap :T value))\n(type (Parcel A) (Pack :T label :A contents))\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-10.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "1:7: warning: unused binding 'T'\n  suggestion: prefix with underscore: _T\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-11",
+    "source": "(type (List T)\n  Nil\n  (Cons :T head (:List :T) tail))\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-11.lykn: ok (1 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-12",
+    "source": "(type (Result T E) (Ok :T value) (Err :E error))\n\n(bind recorded (= 1 1))\n(bind reply\n  (if recorded\n    (Result:Ok 42)\n    (Result:Err \"weight unavailable\")))\n(console:log reply:tag)\n",
+    "expected": "*",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-12.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-13",
+    "source": "(type (Option T) (Some :T value) None)\n(type (Result T E) (Ok :T value) (Err :E error))\n\n(bind (:Result (:Option :number) :string) reply\n  (Result:Ok Option:None))\n(console:log reply:tag)\n",
+    "expected": "*",
+    "checkpoint": "C2",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-13.lykn: ok (4 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "Ok\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-14",
+    "source": "(type (Option T) (Some :T value) None)\n\n(func missing-weight\n  :args ()\n  :returns (:Option :number)\n  :body Option:None)\n\n(func show-status\n  :args ((:Option :number) reading)\n  :body (console:log reading:tag))\n\n(bind missing (missing-weight))\n(console:log missing:tag)\n(show-status Option:None)\n",
+    "expected": "*",
+    "checkpoint": "C3",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-14.lykn: ok (6 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\nNone\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\nNone\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\nNone\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "None\nNone\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "book-10-8-15",
+    "source": "(type Result (Ok :number value) (Err :string error))\n\n(func weigh\n  :args (:number grams)\n  :returns :Result\n  :body (if (< grams 0) (Result:Err \"check the scale\") (Result:Ok grams)))\n\n(for-of grams #a(0 -1)\n  (console:log\n    (match (weigh grams)\n      ((Result:Ok n) (template n \" g\"))\n      ((Result:Err reason) reason))))\n",
+    "expected": "*",
+    "checkpoint": "C1",
+    "routes": [
+      {
+        "mode": "check",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "target/probes/book-10-8-15.lykn: ok (3 top-level expressions)\n"
+        },
+        "run": null,
+        "ok": true
+      },
+      {
+        "mode": "checked",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "3:7: warning: unused binding 'weigh'\n  suggestion: prefix with underscore: _weigh\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "stripped",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": "3:7: warning: unused binding 'weigh'\n  suggestion: prefix with underscore: _weigh\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "public-strict",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      },
+      {
+        "mode": "browser",
+        "check": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "0 g\ncheck the scale\n",
+          "err": ""
+        },
+        "ok": true
+      }
+    ]
+  }
+]

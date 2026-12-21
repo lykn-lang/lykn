@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-21 v1.40. [Private L2 verification](../project03-language-evolution/arc13-local-parametric-construction/artifacts/gates.md)
+supplies the construction evidence for PA-02/05. Generic matching,
+import/export evidence, and the frozen producer transition remain open.
+
 2026-12-21 v1.39. [L2](../project03-language-evolution/arc13-local-parametric-construction/ledger.md)
 receives PA-02/05. Retain separate review of matching, export and producer behavior.
 

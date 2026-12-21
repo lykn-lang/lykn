@@ -1,0 +1,10 @@
+;; Exercise the actual classic browser artifact. Each invocation has fresh compiler state.
+(bind evaluate eval)
+(evaluate (Deno:read-text-file-sync (get Deno:args 0)))
+(bind compiler globalThis:lykn)
+(bind source (Deno:read-text-file-sync (get Deno:args 1)))
+(try
+  (compiler:run source)
+  (catch problem
+    (console:error problem:message)
+    (Deno:exit 1)))

@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.39"
+version: "1.40"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -10,14 +10,14 @@ related: [project03-language-evolution, project07-core-library-research, project
 
 ## Current assignment
 
-2026-12-21. [Project03 Arc13](../project03-language-evolution/arc13-local-parametric-construction/arc-plan.md)
-receives L2 for PA-02/05. The local construction checkpoint and paired
-Book verify the value contract before broader applied matching.
+2026-12-21. [Project03 Arc13](../project03-language-evolution/arc13-local-parametric-construction/closing-report.md)
+verifies L2 privately for PA-02/05. The compiler and Book cover local
+construction, typed binds, branch joins, and direct local callable contexts.
+Applied matching retains its own acceptance gate.
 
 2026-12-21. [Arc04 PA-01](arc04-local-parametric-adts/ledger.md)
 receives [L1 declaration evidence](../project03-language-evolution/arc12-lexical-type-parameters/closing-report.md)
-on the private compiler and paired Book. Construction, typed `bind`
-and applied matching remain open. Check browser headroom before L2.
+on the private compiler and paired Book.
 
 2026-12-20. [Option A and typed bind](arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/syntax-decision.md),
 [the S03 callable design](arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
@@ -345,6 +345,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-21 v1.40 — Record private L2 construction and Book evidence for PA-02/05.
 - 2026-12-21 v1.39 — Hand PA-02/05 to local parametric construction.
 - 2026-12-21 v1.38 — Record private L1 declaration evidence and the L2 entry constraint.
 - 2026-12-21 v1.37 — Record the L0 release baseline and paired Book deployment.

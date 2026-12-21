@@ -1,7 +1,8 @@
 # Arc04 local parametric ADTs ledger
 
-2026-12-21. [L2 construction](../../project03-language-evolution/arc13-local-parametric-construction/slice01-local-construction/ledger.md)
-receives PA-02/05. First measure the constructor and typed-bind checkpoint.
+2026-12-21. [L2 construction](../../project03-language-evolution/arc13-local-parametric-construction/closing-report.md)
+verifies PA-02/05 privately, including expected-instance context and
+the 24-case matrix. Applied matching and release acceptance remain open.
 
 2026-12-21. [Independent L1 assessment](../../project03-language-evolution/arc12-lexical-type-parameters/cdc-verification.md)
 accepts lexical declarations privately. Keep broader diagnostic guidance
@@ -50,9 +51,9 @@ and any local proof leave separate generic delivery criteria open.
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | PA-01 | Parameterized declarations resolve and diagnose consistently | Native/public actual declarations, parameter scopes, arity and compatibility controls | correctness-grade | Arc03 contract, DD-17 | verified privately for L1 | [Arc12](../../project03-language-evolution/arc12-lexical-type-parameters/ledger.md) |
-| PA-02 | Instantiated ADT construction preserves selected type and owner | Actual constructive positive/negative payload tests and agreed nested, recursive and legacy controls | correctness-grade | Arc03 contract, Option/Result | active | [L2](../../project03-language-evolution/arc13-local-parametric-construction/ledger.md) |
+| PA-02 | Instantiated ADT construction preserves selected type and owner | Actual constructive positive/negative payload tests and agreed nested, recursive and legacy controls | correctness-grade | Arc03 contract, Option/Result | verified privately for local construction | [L2](../../project03-language-evolution/arc13-local-parametric-construction/ledger.md) |
 | PA-03 | Qualified patterns and typed boundaries use the substituted payload facts | Wrong-owner/shape, branch and admitted coverage controls across actual compiler routes | correctness-grade | Arc03 contract, Project11 exhaustiveness | open | — |
 | PA-04 | Local parametric ADT delivery composes on the accepted compiler | Full applicable compiler/runtime checks, checked/stripped policy, emission/declaration/guide/Book evidence and independent row walk | correctness-grade | Arc03 contract, Project03 receiving scopes | open | — |
-| PA-05 | Context and explicit arguments resolve partial constructors consistently | Replay PT-06 on both compilers and modes, including branch joins, conflicting arguments and corrected source. No silent dynamic substitution. | correctness-grade | PT-06, S02 | active | [L2](../../project03-language-evolution/arc13-local-parametric-construction/ledger.md) |
+| PA-05 | Context and explicit arguments resolve partial constructors consistently | Replay PT-06 on both compilers and modes, including branch joins, conflicting arguments and corrected source. No silent dynamic substitution. | correctness-grade | PT-06, S02 | verified privately for L2 contexts | [L2](../../project03-language-evolution/arc13-local-parametric-construction/ledger.md) |
 | PA-06 | Mutation cannot silently justify a narrower payload fact | Reject writable widening, mutate a real instance from JS, distinguish outer coverage from nested payload proof and replay validated reconstruction under both modes. | correctness-grade | PT-07, S03 | open | — |
 | PA-07 | Static instantiation preserves the erased owner representation | Compare one versus several instantiations, factory/token/singleton identities and independent evaluations, strict TS controls, output size and browser budget. | correctness-grade | PT-07, S04 | open | — |

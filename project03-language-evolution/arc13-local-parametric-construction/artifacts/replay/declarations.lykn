@@ -1,0 +1,19 @@
+;; Use the real Deno checker on each emitted declaration as its own unit.
+(bind checked (cell 0))
+(bind failed (cell 0))
+(bind decoder (new TextDecoder))
+(for-of file (Deno:read-dir-sync "target/probes")
+  (bind name file:name)
+  (if (and file:is-file (name:ends-with ".d.ts"))
+    (do
+      (bind path (template "target/probes/" name))
+      (bind child (new Deno:Command (Deno:exec-path)
+        (obj :args #a("check" "--no-config" "--cached-only" path) :stdout "piped" :stderr "piped")))
+      (bind result (child:output-sync))
+      (swap! checked (fn (:number n) (+ n 1)))
+      (if (!= result:code 0)
+        (do
+          (swap! failed (fn (:number n) (+ n 1)))
+          (console:error path (decoder:decode result:stderr)))))))
+(console:log (express checked) "emitted declaration files checked," (express failed) "failed")
+(if (or (= (express checked) 0) (!= (express failed) 0)) (Deno:exit 1))

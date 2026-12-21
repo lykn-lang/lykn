@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.108"
+version: "1.109"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -10,10 +10,10 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 
 # Language evolution
 
-[Arc13](arc13-local-parametric-construction/arc-plan.md) receives L2
-for Project11 PA-02/05. Measure the first working constructor checkpoint
-under the temporary 96 KiB cap. Track
-[packaged-size follow-up](artifacts/browser-packaged-size-backlog.md) separately.
+[Arc13](arc13-local-parametric-construction/closing-report.md) verifies L2
+privately for Project11 PA-02/05 with compiler `c11e41bf` and Book `60da4c0`.
+The final browser bundle uses 95,848 of the temporary 98,304-byte budget.
+The [packaged-size follow-up](artifacts/browser-packaged-size-backlog.md) is queued.
 
 [Arc12](arc12-lexical-type-parameters/closing-report.md) verifies L1 for
 Project11 PA-01 on private compiler `06cc2343` and Book `b5bf4d1`.
@@ -1381,6 +1381,7 @@ implementation definition of done is not established by this migration.
 
 ## Version history
 
+- 2026-12-21 v1.109 — Record the verified L2 compiler and Book, stage replay, and browser headroom.
 - 2026-12-21 v1.108 — Open L2 construction and the paired Book work with a temporary browser cap.
 - 2026-12-21 v1.107 — Record the verified L1 pair, declaration-only boundary and L2 handoff.
 - 2026-12-21 v1.106 — Open Arc12 for lexical type parameters.

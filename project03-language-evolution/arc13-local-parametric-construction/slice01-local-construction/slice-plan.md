@@ -2,12 +2,15 @@
 project: project03-language-evolution
 arc: arc13-local-parametric-construction
 slice: slice01-local-construction
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 planned-release: null
 ---
 
 # Constructors and expected instances
+
+[Verified privately](../closing-report.md) at compiler `c11e41bf` and
+Book `60da4c0`.
 
 Follow the [accepted contract](../../../project11-adt-research/arc03-parametric-type-contract/slice02-type-constructors-and-parameters/artifacts/contract.md).
 Run a baseline on L1. The tests must distinguish a rejected existing
