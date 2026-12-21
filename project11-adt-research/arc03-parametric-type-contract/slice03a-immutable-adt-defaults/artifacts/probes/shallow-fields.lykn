@@ -1,0 +1,6 @@
+(type Reading (Sample :number value) Missing)
+(bind s (Reading:Sample 17))
+(Object:define-property s "value" (obj :writable false :configurable false))
+(console:log (Object:is-frozen s) (Reflect:set s "value" 42)
+             (Reflect:delete-property s "value") (Reflect:set s "note" "extra")
+             (JSON:stringify s))

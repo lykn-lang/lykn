@@ -1,0 +1,8 @@
+(type Parcel (Packed :any item) Empty)
+(bind index (new Map))
+(bind original (Parcel:Packed index))
+(Object:freeze original)
+(Object:freeze index)
+(index:set "id" 7)
+(bind inside original:item)
+(console:log (Object:is-frozen original) (Object:is-frozen index) (inside:get "id"))

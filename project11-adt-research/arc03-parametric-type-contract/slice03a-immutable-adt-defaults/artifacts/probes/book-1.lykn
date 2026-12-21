@@ -1,0 +1,13 @@
+(type Option (Some :string name) None)
+(bind users (new Map))
+(users:set "abc" "Alice")
+
+(func find-user
+  :args (:string id)
+  :returns :Option
+  :body
+  (if (users:has id) (Option:Some (users:get id)) Option:None))
+
+(match (find-user "abc")
+  ((Option:Some name) (console:log (template "Hello, " name)))
+  (Option:None (console:log "not found")))

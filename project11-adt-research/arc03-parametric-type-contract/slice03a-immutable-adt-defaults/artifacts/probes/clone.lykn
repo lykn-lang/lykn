@@ -1,0 +1,9 @@
+(type Reading (Sample :number value) Missing)
+(bind s (Reading:Sample 17))
+(Object:freeze s)
+(bind copy (assoc s :value 18))
+(bind rebuilt (Reading:Sample 18))
+(func observe :args (:any source) :returns :string
+  :body (match source ((Reading:Sample n) (template "sample-" n)) (Reading:Missing "missing") (_ "other")))
+(console:log (JSON:stringify copy) (JSON:stringify rebuilt))
+(console:log (observe s) (observe copy) (observe rebuilt))

@@ -1,0 +1,7 @@
+(type Reading (Sample :number value) Missing)
+(bind old (Reading:Sample 17))
+(set! old:value "bad")
+(Object:freeze old)
+(console:log (Object:is-frozen old) (JSON:stringify old))
+(func consume :args (:Reading r) :returns :any :body r:value)
+(try (console:log (consume old)) (catch problem (console:log problem:name)))

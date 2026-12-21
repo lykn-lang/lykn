@@ -1,0 +1,11 @@
+(type Parcel (Packed :object item) Empty)
+(bind sensor (obj :degrees 17))
+(bind parcel (Parcel:Packed sensor))
+(Object:freeze parcel)
+
+(bind saved-reference parcel:item)
+(bind saved-number saved-reference:degrees)
+(set! sensor:degrees 23)
+
+(bind current parcel:item)
+(console:log saved-number saved-reference:degrees current:degrees)

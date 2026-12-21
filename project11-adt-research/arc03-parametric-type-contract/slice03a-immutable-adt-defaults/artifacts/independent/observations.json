@@ -1,0 +1,308 @@
+[
+  {
+    "name": "shells",
+    "readCount": 13,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/shells.lykn: ok (13 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "10:7: warning: unused binding 'LegacyCrate'\n  suggestion: prefix with underscore: _LegacyCrate\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "qualified {\"frozen\":false,\"keys\":[\"tag\",\"count\"],\"payload\":{\"value\":3,\"writable\":true,\"enumerable\":true,\"configurable\":true},\"tag\":{\"value\":\"Full\",\"writable\":false,\"enumerable\":true,\"configurable\":false},\"brand\":{\"writable\":false,\"enumerable\":false,\"configurable\":false}}\nlegacy {\"frozen\":false,\"keys\":[\"tag\",\"count\"],\"payload\":{\"value\":3,\"writable\":true,\"enumerable\":true,\"configurable\":true},\"tag\":{\"value\":\"OldFull\",\"writable\":true,\"enumerable\":true,\"configurable\":true},\"brand\":null}\nqualified-singleton {\"frozen\":true,\"keys\":[\"tag\"],\"tag\":{\"value\":\"Empty\",\"writable\":false,\"enumerable\":true,\"configurable\":false},\"brand\":{\"writable\":false,\"enumerable\":false,\"configurable\":false}}\nlegacy-singleton {\"frozen\":false,\"keys\":[\"tag\"],\"tag\":{\"value\":\"OldEmpty\",\"writable\":true,\"enumerable\":true,\"configurable\":true},\"brand\":null}\nowner-frozen true\nsingleton-identical true true\nwrites true true changed changed\ntag-writes false true Full Other\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "10:7: warning: unused binding 'LegacyCrate'\n  suggestion: prefix with underscore: _LegacyCrate\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "qualified {\"frozen\":false,\"keys\":[\"tag\",\"count\"],\"payload\":{\"value\":3,\"writable\":true,\"enumerable\":true,\"configurable\":true},\"tag\":{\"value\":\"Full\",\"writable\":false,\"enumerable\":true,\"configurable\":false},\"brand\":{\"writable\":false,\"enumerable\":false,\"configurable\":false}}\nlegacy {\"frozen\":false,\"keys\":[\"tag\",\"count\"],\"payload\":{\"value\":3,\"writable\":true,\"enumerable\":true,\"configurable\":true},\"tag\":{\"value\":\"OldFull\",\"writable\":true,\"enumerable\":true,\"configurable\":true},\"brand\":null}\nqualified-singleton {\"frozen\":true,\"keys\":[\"tag\"],\"tag\":{\"value\":\"Empty\",\"writable\":false,\"enumerable\":true,\"configurable\":false},\"brand\":{\"writable\":false,\"enumerable\":false,\"configurable\":false}}\nlegacy-singleton {\"frozen\":false,\"keys\":[\"tag\"],\"tag\":{\"value\":\"OldEmpty\",\"writable\":true,\"enumerable\":true,\"configurable\":true},\"brand\":null}\nowner-frozen true\nsingleton-identical true true\nwrites true true changed changed\ntag-writes false true Full Other\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "qualified {\"frozen\":false,\"keys\":[\"tag\",\"count\"],\"payload\":{\"value\":3,\"writable\":true,\"enumerable\":true,\"configurable\":true},\"tag\":{\"value\":\"Full\",\"writable\":false,\"enumerable\":true,\"configurable\":false},\"brand\":{\"writable\":false,\"enumerable\":false,\"configurable\":false}}\nlegacy {\"frozen\":false,\"keys\":[\"tag\",\"count\"],\"payload\":{\"value\":3,\"writable\":true,\"enumerable\":true,\"configurable\":true},\"tag\":{\"value\":\"OldFull\",\"writable\":true,\"enumerable\":true,\"configurable\":true},\"brand\":null}\nqualified-singleton {\"frozen\":true,\"keys\":[\"tag\"],\"tag\":{\"value\":\"Empty\",\"writable\":false,\"enumerable\":true,\"configurable\":false},\"brand\":{\"writable\":false,\"enumerable\":false,\"configurable\":false}}\nlegacy-singleton {\"frozen\":false,\"keys\":[\"tag\"],\"tag\":{\"value\":\"OldEmpty\",\"writable\":true,\"enumerable\":true,\"configurable\":true},\"brand\":null}\nowner-frozen true\nsingleton-identical true true\nwrites true true changed changed\ntag-writes false true Full Other\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "nested",
+    "readCount": 18,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/nested.lykn: ok (18 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "identity true true\ndepth true false false\ncaptured-mutation changed 4 2\nreplacement-blocked false\ndirect-write TypeError\nnew-instance true 10 changed\nforeign-internal-state true 2020\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "identity true true\ndepth true false false\ncaptured-mutation changed 4 2\nreplacement-blocked false\ndirect-write TypeError\nnew-instance true 10 changed\nforeign-internal-state true 2020\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "identity true true\ndepth true false false\ncaptured-mutation changed 4 2\nreplacement-blocked false\ndirect-write TypeError\nnew-instance true 10 changed\nforeign-internal-state true 2020\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "boundary",
+    "readCount": 10,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/boundary.lykn: ok (10 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "write-accepted wrong\nboundary TypeError\nfrozen-write TypeError\nfrozen-value 7\nconstructor TypeError\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "write-accepted wrong\nboundary-value wrong\nfrozen-write TypeError\nfrozen-value 7\nbad-constructor { tag: \"Reading\", amount: \"wrong\" }\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "write-accepted wrong\nboundary TypeError\nfrozen-write TypeError\nfrozen-value 7\nconstructor TypeError\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "copy",
+    "readCount": 9,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/copy.lykn: ok (9 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "copy-keys [\"tag\",\"count\"] 0\ncopy-owner foreign\nrebuild true 3 4 4\nassign-to-frozen TypeError\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "copy-keys [\"tag\",\"count\"] 0\ncopy-owner foreign\nrebuild true 3 4 4\nassign-to-frozen TypeError\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "copy-keys [\"tag\",\"count\"] 0\ncopy-owner foreign\nrebuild true 3 4 4\nassign-to-frozen TypeError\n",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "foreign-write",
+    "readCount": 3,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/foreign-write.lykn: ok (3 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "2:1: warning: exported function `replace!` has no `:returns` annotation; .d.ts will use `unknown`\n  suggestion: add `:returns :type` to `replace!`\n3:1: warning: exported function `mutate-nested!` has no `:returns` annotation; .d.ts will use `unknown`\n  suggestion: add `:returns :type` to `mutate-nested!`\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "2:1: warning: exported function `replace!` has no `:returns` annotation; .d.ts will use `unknown`\n  suggestion: add `:returns :type` to `replace!`\n3:1: warning: exported function `mutate-nested!` has no `:returns` annotation; .d.ts will use `unknown`\n  suggestion: add `:returns :type` to `mutate-nested!`\n"
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        }
+      }
+    ]
+  },
+  {
+    "name": "consumer",
+    "readCount": 9,
+    "routes": [
+      {
+        "route": "check",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": "probes/consumer.lykn: ok (9 top-level expressions)\n"
+        }
+      },
+      {
+        "route": "checked",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "foreign-replace-current 2\nforeign-replace-frozen TypeError\nforeign-nested-frozen foreign\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "stripped",
+        "compile": {
+          "code": 0,
+          "out": "",
+          "err": ""
+        },
+        "run": {
+          "code": 0,
+          "out": "foreign-replace-current 2\nforeign-replace-frozen TypeError\nforeign-nested-frozen foreign\n",
+          "err": ""
+        }
+      },
+      {
+        "route": "public",
+        "compile": {
+          "code": 0
+        },
+        "run": {
+          "code": 0,
+          "out": "foreign-replace-current 2\nforeign-replace-frozen TypeError\nforeign-nested-frozen foreign\n",
+          "err": ""
+        }
+      }
+    ]
+  }
+]

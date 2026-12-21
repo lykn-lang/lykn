@@ -1,0 +1,11 @@
+(type Reading (Sample :number value) Missing)
+(bind s (Reading:Sample 17))
+(bind alias s)
+(func writer :args (:number n) :returns :number
+  :body (Reflect:set alias "value" 23) (+ n 1))
+(func observe :args (:any input :function callback) :returns :any
+  :body (bind before input:value) (callback before) #a(before input:value))
+(console:log (JSON:stringify (observe s writer)))
+(set! alias:value 17)
+(Object:freeze s)
+(console:log (JSON:stringify (observe s writer)))

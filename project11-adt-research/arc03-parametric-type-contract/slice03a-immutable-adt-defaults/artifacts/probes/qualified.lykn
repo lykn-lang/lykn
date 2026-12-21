@@ -1,0 +1,8 @@
+(type Reading (Sample :number value) Missing)
+(bind s (Reading:Sample 17))
+(bind descriptor (Object:get-own-property-descriptor s "value"))
+(console:log (Object:is-frozen Reading) (Object:is-frozen Reading:Missing)
+             (Object:is-frozen s) descriptor:writable descriptor:configurable)
+(console:log (Reflect:set s "value" 18) (Reflect:set s "tag" "Missing")
+             (Reflect:set s "note" "first") (JSON:stringify s))
+(console:log (Reflect:delete-property s "value") (JSON:stringify s))
