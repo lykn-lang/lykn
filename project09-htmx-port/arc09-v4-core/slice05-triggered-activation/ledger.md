@@ -393,3 +393,17 @@ continue from clean c326f663. Focused real gates, actual emitted-chain review,
 independent source/served applicability and Root-only fresh guards/native cases
 are required. No current native/source result or whole S05 close follows from
 issue. Viewport and final acceptance remain open.
+
+Iteration21 source/readiness is independently clear at clean47efa831/tree
+c874838d. [Checkpoint](artifacts/esm-iteration21-readiness-checkpoint.md) and
+[immutable source/served archive](artifacts/esm-iteration21-source-readiness-evidence.tar.gz)
+preserve the five delivery literals, actual source/output pairs, all focused
+results and exact-preimage24-diagnostic generated-lint exit1 qualification.
+No suppression or added source scope. All five isolated real ESM graphs pass
+and keep zero state, then retire with complete manifests intact. Root's S2,
+finite and response native results are independently accepted in owned raw
+runs, pending final canonical batch archival. Controls remains a preserved
+seven-click deadline partial. Original five-second cleanup-done timer expired
+before the unperformed cleanup action, with no product diagnosis or successful
+cleanup claim. Queue proceeds independently after its exact guard. No replay
+or source repair is authorized by this checkpoint. Viewport/final gates stay open.
