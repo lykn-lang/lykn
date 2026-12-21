@@ -5,7 +5,8 @@
 [slice outcome](slice01-declaration-resolution/closing-report.md),
 [gate receipt](artifacts/gates.md), [Book evidence](artifacts/book.md),
 [independent assessment](cdc-verification.md) and [retrospective](cdc-retrospective.md).
-Keep both heads private. No release or planning push.
+Those checks established private acceptance.
+[L1 was subsequently promoted with L2](../arc13-local-parametric-construction/artifacts/promotion-receipt.md).
 
 ## What can proceed
 

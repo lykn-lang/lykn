@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.40"
+version: "1.41"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -10,8 +10,8 @@ related: [project03-language-evolution, project07-core-library-research, project
 
 ## Current assignment
 
-2026-12-21. [Project03 Arc13](../project03-language-evolution/arc13-local-parametric-construction/closing-report.md)
-verifies L2 privately for PA-02/05. The compiler and Book cover local
+2026-12-21. [Project03 promoted the L1/L2 pair](../project03-language-evolution/arc13-local-parametric-construction/artifacts/promotion-receipt.md)
+for PA-01, PA-02, and PA-05. The compiler and Book cover lexical declarations, local
 construction, typed binds, branch joins, and direct local callable contexts.
 Applied matching retains its own acceptance gate.
 
@@ -345,6 +345,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-21 v1.41 — Record promotion of the L1/L2 compiler and paired Book.
 - 2026-12-21 v1.40 — Record private L2 construction and Book evidence for PA-02/05.
 - 2026-12-21 v1.39 — Hand PA-02/05 to local parametric construction.
 - 2026-12-21 v1.38 — Record private L1 declaration evidence and the L2 entry constraint.

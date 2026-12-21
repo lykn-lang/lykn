@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-21. [L1/L2 promotion](arc13-local-parametric-construction/artifacts/promotion-receipt.md)
+delivers lexical type parameters and local construction on `release/0.6.x`
+at `c11e41bf`, paired with Book `60da4c0`. L3 keeps a separate scope.
+
 2026-12-21. [Arc13 private close](arc13-local-parametric-construction/closing-report.md)
 verifies L2 construction and direct local callable contexts at `c11e41bf`
 with Book `60da4c0`. The final browser bundle leaves 2,456 bytes under

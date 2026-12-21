@@ -22,7 +22,8 @@ under the temporary 96 KiB cap. The unchanged measurement recipe and the
 [packaged-size backlog](../artifacts/browser-packaged-size-backlog.md) remain
 the basis for later size work.
 
-Project11 Arc04 receives private evidence for PA-02 and PA-05. Applied
+Project11 Arc04 receives evidence for PA-02 and PA-05. Applied
 pattern substitution, inference from call results, generic callable binders,
 imported evidence, exports, and the frozen producer transition retain their
-own scopes. Compiler and Book promotion remain separate.
+own scopes. See the [joint L1/L2 promotion receipt](artifacts/promotion-receipt.md)
+for the shipped compiler and published Book.

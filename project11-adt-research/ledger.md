@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-21 v1.41. [L1/L2 promotion](../project03-language-evolution/arc13-local-parametric-construction/artifacts/promotion-receipt.md)
+delivers PA-01 and bounded PA-02/05 on `release/0.6.x` with Book §§10.2
+and 10.8. Keep applied matching, imported evidence, and callable generics open.
+
 2026-12-21 v1.40. [Private L2 verification](../project03-language-evolution/arc13-local-parametric-construction/artifacts/gates.md)
 supplies the construction evidence for PA-02/05. Generic matching,
 import/export evidence, and the frozen producer transition remain open.

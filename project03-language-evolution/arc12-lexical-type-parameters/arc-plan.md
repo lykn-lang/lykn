@@ -2,14 +2,15 @@
 project: project03-language-evolution
 arc: arc12-lexical-type-parameters
 status: closed
-version: "1.1"
+version: "1.2"
 planned-release: null
 ---
 
 # L1 · lexical type parameters
 
 [Closed privately](closing-report.md) at compiler `06cc2343` and Book
-`b5bf4d1`. The original assignment follows.
+`b5bf4d1`. [Promoted with L2](../arc13-local-parametric-construction/artifacts/promotion-receipt.md)
+to `release/0.6.x` and Book `main`. The original assignment follows.
 
 Receive [L1](../artifacts/parametric-delivery.md) for
 [PA-01](../../project11-adt-research/arc04-local-parametric-adts/ledger.md).

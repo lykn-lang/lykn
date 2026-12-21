@@ -1,5 +1,9 @@
 # Arc04 local parametric ADTs ledger
 
+2026-12-21. [PA-01 and local PA-02/05 promoted](../../project03-language-evolution/arc13-local-parametric-construction/artifacts/promotion-receipt.md)
+on compiler `c11e41bf` with Book `60da4c0`. Use this pair as the base
+for the remaining local matching and composition checks.
+
 2026-12-21. [L2 construction](../../project03-language-evolution/arc13-local-parametric-construction/closing-report.md)
 verifies PA-02/05 privately, including expected-instance context and
 the 24-case matrix. Applied matching and release acceptance remain open.

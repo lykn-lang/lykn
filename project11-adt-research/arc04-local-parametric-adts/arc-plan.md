@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc04-local-parametric-adts
 status: active
-version: "0.5"
+version: "0.6"
 planned-release: null
 depends-on: [arc03-parametric-type-contract]
 related: [project03-language-evolution]
@@ -10,9 +10,9 @@ related: [project03-language-evolution]
 
 # Local parametric ADTs
 
-S01 has [private evidence from Project03 Arc12](../../project03-language-evolution/arc12-lexical-type-parameters/closing-report.md).
-Use that pair for S02 and resolve the browser size constraint first.
-Keep construction, substitution and whole-program acceptance open.
+[Project03 promoted L1 and L2](../../project03-language-evolution/arc13-local-parametric-construction/artifacts/promotion-receipt.md)
+for S01 and local S02 construction, with the temporary 96 KiB budget.
+Pattern substitution and whole-program acceptance retain separate gates.
 
 **Coordination with [Project03 Arc10](../../project03-language-evolution/arc10-adt-subject-evidence/arc-plan.md).**
 Apply substitution only where the static instance is proved. Repeat the S02 binding chain, S03 singleton and S04 mixed joins with parameterized owners. Use S05 foreign writes to show why an intact owner and tag cannot certify a nested payload. Require only the accepted checkpoints used by each case.
