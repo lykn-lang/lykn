@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
 status: in_progress
-version: "1.43"
+version: "1.44"
 ---
 
 # Triggered activation and lifecycle
@@ -1183,3 +1183,21 @@ roles, cap and all existing assertions/inputs. Real source/output gates and
 independent review precede new served host/entry graph linkage, then Root-only
 fresh four-mode native guards and nine-program matrix. Protocol24 carries only
 at exact unchanged input identities. No pass or S05 close claimed at issue.
+
+## Viewport accepted, planned close work active
+
+[Viewport25](artifacts/viewport-iteration25-native-matrix.md) is independently
+accepted:36 native programs,52 actual app attempts/arrivals,56 product events
+and312 passing phase-reference rows across four modes. Every actual case
+vector is2/1/3/1/1/1/2/1/1. All guards, original raw cutoffs/prefixes, mode
+primaries and distinct CRCs are retained with the frozen39-input root. All
+owned8264–8268 receivers are stopped, post-input checks pass, and source is
+clean39633627c12ca95f4f666c4eba7681ec9eaa33b1. No whole-S05 close follows yet.
+
+Under the Operator's explicit continuation, [iteration26](cc-prompt-iteration26.md)
+owns only the two planned lib/htmx README/UPSTREAM documents. Preserve all
+product/fixture/package configuration and notice bytes. Source docs gate and
+distinct review precede the actual final package/cold consumer, exact-tree
+make check, whole-owner crosswalk, CC closing report and CDC retrospective.
+Original roles/cap and no post-return repair remain. S06 source waits canonical
+S05 close. No integration, push, sync, rebase or other arc.

@@ -561,3 +561,20 @@ accepts that scope and retained exact-input protocol24 applicability.
 then released Root-only UE8265 pristine guard, independently passed, followed
 by the nine original IAB programs. No native result or whole-S05 close is
 claimed by this readiness checkpoint. Remaining modes and final gates stay open.
+
+[Viewport25 matrix](artifacts/viewport-iteration25-native-matrix.md) now passes
+all four fresh Root-only modes:36 programs,52 actual app attempts/arrivals,
+56 direct product events and312 phase-reference rows. Every mode has the same
+case vector2/1/3/1/1/1/2/1/1. Distinct CRC independently reconciles each original
+cutoff/prefix/wire vector and native primary. Quarter-positive and second-peer
+native branches remain unobserved; source/real protocol support the unchanged
+finite ceilings. Product callback-batch identity is unmeasured. All owned
+receivers are stopped and39 input hashes/inventory retained. Prior failures
+remain preserved without relabelling.
+
+The Operator's explicit continuation activates planned [iteration26](cc-prompt-iteration26.md),
+only lib/htmx/README.md and UPSTREAM.md, from clean39633627c12ca95f4f666c4eba7681ec9eaa33b1.
+Native acceptance is a prerequisite, not whole-S05 closure. Notice/product/
+fixtures/package config stay unchanged. Actual package/cold consumer/fullmake,
+owner crosswalk, independent final review and closing reports remain required.
+No cap reset, silent repair, S06 source, integration, push or other arc.
