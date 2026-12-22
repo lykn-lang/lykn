@@ -3,10 +3,30 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.1"
+version: "1.2"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current product assignment — contained outerHTML increment
+
+The [first product prompt](cc-prompt-iteration01.md) follows accepted smoke
+planning2bf1c941. Only v4-runtime.lykn and the existing response-host.lykn caller
+may change. Add ordinary connected non-body outerHTML insertion and the matching
+candidate success oracle in one commit. Internal API remains six fields and the
+existing exact host unit runs unchanged. Focused source/build/emitted review and
+an early clean-tree full Make precede guarded candidate-ESM proof through the
+unchanged real receiver. Root alone operates it. No other style, new API/module
+or wider fixture is part of this tranche. No corrective return is used yet.
+
+Keep these later subcontracts visibly OPEN: body outerHTML downgrade/outerSync
+and other ordinary styles (RF01), complete task-list/transition grouping (RF02/
+RF04), fragments/title/scripts (RF03), automatic CSS restore work and full timing
+(RF04), preservation/focus/autofocus/scroll (RF05), removed-source fallback's
+distinct native witness (RF06), and final capability docs/package/regression
+(RF07). The194-declaration owner map remains required before broader claims.
+Historical unsupported-style docs/evidence retain their old pin and are updated
+at the owning S06 gate. No source contract is silently removed.
 
 ## Current checkpoint — editable upstream smoke accepted
 
@@ -106,6 +126,10 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.2 — Issue the two-path non-body outerHTML/runtime-caller
+  increment after the real upstream smoke. Name later timing/preservation/
+  style/task/fragment and final delivery subcontracts. No wider-map hold.
 
 - 2026-12-22 v1.1 — Record the independently accepted actual pre-freeze
   upstream smoke and retired exact receiver. No source or acceptance-row change.

@@ -10,6 +10,14 @@ is now independently accepted: one actual connected-source outerHTML GET,
 three real ordered ACKs and restored source/DOM. Root alone operated it.
 No candidate or disconnected-source claim follows. All eight rows stay OPEN.
 
+[Iteration01](cc-prompt-iteration01.md) now owns only ordinary connected non-body
+outerHTML and its existing candidate caller oracle. Later body downgrade/other
+styles, all-task/transition grouping, fragment/title/scripts, CSS restoration/
+timing and preservation/focus/scroll remain RF01–RF05 duties. The removed-source
+fallback needs a distinct native witness under RF06. Final docs/package and
+regression remain RF07, the wider owner map RF08. No source/API field/module or
+test-intent expansion and no return-limit reset follows from this partition.
+
 | ID | Criterion | Required actual proof | Status | Evidence / boundary |
 | --- | --- | --- | --- | --- |
 | S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Historical unsupported outerHTML stays pinned. |
