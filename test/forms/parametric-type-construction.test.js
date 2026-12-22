@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows, assertStringIncludes } from "jsr:@std/assert";
+import { assertEquals, assertRejects, assertThrows, assertStringIncludes } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
 import { resetMacros } from "lang/expander.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
@@ -371,14 +371,167 @@ Deno.test("unsupported arithmetic does not establish a generic field type", () =
   assertConstructionError(source, "no admitted field fact");
 });
 
-Deno.test("an applied match result does not escape its arm as a new instance", () => {
-  assertConstructionError(`${optionType}
+Deno.test("applied match results require a complete context and retain arm evidence", async () => {
+  const source = `${optionType}
     (type (Reading T) (Recorded :T grams) Missing)
     (bind (:Reading :number) reading (Reading:Recorded 7))
     (bind (:Option :number) result
       (match reading
         ((Reading:Recorded grams) (Option:Some grams))
-        (Reading:Missing Option:None)))`, "requires a direct constructor call");
+        (Reading:Missing Option:None)))
+    (console:log result:tag)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "Some\n");
+  }
+  assertConstructionError(`${optionType}
+    (type (Reading T) (Recorded :T grams) Missing)
+    (bind (:Reading :number) reading (Reading:Recorded 7))
+    (bind result (match reading
+      ((Reading:Recorded grams) (Option:Some grams))
+      (Reading:Missing Option:None)))
+    (bind (:Option :number) checked result)`, "requires a direct constructor call");
+});
+
+Deno.test("typed match results join direct and prebuilt values from monomorphic subjects", async () => {
+  const direct = `(type Choice Good Bad)
+    ${resultType}
+    (bind first Choice:Good)
+    (bind second Choice:Bad)
+    (bind (:Result :number :string) answer
+      (match first
+        (Choice:Good (Result:Ok 7))
+        (Choice:Bad (Result:Err "missing"))))
+    (bind (:Result :number :string) failure
+      (match second
+        (Choice:Good (Result:Ok 7))
+        (Choice:Bad (Result:Err "missing"))))
+    (console:log
+      (match answer ((Result:Ok value) value) ((Result:Err reason) reason))
+      (match failure ((Result:Ok value) value) ((Result:Err reason) reason)))`;
+  const source = `(type Choice (Good :number value) (Bad :string reason))
+    ${resultType}
+    (bind (:Result :number :string) ok (Result:Ok 7))
+    (bind (:Result :number :string) err (Result:Err "missing"))
+    (bind first (Choice:Good 7))
+    (bind second (Choice:Bad "missing"))
+    (bind (:Result :number :string) direct
+      (match first
+        ((Choice:Good n) (Result:Ok 7))
+        ((Choice:Bad reason) (Result:Err "missing"))))
+    (bind (:Result :number :string) bound
+      (match second
+        ((Choice:Good n) ok)
+        ((Choice:Bad reason) err)))
+    (console:log
+      (match direct ((Result:Ok n) n) ((Result:Err reason) reason))
+      (match bound ((Result:Ok n) n) ((Result:Err reason) reason)))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, direct), "7 missing\n");
+    assertEquals(await execute(compile, source), "7 missing\n");
+  }
+  assertConstructionError(`(type Choice Good Bad) ${resultType}
+    (bind choice Choice:Good)
+    (bind (:Result :number :string) result
+      (match choice (Choice:Good (Result:Ok 7)) (Choice:Bad (Result:Err 9))))`,
+    "payload for 'Result:Err' expects 'string', found 'number'");
+  assertConstructionError(`(type Choice Good Bad) ${resultType}
+    (bind choice Choice:Good)
+    (bind (:Result :number :string) result
+      (match choice (Choice:Good (Result:Ok 7))))`, "missing Choice:Bad");
+});
+
+Deno.test("joined applied results retain nested alias origins", async () => {
+  const source = `${optionType}
+    (type Choice Good Bad)
+    (type (Box T) (Wrap :T item))
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:Option :number) first (Option:Some 7))
+    (bind (:Option :number) second (Option:Some 8))
+    (bind (:Box (:Option :number)) a (Box:Wrap first))
+    (bind (:Box (:Option :number)) b (Box:Wrap second))
+    (bind (:Box (:Option :number)) joined
+      (match Choice:Good (Choice:Good a) (Choice:Bad b)))
+    MUTATION
+    (console:log (match joined
+      ((Box:Wrap (Option:Some n)) (use-number n))
+      ((Box:Wrap Option:None) 0)))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source.replace("MUTATION", "")), "7\n");
+    assertThrows(() => compile(source.replace("MUTATION", '(Reflect:set first "value" "changed")')),
+      Error, "expects 'number'");
+  }
+});
+
+Deno.test("match result contexts reject stale, wrong, and shadowed arm evidence", () => {
+  const prefix = `${resultType} ${optionType}
+    (type Choice (Good :number value) (Bad :string reason))
+    (bind choice (Choice:Good 7))
+    (bind (:Result :number :string) ok (Result:Ok 7))
+    (bind (:Result :string :string) wrong (Result:Ok "bad"))`;
+  assertConstructionError(`${prefix}
+    (bind (:Result :number :string) result
+      (match choice ((Choice:Good n) wrong) ((Choice:Bad reason) ok)))`,
+    "bound value does not match the typed bind instance");
+  assertConstructionError(`${prefix}
+    (bind (:Result :number :string) result
+      (match choice ((Choice:Good n) (Option:Some n)) ((Choice:Bad reason) ok)))`,
+    "expected 'Result', found 'Option'");
+  assertConstructionError(`${prefix}
+    (bind (:Result :number :string) result
+      (match choice
+        ((Choice:Good n) (Reflect:set ok "value" "changed") ok)
+        ((Choice:Bad reason) ok)))`, "match result does not match applied type");
+  assertConstructionError(`${prefix}
+    (bind :string n "outer")
+    (bind (:Result :number :string) result
+      (match choice
+        ((Choice:Good n) (Result:Err n))
+        ((Choice:Bad reason) ok)))`, "has no admitted field fact");
+});
+
+Deno.test("applied match results account for guards and abrupt arms", async () => {
+  const source = `${optionType}
+    (type (Reading T) (Recorded :T grams) Missing)
+    (bind (:Reading :number) reading (Reading:Recorded 7))
+    (bind (:Option :number) result
+      (match reading
+        ((Reading:Recorded grams) :when false (throw (new Error "unreachable")))
+        ((Reading:Recorded grams) (Option:Some grams))
+        (Reading:Missing (throw (new Error "missing")))))
+    (console:log (match result ((Option:Some n) n) (Option:None 0)))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "7\n");
+  }
+  assertConstructionError(`${optionType}
+    (type (Reading T) (Recorded :T grams) Missing)
+    (bind (:Reading :number) reading (Reading:Recorded 7))
+    (bind (:Option :number) result
+      (match reading
+        ((Reading:Recorded grams)
+          :when (do (Reflect:set reading "grams" "changed") false)
+          (Option:Some grams))
+        ((Reading:Recorded later) (Option:Some later))
+        (Reading:Missing Option:None)))`, "no admitted field fact");
+});
+
+Deno.test("abrupt prefixes do not contribute unreachable applied results", async () => {
+  const source = `(type (Choice T) (Left :T n) Right)
+    ${optionType}
+    (type (Other T) (Some :T value) None)
+    (bind (:Choice :number) choice (Choice:Left 13))
+    (bind (:Option :number) answer
+      (match choice
+        ((Choice:Left n) (Option:Some n))
+        (Choice:Right (do (throw (new Error "stop")) (Other:Some "unreachable")))))
+    (console:log (match answer ((Option:Some n) n) (Option:None 0)))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "13\n");
+    await assertRejects(
+      () => execute(compile, source.replace("(Choice:Left 13)", "Choice:Right")),
+      Error,
+      "stop",
+    );
+  }
 });
 
 Deno.test("writes invalidate generic payload facts before direct calls", () => {

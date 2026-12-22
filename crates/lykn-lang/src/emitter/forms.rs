@@ -2862,6 +2862,12 @@ fn emit_direct_tail(
             ctx,
             registry,
         )]),
+        "throw" => DirectTailResult::Statements(vec![emit_in_context(
+            expr,
+            ExprContext::Statement,
+            ctx,
+            registry,
+        )]),
         "do" => match crate::classifier::classify_expr(expr) {
             Ok(SurfaceForm::Do { body, .. }) => {
                 let body = emit_direct_consumed_body(&body, destination, ctx, registry);
@@ -7736,7 +7742,8 @@ fn emit_match_iife(
         let saved_legacy_match = ctx.legacy_statement_match;
         ctx.legacy_statement_match = true;
         ctx.expr_context = ExprContext::Statement;
-        let clause_body = emit_sequence_body(&clause.body, ExprUse::Tail, ctx, registry);
+        let clause_body =
+            emit_direct_consumed_body(&clause.body, &DirectDestination::Return, ctx, registry);
         ctx.expr_context = saved_body_ctx;
         ctx.legacy_statement_match = saved_legacy_match;
 
@@ -7745,23 +7752,11 @@ fn emit_match_iife(
 
         if let Some(ref guard) = clause.guard {
             let mut inner_block = vec![atom("block")];
-            for (i, expr) in clause_body.iter().enumerate() {
-                if i == clause_body.len() - 1 {
-                    inner_block.push(list(vec![atom("return"), expr.clone()]));
-                } else {
-                    inner_block.push(expr.clone());
-                }
-            }
+            inner_block.extend(clause_body);
             let guard = emit_in_context(guard, ExprContext::Value, ctx, registry);
             block_items.push(list(vec![atom("if"), guard, list(inner_block)]));
         } else {
-            for (i, expr) in clause_body.iter().enumerate() {
-                if i == clause_body.len() - 1 {
-                    block_items.push(list(vec![atom("return"), expr.clone()]));
-                } else {
-                    block_items.push(expr.clone());
-                }
-            }
+            block_items.extend(clause_body);
         }
 
         if let Some(cond) = pattern_condition(&plan.checks) {

@@ -1151,6 +1151,18 @@ impl Checker<'_> {
             if value.as_atom() != Some(name.as_str()) {
                 self.remember_nested_initializer_sources(&name, value, &actual);
             }
+            if matches!(actual, TypeTerm::Application { .. })
+                && matches!(
+                    crate::classifier::classify_nested_statement(value),
+                    Some(SurfaceForm::Match { .. })
+                )
+            {
+                // This binding holds the checked contextual result. Retain its
+                // identity for subsequent matches; normal invalidation still
+                // removes its evidence when the value can be mutated.
+                self.nested_binding_sources
+                    .insert(name.clone(), (name.clone(), Vec::new()));
+            }
             self.unproved_formals.remove(&name);
             self.facts.insert(name.clone(), actual);
             if source_is_selected {
@@ -1373,28 +1385,6 @@ impl Checker<'_> {
     /// Check uses in arms without projecting an applied proof. Pattern names
     /// shadow incoming bindings even when the subject cannot be proved.
     fn check_unproved_match_arms(&mut self, clauses: &[MatchClause]) {
-        fn bindings(pattern: &Pattern, names: &mut Vec<String>) {
-            match pattern {
-                Pattern::Binding { name, .. } => names.push(name.clone()),
-                Pattern::Constructor {
-                    bindings: children, ..
-                }
-                | Pattern::QualifiedConstructor {
-                    bindings: children, ..
-                } => {
-                    for child in children {
-                        bindings(child, names);
-                    }
-                }
-                Pattern::Obj { pairs, .. } => {
-                    for (_, child) in pairs {
-                        bindings(child, names);
-                    }
-                }
-                _ => {}
-            }
-        }
-
         let mut incoming = self.facts.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
@@ -1406,7 +1396,7 @@ impl Checker<'_> {
             self.stale_selected_arm_bindings = stale.clone();
             self.nested_binding_sources = sources.clone();
             let mut names = Vec::new();
-            bindings(&clause.pattern, &mut names);
+            pattern_bindings(&clause.pattern, &mut names);
             for name in names {
                 self.facts.remove(&name);
                 self.selected_arm_bindings.remove(&name);
@@ -1455,7 +1445,8 @@ impl Checker<'_> {
             })
             .collect::<Vec<_>>();
         let observed = self.observations.iter().find(|observation| {
-            observation.pattern_occurrences == occurrence_ids
+            occurrence_ids.iter().any(Option::is_some)
+                && observation.pattern_occurrences == occurrence_ids
                 && matches!(observation.proof, SubjectProof::Proven { .. })
         });
         // Matching can use the frozen outer identity even when a referenced
@@ -1468,9 +1459,27 @@ impl Checker<'_> {
         } else {
             self.infer_expr(target, None)
         };
+        // An authenticated monomorphic owner needs no type arguments. An
+        // applied owner still requires independently checked argument evidence.
+        let subject_term = subject_term.or_else(|| {
+            if !matches!(expected, Some(TypeTerm::Application { .. }))
+                || !expected.is_some_and(|term| self.is_complete(term))
+            {
+                return None;
+            }
+            let SubjectProof::Proven { owner, .. } = &observed?.proof else {
+                return None;
+            };
+            self.generic_owner_for(owner)
+                .is_none()
+                .then(|| TypeTerm::Nominal(owner.declaration.clone()))
+        });
         // An owner observation alone cannot supply applied field evidence.
         // Still check the actual uses in every arm after an opaque effect.
-        if !matches!(&subject_term, Some(TypeTerm::Application { .. })) {
+        if !matches!(
+            &subject_term,
+            Some(TypeTerm::Application { .. } | TypeTerm::Nominal(_))
+        ) {
             self.check_unproved_match_arms(clauses);
             return None;
         }
@@ -1481,7 +1490,8 @@ impl Checker<'_> {
                     SubjectProof::Unproved(UnprovedReason::EffectfulGuard)
                 )
         });
-        let applied_observation = if observed.is_none()
+        let applied_observation = if matches!(&subject_term, Some(TypeTerm::Application { .. }))
+            && observed.is_none()
             && target.as_atom().is_some_and(|name| {
                 !self.unproved_formals.contains(name)
                     && self.facts.contains_key(name)
@@ -1517,7 +1527,8 @@ impl Checker<'_> {
         } else {
             None
         };
-        let formal_observation = if observed.is_none()
+        let formal_observation = if matches!(&subject_term, Some(TypeTerm::Application { .. }))
+            && observed.is_none()
             && applied_observation.is_none()
             && target
                 .as_atom()
@@ -1567,17 +1578,22 @@ impl Checker<'_> {
             self.check_unproved_match_arms(clauses);
             return None;
         };
-        let Some(TypeTerm::Application {
-            owner: applied_owner,
-            arguments,
-        }) = subject_term
-        else {
+        let Some(applied_subject) = subject_term else {
             self.check_unproved_match_arms(clauses);
             return None;
         };
-        if applied_owner != owner.declaration
-            || arguments.iter().any(|argument| !self.is_complete(argument))
-        {
+        let subject_matches = match &applied_subject {
+            TypeTerm::Application {
+                owner: applied_owner,
+                arguments,
+            } => {
+                *applied_owner == owner.declaration
+                    && arguments.iter().all(|argument| self.is_complete(argument))
+            }
+            TypeTerm::Nominal(nominal) => *nominal == owner.declaration,
+            _ => false,
+        };
+        if !subject_matches {
             self.check_unproved_match_arms(clauses);
             return None;
         }
@@ -1589,10 +1605,6 @@ impl Checker<'_> {
             return None;
         }
 
-        let applied_subject = TypeTerm::Application {
-            owner: applied_owner,
-            arguments,
-        };
         let (source_key, source_base_path) = self.nested_source_context(target, span);
         let nested_coverage = self.nested_pattern_gaps(clauses, &applied_subject, span);
         if !nested_coverage.is_empty() {
@@ -1613,11 +1625,20 @@ impl Checker<'_> {
         let mut unknown_normal_result = false;
         let mut unknown_results_are_arithmetic = true;
         for clause in clauses {
-            let Pattern::QualifiedConstructor {
-                occurrence: Some(occurrence),
-                ..
-            } = &clause.pattern
-            else {
+            let admitted_pattern = match &clause.pattern {
+                Pattern::QualifiedConstructor {
+                    occurrence: Some(occurrence),
+                    ..
+                } => self
+                    .lexical_owners
+                    .qualified_pattern_case(*occurrence)
+                    .is_some_and(|case| case.owner == *owner),
+                Pattern::Wildcard(_) | Pattern::Binding { .. } => {
+                    matches!(expected, Some(TypeTerm::Application { .. }))
+                }
+                _ => false,
+            };
+            if !admitted_pattern {
                 self.facts = saved_facts.clone();
                 self.selected_arm_bindings = saved_selected_arm_bindings.clone();
                 self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
@@ -1642,12 +1663,6 @@ impl Checker<'_> {
                 }
                 exit_invalidations.extend(self.invalidated_nested_paths.iter().cloned());
                 continue;
-            };
-            let Some(case) = self.lexical_owners.qualified_pattern_case(*occurrence) else {
-                continue;
-            };
-            if case.owner != *owner {
-                continue;
             }
             self.facts = saved_facts.clone();
             self.selected_arm_bindings = saved_selected_arm_bindings.clone();
@@ -1655,13 +1670,31 @@ impl Checker<'_> {
             self.nested_binding_sources = saved_nested_binding_sources.clone();
             self.invalidated_nested_paths = incoming_invalidations.clone();
             let stale_nested_path = self.nested_path_is_invalidated(&source_key, &source_base_path);
-            self.project_pattern_bindings(
-                &clause.pattern,
-                &applied_subject,
-                &source_key,
-                &source_base_path,
-                stale_nested_path,
-            );
+            // A pattern shadows incoming bindings even when a field has no
+            // projectable evidence.
+            let mut names = Vec::new();
+            pattern_bindings(&clause.pattern, &mut names);
+            for name in names {
+                self.facts.remove(&name);
+                self.selected_arm_bindings.remove(&name);
+                self.stale_selected_arm_bindings.remove(&name);
+                self.nested_binding_sources.remove(&name);
+            }
+            if let Pattern::Binding { name, .. } = &clause.pattern {
+                if !stale_nested_path && !self.binding_has_stale_referents(target) {
+                    self.facts.insert(name.clone(), applied_subject.clone());
+                    self.nested_binding_sources
+                        .insert(name.clone(), (source_key.clone(), source_base_path.clone()));
+                }
+            } else if !matches!(applied_subject, TypeTerm::Nominal(_)) {
+                self.project_pattern_bindings(
+                    &clause.pattern,
+                    &applied_subject,
+                    &source_key,
+                    &source_base_path,
+                    stale_nested_path,
+                );
+            }
             if let Some(guard) = &clause.guard {
                 let captured_scalars = self
                     .selected_arm_bindings
@@ -1702,14 +1735,19 @@ impl Checker<'_> {
                     invalidates_after_match = true;
                 }
             }
+            let mut reachable = true;
             for (index, expression) in clause.body.iter().enumerate() {
-                let result = if index + 1 == clause.body.len() && normal_outcome(expression) {
-                    self.infer_expr(expression, expected)
-                } else {
-                    self.check_expr(expression, None);
-                    None
-                };
-                if index + 1 == clause.body.len() && normal_outcome(expression) && result.is_none()
+                let result =
+                    if reachable && index + 1 == clause.body.len() && normal_outcome(expression) {
+                        self.infer_expr(expression, expected)
+                    } else {
+                        self.check_expr(expression, None);
+                        None
+                    };
+                if reachable
+                    && index + 1 == clause.body.len()
+                    && normal_outcome(expression)
+                    && result.is_none()
                 {
                     unknown_normal_result = true;
                     unknown_results_are_arithmetic &= is_numeric_operation(expression);
@@ -1725,6 +1763,7 @@ impl Checker<'_> {
                         joined = Some(result);
                     }
                 }
+                reachable &= normal_outcome(expression);
             }
             exit_invalidations.extend(self.invalidated_nested_paths.iter().cloned());
         }
@@ -1748,8 +1787,10 @@ impl Checker<'_> {
             }
             return None;
         }
-        let _ = (span, expected);
-        joined.filter(|term| !matches!(term, TypeTerm::Application { .. }))
+        joined.filter(|term| {
+            !matches!(term, TypeTerm::Application { .. })
+                || expected.is_some_and(|context| self.is_complete(context) && context == term)
+        })
     }
 
     fn check_direct_call(&mut self, head: &SExpr, actuals: &[SExpr], span: Span) {
@@ -2894,7 +2935,12 @@ impl Checker<'_> {
             return false;
         }
         if let SExpr::List { values, .. } = expr {
-            if self.is_generic_call(expr) {
+            let local_constructor = values
+                .first()
+                .and_then(SExpr::qualified_call_id)
+                .and_then(|id| self.lexical_owners.qualified_call_case(id))
+                .is_some_and(|case| self.local_types.owner_source_ordinal(&case.owner).is_some());
+            if self.is_generic_call(expr) || local_constructor {
                 return values
                     .iter()
                     .skip(1)
@@ -3106,6 +3152,23 @@ fn expression_defines_name(expr: &SExpr, name: &str) -> bool {
 
 fn is_else_clause(expression: &SExpr) -> bool {
     matches!(expression, SExpr::Keyword { value, .. } if value == "else")
+}
+
+fn pattern_bindings(pattern: &Pattern, names: &mut Vec<String>) {
+    match pattern {
+        Pattern::Binding { name, .. } => names.push(name.clone()),
+        Pattern::Constructor { bindings, .. } | Pattern::QualifiedConstructor { bindings, .. } => {
+            for child in bindings {
+                pattern_bindings(child, names);
+            }
+        }
+        Pattern::Obj { pairs, .. } => {
+            for (_, child) in pairs {
+                pattern_bindings(child, names);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn normal_outcome(expression: &SExpr) -> bool {
@@ -3665,7 +3728,7 @@ mod tests {
             "{arithmetic_payload}"
         );
 
-        let deferred_result = analyze(
+        analyze(
             "(type (Option T) (Some :T value) None)\n\
              (bind (:Option :number) first (Option:Some 1))\n\
              (bind (:Option :number) joined\n\
@@ -3673,13 +3736,139 @@ mod tests {
                  ((Option:Some _) (Option:Some 2))\n\
                  (Option:None Option:None)))",
         )
-        .expect_err("an applied match result cannot flow into a typed bind in this slice");
+        .expect("a typed bind supplies the complete applied match result context");
+    }
+
+    #[test]
+    fn test_contextual_applied_match_results() {
+        let direct = "(type Choice Good Bad)\n\
+            (type (Result T E) (Ok :T value) (Err :E error))\n\
+            (bind first Choice:Good)\n\
+            (bind (:Result :number :string) answer\n\
+              (match first\n\
+                (Choice:Good (Result:Ok 7))\n\
+                (Choice:Bad (Result:Err \"missing\"))))";
+        let prebuilt = "(type Choice (Good :number value) (Bad :string reason))\n\
+            (type (Result T E) (Ok :T value) (Err :E error))\n\
+            (bind (:Result :number :string) ok (Result:Ok 7))\n\
+            (bind (:Result :number :string) err (Result:Err \"missing\"))\n\
+            (bind first (Choice:Good 7))\n\
+            (bind (:Result :number :string) answer\n\
+              (match first ((Choice:Good n) ok) ((Choice:Bad reason) err)))\n\
+            (bind :number used (match answer ((Result:Ok n) n) ((Result:Err _) 0)))";
+        let applied = "(type (Reading T) (Recorded :T grams) Missing)\n\
+            (type (Option T) (Some :T value) None)\n\
+            (bind (:Reading :number) reading (Reading:Recorded 7))\n\
+            (bind (:Option :number) result\n\
+              (match reading ((Reading:Recorded grams) (Option:Some grams))\n\
+                (Reading:Missing Option:None)))\n\
+            (bind :number used (match result ((Option:Some n) n) (Option:None 0)))";
+        for source in [direct, prebuilt, applied] {
+            let unit = analyze(source).expect("complete contextual results remain usable");
+            for strip in [false, true] {
+                let kernel = crate::emitter::emit(&unit, strip).expect("native source emits");
+                crate::codegen::emit_module_js(&kernel).expect("native JS emits");
+            }
+        }
+        let conflict = "(type Choice Good Bad)\n\
+            (type (Result T E) (Ok :T value) (Err :E error))\n\
+            (bind choice Choice:Good)\n\
+            (bind (:Result :number :string) answer\n\
+              (match choice\n\
+                (Choice:Good (Result:Ok 7))\n\
+                (Choice:Bad (Result:Err 9))))";
+        let failure = analyze(conflict).expect_err("wrong error payload is rejected");
+        let message = failure.to_string();
         assert!(
-            deferred_result
-                .to_string()
-                .contains("no checked construction evidence"),
-            "{deferred_result}"
+            message.contains(":number") && message.contains(":string"),
+            "{message}"
         );
+        assert_eq!(failure.diagnostics[0].span.start.line, 7, "{message}");
+    }
+
+    #[test]
+    fn test_contextual_match_result_rejects_unproved_and_stale_arms() {
+        let prelude = "(type Choice (Good :number value) Bad)\n\
+            (type (Option T) (Some :T value) None)\n\
+            (type (Other T) (Some :T value) None)\n\
+            (bind choice (Choice:Good 1))\n\
+            (bind (:Option :number) original (Option:Some 7))\n\
+            (bind (:Option :string) text (Option:Some \"x\"))\n\
+            (bind (:Other :number) other (Other:Some 1))\n";
+        for (tail, anchor) in [
+            (
+                "(bind (:Option :number) result (match choice ((Choice:Good n) original) (Choice:Bad text)))",
+                "Option<:string> does not match expected Option<:number>",
+            ),
+            (
+                "(bind (:Option :number) result (match choice ((Choice:Good n) original) (Choice:Bad other)))",
+                "Other<:number> does not match expected Option<:number>",
+            ),
+            (
+                "(bind (:Option :number) result (match choice ((Choice:Good original) original) (Choice:Bad original)))",
+                "no checked construction evidence",
+            ),
+            (
+                "(bind (:Option :number) result (match choice ((Choice:Good n) (do (Reflect:set original \"value\" \"bad\") original)) (Choice:Bad original)))",
+                "no checked construction evidence",
+            ),
+            (
+                "(bind (:Option :number) result (match choice ((Choice:Good n) original)))",
+                "non-exhaustive match: missing 'Bad'",
+            ),
+            (
+                "(bind (:Option :number) result (match choice ((Choice:Good n) original) ((Other:Some n) original) (Choice:Bad original)))",
+                "mixed constructor types in match",
+            ),
+            (
+                "(bind result (match choice ((Choice:Good n) (Option:Some 1)) (Choice:Bad Option:None))) (bind (:Option :number) reused result)",
+                "no checked construction evidence",
+            ),
+            (
+                "(bind (:Option :number) result (match choice ((Choice:Good n) original) (Choice:Bad original))) (bind alias original) (Reflect:set alias \"value\" \"bad\") (bind (:Option :number) reused result)",
+                "no checked construction evidence",
+            ),
+        ] {
+            let source = format!("{prelude}{tail}");
+            let failure = analyze(&source).expect_err(tail);
+            assert!(
+                failure.diagnostics.iter().any(|diagnostic| {
+                    diagnostic.span.start.line == 8 && diagnostic.message.contains(anchor)
+                }),
+                "{tail}: {failure}"
+            );
+        }
+        analyze(&format!(
+            "{prelude}(bind (:Option :number) result (match choice ((Choice:Good n) (throw \"stop\")) (Choice:Bad original))) (bind (:Option :number) reused result)"
+        ))
+        .expect("throwing arms contribute no normal result");
+    }
+
+    #[test]
+    fn test_contextual_match_throw_arm_emits_statement() {
+        for arm in [
+            "(throw (new Error \"stop\"))",
+            "(do (console:log \"prefix\") (throw (new Error \"stop\")))",
+        ] {
+            let source = format!(
+                "(type (Choice T) (Left :T value) Right)\n\
+                 (type (Option T) (Some :T value) None)\n\
+                 (bind (:Choice :number) choice (Choice:Left 7))\n\
+                 (bind (:Option :number) answer (match choice\n\
+                   ((Choice:Left n) (Option:Some n)) (Choice:Right {arm})))\n\
+                 (console:log answer)"
+            );
+            let unit = analyze(&source).expect("typed match accepts abrupt arm");
+            for strip in [false, true] {
+                let kernel = crate::emitter::emit(&unit, strip).expect("native source emits");
+                let js = crate::codegen::emit_module_js(&kernel).expect("native JS emits");
+                assert!(js.contains("throw new Error("), "{js}");
+                assert!(
+                    !js.contains("return throw") && !js.contains("= throw"),
+                    "{js}"
+                );
+            }
+        }
     }
 
     #[test]
