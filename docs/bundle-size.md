@@ -15,8 +15,8 @@ The temporary 0.6.x cap is 108 KiB (110,592 bytes), approved for the private
 L3 Slice 02 close. The historical L2 cap was 96 KiB (98,304 bytes). During L3
 Slice 01 the approved cap was 98 KiB (100,352 bytes), and the source measured
 99,803 bytes on 2026-12-21. The Slice 02 candidate measured 100,530 bytes with
-the pinned gate on 2026-12-21: 178 bytes above the historical 98 KiB cap and
-10,062 bytes below the approved temporary 108 KiB cap. The packaged-size audit
+the pinned gate on 2026-12-21. That was 178 bytes above the historical 98 KiB
+cap and 10,062 bytes below the approved temporary 108 KiB cap. The packaged-size audit
 is queued to inform the longer-term budget. The L1 checkpoint measured 92,144
 bytes. The check still reports growth from the historical source.
 
