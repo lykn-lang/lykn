@@ -2,12 +2,24 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.22"
+version: "1.23"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
 
 # Complete htmx 4.0.2 core in surface Lykn
+
+**Current S06 opening, 2026-12-22:** S05 canonical close is planningd2e4fce2.
+The existing [S06 plan](slice06-swaps-and-settle/slice-plan.md),
+[eight open rows](slice06-swaps-and-settle/ledger.md) and
+[initial smoke prompt](slice06-swaps-and-settle/cc-prompt.md) prioritize one
+actual pinned-upstream outerHTML path before wider implementation and formal
+fixture freeze. Reuse the real response fixture with its two required setup
+controls and one business request. Source remains356a84cc while this editable
+calibration is prepared. Root alone guards and operates IAB. The first runtime
+tranche will couple existing caller tests/oracles. Consolidate boundary findings
+before another decision. Same original roles, whole-S06 return limit and local
+Arc09 authority remain. No integration, publication or other arc.
 
 **Accepted local S05 close, 2026-12-22:** [closing report](slice05-triggered-activation/closing-report.md)
 and [independent review](slice05-triggered-activation/crc-verification.md) accept
@@ -296,6 +308,10 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-22 v1.23 — Open existing S06 after canonical S05 close d2e4fce2.
+  Issue only the early actual upstream smoke preparation before implementation,
+  preserving full eight-row scope and the Operator's adopted local changes.
 
 - 2026-12-22 v1.22 — Roll up independently accepted S05 and final exact-tree
   gate. Carry precise source/native/API/package limits and the Operator-adopted

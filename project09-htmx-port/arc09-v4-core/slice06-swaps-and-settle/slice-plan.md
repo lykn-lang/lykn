@@ -1,0 +1,100 @@
+---
+project: project09-htmx-port
+arc: arc09-v4-core
+slice: slice06-swaps-and-settle
+status: in_progress
+version: "1.0"
+---
+
+# Ordinary swaps, task orchestration and settlement
+
+The independently closed S05 delivers source356a84cc/tree62c516b5 on
+`codex/project09-arc09-core` in the assigned `project09-arc09-core/0.6.x`
+worktree. Its final canonical check passed1789 tests (94 steps),486 docs,
+zero failures and15 existing doc skips. The c7 six-module production payload
+and IIFE remain the delivered S05 implementation. Historical native and package
+results keep their exact pins and finite scope.
+
+Whole-Arc09 local Autonomous authority continues with original Sol6.1/high CDC,
+original GPT-6 Luna/high CC `/root/htmx_v4_cdc/v4_a09_s04_cc` and distinct CRC
+`/root/htmx_v4_cdc/v4_a09_s04_crc`. Root alone performs IAB and native HTTP guards
+and cutoffs. No integration, push, rebase, remote sync, other arc or publication.
+S06 starts with zero corrective returns, with the existing five-return limit
+across this slice. Findings are consolidated before any additional decision.
+No context/tranche reset changes that limit.
+
+## Delivery and first current assignment
+
+S06 owns full ordinary swap styles/options, mutable task-list execution,
+fragment/title/script processing, preservation/focus/scroll, cleanup and new
+content activation, conditional CSS settle tasks and view-transition queue.
+The [eight-row ledger](ledger.md) retains all obligations. S07 owns morph,
+OOB and partials. S08 owns history/navigation. S09 owns full public API,
+security/scope/diagnostics. S10 owns assembled core composition. These owners
+are carried into every tranche rather than claimed by a sampled ordinary swap.
+
+Operator adopted three S06 changes after the S05 final-gate miss:
+
+1. Start with one actual pinned-upstream start/request/DOM/receipt smoke while
+   the S06 fixture is editable and before formal acceptance freeze.
+2. Couple the changed runtime contract and its existing caller tests/oracles
+   at the first coherent implementation tranche.
+3. Consolidate boundary findings before another decision.
+
+The initial [prompt](cc-prompt.md) prioritizes only this smoke preparation.
+Reuse the actual response receiver/host/HTML and the existing reserved outerHTML
+case, with its two non-HTTP setup controls. No implementation change precedes
+the smoke. One fresh upstream ESM document performs registry, helper and then
+status-reserved once. It must deliver one real GET200, actual outerHTML DOM,
+one finally/restoration and three correlated ACKs. Its result calibrates that
+specific path only. Exact served inputs are pinned for the run while the S06
+fixture design remains editable. The original S03/S05 frozen evidence remains
+at its historic pin. New fixture mutations require an explicit scoped next
+prompt within this slice. No browser is operated by CC or CRC.
+
+## Actual source spine and next implementation boundary
+
+Pinned upstream remains b3ad39a947fe6ee48dd5e9958959e24964dac430, source SHA
+479f2bebbfaae2d6c20579b21adc38fdfcd21215842fa4faa78180764265095b, now available
+at `/private/tmp/lykn-p09-s05-tool-recovery.upHlHjeZ/upstream`.
+
+At final S05, `lib/htmx/v4-runtime.lykn` make-task/parse-swap-spec/swap handles
+only the first task and innerHTML/none/custom insertion. Both successful normal
+paths create empty settleTasks then await the default delay unconditionally.
+Pinned `src/htmx.js:1272–1511` executes every mutable task, distinguishes none,
+delete and ordinary insertion, and awaits CSS settlement only when real restore
+tasks exist and policy enables them. Delete adds swapping, optionally waits,
+cleans/removes, then returns before insertion/settlement. These branches need
+separate observations.
+
+After the editable upstream smoke passes, prepare one coherent bounded runtime
+tranche with its existing affected tests/oracles. Enabling outerHTML must update
+the current response-host candidate unsupported-style expectation explicitly in
+that same tranche. Preserve old-pin unsupported evidence as historical. No new
+public/private module is presumed. Additional module/serving/package changes
+need explicit design and named paths before issue.
+
+## Proof and carryforward
+
+Retain the exact128-reference,23-config and15 internal/15 public rosters.
+The eight-file194 lexical declaration seed from the read-only intake is an
+inspection seed, not an S06 execution count or final ownership projection.
+Before wider implementation the body-grounded forward/reverse map must split
+S06 from S07/S08/S09/S10 assertions, account for every applicable source row
+and preserve native platform branches that cannot be exposed without mocks.
+Full source/type/readiness, all required native modes, actual package/cold
+consumer and complete final Make remain binding before S06 close.
+
+The initial unchanged-input smoke carries source check/lint/build evidence by
+independent identity only where exact. Actual known served assets, script order,
+fresh zero receiver and browser lifecycle/DOM are checked afresh. It does not
+establish candidate behavior. Each changed Lykn path later receives focused
+check/lint, normal emission and whole consumed-path review before formal freeze.
+The complete exact-tree recipe runs early at the first coherent runtime tranche
+and finally after docs, with earlier same-byte results retained at their scope.
+
+## Version history
+
+- 2026-12-22 v1.0 — Open existing S06 after S05 independent close. Prioritize
+  the Operator's actual editable upstream smoke and retain full ordinary
+  swap/settle obligations plus caller-test coupling and consolidated findings.
