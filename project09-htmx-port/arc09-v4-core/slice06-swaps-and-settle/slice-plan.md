@@ -3,10 +3,26 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.9"
+version: "1.10"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current checkpoint — non-body delete accepted
+
+[Iteration05](artifacts/iteration05-delete-checkpoint.md) accepts clean2f698487/
+treea761a51c and the unchanged calibrated empty-delete caller. Actual Make exited0
+with1789 tests(94 steps), docs486/0, then actual dist exited0 sequentially. Root's
+candidate ESM case passed one empty GET/3 ACKs, ordered powered-child cleanup,
+DOM removal/retention and restoration with exact12 serving+19 package hashes.
+The receiver is stopped. All8 rows remain OPEN, zero formal returns used.
+
+[Iteration06](cc-prompt-iteration06.md) prepares the four symmetric placement
+aliases and textContent as one editable fixture family through the existing4
+response fixture paths. Product bytes stay2f698487. Root first exercises the
+textContent cleanup path against pinned upstream, then the four structural
+placements after its scoped reconciliation. Existing startup/ACK evidence is
+reused, with no added returned-node activation route or timing claim.
 
 ## Current checkpoint and iteration05 — non-body delete
 
@@ -234,6 +250,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.10 — Accept the bounded non-body delete comparison and exact
+  Make/dist. Prepare one editable placement/textContent family, all rows open.
 
 - 2026-12-22 v1.9 — Accept real editable empty-delete calibration and issue the
   coupled narrow non-body delete runtime increment. Zero formal returns used.

@@ -1,5 +1,14 @@
 # Slice06 verification ledger
 
+[Iteration05](artifacts/iteration05-delete-checkpoint.md) independently accepts
+the17-line connected non-body delete increment at2f698487/treea761a51c with
+unchanged calibrated caller. Actual full Make exited0(1789 tests/94 steps,
+docs486/0), then sequential dist exited0. Root's one candidate ESM empty-delete
+GET/3 ACKs passed cleanup/removal/retention/restoration, exact12+19 inputs and
+zero console/server errors. The receiver is stopped. All8 rows stay OPEN,
+zero formal corrective returns used. Iteration06 prepares one editable upstream
+placement/textContent family through the four existing response fixture paths.
+
 All eight rows start OPEN at source356a84cc/tree62c516b5 after S05 local close.
 The first assignment prepares one real upstream editable smoke. A pass on that
 case does not close a row or establish candidate parity. No mocked DOM, Fetch,
@@ -69,11 +78,11 @@ test-intent expansion and no return-limit reset follows from this partition.
 
 | ID | Criterion | Required actual proof | Status | Evidence / boundary |
 | --- | --- | --- | --- | --- |
-| S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML upstream/candidate ESM comparator accepted. Other branches and formats remain. Historical unsupported outerHTML stays pinned. |
+| S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML and empty delete upstream/candidate ESM comparators accepted. Other branches and formats remain. Historical unsupported outerHTML stays pinned. |
 | S6-RF02 | Mutable complete task list and swap lifecycle execute coherently. | Real before-swap cancellation/mutation/add/remove/multiple tasks, target refs, actual completion and once-only finally. | open | Two-task source/candidate ESM increment accepted03. Wider mutation/reorder/removal/cancellation native duties remain. S07 generates automatic OOB/partial/morph tasks. |
 | S6-RF03 | Fragment/select/strip/title/scripts preserve the owned ordinary contract. | Real harmless local fragment/script responses, actual DOM/headers and security-owner dispositions. | open | S07 and S09 cross assertions remain named. |
 | S6-RF04 | CSS swap/settle and transition queue obey real conditional work and timing. | Actual no-task versus matched-attribute restore tasks, mutable settle list, classes/clocks and genuine platform branches. | open | Absent/aborted platform branches remain explicit when unmeasured. |
 | S6-RF05 | Preserve/focus/selection/autofocus/scroll/show retain identity and state. | Native focused controls, pantry identity, configured scroll/focus flags and task-target observations. | open | History/boost navigation remains S08. |
 | S6-RF06 | Cleanup, activation and existing callers compose with new runtime behavior. | First coherent runtime tranche updates existing caller tests/oracles, real cleanup and newly powered control, affected prior lanes. | open | Updated existing caller and unchanged exact six-field unit passed together. Distinct removed-source/native activation and affected prior lanes remain. S04/S05 owners retained. |
-| S6-RF07 | Source/docs/staged ESM/classic/package/cold consumer and whole-tree checks are usable. | Actual formats/assets/consumer, docs/notices and canonical full Make on exact final tree. | open | Early 2d200bd3 Make exited 0. Selected actual six-module ESM graph passed. Final formats/docs/package/consumer and exact final-tree gate remain. |
+| S6-RF07 | Source/docs/staged ESM/classic/package/cold consumer and whole-tree checks are usable. | Actual formats/assets/consumer, docs/notices and canonical full Make on exact final tree. | open | Early Make exited0 at2d200bd3,5fde3f83 and2f698487. Selected actual six-module ESM graphs passed. Final formats/docs/package/consumer and exact final-tree gate remain. |
 | S6-RF08 | Complete owner/case/reference/config/API accounting and independent local close. | Exact forward/reverse source-body dispositions, eight-row report, distinct CRC and CDC retrospective/bubble-up. | open |128/23/15+15 remain separate, all Arc09 VC stay open. |
