@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows, assertStringIncludes } from "jsr:@std/assert";
+import { assertEquals, assertRejects, assertThrows, assertStringIncludes } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
@@ -280,6 +280,134 @@ Deno.test("writes invalidate generic payload facts before direct calls", () => {
   assertConstructionError(argumentOrder, "no matching constructor instance");
   assertConstructionError(laterArgumentWrite, "no matching constructor instance");
   assertConstructionError(armArgumentWrite, "expects 'Option', found 'unknown'");
+});
+
+Deno.test("nested field origins invalidate only the referenced values", async () => {
+  const option = optionType;
+  const crate = "(type (Crate T) (Packed (:Option :T) child))";
+  const reader = `(func read-number :args ((:Option :number) item) :returns :number :body
+    (match item ((Option:Some value) value) (Option:None 0)))`;
+  const named = `${option} ${crate} ${reader}
+    (bind child (Option:Some 7))
+    (bind alias child)
+    (bind (:Crate :number) outer (Crate:Packed child))
+    (Reflect:set alias "value" "changed")
+    (console:log (match outer ((Crate:Packed inner) (read-number inner)) (_ "fallback")))`;
+  const direct = named.replace('(Reflect:set alias "value" "changed")',
+    '(Reflect:set child "value" "changed")');
+  const sourceWrite = named.replace('(Reflect:set alias "value" "changed")',
+    '(set! alias:value "changed")');
+  const objectAssign = named.replace('(Reflect:set alias "value" "changed")',
+    '(Object:assign alias (obj :value "changed"))');
+  const projected = `${option} ${crate} ${reader}
+    (bind (:Option :number) child (Option:Some 7))
+    (bind (:Crate :number) outer (Crate:Packed child))
+    (console:log (match outer
+      ((Crate:Packed inner)
+        (do (bind projected inner)
+            (Reflect:set projected "value" "changed")
+            (read-number inner)))
+      (_ "fallback")))`;
+  const branch = `${option} ${crate} ${reader}
+    (bind choice (Boolean 1))
+    (bind first (Option:Some 7))
+    (bind second (Option:Some 9))
+    (bind (:Crate :number) outer
+      (if choice (Crate:Packed first) (Crate:Packed second)))
+    (Reflect:set first "value" "changed")
+    (console:log (match outer ((Crate:Packed inner) (read-number inner)) (_ "fallback")))`;
+  const pair = `${option} (type (Pair T) (Both :T left :T right)) ${reader}
+    (bind left (Option:Some 7))
+    (bind right (Option:Some 9))
+    (bind (:Pair (:Option :number)) pair (Pair:Both left right))`;
+  const firstPairWrite = `${pair}
+    (Reflect:set left "value" "changed")
+    (console:log (match pair ((Pair:Both first second) (read-number first)) (_ "fallback")))`;
+  const secondPairWrite = `${pair}
+    (Reflect:set right "value" "changed")
+    (console:log (match pair ((Pair:Both first second) (read-number second)) (_ "fallback")))`;
+  const otherPairChild = `${pair}
+    (Reflect:set left "value" "changed")
+    (console:log (match pair ((Pair:Both first second) (read-number second)) (_ "fallback")))`;
+  const captured = `${option} ${crate} ${reader}
+    (bind child (Option:Some 7))
+    (bind alias child)
+    (bind (:Crate :number) outer (Crate:Packed child))
+    (Reflect:set outer "child" 10)
+    (console:log (read-number alias))`;
+  const memberTarget = `${option} ${crate} ${reader}
+    (bind (:Option :number) child (Option:Some 7))
+    (bind (:Crate :number) outer (Crate:Packed child))
+    (Reflect:set outer:child "value" "changed")
+    (read-number child)`;
+  const deep = `${option} ${crate}
+    (type (Parcel T) (Wrapped (:Crate :T) cargo))
+    (func read-number :args ((:Option :number) item) :returns :number :body
+      (match item ((Option:Some value) value) (Option:None 0)))
+    (func accept-parcel :args ((:Parcel :number) item) :returns :number :body 0)
+    (bind child (Option:Some 7))
+    (bind (:Crate :number) crate (Crate:Packed child))
+    (bind (:Parcel :number) parcel (Parcel:Wrapped crate))
+    (Reflect:set child "value" "changed")`;
+  const deepProjection = `${deep}
+    (console:log (match parcel
+      ((Parcel:Wrapped (Crate:Packed inner)) (read-number inner))
+      (_ "fallback")))`;
+  const deepArgument = `${deep} (accept-parcel parcel)`;
+  const opaqueGuard = `${option} ${crate}
+    (func change-child :args (:any child) :returns :boolean :body
+      (Reflect:set child "value" "changed") false)
+    ${reader}
+    (bind (:Option :number) child (Option:Some 7))
+    (bind (:Crate :number) outer (Crate:Packed child))
+    (console:log (match outer
+      ((Crate:Packed first) :when (change-child first) 0)
+      ((Crate:Packed later) (read-number later))
+      (_ "fallback")))`;
+  const shadowedReflect = `${option} ${crate} ${reader}
+    (bind Reflect (obj :set (fn (:any ignored :any key :any value)
+      (set! child:value value))))
+    (bind child (Option:Some 7))
+    (bind other (Option:Some 9))
+    (bind (:Crate :number) outer (Crate:Packed child))
+    (Reflect:set other "value" "changed")
+    (console:log (match outer ((Crate:Packed inner) (read-number inner)) (_ "fallback")))`;
+  const frozenCrate = {
+    strict: true,
+    adtProducerProfile: "frozen-outer-v2",
+    adtProducerOwner: "Crate",
+  };
+  const frozenPair = { ...frozenCrate, adtProducerOwner: "Pair" };
+  const frozenParcel = { ...frozenCrate, adtProducerOwner: "Parcel" };
+  const compilers = [
+    (source, options) => lykn(source, { ...options, strict: true }),
+    compileLykn,
+  ];
+  for (const compile of compilers) {
+    for (const options of [undefined, frozenCrate]) {
+      assertThrows(() => compile(named, options), Error, "expects 'Option'");
+      assertThrows(() => compile(direct, options), Error, "expects 'Option'");
+      assertThrows(() => compile(sourceWrite, options), Error, "expects 'Option'");
+      assertThrows(() => compile(objectAssign, options), Error, "expects 'Option'");
+      assertThrows(() => compile(projected, options), Error, "expects 'Option'");
+      assertThrows(() => compile(branch, options), Error, "expects 'Option'");
+      assertThrows(() => compile(memberTarget, options), Error);
+      assertThrows(() => compile(deepProjection, options), Error, "expects 'Option'");
+      assertThrows(() => compile(deepArgument, options), Error);
+      assertThrows(() => compile(opaqueGuard, options), Error, "expects 'Option'");
+      assertStringIncludes(compile(shadowedReflect, options), "const Reflect = {");
+      await assertRejects(() => execute(compile, shadowedReflect, options), Error,
+        "readNumber: return value expected number");
+      assertEquals(await execute(compile, captured, options), "7\n");
+    }
+    for (const options of [undefined, frozenPair]) {
+      assertThrows(() => compile(firstPairWrite, options), Error, "expects 'Option'");
+      assertThrows(() => compile(secondPairWrite, options), Error, "expects 'Option'");
+      assertEquals(await execute(compile, otherPairChild, options), "9\n");
+    }
+    assertThrows(() => compile(deepProjection, frozenParcel), Error, "expects 'Option'");
+    assertThrows(() => compile(deepArgument, frozenParcel), Error);
+  }
 });
 
 Deno.test("match guards invalidate nested payloads without erasing captured primitives", async () => {
