@@ -1,0 +1,30 @@
+(bind phase (?? (get Deno:args 0) "before"))
+(bind home "target/wrapper-review")
+(bind rows (JSON:parse (Deno:read-text-file-sync (template home "/" phase "-observations.json"))))
+(bind failures #a())
+(bind counts (obj :native-checks 0 :native-emissions 0 :public-compiles 0 :runtime-executions 0 :accepted 0 :rejected 0))
+(for-of row rows
+  (bind native? (= row:route "native"))
+  (bind accepts? (? native?
+    (or (= row:expected "accept") (and (= row:expected "frozen-only") (= row:profile "frozen")))
+    (or (= row:name "unaffected-nested") (= row:name "captured-primitive") (= row:name "scalar-no-effect") (and (= row:name "frozen-scalar") (= row:profile "frozen")))))
+  (bind actual-accepts? (= row:compile-code 0))
+  (if native?
+    (if (= row:mode "check")
+      (set! counts:native-checks (+ counts:native-checks 1))
+      (set! counts:native-emissions (+ counts:native-emissions 1)))
+    (set! counts:public-compiles (+ counts:public-compiles 1)))
+  (if actual-accepts?
+    (set! counts:accepted (+ counts:accepted 1))
+    (set! counts:rejected (+ counts:rejected 1)))
+  (if (not (= accepts? actual-accepts?))
+    (failures:push (obj :name row:name :profile row:profile :route row:route :mode row:mode :expected-accept accepts? :actual-accept actual-accepts?)))
+  (if row:runtime
+    (do
+      (set! counts:runtime-executions (+ counts:runtime-executions 1))
+      (if (and accepts? (or (not (= row:runtime:code 0)) (not (= row:runtime:out "7\n"))))
+        (failures:push (obj :name row:name :profile row:profile :route row:route :mode row:mode :unexpected-runtime row:runtime))))))
+(bind summary (obj :phase phase :observations rows:length :counts counts :oracle-mismatches failures:length :mismatches failures))
+(Deno:write-text-file-sync (template home "/" phase "-summary.json") (JSON:stringify summary null 2))
+(console:log (JSON:stringify summary null 2))
+(if (and (= phase "after") (not (= failures:length 0))) (Deno:exit 1))

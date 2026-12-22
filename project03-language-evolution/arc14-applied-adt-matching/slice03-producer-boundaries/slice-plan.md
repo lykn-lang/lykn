@@ -49,3 +49,10 @@ their own authorization. Start with the producer boundary checks.
 
 - [Initial CC brief](cc-prompt.md)
 - [Ledger](ledger.md)
+- [Iteration 06 · native frozen wrapper](cc-prompt-iteration06.md).
+  The Operator assigned OpenAI Luna 6 High CC and Sol 6.1 High CDC
+  in Autonomous Mode for this repair and independent validation.
+  Continue on the task branch above at `725bccc4`. CDC reviews the exact
+  diff in a detached checkout and records the verdict under
+  `artifacts/native-wrapper/` on `planning` in `.worktrees/planning`.
+  Local commits only. Keep promotion, Book and slice closure separate.

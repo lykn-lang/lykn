@@ -1,0 +1,7 @@
+(bind previous (Deno:read-text-file-sync (get Deno:args 0)))
+(bind root (get Deno:args 1))
+(bind actual (Deno:read-text-file-sync "target/replay-s01/observations.json"))
+(bind rows (JSON:parse actual))
+(bind normalized (actual:replace-all (Deno:cwd) root))
+(console:log rows:length "observations, identical after replacing the checkout root" (= normalized previous))
+(if (or (!= normalized previous) (!= rows:length 380)) (Deno:exit 1))

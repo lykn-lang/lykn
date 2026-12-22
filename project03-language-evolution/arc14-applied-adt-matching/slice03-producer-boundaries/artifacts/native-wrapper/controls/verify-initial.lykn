@@ -1,0 +1,38 @@
+;; Verify actual execution as well as admission. File paths vary by checkout.
+(bind phase (get Deno:args 0))
+(bind rows (JSON:parse (Deno:read-text-file-sync "target/observations.json")))
+(bind seen (new Set))
+(bind failures (cell 0))
+(func check :args (:string label :boolean ok) :body
+  (if (not ok)
+    (do
+      (console:error "unexpected" label)
+      (swap! failures (fn (:number n) (+ n 1))))))
+(check "phase" (or (= phase "before") (= phase "after")))
+(for-of row rows
+  (bind key (template row:name "/" row:profile "/" row:route))
+  (check key (and (not (seen:has key))
+             (#a("child" "mixed" "variants"):includes row:name)
+             (#a("v1" "v2"):includes row:profile)
+             (#a("check" "checked" "stripped" "public" "browser"):includes row:route)))
+  (seen:add key)
+  (bind native (#a("check" "checked" "stripped"):includes row:route))
+  (bind child (= row:name "child"))
+  (bind rejected (or (= row:profile "v1") (and child (or (not native) (= phase "after")))))
+  (cond
+    rejected
+      (check key (and (= row:compile:code 1) (= row:run null)
+        (row:compile:err:includes
+          (if native
+            (if child "no checked construction evidence for Option<:number>" "no checked evidence for :number")
+            (if child "expects 'Option', found 'unknown'" "expects 'number', found 'unknown'")))))
+    (= row:route "check") (check key (and (= row:compile:code 0) (= row:run null)))
+    (and child (= row:route "checked"))
+      (check key (and (= row:compile:code 0) (= row:run:code 1)
+        (row:run:err:includes "return value expected number, got string")))
+    :else
+      (check key (and (= row:compile:code 0) (= row:run:code 0) (= row:run:err "")
+        (= row:run:out (if child "changed\n" (if (= row:name "mixed") "11\nchanged\n" "13\n")))))))
+(check "matrix" (= seen:size 30))
+(console:log phase "observations" seen:size "failures" (express failures))
+(if (!= (express failures) 0) (Deno:exit 1))

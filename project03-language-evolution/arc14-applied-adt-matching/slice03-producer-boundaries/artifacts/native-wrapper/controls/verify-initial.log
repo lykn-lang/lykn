@@ -1,0 +1,8 @@
+15:15: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:includes …)); or bind first: (bind v <expr>) (v:includes …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "includes" …)
+16:15: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:includes …)); or bind first: (bind v <expr>) (v:includes …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "includes" …)
+17:15: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:includes …)); or bind first: (bind v <expr>) (v:includes …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "includes" …)
+19:17: error: method call on a parenthesized expression is not supported (the receiver is an expression, not a name)
+  suggestion: thread the method call: (-> <expr> (:includes …)); or bind first: (bind v <expr>) (v:includes …). To pass a keyword as a string argument to a computed function, use a string literal: (<expr> "includes" …)

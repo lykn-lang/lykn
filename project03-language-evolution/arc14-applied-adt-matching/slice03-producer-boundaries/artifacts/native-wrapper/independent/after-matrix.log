@@ -1,0 +1,112 @@
+saved-guard ordinary check 1 null
+saved-guard ordinary checked 1 null
+saved-guard ordinary stripped 1 null
+saved-guard ordinary public checked 1 null
+saved-guard frozen check 1 null
+saved-guard frozen checked 1 null
+saved-guard frozen stripped 1 null
+saved-guard frozen public checked 1 null
+resident-alias ordinary check 1 null
+resident-alias ordinary checked 1 null
+resident-alias ordinary stripped 1 null
+resident-alias ordinary public checked 1 null
+resident-alias frozen check 1 null
+resident-alias frozen checked 1 null
+resident-alias frozen stripped 1 null
+resident-alias frozen public checked 1 null
+direct-child ordinary check 1 null
+direct-child ordinary checked 1 null
+direct-child ordinary stripped 1 null
+direct-child ordinary public checked 1 null
+direct-child frozen check 1 null
+direct-child frozen checked 1 null
+direct-child frozen stripped 1 null
+direct-child frozen public checked 1 null
+aliased-child ordinary check 1 null
+aliased-child ordinary checked 1 null
+aliased-child ordinary stripped 1 null
+aliased-child ordinary public checked 1 null
+aliased-child frozen check 1 null
+aliased-child frozen checked 1 null
+aliased-child frozen stripped 1 null
+aliased-child frozen public checked 1 null
+wrapper-reuse ordinary check 1 null
+wrapper-reuse ordinary checked 1 null
+wrapper-reuse ordinary stripped 1 null
+wrapper-reuse ordinary public checked 1 null
+wrapper-reuse frozen check 1 null
+wrapper-reuse frozen checked 1 null
+wrapper-reuse frozen stripped 1 null
+wrapper-reuse frozen public checked 1 null
+wrapper-alias-reuse ordinary check 1 null
+wrapper-alias-reuse ordinary checked 1 null
+wrapper-alias-reuse ordinary stripped 1 null
+wrapper-alias-reuse ordinary public checked 1 null
+wrapper-alias-reuse frozen check 1 null
+wrapper-alias-reuse frozen checked 1 null
+wrapper-alias-reuse frozen stripped 1 null
+wrapper-alias-reuse frozen public checked 1 null
+later-argument ordinary check 1 null
+later-argument ordinary checked 1 null
+later-argument ordinary stripped 1 null
+later-argument ordinary public checked 1 null
+later-argument frozen check 1 null
+later-argument frozen checked 1 null
+later-argument frozen stripped 1 null
+later-argument frozen public checked 1 null
+wrapper-positive ordinary check 0 null
+wrapper-positive ordinary checked 0 {"code":0,"out":"7\n","err":""}
+wrapper-positive ordinary stripped 0 {"code":0,"out":"7\n","err":""}
+wrapper-positive ordinary public checked 1 null
+wrapper-positive frozen check 0 null
+wrapper-positive frozen checked 0 {"code":0,"out":"7\n","err":""}
+wrapper-positive frozen stripped 0 {"code":0,"out":"7\n","err":""}
+wrapper-positive frozen public checked 1 null
+later-argument-positive ordinary check 0 null
+later-argument-positive ordinary checked 0 {"code":0,"out":"7\n","err":""}
+later-argument-positive ordinary stripped 0 {"code":0,"out":"7\n","err":""}
+later-argument-positive ordinary public checked 1 null
+later-argument-positive frozen check 0 null
+later-argument-positive frozen checked 0 {"code":0,"out":"7\n","err":""}
+later-argument-positive frozen stripped 0 {"code":0,"out":"7\n","err":""}
+later-argument-positive frozen public checked 1 null
+unaffected-nested ordinary check 0 null
+unaffected-nested ordinary checked 0 {"code":0,"out":"7\n","err":""}
+unaffected-nested ordinary stripped 0 {"code":0,"out":"7\n","err":""}
+unaffected-nested ordinary public checked 0 {"code":0,"out":"7\n","err":""}
+unaffected-nested frozen check 0 null
+unaffected-nested frozen checked 0 {"code":0,"out":"7\n","err":""}
+unaffected-nested frozen stripped 0 {"code":0,"out":"7\n","err":""}
+unaffected-nested frozen public checked 0 {"code":0,"out":"7\n","err":""}
+captured-primitive ordinary check 0 null
+captured-primitive ordinary checked 0 {"code":0,"out":"7\n","err":""}
+captured-primitive ordinary stripped 0 {"code":0,"out":"7\n","err":""}
+captured-primitive ordinary public checked 0 {"code":0,"out":"7\n","err":""}
+captured-primitive frozen check 0 null
+captured-primitive frozen checked 0 {"code":0,"out":"7\n","err":""}
+captured-primitive frozen stripped 0 {"code":0,"out":"7\n","err":""}
+captured-primitive frozen public checked 0 {"code":0,"out":"7\n","err":""}
+frozen-scalar ordinary check 1 null
+frozen-scalar ordinary checked 1 null
+frozen-scalar ordinary stripped 1 null
+frozen-scalar ordinary public checked 1 null
+frozen-scalar frozen check 0 null
+frozen-scalar frozen checked 0 {"code":0,"out":"7\n","err":""}
+frozen-scalar frozen stripped 0 {"code":0,"out":"7\n","err":""}
+frozen-scalar frozen public checked 0 {"code":0,"out":"7\n","err":""}
+scalar-no-effect ordinary check 0 null
+scalar-no-effect ordinary checked 0 {"code":0,"out":"7\n","err":""}
+scalar-no-effect ordinary stripped 0 {"code":0,"out":"7\n","err":""}
+scalar-no-effect ordinary public checked 0 {"code":0,"out":"7\n","err":""}
+scalar-no-effect frozen check 0 null
+scalar-no-effect frozen checked 0 {"code":0,"out":"7\n","err":""}
+scalar-no-effect frozen stripped 0 {"code":0,"out":"7\n","err":""}
+scalar-no-effect frozen public checked 0 {"code":0,"out":"7\n","err":""}
+captured-own-scalar ordinary check 0 null
+captured-own-scalar ordinary checked 0 {"code":0,"out":"7\n","err":""}
+captured-own-scalar ordinary stripped 0 {"code":0,"out":"7\n","err":""}
+captured-own-scalar ordinary public checked 1 null
+captured-own-scalar frozen check 0 null
+captured-own-scalar frozen checked 0 {"code":0,"out":"7\n","err":""}
+captured-own-scalar frozen stripped 0 {"code":0,"out":"7\n","err":""}
+captured-own-scalar frozen public checked 1 null

@@ -1,0 +1,16 @@
+(type (Option T) (Some :T value) None)
+(type (Crate T) (Packed (:Option :T) child :T count))
+
+(func change-child :args (:any child) :returns :boolean :body
+  (Reflect:set child "value" "changed")
+  false)
+
+(func read-number :args (:number n) :returns :number :body n)
+
+(bind (:Option :number) original (Option:Some 7))
+(bind (:Crate :number) outer (Crate:Packed original 11))
+(console:log (match outer
+  ((Crate:Packed first _) :when (change-child first) 0)
+  ((Crate:Packed _ later) (read-number later))
+  (_ "fallback")))
+(console:log original:value)

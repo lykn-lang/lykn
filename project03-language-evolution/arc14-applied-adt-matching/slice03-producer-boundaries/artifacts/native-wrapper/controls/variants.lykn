@@ -1,0 +1,14 @@
+(type (Option T) (Some :T value) None)
+(type (Crate T) (Packed (:Option :T) child) (Count :T count))
+
+(func change-count :args (:any box) :returns :boolean :body
+  (Reflect:set box "count" "changed")
+  false)
+
+(func read-number :args (:number n) :returns :number :body n)
+
+(bind (:Crate :number) outer (Crate:Count 13))
+(console:log (match outer
+  ((Crate:Count first) :when (change-count outer) first)
+  ((Crate:Count later) (read-number later))
+  ((Crate:Packed _) 0)))

@@ -1,0 +1,207 @@
+{
+  "phase": "before",
+  "observations": 112,
+  "counts": {
+    "nativeChecks": 28,
+    "nativeEmissions": 56,
+    "publicCompiles": 28,
+    "runtimeExecutions": 49,
+    "accepted": 70,
+    "rejected": 42
+  },
+  "oracleMismatches": 24,
+  "mismatches": [
+    {
+      "name": "saved-guard",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "saved-guard",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "saved-guard",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "resident-alias",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "resident-alias",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "resident-alias",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "resident-alias",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "resident-alias",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "resident-alias",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-reuse",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-reuse",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-reuse",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-reuse",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-reuse",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-reuse",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-alias-reuse",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-alias-reuse",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-alias-reuse",
+      "profile": "ordinary",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-alias-reuse",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-alias-reuse",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "wrapper-alias-reuse",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "later-argument",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "check",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "later-argument",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "checked",
+      "expectedAccept": false,
+      "actualAccept": true
+    },
+    {
+      "name": "later-argument",
+      "profile": "frozen",
+      "route": "native",
+      "mode": "stripped",
+      "expectedAccept": false,
+      "actualAccept": true
+    }
+  ]
+}

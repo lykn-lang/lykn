@@ -282,3 +282,35 @@ and pinned size passed. GitHub refs were unchanged at the commit check.
 No Book edits, release changes or pushes. Keep the [native wrapper](artifacts/native-frozen-wrapper.md)
 separate. The original S02 replay inputs and remaining composition
 work are still outstanding.
+
+2026-12-22 16:20 CST
+
+Opened [iteration 06](cc-prompt-iteration06.md) for the native frozen
+wrapper. Fetched planning, release and the task branch. Source
+`725bccc4` contained release `36da0b14` with no divergence. Reproduced
+the [original finding](artifacts/native-frozen-wrapper.md) on the same
+release-mode CLI as iteration 05. Ordinary check rejected the use.
+Frozen check accepted, checked output threw for a string return and
+stripped output printed `changed`.
+
+2026-12-22 16:25 CST
+
+CDC's independent controls exposed a related failure on guard
+fallthrough. A later arm could pass the whole wrapper or its alias to
+a typed formal under both native profiles. The coordinator reproduced
+that result and the same issue through an earlier [child alias](artifacts/native-wrapper/controls/resident.lykn).
+CC is covering all three uses in the same repair. Require that a
+frozen scalar still works alongside a changed sibling, and when
+another case has a reference at the same field index.
+
+2026-12-22 16:32 CST
+
+CDC [accepted iteration 06](artifacts/native-wrapper/independent/verification.md)
+at `ade5f1bc`. All 112 independent expectations matched. The
+[combined checks](artifacts/native-wrapper/README.md) passed with the same
+diff in all three worktrees. The 120-row replay now rejects a stale
+selected number in three native frozen rows. CDC's supplemental alias
+trial exposed an unchanged [ordinary late-alias case](artifacts/native-wrapper/ordinary-late-alias.md).
+The coordinator confirmed the checked throw and stripped string on
+both revisions. Keep it separate from the accepted frozen and guard
+repair. No promotion, push, Book edits or slice closure.

@@ -1,0 +1,14 @@
+{
+  "phase": "after",
+  "observations": 112,
+  "counts": {
+    "nativeChecks": 28,
+    "nativeEmissions": 56,
+    "publicCompiles": 28,
+    "runtimeExecutions": 33,
+    "accepted": 46,
+    "rejected": 66
+  },
+  "oracleMismatches": 0,
+  "mismatches": []
+}

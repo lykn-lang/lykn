@@ -1,0 +1,922 @@
+[
+  {
+    "name": "saved-guard",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/saved-guard.lykn: error: 15:38: error: argument to `read-number` has no checked construction evidence for Option<:number>\n9:3: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "saved-guard",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "15:38: error: argument to `read-number` has no checked construction evidence for Option<:number>\n9:3: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "saved-guard",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "15:38: error: argument to `read-number` has no checked construction evidence for Option<:number>\n9:3: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "saved-guard",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'read-number' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "saved-guard",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/saved-guard.lykn: ok (7 top-level expressions)\n"
+  },
+  {
+    "name": "saved-guard",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 0,
+    "err": "16:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: readNumber: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"readNumber: return value expected number, got \" + typeof result__gensym15);\n          ^\n    at readNumber (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/before-saved-guard-frozen-checked.mjs:66:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/before-saved-guard-frozen-checked.mjs:90:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/before-saved-guard-frozen-checked.mjs:95:3\n"
+    }
+  },
+  {
+    "name": "saved-guard",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 0,
+    "err": "16:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "saved-guard",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'read-number' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-child",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/direct-child.lykn: error: 4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "direct-child",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "direct-child",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "direct-child",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'read-number' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-child",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/direct-child.lykn: error: 7:103: error: argument to `read-number` has no checked construction evidence for Option<:number>\n4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "direct-child",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:103: error: argument to `read-number` has no checked construction evidence for Option<:number>\n4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "direct-child",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:103: error: argument to `read-number` has no checked construction evidence for Option<:number>\n4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "direct-child",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'read-number' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/aliased-child.lykn: error: 4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'read-number' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/aliased-child.lykn: error: 7:122: error: argument to `read-number` has no checked construction evidence for Option<:number>\n4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:122: error: argument to `read-number` has no checked construction evidence for Option<:number>\n4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:122: error: argument to `read-number` has no checked construction evidence for Option<:number>\n4:73: error: function return has no checked construction evidence for :number\n"
+  },
+  {
+    "name": "aliased-child",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'read-number' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/wrapper-reuse.lykn: error: 7:175: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:175: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:175: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'take-crate' expects 'Crate', found 'unknown'"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/wrapper-reuse.lykn: error: 7:175: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:175: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:175: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-reuse",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'take-crate' expects 'Crate', found 'unknown'"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/wrapper-alias-reuse.lykn: error: 7:194: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:194: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:194: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'take-crate' expects 'Crate', found 'unknown'"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/wrapper-alias-reuse.lykn: error: 7:194: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:194: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:194: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n"
+  },
+  {
+    "name": "wrapper-alias-reuse",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'take-crate' expects 'Crate', found 'unknown'"
+  },
+  {
+    "name": "later-argument",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/later-argument.lykn: error: 7:102: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n7:108: error: argument to `take-crate` has no checked construction evidence for :boolean\n"
+  },
+  {
+    "name": "later-argument",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:102: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n7:108: error: argument to `take-crate` has no checked construction evidence for :boolean\n"
+  },
+  {
+    "name": "later-argument",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:102: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n7:108: error: argument to `take-crate` has no checked construction evidence for :boolean\n"
+  },
+  {
+    "name": "later-argument",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type construction: argument 1 to 'take-crate' has no matching constructor instance"
+  },
+  {
+    "name": "later-argument",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/later-argument.lykn: error: 7:102: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n7:108: error: argument to `take-crate` has no checked construction evidence for :boolean\n"
+  },
+  {
+    "name": "later-argument",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:102: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n7:108: error: argument to `take-crate` has no checked construction evidence for :boolean\n"
+  },
+  {
+    "name": "later-argument",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "7:102: error: argument to `take-crate` has no checked construction evidence for Crate<:number>\n7:108: error: argument to `take-crate` has no checked construction evidence for :boolean\n"
+  },
+  {
+    "name": "later-argument",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "reject",
+    "compileCode": 1,
+    "err": "parametric type construction: argument 1 to 'take-crate' has no matching constructor instance"
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/unaffected-nested.lykn: ok (7 top-level expressions)\n"
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "7:70: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "7:70: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/unaffected-nested.lykn: ok (7 top-level expressions)\n"
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "7:70: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "7:70: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "unaffected-nested",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/captured-primitive.lykn: ok (7 top-level expressions)\n"
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/captured-primitive.lykn: ok (7 top-level expressions)\n"
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-primitive",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "frozen-only",
+    "compileCode": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/frozen-scalar.lykn: error: 5:113: error: selected match value has no checked evidence for :number\n"
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "frozen-only",
+    "compileCode": 1,
+    "err": "5:113: error: selected match value has no checked evidence for :number\n"
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "frozen-only",
+    "compileCode": 1,
+    "err": "5:113: error: selected match value has no checked evidence for :number\n"
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "frozen-only",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'use-number' expects 'number', found 'unknown'"
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "frozen-only",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/frozen-scalar.lykn: ok (5 top-level expressions)\n"
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "frozen-only",
+    "compileCode": 0,
+    "err": "5:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "frozen-only",
+    "compileCode": 0,
+    "err": "5:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "frozen-scalar",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "frozen-only",
+    "compileCode": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/scalar-no-effect.lykn: ok (5 top-level expressions)\n"
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:69: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n2:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:69: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n2:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/scalar-no-effect.lykn: ok (5 top-level expressions)\n"
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:69: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n2:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:69: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n2:7: warning: unused binding 'change-child'\n  suggestion: prefix with underscore: _change-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "scalar-no-effect",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/captured-own-scalar.lykn: ok (5 top-level expressions)\n"
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:101: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "ordinary",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:101: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "ordinary",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'use-number' expects 'number', found 'unknown'"
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "check",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-wrapper-cdc/target/wrapper-review/inputs/captured-own-scalar.lykn: ok (5 top-level expressions)\n"
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:101: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "frozen",
+    "route": "native",
+    "mode": "stripped",
+    "expected": "accept",
+    "compileCode": 0,
+    "err": "5:101: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured-own-scalar",
+    "profile": "frozen",
+    "route": "public",
+    "mode": "checked",
+    "expected": "accept",
+    "compileCode": 1,
+    "err": "parametric type application: argument 1 to 'use-number' expects 'number', found 'unknown'"
+  }
+]
