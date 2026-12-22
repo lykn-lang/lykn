@@ -3,17 +3,15 @@
 The current compatibility baseline for the v4 development subset is htmx
 `4.0.2`, source commit
 `b3ad39a947fe6ee48dd5e9958959e24964dac430`. Its contract was read from
-`src/htmx.js` and `src/htmx.d.ts`; the actual package comparison uses the
+`src/htmx.js` and `src/htmx.d.ts`. The actual package comparison uses the
 unchanged `dist/` assets from that checkout. This Lykn package does not copy
 those compiled assets.
 
-Upstream's extension guide describes fifteen API fields as available. This
-package's current finite host cut implements four real init API fields:
-`HCON`, `attributeValue`, `htmxProp`, and `triggerHtmxEvent`. The remaining
-eleven fields are deferred to their assigned owners; their presence in the
-upstream guide does not imply local availability. The selected
-`registerExtension`, trigger, swap, and interval paths do not amount to the
-full extension API.
+The selected host supplies one shared six-field internal init API object:
+`HCON`, `attributeValue`, `htmxProp`, `triggerHtmxEvent`, `parseTriggerSpecs`,
+and `onTrigger`. Nine upstream internal fields remain with their assigned
+owners. Selected public runtime methods are a separate surface from this
+internal object.
 
 ## Request synchronization and lifecycle scope
 
@@ -44,7 +42,7 @@ transport disconnects, or assert browser-wide timing parity.
 
 `request.timeout` and the context's `requestTimeout` are different values. A
 null or absent request timeout reads the live `config.defaultTimeout` after
-confirmation; the package starts with a 60000 ms default. A non-null timeout
+confirmation. The package starts with a 60000 ms default. A non-null timeout
 uses the selected interval parser, whose current source accepts numeric values
 and selected strings with `ms`, `s`, or `m` units. A parser-rejected string does
 not fall back to the default, and numeric zero starts no timer. `requestTimeout`
@@ -60,19 +58,23 @@ then continues the queue.
 The finally event therefore precedes resource restoration. Shared resource
 ownership persists while another admitted request still owns the same node.
 Cleanup removes the literal `htmx:abort` listener while retaining its one-time
-initialization marker. S05 owns reprocess/force lifecycle behavior. A body-read
-failure after a real response arrives is distinct from Fetch rejecting before a
-response exists. S09 retains broader error-diagnostic and public-API scope.
+initialization marker. S05 covers ordinary process idempotence and force
+reinitialization at its named cases. Force cleanup unregisters actual listeners
+and trigger resources, emits its cleanup event before deleting the old trigger
+record, and preserves the active request queue and resource owner. A later real
+request issuance installs a missing abort listener lazily. A body-read failure
+after a real response arrives is distinct from Fetch rejecting before a
+response exists. S09 owns broader error-diagnostic and public-API scope.
 
 ## Registration return and evidence boundary
 
 Both the pinned upstream runtime and this finite Lykn host return `false` for
 an unapproved name and for a duplicate, and `undefined` for successful
 registration. Upstream `src/htmx.d.ts` types `registerExtension` as returning
-`void`; the extension authoring guide does not promise a boolean rejection
+`void`. The extension authoring guide does not promise a boolean rejection
 result. The type and guide therefore do not express the runtime's rejection
 value. Startup approval uses the configured extension-name allowlist snapshot,
-and an approved extension's `init` receives the actual four-field internal
+and an approved extension's `init` receives the actual six-field internal
 API object. The return-value alignment remains assigned to S09/Arc05. The
 pinned upstream runtime's `false` result is not expressed by its TypeScript
 declaration.
@@ -80,20 +82,56 @@ declaration.
 The browser fixture loads the unchanged original-vendor SSE extension from the
 pinned upstream checkout as a finite consumer of the selected extension and
 response ownership seams. The staged Lykn core package does not include or
-bundle that extension, and the finite consumer is not persistent Lykn SSE
-support. The Lykn package does not currently implement `hx-sse:connect`,
-persistent trigger registration, stream decoding, cursor/reconnect/visibility
-policy, or long-lived request ownership. These remain explicitly assigned
-work before persistent behavior or the later Arc04 work can be claimed.
+bundle that extension. Persistent `hx-sse:connect`, SSE-specific trigger
+registration, stream decoding, cursor/reconnect/visibility policy and
+long-lived request ownership remain assigned work before persistent behavior
+or later Arc04 work can be claimed.
 
 The finite response host has been observed in all four fixture modes: upstream
 and candidate runtime, each in ESM and classic delivery. Each mode passed the
 17 named controls with 15 application arrivals and 45 correlated control
-acknowledgements. These results apply to the named finite fixture cases only.
-Upstream unit-test declarations are source provenance; the selected 238
-declarations are not represented as 238 executed assertions. The remaining
-extension/public API, swap, persistent SSE and package distribution contracts
-retain their named owners.
+acknowledgements. These results apply to those named finite fixture cases.
+Upstream unit-test declarations remain source provenance. The browser records
+do not claim execution of the complete upstream test suite. Remaining
+extension/public API and swap contracts retain their named owners.
+
+## Trigger and processing scope
+
+The selected source uses one production parser and event engine for
+`hx-trigger` and `hx-on`. Named cases exercise filters, `from`, `target`,
+`once`, `changed`, capture, passive and default-action modifiers, delay,
+throttle, polling, and load. Source-event identity is distinct from the logical
+request owner and delegated listener `currentTarget`. Eligible events in a
+declaration share delayed and trailing-throttle state. Filtered events, polling
+and separate declarations retain their own timer state. `changed` uses the
+actual event target within the request source, with the pinned checkbox/radio
+exception. The targetless `load changed` combination retains the native
+`TypeError` path. The guest cases retain actual async statement/detail/receiver
+values, one emitted error for a genuine `Error`, and no error for a thrown
+`Symbol`.
+
+The real `onTrigger` consumer is a once/capture click spec on an Element. Two
+actual clicks produce one callback, alongside separate real request positives.
+The compound `hx-on=` case supplies a positive with the shared initialization
+guard. The repeated-click compound-handler trial remains unmeasured.
+
+The ordinary matrix passed 56 fresh programs across upstream ESM, upstream
+classic, candidate ESM and candidate classic. The timed/load matrix separately
+passed 56 programs, 116 applications and eight actual held advances across
+those four modes. These are different batches and denominators. The selected
+viewport matrix also passed all four modes and nine programs per mode. It
+observed 13 requests per mode, a false 25%-visible threshold quarter with zero
+request, two full-exposure positives, and one first-entry product request for
+peer-a. An independent passive observer co-delivered both peer entries. The
+quarter-positive and peer-b product branches remain unobserved. Signed-margin
+tops measured 220, 175 and 100 pixels. Product callback-batch identity remains
+unmeasured. These observations cover the named cases in the in-app browser.
+
+S06 owns ordinary styles, task, settlement and transition orchestration. The
+current S05 response case retains its pinned unsupported `outerHTML` error
+sentinel. S06 owns its explicit expectation change. S07 owns morph, OOB and
+partials. S08 owns history and navigation. S09 owns broad public API, scope,
+security and diagnostics. S10 owns shared selector variants.
 
 Pinned upstream notice, verbatim:
 
@@ -115,4 +153,4 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 The previous v2 implementation referenced source commit
 `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`. That pin remains historical
-provenance only; no v2 result establishes v4 compatibility.
+provenance only. No v2 result establishes v4 compatibility.
