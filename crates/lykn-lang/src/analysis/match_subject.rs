@@ -62,6 +62,10 @@ pub(super) struct MatchObservation {
     pub(super) root_ordinal: usize,
     pub(super) path: Vec<usize>,
     pub(super) span: crate::reader::source_loc::Span,
+    /// Authenticated outer case occurrences, in source arm order. These let
+    /// the applied-type checker join its expression traversal to this exact
+    /// observer result without relying on spans or constructor spellings.
+    pub(super) pattern_occurrences: Vec<Option<u64>>,
     pub(super) proof: SubjectProof,
     pub(super) missing: Vec<MissingCase>,
     pub(super) wrong_owner: Option<WrongOwnerArm>,
@@ -627,6 +631,13 @@ pub(super) fn observe_match(
         root_ordinal,
         path,
         span: *span,
+        pattern_occurrences: clauses
+            .iter()
+            .map(|clause| match &clause.pattern {
+                Pattern::QualifiedConstructor { occurrence, .. } => *occurrence,
+                _ => None,
+            })
+            .collect(),
         proof,
         missing,
         wrong_owner,
@@ -663,6 +674,70 @@ pub(super) fn observe_forms_with_frozen_owner(
     owner_name: &str,
 ) -> (Vec<MatchObservation>, Vec<crate::diagnostics::Diagnostic>) {
     observe_forms_inner(forms, collected, Some((owner, owner_name)))
+}
+
+/// Establish a callable-formal match domain only after the construction
+/// checker has confirmed a checked direct local caller for that formal.
+/// Coverage still comes from authenticated arm cases and the owner's full
+/// declaration; the formal annotation alone never reaches this function.
+pub(super) fn observe_checked_formal_match(
+    form: &SurfaceForm,
+    owner: &OwnerRef,
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+) -> Option<MatchObservation> {
+    let SurfaceForm::Match {
+        target: _,
+        clauses,
+        span,
+    } = form
+    else {
+        return None;
+    };
+    let owner_ordinal = collected.local_types.owner_source_ordinal(owner)?;
+    let producer_cases = collected.local_types.cases_at(owner_ordinal)?.to_vec();
+    if producer_cases.is_empty()
+        || clauses.iter().any(|clause| {
+            !pattern_observation_safe(&clause.pattern, owner, &producer_cases, forms, collected)
+        })
+        || clauses
+            .iter()
+            .filter_map(|clause| clause.guard.as_ref())
+            .any(|guard| !literal_boolean(guard))
+    {
+        return None;
+    }
+    let (missing, wrong_owner) = coverage_facts(owner, clauses, forms, collected)?;
+    let pattern_occurrences = clauses
+        .iter()
+        .map(|clause| match &clause.pattern {
+            Pattern::QualifiedConstructor { occurrence, .. } => *occurrence,
+            _ => None,
+        })
+        .collect();
+    let mut observation = MatchObservation {
+        root_ordinal: 0,
+        path: Vec::new(),
+        span: *span,
+        pattern_occurrences,
+        proof: SubjectProof::Proven {
+            owner: owner.clone(),
+            producer_cases,
+        },
+        missing,
+        wrong_owner,
+        pending_diagnostics: Vec::new(),
+        explicit_any_diagnostic: None,
+    };
+    observation.pending_diagnostics = super::match_check::check_proved_match(
+        form,
+        &collected.registry,
+        &collected.local_types,
+        &collected.lexical_owners,
+        forms,
+        &observation,
+    );
+    Some(observation)
 }
 
 fn observe_forms_inner(

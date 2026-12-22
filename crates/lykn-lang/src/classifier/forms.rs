@@ -660,6 +660,34 @@ fn generic_owner_access_span(
             owners.contains(owner).then_some(expr.span())
         }
         SExpr::List { values, .. } => {
+            if values.first().and_then(SExpr::as_form_head) == Some("match") {
+                let target = values.get(1)?;
+                if let Some(span) =
+                    generic_owner_access_span(target, owners, applied_local_functions)
+                {
+                    return Some(span);
+                }
+                let clauses = match_clause_scopes(expr);
+                if clauses.len() != values.len().saturating_sub(2)
+                    || clauses.iter().any(Option::is_none)
+                {
+                    return None;
+                }
+                for clause in clauses.into_iter().flatten() {
+                    if let Some((_, guard)) = clause.guard
+                        && let Some(span) =
+                            generic_owner_access_span(guard, owners, applied_local_functions)
+                    {
+                        return Some(span);
+                    }
+                    if let Some(span) = clause.body.iter().find_map(|expression| {
+                        generic_owner_access_span(expression, owners, applied_local_functions)
+                    }) {
+                        return Some(span);
+                    }
+                }
+                return None;
+            }
             if values
                 .first()
                 .and_then(SExpr::as_atom)
@@ -5650,6 +5678,30 @@ mod tests {
         assert_eq!(field_type.name, "Option");
         assert_eq!(field_type.arguments[0].name, "T");
         assert!(!field_type.arguments[0].is_application);
+    }
+
+    #[test]
+    fn parametric_escape_scan_skips_authenticated_match_patterns_but_checks_expressions() {
+        let forms = crate::reader::read(
+            "(type (Option T) (Some :T value) None)\n\
+             (bind (:Option :number) result (Option:Some 0))\n\
+             (match result ((Option:Some value) value) (Option:None 0))",
+        )
+        .expect("match source reads");
+        assert!(
+            parametric_declaration_diagnostics(&forms).is_empty(),
+            "qualified heads in match patterns are syntax, not constructor values"
+        );
+
+        let escaped = crate::reader::read(
+            "(type (Option T) (Some :T value) None)\n\
+             (console:log Option:Some)",
+        )
+        .expect("owner escape source reads");
+        assert!(
+            !parametric_declaration_diagnostics(&escaped).is_empty(),
+            "a constructor value outside an admitted checked context remains rejected"
+        );
     }
 
     #[test]

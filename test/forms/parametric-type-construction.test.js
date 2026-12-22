@@ -10,6 +10,24 @@ function assertConstructionError(source, message) {
   assertThrows(() => compileLykn(source), Error, message);
 }
 
+async function execute(compile, source) {
+  const directory = await Deno.makeTempDir({ prefix: "lykn-parametric-construction-" });
+  const outputPath = `${directory}/probe.mjs`;
+  try {
+    await Deno.writeTextFile(outputPath, compile(source));
+    const result = await new Deno.Command(Deno.execPath(), {
+      args: ["run", "--no-config", "--cached-only", "--no-prompt", outputPath],
+      cwd: directory,
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    if (result.code !== 0) throw new Error(new TextDecoder().decode(result.stderr));
+    return new TextDecoder().decode(result.stdout);
+  } finally {
+    await Deno.remove(directory, { recursive: true });
+  }
+}
+
 Deno.test("qualified generic construction accepts literals and typed bind context", () => {
   const source = `${resultType}
     (bind (:Result :number :string) success (Result:Ok 42))
@@ -114,4 +132,77 @@ Deno.test("conflicting binding and branch facts are rejected", () => {
     (bind incomplete (if true (Result:Ok 42) (Result:Err "dead")))`, "cannot infer 'Result.E'");
   assertConstructionError(`${resultType}
     (bind incomplete (cond (false (Result:Err "dead")) (:else (Result:Ok 42))))`, "cannot infer 'Result.E'");
+});
+
+Deno.test("unsupported arithmetic does not establish a generic field type", () => {
+  const source = `${optionType}
+    (bind (:Option :number) bad (Option:Some (/ 0 0)))
+    (match bad
+      ((Option:Some value) (bind :number n value) (console:log n))
+      (Option:None (console:log "none")))`;
+  assertConstructionError(source, "no admitted field fact");
+});
+
+Deno.test("an applied match result does not escape its arm as a new instance", () => {
+  assertConstructionError(`${optionType}
+    (type (Reading T) (Recorded :T grams) Missing)
+    (bind (:Reading :number) reading (Reading:Recorded 7))
+    (bind (:Option :number) result
+      (match reading
+        ((Reading:Recorded grams) (Option:Some grams))
+        (Reading:Missing Option:None)))`, "requires a direct constructor call");
+});
+
+Deno.test("writes invalidate generic payload facts before direct calls", () => {
+  const mutationCall = `${optionType}
+    (func read :args ((:Option :number) item) :returns :number :body
+      (match item
+        ((Option:Some amount) amount)
+        (Option:None 0)))
+    (bind (:Option :number) original (Option:Some 7))
+    (Object:assign original (obj :value "changed"))
+    (console:log (read original))`;
+  const argumentOrder = `${optionType}
+    (func read :args (:any ignored (:Option :number) item) :returns :number :body
+      (match item
+        ((Option:Some amount) amount)
+        (Option:None 0)))
+    (bind (:Option :number) original (Option:Some 7))
+    (console:log (read (Reflect:set original "value" "changed") original))`;
+  const laterArgumentWrite = `${optionType}
+    (func read :args ((:Option :number) item :any ignored) :returns :number :body
+      (match item
+        ((Option:Some value) value)
+        (Option:None 0)))
+    (bind (:Option :number) original (Option:Some 1))
+    (console:log (read original (Reflect:set original "value" "changed")))`;
+  const armArgumentWrite = `${optionType}
+    (func read :args (:any ignored (:Option :number) item) :returns :number :body
+      (match item
+        ((Option:Some value) value)
+        (Option:None 0)))
+    (bind (:Option :number) original (Option:Some 7))
+    (match original
+      ((Option:Some amount) (read (Reflect:set original "value" "changed") original))
+      (Option:None 0))`;
+  assertConstructionError(mutationCall, "no matching constructor instance");
+  assertConstructionError(argumentOrder, "no matching constructor instance");
+  assertConstructionError(laterArgumentWrite, "no matching constructor instance");
+  assertConstructionError(armArgumentWrite, "expects 'Option', found 'unknown'");
+});
+
+Deno.test("a shadowed match call keeps ordinary function semantics", async () => {
+  const shadowed = `${optionType}
+    (bind match (fn (:any first :any second) "shadowed"))
+    (bind (:Option :number) selected (Option:Some 1))
+    (console:log (match selected (Option:Some "argument")))`;
+  for (const compile of [lykn, compileLykn]) {
+    const output = await execute(compile, shadowed);
+    assertEquals(output, "shadowed\n");
+  }
+  assertConstructionError(`${optionType}
+    (bind (:Option :number) selected (Option:Some 1))
+    (match selected
+      ((Option:Some amount) (bind :string text amount))
+      (Option:None "empty"))`, "typed bind ':string' found 'number'");
 });

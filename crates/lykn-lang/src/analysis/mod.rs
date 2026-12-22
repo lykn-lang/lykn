@@ -321,13 +321,6 @@ fn analyze_inner(
         frozen_outer_owner,
         allow_frozen_outer_export,
     );
-    if strict_source {
-        collected.diagnostics.extend(parametric_construction::check(
-            &forms,
-            &collected.local_types,
-            &collected.lexical_owners,
-        ));
-    }
     let (observations, profile_diagnostics) = frozen_outer_owner
         .and_then(|owner_name| {
             forms.iter().enumerate().find_map(|(ordinal, _)| {
@@ -347,6 +340,13 @@ fn analyze_inner(
         })
         .unwrap_or_else(|| (match_subject::observe_forms(&forms, &collected), Vec::new()));
     collected.diagnostics.extend(profile_diagnostics);
+    if strict_source {
+        collected.diagnostics.extend(parametric_construction::check(
+            &forms,
+            &collected,
+            &observations,
+        ));
+    }
     let mut match_observations = observations.into_iter().peekable();
 
     // Phase 2: Checks + scope tracking

@@ -7,15 +7,16 @@
 use crate::{
     ast::{
         sexpr::{NameRes, SExpr},
-        surface::{SurfaceForm, TypeAnnotation, TypeReference},
+        surface::{MatchClause, Pattern, SurfaceForm, TypeAnnotation, TypeReference},
     },
     diagnostics::{Diagnostic, Severity},
     reader::source_loc::Span,
 };
 
 use super::{
-    LexicalOwners,
+    CollectedAnalysisInputs, LexicalOwners,
     local_types::{DeclarationId, GenericTypeOwner, LocalTypes, OwnerRef, ResolvedType},
+    match_subject::{MatchObservation, SubjectProof},
     type_names::BuiltinDtsType,
 };
 
@@ -41,19 +42,29 @@ enum TypeTerm {
 /// Check generic constructor calls in the native L2 C1 envelope.
 pub(super) fn check(
     forms: &[SurfaceForm],
-    local_types: &LocalTypes,
-    lexical_owners: &LexicalOwners,
+    collected: &CollectedAnalysisInputs,
+    observations: &[MatchObservation],
 ) -> Vec<Diagnostic> {
     let mut checker = Checker {
         forms,
-        local_types,
-        lexical_owners,
+        local_types: &collected.local_types,
+        lexical_owners: &collected.lexical_owners,
+        collected,
+        observations,
         diagnostics: Vec::new(),
         facts: std::collections::HashMap::new(),
+        unproved_formals: std::collections::HashSet::new(),
+        trusted_formals: std::collections::HashSet::new(),
+        trusted_formal_names: std::collections::HashSet::new(),
+        selected_arm_bindings: std::collections::HashSet::new(),
+        runtime_assertion_matches: Vec::new(),
+        checking_callable: false,
         signatures: std::collections::HashMap::new(),
+        primitive_signatures: std::collections::HashMap::new(),
+        unvalidated_call_targets: std::collections::HashSet::new(),
     };
     checker.collect_callable_signatures();
-    checker.check_callable_bodies();
+    checker.collect_unvalidated_ordinary_call_targets();
     for form in forms {
         match form {
             SurfaceForm::Bind {
@@ -94,6 +105,14 @@ pub(super) fn check(
                 checker.check_direct_call(head, args, *span);
                 checker.facts.clear();
             }
+            SurfaceForm::Match {
+                target,
+                clauses,
+                span,
+            } => {
+                checker.infer_match(target, clauses, *span, None);
+                checker.facts.clear();
+            }
             SurfaceForm::Type { .. } => {}
             _ => {
                 // Callable and nested control-flow boundaries are handled by
@@ -102,6 +121,7 @@ pub(super) fn check(
             }
         }
     }
+    checker.check_callable_bodies();
     checker.diagnostics
 }
 
@@ -109,9 +129,19 @@ struct Checker<'a> {
     forms: &'a [SurfaceForm],
     local_types: &'a LocalTypes,
     lexical_owners: &'a LexicalOwners,
+    collected: &'a CollectedAnalysisInputs,
+    observations: &'a [MatchObservation],
     diagnostics: Vec<Diagnostic>,
     facts: std::collections::HashMap<String, TypeTerm>,
+    unproved_formals: std::collections::HashSet<String>,
+    trusted_formals: std::collections::HashSet<(String, usize)>,
+    trusted_formal_names: std::collections::HashSet<String>,
+    selected_arm_bindings: std::collections::HashSet<String>,
+    runtime_assertion_matches: Vec<Span>,
+    checking_callable: bool,
     signatures: std::collections::HashMap<String, CallableSignature>,
+    primitive_signatures: std::collections::HashMap<String, Vec<TypeTerm>>,
+    unvalidated_call_targets: std::collections::HashSet<String>,
 }
 
 #[derive(Clone)]
@@ -120,7 +150,348 @@ struct CallableSignature {
     returns: Option<TypeTerm>,
 }
 
+fn collect_deferred_calls(
+    expression: &SExpr,
+    signatures: &std::collections::HashMap<String, CallableSignature>,
+    targets: &mut std::collections::HashSet<String>,
+    deferred: bool,
+) {
+    match expression {
+        SExpr::List { values, .. } => {
+            if values
+                .first()
+                .and_then(SExpr::as_form_head)
+                .is_some_and(|head| head == "quote")
+            {
+                return;
+            }
+            let deferred = deferred
+                || values
+                    .first()
+                    .and_then(SExpr::as_form_head)
+                    .is_some_and(|head| {
+                        matches!(
+                            head,
+                            "fn" | "genfn"
+                                | "lambda"
+                                | "function"
+                                | "function*"
+                                | "=>"
+                                | "kernel:function"
+                                | "kernel:function*"
+                                | "kernel:=>"
+                                | "kernel:lambda"
+                        )
+                    });
+            if deferred
+                && let Some(name) = values
+                    .first()
+                    .filter(|head| head.name_res() == NameRes::BindingRef)
+                    .and_then(SExpr::as_atom)
+                    .filter(|name| signatures.contains_key(*name))
+            {
+                targets.insert(name.to_owned());
+            }
+            for child in values {
+                collect_deferred_calls(child, signatures, targets, deferred);
+            }
+        }
+        SExpr::Cons { car, cdr, .. } => {
+            collect_deferred_calls(car, signatures, targets, deferred);
+            collect_deferred_calls(cdr, signatures, targets, deferred);
+        }
+        _ => {}
+    }
+}
+
+fn collect_surface_deferred_calls(
+    form: &SurfaceForm,
+    signatures: &std::collections::HashMap<String, CallableSignature>,
+    targets: &mut std::collections::HashSet<String>,
+) {
+    let mut scan = |expression: &SExpr, deferred| {
+        collect_deferred_calls(expression, signatures, targets, deferred);
+    };
+    match form {
+        SurfaceForm::Bind { value, .. } => scan(value, false),
+        SurfaceForm::BindGroup { bindings, .. } => {
+            for binding in bindings {
+                scan(&binding.value, false);
+            }
+        }
+        SurfaceForm::Let { bindings, body, .. } => {
+            for binding in bindings {
+                scan(&binding.value, false);
+            }
+            for expression in body {
+                scan(expression, false);
+            }
+        }
+        SurfaceForm::Func { name, clauses, .. } => {
+            let deferred = !signatures.contains_key(name);
+            for expression in clauses.iter().flat_map(|clause| &clause.body) {
+                scan(expression, deferred);
+            }
+        }
+        SurfaceForm::Genfunc { clauses, .. } => {
+            for expression in clauses.iter().flat_map(|clause| &clause.body) {
+                scan(expression, true);
+            }
+        }
+        SurfaceForm::Fn { body, .. }
+        | SurfaceForm::Genfn { body, .. }
+        | SurfaceForm::Lambda { body, .. } => {
+            for expression in body {
+                scan(expression, true);
+            }
+        }
+        SurfaceForm::Match {
+            target, clauses, ..
+        } => {
+            scan(target, false);
+            for clause in clauses {
+                if let Some(guard) = &clause.guard {
+                    scan(guard, false);
+                }
+                for expression in &clause.body {
+                    scan(expression, false);
+                }
+            }
+        }
+        SurfaceForm::Cond { clauses, .. } => {
+            for clause in clauses {
+                if let Some(test) = &clause.test {
+                    scan(test, false);
+                }
+                scan(&clause.result, false);
+            }
+        }
+        SurfaceForm::Obj { pairs, .. } => {
+            for (_, value) in pairs {
+                scan(value, false);
+            }
+        }
+        SurfaceForm::Cell { value, .. } | SurfaceForm::Express { target: value, .. } => {
+            scan(value, false)
+        }
+        SurfaceForm::Swap {
+            target,
+            func,
+            extra_args,
+            ..
+        } => {
+            scan(target, false);
+            scan(func, false);
+            for argument in extra_args {
+                scan(argument, false);
+            }
+        }
+        SurfaceForm::MultiSet { clauses, .. } => {
+            for (target, value) in clauses {
+                scan(target, false);
+                scan(value, false);
+            }
+        }
+        SurfaceForm::MultiSwap { clauses, .. } => {
+            for (target, func, arguments) in clauses {
+                scan(target, false);
+                scan(func, false);
+                for argument in arguments {
+                    scan(argument, false);
+                }
+            }
+        }
+        SurfaceForm::Reset { target, value, .. } | SurfaceForm::Set { target, value, .. } => {
+            scan(target, false);
+            scan(value, false);
+        }
+        SurfaceForm::SetSymbol {
+            obj, key, value, ..
+        } => {
+            scan(obj, false);
+            scan(key, false);
+            scan(value, false);
+        }
+        SurfaceForm::ThreadFirst { initial, steps, .. }
+        | SurfaceForm::ThreadLast { initial, steps, .. }
+        | SurfaceForm::SomeThreadFirst { initial, steps, .. }
+        | SurfaceForm::SomeThreadLast { initial, steps, .. } => {
+            scan(initial, false);
+            for step in steps {
+                match step {
+                    crate::ast::surface::ThreadingStep::Bare(expression) => scan(expression, false),
+                    crate::ast::surface::ThreadingStep::Call(arguments) => {
+                        for argument in arguments {
+                            scan(argument, false);
+                        }
+                    }
+                }
+            }
+        }
+        SurfaceForm::IfLet {
+            expr,
+            then_body,
+            else_body,
+            ..
+        } => {
+            scan(expr, false);
+            scan(then_body, false);
+            if let Some(else_body) = else_body {
+                scan(else_body, false);
+            }
+        }
+        SurfaceForm::WhenLet { expr, body, .. } => {
+            scan(expr, false);
+            for expression in body {
+                scan(expression, false);
+            }
+        }
+        SurfaceForm::Class {
+            superclass,
+            members,
+            ..
+        }
+        | SurfaceForm::ClassExpr {
+            superclass,
+            members,
+            ..
+        } => {
+            scan(superclass, false);
+            for member in members {
+                match member {
+                    crate::ast::surface::ClassMemberForm::Method { body, .. } => {
+                        for expression in body {
+                            scan(expression, true);
+                        }
+                    }
+                    crate::ast::surface::ClassMemberForm::Field { init, .. } => {
+                        if let Some(expression) = init {
+                            scan(expression, false);
+                        }
+                    }
+                    crate::ast::surface::ClassMemberForm::Raw(expression) => {
+                        scan(expression, false)
+                    }
+                }
+            }
+        }
+        SurfaceForm::FunctionCall { head, args, .. } => {
+            scan(head, false);
+            for argument in args {
+                scan(argument, false);
+            }
+        }
+        SurfaceForm::Do { body, .. } => {
+            for expression in body {
+                scan(expression, false);
+            }
+        }
+        SurfaceForm::KernelPassthrough { raw, .. } => scan(raw, false),
+        SurfaceForm::Async { inner, .. } => {
+            collect_surface_deferred_calls(inner, signatures, targets)
+        }
+        SurfaceForm::Export {
+            inner, extra_args, ..
+        } => {
+            for argument in extra_args {
+                scan(argument, false);
+            }
+            collect_surface_deferred_calls(inner, signatures, targets);
+        }
+        SurfaceForm::Conj { arr, value, .. } => {
+            scan(arr, false);
+            scan(value, false);
+        }
+        SurfaceForm::Assoc { obj, pairs, .. } => {
+            scan(obj, false);
+            for (_, value) in pairs {
+                scan(value, false);
+            }
+        }
+        SurfaceForm::Eq { args, .. }
+        | SurfaceForm::And { args, .. }
+        | SurfaceForm::Or { args, .. } => {
+            for argument in args {
+                scan(argument, false);
+            }
+        }
+        SurfaceForm::NotEq { left, right, .. } => {
+            scan(left, false);
+            scan(right, false);
+        }
+        SurfaceForm::Not { operand, .. } => scan(operand, false),
+        _ => {}
+    }
+}
+
 impl Checker<'_> {
+    fn clear_invalidated_facts(&mut self) {
+        let frozen = self
+            .facts
+            .iter()
+            .filter(|(_, term)| self.is_stable_frozen_primitive_instance(term))
+            .map(|(name, term)| (name.clone(), term.clone()))
+            .collect();
+        self.facts = frozen;
+        self.selected_arm_bindings.clear();
+    }
+
+    fn clear_invalidated_facts_after(&mut self, expression: &SExpr) {
+        let Some(values) = expression.as_list() else {
+            self.facts.clear();
+            return;
+        };
+        let writer = values.first();
+        let target = writer
+            .filter(|head| {
+                head.as_atom() == Some("Reflect:set")
+                    && head.name_res() != NameRes::BindingRef
+                    && head.qualified_call_id().is_some()
+            })
+            .and_then(|_| values.get(1))
+            .and_then(SExpr::as_atom);
+        let property_is_static = matches!(values.get(2), Some(SExpr::String { .. }));
+        let replacement_is_scalar = matches!(
+            values.get(3),
+            Some(SExpr::String { .. } | SExpr::Number { .. } | SExpr::Bool { .. })
+        );
+        if target.is_some_and(|name| {
+            property_is_static
+                && replacement_is_scalar
+                && self
+                    .facts
+                    .get(name)
+                    .is_some_and(|term| self.is_stable_frozen_primitive_instance(term))
+        }) {
+            self.clear_invalidated_facts();
+        } else {
+            self.facts.clear();
+        }
+    }
+
+    fn is_stable_frozen_primitive_instance(&self, term: &TypeTerm) -> bool {
+        let TypeTerm::Application { owner, arguments } = term else {
+            return false;
+        };
+        let Some(ordinal) = self
+            .generic_owner_by_id(owner)
+            .and_then(|generic| self.local_types.owner_source_ordinal(&generic.owner))
+        else {
+            return false;
+        };
+        if !self.local_types.is_frozen_outer_at(ordinal) {
+            return false;
+        }
+        arguments.iter().all(|argument| {
+            matches!(
+                argument,
+                TypeTerm::Builtin(
+                    BuiltinDtsType::Number | BuiltinDtsType::String | BuiltinDtsType::Boolean
+                )
+            )
+        })
+    }
+
     fn collect_callable_signatures(&mut self) {
         let mut candidates = Vec::new();
         for form in self.forms {
@@ -144,6 +515,37 @@ impl Checker<'_> {
                         })
                 });
                 if !has_application {
+                    if clauses.len() == 1
+                        && clauses[0].args.iter().all(|shape| {
+                            matches!(shape, crate::ast::surface::ParamShape::Simple(parameter)
+                            if BuiltinDtsType::parse(&parameter.type_ann.name).is_some())
+                        })
+                        && clauses[0].args.iter().any(|shape| {
+                            matches!(shape, crate::ast::surface::ParamShape::Simple(parameter)
+                            if matches!(BuiltinDtsType::parse(&parameter.type_ann.name), Some(BuiltinDtsType::Number | BuiltinDtsType::String | BuiltinDtsType::Boolean)))
+                        })
+                    {
+                        let arguments = clauses[0]
+                            .args
+                            .iter()
+                            .filter_map(|shape| match shape {
+                                crate::ast::surface::ParamShape::Simple(parameter) => {
+                                    BuiltinDtsType::parse(&parameter.type_ann.name)
+                                        .map(TypeTerm::Builtin)
+                                }
+                                _ => None,
+                            })
+                            .collect::<Vec<_>>();
+                        if self
+                            .forms
+                            .iter()
+                            .filter(|form| matches!(form, SurfaceForm::Func { name: other, .. } if other == name))
+                            .count()
+                            == 1
+                        {
+                            self.primitive_signatures.insert(name.clone(), arguments);
+                        }
+                    }
                     continue;
                 }
                 if clauses.len() != 1
@@ -194,15 +596,19 @@ impl Checker<'_> {
                         .type_ann
                         .application
                         .as_deref()
-                        .and_then(|reference| self.resolve_type_reference(reference)),
+                        .and_then(|reference| self.resolve_type_reference(reference))
+                        .or_else(|| {
+                            (parameter.type_ann.application.is_none())
+                                .then(|| self.resolve_annotation(&parameter.type_ann))
+                                .flatten()
+                        }),
                     _ => None,
                 })
                 .collect::<Vec<_>>();
             let returns = clause
                 .returns
                 .as_ref()
-                .and_then(|ann| ann.application.as_deref())
-                .and_then(|reference| self.resolve_type_reference(reference));
+                .and_then(|ann| self.resolve_annotation(ann));
             let arguments_valid =
                 clause
                     .args
@@ -227,6 +633,16 @@ impl Checker<'_> {
         }
     }
 
+    fn collect_unvalidated_ordinary_call_targets(&mut self) {
+        for form in self.forms {
+            collect_surface_deferred_calls(
+                form,
+                &self.signatures,
+                &mut self.unvalidated_call_targets,
+            );
+        }
+    }
+
     fn check_callable_bodies(&mut self) {
         let functions = self
             .forms
@@ -247,16 +663,26 @@ impl Checker<'_> {
                 .cloned()
                 .expect("collected signature");
             self.facts.clear();
-            for (shape, expected) in clause.args.iter().zip(&signature.arguments) {
+            self.unproved_formals.clear();
+            self.trusted_formal_names.clear();
+            self.checking_callable = true;
+            for (index, (shape, expected)) in
+                clause.args.iter().zip(&signature.arguments).enumerate()
+            {
                 if let (crate::ast::surface::ParamShape::Simple(parameter), Some(expected)) =
                     (shape, expected)
                 {
                     self.facts.insert(parameter.name.clone(), expected.clone());
+                    if !self.trusted_formals.contains(&(name.clone(), index)) {
+                        self.unproved_formals.insert(parameter.name.clone());
+                    } else {
+                        self.trusted_formal_names.insert(parameter.name.clone());
+                    }
                 }
             }
             for (index, expression) in clause.body.iter().enumerate() {
                 if let Some(expected) = signature.returns.as_ref() {
-                    self.check_explicit_returns(expression, expected);
+                    self.check_explicit_returns_ordered(expression, expected);
                     if index + 1 == clause.body.len()
                         && !is_return_expression(expression)
                         && normal_outcome(expression)
@@ -269,14 +695,15 @@ impl Checker<'_> {
                     self.check_expr(expression, None);
                 }
                 if self.has_opaque_call(expression) {
-                    self.facts.clear();
+                    self.clear_invalidated_facts_after(expression);
                 }
             }
             self.facts.clear();
+            self.checking_callable = false;
         }
     }
 
-    fn check_explicit_returns(&mut self, expression: &SExpr, expected: &TypeTerm) {
+    fn check_explicit_returns_ordered(&mut self, expression: &SExpr, expected: &TypeTerm) {
         match expression {
             SExpr::List { values, .. } => {
                 if is_return_expression(expression) {
@@ -285,13 +712,27 @@ impl Checker<'_> {
                     }
                     return;
                 }
+                if values.first().and_then(SExpr::as_form_head) == Some("do") {
+                    for child in values.iter().skip(1) {
+                        if crate::classifier::classify_nested_statement(child)
+                            .is_some_and(|form| matches!(form, SurfaceForm::Bind { .. }))
+                        {
+                            self.check_expr(child, None);
+                        }
+                        self.check_explicit_returns_ordered(child, expected);
+                        if self.has_opaque_call(child) {
+                            self.clear_invalidated_facts_after(child);
+                        }
+                    }
+                    return;
+                }
                 for child in values {
-                    self.check_explicit_returns(child, expected);
+                    self.check_explicit_returns_ordered(child, expected);
                 }
             }
             SExpr::Cons { car, cdr, .. } => {
-                self.check_explicit_returns(car, expected);
-                self.check_explicit_returns(cdr, expected);
+                self.check_explicit_returns_ordered(car, expected);
+                self.check_explicit_returns_ordered(cdr, expected);
             }
             _ => {}
         }
@@ -299,8 +740,15 @@ impl Checker<'_> {
 
     fn check_expected_return(&mut self, expression: &SExpr, expected: &TypeTerm) {
         let diagnostic_count = self.diagnostics.len();
-        if self.infer_expr(expression, Some(expected)).is_none()
-            && self.diagnostics.len() == diagnostic_count
+        let actual = self.infer_expr(expression, Some(expected));
+        let runtime_asserted_match = self
+            .runtime_assertion_matches
+            .iter()
+            .position(|span| *span == expression.span())
+            .is_some();
+        self.runtime_assertion_matches
+            .retain(|span| *span != expression.span());
+        if actual.is_none() && !runtime_asserted_match && self.diagnostics.len() == diagnostic_count
         {
             self.diagnostics.push(diagnostic(
                 format!(
@@ -433,6 +881,7 @@ impl Checker<'_> {
         let actual = self.infer_expr(value, expected.as_ref());
         if self.diagnostics.len() == diagnostic_count
             && let (Some(expected), None) = (expected.as_ref(), actual.as_ref())
+            && (is_parametric_term(expected) || self.contains_observed_qualified_match(value))
         {
             self.diagnostics.push(diagnostic(
                 format!("typed bind expects {}, but its initializer has no checked construction evidence", self.term_name(expected)),
@@ -451,16 +900,29 @@ impl Checker<'_> {
         };
         let crosses_opaque_call = self.has_opaque_call(value);
         if crosses_opaque_call {
-            self.facts.clear();
+            self.clear_invalidated_facts_after(value);
         }
         if let Some(actual) = actual.filter(|term| self.is_complete(term)) {
-            self.facts.insert(name, actual);
+            self.unproved_formals.remove(&name);
+            self.facts.insert(name.clone(), actual);
+            if value
+                .as_atom()
+                .is_some_and(|source_name| self.selected_arm_bindings.contains(source_name))
+            {
+                self.selected_arm_bindings.insert(name);
+            }
         }
     }
 
     fn resolve_annotation(&mut self, ann: &TypeAnnotation) -> Option<TypeTerm> {
         if let Some(application) = ann.application.as_deref() {
             return self.resolve_type_reference(application);
+        }
+        if let Some(builtin) = BuiltinDtsType::parse(&ann.name) {
+            return Some(TypeTerm::Builtin(builtin));
+        }
+        if let Some(owner) = self.owner_named(&ann.name) {
+            return Some(TypeTerm::Nominal(owner.declaration));
         }
         if let Some(generic) = self.generic_owner_named(&ann.name) {
             self.diagnostics.push(diagnostic(
@@ -553,6 +1015,197 @@ impl Checker<'_> {
         let _ = self.infer_expr(expr, expected);
     }
 
+    fn infer_match(
+        &mut self,
+        target: &SExpr,
+        clauses: &[MatchClause],
+        span: Span,
+        expected: Option<&TypeTerm>,
+    ) -> Option<TypeTerm> {
+        let occurrence_ids = clauses
+            .iter()
+            .map(|clause| match &clause.pattern {
+                Pattern::QualifiedConstructor { occurrence, .. } => *occurrence,
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        let observed = self.observations.iter().find(|observation| {
+            observation.pattern_occurrences == occurrence_ids
+                && matches!(observation.proof, SubjectProof::Proven { .. })
+        });
+        let subject_term = self.infer_expr(target, None);
+        let formal_observation = if observed.is_none()
+            && target
+                .as_atom()
+                .is_some_and(|name| self.trusted_formal_names.contains(name))
+        {
+            let TypeTerm::Application { owner, .. } = subject_term.as_ref()? else {
+                return None;
+            };
+            let generic = self.generic_owner_by_id(owner)?;
+            let form = SurfaceForm::Match {
+                target: target.clone(),
+                clauses: clauses.to_vec(),
+                span,
+            };
+            super::match_subject::observe_checked_formal_match(
+                &form,
+                &generic.owner,
+                self.forms,
+                self.collected,
+            )
+        } else {
+            None
+        };
+        let observation = observed.or(formal_observation.as_ref());
+        let Some(observation) = observation else {
+            for clause in clauses {
+                for expression in &clause.body {
+                    self.check_expr(expression, None);
+                }
+            }
+            return None;
+        };
+        if let Some(formal_observation) = formal_observation.as_ref() {
+            self.diagnostics
+                .extend(formal_observation.pending_diagnostics.clone());
+        }
+        if !observation.missing.is_empty() || observation.wrong_owner.is_some() {
+            return None;
+        }
+        let SubjectProof::Proven { owner, .. } = &observation.proof else {
+            return None;
+        };
+        let Some(TypeTerm::Application {
+            owner: applied_owner,
+            arguments,
+        }) = subject_term
+        else {
+            return None;
+        };
+        if applied_owner != owner.declaration
+            || arguments.iter().any(|argument| !self.is_complete(argument))
+        {
+            return None;
+        }
+        if target
+            .as_atom()
+            .is_some_and(|name| self.unproved_formals.contains(name))
+        {
+            return None;
+        }
+
+        let generic = self.generic_owner_for(owner).cloned()?;
+        let instantiated_arguments = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+        let saved_facts = self.facts.clone();
+        let saved_selected_arm_bindings = self.selected_arm_bindings.clone();
+        let mut joined = None;
+        let mut invalidates_after_match = false;
+        let mut unproved_normal_arm = false;
+        let mut unknown_normal_result = false;
+        let mut unknown_results_are_arithmetic = true;
+        for clause in clauses {
+            let Pattern::QualifiedConstructor {
+                occurrence: Some(occurrence),
+                bindings,
+                ..
+            } = &clause.pattern
+            else {
+                self.facts = saved_facts.clone();
+                self.selected_arm_bindings = saved_selected_arm_bindings.clone();
+                for expression in &clause.body {
+                    unproved_normal_arm |= normal_outcome(expression);
+                    self.check_expr(expression, None);
+                    invalidates_after_match |= self.has_opaque_call(expression);
+                }
+                continue;
+            };
+            let Some(case) = self.lexical_owners.qualified_pattern_case(*occurrence) else {
+                continue;
+            };
+            if case.owner != *owner {
+                continue;
+            }
+            let Some(case_name) = self.local_types.case_name(case, self.forms) else {
+                continue;
+            };
+            self.facts = saved_facts.clone();
+            self.selected_arm_bindings = saved_selected_arm_bindings.clone();
+            for (index, binding) in bindings.iter().enumerate() {
+                let Pattern::Binding { name, .. } = binding else {
+                    continue;
+                };
+                let Some(field_name) = self
+                    .local_types
+                    .case_field_names(case, self.forms)
+                    .and_then(|names| names.get(index).cloned())
+                else {
+                    continue;
+                };
+                let Some(field) = generic
+                    .fields
+                    .iter()
+                    .find(|field| field.constructor == case_name && field.field == field_name)
+                else {
+                    continue;
+                };
+                if let Some(term) =
+                    self.instantiate_field(&field.ty, &generic, &instantiated_arguments)
+                    && self.is_complete(&term)
+                {
+                    self.facts.insert(name.clone(), term);
+                    self.selected_arm_bindings.insert(name.clone());
+                }
+            }
+            if let Some(guard) = &clause.guard {
+                self.check_expr(guard, None);
+            }
+            for (index, expression) in clause.body.iter().enumerate() {
+                let result = if index + 1 == clause.body.len() && normal_outcome(expression) {
+                    self.infer_expr(expression, expected)
+                } else {
+                    self.check_expr(expression, None);
+                    None
+                };
+                if index + 1 == clause.body.len() && normal_outcome(expression) && result.is_none()
+                {
+                    unknown_normal_result = true;
+                    unknown_results_are_arithmetic &= is_numeric_operation(expression);
+                }
+                if self.has_opaque_call(expression) {
+                    invalidates_after_match = true;
+                    self.clear_invalidated_facts_after(expression);
+                }
+                if let Some(result) = result {
+                    if let Some(previous) = &joined {
+                        joined = merge_type_terms(previous, &result);
+                    } else {
+                        joined = Some(result);
+                    }
+                }
+            }
+        }
+        if invalidates_after_match {
+            self.clear_invalidated_facts();
+            self.selected_arm_bindings.clear();
+        } else {
+            self.facts = saved_facts;
+            self.selected_arm_bindings = saved_selected_arm_bindings;
+        }
+        if unproved_normal_arm || unknown_normal_result {
+            if !unproved_normal_arm
+                && unknown_normal_result
+                && unknown_results_are_arithmetic
+                && expected == Some(&TypeTerm::Builtin(BuiltinDtsType::Number))
+            {
+                self.runtime_assertion_matches.push(span);
+            }
+            return None;
+        }
+        let _ = (span, expected);
+        joined.filter(|term| !matches!(term, TypeTerm::Application { .. }))
+    }
+
     fn check_direct_call(&mut self, head: &SExpr, actuals: &[SExpr], span: Span) {
         let Some(name) = head
             .as_atom()
@@ -564,6 +1217,22 @@ impl Checker<'_> {
             return;
         };
         let Some(signature) = self.signatures.get(name).cloned() else {
+            if let Some(arguments) = self.primitive_signatures.get(name).cloned() {
+                for (argument, expected) in actuals.iter().zip(arguments) {
+                    if argument
+                        .as_atom()
+                        .is_some_and(|binding| self.selected_arm_bindings.contains(binding))
+                    {
+                        let _ = self.infer_expr(argument, Some(&expected));
+                    } else {
+                        self.check_expr(argument, None);
+                    }
+                    if self.has_opaque_call(argument) {
+                        self.clear_invalidated_facts_after(argument);
+                    }
+                }
+                return;
+            }
             for actual in actuals {
                 self.check_expr(actual, None);
             }
@@ -581,8 +1250,29 @@ impl Checker<'_> {
             ));
             return;
         }
-        for (argument, expected) in actuals.iter().zip(signature.arguments) {
+        let mut trusted_candidates = Vec::new();
+        for (index, (argument, expected)) in actuals.iter().zip(signature.arguments).enumerate() {
+            let argument_has_effect = self.has_opaque_call(argument);
+            if argument_has_effect {
+                for (_, frozen, _, previous_span) in &trusted_candidates {
+                    if !frozen {
+                        self.diagnostics.push(diagnostic(
+                            format!(
+                                "argument to `{name}` is mutated by a later argument before callee entry"
+                            ),
+                            *previous_span,
+                            None,
+                        ));
+                    }
+                }
+                trusted_candidates.retain(|(_, frozen, _, _)| *frozen);
+                self.clear_invalidated_facts_after(argument);
+            }
             if let Some(expected) = expected {
+                if expected == TypeTerm::Builtin(BuiltinDtsType::Any) {
+                    self.check_expr(argument, None);
+                    continue;
+                }
                 let before = self.diagnostics.len();
                 let actual = self.infer_expr(argument, Some(&expected));
                 if actual.is_none() && self.diagnostics.len() == before {
@@ -594,9 +1284,31 @@ impl Checker<'_> {
                         argument.span(),
                         None,
                     ));
+                } else if let Some(actual) = actual {
+                    let unproved_formal = argument
+                        .as_atom()
+                        .is_some_and(|binding| self.unproved_formals.contains(binding));
+                    if is_parametric_term(&expected) {
+                        trusted_candidates.push((
+                            index,
+                            self.is_stable_frozen_primitive_instance(&actual),
+                            !unproved_formal,
+                            argument.span(),
+                        ));
+                    }
                 }
             } else {
                 self.check_expr(argument, None);
+            }
+            if !argument_has_effect && self.has_opaque_call(argument) {
+                self.clear_invalidated_facts_after(argument);
+            }
+        }
+        if !self.checking_callable {
+            for (index, _, may_seed_formal, _) in trusted_candidates {
+                if may_seed_formal && !self.unvalidated_call_targets.contains(name) {
+                    self.trusted_formals.insert((name.to_owned(), index));
+                }
             }
         }
     }
@@ -608,13 +1320,40 @@ impl Checker<'_> {
         if let Some(values) = expr.as_list()
             && let Some(head) = values.first()
             && head.name_res() == NameRes::BindingRef
-            && self
+            && (self
                 .signatures
                 .contains_key(head.as_atom().unwrap_or_default())
+                || (head
+                    .as_atom()
+                    .is_some_and(|name| self.primitive_signatures.contains_key(name))
+                    && values.iter().skip(1).any(|argument| {
+                        argument
+                            .as_atom()
+                            .is_some_and(|name| self.selected_arm_bindings.contains(name))
+                    })))
         {
             self.check_direct_call(head, &values[1..], expr.span());
             // C3 checks the signature boundary but intentionally does not
             // promote the function result to a constructor producer fact.
+            return None;
+        }
+        if let Some(form) = crate::classifier::classify_nested_statement(expr)
+            && let SurfaceForm::Match {
+                target,
+                clauses,
+                span,
+            } = form
+        {
+            return self.infer_match(&target, &clauses, span, expected);
+        }
+        if let Some(SurfaceForm::Bind {
+            name,
+            type_ann,
+            value,
+            ..
+        }) = crate::classifier::classify_nested_statement(expr)
+        {
+            self.check_initializer(&name, &value, type_ann.as_ref());
             return None;
         }
         if let Some(term) = self.literal_type(expr).map(TypeTerm::Builtin) {
@@ -643,11 +1382,12 @@ impl Checker<'_> {
         match values.first().and_then(SExpr::as_form_head) {
             Some("if" | "?") => self.infer_if(values, expected, expr.span()),
             Some("cond") => self.infer_cond(values, expected, expr.span()),
+            Some("match") => None,
             Some("do") => {
                 for expression in values.iter().skip(1).take(values.len().saturating_sub(2)) {
                     self.check_expr(expression, None);
                     if self.has_opaque_call(expression) {
-                        self.facts.clear();
+                        self.clear_invalidated_facts_after(expression);
                     }
                 }
                 values
@@ -987,6 +1727,37 @@ impl Checker<'_> {
         }
     }
 
+    fn contains_observed_qualified_match(&self, expr: &SExpr) -> bool {
+        if let Some(SurfaceForm::Match { clauses, span, .. }) =
+            crate::classifier::classify_nested_statement(expr)
+        {
+            let occurrences = clauses
+                .iter()
+                .map(|clause| match &clause.pattern {
+                    Pattern::QualifiedConstructor { occurrence, .. } => *occurrence,
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            if occurrences.iter().any(Option::is_some)
+                && self.observations.iter().any(|observation| {
+                    observation.span == span && observation.pattern_occurrences == occurrences
+                })
+            {
+                return true;
+            }
+        }
+        match expr {
+            SExpr::List { values, .. } => values
+                .iter()
+                .any(|value| self.contains_observed_qualified_match(value)),
+            SExpr::Cons { car, cdr, .. } => {
+                self.contains_observed_qualified_match(car)
+                    || self.contains_observed_qualified_match(cdr)
+            }
+            _ => false,
+        }
+    }
+
     fn is_complete(&self, term: &TypeTerm) -> bool {
         match term {
             TypeTerm::PartialApplication { .. } | TypeTerm::Parameter { .. } => false,
@@ -1061,9 +1832,28 @@ impl Checker<'_> {
                     .any(|argument| self.has_opaque_call(argument));
             }
             match values.first().and_then(SExpr::as_form_head) {
+                Some("match") => {
+                    if let Some(SurfaceForm::Match {
+                        target, clauses, ..
+                    }) = crate::classifier::classify_nested_statement(expr)
+                    {
+                        return self.has_opaque_call(&target)
+                            || clauses.iter().any(|clause| {
+                                clause
+                                    .guard
+                                    .as_ref()
+                                    .is_some_and(|guard| self.has_opaque_call(guard))
+                                    || clause.body.iter().any(|body| self.has_opaque_call(body))
+                            });
+                    }
+                    true
+                }
+                Some("bind") => values
+                    .last()
+                    .is_some_and(|value| self.has_opaque_call(value)),
                 Some(
                     "if" | "cond" | "do" | "throw" | "return" | "obj" | "object" | "array"
-                    | "quote",
+                    | "quote" | "+" | "-" | "*" | "/" | "%" | "**",
                 ) => values
                     .iter()
                     .skip(1)
@@ -1206,6 +1996,13 @@ fn is_return_expression(expr: &SExpr) -> bool {
         .and_then(|values| values.first())
         .and_then(SExpr::as_form_head)
         == Some("return")
+}
+
+fn is_numeric_operation(expr: &SExpr) -> bool {
+    expr.as_list()
+        .and_then(|values| values.first())
+        .and_then(SExpr::as_form_head)
+        .is_some_and(|head| matches!(head, "+" | "-" | "*" | "/" | "%" | "**"))
 }
 
 fn expression_defines_name(expr: &SExpr, name: &str) -> bool {
@@ -1552,6 +2349,368 @@ mod tests {
         let failure = analyze(&format!("{OPTION}(bind (:Option :number) wrong 42)"))
             .expect_err("a typed application does not make a primitive an Option");
         assert!(failure.to_string().contains("Option"));
+    }
+
+    #[test]
+    fn test_applied_match_projects_arm_payload_and_checks_typed_sink() {
+        analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind (:Result :string :number) text-result (Result:Err 7))\n\
+             (bind :number grams\n\
+               (match result\n\
+                 ((Result:Ok value) value)\n\
+                 ((Result:Err reason) 0)))\n\
+             (bind :string failure\n\
+               (match text-result\n\
+                 ((Result:Ok value) value)\n\
+                 ((Result:Err reason) \"failed\")))",
+        )
+        .expect("qualified arms expose the payload selected by the complete local instance");
+
+        let failure = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind :string wrong\n\
+               (match result\n\
+                 ((Result:Ok value) value)\n\
+                 ((Result:Err reason) reason)))",
+        )
+        .expect_err("a number payload cannot initialize a string sink");
+        assert!(failure.to_string().contains(":number"), "{failure}");
+
+        let incomplete = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind :number grams (match result ((Result:Ok value) value)))",
+        )
+        .expect_err("a proved applied subject still requires its full family");
+        assert!(incomplete.to_string().contains("Err"), "{incomplete}");
+
+        let arithmetic_payload = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (bind (:Option :number) bad (Option:Some (/ 0 0)))\n\
+             (match bad\n\
+               ((Option:Some value) (bind :number n value) (console:log n))\n\
+               (Option:None (console:log \"none\")))",
+        )
+        .expect_err("an arithmetic expression cannot establish a concrete Option payload");
+        assert!(
+            arithmetic_payload
+                .to_string()
+                .contains("cannot establish the payload type"),
+            "{arithmetic_payload}"
+        );
+
+        let deferred_result = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (bind (:Option :number) first (Option:Some 1))\n\
+             (bind (:Option :number) joined\n\
+               (match first\n\
+                 ((Option:Some _) (Option:Some 2))\n\
+                 (Option:None Option:None)))",
+        )
+        .expect_err("an applied match result cannot flow into a typed bind in this slice");
+        assert!(
+            deferred_result
+                .to_string()
+                .contains("no checked construction evidence"),
+            "{deferred_result}"
+        );
+    }
+
+    #[test]
+    fn test_applied_match_does_not_project_from_unproved_formal_or_after_write() {
+        let formal = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func read :args ((:Result :number :string) result) :returns :number :body\n\
+               (match result\n\
+                 ((Result:Ok value) value)\n\
+                 ((Result:Err reason) 0)))",
+        )
+        .expect_err("a formal annotation alone does not prove a current erased payload");
+        assert!(
+            formal
+                .to_string()
+                .contains("no checked construction evidence"),
+            "{formal}"
+        );
+
+        let changed = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind :number value\n\
+               (do\n\
+                 (Reflect:set result \"value\" \"changed\")\n\
+                 (match result\n\
+                   ((Result:Ok payload) payload)\n\
+                   ((Result:Err reason) 0))))",
+        )
+        .expect_err("an actual writable payload replacement invalidates concrete field proof");
+        assert!(
+            changed
+                .to_string()
+                .contains("no checked construction evidence"),
+            "{changed}"
+        );
+
+        let stale_after_arm = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind code\n\
+               (match result\n\
+                 ((Result:Ok payload) (do (Reflect:set result \"value\" \"changed\") 0))\n\
+                 ((Result:Err reason) 0)))\n\
+             (bind (:Result :number :string) reused result)",
+        )
+        .expect_err("an effect in any normal arm invalidates the outer instance fact");
+        assert!(
+            stale_after_arm
+                .to_string()
+                .contains("no checked construction evidence"),
+            "{stale_after_arm}"
+        );
+
+        let unproved_fallback = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind :number value\n\
+               (match result\n\
+                 ((Result:Ok payload) payload)\n\
+                 ((Result:Err reason) 0)\n\
+                 (_ 1)))",
+        )
+        .expect_err("a dynamic fallback cannot supply a proved result type");
+        assert!(
+            unproved_fallback
+                .to_string()
+                .contains("no checked construction evidence"),
+            "{unproved_fallback}"
+        );
+    }
+
+    #[test]
+    fn test_checked_direct_call_admits_applied_formal_match_tail_and_explicit_return() {
+        for body in [
+            "(match result\n\
+               ((Result:Ok value) (* value 2))\n\
+               ((Result:Err reason) 0))",
+            "(do (return (match result\n\
+               ((Result:Ok value) (* value 2))\n\
+               ((Result:Err reason) 0))))",
+        ] {
+            analyze(&format!(
+                "(type (Result T E) (Ok :T value) (Err :E error))\n\
+                 (func read :args ((:Result :number :string) result) :returns :number :body {body})\n\
+                 (bind answer (read (Result:Ok 0)))"
+            ))
+            .expect("a checked direct local caller authenticates the applied formal");
+        }
+
+        let incomplete = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func read :args ((:Result :number :string) result) :returns :number :body\n\
+               (match result ((Result:Ok value) value)))\n\
+             (bind answer (read (Result:Ok 0)))",
+        )
+        .expect_err("a checked formal still requires the owner's complete family");
+        assert!(incomplete.to_string().contains("Err"), "{incomplete}");
+
+        let ordinary_forwarding = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (func read :args ((:Option :number) item) :returns :number :body\n\
+               (match item ((Option:Some value) value) (Option:None 0)))\n\
+             (func forward :args (:any item) :body (read item))\n\
+             (console:log (read (Option:Some 8)))\n\
+             (bind (:Option :number) original (Option:Some 1))\n\
+             (Reflect:set original \"value\" \"changed\")\n\
+             (console:log (forward original))",
+        )
+        .expect_err("an unvalidated ordinary forwarding call prevents formal-entry proof");
+        assert!(
+            ordinary_forwarding
+                .to_string()
+                .contains("function return has no checked construction evidence"),
+            "{ordinary_forwarding}"
+        );
+
+        let lambda_forwarding = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (func read :args ((:Option :number) item) :returns :number :body\n\
+               (match item ((Option:Some value) value) (Option:None 0)))\n\
+             (bind (:Option :number) item (Option:Some 1))\n\
+             (bind forward (fn (:any item) (read item)))\n\
+             (console:log (read (Option:Some 8)))\n\
+             (Reflect:set item \"value\" \"changed\")\n\
+             (console:log (forward item))",
+        )
+        .expect_err("a deferred top-level lambda call blocks applied-formal inference");
+        assert!(
+            lambda_forwarding
+                .to_string()
+                .contains("function return has no checked construction evidence"),
+            "{lambda_forwarding}"
+        );
+
+        let later_write = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func read :args ((:Result :number :string) item :any ignored) :returns :number :body\n\
+               (match item ((Result:Ok amount) amount) ((Result:Err reason) 0)))\n\
+             (bind (:Result :number :string) safe-item (Result:Ok 3))\n\
+             (bind safe (read safe-item 0))\n\
+             (bind (:Result :number :string) original (Result:Ok 7))\n\
+             (console:log (read original (Reflect:set original \"value\" \"changed\")))",
+        )
+        .expect_err("a later argument write invalidates an earlier mutable applied actual");
+        assert!(
+            later_write
+                .to_string()
+                .contains("mutated by a later argument before callee entry"),
+            "{later_write}"
+        );
+
+        let callable_later_write = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func read :args ((:Result :number :string) item :any ignored) :returns :number :body\n\
+               (match item ((Result:Ok amount) amount) ((Result:Err reason) 0)))\n\
+             (func wrapper :args ((:Result :number :string) source) :returns :number :body\n\
+               (do\n\
+                 (bind (:Result :number :string) local (Result:Ok 7))\n\
+                 (read local (Reflect:set local \"value\" \"changed\"))\n\
+                 0))\n\
+             (bind (:Result :number :string) safe-item (Result:Ok 3))\n\
+             (bind safe (read safe-item 0))\n\
+             (bind (:Result :number :string) caller-input (Result:Ok 0))\n\
+             (bind answer (wrapper caller-input))",
+        )
+        .expect_err("call-entry invalidation is enforced inside callable bodies too");
+        assert!(
+            callable_later_write
+                .to_string()
+                .contains("argument to `read` has no checked construction evidence"),
+            "{callable_later_write}"
+        );
+
+        analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func read :args ((:Result :number :string) item :any ignored) :returns :number :body\n\
+               (match item ((Result:Ok amount) amount) ((Result:Err reason) 0)))\n\
+             (bind (:Result :number :string) original (Result:Ok 7))\n\
+             (bind :number output (read original 0))",
+        )
+        .expect("an ordinary typed bind retains the call's runtime primitive check");
+
+        analyze(
+            "(func echo :args (:number value) :returns :number :body value)\n\
+             (console:log (echo \"ordinary\"))",
+        )
+        .expect("ordinary primitive calls retain their prior runtime assertion path");
+
+        let argument_order = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (func read :args (:any ignored (:Option :number) item) :returns :number :body\n\
+               (match item ((Option:Some amount) amount) (Option:None 0)))\n\
+             (bind (:Option :number) original (Option:Some 7))\n\
+             (console:log (read (Reflect:set original \"value\" \"changed\") original))",
+        )
+        .expect_err("earlier actual evaluation invalidates facts before later actuals");
+        assert!(
+            argument_order
+                .to_string()
+                .contains("no checked construction evidence"),
+            "{argument_order}"
+        );
+    }
+
+    #[test]
+    fn test_primitive_call_consumers_check_projected_payload_without_return_inference() {
+        analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func number-sink :args (:number input) :returns :number :body input)\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind :number answer\n\
+               (match result\n\
+                 ((Result:Ok value) (do (number-sink value) 0))\n\
+                 ((Result:Err reason) 0)))",
+        )
+        .expect("a projected numeric payload satisfies a direct primitive consumer");
+
+        let failure = analyze(
+            "(type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func number-sink :args (:number input) :returns :number :body input)\n\
+             (bind (:Result :number :string) result (Result:Ok 0))\n\
+             (bind :number answer\n\
+               (match result\n\
+                 ((Result:Ok value) (do (number-sink value) 0))\n\
+                 ((Result:Err reason) (do (number-sink reason) 0))))",
+        )
+        .expect_err("an incompatible projected payload is rejected at the direct consumer");
+        assert!(
+            failure
+                .to_string()
+                .contains("does not match expected :number"),
+            "{failure}"
+        );
+    }
+
+    #[test]
+    fn test_frozen_outer_primitive_slot_keeps_payload_proof_after_opaque_write() {
+        let source = "(type (Reading T) (Recorded :T grams) Missing)\n\
+             (func read-weight :args ((:Reading :number) reading) :returns :number :body\n\
+               (do (Reflect:set reading \"grams\" \"changed\")\n\
+                 (return (match reading\n\
+                   ((Reading:Recorded grams) grams)\n\
+                   (Reading:Missing 0)))))\n\
+             (bind answer (read-weight (Reading:Recorded 7)))";
+        let parsed = crate::reader::read(source).expect("test source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("test source classifies");
+        super::super::analyze_strict_source_with_frozen_outer(forms, "Reading")
+            .expect("a frozen scalar outer slot keeps its payload type proof");
+
+        let alias_source = source.replace(
+            "(do (Reflect:set reading",
+            "(do (bind other reading) (Reflect:set other",
+        );
+        let parsed = crate::reader::read(&alias_source).expect("aliased write source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("aliased write source classifies");
+        super::super::analyze_strict_source_with_frozen_outer(forms, "Reading")
+            .expect("an immutable alias preserves the trusted frozen scalar slot");
+
+        let call_source = "(type (Reading T) (Recorded :T grams) Missing)\n\
+             (func read-weight :args ((:Reading :number) reading :any ignored) :returns :number :body\n\
+               (match reading ((Reading:Recorded grams) grams) (Reading:Missing 0)))\n\
+             (bind (:Reading :number) safe-item (Reading:Recorded 3))\n\
+             (bind safe (read-weight safe-item 0))\n\
+             (bind (:Reading :number) original (Reading:Recorded 7))\n\
+             (bind changed (read-weight original (Reflect:set original \"grams\" \"changed\")))";
+        let parsed = crate::reader::read(call_source).expect("frozen call source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("frozen call source classifies");
+        super::super::analyze_strict_source_with_frozen_outer(forms, "Reading")
+            .expect("a later argument write retains only the frozen scalar applied witness");
     }
 
     #[test]

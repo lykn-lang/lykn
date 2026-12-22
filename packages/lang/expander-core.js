@@ -3405,7 +3405,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   }
 }
 
-function validateParametricTypeModule(forms) {
+function validateParametricTypeModule(forms, producerSelection = null) {
   if (!forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
       form.values[0].value === "type" && form.values[1]?.type === "list")) return null;
   const bindings = new Set();
@@ -3525,7 +3525,14 @@ function validateParametricTypeModule(forms) {
       }
     }
   }
-  return { genericForms, owners, loweredForms: new WeakMap() };
+  return {
+    genericForms,
+    owners,
+    loweredForms: new WeakMap(),
+    selectedProducerOwnerName: producerSelection?.profile === "frozen-outer-v2"
+      ? producerSelection.ownerName
+      : null,
+  };
 }
 
 function lowerParametricTypeDeclaration(form, parametricTypes) {
@@ -3583,9 +3590,23 @@ function checkParametricConstruction(forms, parametricTypes) {
     return { owner, args: args.map((arg) => parseType(arg, currentOwner)) };
   }
 
-  const sameFact = (left, right) => left === right ||
-    (left?.owner && left.owner === right?.owner && left.args.length === right.args.length &&
-      left.args.every((arg, index) => sameFact(arg, right.args[index])));
+  const sameFact = (left, right) => {
+    if (left === right) return true;
+    if (!left?.owner || left.owner !== right?.owner || !Array.isArray(left.args) ||
+        !Array.isArray(right.args) || left.args.length !== right.args.length) return false;
+    for (let index = 0; index < left.args.length; index++) {
+      if (!Object.hasOwn(left.args, index) || !Object.hasOwn(right.args, index) ||
+          !sameFact(left.args[index], right.args[index])) return false;
+    }
+    return true;
+  };
+  const isCompleteFact = (fact) => {
+    if (!fact?.owner || !Array.isArray(fact.args)) return true;
+    for (let index = 0; index < fact.args.length; index++) {
+      if (!Object.hasOwn(fact.args, index) || fact.args[index] === undefined) return false;
+    }
+    return true;
+  };
 
   function caseFact(owner, caseName) {
     for (const ctor of owner.form.values.slice(2)) {
@@ -3605,13 +3626,15 @@ function checkParametricConstruction(forms, parametricTypes) {
   let shadowedNames = new Set();
   const valueFacts = new Map();
   const callableSignatures = new Map();
+  const primitiveConsumers = new Map();
+  const armPayloadNames = new WeakMap();
   const abruptFact = Symbol("abrupt parametric value");
 
   function substituteField(field, subst) {
     if (field?.owner && Number.isInteger(field.index)) return subst.get(field) ?? null;
     if (field?.owner && Array.isArray(field.args)) {
       const args = field.args.map((argument) => substituteField(argument, subst));
-      return args.some((argument) => argument === null) ? null : { owner: field.owner, args };
+      return args.some((argument) => argument == null) ? null : { owner: field.owner, args };
     }
     return field;
   }
@@ -3651,6 +3674,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       const direct = inferConstructor(node, expected, env, allowPartial);
       if (direct) return direct;
       const fact = env.get(node.value) ?? null;
+      if (expected && fact?.owner === expected.owner && !isCompleteFact(fact)) return null;
       if (expected && fact && !sameFact(fact, expected)) {
         parametricError("construction", "bound value does not match the typed bind instance");
       }
@@ -3659,8 +3683,47 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (node?.type !== "list" || node.values.length === 0) return null;
     const direct = inferConstructor(node, expected, env, allowPartial);
     if (direct) return direct;
-    const head = node.values[0]?.type === "atom" ? node.values[0].value : null;
+    const headNode = node.values[0];
+    const head = headNode?.type === "atom" ? headNode.value : null;
+    const signature = head && callableSignatures.get(head);
+    if (signature && !shadowedNames.has(head)) {
+      checkDirectAppliedCall(head, signature, node.values.slice(1), env, {
+        category: "application",
+        allowPartial,
+      });
+      return null;
+    }
+    const primitiveConsumer = head && primitiveConsumers.get(head);
+    if (primitiveConsumer) {
+      const argumentsList = node.values.slice(1);
+      if (argumentsList.length !== primitiveConsumer.params.length) {
+        parametricError("application", `direct call to '${head}' expects ${primitiveConsumer.params.length} argument(s), got ${argumentsList.length}`);
+      }
+      primitiveConsumer.params.forEach((parameter, index) => {
+        if (!parameter.expected || !isArmPayload(argumentsList[index], env)) return;
+        const actual = inferExpression(argumentsList[index], parameter.expected, env, allowPartial);
+        if (!sameFact(actual, parameter.expected)) {
+          parametricError("application", `argument ${index + 1} to '${head}' expects '${parameter.expected}', found '${actual ?? "unknown"}'`);
+        }
+      });
+      return null;
+    }
     if (head === "throw") return abruptFact;
+    if (head === "return") return inferExpression(node.values[1], expected, env, allowPartial);
+    if (head === "match" && headNode.binding !== "ref" && !shadowedNames.has("match")) {
+      return inferAppliedMatch(node, expected, env, allowPartial);
+    }
+    if (head === "bind" && node.values[1]?.type === "keyword" &&
+        ["number", "string", "boolean"].includes(node.values[1].value)) {
+      const initializer = node.values[3];
+      if (isArmPayload(initializer, env)) {
+        const actual = inferExpression(initializer, null, env, allowPartial);
+        if (actual !== node.values[1].value) {
+          parametricError("construction", `typed bind ':${node.values[1].value}' found '${actual ?? "unknown"}'`);
+        }
+        return actual;
+      }
+    }
     if ((head === "if" || head === "?") && node.values.length >= 4) {
       const condition = node.values[1];
       if (condition?.type === "atom" && ["true", "false"].includes(condition.value)) {
@@ -3704,6 +3767,91 @@ function checkParametricConstruction(forms, parametricTypes) {
     return null;
   }
 
+  function inferAppliedMatch(node, expected, env, allowPartial) {
+    if (node.values.length < 3) return null;
+    const subject = inferExpression(node.values[1], null, env, true);
+    if (!subject?.owner || !Array.isArray(subject.args)) return null;
+    const results = [];
+    const covered = new Set();
+    let coveredByFallback = false;
+    let ownerMismatch = false;
+    for (const clause of node.values.slice(2)) {
+      if (clause?.type !== "list" || clause.values.length < 2) return null;
+      let pattern = clause.values[0];
+      if (pattern?.type === "list" && pattern.values.length > 0) pattern = pattern;
+      const isFallback = pattern?.type === "atom" && pattern.value === "_";
+      const guarded = clause.values[1]?.type === "keyword" && clause.values[1].value === "when";
+      const parts = pattern?.type === "atom" ? directMemberCallParts(pattern) :
+        pattern?.type === "list" && pattern.values[0]?.type === "atom"
+          ? directMemberCallParts(pattern.values[0]) : null;
+      if (isFallback) {
+        const armEnv = new Map(env);
+        const bodyStart = guarded ? 3 : 1;
+        for (const body of clause.values.slice(bodyStart)) results.push(inferExpression(body, expected, armEnv, true));
+        if (!guarded) {
+          coveredByFallback = true;
+          break;
+        }
+        continue;
+      }
+      if (!parts) continue;
+      if (parts.base !== subject.owner.name) {
+        ownerMismatch = true;
+        continue;
+      }
+      const fields = caseFact(subject.owner, parts.property);
+      if (!fields) continue;
+      if (!guarded) covered.add(toJsIdentifier(parts.property));
+      const binders = pattern.type === "list" ? pattern.values.slice(1) : [];
+      if (binders.length !== fields.length) continue;
+      const armEnv = new Map(env);
+      const payloadNames = new Set();
+      const substitution = new Map(subject.owner.slots.values().map((slot) => [slot, subject.args[slot.index]]));
+      fields.forEach((field, index) => {
+        const binder = binders[index];
+        if (binder?.type !== "atom") return;
+        const fieldFact = substituteField(field, substitution);
+        armEnv.set(binder.value, fieldFact === "any" ? null : fieldFact);
+        payloadNames.add(binder.value);
+      });
+      armPayloadNames.set(armEnv, payloadNames);
+      const bodyStart = guarded ? 3 : 1;
+      for (const body of clause.values.slice(bodyStart)) results.push(inferExpression(body, expected, armEnv, true));
+    }
+    if (!coveredByFallback && !ownerMismatch) {
+      const missing = subject.owner.form.values.slice(2).map((ctor) =>
+        ctor?.type === "atom" ? ctor.value : ctor?.values?.[0]?.value
+      ).filter((name) => name && !covered.has(toJsIdentifier(name)));
+      if (missing.length > 0) {
+        parametricError("match", `non-exhaustive match: missing ${missing.join(", ")}`);
+      }
+    }
+    const normal = results.filter((fact) => fact !== abruptFact);
+    if (normal.length === 0) return abruptFact;
+    if (normal.some((fact) => fact?.owner)) return null;
+    const first = mergeBranchFacts(normal);
+    if (expected && first && !sameFact(first, expected)) {
+      parametricError("match", `match result does not match applied type '${expected.owner?.name ?? expected}'`);
+    }
+    return first;
+  }
+
+  function isArmPayload(node, env) {
+    return node?.type === "atom" && armPayloadNames.get(env)?.has(node.value) === true;
+  }
+
+  function invalidatePayloadsFor(node, env = valueFacts) {
+    const target = node?.type === "atom" ? env.get(node.value) ?? valueFacts.get(node.value) : null;
+    if (!target?.owner || !Array.isArray(target.args)) return false;
+    const replacement = { owner: target.owner, args: Array.from({ length: target.args.length }) };
+    for (const facts of env === valueFacts ? [valueFacts] : [env, valueFacts]) {
+      for (const [name, fact] of facts) {
+        if (fact === target) facts.set(name, replacement);
+      }
+    }
+    return true;
+  }
+
   function mergeBranchFacts(branches) {
     if (branches.length === 0) return abruptFact;
     const first = branches[0];
@@ -3729,20 +3877,50 @@ function checkParametricConstruction(forms, parametricTypes) {
   }
 
   const nonCallForms = new Set([
-    "bind", "let", "if", "?", "cond", "do", "block", "obj", "array", "quote", "quasiquote",
+    "bind", "let", "if", "?", "cond", "do", "block", "match", "obj", "array", "quote", "quasiquote",
     "type", "exports", "throw", "return", "set!", "set", "swap!", "update!", "and", "or",
+    "+", "-", "*", "/", "%",
+    "+", "-", "*", "/", "%",
   ]);
 
-  function hasOpaqueCall(node) {
+  function hasOpaqueCall(node, safeFrozenTargets = null) {
     if (node?.type !== "list" || node.values.length === 0) return false;
     const head = node.values[0];
     if (head?.type === "atom" && (head.value === "quote" || head.value === "quasiquote")) return false;
+    if (["Reflect:set", "Object:assign"].includes(head?.value) &&
+        safeFrozenTargets?.has(node.values[1]?.value)) {
+      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets));
+    }
     const parts = directMemberCallParts(head);
     const isGenericConstructor = parts && owners.get(parts.base)?.generic;
+    const isSurfaceMatch = head?.value === "match" && head.binding !== "ref" &&
+      !shadowedNames.has("match");
     const isOpaqueHead = parts && !isGenericConstructor ||
-      !parts && head?.type === "atom" && !nonCallForms.has(head.value) && !macroEnv.has(head.value);
+      !parts && head?.type === "atom" &&
+        (head.value === "match"
+          ? !isSurfaceMatch
+          : !nonCallForms.has(head.value) && !macroEnv.has(head.value));
     if (isOpaqueHead) return true;
-    return node.values.slice(1).some(hasOpaqueCall);
+    return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets));
+  }
+
+  function frozenWriteTargets(body, params) {
+    const ownerName = parametricTypes.selectedProducerOwnerName;
+    if (!ownerName) return null;
+    const targets = new Set(params.filter((parameter) => parameter.expected?.owner?.name === ownerName)
+      .map((parameter) => parameter.name));
+    if (targets.size === 0) return null;
+    const walk = (node) => {
+      if (node?.type !== "list") return;
+      const head = node.values[0]?.value;
+      if (head === "bind" && node.values[1]?.type === "atom" &&
+          node.values[2]?.type === "atom" && targets.has(node.values[2].value)) {
+        targets.add(node.values[1].value);
+      }
+      for (const child of node.values.slice(1)) walk(child);
+    };
+    body.forEach(walk);
+    return targets;
   }
 
   function hasMutation(node) {
@@ -3753,9 +3931,72 @@ function checkParametricConstruction(forms, parametricTypes) {
     return node.values.slice(1).some(hasMutation);
   }
 
+  function invalidateAfterArgument(node, env = valueFacts) {
+    if (node?.type !== "list" || node.values.length === 0) return;
+    const head = node.values[0];
+    if (head?.value === "quote" || head?.value === "quasiquote") return;
+    for (const child of node.values.slice(1)) invalidateAfterArgument(child, env);
+    if (["Reflect:set", "Object:assign"].includes(head?.value)) {
+      const target = node.values[1];
+      const fact = target?.type === "atom" ? env.get(target.value) ?? valueFacts.get(target.value) : null;
+      if (fact?.owner?.name === parametricTypes.selectedProducerOwnerName) return;
+      if (!invalidatePayloadsFor(target, env)) {
+        valueFacts.clear();
+        if (env !== valueFacts) env.clear();
+      }
+      return;
+    }
+    if (hasOpaqueCall(node) || hasMutation(node)) {
+      valueFacts.clear();
+      if (env !== valueFacts) env.clear();
+    }
+  }
+
+  function checkDirectAppliedCall(name, signature, argumentsList, env, {
+    category = "construction",
+    allowPartial = false,
+  } = {}) {
+    if (argumentsList.length !== signature.params.length) {
+      parametricError(category, `direct call to '${name}' expects ${signature.params.length} argument(s), got ${argumentsList.length}`);
+    }
+    const proved = [];
+    for (let index = 0; index < signature.params.length; index++) {
+      const parameter = signature.params[index];
+      const actual = argumentsList[index];
+      if (parameter.expected) {
+        const fact = inferExpression(actual, parameter.expected, env, allowPartial);
+        const valid = fact && fact !== abruptFact && sameFact(fact, parameter.expected);
+        if (!valid) {
+          const message = category === "application"
+            ? `argument ${index + 1} to '${name}' expects '${parameter.expected?.owner?.name ?? parameter.expected}', found '${fact?.owner?.name ?? fact ?? "unknown"}'`
+            : `argument ${index + 1} to '${name}' has no matching constructor instance`;
+          parametricError(category, message);
+        }
+        proved.push({ index, parameter });
+      } else {
+        if (category === "construction") checkValueTree(actual, env);
+        else inferExpression(actual, null, env, allowPartial);
+      }
+      invalidateAfterArgument(actual, env);
+    }
+    for (const { index, parameter } of proved) {
+      const fact = inferExpression(argumentsList[index], parameter.expected, env, allowPartial);
+      if (!fact || fact === abruptFact || !sameFact(fact, parameter.expected)) {
+        const message = category === "application"
+          ? `argument ${index + 1} to '${name}' expects '${parameter.expected?.owner?.name ?? parameter.expected}', found '${fact?.owner?.name ?? fact ?? "unknown"}'`
+          : `argument ${index + 1} to '${name}' has no matching constructor instance`;
+        parametricError(category, message);
+      }
+    }
+  }
+
   function requireComplete(fact) {
     if (!fact?.owner || !Array.isArray(fact.args)) return;
-    if (fact.args.some((argument) => argument === undefined)) {
+    let incomplete = false;
+    for (let index = 0; index < fact.args.length; index++) {
+      if (!Object.hasOwn(fact.args, index) || fact.args[index] === undefined) incomplete = true;
+    }
+    if (incomplete) {
       const missing = [...fact.owner.slots.keys()].filter((_, index) => fact.args[index] === undefined);
       parametricError("construction", `cannot infer ${missing.map((slot) => `'${fact.owner.name}.${slot}'`).join(", ")}; add a typed bind or another normal branch`);
     }
@@ -3823,9 +4064,12 @@ function checkParametricConstruction(forms, parametricTypes) {
       loweredParams = { ...rawParams, values: lowered };
     }
     const rawReturn = clauses.get("returns")?.[0];
-    const returnType = rawReturn?.type === "list" ? parseType(rawReturn) : null;
+    const returnType = rawReturn?.type === "list" ? parseType(rawReturn) :
+      hasApplied && rawReturn?.type === "keyword" && ["number", "string", "boolean"].includes(rawReturn.value)
+        ? rawReturn.value
+        : null;
     if (returnType) {
-      if (!returnType.owner?.generic) parametricError("application", "callable return needs a generic owner application");
+      if (typeof returnType !== "string" && !returnType.owner?.generic) parametricError("application", "callable return needs a generic owner application");
       hasApplied = true;
     }
     if (!hasApplied) return null;
@@ -3839,7 +4083,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     for (let index = 2; index < rewritten.length - 1; index++) {
       if (rewritten[index]?.type !== "keyword") continue;
       if (rewritten[index].value === "args" && loweredParams) rewritten[index + 1] = loweredParams;
-      if (rewritten[index].value === "returns" && returnType) rewritten[index + 1] = { type: "keyword", value: "any" };
+      if (rewritten[index].value === "returns" && returnType?.owner) rewritten[index + 1] = { type: "keyword", value: "any" };
     }
     return {
       name,
@@ -3889,8 +4133,8 @@ function checkParametricConstruction(forms, parametricTypes) {
         parametricError("construction", `payload for '${owner.name}:${parts.property}' has no admitted field fact`);
       }
     }
-    const args = [...owner.slots.values()].map((slot) => subst.get(slot));
-    if (args.some((arg) => arg === undefined) && !allowPartial) {
+      const args = [...owner.slots.values()].map((slot) => subst.get(slot));
+      if (args.some((arg) => arg === undefined) && !allowPartial) {
       const missing = [...owner.slots.keys()].filter((_, index) => args[index] === undefined);
       parametricError("construction", `cannot infer ${missing.map((slot) => `'${owner.name}.${slot}'`).join(", ")}; add a fully applied typed bind`);
     }
@@ -3926,21 +4170,12 @@ function checkParametricConstruction(forms, parametricTypes) {
     }
     const signature = formName && callableSignatures.get(formName);
     if (signature && !shadowedNames.has(formName)) {
-      const argumentsList = node.values.slice(1);
-      if (argumentsList.length !== signature.params.length) {
-        parametricError("construction", `direct call to '${formName}' expects ${signature.params.length} argument(s), got ${argumentsList.length}`);
-      }
-      signature.params.forEach((parameter, index) => {
-        const actual = argumentsList[index];
-        if (!parameter.expected) {
-          checkValueTree(actual, env);
-          return;
-        }
-        const fact = inferExpression(actual, parameter.expected, env);
-        if (!fact || fact === abruptFact || !sameFact(fact, parameter.expected)) {
-          parametricError("construction", `argument ${index + 1} to '${formName}' has no matching constructor instance`);
-        }
-      });
+      checkDirectAppliedCall(formName, signature, node.values.slice(1), env);
+      return;
+    }
+    if (formName === "match" && node.values[0]?.binding !== "ref" &&
+        !shadowedNames.has("match")) {
+      inferExpression(node, null, env);
       return;
     }
     const constructed = inferExpression(node, null, env);
@@ -3953,6 +4188,38 @@ function checkParametricConstruction(forms, parametricTypes) {
       : env;
     for (const child of node.values) checkValueTree(child, nestedEnv);
     if (["set!", "set", "swap!", "update!"].includes(formName)) valueFacts.clear();
+  }
+
+  for (const form of forms) {
+    if (form?.values?.[0]?.value !== "func" || form.values[1]?.type !== "atom") continue;
+    const clauses = parseKeywordClauses(form.values.slice(2));
+    const rawParams = clauses.get("args")?.[0];
+    if (rawParams?.type !== "list") continue;
+    const params = [];
+    for (let index = 0; index < rawParams.values.length;) {
+      const type = rawParams.values[index];
+      const name = rawParams.values[index + 1];
+      if (type?.type === "keyword" && ["number", "string", "boolean"].includes(type.value) && name?.type === "atom") {
+        params.push({ name: name.value, expected: type.value });
+        index += 2;
+      } else if (type?.type === "list" && name?.type === "atom") {
+        params.push({ name: name.value, expected: null });
+        index += 2;
+      } else if (type?.type === "keyword" && name?.type === "atom") {
+        params.push({ name: name.value, expected: null });
+        index += 2;
+      } else {
+        params.push({ name: null, expected: null });
+        index += 1;
+      }
+    }
+    const returnNode = clauses.get("returns")?.[0];
+    primitiveConsumers.set(form.values[1].value, {
+      params,
+      returnType: returnNode?.type === "keyword" && ["number", "string", "boolean"].includes(returnNode.value)
+        ? returnNode.value
+        : null,
+    });
   }
 
   const output = forms.map((form) => {
@@ -3971,11 +4238,14 @@ function checkParametricConstruction(forms, parametricTypes) {
         const bodyEnv = new Map(callable.params.filter((parameter) => parameter.expected)
           .map((parameter) => [parameter.name, parameter.expected]));
         const result = inferExpression(callable.body[0], callable.returnType, bodyEnv);
-        if (!result || result === abruptFact || !sameFact(result, callable.returnType)) {
+        const unprovedPrimitiveResult = typeof callable.returnType === "string" && result === null;
+        if (!unprovedPrimitiveResult &&
+            (!result || result === abruptFact || !sameFact(result, callable.returnType))) {
           parametricError("construction", `return body of '${callable.name}' has no matching constructor instance`);
         }
-        requireComplete(result);
-        if (hasOpaqueCall(callable.body[0])) {
+        if (result?.owner) requireComplete(result);
+        const safeFrozenTargets = frozenWriteTargets(callable.body, callable.params);
+        if (hasOpaqueCall(callable.body[0], safeFrozenTargets)) {
           parametricError("construction", `applied return of '${callable.name}' crosses an opaque call`);
         }
         if (hasMutation(callable.body[0])) {
@@ -3986,12 +4256,23 @@ function checkParametricConstruction(forms, parametricTypes) {
     }
     if (form?.type !== "list" || form.values[0]?.value !== "bind") {
       checkValueTree(form);
-      if (hasOpaqueCall(form)) valueFacts.clear();
+      if (hasOpaqueCall(form)) {
+        const head = form?.values?.[0]?.value;
+        const target = head === "Reflect:set" || head === "Object:assign" ? form.values[1] : null;
+        const fact = target?.type === "atom" ? valueFacts.get(target.value) : null;
+        if (fact?.owner?.name !== parametricTypes.selectedProducerOwnerName &&
+            (!target || !invalidatePayloadsFor(target))) valueFacts.clear();
+      }
       return form;
     }
     const values = [...form.values];
     const annotation = values[1];
     let expected = null;
+    let primitiveExpected = null;
+    if (annotation?.type === "keyword" && ["number", "string", "boolean"].includes(annotation.value) &&
+        isArmPayload(values[3], valueFacts)) {
+      primitiveExpected = annotation.value;
+    }
     if (annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
         owners.get(annotation.values[0].value)?.generic) {
       expected = parseType(annotation);
@@ -4004,8 +4285,15 @@ function checkParametricConstruction(forms, parametricTypes) {
     const initializer = values[initializerIndex];
     let valueFact = null;
     if (initializer) {
-      valueFact = inferExpression(initializer, expected);
+      valueFact = inferExpression(initializer, expected ?? primitiveExpected);
+      if (primitiveExpected && valueFact !== primitiveExpected) {
+        parametricError("construction", `typed bind ':${primitiveExpected}' found '${valueFact ?? "unknown"}'`);
+      }
       if (expected && !valueFact) {
+        parametricError("construction", `typed bind for '${expected.owner.name}' requires a direct constructor call or a proven local value`);
+      }
+      if (expected && valueFact?.owner === expected.owner &&
+          valueFact.args.some((argument) => argument === undefined)) {
         parametricError("construction", `typed bind for '${expected.owner.name}' requires a direct constructor call or a proven local value`);
       }
       if (expected && (valueFact === abruptFact || !sameFact(valueFact, expected))) {
@@ -4276,7 +4564,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
     ? validateProducerSelection(afterPass0, context.adtProducerProfile, context.adtProducerOwner)
     : null;
   const parametricTypes = strict && !kernelDialect
-    ? validateParametricTypeModule(afterPass0)
+    ? validateParametricTypeModule(afterPass0, producerSelection)
     : null;
   const afterPass1 = pass1RegisterMacros(afterPass0);
   rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
