@@ -5,6 +5,11 @@ The first assignment prepares one real upstream editable smoke. A pass on that
 case does not close a row or establish candidate parity. No mocked DOM, Fetch,
 timers or platform APIs supply acceptance.
 
+The [pre-freeze upstream smoke](artifacts/upstream-outerhtml-smoke-checkpoint.md)
+is now independently accepted: one actual connected-source outerHTML GET,
+three real ordered ACKs and restored source/DOM. Root alone operated it.
+No candidate or disconnected-source claim follows. All eight rows stay OPEN.
+
 | ID | Criterion | Required actual proof | Status | Evidence / boundary |
 | --- | --- | --- | --- | --- |
 | S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Historical unsupported outerHTML stays pinned. |

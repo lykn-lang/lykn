@@ -3,10 +3,22 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.0"
+version: "1.1"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current checkpoint — editable upstream smoke accepted
+
+The [actual smoke](artifacts/upstream-outerhtml-smoke-checkpoint.md) passed in
+one fresh upstream-ESM document before S06 fixture freeze or runtime changes.
+Root performed the two setup controls and one business action. One real GET,
+actual outerHTML DOM and restored source state, three accepted ordered ACKs
+and clean console are independently reconciled. The owned receiver is stopped
+and32 input hashes remain exact. This proves only the connected-source
+upstream path. Every S06 row remains OPEN. The next coherent runtime tranche
+must update the existing candidate caller expectation and any changed API
+test in the same delivery, then run focused checks and an early full Make.
 
 The independently closed S05 delivers source356a84cc/tree62c516b5 on
 `codex/project09-arc09-core` in the assigned `project09-arc09-core/0.6.x`
@@ -94,6 +106,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.1 — Record the independently accepted actual pre-freeze
+  upstream smoke and retired exact receiver. No source or acceptance-row change.
 
 - 2026-12-22 v1.0 — Open existing S06 after S05 independent close. Prioritize
   the Operator's actual editable upstream smoke and retain full ordinary
