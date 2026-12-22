@@ -45,6 +45,57 @@
   (headers:set "HX-Current-URL" current)
   headers)
 
+(async (func run-response-family-case
+  :args (:string case-id :string button-id :string target-id :string expected-body)
+  :returns :void
+  :body
+  (bind path (template "/response/" case-id "?runId=response"))
+  (bind wrong-target (await (globalThis:fetch (template base-url path)
+    (obj :method "GET" :headers (app-headers (template "button#" button-id)
+      "div#wrong-response-target" "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (assert (= wrong-target:status 422) (template case-id " accepted a wrong HX-Target"))
+  (bind wrong-source (await (globalThis:fetch (template base-url path)
+    (obj :method "GET" :headers (app-headers "button#wrong-response-source"
+      (template "div#" target-id) "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (assert (= wrong-source:status 422) (template case-id " accepted a wrong HX-Source"))
+  (bind valid (await (globalThis:fetch (template base-url path)
+    (obj :method "GET" :headers (app-headers (template "button#" button-id)
+      (template "div#" target-id) "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (bind body (await (valid:text)))
+  (assert (and (= valid:status 200) (= body expected-body))
+    (template case-id " did not return its exact HTTP 200 body"))
+  (bind after-request (await (ack "response" case-id "after-request"
+    "after-request" "text/plain;charset=UTF-8"
+    (template "case=" case-id "&stage=after-request") "POST")))
+  (assert (and (= after-request:response:status 200) after-request:body:accepted
+    (= after-request:body:runId "response") (= after-request:body:case case-id)
+    (= after-request:body:stage "after-request") (= after-request:body:nonce nonce)
+    (= after-request:body:sequence 0))
+    (template case-id " after-request ACK did not match sequence zero"))
+  (bind family-final-ack (await (ack "response" case-id "finally" "finally"
+    "text/plain;charset=UTF-8" (template "case=" case-id "&stage=finally") "POST")))
+  (assert (and (= family-final-ack:response:status 200) family-final-ack:body:accepted
+    (= family-final-ack:body:runId "response") (= family-final-ack:body:case case-id)
+    (= family-final-ack:body:stage "finally") (= family-final-ack:body:nonce nonce)
+    (= family-final-ack:body:sequence 1))
+    (template case-id " finally ACK did not match sequence one"))
+  (bind restored (await (ack "response" case-id "restored" "restored"
+    "text/plain;charset=UTF-8" (template "case=" case-id "&stage=restored") "POST")))
+  (assert (and (= restored:response:status 200) restored:body:accepted
+    (= restored:body:runId "response") (= restored:body:case case-id)
+    (= restored:body:stage "restored") (= restored:body:nonce nonce)
+    (= restored:body:sequence 2))
+    (template case-id " restored ACK did not match sequence two"))
+  (results:push (obj :control (template case-id "-application-and-ack-chain")
+    :wrongTarget wrong-target:status :wrongSource wrong-source:status
+    :validStatus valid:status :body body
+    :ackStatuses #a(after-request:response:status family-final-ack:response:status restored:response:status)
+    :ackSequences #a(after-request:body:sequence family-final-ack:body:sequence restored:body:sequence)))
+  null))
+
 (async (func run-protocol
   :returns :void
   :body
@@ -293,6 +344,32 @@
     :controlAttempts delete-receipts:controlAttempts:length
     :ackAttempts delete-receipts:acknowledgements:length
     :acceptedAcks delete-receipts:acceptedAcks:length))
+  (await (run-response-family-case "text-content" "text-content-action" "text-content-target"
+    "<span id=\"text-content-result\">&lt;b&gt;text-body&lt;/b&gt;</span>"))
+  (await (run-response-family-case "place-before" "place-before-action" "place-before-target"
+    "<span id=\"place-before-result\">place-before-body</span>"))
+  (await (run-response-family-case "place-prepend" "place-prepend-action" "place-prepend-target"
+    "<span id=\"place-prepend-result\">place-prepend-body</span>"))
+  (await (run-response-family-case "place-append" "place-append-action" "place-append-target"
+    "<span id=\"place-append-result\">place-append-body</span>"))
+  (await (run-response-family-case "place-after" "place-after-action" "place-after-target"
+    "<span id=\"place-after-result\">place-after-body</span>"))
+  (bind family-final-receipts-result (await (request-json "/receipts" null)))
+  (bind family-final-receipts family-final-receipts-result:body)
+  (assert (and family-final-receipts-result:response:ok (= family-final-receipts:attempts:length 26)
+    (= family-final-receipts:applicationArrivals:length 26)
+    (= family-final-receipts:controlAttempts:length 33)
+    (= family-final-receipts:acknowledgements:length 33)
+    (= family-final-receipts:acceptedAcks:length 24)
+    (= family-final-receipts:serverErrors:length 0))
+    "placement/textContent family did not preserve prior cutoffs and add five application/ACK chains")
+  (results:push (obj :control "placement-and-textContent-final-cutoff"
+    :applicationAttempts family-final-receipts:attempts:length
+    :applicationArrivals family-final-receipts:applicationArrivals:length
+    :controlAttempts family-final-receipts:controlAttempts:length
+    :ackAttempts family-final-receipts:acknowledgements:length
+    :acceptedAcks family-final-receipts:acceptedAcks:length
+    :serverErrors family-final-receipts:serverErrors:length))
   (globalThis:console:log (JSON:stringify (obj :ok true :results results)))
   null))
 

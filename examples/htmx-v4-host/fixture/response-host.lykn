@@ -36,6 +36,31 @@
   (bind delete-child (document:getElementById "delete-child"))
   (bind delete-outside (document:getElementById "delete-outside"))
   (bind delete-button (document:getElementById "delete-action"))
+  (bind place-before-button (document:getElementById "place-before-action"))
+  (bind place-prepend-button (document:getElementById "place-prepend-action"))
+  (bind place-append-button (document:getElementById "place-append-action"))
+  (bind place-after-button (document:getElementById "place-after-action"))
+  (bind text-content-button (document:getElementById "text-content-action"))
+  (bind family-case-ids #a("place-before" "place-prepend" "place-append" "place-after" "text-content"))
+  (bind family-outside (document:getElementById "response-family-outside"))
+  (bind family-states (new Map))
+  (bind family-registration-ready (cell false))
+  (for-of family-case-id family-case-ids
+    (bind family-button (document:getElementById (template family-case-id "-action")))
+    (bind family-parent (document:getElementById (template family-case-id "-parent")))
+    (bind family-before (document:getElementById (template family-case-id "-before")))
+    (bind family-after (document:getElementById (template family-case-id "-after")))
+    (bind family-target (document:getElementById (template family-case-id "-target")))
+    (bind family-child (document:getElementById (template family-case-id "-child")))
+    (family-states:set family-case-id (obj :button family-button :parent family-parent
+      :before family-before :after family-after :target family-target :child family-child
+      :buttonText family-button:textContent :beforeText family-before:textContent
+      :afterText family-after:textContent :childText family-child:textContent
+      :targetText family-target:textContent :context null :task null :fragment null
+      :result null :newContent null :raw null :listener null :cleanupOrder (array)
+      :cleanupBefore 0 :cleanupAfter 0 :beforeSettle 0 :afterSettle 0
+      :afterSwap 0 :finallySwap 0 :styleCalls 0)))
+  (bind family-outside-text family-outside:textContent)
   (bind delete-before-text delete-before:textContent)
   (bind delete-after-text delete-after:textContent)
   (bind delete-target-text delete-target:textContent)
@@ -202,6 +227,10 @@
     (set! custom-button:disabled true)
     (set! self-button:disabled true)
     (set! delete-button:disabled true)
+    (for-of family-case-id family-case-ids
+      (bind family-state (family-states:get family-case-id))
+      (bind family-button family-state:button)
+      (set! family-button:disabled true))
     (record "failure" (obj :message message))
     null)
 
@@ -224,8 +253,13 @@
                             (if (action:includes "/response/detached?") "detached"
                                 (if (action:includes "/response/self-outerhtml?") "self-outerhtml"
                                   (if (action:includes "/response/delete-cleanup?") "delete-cleanup"
-                                    (if (action:includes "/response/custom?") "custom"
-                                      (if (action:includes "/response/returned?") "returned" null))))))))))))))))))
+                                    (if (action:includes "/response/place-before?") "place-before"
+                                      (if (action:includes "/response/place-prepend?") "place-prepend"
+                                        (if (action:includes "/response/place-append?") "place-append"
+                                          (if (action:includes "/response/place-after?") "place-after"
+                                            (if (action:includes "/response/text-content?") "text-content"
+                                              (if (action:includes "/response/custom?") "custom"
+                                                (if (action:includes "/response/returned?") "returned" null)))))))))))))))))))))))
 
   (func observe-self-phase
     :args (:string phase :any element :any detail)
@@ -401,6 +435,11 @@
           (swap! delete-style-call-count (fn (:number count) (+ count 1)))
           (record "delete-style-handler" (obj :owner "response-first" :targetId target:id :accepted false)))
         null)
+      (for-of family-case-id family-case-ids
+        (bind family-state (family-states:get family-case-id))
+        (if (= target family-state:target)
+          (set! family-state:styleCalls (+ family-state:styleCalls 1))
+          null))
       (if (= target reserved-target)
         (swap! reserved-style-target-calls (fn (:number count) (+ count 1))) null)
       (record "extension-swap-style" (obj :owner "response-first" :style style :targetId target:id))
@@ -456,6 +495,11 @@
           (swap! delete-style-call-count (fn (:number count) (+ count 1)))
           (record "delete-style-handler" (obj :owner "response-second" :targetId target:id :accepted false)))
         null)
+      (for-of family-case-id family-case-ids
+        (bind family-state (family-states:get family-case-id))
+        (if (= target family-state:target)
+          (set! family-state:styleCalls (+ family-state:styleCalls 1))
+          null))
       (if (= target reserved-target)
         (swap! reserved-style-target-calls (fn (:number count) (+ count 1))) null)
       (record "extension-swap-style" (obj :owner "response-second" :style style :targetId target:id))
@@ -487,6 +531,11 @@
           (swap! delete-style-call-count (fn (:number count) (+ count 1)))
           (record "delete-style-handler" (obj :owner "response-custom" :targetId target:id :accepted false)))
         null)
+      (for-of family-case-id family-case-ids
+        (bind family-state (family-states:get family-case-id))
+        (if (= target family-state:target)
+          (set! family-state:styleCalls (+ family-state:styleCalls 1))
+          null))
       (if (= target reserved-target)
         (swap! reserved-style-target-calls (fn (:number count) (+ count 1))) null)
       (record "extension-swap-style" (obj :owner "response-custom" :style style :targetId target:id))
@@ -603,6 +652,67 @@
             :secondaryResultId secondary-result:id :secondaryStyle secondary-task:swapSpec:style
             :secondaryTransition secondary-task:swapSpec:transition :secondarySettle secondary-task:swapSpec:settle)))
         null)
+      (bind family-case-id (response-case-id key))
+      (if (and family-case-id (family-case-ids:includes family-case-id))
+        (do
+          (bind family-state (family-states:get family-case-id))
+          (bind ctx detail:ctx)
+          (bind tasks detail:tasks)
+          (bind task (if (and (Array:isArray tasks) (= tasks:length 1)) (get tasks 0) null))
+          (bind family-target family-state:target)
+          (bind family-button family-state:button)
+          (bind family-parent family-state:parent)
+          (bind family-child family-state:child)
+          (bind family-before family-state:before)
+          (bind family-after family-state:after)
+          (bind family-raw family-state:raw)
+          (bind family-listener family-state:listener)
+          (bind disabled-elements ctx:disabledElements)
+          (bind indicators ctx:indicators)
+          (bind source-held (disabled-elements:includes family-button))
+          (bind indicator-owned (indicators:includes self-indicator))
+          (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+          (bind family-style (if (= family-case-id "place-before") "beforebegin"
+            (if (= family-case-id "place-prepend") "afterbegin"
+              (if (= family-case-id "place-append") "beforeend"
+                (if (= family-case-id "place-after") "afterend" "textContent")))))
+          (bind family-fragment (if task task:fragment null))
+          (bind family-result (if family-fragment
+            (family-fragment:querySelector (template "#" family-case-id "-result")) null))
+          (bind expected-result-text (if (= family-case-id "text-content") "<b>text-body</b>"
+            (template family-case-id "-body")))
+          (if (or (not (express family-registration-ready)) (!= element family-button)
+            (!= ctx:sourceElement family-button) (!= ctx:target family-target)
+            (!= ctx:request:method "GET") (!= tasks:length 1) (!= task:type "main")
+            (!= task:target family-target) (!= task:swapSpec:style family-style)
+            (not (instanceof family-fragment DocumentFragment))
+            (!= family-fragment:childNodes:length 1) (not family-result)
+            (!= family-result:id (template family-case-id "-result"))
+            (!= family-result:textContent expected-result-text)
+            (!= family-target:parentElement family-parent)
+            (!= family-child:parentElement family-target) (not family-child:isConnected)
+            (!= family-child:_htmx family-raw) (!= family-listener:fromElt family-child)
+            (!= family-listener:eventName "response-probe")
+            (!= (typeof family-listener:handler) "function")
+            (not family-button:disabled) (not source-held) (not indicator-owned) (not indicator-active)
+            (!= family-target:textContent family-state:targetText)
+            (!= family-before:textContent family-state:beforeText)
+            (!= family-after:textContent family-state:afterText)
+            (!= family-outside:textContent family-outside-text))
+            (throw (new Error (template "response family before-swap mismatch: " family-case-id)))
+            null)
+          (set! family-state:context ctx)
+          (set! family-state:task task)
+          (set! family-state:fragment family-fragment)
+          (set! family-state:result family-result)
+          (record "response-family-before-swap" (obj :case family-case-id
+            :sourceId family-button:id :targetId family-target:id :taskType task:type
+            :style task:swapSpec:style :fragmentIsDocumentFragment true :fragmentChildCount 1
+            :resultId family-result:id :resultText family-result:textContent
+            :childRawRetained true :childListenerRetained true
+            :buttonDisabled family-button:disabled :sourceInDisabledElements source-held
+            :indicatorInIndicators indicator-owned :indicatorRequestClass indicator-active)))
+        null)
       (record "before-swap" (obj :action key :targetId detail:ctx:target:id
         :swap detail:ctx:swap :select detail:ctx:select))
       null)
@@ -628,6 +738,25 @@
             (not main-result) (not main-result:isConnected)
             (!= element main-result))
             (throw (new Error "self-outerHTML after-swap endpoint or rebound source was wrong")) null))
+        null)
+      (bind family-case-id (response-case-id action))
+      (if (and family-case-id (family-case-ids:includes family-case-id))
+        (do
+          (bind family-state (family-states:get family-case-id))
+          (bind family-target family-state:target)
+          (bind family-button family-state:button)
+          (bind family-result family-state:result)
+          (bind count (+ family-state:afterSwap 1))
+          (set! family-state:afterSwap count)
+          (if (or (!= count 1) (!= detail:ctx family-state:context)
+            (!= detail:ctx:target family-target) (!= detail:ctx:sourceElement family-button)
+            (!= element family-button) (not family-target:isConnected)
+            (not family-result) (not family-outside:isConnected))
+            (throw (new Error (template "response family after-swap identity mismatch: " family-case-id)))
+            null)
+          (record "response-family-after-swap" (obj :case family-case-id
+            :targetId family-target:id :sourceId family-button:id :targetConnected true
+            :incomingResultId family-result:id)))
         null)
       (record "after-swap" (obj :action detail:ctx:request:action
         :targetId detail:ctx:target:id :sourceId detail:ctx:sourceElement:id
@@ -684,6 +813,41 @@
             :sourceInDisabledElements source-disabled :indicatorInIndicators indicator-owned
             :indicatorRequestClass indicator-active)))
         null)
+      (for-of family-case-id family-case-ids
+        (bind family-state (family-states:get family-case-id))
+        (bind family-child family-state:child)
+        (if (= element family-child)
+          (if (!= family-case-id "text-content")
+            (throw (new Error (template "placement child unexpectedly entered cleanup: " family-case-id)))
+            (do
+              (bind ctx family-state:context)
+              (bind family-target family-state:target)
+              (bind family-button family-state:button)
+              (bind disabled-elements ctx:disabledElements)
+              (bind indicators ctx:indicators)
+              (bind source-held (disabled-elements:includes family-button))
+              (bind indicator-owned (indicators:includes self-indicator))
+              (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+              (bind family-raw family-state:raw)
+              (bind family-listener family-state:listener)
+              (bind family-cleanup-order family-state:cleanupOrder)
+              (bind count (+ family-state:cleanupBefore 1))
+              (set! family-state:cleanupBefore count)
+              (family-cleanup-order:push "before")
+              (if (or (not ctx) (!= ctx family-state:context)
+                (!= element family-child) (!= element:_htmx family-raw)
+                (!= family-listener:fromElt family-child) (!= family-listener:eventName "response-probe")
+                (!= (typeof family-listener:handler) "function")
+                (not element:isConnected) (!= element:parentElement family-target)
+                (not (element:hasAttribute "data-htmx-powered")) (!= count 1)
+                (!= family-cleanup-order:length 1)
+                (not family-button:disabled) (not source-held) (not indicator-owned) (not indicator-active))
+                (throw (new Error "textContent before-cleanup lost its connected powered child or held requester resources"))
+                null)
+              (record "response-family-before-cleanup" (obj :case family-case-id
+                :childId element:id :rawRetained true :powered true :connected true
+                :sourceHeld source-held :indicatorOwned indicator-owned :indicatorActive indicator-active))))
+          null))
       null)
     :htmx_after_cleanup (fn (:any element :any detail)
       (if (= element delete-child)
@@ -736,6 +900,43 @@
             :sourceInDisabledElements source-disabled :indicatorInIndicators indicator-owned
             :indicatorRequestClass indicator-active)))
         null)
+      (for-of family-case-id family-case-ids
+        (bind family-state (family-states:get family-case-id))
+        (bind family-child family-state:child)
+        (if (= element family-child)
+          (if (!= family-case-id "text-content")
+            (throw (new Error (template "placement child unexpectedly entered cleanup: " family-case-id)))
+            (do
+              (bind ctx family-state:context)
+              (bind family-target family-state:target)
+              (bind family-button family-state:button)
+              (bind disabled-elements ctx:disabledElements)
+              (bind indicators ctx:indicators)
+              (bind source-held (disabled-elements:includes family-button))
+              (bind indicator-owned (indicators:includes self-indicator))
+              (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+              (bind family-raw family-state:raw)
+              (bind family-listener family-state:listener)
+              (bind family-cleanup-order family-state:cleanupOrder)
+              (bind count (+ family-state:cleanupAfter 1))
+              (set! family-state:cleanupAfter count)
+              (family-cleanup-order:push "after")
+              (if (or (not ctx) (!= ctx family-state:context)
+                (!= element family-child) (!= element:_htmx family-raw)
+                (!= family-listener:fromElt family-child) (!= family-listener:eventName "response-probe")
+                (!= (typeof family-listener:handler) "function")
+                (not element:isConnected) (!= element:parentElement family-target)
+                (element:hasAttribute "data-htmx-powered") (!= count 1)
+                (!= family-cleanup-order:length 2)
+                (!= (get family-cleanup-order 0) "before")
+                (!= (get family-cleanup-order 1) "after")
+                (not family-button:disabled) (not source-held) (not indicator-owned) (not indicator-active))
+                (throw (new Error "textContent after-cleanup lost raw identity, marker removal, or held requester resources"))
+                null)
+              (record "response-family-after-cleanup" (obj :case family-case-id
+                :childId element:id :rawRetained true :powered false :connected true
+                :sourceHeld source-held :indicatorOwned indicator-owned :indicatorActive indicator-active))))
+          null))
       null)
     :htmx_finally_swap (fn (:any element :any detail)
       (bind action detail:ctx:request:action)
@@ -757,6 +958,22 @@
             (!= detail:ctx:sourceElement (express self-main-result))
             (!= element (express self-main-result)))
             (throw (new Error "self-outerHTML finally-swap endpoint or rebound source was wrong")) null))
+        null)
+      (bind family-case-id (response-case-id action))
+      (if (and family-case-id (family-case-ids:includes family-case-id))
+        (do
+          (bind family-state (family-states:get family-case-id))
+          (bind family-target family-state:target)
+          (bind family-button family-state:button)
+          (bind count (+ family-state:finallySwap 1))
+          (set! family-state:finallySwap count)
+          (if (or (!= count 1) (!= detail:ctx family-state:context)
+            (!= detail:ctx:target family-target) (!= detail:ctx:sourceElement family-button)
+            (!= element family-button) (not family-target:isConnected))
+            (throw (new Error (template "response family finally-swap identity mismatch: " family-case-id)))
+            null)
+          (record "response-family-finally-swap" (obj :case family-case-id
+            :targetId family-target:id :sourceId family-button:id :targetConnected true)))
         null)
       (finally-swap-counts:set action (+ (?? (finally-swap-counts:get action) 0) 1))
       (record "finally-swap" (obj :action detail:ctx:request:action))
@@ -785,6 +1002,34 @@
             :targetIdentity (= element task:target) :contentCount content:length
             :contentIdentity (= (get content 0) expected-node) :settleTaskCount detail:settleTasks:length)))
         null)
+      (bind family-case-cell (cell null))
+      (for-of candidate-case family-case-ids
+        (bind candidate-state (family-states:get candidate-case))
+        (if (= task candidate-state:task)
+          (reset! family-case-cell candidate-case)
+          null))
+      (bind family-case-id (express family-case-cell))
+      (if (and family-case-id (family-case-ids:includes family-case-id))
+        (do
+          (bind family-state (family-states:get family-case-id))
+          (bind family-content detail:newContent)
+          (bind family-result family-state:result)
+          (bind family-target family-state:target)
+          (bind family-count (+ family-state:beforeSettle 1))
+          (set! family-state:beforeSettle family-count)
+          (if (or (!= family-count 1) (!= task family-state:task)
+            (!= task:target family-target) (!= element family-target)
+            (not (Array:isArray family-content)) (!= family-content:length 1)
+            (!= (get family-content 0) family-result) (!= detail:settleTasks:length 0)
+            (and (= family-case-id "text-content") family-result:isConnected)
+            (and (!= family-case-id "text-content") (not family-result:isConnected)))
+            (throw (new Error (template "response family before-settle mismatch: " family-case-id)))
+            null)
+          (set! family-state:newContent family-content)
+          (record "response-family-before-settle" (obj :case family-case-id
+            :taskIdentity true :targetId family-target:id :contentCount family-content:length
+            :resultIdentity true :resultConnected family-result:isConnected :settleTaskCount 0)))
+        null)
       (if (or (= element delete-target) (= task (express delete-task)))
         (do
           (swap! delete-settle-before-count (fn (:number count) (+ count 1)))
@@ -810,6 +1055,35 @@
           (record "self-after-settle" (obj :role role :targetId element:id
             :targetIdentity (= element task:target) :contentCount content:length
             :contentIdentity (= (get content 0) expected-node) :settleTaskCount detail:settleTasks:length)))
+        null)
+      (bind family-case-cell (cell null))
+      (for-of candidate-case family-case-ids
+        (bind candidate-state (family-states:get candidate-case))
+        (if (= task candidate-state:task)
+          (reset! family-case-cell candidate-case)
+          null))
+      (bind family-case-id (express family-case-cell))
+      (if (and family-case-id (family-case-ids:includes family-case-id))
+        (do
+          (bind family-state (family-states:get family-case-id))
+          (bind family-content detail:newContent)
+          (bind family-result family-state:result)
+          (bind family-target family-state:target)
+          (bind family-count (+ family-state:afterSettle 1))
+          (set! family-state:afterSettle family-count)
+          (if (or (!= family-count 1) (!= task family-state:task)
+            (!= family-state:newContent family-content)
+            (!= task:target family-target) (!= element family-target)
+            (not (Array:isArray family-content)) (!= family-content:length 1)
+            (!= (get family-content 0) family-result) (!= detail:settleTasks:length 0)
+            (and (= family-case-id "text-content") family-result:isConnected)
+            (and (!= family-case-id "text-content") (not family-result:isConnected)))
+            (throw (new Error (template "response family after-settle mismatch: " family-case-id)))
+            null)
+          (record "response-family-after-settle" (obj :case family-case-id
+            :taskIdentity true :targetId family-target:id :contentCount family-content:length
+            :sameContentArray true :resultIdentity true :resultConnected family-result:isConnected
+            :settleTaskCount 0)))
         null)
       (bind content detail:newContent)
       (bind same-button (and (Array:isArray content)
@@ -1072,6 +1346,117 @@
             :swapCount 1 :finallySwapCount 1 :caseResponseErrorCount case-error-count
             :caseHtmxErrorCount case-hx-error-count)))
         null)
+      (bind family-case-id (response-case-id action))
+      (if (and family-case-id (family-case-ids:includes family-case-id))
+        (do
+          (bind family-state (family-states:get family-case-id))
+          (bind family-target family-state:target)
+          (bind family-parent family-state:parent)
+          (bind family-before family-state:before)
+          (bind family-after family-state:after)
+          (bind family-child family-state:child)
+          (bind family-button family-state:button)
+          (bind family-fragment family-state:fragment)
+          (bind family-result family-state:result)
+          (bind family-raw family-state:raw)
+          (bind family-listener family-state:listener)
+          (bind family-cleanup-order family-state:cleanupOrder)
+          (bind text-case (= family-case-id "text-content"))
+          (bind family-body (if text-case
+            "<span id=\"text-content-result\">&lt;b&gt;text-body&lt;/b&gt;</span>"
+            (template "<span id=\"" family-case-id "-result\">" family-case-id "-body</span>")))
+          (bind expected-target-children (if text-case 0
+            (if (or (= family-case-id "place-prepend") (= family-case-id "place-append")) 2 1)))
+          (bind expected-parent-children (if (or (= family-case-id "place-before")
+            (= family-case-id "place-after")) 4 3))
+          (bind first-parent-child (get family-parent:children 0))
+          (bind second-parent-child (get family-parent:children 1))
+          (bind third-parent-child (get family-parent:children 2))
+          (bind fourth-parent-child (if (= family-parent:children:length 4)
+            (get family-parent:children 3) null))
+          (bind child-order-ok (if (= family-case-id "place-before")
+            (and (= first-parent-child family-before) (= second-parent-child family-result)
+              (= third-parent-child family-target) (= fourth-parent-child family-after))
+            (if (= family-case-id "place-after")
+              (and (= first-parent-child family-before) (= second-parent-child family-target)
+                (= third-parent-child family-result) (= fourth-parent-child family-after))
+              (and (= first-parent-child family-before) (= second-parent-child family-target)
+                (= third-parent-child family-after)))))
+          (bind target-child-order-ok (if (= family-case-id "place-prepend")
+            (and (= (get family-target:children 0) family-result)
+              (= (get family-target:children 1) family-child))
+            (if (= family-case-id "place-append")
+              (and (= (get family-target:children 0) family-child)
+                (= (get family-target:children 1) family-result))
+              (if text-case (= family-target:children:length 0)
+                (and (= family-target:children:length 1) (= (get family-target:children 0) family-child))))))
+          (bind cleanup-count (if text-case 1 0))
+          (bind family-cleanup-ok (and
+            (= family-state:cleanupBefore cleanup-count)
+            (= family-state:cleanupAfter cleanup-count)
+            (= family-cleanup-order:length (* cleanup-count 2))
+            (if text-case (and (= (get family-cleanup-order 0) "before")
+              (= (get family-cleanup-order 1) "after")) true)))
+          (if (or (!= element family-button) (!= ctx family-state:context)
+            (!= ctx:request:action action) (!= ctx:target family-target)
+            (!= ctx:sourceElement family-button) (!= ctx:request:method "GET")
+            (!= ctx:request:body null) (!= ctx:response:raw:status 200)
+            (!= ctx:response:status 200) (!= ctx:status "swapped") (!= ctx:text family-body)
+            (not family-button:isConnected) (not family-target:isConnected)
+            (!= family-target:parentElement family-parent) (!= family-parent:children:length expected-parent-children)
+            (!= first-parent-child family-before) (not child-order-ok)
+            (!= family-target:children:length expected-target-children) (not target-child-order-ok)
+            (!= family-before:textContent family-state:beforeText)
+            (!= family-after:textContent family-state:afterText)
+            (!= family-outside:textContent family-outside-text) (not family-outside:isConnected)
+            (!= family-button:textContent family-state:buttonText)
+            (!= family-result:id (template family-case-id "-result"))
+            (!= family-result:textContent (if text-case "<b>text-body</b>" (template family-case-id "-body")))
+            (!= (document:getElementById (template family-case-id "-target")) family-target)
+            (!= (document:getElementById (template family-case-id "-child")) (if text-case null family-child))
+            (!= family-child:textContent family-state:childText)
+            (!= family-child:_htmx family-raw) (!= family-listener:fromElt family-child)
+            (!= family-listener:eventName "response-probe") (!= (typeof family-listener:handler) "function")
+            (if text-case
+              (or family-child:isConnected (family-child:hasAttribute "data-htmx-powered")
+                family-result:isConnected (!= family-result:parentNode family-fragment)
+                (!= family-target:textContent "<b>text-body</b>")
+                (!= (document:getElementById "text-content-result") null))
+              (or (not family-child:isConnected) (not (family-child:hasAttribute "data-htmx-powered"))
+                (not family-result:isConnected) (!= family-target:textContent
+                  (if (or (= family-case-id "place-prepend") (= family-case-id "place-append"))
+                    (if (= family-case-id "place-prepend")
+                      (template "place-prepend-bodyplace-prepend-child-original")
+                      (template "place-append-child-originalplace-append-body"))
+                    family-state:targetText))
+                (!= (document:getElementById (template family-case-id "-result")) family-result)))
+            (!= family-fragment:childNodes:length (if text-case 1 0))
+            (not family-cleanup-ok)
+            (!= family-state:styleCalls 0)
+            (!= family-state:beforeSettle 1)
+            (!= family-state:afterSettle 1)
+            (!= family-state:afterSwap 1)
+            (!= family-state:finallySwap 1)
+            (!= (?? (swap-counts:get action) 0) 1)
+            (!= (?? (finally-swap-counts:get action) 0) 1)
+            (!= (?? (finally-counts:get action) 0) 1)
+            (!= case-error-count 0) (!= case-hx-error-count 0))
+            (throw (new Error (template "response family final request/DOM/lifecycle mismatch: " family-case-id)))
+            null)
+          (record "response-family-final-request" (obj :case family-case-id
+            :rawStatus ctx:response:raw:status :mutableStatus ctx:response:status :status ctx:status
+            :responseTextExact true :targetId family-target:id :sourceId family-button:id
+            :resultId family-result:id :resultConnected family-result:isConnected
+            :targetChildren family-target:children:length :parentChildren family-parent:children:length
+            :parentOrderValid child-order-ok :targetOrderValid target-child-order-ok
+            :poweredChildConnected family-child:isConnected :poweredChildRawRetained true
+            :cleanupBefore family-state:cleanupBefore
+            :cleanupAfter family-state:cleanupAfter
+            :beforeSettle family-state:beforeSettle
+            :afterSettle family-state:afterSettle
+            :customHandlerCalls family-state:styleCalls
+            :caseResponseErrorCount case-error-count :caseHtmxErrorCount case-hx-error-count)))
+        null)
       (record "finally-request" (obj :action action :status ctx:status
         :rawStatus (if ctx:response ctx:response:raw:status null)
         :mutableStatus (if ctx:response ctx:response:status null)
@@ -1105,10 +1490,33 @@
             (= (express delete-before-count) 1) (= (express delete-after-count) 1)
             (= delete-cleanup-order:length 2)
             (= (get delete-cleanup-order 0) "before") (= (get delete-cleanup-order 1) "after")) true))
+        (bind restored-family-case-id (response-case-id action))
+        (bind family-restored (if (and restored-family-case-id
+            (family-case-ids:includes restored-family-case-id))
+          (do
+            (bind family-state (family-states:get restored-family-case-id))
+            (bind family-button family-state:button)
+            (bind family-target family-state:target)
+            (bind family-child family-state:child)
+            (bind family-result family-state:result)
+            (and (= element family-button) family-button:isConnected (not family-button:disabled)
+              (not (family-button:classList:contains htmx:config:requestClass))
+              (not (self-indicator:classList:contains htmx:config:requestClass))
+              family-target:isConnected (= family-target:parentElement family-state:parent)
+              (if (= restored-family-case-id "text-content")
+                (and (not family-child:isConnected) (not (family-child:hasAttribute "data-htmx-powered"))
+                  (not family-result:isConnected) (= family-target:textContent "<b>text-body</b>"))
+                (and family-child:isConnected (family-child:hasAttribute "data-htmx-powered")
+                  family-result:isConnected))
+              (= family-state:beforeSettle 1)
+              (= family-state:afterSettle 1)
+              (= family-state:afterSwap 1)
+              (= family-state:finallySwap 1))) true))
         (record "post-finally-restoration" (obj :action action :sourceId element:id
           :sourceDisabled element:disabled
           :requestClassPresent (if (element:classList:contains htmx:config:requestClass) true false)
-          :domFinallyValidated self-dom-finalized :deleteRestored delete-restored))
+          :domFinallyValidated self-dom-finalized :deleteRestored delete-restored
+          :responseFamilyRestored family-restored))
         (if (action:includes "/response/self-outerhtml?")
           (do
             (if (not self-restored)
@@ -1125,8 +1533,15 @@
               :buttonDisabled false :buttonRequestClass false :indicatorRequestClass false
               :targetDetached true :childDetached true :cleanupPair true)))
           null)
+        (if (and restored-family-case-id (family-case-ids:includes restored-family-case-id))
+          (if (not family-restored)
+            (fail (template "response family requester/indicator did not restore: " restored-family-case-id))
+            (record "response-family-resources-restored" (obj :case restored-family-case-id
+              :buttonIdentity true :buttonDisabled false :buttonRequestClass false
+              :indicatorRequestClass false)))
+          null)
         (if (or element:disabled (element:classList:contains htmx:config:requestClass)
-          (not self-restored) (not delete-restored))
+          (not self-restored) (not delete-restored) (not family-restored))
           (fail (template "controls not restored after " action))
           (if case-id (queue-stage-ack case-id "restored") null))) 0)
       (if case-id (queue-stage-ack case-id "finally") null)
@@ -1470,6 +1885,51 @@
       null)
     null)
 
+  (func capture-family-registration
+    :returns :void
+    :body
+    (if (express family-registration-ready) null
+      (do
+        (for-of family-case-id family-case-ids
+          (bind family-state (family-states:get family-case-id))
+          (bind family-button family-state:button)
+          (bind family-parent family-state:parent)
+          (bind family-target family-state:target)
+          (bind family-child family-state:child)
+          (bind family-raw family-child:_htmx)
+          (bind listeners (if family-raw family-raw:listeners null))
+          (bind matching-listener (cell null))
+          (bind matching-count (cell 0))
+          (if (Array:isArray listeners)
+            (for-of listener listeners
+              (if (and (= listener:fromElt family-child) (= listener:eventName "response-probe")
+                (= (typeof listener:handler) "function"))
+                (do
+                  (swap! matching-count (fn (:number count) (+ count 1)))
+                  (reset! matching-listener listener))
+                null))
+            null)
+          (bind listener-record (express matching-listener))
+          (if (or (not family-button) (not family-parent) (not family-target) (not family-child)
+            (not family-button:disabled) (not family-parent:isConnected)
+            (not family-target:isConnected) (!= family-target:parentElement family-parent)
+            (!= family-child:parentElement family-target) (not family-child:isConnected)
+            (not family-raw) (not (family-child:hasAttribute "data-htmx-powered"))
+            (!= (express matching-count) 1) (not listener-record)
+            (!= listener-record:fromElt family-child) (!= listener-record:eventName "response-probe")
+            (!= (typeof listener-record:handler) "function"))
+            (throw (new Error (template "body-process did not retain one powered listener for " family-case-id)))
+            null)
+          (set! family-state:raw family-raw)
+          (set! family-state:listener listener-record)
+          (record "response-family-registration" (obj :case family-case-id
+            :targetId family-target:id :childId family-child:id :rawRetained true
+            :powered true :listenerCount (express matching-count)
+            :listenerSourceId listener-record:fromElt:id :listenerEvent listener-record:eventName
+            :listenerCallable true)))
+        (reset! family-registration-ready true)))
+    null)
+
   (func refresh-ready
     :returns :void
     :body
@@ -1478,6 +1938,7 @@
     (if processed
       (do
         (capture-delete-registration)
+        (capture-family-registration)
         (set! registry-button:disabled false)
         (set! helper-button:disabled false))
       null)
@@ -1500,6 +1961,10 @@
         (set! custom-button:disabled false)
         (set! self-button:disabled false)
         (set! delete-button:disabled false)
+        (for-of family-case-id family-case-ids
+          (bind family-state (family-states:get family-case-id))
+          (bind family-button family-state:button)
+          (set! family-button:disabled false))
         (record "controls-enabled" (obj :bodyProcessCount (express after-process-count)
           :priorGlobalPresent response-prestate:priorGlobalPresent
           :userAgent response-prestate:userAgent :visibility response-prestate:visibility)))
@@ -1509,7 +1974,8 @@
 
   (for-of button #a(header-button mutable-button exact-button pattern-button noswap-button
     exact-noswap-button status-203-button status-204-button reserved-button
-    raw-trigger-button comma-trigger-button completed-button detached-button custom-button self-button delete-button)
+    raw-trigger-button comma-trigger-button completed-button detached-button custom-button self-button delete-button
+    place-before-button place-prepend-button place-append-button place-after-button text-content-button)
     (button:addEventListener "click" (fn (:any event)
       (record "native-control-click" (obj :id button:id
         :sourceIdentity (= event:currentTarget button)
@@ -1532,6 +1998,10 @@
   (set! custom-button:dataset:caseId "custom")
   (set! self-button:dataset:caseId "self-outerhtml")
   (set! delete-button:dataset:caseId "delete-cleanup")
+  (for-of family-case-id family-case-ids
+    (bind family-state (family-states:get family-case-id))
+    (bind family-button family-state:button)
+    (set! family-button:dataset:caseId family-case-id))
 
   (if (not (and response-prestate:capturedBeforeRuntime
       (= response-prestate:userAgent navigator:userAgent)
