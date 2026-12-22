@@ -72,3 +72,28 @@ inputs. The planning commits are the durable record.
   admitted the reconstruction but cleared an unrelated earlier
   `Option<number>` fact across the pure predicate. Both compiler lanes
   will verify that this guard preserves the unrelated fact.
+
+## App restart checkpoint
+
+2026-12-22 09:19:37 CST
+
+The Operator requested a stopping point for the desktop update.
+Contributor edits stopped. The private compiler and Book changes
+are saved in Git.
+
+| Item | Saved revision | State at the pause |
+| --- | --- | --- |
+| Public/browser value-origin repair | `fae3cfe8` | Independently verified with the memoized fresh stage. All 92 Public/browser oracles matched. |
+| Native captured-number reconstruction | `f9a3fe3d` | Contributor verified 1,414 library tests and real checked/stripped output. The getter ran once and an unrelated value kept its proof. Independent replay of this exact revision remains pending. |
+| Public/browser captured-number reconstruction | `04d5fb73` | The preceding source passed 14 focused tests and 28 compile observations. The saved revision adds an effect check for the fallback branch and rejects redirected form heads. That final change and its new negative controls remain unverified. |
+| Paired Book | `c4db3d1` | HTML and EPUB built. The stripped native example printed `0 g`. The two chapters passed 24 scoped fences against the pre-correction Public compiler. |
+| Separate native frozen-wrapper finding | `ef144c05` | [Recorded with a reproducible case](artifacts/native-frozen-wrapper.md). |
+
+Resume from compiler `04d5fb73` and Book `c4db3d1`. First add the
+effectful fallback and redirected-operator regressions, rebuild the
+native compiler and fresh Public/browser stage, and replay them.
+Then run the independent combined matrix, retained Slice 01/02
+controls, `make check`, pinned 108 KiB size gate, final Book fences
+and rendered link in the in-app browser. The existing
+`portable-5305-stage` copy is the preceding candidate; its results
+must not be used for the final Public change. No promotion occurred.
