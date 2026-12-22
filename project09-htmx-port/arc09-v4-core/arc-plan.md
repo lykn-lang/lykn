@@ -2,12 +2,29 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.21"
+version: "1.22"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
 
 # Complete htmx 4.0.2 core in surface Lykn
+
+**Accepted local S05 close, 2026-12-22:** [closing report](slice05-triggered-activation/closing-report.md)
+and [independent review](slice05-triggered-activation/crc-verification.md) accept
+all eight rows at source356a84cc/tree62c516b5. Actual final Make passes1789 tests
+(94 steps) and486 docs examples, zero failures,15 existing doc skips. Ordinary56,
+timed56/116apps/eightadvances, viewport36/52apps and applicable predecessor lanes
+keep their exact input identities and limits. Package19, cold consumers and
+classic IIFE are independently accepted. The [retrospective](slice05-triggered-activation/cdc-retrospective.md)
+retains recurring fixture/consumer misses and the Operator's three S06 changes.
+
+The existing Slice06 receives all ordinary swap/task/settlement obligations and
+the historical unsupported-outerHTML expectation at its old pin. Start with a
+real upstream smoke while its S06 fixture remains editable before formal freeze.
+Couple changed runtime and existing caller tests at the first coherent tranche.
+Consolidate boundary findings before another decision. No new structural slice,
+resequencing, source integration or other-arc authority is needed. All ten VC
+rows remain open. Earlier current/open/gate paragraphs below are historical.
 
 **Current S05 opening:** [plan](slice05-triggered-activation/slice-plan.md),
 [eight-row ledger](slice05-triggered-activation/ledger.md) and
@@ -279,6 +296,11 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-22 v1.22 — Roll up independently accepted S05 and final exact-tree
+  gate. Carry precise source/native/API/package limits and the Operator-adopted
+  smoke/caller-test/boundary changes into existing S06. Full composition stays
+  open and the Arc09 structure is preserved.
 
 - 2026-12-18 v1.21 — Open the existing S05 after independently verified local
   S04 close. Start contained production work while retaining full native and

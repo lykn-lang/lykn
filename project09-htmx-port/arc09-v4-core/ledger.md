@@ -1,5 +1,19 @@
 # Arc09 v4 core composition ledger
 
+**Accepted S05 local close, 2026-12-22:** [all eight rows](slice05-triggered-activation/ledger.md)
+are independently accepted at source356a84cc/tree62c516b5 with final Make0,
+1789tests/486docs/zero failures and15doc skips, actual package/cold consumer and
+ordinary/timed/viewport plus predecessor evidence at their separate counts.
+See [CRC](slice05-triggered-activation/crc-verification.md),
+[bubble-up](slice05-triggered-activation/closing-report.md) and
+[retrospective](slice05-triggered-activation/cdc-retrospective.md). S05 contributes
+to VC01/03/06/07/08/09/10 but closes no whole composition row. S06 styles/tasks/
+settle, S07 morph/OOB/partials, S08 history, S09 API/security/diagnostics and S10
+assembled/persistent obligations retain their owners. All ten rows remain OPEN.
+The next existing S06 begins with the authorized editable upstream smoke and
+coupled caller tests. No integration, push, sync, rebase or other arc.
+Earlier checkpoint statements below remain historical.
+
 **S05 bounded checkpoint, 2026-12-19:** corrected source c7c7064e has
 independent source/emission and staged-package review. Actual classic
 predecessor S2, finite, response, lifecycle and queue runs are preserved in

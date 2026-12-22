@@ -2,11 +2,36 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: in_progress
-version: "1.46"
+status: complete
+version: "1.47"
 ---
 
 # Triggered activation and lifecycle
+
+## Accepted local close — 2026-12-22
+
+All eight S05 rows are independently accepted at source
+`356a84cc7efdb9ee8179733b6f200df32013d3e8`, tree
+`62c516b59eed0a01b1287f3de09cc295ad14c374`. The [closing report](closing-report.md),
+[CRC verification](crc-verification.md), [final gate checkpoint](artifacts/closing-iteration27-checkpoint.md)
+and [CDC retrospective](cdc-retrospective.md) are the current disposition.
+Earlier open/blocked/readiness paragraphs below remain historical.
+
+The real final Make passed1789 tests (94 steps) and486 documentation examples,
+zero failed and15 existing doc skips. Ordinary56, timed56/116apps/eightadvances,
+viewport36/52apps and predecessor lanes retain their separate actual counts.
+The exhaustive275/28 source,128reference,23config and15+15API accounting keeps
+its source-only and external-owner qualifications. Actual package19 and cold
+consumer/IIFE proof carries by exact unchanged production inputs. No integration
+or publication occurred. All ten Arc09 composition rows remain open.
+
+The existing S06 now receives ordinary styles/tasks/settle and the historical
+unsupported-outerHTML sentinel at its old pin. Its opening prioritizes the real
+upstream editable smoke, then couples changed runtime and existing caller tests,
+and consolidates boundary findings. No new slice or resequencing is required.
+
+Version1.47 records the independently accepted final gate and complete bounded
+S05 close after approved round27. The failed26 and cap/approval history remain.
 
 S04 closed locally at planning3ef926ed19c3677e9554d9df037e57f769ae960a,
 independently accepted source2ab251bfe6dae0bb24b2401edfd5d96bd8cf1b76,
@@ -271,6 +296,10 @@ reproduces only in owned scratch. Root exclusively operates IAB after guards.
 |2026-12-19|[Exact backend occurrence continuation](cc-prompt-iteration06.md)|Active prefreeze correction after05 within the same initial eight-path assignment. Two immutable source copies enabled bounded source review during incomplete host emission. Root binds three actual occurrence effects and one real same-waiter negative. Source return count stays1 of5.|
 
 ## Version history
+
+- 2026-12-22 v1.47 — Complete bounded S05 after approved test27, independent
+  whole-row review and new-head Make0. Preserve failed26 and all earlier
+  evidence. Carry exact outstanding owners and the three adopted S06 changes.
 
 - 2026-12-19 v1.7 — Preserve bounded backend source readiness and root's
   exact occurrence-effect correction without a transport-signal assumption.
