@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 ---
 
@@ -24,7 +24,9 @@ records the verified compiler and Book pair. The Operator subsequently
 opened [Slice 02](slice02-nested-evidence-guards/slice-plan.md) from the
 promoted pair. The [private Slice 02 close](slice02-nested-evidence-guards/closing-report.md)
 records nested evidence and guard fallthrough, and the approved temporary
-108 KiB browser cap. Promotion and opening Slice 03 retain their gates.
+108 KiB browser cap. From that promoted pair, the Operator opened
+[Slice 03](slice03-producer-boundaries/slice-plan.md) on 2026-12-22,
+starting with the producer boundaries and paired Book lessons.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero
@@ -182,3 +184,5 @@ and inspect the rendered lesson and its links in the in-app browser.
 - 1.3 · 2026-12-21. Closed Slice 02 locally at 100,530 gzip bytes under the
   approved temporary 108 KiB cap. Preserve the packaged-size audit and
   inherited native guarded-formal limit. Slice 03 retains its planned scope.
+- 1.4 · 2026-12-22. Opened Slice 03 on the promoted Slice 02 pair.
+  Check both producer profiles before selecting the validation witness.

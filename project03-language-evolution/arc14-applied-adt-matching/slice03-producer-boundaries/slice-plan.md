@@ -1,0 +1,51 @@
+---
+project: project03-language-evolution
+arc: arc14-applied-adt-matching
+slice: slice03-producer-boundaries
+status: active
+version: "1.0"
+planned-release: null
+---
+
+# L3.3 · producer boundaries and composition
+
+The Operator opened Slice 03 on 2026-12-22. Start from the
+[promoted Slice 02 pair](../slice02-nested-evidence-guards/artifacts/promotion-receipt.md),
+compiler `36da0b14` and Book `92919b4`. Use Sol 6.1/high for CDC and
+independent verification and Luna 6/high for CC. Work on
+`codex/p03-a14-s03-producer-boundaries` and its paired `-book` branch.
+The approved temporary browser cap is 108 KiB.
+
+## Delivery order
+
+1. Check the same Source with the ordinary writable producer and
+   `frozen-outer-v2` selecting one exact local owner. Test direct and
+   aliased writes, an opaque callback, the frozen own slot and a
+   separately mutable child. Exercise authentic cases and a copied or
+   host-authored plain tagged value with an explicit fallback. Test the
+   typed use and runtime read as separate controls. Preserve existing
+   monomorphic and conditional-pattern behavior.
+2. Pin a captured-value validation and reconstruction example before
+   adding any checker treatment. A numeric check must test JavaScript
+   type and exclude NaN. Execute accepted and rejected inputs with
+   assertions both checked and stripped. Reconstruction establishes
+   fresh evidence for the new value. Earlier aliases keep their own
+   proof state. Ask before changing the proof or syntax contract beyond
+   the existing arc plan.
+3. Pair Book §10.8 and Chapter 14 with the verified behavior. Teach
+   stable outer fields, mutable referents, structural fallback, and
+   the exact supported validation boundary. Distinguish an explicit
+   check that remains in the generated code from a generated assertion.
+4. Compose both producer profiles with erased JavaScript, actual
+   declaration consumers, legacy forms, and real package build/dist
+   outputs. Retain the Slice 01 and 02 controls, run `make check`, and
+   rerun the pinned browser gate before any close.
+
+Keep imported and generic package evidence with the separate module
+milestones. Promotion and wider proof or representation changes retain
+their own authorization. Start with the producer boundary checks.
+
+## Assignments
+
+- [Initial CC brief](cc-prompt.md)
+- [Ledger](ledger.md)
