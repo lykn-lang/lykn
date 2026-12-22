@@ -1,4 +1,4 @@
-import { assertEquals, assertRejects, assertThrows, assertStringIncludes } from "jsr:@std/assert";
+import { assertEquals, assertThrows, assertStringIncludes } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
 import { resetMacros } from "lang/expander.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
@@ -509,6 +509,7 @@ Deno.test("nested field origins invalidate only the referenced values", async ()
     (bind (:Crate :number) outer (Crate:Packed child))
     (Reflect:set other "value" "changed")
     (console:log (match outer ((Crate:Packed inner) (read-number inner)) (_ "fallback")))`;
+  const shadowedReflectDynamic = shadowedReflect.replace("(read-number inner)", '(get inner "value")');
   const frozenCrate = {
     strict: true,
     adtProducerProfile: "frozen-outer-v2",
@@ -532,9 +533,9 @@ Deno.test("nested field origins invalidate only the referenced values", async ()
       assertThrows(() => compile(deepProjection, options), Error, "expects 'Option'");
       assertThrows(() => compile(deepArgument, options), Error);
       assertThrows(() => compile(opaqueGuard, options), Error, "expects 'Option'");
-      assertStringIncludes(compile(shadowedReflect, options), "const Reflect = {");
-      await assertRejects(() => execute(compile, shadowedReflect, options), Error,
-        "readNumber: return value expected number");
+      assertThrows(() => compile(shadowedReflect, options), Error, "argument 1 to 'read-number'");
+      assertStringIncludes(compile(shadowedReflectDynamic, options), "const Reflect = {");
+      assertEquals(await execute(compile, shadowedReflectDynamic, options), "changed\n");
       assertEquals(await execute(compile, captured, options), "7\n");
     }
     for (const options of [undefined, frozenPair]) {

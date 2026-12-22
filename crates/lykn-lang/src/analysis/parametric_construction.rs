@@ -1136,16 +1136,56 @@ impl Checker<'_> {
         if crosses_opaque_call {
             self.clear_invalidated_facts_after(value);
         }
+        // A new binding shadows the old one even when its initializer has
+        // no checked evidence. Evaluate the initializer in the incoming scope.
+        let source_is_selected = value
+            .as_atom()
+            .is_some_and(|source| self.selected_arm_bindings.contains(source));
+        self.facts.remove(&name);
+        self.selected_arm_bindings.remove(&name);
+        self.stale_selected_arm_bindings.remove(&name);
+        if value.as_atom() != Some(name.as_str()) {
+            self.nested_binding_sources.remove(&name);
+        }
         if let Some(actual) = actual.filter(|term| self.is_complete(term)) {
-            self.remember_nested_initializer_sources(&name, value, &actual);
+            if value.as_atom() != Some(name.as_str()) {
+                self.remember_nested_initializer_sources(&name, value, &actual);
+            }
             self.unproved_formals.remove(&name);
             self.facts.insert(name.clone(), actual);
-            if value
-                .as_atom()
-                .is_some_and(|source_name| self.selected_arm_bindings.contains(source_name))
-            {
+            if source_is_selected {
                 self.selected_arm_bindings.insert(name);
             }
+        }
+    }
+
+    fn infer_let(&mut self, bindings: &[crate::ast::surface::BindBinding], body: &[SExpr]) {
+        let facts = self.facts.clone();
+        let selected = self.selected_arm_bindings.clone();
+        let stale = self.stale_selected_arm_bindings.clone();
+        let sources = self.nested_binding_sources.clone();
+        let unproved = self.unproved_formals.clone();
+        let mut effectful = false;
+        for binding in bindings {
+            self.check_initializer(&binding.name, &binding.value, binding.type_ann.as_ref());
+            effectful |= self.has_opaque_call(&binding.value);
+        }
+        for expression in body {
+            self.check_expr(expression, None);
+            if self.has_opaque_call(expression) {
+                self.clear_invalidated_facts_after(expression);
+                effectful = true;
+            }
+        }
+        self.facts = facts;
+        self.selected_arm_bindings = selected;
+        self.stale_selected_arm_bindings = stale;
+        self.nested_binding_sources = sources;
+        self.unproved_formals = unproved;
+        if effectful {
+            self.clear_invalidated_facts();
+            self.selected_arm_bindings.clear();
+            self.stale_selected_arm_bindings.clear();
         }
     }
 
@@ -1330,6 +1370,76 @@ impl Checker<'_> {
         let _ = self.infer_expr(expr, expected);
     }
 
+    /// Check uses in arms without projecting an applied proof. Pattern names
+    /// shadow incoming bindings even when the subject cannot be proved.
+    fn check_unproved_match_arms(&mut self, clauses: &[MatchClause]) {
+        fn bindings(pattern: &Pattern, names: &mut Vec<String>) {
+            match pattern {
+                Pattern::Binding { name, .. } => names.push(name.clone()),
+                Pattern::Constructor {
+                    bindings: children, ..
+                }
+                | Pattern::QualifiedConstructor {
+                    bindings: children, ..
+                } => {
+                    for child in children {
+                        bindings(child, names);
+                    }
+                }
+                Pattern::Obj { pairs, .. } => {
+                    for (_, child) in pairs {
+                        bindings(child, names);
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        let mut incoming = self.facts.clone();
+        let selected = self.selected_arm_bindings.clone();
+        let stale = self.stale_selected_arm_bindings.clone();
+        let sources = self.nested_binding_sources.clone();
+        let mut effectful = false;
+        for clause in clauses {
+            self.facts = incoming.clone();
+            self.selected_arm_bindings = selected.clone();
+            self.stale_selected_arm_bindings = stale.clone();
+            self.nested_binding_sources = sources.clone();
+            let mut names = Vec::new();
+            bindings(&clause.pattern, &mut names);
+            for name in names {
+                self.facts.remove(&name);
+                self.selected_arm_bindings.remove(&name);
+                self.stale_selected_arm_bindings.remove(&name);
+                self.nested_binding_sources.remove(&name);
+            }
+            if let Some(guard) = &clause.guard {
+                self.check_expr(guard, None);
+                if self.has_opaque_call(guard) {
+                    self.clear_invalidated_facts_after(guard);
+                    incoming.retain(|name, term| self.facts.get(name) == Some(term));
+                    effectful = true;
+                }
+            }
+            for expression in &clause.body {
+                self.check_expr(expression, None);
+                if self.has_opaque_call(expression) {
+                    self.clear_invalidated_facts_after(expression);
+                    effectful = true;
+                }
+            }
+        }
+        self.facts = incoming;
+        self.selected_arm_bindings = selected;
+        self.stale_selected_arm_bindings = stale;
+        self.nested_binding_sources = sources;
+        if effectful {
+            self.clear_invalidated_facts();
+            self.selected_arm_bindings.clear();
+            self.stale_selected_arm_bindings.clear();
+        }
+    }
+
     fn infer_match(
         &mut self,
         target: &SExpr,
@@ -1358,6 +1468,12 @@ impl Checker<'_> {
         } else {
             self.infer_expr(target, None)
         };
+        // An owner observation alone cannot supply applied field evidence.
+        // Still check the actual uses in every arm after an opaque effect.
+        if !matches!(&subject_term, Some(TypeTerm::Application { .. })) {
+            self.check_unproved_match_arms(clauses);
+            return None;
+        }
         let downgraded_for_guard = self.observations.iter().any(|observation| {
             observation.pattern_occurrences == occurrence_ids
                 && matches!(
@@ -1379,7 +1495,12 @@ impl Checker<'_> {
                         .invalidated_nested_paths
                         .contains(&(name.to_owned(), Vec::new()))
             }) {
-            let TypeTerm::Application { owner, .. } = subject_term.as_ref()? else {
+            let Some(TypeTerm::Application { owner, .. }) = subject_term.as_ref() else {
+                self.check_unproved_match_arms(clauses);
+                return None;
+            };
+            let Some(generic) = self.generic_owner_by_id(owner) else {
+                self.check_unproved_match_arms(clauses);
                 return None;
             };
             let form = SurfaceForm::Match {
@@ -1389,7 +1510,7 @@ impl Checker<'_> {
             };
             super::match_subject::observe_checked_applied_match(
                 &form,
-                &self.generic_owner_by_id(owner)?.owner,
+                &generic.owner,
                 self.forms,
                 self.collected,
             )
@@ -1402,10 +1523,14 @@ impl Checker<'_> {
                 .as_atom()
                 .is_some_and(|name| self.trusted_formal_names.contains(name))
         {
-            let TypeTerm::Application { owner, .. } = subject_term.as_ref()? else {
+            let Some(TypeTerm::Application { owner, .. }) = subject_term.as_ref() else {
+                self.check_unproved_match_arms(clauses);
                 return None;
             };
-            let generic = self.generic_owner_by_id(owner)?;
+            let Some(generic) = self.generic_owner_by_id(owner) else {
+                self.check_unproved_match_arms(clauses);
+                return None;
+            };
             let form = SurfaceForm::Match {
                 target: target.clone(),
                 clauses: clauses.to_vec(),
@@ -1424,11 +1549,7 @@ impl Checker<'_> {
             .or(applied_observation.as_ref())
             .or(formal_observation.as_ref());
         let Some(observation) = observation else {
-            for clause in clauses {
-                for expression in &clause.body {
-                    self.check_expr(expression, None);
-                }
-            }
+            self.check_unproved_match_arms(clauses);
             return None;
         };
         for checked_observation in [applied_observation.as_ref(), formal_observation.as_ref()]
@@ -1439,9 +1560,11 @@ impl Checker<'_> {
                 .extend(checked_observation.pending_diagnostics.clone());
         }
         if !observation.missing.is_empty() || observation.wrong_owner.is_some() {
+            self.check_unproved_match_arms(clauses);
             return None;
         }
         let SubjectProof::Proven { owner, .. } = &observation.proof else {
+            self.check_unproved_match_arms(clauses);
             return None;
         };
         let Some(TypeTerm::Application {
@@ -1449,17 +1572,20 @@ impl Checker<'_> {
             arguments,
         }) = subject_term
         else {
+            self.check_unproved_match_arms(clauses);
             return None;
         };
         if applied_owner != owner.declaration
             || arguments.iter().any(|argument| !self.is_complete(argument))
         {
+            self.check_unproved_match_arms(clauses);
             return None;
         }
         if target
             .as_atom()
             .is_some_and(|name| self.unproved_formals.contains(name))
         {
+            self.check_unproved_match_arms(clauses);
             return None;
         }
 
@@ -1768,6 +1894,22 @@ impl Checker<'_> {
         }) = crate::classifier::classify_nested_statement(expr)
         {
             self.check_initializer(&name, &value, type_ann.as_ref());
+            return None;
+        }
+        if let Some(SurfaceForm::BindGroup { bindings, .. }) =
+            crate::classifier::classify_nested_statement(expr)
+        {
+            for binding in bindings {
+                self.check_initializer(&binding.name, &binding.value, binding.type_ann.as_ref());
+            }
+            return None;
+        }
+        if let Some(SurfaceForm::Let { bindings, body, .. }) =
+            crate::classifier::classify_nested_statement(expr)
+        {
+            self.infer_let(&bindings, &body);
+            // Scoped bindings permit checking uses inside the region without
+            // establishing new construction evidence for the whole let.
             return None;
         }
         if let Some(term) = self.literal_type(expr).map(TypeTerm::Builtin) {
@@ -2754,9 +2896,25 @@ impl Checker<'_> {
                     }
                     true
                 }
-                Some("bind") => values
-                    .last()
-                    .is_some_and(|value| self.has_opaque_call(value)),
+                Some("bind") => match crate::classifier::classify_nested_statement(expr) {
+                    Some(SurfaceForm::Bind { value, .. }) => self.has_opaque_call(&value),
+                    Some(SurfaceForm::BindGroup { bindings, .. }) => bindings
+                        .iter()
+                        .any(|binding| self.has_opaque_call(&binding.value)),
+                    _ => true,
+                },
+                Some("let") => {
+                    if let Some(SurfaceForm::Let { bindings, body, .. }) =
+                        crate::classifier::classify_nested_statement(expr)
+                    {
+                        bindings
+                            .iter()
+                            .any(|binding| self.has_opaque_call(&binding.value))
+                            || body.iter().any(|value| self.has_opaque_call(value))
+                    } else {
+                        true
+                    }
+                }
                 Some(
                     "if" | "cond" | "do" | "throw" | "return" | "obj" | "object" | "array"
                     | "quote" | "+" | "-" | "*" | "/" | "%" | "**" | "=" | "==" | "!=" | "<" | ">"
@@ -4000,6 +4158,91 @@ mod tests {
         .expect("frozen call source classifies");
         super::super::analyze_strict_source_with_frozen_outer(forms, "Reading")
             .expect("a later argument write retains only the frozen scalar applied witness");
+    }
+
+    #[test]
+    fn test_late_ordinary_alias_checks_typed_uses_without_new_evidence() {
+        let prelude = "(type (Option T) (Some :T value) None)\n\
+            (type (Crate T) (Packed (:Option :T) child :T count))\n\
+            (func mutate :args (:any child) :returns :boolean :body\n\
+              (Reflect:set child \"value\" \"changed\") false)\n\
+            (func use-number :args (:number n) :returns :number :body n)\n\
+            (func take-child :args ((:Option :number) item) :returns :number :body\n\
+              (match item ((Option:Some value) value) (Option:None 0)))\n\
+            (bind (:Option :number) seed (Option:Some 0))\n\
+            (bind safe (take-child seed))\n\
+            (bind (:Option :number) original (Option:Some 7))\n\
+            (bind (:Crate :number) outer (Crate:Packed original 7))\n";
+        for tail in [
+            "(mutate original) (bind alias outer) (console:log (match alias ((Crate:Packed child _) (take-child child)) (_ 0)))",
+            "(mutate original) (bind alias outer) (bind next alias) (console:log (match next ((Crate:Packed child _) :when (take-child child) 0) (_ 0)))",
+            "(mutate original) (bind alias outer) (console:log (match alias ((Crate:Packed (Option:Some value) _) (take-child (Option:Some value))) (_ 0)))",
+        ] {
+            let source = format!("{prelude}{tail}");
+            let failure = analyze(&source).expect_err("stale applied use must be checked");
+            let message = failure.to_string();
+            assert!(
+                message.contains("checked construction evidence")
+                    || message.contains("cannot establish the payload type"),
+                "{tail}: {failure}"
+            );
+        }
+        for tail in [
+            "(bind alias outer) (bind next alias) (console:log (match next ((Crate:Packed child _) (take-child child)) (_ 0)))",
+            "(bind (:Option :number) fresh (Option:Some 0)) (console:log (take-child fresh))",
+            // An unproved scalar remains on the existing dynamic primitive boundary.
+            "(mutate original) (bind alias outer) (console:log (match alias ((Crate:Packed _ count) (use-number count)) (_ 0)))",
+        ] {
+            analyze(&format!("{prelude}{tail}")).expect("valid applied use");
+        }
+    }
+
+    #[test]
+    fn test_unproved_match_scoped_let_shadows_without_leaking_evidence() {
+        let prelude = "(type (Option T) (Some :T value) None)\n\
+            (type (Crate T) (Packed (:Option :T) child))\n\
+            (func mutate :args (:any child) :returns :boolean :body\n\
+              (Reflect:set child \"value\" \"changed\") false)\n\
+            (func read-child :args ((:Option :number) item) :returns :number :body\n\
+              (match item ((Option:Some value) value) (Option:None 0)))\n\
+            (bind (:Option :number) seed (Option:Some 0))\n\
+            (bind safe (read-child seed))\n\
+            (bind (:Option :number) original (Option:Some 7))\n\
+            (bind (:Crate :number) outer (Crate:Packed original))\n\
+            (mutate original) (bind alias outer) (bind fresh (Option:Some 23))\n";
+        for body in [
+            "(let (child fresh) (read-child child))",
+            "(let (saved fresh child saved) (read-child child))",
+            "(do (bind saved 0 child fresh) (read-child child))",
+        ] {
+            let source =
+                format!("{prelude}(console:log (match alias ((Crate:Packed child) {body}) (_ 0)))");
+            analyze(&source).expect("fresh scoped shadow has its own evidence");
+            analyze_with_frozen_owner(&source, "Crate").expect("fresh frozen scoped shadow");
+        }
+        for body in [
+            "(let (fresh child) (read-child fresh))",
+            "(let (saved child fresh saved) (read-child fresh))",
+            "(do (let (child fresh) (get child \"value\")) (read-child child))",
+            "(do (bind saved 0 fresh child) (read-child fresh))",
+            "(do (bind (:Option :number) fresh child) (read-child fresh))",
+        ] {
+            let source =
+                format!("{prelude}(console:log (match alias ((Crate:Packed child) {body}) (_ 0)))");
+            for result in [
+                analyze(&source),
+                analyze_with_frozen_owner(&source, "Crate"),
+            ] {
+                let failure =
+                    result.expect_err("stale binding must not inherit or escape shadow evidence");
+                assert!(
+                    failure
+                        .to_string()
+                        .contains("checked construction evidence"),
+                    "{body}: {failure}"
+                );
+            }
+        }
     }
 
     #[test]

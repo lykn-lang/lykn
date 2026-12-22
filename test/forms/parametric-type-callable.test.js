@@ -300,3 +300,107 @@ Deno.test("fresh earlier actuals remain sound across a later unrelated write", a
     if (output !== "7\n") throw new Error(`expected fresh actual output, got ${JSON.stringify(output)}`);
   }
 });
+
+Deno.test("unproved ordinary wrapper aliases cannot supply applied child arguments", async () => {
+  const declarations = `${option}
+    (type (Crate T) (Packed (:Option :T) child))
+    (type (Envelope T) (Wrapped (:Crate :T) crate))
+    (func mutate :args (:any child) :returns :boolean :body
+      (Reflect:set child "value" "changed") false)
+    (func take-child :args ((:Option :number) item) :returns :number :body
+      (match item ((Option:Some value) value) (Option:None 0)))
+    (bind (:Option :number) seed (Option:Some 0))
+    (take-child seed)
+    (bind (:Option :number) original (Option:Some 7))
+    (bind (:Crate :number) outer (Crate:Packed original))
+    (bind (:Envelope :number) envelope (Envelope:Wrapped outer))`;
+  const variants = [
+    `(mutate original) (bind alias outer)
+      (console:log (match alias ((Crate:Packed child) (take-child child)) (_ 0)))`,
+    `(mutate original) (bind copy outer) (bind alias copy)
+      (console:log (match alias ((Crate:Packed child) (take-child child)) (_ 0)))`,
+    `(mutate original) (bind (:Option :number) child (Option:Some 13)) (bind alias outer)
+      (console:log (match alias ((Crate:Packed child) (take-child child)) (_ 0)))`,
+    `(mutate original) (bind alias outer)
+      (console:log (match alias ((Crate:Packed child) :when (= (take-child child) 7) 1) (_ 0)))`,
+    `(bind alias outer) (mutate original)
+      (console:log (match alias ((Crate:Packed child) (take-child child)) (_ 0)))`,
+    `(mutate original)
+      (console:log (match outer ((Crate:Packed child) (take-child child)) (_ 0)))`,
+    `(mutate original) (bind alias envelope)
+      (console:log (match alias
+        ((Envelope:Wrapped (Crate:Packed child)) (console:log (take-child child))) (_ 0)))`,
+    `(mutate original) (bind alias outer) (bind fresh (Option:Some 23))
+      (console:log (match alias ((Crate:Packed child) (let (fresh child) (take-child fresh))) (_ 0)))`,
+    `(mutate original) (bind alias outer) (bind fresh (Option:Some 23))
+      (console:log (match alias
+        ((Crate:Packed child) (let (saved child fresh saved) (take-child fresh))) (_ 0)))`,
+    `(mutate original) (bind alias outer) (bind fresh (Option:Some 23))
+      (console:log (match alias
+        ((Crate:Packed child) (do (let (child fresh) (get child "value")) (take-child child))) (_ 0)))`,
+    `(mutate original) (bind alias outer) (bind fresh (Option:Some 23))
+      (console:log (match alias
+        ((Crate:Packed child) (do (bind saved 0 fresh child) (take-child fresh))) (_ 0)))`,
+    `(mutate original) (bind alias outer) (bind fresh (Option:Some 23))
+      (console:log (match alias
+        ((Crate:Packed child) (do (bind (:Option :number) fresh child) (take-child fresh))) (_ 0)))`,
+    `(mutate original) (bind alias outer) (bind fresh (Option:Some 23))
+      (console:log (match alias
+        ((Crate:Packed child) (let ((:Option :number) fresh child) (take-child fresh))) (_ 0)))`,
+  ];
+  const pure = `(bind copy outer) (bind alias copy)
+    (console:log (match alias ((Crate:Packed child) (take-child child)) (_ 0)))`;
+  const dynamic = `(mutate original) (bind alias outer)
+    (console:log (match alias ((Crate:Packed child) (get child "value")) (_ 0)))`;
+  const fresh = `(mutate original) (bind alias outer) (bind fresh (Option:Some 23))
+    (console:log (match alias ((Crate:Packed child) (let (child fresh) (take-child child))) (_ 0)))`;
+  const sequential = fresh.replace("(child fresh)", "(saved fresh child saved)");
+  const local = fresh.replace("(child fresh)", "(child (Option:Some 23))");
+  const grouped = fresh.replace("(let (child fresh) (take-child child))",
+    "(do (bind saved 0 child fresh) (take-child fresh))");
+  const typedLocal = fresh.replace("(let (child fresh) (take-child child))",
+    "(let (:any child fresh) (take-child child))");
+  for (const compile of [lykn, compileLykn]) {
+    assertThrows(() => compile(declarations + "(take-child missing)"), Error, "argument 1 to 'take-child'");
+    for (const [index, variant] of variants.entries()) {
+      const expected = index >= 11 ? "typed bind for 'Option'" : "argument 1 to 'take-child'";
+      assertThrows(() => compile(declarations + variant), Error, expected, `variant ${index}`);
+    }
+    const pureOutput = await runCompiled(compile, declarations + pure);
+    const dynamicOutput = await runCompiled(compile, declarations + dynamic);
+    const freshOutputs = [];
+    for (const source of [fresh, sequential, local, grouped, typedLocal]) {
+      freshOutputs.push(await runCompiled(compile, declarations + source));
+    }
+    if (pureOutput !== "7\n" || dynamicOutput !== "changed\n" || freshOutputs.some((output) => output !== "23\n")) {
+      throw new Error(`unexpected outputs ${JSON.stringify([pureOutput, dynamicOutput, ...freshOutputs])}`);
+    }
+  }
+});
+
+Deno.test("nested matches retain unproved payload provenance through local bindings", async () => {
+  const source = `${option}
+    (type (Crate T) (Packed (:Option :T) child))
+    (func mutate :args (:any leaf) :returns :boolean :body
+      (Reflect:set leaf "value" "changed") false)
+    (func take-child :args ((:Option :number) item) :returns :number :body
+      (match item ((Option:Some value) value) (Option:None 0)))
+    (bind (:Option :number) seed (Option:Some 0))
+    (take-child seed)
+    (bind (:Option :number) leaf (Option:Some 7))
+    (bind child (Option:Some leaf))
+    (bind (:Crate (:Option :number)) outer (Crate:Packed child))
+    MUTATION
+    (bind alias outer)
+    (console:log (match alias
+      ((Crate:Packed child)
+        (let (copy child)
+          (match copy ((Option:Some inner) (take-child inner)) (_ 0))))
+      (_ 0)))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertThrows(() => compile(source.replace("MUTATION", "(mutate leaf)")), Error,
+      "argument 1 to 'take-child'");
+    const output = await runCompiled(compile, source.replace("MUTATION", ""));
+    if (output !== "7\n") throw new Error(`unexpected nested match output ${JSON.stringify(output)}`);
+  }
+});

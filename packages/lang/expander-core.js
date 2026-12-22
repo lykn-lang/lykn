@@ -3722,9 +3722,32 @@ function checkParametricConstruction(forms, parametricTypes) {
   let shadowedOwners = new Set();
   let shadowedNames = new Set();
   const valueFacts = new Map();
+  const lostValueNames = new Set();
+  function clearValueFacts() {
+    for (const [name, fact] of valueFacts) {
+      if (fact?.owner && Array.isArray(fact.args)) lostValueNames.add(name);
+    }
+    valueFacts.clear();
+  }
   const callableSignatures = new Map();
   const primitiveConsumers = new Map();
   const armPayloadNames = new WeakMap();
+  const unprovedBindings = new WeakMap();
+  function copyFactEnv(env) {
+    const copy = new Map(env);
+    const unproved = unprovedBindings.get(env);
+    if (unproved?.size) unprovedBindings.set(copy, new Set(unproved));
+    return copy;
+  }
+  function markUnprovedBinding(env, name, unproved) {
+    let names = unprovedBindings.get(env);
+    if (!names && unproved) {
+      names = new Set();
+      unprovedBindings.set(env, names);
+    }
+    if (unproved) names.add(name);
+    else names?.delete(name);
+  }
   const capturedPropertyReads = new Set();
   let guardedReconstructionTarget = null;
   const abruptFact = Symbol("abrupt parametric value");
@@ -3832,8 +3855,9 @@ function checkParametricConstruction(forms, parametricTypes) {
       const captured = expected?.owner && guardedReconstructionPayload(node, expected);
       let trueEnv = env;
       if (captured) {
-        trueEnv = new Map(env);
+        trueEnv = copyFactEnv(env);
         trueEnv.set(captured.value, "number");
+        markUnprovedBinding(trueEnv, captured.value, false);
       }
       const branches = [inferExpression(node.values[2], expected, trueEnv, true), inferExpression(node.values[3], expected, env, true)]
         .filter((fact) => fact !== abruptFact);
@@ -3870,7 +3894,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       return mergeBranchFacts(normalBranches);
     }
     if (head === "do") {
-      const localEnv = new Map(env);
+      const localEnv = copyFactEnv(env);
       const payloadNames = new Set(armPayloadNames.get(env) ?? []);
       armPayloadNames.set(localEnv, payloadNames);
       for (const form of node.values.slice(1, -1)) {
@@ -3879,6 +3903,9 @@ function checkParametricConstruction(forms, parametricTypes) {
           const initializer = form.values[2];
           const fact = inferExpression(initializer, null, localEnv, true);
           localEnv.set(form.values[1].value, fact);
+          const sourceUnproved = initializer?.type === "atom" &&
+            unprovedBindings.get(localEnv)?.has(initializer.value);
+          markUnprovedBinding(localEnv, form.values[1].value, !fact && sourceUnproved);
           if (isArmPayload(initializer, localEnv)) payloadNames.add(form.values[1].value);
           invalidateAfterArgument(initializer, localEnv, env);
         } else {
@@ -3959,6 +3986,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (isWildcardPattern(pattern)) {
       if (pattern.value !== "_") {
         env.set(pattern.value, fact === "any" ? null : fact);
+        markUnprovedBinding(env, pattern.value, false);
         payloadNames.add(pattern.value);
       }
       return false;
@@ -3967,6 +3995,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (!info) return false;
     const owner = ownerOfFact(fact);
     if (!owner || shadowedOwners.has(info.owner?.name ?? info.owner?.rawName)) {
+      for (const child of info.children) bindUnprovedPattern(child, env);
       return true;
     }
     if (info.owner !== owner) {
@@ -4000,20 +4029,143 @@ function checkParametricConstruction(forms, parametricTypes) {
     return unknown;
   }
 
+  function bindUnprovedPattern(pattern, env) {
+    if (isWildcardPattern(pattern)) {
+      if (pattern.value !== "_") {
+        env.set(pattern.value, null);
+        markUnprovedBinding(env, pattern.value, true);
+      }
+      return;
+    }
+    const info = matchPatternInfo(pattern);
+    if (info) for (const child of info.children) bindUnprovedPattern(child, env);
+  }
+
+  function checkUnprovedArmUses(node, env) {
+    if (node?.type !== "list" || node.values.length === 0) return;
+    const head = node.values[0]?.type === "atom" ? node.values[0].value : null;
+    if (head === "quote" || head === "quasiquote") return;
+    if (head === "let" && node.values[1]?.type === "list") {
+      const local = copyFactEnv(env);
+      const bindings = classifyLocalBindings("let", node.values[1].values);
+      for (const binding of bindings) applyUnprovedBinding(binding, local);
+      for (const body of node.values.slice(2)) {
+        checkUnprovedArmUses(body, local);
+        invalidateAfterArgument(body, local, null, true);
+      }
+      return;
+    }
+    if (head === "do") {
+      const local = copyFactEnv(env);
+      for (const form of node.values.slice(1)) {
+        if (form?.type === "list" && form.values[0]?.value === "bind") {
+          for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
+            applyUnprovedBinding(binding, local);
+          }
+        } else {
+          checkUnprovedArmUses(form, local);
+          invalidateAfterArgument(form, local, null, true);
+        }
+      }
+      return;
+    }
+    if (head === "match" && node.values[0].binding !== "ref" && !shadowedNames.has("match")) {
+      inferAppliedMatch(node, null, env, true);
+      return;
+    }
+    const signature = head && callableSignatures.get(head);
+    if (signature && !shadowedNames.has(head)) {
+      checkDirectAppliedCall(head, signature, node.values.slice(1), env, { category: "application", allowPartial: true });
+      return;
+    }
+    for (const child of node.values.slice(1)) checkUnprovedArmUses(child, env);
+  }
+
+  function classifyLocalBindings(head, items) {
+    const normalized = [...items];
+    const applied = new Map();
+    for (let index = 0; index < items.length;) {
+      const annotation = items[index];
+      const isApplied = annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
+        owners.get(annotation.values[0].value)?.generic;
+      if (isApplied) {
+        normalized[index] = { type: "keyword", value: "any" };
+        applied.set(items[index + 1], parseType(annotation));
+      }
+      const typed = isApplied || annotation?.type === "keyword";
+      index += typed ? 3 : 2;
+    }
+    const classified = head === "let"
+      ? classifySurfaceForm("let", [{ type: "list", values: normalized }, { type: "atom", value: "_" }])
+      : classifySurfaceForm("bind", normalized);
+    if (classified.type === "Bind") {
+      const typed = classified.args[0]?.type === "keyword";
+      return [{ nameNode: classified.args[typed ? 1 : 0], valueNode: classified.args[typed ? 2 : 1], applied: applied.get(classified.args[typed ? 1 : 0]) }];
+    }
+    return classified.bindings.map((binding) => ({ ...binding, applied: applied.get(binding.nameNode) }));
+  }
+
+  function applyUnprovedBinding({ nameNode, valueNode, applied }, env) {
+    const sourceUnproved = valueNode?.type === "atom" && unprovedBindings.get(env)?.has(valueNode.value);
+    const fact = inferUnprovedInitializer(valueNode, env);
+    if (applied && (!fact || !sameFact(fact, applied) || !isCompleteFact(fact))) {
+      parametricError("construction", `typed bind for '${applied.owner.name}' has no matching constructor instance`);
+    }
+    invalidateAfterArgument(valueNode, env, null, true);
+    for (const site of bindingNamesInPattern(nameNode)) {
+      env.set(site.name, nameNode?.type === "atom" ? fact : null);
+      markUnprovedBinding(env, site.name, nameNode?.type === "atom" && !fact && sourceUnproved);
+    }
+  }
+
+  function inferUnprovedInitializer(node, env) {
+    const head = node?.type === "list" ? node.values[0] : node;
+    const parts = directMemberCallParts(head);
+    if (node?.type === "atom" || parts && owners.get(parts.base)?.generic) {
+      return inferExpression(node, null, env, true);
+    }
+    checkUnprovedArmUses(node, env);
+    return null;
+  }
+
   function inferAppliedMatch(node, expected, env, allowPartial) {
     if (node.values.length < 3) return null;
     const initialSubject = inferExpression(node.values[1], null, env, true);
-    if (!initialSubject?.owner || !Array.isArray(initialSubject.args)) return null;
+    if (!initialSubject?.owner || !Array.isArray(initialSubject.args)) {
+      const subjectName = node.values[1]?.type === "atom" ? node.values[1].value : null;
+      const unproved = subjectName && (unprovedBindings.get(env)?.has(subjectName) ||
+        !env.has(subjectName) && lostValueNames.has(subjectName));
+      if (!unproved) return null;
+      // An unknown subject cannot prove its payloads. Still check typed
+      // applications in the arms, without treating dynamic primitive uses as
+      // proved payloads.
+      const fallthroughEnv = copyFactEnv(env);
+      for (const clause of node.values.slice(2)) {
+        if (clause?.type !== "list" || clause.values.length < 2) continue;
+        const armEnv = copyFactEnv(fallthroughEnv);
+        bindUnprovedPattern(clause.values[0], armEnv);
+        const guarded = clause.values[1]?.type === "keyword" && clause.values[1].value === "when";
+        if (guarded) {
+          checkUnprovedArmUses(clause.values[2], armEnv);
+          invalidateAfterArgument(clause.values[2], armEnv, fallthroughEnv, true);
+        }
+        for (const body of clause.values.slice(guarded ? 3 : 1)) {
+          checkUnprovedArmUses(body, armEnv);
+          invalidateAfterArgument(body, armEnv, null, true);
+        }
+      }
+      return null;
+    }
     const results = [];
     const coverage = [];
     let skipCoverage = false;
-    const fallthroughEnv = new Map(env);
+    const fallthroughEnv = copyFactEnv(env);
     let subject = initialSubject;
     for (const clause of node.values.slice(2)) {
       if (clause?.type !== "list" || clause.values.length < 2) return null;
       const pattern = clause.values[0];
       const guarded = clause.values[1]?.type === "keyword" && clause.values[1].value === "when";
-      const armEnv = new Map(fallthroughEnv);
+      const armEnv = copyFactEnv(fallthroughEnv);
       const payloadNames = new Set();
       bindMatchPattern(pattern, subject, armEnv, payloadNames);
       if (bindMatchPattern(pattern, initialSubject, new Map(), new Set())) skipCoverage = true;
@@ -4280,7 +4432,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     for (const child of node.values.slice(1)) invalidateAfterArgument(child, env, extraEnv, preservePayloads);
     if (["set!", "set", "delete"].includes(head?.value)) {
       if (!invalidatePayloadsFor(node.values[1], env, extraEnv, true)) {
-        valueFacts.clear();
+        clearValueFacts();
         if (env !== valueFacts) env.clear();
       }
       return;
@@ -4290,7 +4442,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       const fact = target?.type === "atom" ? env.get(target.value) ?? valueFacts.get(target.value) : null;
       if (fact?.owner?.name === parametricTypes.selectedProducerOwnerName) return;
       if (!invalidatePayloadsFor(target, env, extraEnv)) {
-        valueFacts.clear();
+        clearValueFacts();
         if (env !== valueFacts) env.clear();
       }
       return;
@@ -4331,7 +4483,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           }
         }
       } else if (!preservePayloads) {
-        valueFacts.clear();
+        clearValueFacts();
         if (env !== valueFacts) env.clear();
       }
     }
@@ -4583,7 +4735,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     for (const child of node.values) checkValueTree(child, nestedEnv);
     if (["set!", "set", "swap!", "update!"].includes(formName) &&
         !invalidatePayloadsFor(node.values[1], env, null, formName === "set!" || formName === "set")) {
-      valueFacts.clear();
+      clearValueFacts();
     }
   }
 
@@ -4668,7 +4820,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           : null;
         const fact = target?.type === "atom" ? valueFacts.get(target.value) : null;
         if (fact?.owner?.name !== parametricTypes.selectedProducerOwnerName &&
-            (!target || !invalidatePayloadsFor(target))) valueFacts.clear();
+            (!target || !invalidatePayloadsFor(target))) clearValueFacts();
       }
       return form;
     }
@@ -4718,7 +4870,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     const opaqueInitializer = guardedReconstruction
       ? hasOpaqueCall(initializer.values[2]) || hasOpaqueCall(initializer.values[3])
       : hasOpaqueCall(initializer);
-    if (opaqueInitializer) valueFacts.clear();
+    if (opaqueInitializer) clearValueFacts();
     for (let index = 2; index < values.length; index++) {
       if (index === initializerIndex && valueFact) continue;
       checkValueTree(values[index]);
@@ -4729,6 +4881,13 @@ function checkParametricConstruction(forms, parametricTypes) {
       : 1;
     const nameNode = values[nameIndex];
     for (const binding of bindingNamesInPattern(nameNode)) {
+      const sourceName = initializer?.type === "atom" ? initializer.value : null;
+      const isLostAlias = binding.name === nameNode?.value && !valueFact &&
+        sourceName && lostValueNames.has(sourceName);
+      lostValueNames.delete(binding.name);
+      if (isLostAlias) {
+        lostValueNames.add(binding.name);
+      }
       if (binding.name === nameNode?.value && valueFact) valueFacts.set(binding.name, valueFact);
       else valueFacts.delete(binding.name);
       capturedPropertyReads.delete(binding.name);
