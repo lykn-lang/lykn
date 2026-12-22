@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: in_progress
-version: "1.41"
+status: blocked
+version: "1.42"
 ---
 
 # Triggered activation and lifecycle
@@ -1153,3 +1153,21 @@ S05 close is claimed. No other source, integration, push or other arc.
 Root also reported a possible repeated-target finalizer mismatch. Original CRC
 checks it read-only alongside the approved server work. Its disposition must
 clear before native release. That observation grants no host edit or new trial.
+
+## Current checkpoint — server24 accepted, native host finalizer held
+
+The approved server correction is clean source7abc0725 with only the one
+annotation changed. Actual focused gates and original distinct independent
+review pass. [New-server real proof](artifacts/viewport-iteration24-real-proof.md)
+passes one fresh33/18/24/12 protocol plus all15 actual HTTP200/MIME/hash routes
+and three served import graphs. Both isolated owners are stopped, listeners
+absent, and39 inputs unchanged after proof.
+
+The three separately counted real diagnostic views confirm the existing host
+indexes a unique target vector by request ordinal for threshold/repeat, where
+actual vector[vp-owner] accompanies2/3 accepted stages. [Stopped handoff](artifacts/viewport-iteration24-stopped-handoff.md)
+preserves the exact acceptance boundary. The [host-only proposal](artifacts/viewport-iteration24-host-finalizer-proposal.md)
+SHA2ffd7fc70a85ecfe2fa694c63c564554aad0d70ebeb9b213b055f5e9f28f15df
+requires explicit Operator approval. Original CRC accepts its nine-case
+indexing scope. No host repair or native launch at this cap. All four viewport
+modes and final S05 obligations remain open. No integration/push/other arc.

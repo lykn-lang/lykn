@@ -522,3 +522,19 @@ Independent source/output review, one fresh new-server real protocol and all15
 static routes plus zero-app/import-graph proof precede Root's four native modes.
 Root's separate repeated-target finalizer concern is under read-only CRC review.
 No host edit or native release follows merely from this dispatch.
+
+Iteration24 is accepted within its exact server scope at clean7abc0725. Source
+check/lint/build and generated lint/check passed with initial build EPERM kept.
+[Real proof](artifacts/viewport-iteration24-real-proof.md) completed fresh
+33-attempt/18-arrival/24-control/12-run actual protocol exit0, all15 static
+HTTP200/MIME/body hashes and three served entry graphs exit0, static zero-app
+before/after, owned shutdown and39-input preservation. Original host remains
+unchanged. Three later passive views (controls only) confirm its unique-target
+finalizer mismatch for valid threshold/repeat response vectors.
+[Stopped handoff](artifacts/viewport-iteration24-stopped-handoff.md) keys the
+pending [host-only proposal](artifacts/viewport-iteration24-host-finalizer-proposal.md)
+SHA2ffd7fc70a85ecfe2fa694c63c564554aad0d70ebeb9b213b055f5e9f28f15df
+to clean7abc0725 and those actual diagnostics. Original CRC reviews all nine
+index branches and finds this correction sufficient. No source edit, cap
+reset or native viewport program is authorized by the proposal. All native
+modes and whole-S05 closure remain open pending explicit decision.
