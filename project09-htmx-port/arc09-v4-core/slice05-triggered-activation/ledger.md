@@ -538,3 +538,13 @@ to clean7abc0725 and those actual diagnostics. Original CRC reviews all nine
 index branches and finds this correction sufficient. No source edit, cap
 reset or native viewport program is authorized by the proposal. All native
 modes and whole-S05 closure remain open pending explicit decision.
+
+Operator explicitly approved exact proposal SHA
+2ffd7fc70a85ecfe2fa694c63c564554aad0d70ebeb9b213b055f5e9f28f15df.
+[Approval25](artifacts/viewport-iteration25-approval.md) and
+[iteration25](cc-prompt-iteration25.md) resume one bounded host-only finalizer
+selection correction from clean7abc0725. Preserve actual unique-target Set
+contract, all stages/counts/DOM/phase/timing/actions and unchanged server/protocol.
+Changed-host gates, saved emission, independent source/staged/served review then
+Root-only four fresh modes precede remaining S05 acceptance. No cap reset,
+post-return repair, integration, push or other arc.

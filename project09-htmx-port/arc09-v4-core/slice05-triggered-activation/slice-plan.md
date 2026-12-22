@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.42"
+status: in_progress
+version: "1.43"
 ---
 
 # Triggered activation and lifecycle
@@ -1171,3 +1171,15 @@ SHA2ffd7fc70a85ecfe2fa694c63c564554aad0d70ebeb9b213b055f5e9f28f15df
 requires explicit Operator approval. Original CRC accepts its nine-case
 indexing scope. No host repair or native launch at this cap. All four viewport
 modes and final S05 obligations remain open. No integration/push/other arc.
+
+## Assignment history — iteration25 active
+
+Operator explicitly approved exact unique-target host proposal SHA
+2ffd7fc70a85ecfe2fa694c63c564554aad0d70ebeb9b213b055f5e9f28f15df.
+[Approval25](artifacts/viewport-iteration25-approval.md) supplies that later
+decision. [Iteration25](cc-prompt-iteration25.md) owns only the validated actual
+threshold/repeat target selection in viewport host from clean7abc0725. Same
+roles, cap and all existing assertions/inputs. Real source/output gates and
+independent review precede new served host/entry graph linkage, then Root-only
+fresh four-mode native guards and nine-program matrix. Protocol24 carries only
+at exact unchanged input identities. No pass or S05 close claimed at issue.
