@@ -5,6 +5,14 @@ The first assignment prepares one real upstream editable smoke. A pass on that
 case does not close a row or establish candidate parity. No mocked DOM, Fetch,
 timers or platform APIs supply acceptance.
 
+The [iteration04 checkpoint](artifacts/iteration04-upstream-delete-checkpoint.md)
+accepts one actual upstream empty-delete request/3 ACKs at1ff9c095, including
+ordered powered-child cleanup and no settlement/custom interception. Runtime
+stays5fde3f83. [Iteration05](cc-prompt-iteration05.md) now implements only ordinary
+non-body delete against that unchanged calibrated caller. All rows stay OPEN,
+zero formal corrective returns used. Exact early Make on the changed runtime
+and candidate comparison remain required.
+
 [Iteration04](cc-prompt-iteration04.md) now prepares one editable upstream
 empty-delete case through four existing fixture paths. Runtime stays5fde3f83.
 The [194-body map](artifacts/source-body-owner-map-disposition.md) is independently
@@ -62,7 +70,7 @@ test-intent expansion and no return-limit reset follows from this partition.
 | ID | Criterion | Required actual proof | Status | Evidence / boundary |
 | --- | --- | --- | --- | --- |
 | S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML upstream/candidate ESM comparator accepted. Other branches and formats remain. Historical unsupported outerHTML stays pinned. |
-| S6-RF02 | Mutable complete task list and swap lifecycle execute coherently. | Real before-swap cancellation/mutation/add/remove/multiple tasks, target refs, actual completion and once-only finally. | open | Explicit two-task input calibrated on upstream ESM. Candidate task loop remains pending. S07 generates automatic OOB/partial/morph tasks. |
+| S6-RF02 | Mutable complete task list and swap lifecycle execute coherently. | Real before-swap cancellation/mutation/add/remove/multiple tasks, target refs, actual completion and once-only finally. | open | Two-task source/candidate ESM increment accepted03. Wider mutation/reorder/removal/cancellation native duties remain. S07 generates automatic OOB/partial/morph tasks. |
 | S6-RF03 | Fragment/select/strip/title/scripts preserve the owned ordinary contract. | Real harmless local fragment/script responses, actual DOM/headers and security-owner dispositions. | open | S07 and S09 cross assertions remain named. |
 | S6-RF04 | CSS swap/settle and transition queue obey real conditional work and timing. | Actual no-task versus matched-attribute restore tasks, mutable settle list, classes/clocks and genuine platform branches. | open | Absent/aborted platform branches remain explicit when unmeasured. |
 | S6-RF05 | Preserve/focus/selection/autofocus/scroll/show retain identity and state. | Native focused controls, pantry identity, configured scroll/focus flags and task-target observations. | open | History/boost navigation remains S08. |

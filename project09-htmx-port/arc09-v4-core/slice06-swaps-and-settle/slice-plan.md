@@ -3,10 +3,24 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.8"
+version: "1.9"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current checkpoint and iteration05 — non-body delete
+
+[Iteration04](artifacts/iteration04-upstream-delete-checkpoint.md) independently
+accepts the real editable upstream empty-delete case at clean1ff9c095/tree
+5a4a9929. One GET/3 ACKs proved empty/delete/swapEmpty:false admission, ordered
+powered-child cleanup, removal, retained outside source and resources, zero
+settle/custom handlers. The exact receiver is stopped. All rows remain OPEN.
+
+[Iteration05](cc-prompt-iteration05.md) now owns only runtime non-body delete,
+keeping the calibrated caller unchanged. It preserves pinned class/delay/
+cleanup/early-return order, old target and existing aggregate path, with no body
+or settlement expansion. Focused real gates, independent review, early Make and
+sequential actual dist precede Root's same-case candidate ESM comparison.
 
 ## Iteration04 assignment — editable empty-delete upstream witness
 
@@ -220,6 +234,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.9 — Accept real editable empty-delete calibration and issue the
+  coupled narrow non-body delete runtime increment. Zero formal returns used.
 
 - 2026-12-22 v1.8 — Record independent194-body ownership and issue the small
   editable empty-delete upstream fixture assignment.
