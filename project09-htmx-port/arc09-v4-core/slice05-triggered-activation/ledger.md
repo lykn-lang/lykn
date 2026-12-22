@@ -548,3 +548,16 @@ contract, all stages/counts/DOM/phase/timing/actions and unchanged server/protoc
 Changed-host gates, saved emission, independent source/staged/served review then
 Root-only four fresh modes precede remaining S05 acceptance. No cap reset,
 post-return repair, integration, push or other arc.
+
+Iteration25 returned clean39633627c12ca95f4f666c4eba7681ec9eaa33b1 with the
+sole authorized unique-target selection. [Author return](artifacts/viewport-iteration25-author-return.md)
+preserves actual focused gates and corrects one earlier full-commit status-message
+transcription. Actual source/output pair79420c65…1789a/5e1fe547…88aa5 and the
+39-input root are independently clear. [Real served linkage](artifacts/viewport-iteration25-served-readiness.md)
+passes new hostHTTP200/MIME/hash and three actual HTTP entry graphs exit0,
+static zero-app before/after and owned shutdown. [Distinct review](artifacts/viewport-iteration25-source-served-crc.md)
+accepts that scope and retained exact-input protocol24 applicability.
+[Frozen native packet](artifacts/viewport-iteration25-native-operator-packet.md)
+then released Root-only UE8265 pristine guard, independently passed, followed
+by the nine original IAB programs. No native result or whole-S05 close is
+claimed by this readiness checkpoint. Remaining modes and final gates stay open.
