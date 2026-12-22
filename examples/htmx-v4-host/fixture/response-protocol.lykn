@@ -171,6 +171,68 @@
     :acceptedAcks receipts:acceptedAcks:length
     :rejectedAcks (- receipts:acknowledgements:length receipts:acceptedAcks:length)
     :ackRecords receipts:acknowledgements))
+
+  (bind self-wrong-target (await (globalThis:fetch
+    (template base-url "/response/self-outerhtml?runId=response")
+    (obj :method "GET" :headers (app-headers "button#self-outerhtml"
+      "div#self-outerhtml" "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (assert (= self-wrong-target:status 422)
+    "self-outerHTML accepted the old div target identifier")
+  (bind self-wrong-source (await (globalThis:fetch
+    (template base-url "/response/self-outerhtml?runId=response")
+    (obj :method "GET" :headers (app-headers "button#wrong-self-source"
+      "button#self-outerhtml" "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (assert (= self-wrong-source:status 422)
+    "self-outerHTML accepted a wrong source identifier")
+  (bind self-valid (await (globalThis:fetch
+    (template base-url "/response/self-outerhtml?runId=response")
+    (obj :method "GET" :headers (app-headers "button#self-outerhtml"
+      "button#self-outerhtml" "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (bind self-body (await (self-valid:text)))
+  (assert (and (= self-valid:status 200)
+    (= self-body "<span id=\"self-result\">self-outerhtml-body</span><template id=\"self-task-template\"><span id=\"self-secondary-result\">secondary-task-body</span></template>"))
+    "self-outerHTML exact request did not return the real two-task template")
+  (bind self-after-request (await (ack "response" "self-outerhtml" "after-request"
+    "after-request" "text/plain;charset=UTF-8"
+    "case=self-outerhtml&stage=after-request" "POST")))
+  (assert (and (= self-after-request:response:status 200)
+    self-after-request:body:accepted (= self-after-request:body:sequence 0))
+    "self-outerHTML after-request ACK did not match sequence zero")
+  (bind self-finally (await (ack "response" "self-outerhtml" "finally"
+    "finally" "text/plain;charset=UTF-8"
+    "case=self-outerhtml&stage=finally" "POST")))
+  (assert (and (= self-finally:response:status 200)
+    self-finally:body:accepted (= self-finally:body:sequence 1))
+    "self-outerHTML finally ACK did not match sequence one")
+  (bind self-restored (await (ack "response" "self-outerhtml" "restored"
+    "restored" "text/plain;charset=UTF-8"
+    "case=self-outerhtml&stage=restored" "POST")))
+  (assert (and (= self-restored:response:status 200)
+    self-restored:body:accepted (= self-restored:body:sequence 2))
+    "self-outerHTML restored ACK did not match sequence two")
+  (bind final-receipts-result (await (request-json "/receipts" null)))
+  (bind final-receipts final-receipts-result:body)
+  (assert (and final-receipts-result:response:ok (= final-receipts:attempts:length 8)
+    (= final-receipts:applicationArrivals:length 8)
+    (= final-receipts:controlAttempts:length 15)
+    (= final-receipts:acknowledgements:length 15)
+    (= final-receipts:acceptedAcks:length 6))
+    "self-outerHTML deltas did not preserve the original cutoff and add three application/ACK requests")
+  (results:push (obj :control "self-outerhtml-application-and-ack-chain"
+    :wrongTarget self-wrong-target:status :wrongSource self-wrong-source:status
+    :validStatus self-valid:status :body self-body
+    :ackStatuses #a(self-after-request:response:status self-finally:response:status
+      self-restored:response:status)
+    :ackSequences #a(self-after-request:body:sequence self-finally:body:sequence
+      self-restored:body:sequence)
+    :applicationAttempts final-receipts:attempts:length
+    :applicationArrivals final-receipts:applicationArrivals:length
+    :controlAttempts final-receipts:controlAttempts:length
+    :ackAttempts final-receipts:acknowledgements:length
+    :acceptedAcks final-receipts:acceptedAcks:length))
   (globalThis:console:log (JSON:stringify (obj :ok true :results results)))
   null))
 

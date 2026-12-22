@@ -104,7 +104,7 @@
       (= case-id "status-exact-noswap") (= case-id "status-203")
       (= case-id "status-204") (= case-id "status-reserved")
       (= case-id "status-raw-trigger") (= case-id "status-comma-trigger")
-      (= case-id "completed") (= case-id "detached")
+      (= case-id "completed") (= case-id "detached") (= case-id "self-outerhtml")
       (= case-id "custom") (= case-id "returned"))))
 
 (func exact-page-query?
@@ -212,6 +212,7 @@
   (specs:set "status-comma-trigger" (array "/response/status-comma-trigger" "status-comma-trigger" "comma-trigger-target"))
   (specs:set "completed" (array "/response/completed" "completed-action" "completed-original"))
   (specs:set "detached" (array "/response/detached" "detached-action" "detached-target"))
+  (specs:set "self-outerhtml" (array "/response/self-outerhtml" "self-outerhtml" "self-outerhtml"))
   (specs:set "custom" (array "/response/custom" "custom-action" "custom-target"))
   (specs:set "returned" (array "/response/returned" "returned-button" "custom-target"))
   (specs:get case-id))
@@ -223,10 +224,14 @@
   (bind spec (response-case-spec case-id))
   (bind request-type (if (or (= case-id "header")
     (or (= case-id "completed") (= case-id "detached"))) "full" "partial"))
+  (bind expected-target (if spec
+    (if (= case-id "self-outerhtml")
+      (template "button#" (get spec 2))
+      (template "div#" (get spec 2))) ""))
   (and spec (= entry:path (get spec 0))
     (valid-app-request? entry run-id case-id (template "?runId=" run-id) ""
       request-type (template "button#" (get spec 1))
-      (template "div#" (get spec 2)) mode nonce)))
+      expected-target mode nonce)))
 
 (func response-headers
   :args (:string case-id)
@@ -275,6 +280,7 @@
   (bodies:set "status-comma-trigger" "comma-trigger-body")
   (bodies:set "completed" "<span class=\"completed-content\">completed-response-body</span>")
   (bodies:set "detached" "<span class=\"detached-content\">detached-response-body</span>")
+  (bodies:set "self-outerhtml" "<span id=\"self-result\">self-outerhtml-body</span><template id=\"self-task-template\"><span id=\"self-secondary-result\">secondary-task-body</span></template>")
   (bodies:set "custom" (template "<template id=\"inert-template\"><button id=\"returned-button\" type=\"button\" hx-get=\"/response/returned?runId=" run-id "\" hx-target=\"#custom-target\" hx-swap=\"innerHTML\">Click actual returned node</button></template>"))
   (bodies:set "returned" "returned-node-second-response")
   (bodies:get case-id))
@@ -297,6 +303,7 @@
   (routes:set "/response/status-comma-trigger" "status-comma-trigger")
   (routes:set "/response/completed" "completed")
   (routes:set "/response/detached" "detached")
+  (routes:set "/response/self-outerhtml" "self-outerhtml")
   (routes:set "/response/custom" "custom")
   (routes:set "/response/returned" "returned")
   (?? (routes:get path) "unknown"))

@@ -51,6 +51,9 @@
     <button id="status-204" type="button" hx-get="/response/status-204?runId=__RUN_ID__" hx-target="#status-target" hx-swap="innerHTML" disabled>Bodyless 204 default noSwap</button>
     <div id="reserved-container"><div id="reserved-target">reserved-original</div></div>
     <button id="status-reserved" type="button" hx-get="/response/status-reserved?runId=__RUN_ID__" hx-target="#reserved-target" hx-swap="outerHTML" disabled>Reserved built in style</button>
+    <div id="self-parent"><span id="self-before">self-before-original</span><button id="self-outerhtml" type="button" hx-get="/response/self-outerhtml?runId=__RUN_ID__" hx-target="this" hx-swap="outerHTML" hx-indicator="#indicator" hx-disable="this" disabled>Replace this source and run the secondary task</button><span id="self-after">self-after-original</span></div>
+    <div id="self-outside">self-outside-original</div>
+    <div id="self-secondary-target">secondary-original</div>
     <button id="status-raw-trigger" type="button" hx-get="/response/status-raw-trigger?runId=__RUN_ID__" hx-target="#raw-trigger-target" hx-swap="innerHTML" disabled>Raw HX-Trigger</button>
     <div id="raw-trigger-target">raw-trigger-original</div>
     <button id="status-comma-trigger" type="button" hx-get="/response/status-comma-trigger?runId=__RUN_ID__" hx-target="#comma-trigger-target" hx-swap="innerHTML" disabled>Comma HX-Trigger</button>
