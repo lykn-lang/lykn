@@ -1,0 +1,32 @@
+recursive (use-number head) v1 promoted 0
+recursive (use-number head) v1 before-wrapper 0
+recursive (use-number head) v1 wrapper 0
+recursive (use-number head) v1 candidate 0
+recursive (use-number head) v2 promoted 0
+recursive (use-number head) v2 before-wrapper 0
+recursive (use-number head) v2 wrapper 1
+recursive (use-number head) v2 candidate 1
+recursive head v1 promoted 0
+recursive head v1 before-wrapper 0
+recursive head v1 wrapper 0
+recursive head v1 candidate 0
+recursive head v2 promoted 0
+recursive head v2 before-wrapper 0
+recursive head v2 wrapper 0
+recursive head v2 candidate 0
+recursive-named (use-number head) v1 promoted 0
+recursive-named (use-number head) v1 before-wrapper 0
+recursive-named (use-number head) v1 wrapper 1
+recursive-named (use-number head) v1 candidate 1
+recursive-named (use-number head) v2 promoted 0
+recursive-named (use-number head) v2 before-wrapper 0
+recursive-named (use-number head) v2 wrapper 1
+recursive-named (use-number head) v2 candidate 1
+recursive-named head v1 promoted 0
+recursive-named head v1 before-wrapper 0
+recursive-named head v1 wrapper 0
+recursive-named head v1 candidate 0
+recursive-named head v2 promoted 0
+recursive-named head v2 before-wrapper 0
+recursive-named head v2 wrapper 0
+recursive-named head v2 candidate 0

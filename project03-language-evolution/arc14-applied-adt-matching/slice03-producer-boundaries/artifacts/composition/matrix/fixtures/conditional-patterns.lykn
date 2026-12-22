@@ -1,0 +1,7 @@
+(type Choice (Good :number value) Bad)
+(bind present (Choice:Good 7))
+(bind absent Choice:Bad)
+(console:log (if-let ((Choice:Good value) present) value 0))
+(console:log (if-let ((Choice:Good value) absent) value 0))
+(when-let ((Choice:Good value) present) (console:log value))
+(when-let ((Choice:Good value) absent) (console:log "unexpected" value))

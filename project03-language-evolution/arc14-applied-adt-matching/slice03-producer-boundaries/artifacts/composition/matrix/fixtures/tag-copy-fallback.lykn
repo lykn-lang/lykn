@@ -1,0 +1,7 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) original (Option:Some 7))
+(bind copied (Object:assign (obj) original))
+(console:log (match copied
+  ((Option:Some value) (template "matched " value))
+  (Option:None "none")
+  (_ "fallback")))

@@ -1,0 +1,4 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) original (Option:Some 7))
+(bind (:Option :number) copied (Object:assign (obj) original))
+(console:log copied)

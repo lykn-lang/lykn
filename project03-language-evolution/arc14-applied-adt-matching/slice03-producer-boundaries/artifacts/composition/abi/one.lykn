@@ -1,0 +1,3 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) item (Option:Some 42))
+(console:log item:tag)

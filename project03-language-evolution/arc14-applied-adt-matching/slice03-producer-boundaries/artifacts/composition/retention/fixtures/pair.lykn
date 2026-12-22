@@ -1,0 +1,11 @@
+(type (Option T) (Some :T value) None)
+    (type (Pair A B) (Both :A left :B right))
+    (func format-pair :args (:number n :string s) :returns :string :body (template n ":" s))
+    (bind (:Pair (:Option :number) (:Option :string)) value
+      (Pair:Both (Option:Some 7) (Option:Some "x")))
+    (console:log
+      (match value
+        ((Pair:Both (Option:Some n) (Option:Some s)) (format-pair n s))
+        ((Pair:Both (Option:Some n) Option:None) (template n ":none"))
+        ((Pair:Both Option:None (Option:Some s)) (template "none:" s))
+        ((Pair:Both Option:None Option:None) "none:none")))

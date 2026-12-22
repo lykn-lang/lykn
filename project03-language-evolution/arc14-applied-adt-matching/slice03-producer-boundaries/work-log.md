@@ -395,3 +395,18 @@ task or planning commits. The five-file compiler commit `11a59fa8`
 matched both detached diffs and passed the post-commit citation check.
 Iteration 07 is accepted locally. S03 composition, the live Book check
 and promotion remain separate.
+
+## Iteration 08 · composition and Book verification
+
+2026-12-22 17:20 CST
+
+Two Luna 6 High CC contexts covered [ABI](artifacts/composition/abi/README.md)
+and [composition](artifacts/composition/matrix/README.md). The ABI lane
+replaced an excluded handwritten JS attempt with compiled Lykn.
+Sol 6.1 High CDC [independently held acceptance](artifacts/composition/cdc/review.md).
+The [Book checks](artifacts/composition/book/README.md) included both
+live destinations. The [promoted comparison](artifacts/composition/retention/README.md)
+isolated the native recursive failure to the frozen-wrapper checkpoint.
+The [combined disposition](artifacts/composition/README.md) keeps that
+repair ahead of applied match-result support. The historical 31-source
+packet remains unavailable. No compiler or Book edits or promotion.

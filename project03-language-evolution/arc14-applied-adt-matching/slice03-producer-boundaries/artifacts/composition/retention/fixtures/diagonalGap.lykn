@@ -1,0 +1,7 @@
+(type (Option T) (Some :T value) None)
+    (type (Pair A B) (Both :A left :B right))
+    (bind (:Pair (:Option :number) (:Option :string)) value
+      (Pair:Both (Option:Some 7) Option:None))
+    (match value
+      ((Pair:Both (Option:Some n) (Option:Some s)) (template n ":" s))
+      ((Pair:Both Option:None Option:None) "none:none"))

@@ -1,0 +1,8 @@
+(type (Result T E) (Ok :T value) (Err :E error))
+(bind (:Result :number :string) success
+  (if true (Result:Ok 7) (Result:Err "missing")))
+(bind (:Result :number :string) failure
+  (if false (Result:Ok 7) (Result:Err "missing")))
+(console:log
+  (match success ((Result:Ok value) value) ((Result:Err reason) reason))
+  (match failure ((Result:Ok value) value) ((Result:Err reason) reason)))

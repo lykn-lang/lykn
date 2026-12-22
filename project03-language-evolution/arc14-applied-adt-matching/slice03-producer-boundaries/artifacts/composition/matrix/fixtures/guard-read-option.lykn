@@ -1,0 +1,8 @@
+(type (Option T) (Some :T value) None)
+(func change-and-fail :args (:any target) :returns :boolean :body
+  (Reflect:set target "value" "changed") false)
+(bind (:Option :number) original (Option:Some 7))
+(console:log (match original
+  ((Option:Some captured) :when (change-and-fail original) captured)
+  ((Option:Some later) later)
+  (Option:None "none")))

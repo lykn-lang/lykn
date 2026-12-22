@@ -1,0 +1,3 @@
+(type Option (Some :number value) None)
+  (bind x (Option:Some 1))
+  (match x ((Option:Some 0) 0) (Option:None 0))

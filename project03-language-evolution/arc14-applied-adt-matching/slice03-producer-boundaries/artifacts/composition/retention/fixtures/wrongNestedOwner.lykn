@@ -1,0 +1,9 @@
+(type (Option T) (Some :T value) None)
+    (type (Foreign T) (Some :T value) None)
+    (type (Result T E) (Ok :T value) (Err :E error))
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 7)))
+    (match reading
+      ((Result:Ok (Foreign:Some grams)) grams)
+      ((Result:Ok Option:None) 0)
+      ((Result:Err reason) 0)
+      (_ "fallback"))

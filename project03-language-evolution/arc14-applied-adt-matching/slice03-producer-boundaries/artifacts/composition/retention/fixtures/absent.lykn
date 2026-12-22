@@ -1,0 +1,9 @@
+(type (Option T) (Some :T value) None)
+    (type (Result T E) (Ok :T value) (Err :E error))
+    (func show-grams :args (:number grams) :returns :string :body (template grams " g"))
+    (bind (:Result (:Option :number) :string) reading (Result:Ok Option:None))
+    (console:log
+      (match reading
+        ((Result:Ok (Option:Some grams)) (show-grams grams))
+        ((Result:Ok Option:None) "no measurement")
+        ((Result:Err reason) reason)))

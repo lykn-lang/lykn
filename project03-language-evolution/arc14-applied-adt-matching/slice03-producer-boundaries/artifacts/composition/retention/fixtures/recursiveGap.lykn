@@ -1,0 +1,3 @@
+(type (List T) Nil (Cons :T head (:List :T) tail))
+    (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))
+    (match values (List:Nil 0) ((List:Cons head List:Nil) head))

@@ -1,0 +1,11 @@
+(type (Option T) (Some :T value) None)
+(type (Box T) (Wrap :T item))
+(func change-and-fail :args (:any target) :returns :boolean :body
+  (Reflect:set target "value" "changed") false)
+(bind (:Option :number) original (Option:Some 7))
+(bind (:Box (:Option :number)) outer (Box:Wrap original))
+(console:log (match outer
+  ((Box:Wrap (Option:Some captured)) :when (change-and-fail original) captured)
+  ((Box:Wrap (Option:Some later)) later)
+  ((Box:Wrap Option:None) "none")
+  (_ "fallback")))

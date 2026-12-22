@@ -1,0 +1,30 @@
+;; Run in the same script as the shipped classic browser bundle.
+(bind cases (JSON:parse (Deno:read-text-file-sync "target/cases.json")))
+(bind decoder (new TextDecoder))
+(bind observations #a())
+(for-of entry cases
+  (bind source (Deno:read-text-file-sync (template "fixtures/" entry:name ".lykn")))
+  (for-of profile #a("v1" "v2")
+    (bind options (obj :strict true))
+    (if (= profile "v2")
+      (do (set! options:adt-producer-profile "frozen-outer-v2")
+          (set! options:adt-producer-owner entry:owner)))
+    (bind output (template "target/" entry:name "-" profile "-classic.mjs"))
+    (bind record (obj :name entry:name :profile profile :route "classic" :compile null :run null))
+    (try
+      (bind generated (lykn:compile source options))
+      (Deno:write-text-file-sync output generated)
+      (set! record:compile (obj :code 0 :out "" :err ""))
+      (bind command (new Deno:Command (Deno:exec-path)
+        (obj :args #a("run" "--no-config" "--no-lock" "--cached-only" output)
+             :stdout "piped" :stderr "piped")))
+      (bind result (command:output-sync))
+      (set! record:run (obj :code result:code :out (decoder:decode result:stdout) :err (decoder:decode result:stderr)))
+      (catch problem
+        (set! record:compile (obj :code 1 :out "" :err problem:message))))
+    (observations:push record)
+    (console:log entry:name profile "classic" record:compile:code
+      (if record:run record:run:code "-")
+      (if record:run (JSON:stringify record:run:out) record:compile:err))))
+(Deno:write-text-file-sync "target/classic-observations.json" (JSON:stringify observations null 2))
+(console:log "classic observations" observations:length)

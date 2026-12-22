@@ -1,0 +1,4 @@
+(type (Option T) (Some :T value) None)
+  (func stop :args () :body (throw (new Error "guard-stop")))
+  (bind x (Option:Some 7))
+  (console:log (match x ((Option:Some n) :when (stop) n) (_ 9)))

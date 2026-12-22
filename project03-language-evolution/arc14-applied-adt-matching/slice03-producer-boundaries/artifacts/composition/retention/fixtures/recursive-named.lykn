@@ -1,0 +1,8 @@
+(type (List T) Nil (Cons :T head (:List :T) tail))
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:List :number) tail (List:Cons 2 List:Nil)) (bind (:List :number) values (List:Cons 1 tail))
+    (console:log
+      (match values
+        (List:Nil 0)
+        ((List:Cons head List:Nil) (use-number head))
+        ((List:Cons head (List:Cons next rest)) (use-number next))))

@@ -66,3 +66,7 @@ their own authorization. Start with the producer boundary checks.
   reproduced the same alias issue on both JS entries. A second Luna 6
   High CC covers their shared checker and tests in the same task tree,
   disjoint from native Rust. Sol 6.1 High CDC verifies both patches.
+- [Iteration 08 · composition](cc-prompt-iteration08.md). Two Luna 6
+  High CC contexts own separate ABI and cross-route evidence. Sol
+  6.1 High CDC verifies independently. The coordinator records Book
+  and combined results under `artifacts/composition/` on planning.

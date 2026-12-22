@@ -1,0 +1,86 @@
+[
+  {
+    "source": "one",
+    "profile": "default",
+    "mode": "checked",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 1,
+    "ok": true
+  },
+  {
+    "source": "one",
+    "profile": "default",
+    "mode": "stripped",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 1,
+    "ok": true
+  },
+  {
+    "source": "one",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 1,
+    "ok": true
+  },
+  {
+    "source": "one",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 1,
+    "ok": true
+  },
+  {
+    "source": "generic",
+    "profile": "default",
+    "mode": "checked",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 2,
+    "ok": true
+  },
+  {
+    "source": "generic",
+    "profile": "default",
+    "mode": "stripped",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 2,
+    "ok": true
+  },
+  {
+    "source": "generic",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 2,
+    "ok": true
+  },
+  {
+    "source": "generic",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 0,
+    "stderr": "",
+    "namespaces": 1,
+    "factories": 2,
+    "ok": true
+  },
+  {
+    "case": "package declarations identical across modes",
+    "ok": true
+  }
+]

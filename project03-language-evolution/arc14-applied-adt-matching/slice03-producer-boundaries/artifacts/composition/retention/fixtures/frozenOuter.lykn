@@ -1,0 +1,10 @@
+(type (Option T) (Some :T value) None)
+    (type (Box T) (Wrap :T item))
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:Box (:Option :number)) wrapped (Box:Wrap (Option:Some 7)))
+    (console:log (match wrapped
+      ((Box:Wrap inner)
+        :when (do (bind alias inner) (Reflect:set alias "value" "changed") false)
+        0)
+      ((Box:Wrap (Option:Some later)) (use-number later))
+      ((Box:Wrap Option:None) 0)))

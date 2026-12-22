@@ -1,0 +1,7 @@
+(type (Option T) (Some :T value) None)
+  (bind count (cell 0))
+  (bind original (Option:Some 0))
+  (func next-reading :args (:any input) :body
+    (swap! count (fn (:number n) (+ n 1))) input)
+  (console:log (match (next-reading original) ((Option:Some value) value) (_ 9)))
+  (console:log (express count))

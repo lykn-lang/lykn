@@ -1,0 +1,8 @@
+(type (Option T) (Some :T value) None)
+    (type (Result T E) (Ok :T value) (Err :E error))
+    (func show-reason :args (:string reason) :returns :string :body reason)
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))
+    (match reading
+      ((Result:Ok (Option:Some grams)) (show-reason grams))
+      ((Result:Ok Option:None) "no measurement")
+      ((Result:Err reason) reason))

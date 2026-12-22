@@ -1,0 +1,11 @@
+(import "lang/mod.js" (lykn))
+(import "browser/compiler.js" ((alias compileLykn browser-compile)))
+(bind source (Deno:read-text-file-sync (get Deno:args 1)))
+(bind options (obj :strict true))
+(if (= (get Deno:args 3) "v2")
+  (do (set! options:adtProducerProfile "frozen-outer-v2")
+      (set! options:adtProducerOwner (get Deno:args 4))))
+(try
+  (bind compile (? (= (get Deno:args 0) "browser") browser-compile lykn))
+  (Deno:write-text-file-sync (get Deno:args 2) (compile source options))
+  (catch problem (console:error problem:message) (Deno:exit 1)))

@@ -1,0 +1,13 @@
+(type Choice (Good :number value) (Bad :string reason))
+(type (Result T E) (Ok :T value) (Err :E error))
+(bind (:Result :number :string) ok (Result:Ok 7))
+(bind (:Result :number :string) err (Result:Err "missing"))
+(bind first (Choice:Good 7))
+(bind second (Choice:Bad "missing"))
+(bind (:Result :number :string) answer
+  (match first ((Choice:Good n) ok) ((Choice:Bad reason) err)))
+(bind (:Result :number :string) failure
+  (match second ((Choice:Good n) ok) ((Choice:Bad reason) err)))
+(console:log
+  (match answer ((Result:Ok value) value) ((Result:Err reason) reason))
+  (match failure ((Result:Ok value) value) ((Result:Err reason) reason)))

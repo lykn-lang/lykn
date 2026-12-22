@@ -1,0 +1,95 @@
+;; Independent replay built from promoted product test literals, not the lost matrix.
+(bind native (get Deno:args 0))
+(bind config (get Deno:args 1))
+(bind phase (get Deno:args 2))
+(bind promoted (Deno:read-text-file-sync "promoted.txt"))
+(bind option "(type (Option T) (Some :T value) None)")
+(bind result "(type (Result T E) (Ok :T value) (Err :E error))")
+(bind input (promoted:slice (promoted:index-of "nested applied matches check inner coverage")))
+(func extract :args (:string key) :returns :string :body
+  (bind marker (template "const " key " = `"))
+  (bind offset (if (= key "source") (input:index-of "match guards invalidate nested payloads") 0))
+  (bind start (input:index-of marker offset))
+  (if (< start 0) (throw (new Error key)))
+  (bind raw (input:slice (+ start marker:length) (input:index-of "`;" start)))
+  (bind expanded (raw:replace-all "${optionType}" option))
+  (bind ready (expanded:replace-all "${resultType}" result))
+  (if (ready:includes "${") (throw (new Error key)))
+  ready)
+(bind cases #a())
+(func record :args (:string name :string owner :string source) :body
+  (Deno:write-text-file-sync (template "target/" name ".lykn") source)
+  (cases:push (obj :name name :owner owner)))
+(for-of key #a("nested" "missingInner" "wrongSink" "wrongNestedOwner" "pair" "diagonalGap"
+               "recursive" "recursiveGap" "source" "stale" "captured" "frozenOriginal"
+               "guardOnly" "frozenOuter" "opaqueFailedGuard" "shadowed")
+  (bind owner (cond
+    ((or (= key "recursive") (= key "recursiveGap")) "List")
+    ((or (= key "pair") (= key "diagonalGap")) "Pair")
+    ((= key "frozenOuter") "Box")
+    ((or (= key "captured") (= key "opaqueFailedGuard") (= key "frozenOriginal") (= key "shadowed")) "Option")
+    (:else "Result")))
+  (record key owner (extract key)))
+(bind nested (extract "nested"))
+(record "absent" "Result" (nested:replace "(Option:Some 0)" "Option:None"))
+(record "failed" "Result" (nested:replace "(Result:Ok (Option:Some 0))" "(Result:Err \"offline\")"))
+(record "literal-gap" "Option" (template option "
+  (bind x (Option:Some 1))
+  (match x ((Option:Some 0) 0) (Option:None 0))"))
+(record "mono-gap" "Option" "(type Option (Some :number value) None)
+  (bind x (Option:Some 1))
+  (match x ((Option:Some 0) 0) (Option:None 0))")
+(record "once" "Option" (template option "
+  (bind count (cell 0))
+  (bind original (Option:Some 0))
+  (func next-reading :args (:any input) :body
+    (swap! count (fn (:number n) (+ n 1))) input)
+  (console:log (match (next-reading original) ((Option:Some value) value) (_ 9)))
+  (console:log (express count))"))
+(record "open-host" "Option" (template option "
+  (bind host (obj :tag \"Some\" :value 7))
+  (console:log (match host ((Option:Some value) value) (_ \"outside\")))"))
+(record "exception" "Option" (template option "
+  (func stop :args () :body (throw (new Error \"guard-stop\")))
+  (bind x (Option:Some 7))
+  (console:log (match x ((Option:Some n) :when (stop) n) (_ 9)))"))
+(record "applied-result" "Reading" (Deno:read-text-file-sync "applied-match-result.lykn"))
+(bind list-source (extract "recursive"))
+(record "recursive-direct" "List"
+  (list-source:replace "(use-number next)" "next"))
+(record "recursive-named" "List"
+  (list-source:replace "(bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))"
+    "(bind (:List :number) tail (List:Cons 2 List:Nil)) (bind (:List :number) values (List:Cons 1 tail))"))
+(record "recursive-first" "List"
+  (list-source:replace "(use-number next)" "(use-number head)"))
+(record "recursive-conflict" "List"
+  (list-source:replace "(:number value) :returns :number" "(:string value) :returns :string"))
+(bind observations #a())
+(bind decoder (new TextDecoder))
+(func invoke :args (:string exe :array args) :body
+  (bind proc (new Deno:Command exe (obj :args args :stdout "piped" :stderr "piped")))
+  (bind res (proc:output-sync))
+  (obj :code res:code :out (decoder:decode res:stdout) :err (decoder:decode res:stderr)))
+(for-of entry cases
+  (for-of profile #a("v1" "v2")
+    (for-of route #a("check" "checked" "stripped" "public" "browser")
+      (bind source (template "target/" entry:name ".lykn"))
+      (bind output (template "target/" entry:name "-" profile "-" route ".mjs"))
+      (bind args #a((if (= route "check") "check" "compile") source))
+      (if (= profile "v2") (args:push "--adt-producer-profile" "frozen-outer-v2" "--adt-producer-owner" entry:owner))
+      (if (= route "stripped") (args:push "--strip-assertions"))
+      (bind js-route (or (= route "public") (= route "browser")))
+      (bind compiled (if js-route
+        (invoke (Deno:exec-path) #a("run" "--cached-only" "--config" config "--allow-read=target" "--allow-write=target" "target/compile-public.js" route source output profile entry:owner))
+        (invoke native args)))
+      (if (and (not js-route) (!= route "check") (= compiled:code 0))
+        (Deno:write-text-file-sync output compiled:out))
+      (bind executed (if (and (!= route "check") (= compiled:code 0))
+        (invoke (Deno:exec-path) #a("run" "--no-config" "--cached-only" output)) null))
+      (bind result-text (if executed
+        (if (= executed:code 0) (JSON:stringify executed:out) (get (executed:err:split "\n") 0))
+        (if (= compiled:code 0) "ok" (get (compiled:err:split "\n") 0))))
+      (observations:push (obj :name entry:name :profile profile :route route :compile compiled :run executed))
+      (console:log entry:name profile route compiled:code (if executed executed:code "-") result-text))))
+(Deno:write-text-file-sync (template phase ".json") (JSON:stringify observations null 2))
+(Deno:write-text-file-sync "target/cases.json" (JSON:stringify cases null 2))

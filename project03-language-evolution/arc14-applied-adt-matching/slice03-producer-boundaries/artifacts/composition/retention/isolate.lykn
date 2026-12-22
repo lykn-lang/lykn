@@ -1,0 +1,22 @@
+;; Vary the first arm's body without changing the arm that reads next.
+(bind revisions #a("promoted" "before-wrapper" "wrapper" "candidate"))
+(bind outputs #a())
+(bind decoder (new TextDecoder))
+(for-of sample #a("recursive" "recursive-named")
+  (bind original (Deno:read-text-file-sync (template "fixtures/" sample ".lykn")))
+  (for-of body #a("(use-number head)" "head")
+    (bind input (original:replace "(use-number head)" body))
+    (bind name (template "target/" sample "-isolate.lykn"))
+    (Deno:write-text-file-sync name input)
+    (for-of profile #a("v1" "v2")
+      (for-of revision revisions
+        (bind native (get Deno:args (revisions:index-of revision)))
+        (bind args #a("check" name))
+        (if (= profile "v2") (args:push "--adt-producer-profile" "frozen-outer-v2" "--adt-producer-owner" "List"))
+        (bind command (new Deno:Command native (obj :args args :stdout "piped" :stderr "piped")))
+        (bind response (command:output-sync))
+        (bind err (decoder:decode response:stderr))
+        (console:log sample body profile revision response:code)
+        (outputs:push (obj :sample sample :body body :profile profile :revision revision
+                           :code response:code :err err :out (decoder:decode response:stdout)))))))
+(Deno:write-text-file-sync "isolation.json" (JSON:stringify outputs null 2))
