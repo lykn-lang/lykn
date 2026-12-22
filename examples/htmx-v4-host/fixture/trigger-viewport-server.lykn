@@ -240,7 +240,7 @@
     :mode mode :nonce nonce :case case-id :failureRetirements state:failureRetirements))))
 (async (func static-response
   :args (:string path :string content-type)
-  :returns :promise
+  :returns :any
   :body
   (bind headers (new Headers))
   (headers:set "Content-Type" content-type)
