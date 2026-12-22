@@ -3,10 +3,26 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.11"
+version: "1.12"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current checkpoint — insertion family accepted
+
+[Iteration07](artifacts/iteration07-insertion-family-checkpoint.md) accepts
+clean bd4b047b/tree b990190d. The 66-line runtime increment passed focused real
+gates, independent source review, actual canonical Make exit0 (1789 tests,
+94 steps, docs486/0), sequential dist and all five calibrated candidate ESM
+cases. Original cumulative cutoffs1/3 through5/15 and retained DOM/cleanup/
+settle/resource identities passed. The owned receiver is stopped. All eight
+rows remain OPEN with zero formal corrective returns used.
+
+[Iteration08](cc-prompt-iteration08.md) changes only the four existing response
+fixture files for editable upstream outerSync and explicit none calibration.
+Product/runtime/package inputs stay exact. Root alone runs two fresh documents
+against one guarded receiver, preserving original1/3 and2/6 cutoffs. Shared
+copyAttributes morph/input/HX-root duties remain named cross-owner carryforward.
 
 ## Current checkpoint — upstream placement/textContent family accepted
 
@@ -269,6 +285,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.12 — Accept the five-case runtime/candidate comparison and
+  issue the small editable outerSync/none fixture. All eight RF rows stay open.
 
 - 2026-12-22 v1.11 — Accept the five-case editable upstream family and issue
   the coupled five-style runtime increment. Preserve all8 open RF rows.

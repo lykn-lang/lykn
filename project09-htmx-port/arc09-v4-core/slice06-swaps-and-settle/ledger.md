@@ -1,5 +1,13 @@
 # Slice06 verification ledger
 
+[Iteration07](artifacts/iteration07-insertion-family-checkpoint.md) independently
+accepts the five-style runtime increment at bd4b047b, focused gates, actual full
+Make exit0, sequential dist and all five candidate ESM cases. Original1/3→5/15
+cutoffs and retained DOM/cleanup/settle/resources passed. Receiver stopped.
+[Iteration08](cc-prompt-iteration08.md) prepares only editable outerSync/none
+upstream fixture lanes. Runtime stays bd4b047b. All eight rows remain OPEN,
+zero formal corrective returns used, whole-slice cap unchanged.
+
 [Iteration06](artifacts/iteration06-upstream-family-checkpoint.md) independently
 accepts5 upstream ESM native cases at393f9139: textContent followed by4 placement
 aliases, original cutoffs1/3→5/15, exact DOM/cleanup/resource/ACK proofs and zero
@@ -86,11 +94,11 @@ test-intent expansion and no return-limit reset follows from this partition.
 
 | ID | Criterion | Required actual proof | Status | Evidence / boundary |
 | --- | --- | --- | --- | --- |
-| S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML and empty delete upstream/candidate ESM comparators accepted. Upstream textContent/4 placement-alias calibration accepted06, candidate pending07. Broader branches/formats remain. Historical unsupported outerHTML stays pinned. |
+| S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML, empty delete and textContent/4 placement aliases have accepted upstream/candidate ESM comparators. OuterSync/none calibration assigned08. Broader branches/formats remain. Historical unsupported outerHTML stays pinned. |
 | S6-RF02 | Mutable complete task list and swap lifecycle execute coherently. | Real before-swap cancellation/mutation/add/remove/multiple tasks, target refs, actual completion and once-only finally. | open | Two-task source/candidate ESM increment accepted03. Wider mutation/reorder/removal/cancellation native duties remain. S07 generates automatic OOB/partial/morph tasks. |
 | S6-RF03 | Fragment/select/strip/title/scripts preserve the owned ordinary contract. | Real harmless local fragment/script responses, actual DOM/headers and security-owner dispositions. | open | S07 and S09 cross assertions remain named. |
 | S6-RF04 | CSS swap/settle and transition queue obey real conditional work and timing. | Actual no-task versus matched-attribute restore tasks, mutable settle list, classes/clocks and genuine platform branches. | open | Absent/aborted platform branches remain explicit when unmeasured. |
 | S6-RF05 | Preserve/focus/selection/autofocus/scroll/show retain identity and state. | Native focused controls, pantry identity, configured scroll/focus flags and task-target observations. | open | History/boost navigation remains S08. |
 | S6-RF06 | Cleanup, activation and existing callers compose with new runtime behavior. | First coherent runtime tranche updates existing caller tests/oracles, real cleanup and newly powered control, affected prior lanes. | open | Updated existing caller and unchanged exact six-field unit passed together. Distinct removed-source/native activation and affected prior lanes remain. S04/S05 owners retained. |
-| S6-RF07 | Source/docs/staged ESM/classic/package/cold consumer and whole-tree checks are usable. | Actual formats/assets/consumer, docs/notices and canonical full Make on exact final tree. | open | Early Make exited0 at2d200bd3,5fde3f83 and2f698487. Selected actual six-module ESM graphs passed. Final formats/docs/package/consumer and exact final-tree gate remain. |
+| S6-RF07 | Source/docs/staged ESM/classic/package/cold consumer and whole-tree checks are usable. | Actual formats/assets/consumer, docs/notices and canonical full Make on exact final tree. | open | Early Make exited0 at2d200bd3,5fde3f83,2f698487 and bd4b047b. Selected actual six-module ESM graphs passed. Final formats/docs/package/consumer and exact final-tree gate remain. |
 | S6-RF08 | Complete owner/case/reference/config/API accounting and independent local close. | Exact forward/reverse source-body dispositions, eight-row report, distinct CRC and CDC retrospective/bubble-up. | open |128/23/15+15 remain separate, all Arc09 VC stay open. |
