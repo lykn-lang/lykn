@@ -41,6 +41,9 @@ reflects this workflow only.
 and plug-in state. Verify the reader never decompresses the audio. Write a
 two-entry companion archive and reopen both XML documents.
 
+**2026-12-22 follow-up.** [Project16 · ZIP plan](../project16-zip/project-plan.md)
+and [acceptance ledger](../project16-zip/ledger.md) opened for planning.
+
 ### `@lykn/xml` — structured documents and queries
 
 - Parse UTF-8 bytes or text with namespace-aware element and attribute access,
@@ -54,6 +57,9 @@ two-entry companion archive and reopen both XML documents.
 
 **First test.** Read `C&lt;5&gt;` as `C<5>`, preserve `A⟨4 ♭3 ♭4⟩/D` and
 `G[4]|B[4]`, then write and reparse all three without double escaping.
+
+**2026-12-22 follow-up.** [Project17 · XML plan](../project17-xml/project-plan.md)
+and [acceptance ledger](../project17-xml/ledger.md) opened for planning.
 
 ### `@lykn/wav` — frame-accurate audio access
 
@@ -69,6 +75,9 @@ two-entry companion archive and reopen both XML documents.
 **First test.** Split 165 seconds of stereo Float32 at 96 kHz into ten spans.
 Rejoining the payloads must recover all 15,840,000 frames, byte for byte.
 Repeat at 48 kHz and check the same musical boundaries.
+
+**2026-12-22 follow-up.** [Project18 · WAV plan](../project18-wav/project-plan.md)
+and [acceptance ledger](../project18-wav/ledger.md) opened for planning.
 
 ### `@lykn/dawproject` — musical arrangements
 
@@ -87,6 +96,9 @@ frame 2,592,000 at 96 kHz. Keep three occurrences of `C<5>` distinct, preserve
 the slash in clip labels and substitute `∕` only in filenames. Reject a short
 replacement take or an unexplained gap in the annotation track.
 
+**2026-12-22 follow-up.** [Project19 · DAWproject plan](../project19-dawproject/project-plan.md)
+and [acceptance ledger](../project19-dawproject/ledger.md) opened for planning.
+
 ### `@lykn/midi` — files and controller messages
 
 - Read and write Standard MIDI Files, initially formats 0 and 1. Preserve
@@ -101,6 +113,9 @@ replacement take or an unexplained gap in the annotation track.
 note and CC64 up. Verify exact event order and values. Include CC1 and CC11
 on another channel to catch accidental merging. This addresses sustain loss
 encountered during the Logic-to-Bitwig migration.
+
+**2026-12-22 follow-up.** [Project20 · MIDI plan](../project20-midi/project-plan.md)
+and [acceptance ledger](../project20-midi/ledger.md) opened for planning.
 
 ## Further suggestions
 
