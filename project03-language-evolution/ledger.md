@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-22. [Arc14 Slice 02 promotion](arc14-applied-adt-matching/slice02-nested-evidence-guards/artifacts/promotion-receipt.md)
+delivers nested applied coverage and guard fallthrough at compiler
+`36da0b14` and Book `92919b4`. Hosted compiler CI, the Book deployment
+and the pinned browser gate passed. Slice 03 retains separate approval.
+
 2026-12-21. [Arc14 Slice 02 private close](arc14-applied-adt-matching/slice02-nested-evidence-guards/closing-report.md)
 verifies nested applied coverage and guard fallthrough at compiler
 `36da0b14` and Book `92919b4`. The pinned browser gate passes at
