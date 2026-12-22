@@ -1,0 +1,11 @@
+(type (Option T) (Some :T value) None)
+(type (Box T) (Wrap :T item))
+(func read-number :args ((:Option :number) item) :returns :number :body
+  (match item ((Option:Some value) value) (Option:None 0)))
+(bind (:Option :number) shared (Option:Some 7))
+(bind (:Box (:Option :number)) outer (Box:Wrap shared))
+(bind alias shared)
+(Reflect:set alias "value" "changed")
+(console:log (match outer
+  ((Box:Wrap inner) (read-number inner))
+  (_ "fallback")))

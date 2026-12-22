@@ -1,0 +1,10 @@
+(type (Option T) (Some :T value) None)
+(type (Box T) (Wrap :T item))
+(func use-number :args (:number value) :returns :number :body value)
+(bind (:Option :number) shared (Option:Some 7))
+(bind (:Box (:Option :number)) outer (Box:Wrap shared))
+(Reflect:set shared "value" "changed")
+(console:log (match outer
+  ((Box:Wrap (Option:Some value)) (use-number value))
+  ((Box:Wrap Option:None) 0)
+  (_ "fallback")))

@@ -1,0 +1,8 @@
+(type (Option T) (Some :T value) None)
+(func use-number :args (:number value) :returns :number :body value)
+(bind (:Option :number) original (Option:Some 7))
+(Reflect:set original "value" "changed")
+(console:log (match original
+  ((Option:Some value) (use-number value))
+  (Option:None 0)
+  (_ "fallback")))

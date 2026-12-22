@@ -1,0 +1,7 @@
+(type (Option T) (Some :T value) None)
+(func use-string :args (:string value) :returns :string :body value)
+(bind (:Option :number) original (Option:Some 7))
+(console:log (match original
+  ((Option:Some value) (use-string value))
+  (Option:None "none")
+  (_ "fallback")))

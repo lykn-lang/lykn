@@ -1,0 +1,11 @@
+(type (Option T) (Some :T value) None)
+(type (Box T) (Wrap :T item))
+(func use-string :args (:string value) :returns :string :body value)
+(func read-string :args ((:Option :number) item) :returns :string :body
+  (match item ((Option:Some value) (use-string value)) (Option:None "none")))
+(bind (:Option :number) shared (Option:Some 7))
+(bind (:Box (:Option :number)) outer (Box:Wrap shared))
+(Reflect:set shared "value" "changed")
+(console:log (match outer
+  ((Box:Wrap inner) (read-string inner))
+  (_ "fallback")))

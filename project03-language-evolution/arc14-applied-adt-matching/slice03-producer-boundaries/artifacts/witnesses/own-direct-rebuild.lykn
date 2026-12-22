@@ -1,0 +1,10 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) original (Option:Some 7))
+(Reflect:set original "value" "changed")
+(console:log (match original
+  ((Option:Some value)
+    (do
+      (bind (:Option :number) rebuilt (Option:Some value))
+      (get rebuilt "value")))
+  (Option:None 0)
+  (_ "fallback")))

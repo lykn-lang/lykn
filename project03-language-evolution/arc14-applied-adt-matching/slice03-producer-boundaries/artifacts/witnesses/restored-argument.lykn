@@ -1,0 +1,14 @@
+(type (Option T) (Some :T value) None)
+
+(func show-option :args ((:Option :number) reading) :body
+  (console:log reading:tag))
+
+(bind (:Option :number) original (Option:Some 7))
+(bind alias original)
+(Reflect:set alias "value" "changed")
+(bind candidate (get alias "value"))
+(bind (:Option :number) rebuilt
+  (if (and (= (js:typeof candidate) "number") (not (Number:isNaN candidate)))
+    (Option:Some candidate)
+    Option:None))
+(show-option rebuilt)

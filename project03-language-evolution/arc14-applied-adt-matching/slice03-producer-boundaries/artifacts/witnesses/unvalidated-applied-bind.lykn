@@ -1,0 +1,7 @@
+(type (Option T) (Some :T value) None)
+(func use-number :args (:number value) :returns :string :body (template value ""))
+(func wrap-raw :args (:any raw) :returns :string :body
+  (bind (:Option :number) parsed raw)
+  (match parsed
+    ((Option:Some value) (use-number value))
+    (Option:None "none")))

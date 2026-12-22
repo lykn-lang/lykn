@@ -1,0 +1,15 @@
+(type (Option T) (Some :T value) None)
+(func use-number :args (:number value) :returns :string :body (template value ""))
+(func restore-number :args (:any raw) :returns :string :body
+  (bind payload (get raw "value"))
+  (bind (:Option :number) parsed
+    (if (and (= (js:typeof payload) "number") (not (Number:isNaN payload)))
+      (Option:Some payload)
+      Option:None))
+  (match parsed
+    ((Option:Some value) (use-number value))
+    (Option:None "not a number")))
+(if (!= (restore-number (obj :value 7)) "7") (throw (new Error "number restoration failed")))
+(if (!= (restore-number (obj :value "7")) "not a number") (throw (new Error "string restoration failed")))
+(if (!= (restore-number (obj :value (/ 0 0))) "not a number") (throw (new Error "NaN restoration failed")))
+(console:log "restoration assertions passed")

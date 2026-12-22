@@ -1,0 +1,12 @@
+(type (Option T) (Some :T value) None)
+(type (Box T) (Wrap :T item))
+(func read-number :args ((:Option :number) item) :returns :number :body
+  (match item ((Option:Some value) value) (Option:None 0)))
+
+(bind (:Option :number) child (Option:Some 7))
+(bind (:Option :number) unrelated (Option:Some 9))
+(bind (:Box (:Option :number)) outer (Box:Wrap child))
+(Reflect:set unrelated "value" "changed")
+(console:log (match outer
+  ((Box:Wrap inner) (read-number inner))
+  (_ "fallback")))
