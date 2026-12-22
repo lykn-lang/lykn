@@ -49,3 +49,11 @@ observable result. Record blocked or interrupted work as pending and
 retain the last usable revision or file hash. Resume from this file
 and the on-disk branch state. The scratch paths are local replay
 inputs. The planning commits are the durable record.
+2026-12-22 02:07:09 CST
+
+- Recovered the exact Public/browser sources and built a fresh matching
+  stage. Saved the origin correction as private compiler commit
+  `fae3cfe8`; the native working change was left in the worktree.
+- Started the equivalent Public/browser captured-number proof and
+  independent review of the memoized stage and native guard. The paired
+  Book example and combined gates remain in progress.
