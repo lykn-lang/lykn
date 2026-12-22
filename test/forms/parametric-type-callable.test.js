@@ -88,6 +88,35 @@ Deno.test("local callable signatures reject uncalled body and direct argument mi
     (func takes :args ((:number :string) value) :body value)`, "unknown generic owner 'number'");
 });
 
+Deno.test("applied return diagnostics preserve concrete mismatches and opaque boundaries", () => {
+  const wrong = (body) => `${option}
+    (func wrong :args (:any box) :returns (:Option :number) :body ${body})`;
+  assertCallableError(wrong("(do (set! box:value 1) 42)"),
+    "return body of 'wrong' has no matching constructor instance");
+  assertCallableError(wrong("(do (console:log box) 42)"),
+    "return body of 'wrong' has no matching constructor instance");
+  assertCallableError(wrong("(do (set! box:value 1) (throw \"failure\"))"),
+    "return body of 'wrong' has no matching constructor instance");
+  assertCallableError(wrong("42"), "return body of 'wrong' has no matching constructor instance");
+  assertCallableError(wrong('(do (set! box:value 1) (Option:Some "wrong"))'),
+    "expects 'number', found 'string'");
+  assertCallableError(`${option} (type (Foreign T) (Some :T value) None)
+    (func wrong :args (:any box) :returns (:Option :number) :body
+      (do (set! box:value 1) (Foreign:Some 42)))`, "expected 'Option', found 'Foreign'");
+  assertCallableError(`${option}
+    (func touch :args (:any value) :returns :void :body (Reflect:set value "value" "changed"))
+    (func mutate :args ((:Option :number) value) :returns (:Option :number) :body
+      (do (touch value) value))`, "return body of 'mutate' has no matching constructor instance");
+  assertCallableError(`${option}
+    (func mutate :args ((:Option :number) value :any box) :returns (:Option :number) :body
+      (do (set! box:value 1) (console:log box) value))`,
+    "return body of 'mutate' has no matching constructor instance");
+  for (const compile of [lykn, compileLykn]) {
+    assertStringIncludes(compile(`${option}
+      (func make :args () :returns (:Option :number) :body (Option:Some 7))`), "function make");
+  }
+});
+
 Deno.test("qualified applied arms substitute payloads into typed binds and primitive consumers", () => {
   const source = `${result}
     (func weigh :args (:number grams) :returns :number :body grams)

@@ -4621,12 +4621,16 @@ function checkParametricConstruction(forms, parametricTypes) {
           .map((parameter) => [parameter.name, parameter.expected]));
         const result = inferExpression(callable.body[0], callable.returnType, bodyEnv);
         const unprovedPrimitiveResult = typeof callable.returnType === "string" && result === null;
+        const safeFrozenTargets = frozenWriteTargets(callable.body, callable.params);
         if (!unprovedPrimitiveResult &&
             (!result || result === abruptFact || !sameFact(result, callable.returnType))) {
+          if (result === null && callable.returnType?.owner && hasMutation(callable.body[0]) &&
+              !hasOpaqueCall(callable.body[0], safeFrozenTargets)) {
+            parametricError("construction", `applied return of '${callable.name}' crosses a mutable operation`);
+          }
           parametricError("construction", `return body of '${callable.name}' has no matching constructor instance`);
         }
         if (result?.owner) requireComplete(result);
-        const safeFrozenTargets = frozenWriteTargets(callable.body, callable.params);
         if (hasOpaqueCall(callable.body[0], safeFrozenTargets)) {
           parametricError("construction", `applied return of '${callable.name}' crosses an opaque call`);
         }
