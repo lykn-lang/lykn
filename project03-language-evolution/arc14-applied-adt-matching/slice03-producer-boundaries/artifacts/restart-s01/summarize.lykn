@@ -1,0 +1,22 @@
+(bind expected (JSON:parse (Deno:read-text-file-sync "target/replay-s01/staged-observations.json")))
+(bind actual (JSON:parse (Deno:read-text-file-sync "target/replay-s01/observations.json")))
+(bind changes #a())
+(bind full-run-matches (cell 0))
+(bind absent (cell 0))
+(for-of row actual
+  (bind original (expected:find (fn (:any entry)
+    (and (= entry:name row:name) (= entry:profile row:profile) (= entry:route row:route)))))
+  (if (!= (js:typeof original) "undefined")
+    (do
+      (if (!= row:compile:err original:compile:err)
+        (changes:push (obj :name row:name :profile row:profile :route row:route
+          :expected original:compile:err :actual row:compile:err)))
+      (if (if (= row:run null) (= original:run null)
+            (and (!= original:run null) (= (JSON:stringify row:run) (JSON:stringify original:run))))
+        (swap! full-run-matches (fn (:number n) (+ n 1)))))
+    (swap! absent (fn (:number n) (+ n 1)))))
+(bind report (obj :expected expected:length :actual actual:length :absent (express absent)
+  :fullRunMatches (express full-run-matches) :diagnosticChanges changes))
+(Deno:write-text-file-sync "target/replay-s01/diagnostic-summary.json" (JSON:stringify report null 2))
+(console:log "expected" expected:length "actual" actual:length "absent" (express absent)
+  "full run matches" (express full-run-matches) "diagnostic changes" changes:length)

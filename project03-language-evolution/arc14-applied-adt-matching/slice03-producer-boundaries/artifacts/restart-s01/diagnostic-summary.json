@@ -1,0 +1,204 @@
+{
+  "expected": 380,
+  "actual": 380,
+  "absent": 0,
+  "fullRunMatches": 373,
+  "diagnosticChanges": [
+    {
+      "name": "applied-tail-missing-sibling",
+      "profile": "v1",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-tail-missing-sibling",
+      "profile": "v1",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-tail-missing-sibling",
+      "profile": "v2",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-tail-missing-sibling",
+      "profile": "v2",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-return-missing-sibling",
+      "profile": "v1",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-return-missing-sibling",
+      "profile": "v1",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-return-missing-sibling",
+      "profile": "v2",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-return-missing-sibling",
+      "profile": "v2",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-missing-sibling",
+      "profile": "v1",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-missing-sibling",
+      "profile": "v1",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-missing-sibling",
+      "profile": "v2",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "applied-missing-sibling",
+      "profile": "v2",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "arm-site-instance-crossed",
+      "profile": "v1",
+      "route": "public",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-number' expects 'number', found 'string'\n"
+    },
+    {
+      "name": "arm-site-instance-crossed",
+      "profile": "v1",
+      "route": "browser",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-number' expects 'number', found 'string'\n"
+    },
+    {
+      "name": "arm-site-instance-crossed",
+      "profile": "v2",
+      "route": "public",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-number' expects 'number', found 'string'\n"
+    },
+    {
+      "name": "arm-site-instance-crossed",
+      "profile": "v2",
+      "route": "browser",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-number' expects 'number', found 'string'\n"
+    },
+    {
+      "name": "arm-wrong-owner",
+      "profile": "v1",
+      "route": "public",
+      "expected": "mixed constructor types in match: expected 'Other', found 'Reading'\n",
+      "actual": "parametric type match: pattern 'Other:Recorded' does not belong to applied owner 'Reading'\n"
+    },
+    {
+      "name": "arm-wrong-owner",
+      "profile": "v1",
+      "route": "browser",
+      "expected": "mixed constructor types in match: expected 'Other', found 'Reading'\n",
+      "actual": "parametric type match: pattern 'Other:Recorded' does not belong to applied owner 'Reading'\n"
+    },
+    {
+      "name": "arm-wrong-owner",
+      "profile": "v2",
+      "route": "public",
+      "expected": "mixed constructor types in match: expected 'Other', found 'Reading'\n",
+      "actual": "parametric type match: pattern 'Other:Recorded' does not belong to applied owner 'Reading'\n"
+    },
+    {
+      "name": "arm-wrong-owner",
+      "profile": "v2",
+      "route": "browser",
+      "expected": "mixed constructor types in match: expected 'Other', found 'Reading'\n",
+      "actual": "parametric type match: pattern 'Other:Recorded' does not belong to applied owner 'Reading'\n"
+    },
+    {
+      "name": "book-slice01-2",
+      "profile": "v1",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "book-slice01-2",
+      "profile": "v1",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "book-slice01-2",
+      "profile": "v2",
+      "route": "public",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "book-slice01-2",
+      "profile": "v2",
+      "route": "browser",
+      "expected": "parametric type match: non-exhaustive match: missing Missing\n",
+      "actual": "parametric type match: non-exhaustive match: missing Reading:Missing\n"
+    },
+    {
+      "name": "book-slice01-3",
+      "profile": "v1",
+      "route": "public",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-reason' expects 'string', found 'number'\n"
+    },
+    {
+      "name": "book-slice01-3",
+      "profile": "v1",
+      "route": "browser",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-reason' expects 'string', found 'number'\n"
+    },
+    {
+      "name": "book-slice01-3",
+      "profile": "v2",
+      "route": "public",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-reason' expects 'string', found 'number'\n"
+    },
+    {
+      "name": "book-slice01-3",
+      "profile": "v2",
+      "route": "browser",
+      "expected": "parametric type construction: bound value does not match the typed bind instance\n",
+      "actual": "parametric type application: argument 1 to 'show-reason' expects 'string', found 'number'\n"
+    }
+  ]
+}

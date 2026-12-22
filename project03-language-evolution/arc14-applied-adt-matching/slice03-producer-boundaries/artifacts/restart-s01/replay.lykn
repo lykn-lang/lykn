@@ -1,0 +1,76 @@
+;; Replay the archived S01 route observations against the fresh staged packages.
+(bind manifest (JSON:parse (Deno:read-text-file-sync "target/replay-s01/witness-manifest.json")))
+(bind expected-rows (JSON:parse (Deno:read-text-file-sync "target/replay-s01/staged-observations.json")))
+(bind native "target/replay-s01/cargo/release/lykn")
+(bind config "target/lykn/dist/project.json")
+(bind decoder (new TextDecoder))
+(bind observations #a())
+(bind mismatches (cell 0))
+(bind exact-matches (cell 0))
+(bind diagnostic-changes (cell 0))
+(func invoke :args (:string executable :array args) :returns :object :body
+  (bind command (new Deno:Command executable (obj :args args :stdout "piped" :stderr "piped")))
+  (bind output (command:output-sync))
+  (obj :code output:code :out (decoder:decode output:stdout) :err (decoder:decode output:stderr)))
+(func first-line :args (:string value) :returns :string :body
+  (get (value:split "\n") 0))
+(func same-run :args (:any actual :any expected) :returns :boolean :body
+  (if (= expected null) (= actual null)
+    (and (!= actual null) (= actual:code expected:code)
+      (= actual:out expected:out) (= (first-line actual:err) (first-line expected:err)))))
+(func same-diagnostic :args (:string actual :string expected) :returns :boolean :body
+  (or (= actual expected)
+    (= (actual:replace "missing Reading:Missing" "missing Missing") expected)
+    (and (= expected "parametric type construction: bound value does not match the typed bind instance\n")
+      (or (= actual "parametric type application: argument 1 to 'show-reason' expects 'string', found 'number'\n")
+          (= actual "parametric type application: argument 1 to 'show-number' expects 'number', found 'string'\n")))
+    (and (= expected "mixed constructor types in match: expected 'Other', found 'Reading'\n")
+      (= actual "parametric type match: pattern 'Other:Recorded' does not belong to applied owner 'Reading'\n"))))
+(for-of expected expected-rows
+  (bind witness (manifest:find (fn (:any row) (= row:name expected:name))))
+  (if (= witness null) (throw (new Error (template "missing witness " expected:name))))
+  (bind source (template "target/fixtures/" expected:name ".lykn"))
+  (bind output (template "target/replay-s01/" expected:name "-" expected:profile "-" expected:route ".mjs"))
+  (Deno:write-text-file-sync source witness:source)
+  (bind args #a((if (= expected:route "check") "check" "compile") source))
+  (if (= expected:profile "v2")
+    (args:push "--adt-producer-profile" "frozen-outer-v2" "--adt-producer-owner" expected:owner))
+  (if (= expected:route "stripped") (args:push "--strip-assertions"))
+  (if (and (= expected:profile "v1") (or (= expected:route "checked") (= expected:route "stripped")))
+    (args:push "-o" output))
+  (bind compiled
+    (if (or (= expected:route "public") (= expected:route "browser"))
+      (invoke (Deno:exec-path)
+        #a("run" "--cached-only" "--config" config "--allow-read=." "--allow-write=target"
+          "target/replay-s01/compile-public.mjs" expected:route source output expected:profile expected:owner))
+      (invoke native args)))
+  (if (and (= expected:profile "v2") (= compiled:code 0)
+           (or (= expected:route "checked") (= expected:route "stripped")))
+    (Deno:write-text-file-sync output compiled:out))
+  (bind executed
+    (if (and (!= expected:route "check") (= compiled:code 0))
+      (invoke (Deno:exec-path) #a("run" "--cached-only" "--no-config" output)) null))
+  (bind exact-match
+    (and (= compiled:code expected:compile:code) (= compiled:out expected:compile:out)
+      (= compiled:err expected:compile:err)))
+  (bind generated (and (= expected:profile "v2") (= compiled:code 0)
+    (or (= expected:route "checked") (= expected:route "stripped"))))
+  (bind compile-match
+    (and (= compiled:code expected:compile:code)
+      (if generated (and (> compiled:out:length 0) (> expected:compile:out:length 0))
+        (= compiled:out expected:compile:out))
+      (same-diagnostic compiled:err expected:compile:err)))
+  (bind run-match (same-run executed expected:run))
+  (observations:push (obj :name expected:name :profile expected:profile :route expected:route
+    :owner expected:owner :compile compiled :run executed :exactCompileMatch exact-match
+    :compileMatch compile-match :runMatch run-match))
+  (if (and exact-match run-match) (swap! exact-matches (fn (:number n) (+ n 1))))
+  (if (!= compiled:err expected:compile:err) (swap! diagnostic-changes (fn (:number n) (+ n 1))))
+  (if (not (and compile-match run-match))
+    (do (swap! mismatches (fn (:number n) (+ n 1)))
+        (console:log expected:name expected:profile expected:route
+          (JSON:stringify (obj :compileMatch compile-match :runMatch run-match
+            :actual compiled :expected expected:compile :run executed :expectedRun expected:run))))))
+(Deno:write-text-file-sync "target/replay-s01/observations.json" (JSON:stringify observations null 2))
+(console:log "rows" observations:length "unmatched" (express mismatches)
+  "exact compile and run" (express exact-matches) "changed diagnostics" (express diagnostic-changes))

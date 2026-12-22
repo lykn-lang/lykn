@@ -1,0 +1,8 @@
+canonical public 1 frozen ADT producer 'Option' does not support macro calls in selected modules
+canonical browser 1 frozen ADT producer 'Option' does not support macro calls in selected modules
+standalone-typeof public 1 frozen ADT producer 'Option' does not support macro calls in selected modules
+standalone-typeof browser 1 frozen ADT producer 'Option' does not support macro calls in selected modules
+no-macro public 0 ACCEPTED
+no-macro browser 0 ACCEPTED
+guard-without-typeof public 0 ACCEPTED
+guard-without-typeof browser 0 ACCEPTED

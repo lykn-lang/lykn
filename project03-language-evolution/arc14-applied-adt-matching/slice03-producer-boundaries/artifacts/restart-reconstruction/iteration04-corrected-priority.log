@@ -1,0 +1,16 @@
+ordinary public 0 ACCEPTED
+ordinary browser 0 ACCEPTED
+mutation-lost-proof public 1 parametric type construction: applied return of 'mutate' crosses a mutable operation
+mutation-lost-proof browser 1 parametric type construction: applied return of 'mutate' crosses a mutable operation
+opaque-lost-proof public 1 parametric type construction: return body of 'mutate' has no matching constructor instance
+opaque-lost-proof browser 1 parametric type construction: return body of 'mutate' has no matching constructor instance
+concrete-wrong-payload-mutation public 1 parametric type construction: payload for 'Option:Some' expects 'number', found 'string'
+concrete-wrong-payload-mutation browser 1 parametric type construction: payload for 'Option:Some' expects 'number', found 'string'
+concrete-wrong-builtin-mutation public 1 parametric type construction: return body of 'wrong' has no matching constructor instance
+concrete-wrong-builtin-mutation browser 1 parametric type construction: return body of 'wrong' has no matching constructor instance
+concrete-wrong-builtin-opaque public 1 parametric type construction: return body of 'wrong' has no matching constructor instance
+concrete-wrong-builtin-opaque browser 1 parametric type construction: return body of 'wrong' has no matching constructor instance
+concrete-wrong-owner-mutation public 1 parametric type construction: expected 'Option', found 'Foreign'
+concrete-wrong-owner-mutation browser 1 parametric type construction: expected 'Option', found 'Foreign'
+pure-wrong-builtin public 1 parametric type construction: return body of 'wrong' has no matching constructor instance
+pure-wrong-builtin browser 1 parametric type construction: return body of 'wrong' has no matching constructor instance

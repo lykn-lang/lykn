@@ -97,3 +97,130 @@ controls, `make check`, pinned 108 KiB size gate, final Book fences
 and rendered link in the in-app browser. The existing
 `portable-5305-stage` copy is the preceding candidate; its results
 must not be used for the final Public change. No promotion occurred.
+
+## Cross-machine restart
+
+2026-12-22 15:48 CST
+
+The Operator continued Autonomous Mode with the same assignments.
+The source checkout is now `lang/.worktrees/p03-a14-s03` on the
+named compiler branch at `04d5fb73`, three commits ahead of the
+fetched release. Planning resumed from `6a8b7b55`. The paired Book
+branch was absent from the fetched Book refs. Preserve the pending
+`c4db3d1` replay until that revision is available.
+
+Resume [iteration 03](cc-prompt-iteration03.md) with Luna 6 High CC
+owning the focused Public regression tests and Sol 6.1 High CDC
+independently checking the checkpoint and subsequent test changes.
+Use fresh outputs on this machine. The previous machine's scratch
+trees are unavailable. Keep the separate native wrapper finding and
+all promotions outside this work.
+
+2026-12-22 15:50 CST
+
+The detached `04d5fb73` checkout passed `make bundle-size-check`
+with the official checksum-verified Deno 2.7.7 and frozen esbuild
+0.27.4. The baseline was 27,906 gzip bytes and the candidate 102,493
+of 110,592 bytes. The existing astring export-order warnings remain.
+`make fresh-artifacts` and `bin/lykn dist` succeeded. The source,
+build and dist copies of `expander-core.js` hashed to
+`587e9ea33036ba4256a6528ba74928a536f746db554a5bab9bb1fba82e24a1f3`.
+The tracked embedded compiler still carried the Slice 02 hash
+`204babdb15f86bccf7db52d91a872cc08a4af2994ac64e0c2c48dd48e1fd55ee`.
+CC will synchronize the tracked copy alongside the regression tests.
+Rebuild before combined replay. The original 31-source Slice 02
+matrix has not been located in the fetched planning history.
+
+2026-12-22 15:53 CST
+
+Rebuilt the optimized CLI after synchronizing the mirror and clearing
+the isolated builder's release package for `lykn-lang`. The CLI hash
+is `13dc72efa46cf5ddca7805276be5022ac91ac2e95ff8795496e3bf53b7f931e9`.
+The source, tracked mirror, materialized cache, build and dist expander
+all match the source hash above.
+
+The first replay used a fresh `XDG_CACHE_HOME` that also hid Deno's
+cached astring package. Exclude its 48 Public/browser load failures.
+With `DENO_DIR` set to the existing Deno cache and the native cache
+still isolated, the [fresh staged replay](artifacts/restart-boundary-replay.log)
+produced 120 observations. Compared with the [promoted log](artifacts/producer-boundary-replay.log),
+112 summary lines match exactly. All eight changes concern the shared
+child direct write and applied call across Public/browser and both
+profiles. They now reject the invalid argument before execution.
+The unchanged rows include expected diagnostics and runtime failures.
+
+CC verified the new regressions against two deliberately weakened
+staged copies. An incremental build retained one mutation and caused
+a spurious 14/15 failure. Rebuilding from clean staged inputs restored
+the expected hash and yielded 15/15. CDC is independently replaying
+the controls. Started `make check` on an isolated copy of the two-file
+candidate and a separate replay against the Slice 01 archive.
+
+2026-12-22 15:55 CST
+
+Saved the mirror and regression tests in private `10133c21`. The two-file
+diff matches the tested checkout. The first combined `make check`
+exited 2 after 1,874 JS/Lykn passes and one failure. The existing
+callable test at line 77 still rejects a mutated return but gets a
+generic constructor mismatch. Documentation tests did not run.
+The committed citation check passed. Opened [iteration 04](cc-prompt-iteration04.md)
+to restore the specific diagnostic. CDC separately found that selecting
+a frozen owner on Public/browser blocks the captured-number example.
+
+2026-12-22 15:59 CST
+
+Independent CDC at `10133c21` verified the [108 original-profile
+observations](artifacts/restart-reconstruction/README.md), 15 focused
+tests and all 1,414 native library tests. An earlier library run passed
+1,379 with 35 cache permission failures. The successful run isolated
+the native cache. The [Slice 01 comparison](artifacts/restart-s01/replay.log)
+matched all 380 rows under the documented comparison, with 28 changed
+compile diagnostics. The archived S02 replay inputs are still pending.
+
+The first iteration 04 proposal moved both effect checks before the
+generic mismatch. It passed 24 focused tests. CDC compared the
+[baseline](artifacts/restart-reconstruction/iteration04-baseline.log)
+with the [first proposal](artifacts/restart-reconstruction/iteration04-candidate.log)
+using [eight cases](artifacts/restart-reconstruction/iteration04-probe.lykn).
+Literal `42` in an `Option` return lost its mismatch diagnostic when
+a mutation or an opaque call preceded it. Retain that evidence and
+narrow the change to a missing result fact with a mutation. Recheck
+the same two Public entry points, then the full gate.
+
+2026-12-22 16:02 CST
+
+The broad reorder passed the existing combined suite but failed the
+new diagnostic comparison. The narrower implementation is committed
+locally as `db0b325e6cdd821fddaead29c1c994a43cb817e8`. CDC independently
+accepted the [corrected comparison](artifacts/restart-reconstruction/iteration04-corrected-priority.log)
+with only the two intended mutation messages changed. All 25 focused
+tests, 1,414 library tests and 108 captured-value checks passed. The
+inherited selected-profile discrepancy is unchanged.
+
+The final checker in source, embedded, fresh cache, build and dist has
+SHA-256 `c9151fc43f6e3b3bba0ff569b3045e6c343cbecb05d6ad1f6d9f03634b004b02`.
+The optimized CLI hash from both builds is
+`bdd97bb41f9ec4a3d57e710f1ca705c21195539213d00758e5ff991b9bef7b70`.
+Final CC replay produced byte-identical Slice 01 observations and
+Slice 03 boundary log against the archived restart results. The pinned
+[size gate](artifacts/restart-reconstruction/browser-size-final.log)
+passed at 102,509 gzip bytes. The committed citation gate passed.
+
+The final combined gate started with the production diff frozen. CC
+added the last two test assertions during the release build, before
+lint and test discovery. The three-file diff was then identical to
+the independent checkout and the commit, SHA-256
+`3184b3585e13fcefa90be06f7b53eb76bf85de726209188f92c92bc69330d1d5`.
+
+2026-12-22 16:03 CST
+
+Final `make check` exited 0, including the Rust suites, 1,876 JS/Lykn
+tests with 121 steps and 495 documentation examples. The new callable
+diagnostic regression ran. The private checkpoint stays open.
+
+Resume with the [selected-profile finding](artifacts/restart-reconstruction/README.md#frozen-profile).
+Preserve the independent [native wrapper finding](artifacts/native-frozen-wrapper.md).
+Recover the exact Book branch at `c4db3d1` and the 31-source S02 matrix
+from the original workstation before claiming those replays. The final
+paired Book, browser navigation and package-consumer composition checks
+remain outstanding. No release, push or publication occurred here.

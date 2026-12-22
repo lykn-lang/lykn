@@ -3,7 +3,7 @@
 | Claim | Evidence | State |
 | --- | --- | --- |
 | Entry | Promoted Slice 02 compiler and Book, exact private branches, Operator scope | Recorded |
-| Producer boundaries | [Promoted-boundary checkpoint](artifacts/producer-boundary-checkpoint.md) covers own slots, aliased and opaque writes and unauthenticated host/copy fallback | Evidence recorded. Inherited stale-child applied-argument defect in Public and browser awaits repair design |
-| Validation and reconstruction | [Captured applied witness](artifacts/witnesses/preflight-restore-number.lykn) passes native checked and stripped, with a portable concrete Book example | Strict Public applied construction and stale-alias-after-restoration remain open |
-| Book | Paired §10.8 and Chapter 14, native fences, rendered HTML/EPUB and in-app link | Independently verified at private `c4985f3` |
-| Composition | Existing control replay, erased output, real JS/declaration consumers, build/dist, full checks and pinned size | Promoted baseline verified. Repeat on corrected candidate |
+| Producer boundaries | [Promoted checkpoint](artifacts/producer-boundary-checkpoint.md) and [corrected replay](artifacts/restart-boundary-replay.log) | Stale child rejected by Public and browser under both profiles. [Native opaque child](artifacts/native-frozen-wrapper.md) remains a separate finding. |
+| Validation and reconstruction | [Original preflight](artifacts/witnesses/preflight-restore-number.lykn) and [iteration 03 replay](artifacts/restart-reconstruction/verify.lykn) | Ordinary captured-number and stale-alias controls independently verified. Selected frozen producer composition open. |
+| Book | Paired §10.8 and Chapter 14, native fences, rendered HTML/EPUB and in-app link | Independent review at private `c4985f3` retained. Final paired `c4db3d1` replay pending transfer. |
+| Composition | Existing control replay, erased output, real JS/declaration consumers, build/dist, full checks and pinned size | [Restart record](work-log.md#cross-machine-restart) tracks individual gates. Combined acceptance pending. |
