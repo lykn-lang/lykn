@@ -3,10 +3,28 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.3"
+version: "1.4"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current assignment — editable self-target and two-task upstream smoke
+
+[Iteration02](cc-prompt-iteration02.md) extends only the four existing response
+fixture paths with one self-target outerHTML case. Its real response supplies
+an inert template for one explicit secondary ordinary task. Root will exercise
+one fresh upstream ESM document with the two existing setup clicks and one
+business click, after source/emitted/protocol/readiness review. The existing
+wire and three-stage ACK protocol remain strict. Extension hooks retain the old
+issuance Element while its detached DOM finally event goes to document, and
+ctx.sourceElement rebinds to the connected main result. These identities stay
+separate. Runtime, API, tests and package remain frozen at 2d200bd3.
+
+This upstream exercise precedes broader product/task decomposition or a native
+matrix. The existing protocol's original cutoff remains intact and the new
+case has its own exact positive/negative deltas. All eight rows stay OPEN, with
+zero formal corrective returns. S07 keeps automatic OOB/partial/morph discovery
+and RF04 keeps the nonempty-task/falsy-delay await obligation.
 
 ## Current checkpoint — first connected outerHTML increment accepted
 
@@ -146,6 +164,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.4 — Issue the four-path editable self-target and explicit
+  two-task upstream exercise before the next runtime tranche.
 
 - 2026-12-22 v1.3 — Independently accept the connected non-body outerHTML
   source/caller increment, real candidate ESM request and early exact-tree Make.

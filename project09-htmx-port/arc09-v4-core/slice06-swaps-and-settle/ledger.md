@@ -10,6 +10,12 @@ is now independently accepted: one actual connected-source outerHTML GET,
 three real ordered ACKs and restored source/DOM. Root alone operated it.
 No candidate or disconnected-source claim follows. All eight rows stay OPEN.
 
+[Iteration02](cc-prompt-iteration02.md) now prepares one editable upstream
+self-target/two-ordinary-task fixture exercise. Its four existing fixture paths
+carry a new exact case while runtime/API/tests/package remain frozen. Initial
+upstream native and protocol evidence is pending. No wider matrix or delivered
+fallback/task claim follows from issue.
+
 The [first source/caller increment](artifacts/iteration01-outerhtml-checkpoint.md)
 is now independently accepted at source 2d200bd3/tree 0d34a575. One guarded actual
 candidate ESM action passed replacement, original target/source identity,
