@@ -740,6 +740,61 @@ pub(super) fn observe_checked_formal_match(
     Some(observation)
 }
 
+/// Reuse a construction proof already held for a lexical binding when normal
+/// producer traversal was conservatively downgraded (for example by a
+/// nonliteral guard). The caller must supply the applied fact from its own
+/// environment; annotations and formal declarations are not consulted here.
+pub(super) fn observe_checked_applied_match(
+    form: &SurfaceForm,
+    owner: &OwnerRef,
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+) -> Option<MatchObservation> {
+    let SurfaceForm::Match { clauses, span, .. } = form else {
+        return None;
+    };
+    let owner_ordinal = collected.local_types.owner_source_ordinal(owner)?;
+    let producer_cases = collected.local_types.cases_at(owner_ordinal)?.to_vec();
+    if producer_cases.is_empty()
+        || clauses.iter().any(|clause| {
+            !pattern_observation_safe(&clause.pattern, owner, &producer_cases, forms, collected)
+        })
+    {
+        return None;
+    }
+    let (missing, wrong_owner) = coverage_facts(owner, clauses, forms, collected)?;
+    let pattern_occurrences = clauses
+        .iter()
+        .map(|clause| match &clause.pattern {
+            Pattern::QualifiedConstructor { occurrence, .. } => *occurrence,
+            _ => None,
+        })
+        .collect();
+    let mut observation = MatchObservation {
+        root_ordinal: 0,
+        path: Vec::new(),
+        span: *span,
+        pattern_occurrences,
+        proof: SubjectProof::Proven {
+            owner: owner.clone(),
+            producer_cases,
+        },
+        missing,
+        wrong_owner,
+        pending_diagnostics: Vec::new(),
+        explicit_any_diagnostic: None,
+    };
+    observation.pending_diagnostics = super::match_check::check_proved_match(
+        form,
+        &collected.registry,
+        &collected.local_types,
+        &collected.lexical_owners,
+        forms,
+        &observation,
+    );
+    Some(observation)
+}
+
 fn observe_forms_inner(
     forms: &[SurfaceForm],
     collected: &CollectedAnalysisInputs,
@@ -3657,19 +3712,38 @@ fn admitted_coverage_row(
             ..
         } => {
             let case = collected.lexical_owners.qualified_pattern_case(*id)?;
-            if case.owner != *owner
-                || bindings.iter().any(|binding| {
-                    !matches!(binding, Pattern::Wildcard(_) | Pattern::Binding { .. })
-                })
-            {
+            if case.owner != *owner {
                 return None;
             }
             let name = collected.local_types.case_name(case, forms)?;
             let arity = collected.local_types.case_field_count(case, forms)?;
+            let mut fields = Vec::with_capacity(arity);
+            for binding in bindings.iter().take(arity) {
+                match binding {
+                    Pattern::Wildcard(_) | Pattern::Binding { .. } => {
+                        fields.push(DeconPattern::Wildcard)
+                    }
+                    Pattern::Literal(_) => {
+                        fields.push(deconstruct_pattern(binding, &collected.registry).ok()?)
+                    }
+                    Pattern::QualifiedConstructor {
+                        occurrence: Some(nested),
+                        ..
+                    } if collected
+                        .lexical_owners
+                        .qualified_pattern_case(*nested)
+                        .is_some() =>
+                    {
+                        fields.push(DeconPattern::Wildcard)
+                    }
+                    _ => return None,
+                }
+            }
+            fields.resize(arity, DeconPattern::Wildcard);
             Some(DeconPattern::Constructor {
                 type_name: collected.local_types.owner_name(owner, forms)?.to_owned(),
                 ctor_name: to_js_identifier(name),
-                fields: vec![DeconPattern::Wildcard; arity],
+                fields,
             })
         }
         Pattern::Literal(_) | Pattern::QualifiedConstructor { .. } | Pattern::Obj { .. } => None,
@@ -3714,12 +3788,9 @@ fn pattern_observation_safe(
                 .lexical_owners
                 .qualified_pattern_case(*id)
                 .is_some()
-                && bindings.iter().all(|binding| {
-                    matches!(
-                        binding,
-                        Pattern::Wildcard(_) | Pattern::Binding { .. } | Pattern::Literal(_)
-                    )
-                })
+                && bindings
+                    .iter()
+                    .all(|binding| nested_qualified_pattern_safe(binding, collected))
         }
         Pattern::QualifiedConstructor { .. } => false,
         Pattern::Obj { pairs, .. } => {
@@ -3753,6 +3824,28 @@ fn pattern_observation_safe(
                 verified_tag || verified_field
             })
         }
+    }
+}
+
+fn nested_qualified_pattern_safe(pattern: &Pattern, collected: &CollectedAnalysisInputs) -> bool {
+    match pattern {
+        Pattern::Wildcard(_) | Pattern::Binding { .. } | Pattern::Literal(_) => true,
+        Pattern::QualifiedConstructor {
+            occurrence: Some(id),
+            bindings,
+            ..
+        } => {
+            collected
+                .lexical_owners
+                .qualified_pattern_case(*id)
+                .is_some()
+                && bindings
+                    .iter()
+                    .all(|binding| nested_qualified_pattern_safe(binding, collected))
+        }
+        Pattern::Constructor { .. }
+        | Pattern::QualifiedConstructor { .. }
+        | Pattern::Obj { .. } => false,
     }
 }
 

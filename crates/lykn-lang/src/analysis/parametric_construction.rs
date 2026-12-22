@@ -16,7 +16,7 @@ use crate::{
 use super::{
     CollectedAnalysisInputs, LexicalOwners,
     local_types::{DeclarationId, GenericTypeOwner, LocalTypes, OwnerRef, ResolvedType},
-    match_subject::{MatchObservation, SubjectProof},
+    match_subject::{MatchObservation, SubjectProof, UnprovedReason},
     type_names::BuiltinDtsType,
 };
 
@@ -57,6 +57,9 @@ pub(super) fn check(
         trusted_formals: std::collections::HashSet::new(),
         trusted_formal_names: std::collections::HashSet::new(),
         selected_arm_bindings: std::collections::HashSet::new(),
+        stale_selected_arm_bindings: std::collections::HashSet::new(),
+        nested_binding_sources: std::collections::HashMap::new(),
+        invalidated_nested_paths: std::collections::HashSet::new(),
         runtime_assertion_matches: Vec::new(),
         checking_callable: false,
         signatures: std::collections::HashMap::new(),
@@ -103,7 +106,14 @@ pub(super) fn check(
             }
             SurfaceForm::FunctionCall { head, args, span } => {
                 checker.check_direct_call(head, args, *span);
-                checker.facts.clear();
+                let mut values = Vec::with_capacity(args.len() + 1);
+                values.push(head.clone());
+                values.extend(args.iter().cloned());
+                let expression = SExpr::List {
+                    values,
+                    span: *span,
+                };
+                checker.clear_invalidated_facts_after(&expression);
             }
             SurfaceForm::Match {
                 target,
@@ -137,6 +147,9 @@ struct Checker<'a> {
     trusted_formals: std::collections::HashSet<(String, usize)>,
     trusted_formal_names: std::collections::HashSet<String>,
     selected_arm_bindings: std::collections::HashSet<String>,
+    stale_selected_arm_bindings: std::collections::HashSet<String>,
+    nested_binding_sources: std::collections::HashMap<String, (String, Vec<usize>)>,
+    invalidated_nested_paths: std::collections::HashSet<(String, Vec<usize>)>,
     runtime_assertion_matches: Vec<Span>,
     checking_callable: bool,
     signatures: std::collections::HashMap<String, CallableSignature>,
@@ -426,14 +439,44 @@ fn collect_surface_deferred_calls(
 
 impl Checker<'_> {
     fn clear_invalidated_facts(&mut self) {
+        self.invalidated_nested_paths
+            .extend(self.nested_binding_sources.values().cloned());
+        self.clear_facts_preserving_frozen();
+    }
+
+    fn clear_facts_preserving_frozen(&mut self) {
         let frozen = self
             .facts
             .iter()
-            .filter(|(_, term)| self.is_stable_frozen_primitive_instance(term))
+            .filter(|(_, term)| {
+                self.is_stable_frozen_primitive_instance(term)
+                    || self.is_frozen_owner_instance(term)
+            })
             .map(|(name, term)| (name.clone(), term.clone()))
             .collect();
         self.facts = frozen;
         self.selected_arm_bindings.clear();
+    }
+
+    fn nested_source_context(&self, target: &SExpr, span: Span) -> (String, Vec<usize>) {
+        if let Some(name) = target.as_atom() {
+            if let Some(origin) = self.nested_binding_sources.get(name) {
+                return origin.clone();
+            }
+            return (name.to_owned(), Vec::new());
+        }
+        (
+            format!("@match:{}:{}", span.start.line, span.start.column),
+            Vec::new(),
+        )
+    }
+
+    fn nested_path_is_invalidated(&self, source: &str, path: &[usize]) -> bool {
+        self.invalidated_nested_paths
+            .iter()
+            .any(|(known_source, invalidated_path)| {
+                known_source == source && path.starts_with(invalidated_path)
+            })
     }
 
     fn clear_invalidated_facts_after(&mut self, expression: &SExpr) {
@@ -455,6 +498,51 @@ impl Checker<'_> {
             values.get(3),
             Some(SExpr::String { .. } | SExpr::Number { .. } | SExpr::Bool { .. })
         );
+        let property_preserves_owner = matches!(
+            values.get(2),
+            Some(SExpr::String { value, .. }) if value != "tag" && value != "__proto__"
+        );
+        if let Some(target_name) = target
+            && property_is_static
+            && replacement_is_scalar
+        {
+            let nested_source = self.nested_binding_sources.get(target_name).cloned();
+            let target_is_frozen = self
+                .facts
+                .get(target_name)
+                .is_some_and(|term| self.is_stable_frozen_primitive_instance(term));
+            let source = nested_source.clone().or_else(|| {
+                (!target_is_frozen && self.facts.contains_key(target_name))
+                    .then(|| (target_name.to_owned(), Vec::new()))
+            });
+            if let Some((source, path)) = &source {
+                self.invalidated_nested_paths
+                    .insert((source.clone(), path.clone()));
+            }
+            let frozen_parent = target_is_frozen
+                || source.as_ref().is_some_and(|(source, _)| {
+                    self.facts
+                        .get(source)
+                        .is_some_and(|term| self.is_frozen_owner_instance(term))
+                });
+            let erased_target = if nested_source.is_some() && property_preserves_owner {
+                self.facts
+                    .get(target_name)
+                    .and_then(erased_application_arguments)
+            } else {
+                None
+            };
+            if frozen_parent {
+                self.clear_facts_preserving_frozen();
+            } else {
+                self.facts.clear();
+            }
+            if let Some(erased_target) = erased_target {
+                self.facts.insert(target_name.to_owned(), erased_target);
+            }
+            self.selected_arm_bindings.clear();
+            return;
+        }
         if target.is_some_and(|name| {
             property_is_static
                 && replacement_is_scalar
@@ -490,6 +578,15 @@ impl Checker<'_> {
                 )
             )
         })
+    }
+
+    fn is_frozen_owner_instance(&self, term: &TypeTerm) -> bool {
+        let TypeTerm::Application { owner, .. } = term else {
+            return false;
+        };
+        self.generic_owner_by_id(owner)
+            .and_then(|generic| self.local_types.owner_source_ordinal(&generic.owner))
+            .is_some_and(|ordinal| self.local_types.is_frozen_outer_at(ordinal))
     }
 
     fn collect_callable_signatures(&mut self) {
@@ -903,6 +1000,7 @@ impl Checker<'_> {
             self.clear_invalidated_facts_after(value);
         }
         if let Some(actual) = actual.filter(|term| self.is_complete(term)) {
+            self.remember_nested_initializer_sources(&name, value, &actual);
             self.unproved_formals.remove(&name);
             self.facts.insert(name.clone(), actual);
             if value
@@ -911,6 +1009,68 @@ impl Checker<'_> {
             {
                 self.selected_arm_bindings.insert(name);
             }
+        }
+    }
+
+    fn remember_nested_initializer_sources(
+        &mut self,
+        destination: &str,
+        value: &SExpr,
+        actual: &TypeTerm,
+    ) {
+        if let Some(source) = value.as_atom()
+            && let Some(origin) = self.nested_binding_sources.get(source).cloned()
+        {
+            self.nested_binding_sources
+                .insert(destination.to_owned(), origin);
+            return;
+        }
+        let Some(values) = value.as_list() else {
+            return;
+        };
+        let Some(id) = values.first().and_then(SExpr::qualified_call_id) else {
+            return;
+        };
+        let Some(case) = self.lexical_owners.qualified_call_case(id).cloned() else {
+            return;
+        };
+        let TypeTerm::Application { owner, arguments } = actual else {
+            return;
+        };
+        if owner != &case.owner.declaration {
+            return;
+        }
+        let Some(generic) = self.generic_owner_for(&case.owner).cloned() else {
+            return;
+        };
+        let Some(case_name) = self.local_types.case_name(&case, self.forms) else {
+            return;
+        };
+        let Some(field_names) = self.local_types.case_field_names(&case, self.forms) else {
+            return;
+        };
+        let field_arguments = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+        for (index, argument) in values.iter().skip(1).enumerate() {
+            let Some(source) = argument.as_atom() else {
+                continue;
+            };
+            let Some(field_name) = field_names.get(index) else {
+                continue;
+            };
+            let Some(field) = generic
+                .fields
+                .iter()
+                .find(|field| field.constructor == case_name && field.field == *field_name)
+            else {
+                continue;
+            };
+            let Some(TypeTerm::Application { .. }) =
+                self.instantiate_field(&field.ty, &generic, &field_arguments)
+            else {
+                continue;
+            };
+            self.nested_binding_sources
+                .insert(source.to_owned(), (destination.to_owned(), vec![index]));
         }
     }
 
@@ -1034,7 +1194,46 @@ impl Checker<'_> {
                 && matches!(observation.proof, SubjectProof::Proven { .. })
         });
         let subject_term = self.infer_expr(target, None);
+        let downgraded_for_guard = self.observations.iter().any(|observation| {
+            observation.pattern_occurrences == occurrence_ids
+                && matches!(
+                    observation.proof,
+                    SubjectProof::Unproved(UnprovedReason::EffectfulGuard)
+                )
+        });
+        let applied_observation = if observed.is_none()
+            && target.as_atom().is_some_and(|name| {
+                !self.unproved_formals.contains(name)
+                    && self.facts.contains_key(name)
+                    && (downgraded_for_guard
+                        || self.nested_binding_sources.contains_key(name)
+                        || self
+                            .facts
+                            .get(name)
+                            .is_some_and(|term| self.is_frozen_owner_instance(term)))
+                    && !self
+                        .invalidated_nested_paths
+                        .contains(&(name.to_owned(), Vec::new()))
+            }) {
+            let TypeTerm::Application { owner, .. } = subject_term.as_ref()? else {
+                return None;
+            };
+            let form = SurfaceForm::Match {
+                target: target.clone(),
+                clauses: clauses.to_vec(),
+                span,
+            };
+            super::match_subject::observe_checked_applied_match(
+                &form,
+                &self.generic_owner_by_id(owner)?.owner,
+                self.forms,
+                self.collected,
+            )
+        } else {
+            None
+        };
         let formal_observation = if observed.is_none()
+            && applied_observation.is_none()
             && target
                 .as_atom()
                 .is_some_and(|name| self.trusted_formal_names.contains(name))
@@ -1057,7 +1256,9 @@ impl Checker<'_> {
         } else {
             None
         };
-        let observation = observed.or(formal_observation.as_ref());
+        let observation = observed
+            .or(applied_observation.as_ref())
+            .or(formal_observation.as_ref());
         let Some(observation) = observation else {
             for clause in clauses {
                 for expression in &clause.body {
@@ -1066,9 +1267,12 @@ impl Checker<'_> {
             }
             return None;
         };
-        if let Some(formal_observation) = formal_observation.as_ref() {
+        for checked_observation in [applied_observation.as_ref(), formal_observation.as_ref()]
+            .into_iter()
+            .flatten()
+        {
             self.diagnostics
-                .extend(formal_observation.pending_diagnostics.clone());
+                .extend(checked_observation.pending_diagnostics.clone());
         }
         if !observation.missing.is_empty() || observation.wrong_owner.is_some() {
             return None;
@@ -1095,10 +1299,20 @@ impl Checker<'_> {
             return None;
         }
 
-        let generic = self.generic_owner_for(owner).cloned()?;
-        let instantiated_arguments = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+        let applied_subject = TypeTerm::Application {
+            owner: applied_owner,
+            arguments,
+        };
+        let (source_key, source_base_path) = self.nested_source_context(target, span);
+        let nested_coverage = self.nested_pattern_gaps(clauses, &applied_subject, span);
+        if !nested_coverage.is_empty() {
+            self.diagnostics.extend(nested_coverage);
+            return None;
+        }
         let saved_facts = self.facts.clone();
         let saved_selected_arm_bindings = self.selected_arm_bindings.clone();
+        let saved_stale_selected_arm_bindings = self.stale_selected_arm_bindings.clone();
+        let saved_nested_binding_sources = self.nested_binding_sources.clone();
         let mut joined = None;
         let mut invalidates_after_match = false;
         let mut unproved_normal_arm = false;
@@ -1107,12 +1321,13 @@ impl Checker<'_> {
         for clause in clauses {
             let Pattern::QualifiedConstructor {
                 occurrence: Some(occurrence),
-                bindings,
                 ..
             } = &clause.pattern
             else {
                 self.facts = saved_facts.clone();
                 self.selected_arm_bindings = saved_selected_arm_bindings.clone();
+                self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
+                self.nested_binding_sources = saved_nested_binding_sources.clone();
                 for expression in &clause.body {
                     unproved_normal_arm |= normal_outcome(expression);
                     self.check_expr(expression, None);
@@ -1126,39 +1341,46 @@ impl Checker<'_> {
             if case.owner != *owner {
                 continue;
             }
-            let Some(case_name) = self.local_types.case_name(case, self.forms) else {
-                continue;
-            };
             self.facts = saved_facts.clone();
             self.selected_arm_bindings = saved_selected_arm_bindings.clone();
-            for (index, binding) in bindings.iter().enumerate() {
-                let Pattern::Binding { name, .. } = binding else {
-                    continue;
-                };
-                let Some(field_name) = self
-                    .local_types
-                    .case_field_names(case, self.forms)
-                    .and_then(|names| names.get(index).cloned())
-                else {
-                    continue;
-                };
-                let Some(field) = generic
-                    .fields
-                    .iter()
-                    .find(|field| field.constructor == case_name && field.field == field_name)
-                else {
-                    continue;
-                };
-                if let Some(term) =
-                    self.instantiate_field(&field.ty, &generic, &instantiated_arguments)
-                    && self.is_complete(&term)
-                {
-                    self.facts.insert(name.clone(), term);
-                    self.selected_arm_bindings.insert(name.clone());
-                }
-            }
+            self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
+            self.nested_binding_sources = saved_nested_binding_sources.clone();
+            let stale_nested_path = self.nested_path_is_invalidated(&source_key, &source_base_path);
+            self.project_pattern_bindings(
+                &clause.pattern,
+                &applied_subject,
+                &source_key,
+                &source_base_path,
+                stale_nested_path,
+            );
             if let Some(guard) = &clause.guard {
+                let captured_scalars = self
+                    .selected_arm_bindings
+                    .iter()
+                    .filter_map(|name| {
+                        self.facts.get(name).and_then(|term| {
+                            matches!(term, TypeTerm::Builtin(_))
+                                .then(|| (name.clone(), term.clone()))
+                        })
+                    })
+                    .collect::<Vec<_>>();
                 self.check_expr(guard, None);
+                if self.has_opaque_call(guard) {
+                    let statement_body_already_invalidated = guard
+                        .as_list()
+                        .and_then(|values| values.first())
+                        .and_then(SExpr::as_form_head)
+                        .is_some_and(|head| matches!(head, "do" | "if" | "cond" | "match"));
+                    if !statement_body_already_invalidated {
+                        self.clear_invalidated_facts_after(guard);
+                    }
+                    if !self.is_stable_frozen_primitive_instance(&applied_subject) {
+                        self.invalidated_nested_paths
+                            .insert((source_key.clone(), source_base_path.clone()));
+                    }
+                    self.facts.extend(captured_scalars);
+                    invalidates_after_match = true;
+                }
             }
             for (index, expression) in clause.body.iter().enumerate() {
                 let result = if index + 1 == clause.body.len() && normal_outcome(expression) {
@@ -1188,10 +1410,13 @@ impl Checker<'_> {
         if invalidates_after_match {
             self.clear_invalidated_facts();
             self.selected_arm_bindings.clear();
+            self.stale_selected_arm_bindings.clear();
         } else {
             self.facts = saved_facts;
             self.selected_arm_bindings = saved_selected_arm_bindings;
+            self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings;
         }
+        self.nested_binding_sources = saved_nested_binding_sources;
         if unproved_normal_arm || unknown_normal_result {
             if !unproved_normal_arm
                 && unknown_normal_result
@@ -1223,7 +1448,22 @@ impl Checker<'_> {
                         .as_atom()
                         .is_some_and(|binding| self.selected_arm_bindings.contains(binding))
                     {
+                        let before = self.diagnostics.len();
                         let _ = self.infer_expr(argument, Some(&expected));
+                        if self.diagnostics.len() == before
+                            && argument.as_atom().is_some_and(|binding| {
+                                self.stale_selected_arm_bindings.contains(binding)
+                            })
+                        {
+                            self.diagnostics.push(diagnostic(
+                                format!(
+                                    "selected match value has no checked evidence for {}",
+                                    self.term_name(&expected)
+                                ),
+                                argument.span(),
+                                None,
+                            ));
+                        }
                     } else {
                         self.check_expr(argument, None);
                     }
@@ -1685,6 +1925,388 @@ impl Checker<'_> {
         }
     }
 
+    fn nested_pattern_gaps(
+        &self,
+        clauses: &[MatchClause],
+        subject: &TypeTerm,
+        span: Span,
+    ) -> Vec<Diagnostic> {
+        if clauses.iter().any(|clause| {
+            clause.guard.is_none()
+                && matches!(
+                    clause.pattern,
+                    Pattern::Wildcard(_) | Pattern::Binding { .. }
+                )
+        }) {
+            return Vec::new();
+        }
+        let matrix = clauses
+            .iter()
+            .filter(|clause| clause.guard.is_none())
+            .filter_map(|clause| {
+                super::match_check::deconstruct_authenticated_pattern(
+                    &clause.pattern,
+                    &self.collected.registry,
+                    self.local_types,
+                    self.lexical_owners,
+                    self.forms,
+                )
+                .ok()
+                .map(|row| vec![row])
+            })
+            .collect::<Vec<_>>();
+        let mut diagnostics = Vec::new();
+        let mut reported = std::collections::HashSet::new();
+        let mut checked_candidates = Vec::new();
+        for clause in clauses.iter().filter(|clause| clause.guard.is_none()) {
+            self.collect_nested_pattern_gaps(
+                &clause.pattern,
+                subject,
+                &clause.pattern,
+                subject,
+                &[],
+                &matrix,
+                span,
+                &mut reported,
+                &mut checked_candidates,
+                &mut diagnostics,
+            );
+        }
+        diagnostics
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn collect_nested_pattern_gaps(
+        &self,
+        pattern: &Pattern,
+        expected: &TypeTerm,
+        root_pattern: &Pattern,
+        root_expected: &TypeTerm,
+        path: &[usize],
+        matrix: &crate::analysis::maranget::PatternMatrix,
+        match_span: Span,
+        reported: &mut std::collections::HashSet<String>,
+        checked_candidates: &mut Vec<(crate::analysis::pattern::DeconPattern, bool)>,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) {
+        let Pattern::QualifiedConstructor {
+            occurrence: Some(occurrence),
+            bindings,
+            ..
+        } = pattern
+        else {
+            return;
+        };
+        let Some(case) = self.lexical_owners.qualified_pattern_case(*occurrence) else {
+            return;
+        };
+        if matches!(
+            expected,
+            TypeTerm::Builtin(BuiltinDtsType::Any) | TypeTerm::Nominal(_)
+        ) {
+            return;
+        }
+        let TypeTerm::Application { owner, arguments } = expected else {
+            return;
+        };
+        if owner != &case.owner.declaration {
+            return;
+        }
+        let Some(generic) = self.generic_owner_for(&case.owner).cloned() else {
+            return;
+        };
+        let Some(case_name) = self.local_types.case_name(case, self.forms) else {
+            return;
+        };
+        let Some(field_names) = self.local_types.case_field_names(case, self.forms) else {
+            return;
+        };
+        if !path.is_empty()
+            && let Some(ordinal) = self.local_types.owner_source_ordinal(&generic.owner)
+            && let Some(cases) = self.local_types.cases_at(ordinal)
+        {
+            for nested_case in cases {
+                let Some(candidate) =
+                    self.nested_case_candidate(root_pattern, root_expected, path, nested_case)
+                else {
+                    continue;
+                };
+                let useful = if let Some((_, useful)) = checked_candidates
+                    .iter()
+                    .find(|(checked, _)| checked == &candidate)
+                {
+                    *useful
+                } else {
+                    let useful = crate::analysis::maranget::is_useful(
+                        matrix,
+                        std::slice::from_ref(&candidate),
+                        &self.collected.registry,
+                    );
+                    checked_candidates.push((candidate.clone(), useful));
+                    useful
+                };
+                if !useful {
+                    continue;
+                }
+                let nested_name = self
+                    .local_types
+                    .case_name(nested_case, self.forms)
+                    .unwrap_or("<unknown>");
+                let owner_name = self
+                    .local_types
+                    .owner_name(&nested_case.owner, self.forms)
+                    .unwrap_or("<unknown>");
+                let root_label = match root_pattern {
+                    Pattern::QualifiedConstructor {
+                        occurrence: Some(root_occurrence),
+                        ..
+                    } => self
+                        .lexical_owners
+                        .qualified_pattern_case(*root_occurrence)
+                        .and_then(|root_case| {
+                            Some(format!(
+                                "{}:{}",
+                                self.local_types.owner_name(&root_case.owner, self.forms)?,
+                                self.local_types.case_name(root_case, self.forms)?
+                            ))
+                        })
+                        .unwrap_or_else(|| "<unknown>".to_owned()),
+                    _ => "<unknown>".to_owned(),
+                };
+                let key = format!("{:?}:{nested_name}:{path:?}", nested_case.owner.declaration);
+                if reported.insert(key) {
+                    diagnostics.push(diagnostic(
+                        format!(
+                            "match is missing nested case `{root_label} -> {owner_name}:{}`",
+                            crate::codegen::names::to_js_identifier(nested_name),
+                        ),
+                        match_span,
+                        None,
+                    ));
+                }
+            }
+        }
+        let field_arguments = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+        for (index, child) in bindings.iter().enumerate() {
+            let Pattern::QualifiedConstructor { .. } = child else {
+                continue;
+            };
+            let Some(field_name) = field_names.get(index) else {
+                continue;
+            };
+            let Some(field) = generic
+                .fields
+                .iter()
+                .find(|field| field.constructor == case_name && field.field == *field_name)
+            else {
+                continue;
+            };
+            let Some(field_type) = self.instantiate_field(&field.ty, &generic, &field_arguments)
+            else {
+                continue;
+            };
+            let mut child_path = path.to_vec();
+            child_path.push(index);
+            self.collect_nested_pattern_gaps(
+                child,
+                &field_type,
+                root_pattern,
+                root_expected,
+                &child_path,
+                matrix,
+                match_span,
+                reported,
+                checked_candidates,
+                diagnostics,
+            );
+        }
+    }
+
+    fn nested_case_candidate(
+        &self,
+        pattern: &Pattern,
+        expected: &TypeTerm,
+        path: &[usize],
+        target_case: &super::local_types::CaseRef,
+    ) -> Option<crate::analysis::pattern::DeconPattern> {
+        use crate::analysis::pattern::DeconPattern;
+
+        let TypeTerm::Application { owner, arguments } = expected else {
+            return None;
+        };
+        if path.is_empty() {
+            if owner != &target_case.owner.declaration {
+                return None;
+            }
+            let owner_name = self
+                .local_types
+                .owner_name(&target_case.owner, self.forms)?;
+            let case_name = self.local_types.case_name(target_case, self.forms)?;
+            let arity = self.local_types.case_field_count(target_case, self.forms)?;
+            return Some(DeconPattern::Constructor {
+                type_name: owner_name.to_owned(),
+                ctor_name: crate::codegen::names::to_js_identifier(case_name),
+                fields: vec![DeconPattern::Wildcard; arity],
+            });
+        }
+        let Pattern::QualifiedConstructor {
+            occurrence: Some(occurrence),
+            bindings,
+            ..
+        } = pattern
+        else {
+            return None;
+        };
+        let case = self.lexical_owners.qualified_pattern_case(*occurrence)?;
+        if owner != &case.owner.declaration {
+            return None;
+        }
+        let generic = self.generic_owner_for(&case.owner)?;
+        let case_name = self.local_types.case_name(case, self.forms)?;
+        let owner_name = self.local_types.owner_name(&case.owner, self.forms)?;
+        let field_names = self.local_types.case_field_names(case, self.forms)?;
+        let arity = self.local_types.case_field_count(case, self.forms)?;
+        let index = *path.first()?;
+        let field_name = field_names.get(index)?;
+        let field = generic
+            .fields
+            .iter()
+            .find(|field| field.constructor == case_name && field.field == *field_name)?;
+        let field_arguments = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+        let field_type = self.instantiate_field(&field.ty, generic, &field_arguments)?;
+        let child =
+            self.nested_case_candidate(bindings.get(index)?, &field_type, &path[1..], target_case)?;
+        let mut fields = vec![DeconPattern::Wildcard; arity];
+        fields[index] = child;
+        Some(DeconPattern::Constructor {
+            type_name: owner_name.to_owned(),
+            ctor_name: crate::codegen::names::to_js_identifier(case_name),
+            fields,
+        })
+    }
+
+    fn project_pattern_bindings(
+        &mut self,
+        pattern: &Pattern,
+        expected: &TypeTerm,
+        source: &str,
+        path: &[usize],
+        stale: bool,
+    ) {
+        let Pattern::QualifiedConstructor {
+            occurrence: Some(occurrence),
+            bindings,
+            span,
+            ..
+        } = pattern
+        else {
+            return;
+        };
+        let Some(case) = self.lexical_owners.qualified_pattern_case(*occurrence) else {
+            return;
+        };
+        if matches!(
+            expected,
+            TypeTerm::Builtin(BuiltinDtsType::Any) | TypeTerm::Nominal(_)
+        ) {
+            return;
+        }
+        let TypeTerm::Application { owner, arguments } = expected else {
+            self.diagnostics.push(diagnostic(
+                format!(
+                    "nested constructor pattern does not match field type {}",
+                    self.term_name(expected)
+                ),
+                *span,
+                None,
+            ));
+            return;
+        };
+        if owner != &case.owner.declaration {
+            let case_name = self
+                .local_types
+                .case_name(case, self.forms)
+                .unwrap_or("<unknown>");
+            self.diagnostics.push(diagnostic(
+                format!(
+                    "nested case `{}:{case_name}` does not match field type {}",
+                    self.local_types
+                        .owner_name(&case.owner, self.forms)
+                        .unwrap_or("<unknown>"),
+                    self.term_name(expected)
+                ),
+                *span,
+                None,
+            ));
+            return;
+        }
+        let Some(generic) = self.generic_owner_for(&case.owner).cloned() else {
+            return;
+        };
+        let Some(case_name) = self.local_types.case_name(case, self.forms) else {
+            return;
+        };
+        let Some(field_names) = self.local_types.case_field_names(case, self.forms) else {
+            return;
+        };
+        let field_arguments = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+        for (index, binding) in bindings.iter().enumerate() {
+            let Some(field_name) = field_names.get(index) else {
+                continue;
+            };
+            let Some(field) = generic
+                .fields
+                .iter()
+                .find(|field| field.constructor == case_name && field.field == *field_name)
+            else {
+                continue;
+            };
+            let Some(field_type) = self.instantiate_field(&field.ty, &generic, &field_arguments)
+            else {
+                continue;
+            };
+            let mut child_path = path.to_vec();
+            child_path.push(index);
+            let child_stale = stale || self.nested_path_is_invalidated(source, &child_path);
+            let effective_field_type = if child_stale {
+                erased_application_arguments(&field_type).unwrap_or(field_type)
+            } else {
+                field_type
+            };
+            match binding {
+                Pattern::Binding { name, .. } => {
+                    if matches!(&effective_field_type, TypeTerm::Application { .. }) {
+                        self.nested_binding_sources
+                            .insert(name.clone(), (source.to_owned(), child_path));
+                    }
+                    if child_stale {
+                        self.selected_arm_bindings.insert(name.clone());
+                        self.stale_selected_arm_bindings.insert(name.clone());
+                    } else if self.is_complete(&effective_field_type)
+                        && !contains_dynamic_any(&effective_field_type)
+                    {
+                        self.facts.insert(name.clone(), effective_field_type);
+                        self.selected_arm_bindings.insert(name.clone());
+                    } else if matches!(&effective_field_type, TypeTerm::Application { .. })
+                        && self.is_complete(&effective_field_type)
+                    {
+                        self.facts.insert(name.clone(), effective_field_type);
+                    }
+                }
+                Pattern::QualifiedConstructor { .. } => {
+                    self.project_pattern_bindings(
+                        binding,
+                        &effective_field_type,
+                        source,
+                        &child_path,
+                        child_stale,
+                    );
+                }
+                _ => {}
+            }
+        }
+    }
+
     fn check_expected(
         &mut self,
         actual: TypeTerm,
@@ -1853,7 +2475,8 @@ impl Checker<'_> {
                     .is_some_and(|value| self.has_opaque_call(value)),
                 Some(
                     "if" | "cond" | "do" | "throw" | "return" | "obj" | "object" | "array"
-                    | "quote" | "+" | "-" | "*" | "/" | "%" | "**",
+                    | "quote" | "+" | "-" | "*" | "/" | "%" | "**" | "=" | "==" | "!=" | "<" | ">"
+                    | "<=" | ">=",
                 ) => values
                     .iter()
                     .skip(1)
@@ -2059,6 +2682,27 @@ fn is_parametric_term(term: &TypeTerm) -> bool {
     }
 }
 
+fn erased_application_arguments(term: &TypeTerm) -> Option<TypeTerm> {
+    let TypeTerm::Application { owner, arguments } = term else {
+        return None;
+    };
+    Some(TypeTerm::Application {
+        owner: owner.clone(),
+        arguments: vec![TypeTerm::Builtin(BuiltinDtsType::Any); arguments.len()],
+    })
+}
+
+fn contains_dynamic_any(term: &TypeTerm) -> bool {
+    match term {
+        TypeTerm::Builtin(BuiltinDtsType::Any) => true,
+        TypeTerm::Application { arguments, .. } => arguments.iter().any(contains_dynamic_any),
+        TypeTerm::PartialApplication { arguments, .. } => {
+            arguments.iter().flatten().any(contains_dynamic_any)
+        }
+        TypeTerm::Builtin(_) | TypeTerm::Nominal(_) | TypeTerm::Parameter { .. } => false,
+    }
+}
+
 fn merge_type_terms(left: &TypeTerm, right: &TypeTerm) -> Option<TypeTerm> {
     match (left, right) {
         (
@@ -2163,6 +2807,23 @@ mod tests {
         )
         .expect("test source classifies");
         super::super::analyze_strict_source(forms)
+    }
+
+    fn analyze_with_frozen_owner(
+        source: &str,
+        owner: &str,
+    ) -> Result<super::super::AnalyzedUnit, super::super::AnalysisFailure> {
+        let parsed = crate::reader::read(source).expect("test source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("test source classifies");
+        super::super::analyze_strict_source_with_frozen_outer(forms, owner)
     }
 
     const OPTION: &str = "(type (Option T) (Some :T value) None)\n";
@@ -2649,6 +3310,260 @@ mod tests {
             failure
                 .to_string()
                 .contains("does not match expected :number"),
+            "{failure}"
+        );
+    }
+
+    #[test]
+    fn test_nested_applied_fields_project_through_authenticated_patterns() {
+        analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
+             (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))\n\
+             (console:log (match reading\n\
+                 ((Result:Ok (Option:Some grams)) (show-grams grams))\n\
+                 ((Result:Ok Option:None) \"no measurement\")\n\
+                 ((Result:Err reason) reason)))",
+        )
+        .expect("nested Result<Option<number>, string> matches expose the selected number payload");
+
+        let missing_inner = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Result (:Option :number) :string) reading (Result:Ok Option:None))\n\
+             (console:log (match reading\n\
+               ((Result:Ok (Option:Some grams)) grams)\n\
+               ((Result:Err reason) reason)))",
+        )
+        .expect_err("the nested Option family still requires its empty case");
+        assert!(
+            missing_inner
+                .to_string()
+                .contains("missing nested case `Result:Ok -> Option:None`"),
+            "{missing_inner}"
+        );
+
+        let wrong_sink = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func show-reason :args (:string reason) :returns :string :body reason)\n\
+             (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))\n\
+             (console:log (match reading\n\
+               ((Result:Ok (Option:Some grams)) (show-reason grams))\n\
+               ((Result:Ok Option:None) \"no measurement\")\n\
+               ((Result:Err reason) reason)))",
+        )
+        .expect_err("a nested numeric field cannot satisfy a string callable parameter");
+        assert!(
+            wrong_sink
+                .to_string()
+                .contains("does not match expected :string"),
+            "{wrong_sink}"
+        );
+    }
+
+    #[test]
+    fn test_nested_coverage_is_product_aware_and_finite_for_regular_recursion() {
+        analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (type (Pair A B) (Pair :A left :B right))\n\
+             (bind (:Pair (:Option :number) (:Option :number)) pair\n\
+               (Pair:Pair (Option:Some 1) Option:None))\n\
+             (console:log (match pair\n\
+               ((Pair:Pair (Option:Some left) (Option:Some right)) (+ left right))\n\
+               ((Pair:Pair (Option:Some left) Option:None) left)\n\
+               ((Pair:Pair Option:None (Option:Some right)) right)\n\
+               ((Pair:Pair Option:None Option:None) 0)))",
+        )
+        .expect("the full nested product family is exhaustive");
+
+        let diagonal = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (type (Pair A B) (Pair :A left :B right))\n\
+             (bind (:Pair (:Option :number) (:Option :number)) pair\n\
+               (Pair:Pair (Option:Some 1) Option:None))\n\
+             (console:log (match pair\n\
+               ((Pair:Pair (Option:Some left) (Option:Some right)) (+ left right))\n\
+               ((Pair:Pair Option:None Option:None) 0)))",
+        )
+        .expect_err("marginally covering both Options does not cover their product");
+        assert!(
+            diagonal.to_string().contains("Pair:Pair -> Option:None"),
+            "{diagonal}"
+        );
+
+        analyze(
+            "(type (List T) (Nil) (Cons :T head (:List :T) tail))\n\
+             (func use-number :args (:number item) :returns :number :body item)\n\
+             (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))\n\
+             (console:log (match values\n\
+               (List:Nil 0)\n\
+               ((List:Cons head List:Nil) (use-number head))\n\
+               ((List:Cons head (List:Cons second rest)) (use-number second))))",
+        )
+        .expect("finite nested frontier handles regular recursive applications");
+
+        analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (type (Result T E) (Ok :T value) (Err :E error))\n\
+             (bind (:Option :number) concrete (Option:Some 8))\n\
+             (bind (:Result :any :string) reading (Result:Ok concrete))\n\
+             (console:log (match reading\n\
+               ((Result:Ok (Option:Some value)) \"some\")\n\
+               ((Result:Ok Option:None) \"none\")\n\
+               ((Result:Err reason) reason)\n\
+               (_ \"outside\")))",
+        )
+        .expect("a dynamic Any field remains open with an explicit source fallback");
+
+        let wrong_owner = analyze(
+            "(type (Option T) (Some :T value) None)\n\
+             (type (Other T) (OtherSome :T value) OtherNone)\n\
+             (type (Box T) (Wrap :T item))\n\
+             (bind (:Box (:Option :number)) boxed (Box:Wrap (Option:Some 1)))\n\
+             (console:log (match boxed\n\
+               ((Box:Wrap (Other:OtherSome value)) value)))",
+        )
+        .expect_err("an authenticated nested constructor must match its declared field owner");
+        assert!(
+            wrong_owner
+                .to_string()
+                .contains("does not match field type Option<:number>"),
+            "{wrong_owner}"
+        );
+
+        let literal_residual = analyze(
+            "(type (Pair A B) (Pair :A left :B right))\n\
+             (bind (:Pair :number :string) pair (Pair:Pair 1 \"x\"))\n\
+             (console:log (match pair\n\
+               ((Pair:Pair 0 \"x\") \"zero\")\n\
+               ((Pair:Pair 1 \"y\") \"one\")))",
+        )
+        .expect_err("literal-constrained root rows do not cover other payload values");
+        assert!(
+            literal_residual.to_string().contains("non-exhaustive"),
+            "{literal_residual}"
+        );
+
+        let monomorphic_literal_residual = analyze(
+            "(type Reading (Recorded :number grams) Missing)\n\
+             (bind reading (Reading:Recorded 1))\n\
+             (console:log (match reading\n\
+               ((Reading:Recorded 0) \"zero\")\n\
+               (Reading:Missing \"missing\")))",
+        )
+        .expect_err("the nested ADT extension preserves literal gaps on monomorphic subjects");
+        assert!(
+            monomorphic_literal_residual
+                .to_string()
+                .contains("non-exhaustive"),
+            "{monomorphic_literal_residual}"
+        );
+    }
+
+    #[test]
+    fn test_nested_guard_effects_preserve_copied_scalars_and_invalidate_references() {
+        let pure_guard = "(type (Option T) (Some :T value) None)\n\
+             (type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
+             (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))\n\
+             (console:log (match reading\n\
+               ((Result:Ok (Option:Some grams)) :when (> grams 0) \"positive\")\n\
+               ((Result:Ok (Option:Some grams)) (show-grams grams))\n\
+               ((Result:Ok Option:None) \"missing\")\n\
+               ((Result:Err problem) problem)))";
+        analyze(pure_guard).expect("an effect-free guard leaves the nested payload proof intact");
+
+        let stale_capture = "(type (Option T) (Some :T value) None)\n\
+             (type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
+             (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 7)))\n\
+             (console:log (match reading\n\
+               ((Result:Ok capture) :when (do (Reflect:set capture \"value\" \"changed\") true)\n\
+                 (match capture ((Option:Some grams) (show-grams grams)) (_ \"other\")))\n\
+               (_ \"fallback\")))";
+        let failure = analyze(stale_capture)
+            .expect_err("a guard write to a captured child invalidates its nested payload proof");
+        assert!(
+            failure
+                .to_string()
+                .contains("no checked construction evidence")
+                || failure.to_string().contains("no checked evidence"),
+            "{failure}"
+        );
+
+        let copied_scalar = "(type (Option T) (Some :T value) None)\n\
+             (func use-number :args (:number value) :returns :number :body value)\n\
+             (bind (:Option :number) original (Option:Some 7))\n\
+             (console:log (match original\n\
+               ((Option:Some captured) :when (do (Reflect:set original \"value\" \"changed\") true)\n\
+                 (use-number captured))\n\
+               ((Option:Some later) later)\n\
+               (Option:None 0)))";
+        analyze(copied_scalar)
+            .expect("the primitive captured before a guard write remains a valid scalar");
+
+        let opaque_failed_guard = "(type (Option T) (Some :T value) None)\n\
+             (func change-and-fail :args (:any target) :returns :boolean :body\n\
+               (do (Reflect:set target \"value\" \"changed\") false))\n\
+             (func use-number :args (:number value) :returns :number :body value)\n\
+             (bind (:Option :number) original (Option:Some 7))\n\
+             (console:log (match original\n\
+               ((Option:Some captured) :when (change-and-fail original) captured)\n\
+               ((Option:Some later) (use-number later))\n\
+               (Option:None 0)))";
+        let failure = analyze(opaque_failed_guard)
+            .expect_err("an opaque guard call invalidates the match root before fallthrough");
+        assert!(
+            failure
+                .to_string()
+                .contains("no checked construction evidence")
+                || failure.to_string().contains("no checked evidence"),
+            "{failure}"
+        );
+        analyze_with_frozen_owner(opaque_failed_guard, "Option")
+            .expect("an opaque failed guard preserves a selected frozen scalar owner");
+
+        let frozen_stale_sink = "(type (Option T) (Some :T value) None)\n\
+             (func use-number :args (:number value) :returns :number :body value)\n\
+             (bind (:Option :number) original (Option:Some 7))\n\
+             (console:log (match original\n\
+               ((Option:Some captured) :when (do (Reflect:set original \"value\" \"changed\") false) captured)\n\
+               ((Option:Some later) (use-number later))\n\
+               (Option:None 0)))";
+        analyze_with_frozen_owner(frozen_stale_sink, "Option")
+            .expect("the selected frozen owner retains its own scalar payload proof");
+    }
+
+    #[test]
+    fn test_nested_child_write_before_match_cannot_recreate_payload_proof() {
+        let source = "(type (Option T) (Some :T value) None)\n\
+             (type (Result T E) (Ok :T value) (Err :E error))\n\
+             (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
+             (bind (:Option :number) child (Option:Some 7))\n\
+             (bind (:Result (:Option :number) :string) reading (Result:Ok child))\n\
+             (Reflect:set child \"value\" \"changed\")\n\
+             (console:log (match reading\n\
+               ((Result:Ok (Option:Some grams)) (show-grams grams))\n\
+               (_ \"fallback\")))";
+        let parsed = crate::reader::read(source).expect("test source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("test source classifies");
+        let failure = super::super::analyze_strict_source_with_frozen_outer(forms, "Result")
+            .expect_err("a frozen outer cannot stabilize a separately writable nested child");
+        assert!(
+            failure
+                .to_string()
+                .contains("no checked construction evidence")
+                || failure.to_string().contains("no checked evidence"),
             "{failure}"
         );
     }

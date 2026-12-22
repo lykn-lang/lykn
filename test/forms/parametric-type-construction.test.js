@@ -10,11 +10,11 @@ function assertConstructionError(source, message) {
   assertThrows(() => compileLykn(source), Error, message);
 }
 
-async function execute(compile, source) {
+async function execute(compile, source, options) {
   const directory = await Deno.makeTempDir({ prefix: "lykn-parametric-construction-" });
   const outputPath = `${directory}/probe.mjs`;
   try {
-    await Deno.writeTextFile(outputPath, compile(source));
+    await Deno.writeTextFile(outputPath, compile(source, options));
     const result = await new Deno.Command(Deno.execPath(), {
       args: ["run", "--no-config", "--cached-only", "--no-prompt", outputPath],
       cwd: directory,
@@ -107,6 +107,97 @@ Deno.test("nested substitution, direct bindings, and exact normal joins retain i
   }
 });
 
+Deno.test("nested applied matches check inner coverage and instantiated payload sinks", async () => {
+  const nested = `${optionType}
+    ${resultType}
+    (func show-grams :args (:number grams) :returns :string :body (template grams " g"))
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))
+    (console:log
+      (match reading
+        ((Result:Ok (Option:Some grams)) (show-grams grams))
+        ((Result:Ok Option:None) "no measurement")
+        ((Result:Err reason) reason)))`;
+  const missingInner = `${optionType}
+    ${resultType}
+    (bind (:Result (:Option :number) :string) reading (Result:Ok Option:None))
+    (match reading
+      ((Result:Ok (Option:Some grams)) grams)
+      ((Result:Err reason) reason))`;
+  const wrongSink = `${optionType}
+    ${resultType}
+    (func show-reason :args (:string reason) :returns :string :body reason)
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))
+    (match reading
+      ((Result:Ok (Option:Some grams)) (show-reason grams))
+      ((Result:Ok Option:None) "no measurement")
+      ((Result:Err reason) reason))`;
+  const wrongNestedOwner = `${optionType}
+    (type (Foreign T) (Some :T value) None)
+    ${resultType}
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 7)))
+    (match reading
+      ((Result:Ok (Foreign:Some grams)) grams)
+      ((Result:Ok Option:None) 0)
+      ((Result:Err reason) 0)
+      (_ "fallback"))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, nested), "0 g\n");
+  }
+  assertConstructionError(missingInner, "missing Result:Ok Option:None");
+  assertConstructionError(wrongSink, "argument 1 to 'show-reason' expects 'string', found 'number'");
+  assertConstructionError(wrongNestedOwner, "pattern 'Foreign:Some' does not belong to applied owner 'Option'");
+});
+
+Deno.test("nested coverage preserves product correlation and recursive frontiers", async () => {
+  const pair = `${optionType}
+    (type (Pair A B) (Both :A left :B right))
+    (func format-pair :args (:number n :string s) :returns :string :body (template n ":" s))
+    (bind (:Pair (:Option :number) (:Option :string)) value
+      (Pair:Both (Option:Some 7) (Option:Some "x")))
+    (console:log
+      (match value
+        ((Pair:Both (Option:Some n) (Option:Some s)) (format-pair n s))
+        ((Pair:Both (Option:Some n) Option:None) (template n ":none"))
+        ((Pair:Both Option:None (Option:Some s)) (template "none:" s))
+        ((Pair:Both Option:None Option:None) "none:none")))`;
+  const diagonalGap = `${optionType}
+    (type (Pair A B) (Both :A left :B right))
+    (bind (:Pair (:Option :number) (:Option :string)) value
+      (Pair:Both (Option:Some 7) Option:None))
+    (match value
+      ((Pair:Both (Option:Some n) (Option:Some s)) (template n ":" s))
+      ((Pair:Both Option:None Option:None) "none:none"))`;
+  const recursive = `(type (List T) Nil (Cons :T head (:List :T) tail))
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))
+    (console:log
+      (match values
+        (List:Nil 0)
+        ((List:Cons head List:Nil) (use-number head))
+        ((List:Cons head (List:Cons next rest)) (use-number next))))`;
+  const recursiveGap = `(type (List T) Nil (Cons :T head (:List :T) tail))
+    (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))
+    (match values (List:Nil 0) ((List:Cons head List:Nil) head))`;
+  const depth = 6;
+  const exactRows = Array.from({ length: depth }, (_, length) => {
+    let pattern = "List:Nil";
+    for (let index = 0; index < length; index++) pattern = `(List:Cons _ ${pattern})`;
+    return pattern;
+  });
+  let tailPattern = "_";
+  for (let index = 0; index < depth; index++) tailPattern = `(List:Cons _ ${tailPattern})`;
+  const deepComplete = `(type (List T) Nil (Cons :T head (:List :T) tail))
+    (bind (:List :number) values (List:Cons 1 (List:Cons 2 List:Nil)))
+    (console:log (match values ${[...exactRows, tailPattern].map((pattern) => `(${pattern} 0)`).join(" ")}))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, pair), "7:x\n");
+    assertEquals(await execute(compile, recursive), "2\n");
+    assertEquals(await execute(compile, deepComplete), "0\n");
+  }
+  assertConstructionError(diagonalGap, "missing Pair:Both Option:Some Option:None");
+  assertConstructionError(recursiveGap, "missing List:Cons List:Cons");
+});
+
 Deno.test("conflicting binding and branch facts are rejected", () => {
   assertConstructionError(`${optionType}
     (bind value (Option:Some 1))
@@ -189,6 +280,95 @@ Deno.test("writes invalidate generic payload facts before direct calls", () => {
   assertConstructionError(argumentOrder, "no matching constructor instance");
   assertConstructionError(laterArgumentWrite, "no matching constructor instance");
   assertConstructionError(armArgumentWrite, "expects 'Option', found 'unknown'");
+});
+
+Deno.test("match guards invalidate nested payloads without erasing captured primitives", async () => {
+  const source = `${resultType}
+    ${optionType}
+    (func show-grams :args (:number grams) :returns :string :body (template grams " g"))
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))
+    (console:log (match reading
+      ((Result:Ok (Option:Some grams)) :when (> grams 0) "positive")
+      ((Result:Ok (Option:Some grams)) (show-grams grams))
+      ((Result:Ok Option:None) "missing")
+      ((Result:Err problem) problem)))`;
+  const stale = `${optionType}
+    ${resultType}
+    (func show-grams :args (:number grams) :returns :string :body (template grams " g"))
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 7)))
+    (console:log (match reading
+      ((Result:Ok capture)
+        :when (do (Reflect:set capture "value" "changed") true)
+        (match capture
+          ((Option:Some grams) (show-grams grams))
+          (_ "other")))
+      (_ "fallback")))`;
+  const captured = `${optionType}
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:Option :number) original (Option:Some 7))
+    (console:log (match original
+      ((Option:Some captured)
+        :when (do (Reflect:set original "value" "changed") true)
+        (use-number captured))
+      ((Option:Some later) later)
+      (Option:None 0)))`;
+  const frozenOriginal = `${optionType}
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:Option :number) original (Option:Some 7))
+    (console:log (match original
+      ((Option:Some captured)
+        :when (do (Reflect:set original "value" "changed") false)
+        captured)
+      ((Option:Some later) (use-number later))
+      (Option:None 0)))`;
+  const guardOnly = `${resultType}
+    ${optionType}
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 7)))
+    (match reading
+      ((Result:Ok (Option:Some grams)) :when (> grams 10) grams)
+      ((Result:Ok Option:None) 0)
+      ((Result:Err reason) 0))`;
+  const frozenOuter = `${optionType}
+    (type (Box T) (Wrap :T item))
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:Box (:Option :number)) wrapped (Box:Wrap (Option:Some 7)))
+    (console:log (match wrapped
+      ((Box:Wrap inner)
+        :when (do (bind alias inner) (Reflect:set alias "value" "changed") false)
+        0)
+      ((Box:Wrap (Option:Some later)) (use-number later))
+      ((Box:Wrap Option:None) 0)))`;
+  const opaqueFailedGuard = `${optionType}
+    (func change-and-fail :args (:any target) :returns :boolean :body
+      (Reflect:set target "value" "changed")
+      false)
+    (func use-number :args (:number value) :returns :number :body value)
+    (bind (:Option :number) original (Option:Some 7))
+    (console:log (match original
+      ((Option:Some captured) :when (change-and-fail original) captured)
+      ((Option:Some later) (use-number later))
+      (Option:None 0)))`;
+  const frozenOption = {
+    strict: true,
+    adtProducerProfile: "frozen-outer-v2",
+    adtProducerOwner: "Option",
+  };
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "0 g\n");
+    assertThrows(() => compile(stale), Error, "expects 'number'");
+    assertConstructionError(guardOnly, "missing Result:Ok Option:Some");
+    assertEquals(await execute(compile, captured), "7\n");
+    assertEquals(await execute(compile, frozenOriginal, {
+      ...frozenOption,
+    }), "7\n");
+    assertThrows(() => compile(frozenOuter, {
+      strict: true,
+      adtProducerProfile: "frozen-outer-v2",
+      adtProducerOwner: "Box",
+    }), Error, "expects 'number'");
+    assertThrows(() => compile(opaqueFailedGuard), Error, "expects 'number'");
+    assertEquals(await execute(compile, opaqueFailedGuard, frozenOption), "7\n");
+  }
 });
 
 Deno.test("a shadowed match call keeps ordinary function semantics", async () => {

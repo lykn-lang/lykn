@@ -204,7 +204,7 @@ pub(super) fn check_proved_match(
     diagnostics
 }
 
-fn deconstruct_authenticated_pattern(
+pub(super) fn deconstruct_authenticated_pattern(
     pattern: &Pattern,
     registry: &TypeRegistry,
     local_types: &LocalTypes,

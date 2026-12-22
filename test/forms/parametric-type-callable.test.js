@@ -141,7 +141,7 @@ Deno.test("qualified applied arms substitute payloads into typed binds and primi
     compile(source);
     compile(sameSpelling);
     assertThrows(() => compile(wrongBind), Error, "typed bind ':string' found 'number'");
-    assertThrows(() => compile(wrongConsumer), Error, "bound value does not match the typed bind instance");
+    assertThrows(() => compile(wrongConsumer), Error, "argument 1 to 'explain' expects 'string', found 'number'");
     assertThrows(() => compile(missingSibling), Error, "Err");
     assertThrows(() => compile(aliasReflectWrite), Error, "found 'unknown'");
     assertThrows(() => compile(aliasAssignWrite), Error, "found 'unknown'");
@@ -204,7 +204,7 @@ Deno.test("applied formal tails check coverage and current payload evidence", ()
       (Option:None 1))
     (match described
       ((Option:Some item) (show-number item))
-      (Option:None 1))`, "bound value does not match the typed bind instance");
+      (Option:None 1))`, "argument 1 to 'show-number' expects 'number', found 'string'");
   assertCallableError(`${option}
     (func read :args ((:Option :number) value) :returns :number :body
       (do (Reflect:set value "value" "changed")

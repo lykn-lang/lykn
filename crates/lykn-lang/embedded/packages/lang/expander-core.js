@@ -3701,7 +3701,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       }
       primitiveConsumer.params.forEach((parameter, index) => {
         if (!parameter.expected || !isArmPayload(argumentsList[index], env)) return;
-        const actual = inferExpression(argumentsList[index], parameter.expected, env, allowPartial);
+        const actual = inferExpression(argumentsList[index], null, env, allowPartial);
         if (!sameFact(actual, parameter.expected)) {
           parametricError("application", `argument ${index + 1} to '${head}' expects '${parameter.expected}', found '${actual ?? "unknown"}'`);
         }
@@ -3767,63 +3767,130 @@ function checkParametricConstruction(forms, parametricTypes) {
     return null;
   }
 
+  const matchPatternInfo = (pattern) => {
+    const head = pattern?.type === "list" ? pattern.values[0] : pattern;
+    const parts = head?.type === "atom" ? directMemberCallParts(head) : null;
+    return parts
+      ? { owner: owners.get(parts.base), caseName: parts.property,
+        children: pattern?.type === "list" ? pattern.values.slice(1) : [] }
+      : null;
+  };
+
+  const ownerOfFact = (fact) => fact?.generic ? fact : fact?.owner ?? null;
+  const substitutionsForFact = (fact, owner) => {
+    const subst = new Map();
+    if (fact?.owner === owner && Array.isArray(fact.args)) {
+      for (const slot of owner.slots.values()) subst.set(slot, fact.args[slot.index]);
+    }
+    return subst;
+  };
+  const isWildcardPattern = (pattern) => pattern?.type === "atom" &&
+    (pattern.value === "_" || !["true", "false", "null", "undefined"].includes(pattern.value) &&
+      !directMemberCallParts(pattern) && !(pattern.value[0] >= "A" && pattern.value[0] <= "Z"));
+
+  function uncoveredPatternPath(matrix, types, prefix = []) {
+    if (types.length === 0) return matrix.length === 0 ? prefix.length ? prefix : ["<any case>"] : null;
+    if (matrix.some((row) => row.every(isWildcardPattern))) return null;
+    if (matrix.length === 0) {
+      const owner = ownerOfFact(types[0]);
+      const ctor = owner?.form.values.slice(2).find((item) => item?.type === "atom" || item?.type === "list");
+      const name = ctor?.type === "atom" ? ctor.value : ctor?.values?.[0]?.value;
+      return [...prefix, owner && name ? `${owner.name}:${name}` : "<unmatched value>"];
+    }
+    const type = types[0];
+    const owner = ownerOfFact(type);
+    if (owner && matrix.some((row) => matchPatternInfo(row[0])?.owner === owner)) {
+      for (const ctor of owner.form.values.slice(2)) {
+        const name = ctor?.type === "atom" ? ctor.value : ctor?.values?.[0]?.value;
+        if (!name) continue;
+        const subst = substitutionsForFact(type, owner);
+        const fields = caseFact(owner, name).map((field) => substituteField(field, subst));
+        const specialized = [];
+        for (const row of matrix) {
+          const head = row[0];
+          const rest = row.slice(1);
+          if (isWildcardPattern(head)) {
+            specialized.push([...fields.map(() => ({ type: "atom", value: "_" })), ...rest]);
+            continue;
+          }
+          const item = matchPatternInfo(head);
+          if (!item || item.owner !== owner || item.caseName !== name) continue;
+          if (item.children.length !== fields.length) return null;
+          specialized.push([...item.children, ...rest]);
+        }
+        const missing = uncoveredPatternPath(specialized, [...fields, ...types.slice(1)],
+          [...prefix, `${owner.name}:${name}`]);
+        if (missing) return missing;
+      }
+      return null;
+    }
+    if (matrix.some((row) => {
+      const item = matchPatternInfo(row[0]);
+      return item && (!owner || item.owner !== owner);
+    })) return null;
+    const defaults = matrix.filter((row) => isWildcardPattern(row[0])).map((row) => row.slice(1));
+    return uncoveredPatternPath(defaults, types.slice(1), prefix);
+  }
+
+  function bindMatchPattern(pattern, fact, env, payloadNames) {
+    if (isWildcardPattern(pattern)) {
+      if (pattern.value !== "_") {
+        env.set(pattern.value, fact === "any" ? null : fact);
+        payloadNames.add(pattern.value);
+      }
+      return false;
+    }
+    const info = matchPatternInfo(pattern);
+    if (!info) return false;
+    const owner = ownerOfFact(fact);
+    if (!owner || shadowedOwners.has(info.owner?.name ?? info.owner?.rawName)) {
+      return true;
+    }
+    if (info.owner !== owner) {
+      parametricError("match", `pattern '${info.owner?.name ?? info.owner?.rawName ?? "<unknown>"}:${info.caseName}' does not belong to applied owner '${owner.name}'`);
+    }
+    const fields = caseFact(owner, info.caseName);
+    if (!fields || fields.length !== info.children.length) return true;
+    const subst = substitutionsForFact(fact, owner);
+    let unknown = false;
+    for (let index = 0; index < fields.length; index++) {
+      const childUnknown = bindMatchPattern(info.children[index], substituteField(fields[index], subst), env, payloadNames);
+      unknown = unknown || childUnknown;
+    }
+    return unknown;
+  }
+
   function inferAppliedMatch(node, expected, env, allowPartial) {
     if (node.values.length < 3) return null;
-    const subject = inferExpression(node.values[1], null, env, true);
-    if (!subject?.owner || !Array.isArray(subject.args)) return null;
+    const initialSubject = inferExpression(node.values[1], null, env, true);
+    if (!initialSubject?.owner || !Array.isArray(initialSubject.args)) return null;
     const results = [];
-    const covered = new Set();
-    let coveredByFallback = false;
-    let ownerMismatch = false;
+    const coverage = [];
+    let skipCoverage = false;
+    const fallthroughEnv = new Map(env);
+    let subject = initialSubject;
     for (const clause of node.values.slice(2)) {
       if (clause?.type !== "list" || clause.values.length < 2) return null;
-      let pattern = clause.values[0];
-      if (pattern?.type === "list" && pattern.values.length > 0) pattern = pattern;
-      const isFallback = pattern?.type === "atom" && pattern.value === "_";
+      const pattern = clause.values[0];
       const guarded = clause.values[1]?.type === "keyword" && clause.values[1].value === "when";
-      const parts = pattern?.type === "atom" ? directMemberCallParts(pattern) :
-        pattern?.type === "list" && pattern.values[0]?.type === "atom"
-          ? directMemberCallParts(pattern.values[0]) : null;
-      if (isFallback) {
-        const armEnv = new Map(env);
-        const bodyStart = guarded ? 3 : 1;
-        for (const body of clause.values.slice(bodyStart)) results.push(inferExpression(body, expected, armEnv, true));
-        if (!guarded) {
-          coveredByFallback = true;
-          break;
-        }
-        continue;
-      }
-      if (!parts) continue;
-      if (parts.base !== subject.owner.name) {
-        ownerMismatch = true;
-        continue;
-      }
-      const fields = caseFact(subject.owner, parts.property);
-      if (!fields) continue;
-      if (!guarded) covered.add(toJsIdentifier(parts.property));
-      const binders = pattern.type === "list" ? pattern.values.slice(1) : [];
-      if (binders.length !== fields.length) continue;
-      const armEnv = new Map(env);
+      const armEnv = new Map(fallthroughEnv);
       const payloadNames = new Set();
-      const substitution = new Map(subject.owner.slots.values().map((slot) => [slot, subject.args[slot.index]]));
-      fields.forEach((field, index) => {
-        const binder = binders[index];
-        if (binder?.type !== "atom") return;
-        const fieldFact = substituteField(field, substitution);
-        armEnv.set(binder.value, fieldFact === "any" ? null : fieldFact);
-        payloadNames.add(binder.value);
-      });
+      bindMatchPattern(pattern, subject, armEnv, payloadNames);
+      if (bindMatchPattern(pattern, initialSubject, new Map(), new Set())) skipCoverage = true;
       armPayloadNames.set(armEnv, payloadNames);
       const bodyStart = guarded ? 3 : 1;
+      if (guarded) {
+        inferExpression(clause.values[2], null, armEnv, true);
+        invalidateAfterArgument(clause.values[2], armEnv, fallthroughEnv, true);
+        subject = inferExpression(node.values[1], null, fallthroughEnv, true);
+      }
       for (const body of clause.values.slice(bodyStart)) results.push(inferExpression(body, expected, armEnv, true));
+      if (!guarded) coverage.push([pattern]);
     }
-    if (!coveredByFallback && !ownerMismatch) {
-      const missing = subject.owner.form.values.slice(2).map((ctor) =>
-        ctor?.type === "atom" ? ctor.value : ctor?.values?.[0]?.value
-      ).filter((name) => name && !covered.has(toJsIdentifier(name)));
-      if (missing.length > 0) {
-        parametricError("match", `non-exhaustive match: missing ${missing.join(", ")}`);
+    if (!skipCoverage) {
+      const missing = uncoveredPatternPath(coverage, [initialSubject]);
+      if (missing) {
+        parametricError("match", `non-exhaustive match: missing ${missing.length > 1 ? missing.join(" ") : missing[0]}`);
       }
     }
     const normal = results.filter((fact) => fact !== abruptFact);
@@ -3840,13 +3907,21 @@ function checkParametricConstruction(forms, parametricTypes) {
     return node?.type === "atom" && armPayloadNames.get(env)?.has(node.value) === true;
   }
 
-  function invalidatePayloadsFor(node, env = valueFacts) {
+  function invalidatePayloadsFor(node, env = valueFacts, extraEnv = null) {
     const target = node?.type === "atom" ? env.get(node.value) ?? valueFacts.get(node.value) : null;
     if (!target?.owner || !Array.isArray(target.args)) return false;
     const replacement = { owner: target.owner, args: Array.from({ length: target.args.length }) };
-    for (const facts of env === valueFacts ? [valueFacts] : [env, valueFacts]) {
+    const replace = (fact) => {
+      if (fact === target) return replacement;
+      if (!fact?.owner || !Array.isArray(fact.args)) return fact;
+      const args = fact.args.map(replace);
+      return args.every((arg, index) => arg === fact.args[index]) ? fact : { owner: fact.owner, args };
+    };
+    for (const facts of new Set([env, extraEnv, valueFacts])) {
+      if (!(facts instanceof Map)) continue;
       for (const [name, fact] of facts) {
-        if (fact === target) facts.set(name, replacement);
+        const next = replace(fact);
+        if (next !== fact) facts.set(name, next);
       }
     }
     return true;
@@ -3879,17 +3954,20 @@ function checkParametricConstruction(forms, parametricTypes) {
   const nonCallForms = new Set([
     "bind", "let", "if", "?", "cond", "do", "block", "match", "obj", "array", "quote", "quasiquote",
     "type", "exports", "throw", "return", "set!", "set", "swap!", "update!", "and", "or",
-    "+", "-", "*", "/", "%",
+    "+", "-", "*", "/", "%", ">",
     "+", "-", "*", "/", "%",
   ]);
 
-  function hasOpaqueCall(node, safeFrozenTargets = null) {
+  function hasOpaqueCall(node, safeFrozenTargets = null, trackedWrites = false) {
     if (node?.type !== "list" || node.values.length === 0) return false;
     const head = node.values[0];
     if (head?.type === "atom" && (head.value === "quote" || head.value === "quasiquote")) return false;
+    if (trackedWrites && ["Reflect:set", "Object:assign"].includes(head?.value)) {
+      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, true));
+    }
     if (["Reflect:set", "Object:assign"].includes(head?.value) &&
         safeFrozenTargets?.has(node.values[1]?.value)) {
-      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets));
+      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites));
     }
     const parts = directMemberCallParts(head);
     const isGenericConstructor = parts && owners.get(parts.base)?.generic;
@@ -3901,7 +3979,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           ? !isSurfaceMatch
           : !nonCallForms.has(head.value) && !macroEnv.has(head.value));
     if (isOpaqueHead) return true;
-    return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets));
+    return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites));
   }
 
   function frozenWriteTargets(body, params) {
@@ -3931,24 +4009,46 @@ function checkParametricConstruction(forms, parametricTypes) {
     return node.values.slice(1).some(hasMutation);
   }
 
-  function invalidateAfterArgument(node, env = valueFacts) {
+  function invalidateAfterArgument(node, env = valueFacts, extraEnv = null, preservePayloads = false) {
     if (node?.type !== "list" || node.values.length === 0) return;
     const head = node.values[0];
     if (head?.value === "quote" || head?.value === "quasiquote") return;
-    for (const child of node.values.slice(1)) invalidateAfterArgument(child, env);
+    if (preservePayloads && head?.value === "bind" && node.values[1]?.type === "atom" && node.values[2]?.type === "atom") {
+      const source = node.values[2].value;
+      if (env.has(source)) {
+        env.set(node.values[1].value, env.get(source));
+        if (isArmPayload(node.values[2], env)) armPayloadNames.get(env)?.add(node.values[1].value);
+      }
+      return;
+    }
+    for (const child of node.values.slice(1)) invalidateAfterArgument(child, env, extraEnv, preservePayloads);
     if (["Reflect:set", "Object:assign"].includes(head?.value)) {
       const target = node.values[1];
       const fact = target?.type === "atom" ? env.get(target.value) ?? valueFacts.get(target.value) : null;
       if (fact?.owner?.name === parametricTypes.selectedProducerOwnerName) return;
-      if (!invalidatePayloadsFor(target, env)) {
+      if (!invalidatePayloadsFor(target, env, extraEnv)) {
         valueFacts.clear();
         if (env !== valueFacts) env.clear();
       }
       return;
     }
-    if (hasOpaqueCall(node) || hasMutation(node)) {
-      valueFacts.clear();
-      if (env !== valueFacts) env.clear();
+    if (hasOpaqueCall(node, null, preservePayloads) || hasMutation(node)) {
+      if (preservePayloads) {
+        const degrade = (fact) => fact?.owner && Array.isArray(fact.args) &&
+          fact.owner.name !== parametricTypes.selectedProducerOwnerName
+          ? { owner: fact.owner, args: fact.args.map((arg) => arg?.owner ? degrade(arg) : undefined) }
+          : fact;
+        for (const facts of new Set([env, extraEnv, valueFacts])) {
+          if (!(facts instanceof Map)) continue;
+          for (const [name, fact] of facts) {
+            const next = degrade(fact);
+            if (next !== fact) facts.set(name, next);
+          }
+        }
+      } else if (!preservePayloads) {
+        valueFacts.clear();
+        if (env !== valueFacts) env.clear();
+      }
     }
   }
 
