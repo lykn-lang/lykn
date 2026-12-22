@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: in_progress
-version: "1.44"
+status: blocked
+version: "1.45"
 ---
 
 # Triggered activation and lifecycle
@@ -1201,3 +1201,18 @@ distinct review precede the actual final package/cold consumer, exact-tree
 make check, whole-owner crosswalk, CC closing report and CDC retrospective.
 Original roles/cap and no post-return repair remain. S06 source waits canonical
 S05 close. No integration, push, sync, rebase or other arc.
+
+## Current closing gate stop
+
+Two-doc source548ed71f is clean and independently reviewed. Actual finalpackage
+and cold consumers pass. Canonical make check exited2: common/Rust stages pass,
+JS/Lykn1788 pass/1 fail because the existing host test still expects4 internal
+keys while the accepted runtime exposes6. The following Make test-docs target
+did not run. [Stopped handoff](artifacts/closing-iteration26-stopped-handoff.md)
+and [independent finding](artifacts/closing-iteration26-api-test-finding-crc.md)
+preserve the original failed gate and unchanged source. The
+[exact one-file proposal](artifacts/closing-iteration26-host-api-test-proposal.md)
+SHAb121f1fc5b9cbaaf300d060213f4d708e1f733e5ac5bbe6b0f4d3c55d229fabe
+requires explicit Operator approval at the preserved cap. No edit/retry/new
+issue or S05 close. All accepted native/receiver/package results retain their
+own exact applicability. S06 source stays unissued.

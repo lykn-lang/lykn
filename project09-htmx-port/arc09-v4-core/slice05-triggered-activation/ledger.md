@@ -578,3 +578,16 @@ Native acceptance is a prerequisite, not whole-S05 closure. Notice/product/
 fixtures/package config stay unchanged. Actual package/cold consumer/fullmake,
 owner crosswalk, independent final review and closing reports remain required.
 No cap reset, silent repair, S06 source, integration, push or other arc.
+
+Closing docs26 committed clean548ed71f and independently clear. Real final
+package/cold consumers pass at unchanged c7 payloads (fresh10Bstamp only).
+Canonical Make completed exit2: common/Rust checks pass, JS/Lykn1788passed
+(94steps)/1failed at the legacy4-key host API assertion. The following Make
+test-docs target is unrun. [Stopped handoff](artifacts/closing-iteration26-stopped-handoff.md)
+and [independent diagnosis](artifacts/closing-iteration26-api-test-finding-crc.md)
+retain source/emission/logs and the exact expanded6-field runtime contract.
+[Prospective one-file test proposal](artifacts/closing-iteration26-host-api-test-proposal.md)
+SHAb121f1fc5b9cbaaf300d060213f4d708e1f733e5ac5bbe6b0f4d3c55d229fabe
+awaits Operator decision at the preserved cap. No source/test change, retry,
+newround or whole-S05 close. Accepted native/package/protocol proofs remain
+qualified at their identities. Final Make/whole-owner/retrospective/S06 wait.
