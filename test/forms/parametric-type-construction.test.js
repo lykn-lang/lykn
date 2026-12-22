@@ -1,5 +1,6 @@
 import { assertEquals, assertRejects, assertThrows, assertStringIncludes } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
+import { resetMacros } from "lang/expander.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
 const resultType = "(type (Result T E) (Ok :T value) (Err :E error))";
@@ -174,6 +175,47 @@ Deno.test("captured property guards admit only the fresh checked constructor bra
         (Option:Some candidate)
         Option:None))
     (print-reading alias)`, "argument 1 to 'print-reading'");
+});
+
+Deno.test("guarded reconstruction accounts for fallback effects and redirected heads", async () => {
+  const prefix = `${optionType}
+    (func read-number :args ((:Option :number) item) :returns :number :body
+      (match item ((Option:Some amount) amount) (Option:None -1)))
+    (func change :args (:any item) :returns :void :body
+      (Reflect:set item "value" "changed"))
+    (bind host (obj :value "invalid"))
+    (bind candidate host:value)
+    (bind (:Option :number) original (Option:Some 9))`;
+  const reconstruct = `(bind (:Option :number) rebuilt
+    (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+      (Option:Some candidate)
+      FALLBACK))`;
+  const effectful = `${prefix}
+    ${reconstruct.replace("FALLBACK", "(if (change original) Option:None Option:None)")}`;
+  const pure = `${prefix} ${reconstruct.replace("FALLBACK", "Option:None")}`;
+  const staleRead = `${effectful} (console:log (read-number original))`;
+  const preservedRead = `${pure} (console:log (read-number original))`;
+  const effectObserved = `${effectful} (console:log rebuilt:tag original:value)`;
+  const redirected = ["if", "?"].map((head) => `${optionType}
+    (macro ${head} (condition yes no) \`,no)
+    (bind host (obj :value 7))
+    (bind candidate host:value)
+    ${reconstruct.replace("(if ", `(${head} `).replace("FALLBACK", "Option:None")}`);
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, preservedRead), "9\n");
+    assertEquals(await execute(compile, effectObserved), "None changed\n");
+    assertThrows(() => compile(staleRead), Error, "argument 1 to 'read-number'");
+  }
+  try {
+    for (const compile of [lykn, compileLykn]) {
+      for (const source of redirected) {
+        resetMacros();
+        assertThrows(() => compile(source), Error, "no admitted field fact");
+      }
+    }
+  } finally {
+    resetMacros();
+  }
 });
 
 Deno.test("nested substitution, direct bindings, and exact normal joins retain instances", () => {

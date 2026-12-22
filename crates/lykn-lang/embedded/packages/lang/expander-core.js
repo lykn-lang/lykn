@@ -3600,12 +3600,91 @@ function checkParametricConstruction(forms, parametricTypes) {
     }
     return true;
   };
-  const isCompleteFact = (fact) => {
-    if (!fact?.owner || !Array.isArray(fact.args)) return true;
-    for (let index = 0; index < fact.args.length; index++) {
-      if (!Object.hasOwn(fact.args, index) || fact.args[index] === undefined) return false;
+  const factOrigins = new WeakMap();
+  const factFieldDeps = new WeakMap();
+  const originsOf = (fact) => fact && typeof fact === "object" ? factOrigins.get(fact) ?? null : null;
+  const mergeFieldDeps = (left, right) => {
+    if (left === right) return left;
+    const result = new Map(left ?? []);
+    let changed = false;
+    for (const [name, entries] of right ?? []) {
+      const prior = result.get(name);
+      if (!prior) {
+        result.set(name, entries.map((entry) => ({
+          fact: entry.fact,
+          origins: new Set(entry.origins),
+          invalid: entry.invalid,
+        })));
+        changed = true;
+        continue;
+      }
+      result.set(name, prior.map((entry, index) => {
+        const other = entries[index];
+        if (!other) return entry;
+        const origins = new Set([...entry.origins, ...other.origins]);
+        const fact = entry.fact == null ? other.fact : other.fact == null ? entry.fact :
+          sameFact(entry.fact, other.fact) ? mergeFactEvidence(entry.fact, other.fact) : entry.fact;
+        const invalid = entry.invalid || other.invalid;
+        if (origins.size === entry.origins.size && [...origins].every((origin) => entry.origins.has(origin)) &&
+            invalid === entry.invalid && fact === entry.fact) return entry;
+        changed = true;
+        return { fact, origins, invalid };
+      }));
     }
-    return true;
+    return changed ? result : left;
+  };
+  const mergeFactEvidence = (left, right) => {
+    if (left === right) return left;
+    if (!sameFact(left, right) || !left?.owner || !Array.isArray(left.args)) return left;
+    let changed = false;
+    const args = left.args.map((argument, index) => {
+      const other = right.args[index];
+      if (argument === undefined) {
+        if (other !== undefined) changed = true;
+        return other;
+      }
+      if (other === undefined) return argument;
+      const merged = mergeFactEvidence(argument, other);
+      if (merged !== argument) changed = true;
+      return merged;
+    });
+    const priorOrigins = originsOf(left);
+    const origins = new Set([...(priorOrigins ?? []), ...(originsOf(right) ?? [])]);
+    const priorFields = factFieldDeps.get(left);
+    const fields = mergeFieldDeps(priorFields, factFieldDeps.get(right));
+    if (!changed && fields === priorFields && origins.size === (priorOrigins?.size ?? 0) &&
+        [...origins].every((origin) => priorOrigins?.has(origin))) return left;
+    const merged = { owner: left.owner, args };
+    if (origins.size) factOrigins.set(merged, origins);
+    if (fields?.size) factFieldDeps.set(merged, fields);
+    return merged;
+  };
+  const isCompleteFact = (fact, memo = new WeakMap(), visiting = new WeakSet()) => {
+    if (!fact?.owner || !Array.isArray(fact.args)) return true;
+    if (memo.has(fact)) return memo.get(fact);
+    if (visiting.has(fact)) return false;
+    visiting.add(fact);
+    let complete = true;
+    for (let index = 0; index < fact.args.length; index++) {
+      if (!Object.hasOwn(fact.args, index) || fact.args[index] === undefined) {
+        complete = false;
+        break;
+      }
+    }
+    if (complete) {
+      for (const entries of factFieldDeps.get(fact)?.values() ?? []) {
+        for (const entry of entries) {
+          if (entry.invalid || entry.fact?.owner && !isCompleteFact(entry.fact, memo, visiting)) {
+            complete = false;
+            break;
+          }
+        }
+        if (!complete) break;
+      }
+    }
+    visiting.delete(fact);
+    memo.set(fact, complete);
+    return complete;
   };
 
   function caseFact(owner, caseName) {
@@ -3628,6 +3707,8 @@ function checkParametricConstruction(forms, parametricTypes) {
   const callableSignatures = new Map();
   const primitiveConsumers = new Map();
   const armPayloadNames = new WeakMap();
+  const capturedPropertyReads = new Set();
+  let guardedReconstructionTarget = null;
   const abruptFact = Symbol("abrupt parametric value");
 
   function substituteField(field, subst) {
@@ -3647,6 +3728,7 @@ function checkParametricConstruction(forms, parametricTypes) {
         parametricError("construction", `payload for '${owner.name}:${caseName}' expects '${previous?.owner?.name ?? previous}', found '${actual?.owner?.name ?? actual}'`);
       }
       if (previous === undefined) subst.set(field, actual);
+      else if (sameFact(previous, actual)) subst.set(field, mergeFactEvidence(previous, actual));
       return;
     }
     if (field?.owner && Array.isArray(field.args)) {
@@ -3729,7 +3811,13 @@ function checkParametricConstruction(forms, parametricTypes) {
       if (condition?.type === "atom" && ["true", "false"].includes(condition.value)) {
         return inferExpression(node.values[condition.value === "true" ? 2 : 3], expected, env, allowPartial);
       }
-      const branches = [inferExpression(node.values[2], expected, env, true), inferExpression(node.values[3], expected, env, true)]
+      const captured = expected?.owner && guardedReconstructionPayload(node, expected);
+      let trueEnv = env;
+      if (captured) {
+        trueEnv = new Map(env);
+        trueEnv.set(captured.value, "number");
+      }
+      const branches = [inferExpression(node.values[2], expected, trueEnv, true), inferExpression(node.values[3], expected, env, true)]
         .filter((fact) => fact !== abruptFact);
       if (branches.length === 0) return abruptFact;
       if (branches.some((fact) => fact === null)) parametricError("construction", "normal branches do not agree on one constructor instance");
@@ -3763,7 +3851,24 @@ function checkParametricConstruction(forms, parametricTypes) {
       if (normalBranches.some((fact) => fact === null)) parametricError("construction", "normal cond branches do not agree on one constructor instance");
       return mergeBranchFacts(normalBranches);
     }
-    if (head === "do") return inferExpression(node.values.at(-1), expected, env, allowPartial);
+    if (head === "do") {
+      const localEnv = new Map(env);
+      const payloadNames = new Set(armPayloadNames.get(env) ?? []);
+      armPayloadNames.set(localEnv, payloadNames);
+      for (const form of node.values.slice(1, -1)) {
+        if (form?.type === "list" && form.values[0]?.value === "bind" &&
+            form.values[1]?.type === "atom" && form.values.length === 3) {
+          const initializer = form.values[2];
+          const fact = inferExpression(initializer, null, localEnv, true);
+          localEnv.set(form.values[1].value, fact);
+          if (isArmPayload(initializer, localEnv)) payloadNames.add(form.values[1].value);
+          invalidateAfterArgument(initializer, localEnv, env);
+        } else {
+          invalidateAfterArgument(form, localEnv, env);
+        }
+      }
+      return inferExpression(node.values.at(-1), expected, localEnv, allowPartial);
+    }
     return null;
   }
 
@@ -3852,9 +3957,26 @@ function checkParametricConstruction(forms, parametricTypes) {
     const fields = caseFact(owner, info.caseName);
     if (!fields || fields.length !== info.children.length) return true;
     const subst = substitutionsForFact(fact, owner);
+    const fieldDeps = factFieldDeps.get(fact)?.get(info.caseName) ?? [];
     let unknown = false;
     for (let index = 0; index < fields.length; index++) {
-      const childUnknown = bindMatchPattern(info.children[index], substituteField(fields[index], subst), env, payloadNames);
+      let childFact = substituteField(fields[index], subst);
+      const dependency = fieldDeps[index];
+      if (dependency?.invalid) {
+        childFact = childFact?.owner && Array.isArray(childFact.args)
+          ? { owner: childFact.owner, args: Array.from({ length: childFact.args.length }) }
+          : null;
+      } else if (dependency?.fact?.owner && dependency.fact.owner === childFact?.owner) {
+        childFact = dependency.fact;
+      } else if (dependency?.origins?.size && childFact?.owner && Array.isArray(childFact.args)) {
+        const projected = { owner: childFact.owner, args: childFact.args };
+        const origins = new Set([...(originsOf(childFact) ?? []), ...dependency.origins]);
+        factOrigins.set(projected, origins);
+        const nestedFields = factFieldDeps.get(childFact);
+        if (nestedFields) factFieldDeps.set(projected, nestedFields);
+        childFact = projected;
+      }
+      const childUnknown = bindMatchPattern(info.children[index], childFact, env, payloadNames);
       unknown = unknown || childUnknown;
     }
     return unknown;
@@ -3907,15 +4029,116 @@ function checkParametricConstruction(forms, parametricTypes) {
     return node?.type === "atom" && armPayloadNames.get(env)?.has(node.value) === true;
   }
 
-  function invalidatePayloadsFor(node, env = valueFacts, extraEnv = null) {
-    const target = node?.type === "atom" ? env.get(node.value) ?? valueFacts.get(node.value) : null;
+  function guardedReconstructionPayload(node, expected) {
+    if (node !== guardedReconstructionTarget || node?.type !== "list" || node.values.length !== 4 ||
+        node.values[0]?.type !== "atom" || !["if", "?"].includes(node.values[0].value) ||
+        macroEnv.has(node.values[0].value) || macroEnv.has("bind")) return null;
+    const condition = node.values[1];
+    if (condition?.type !== "list" || condition.values.length !== 3 ||
+        condition.values[0]?.type !== "atom" ||
+        condition.values[0]?.value !== "and" || condition.values[0].binding === "ref" ||
+        shadowedNames.has("and") || macroEnv.has("and")) return null;
+    const typeofEquality = condition.values[1];
+    const sameValueEquality = condition.values[2];
+    if (typeofEquality?.type !== "list" || typeofEquality.values.length !== 3 ||
+        typeofEquality.values[0]?.type !== "atom" ||
+        typeofEquality.values[0]?.value !== "=" || typeofEquality.values[0].binding === "ref" ||
+        shadowedNames.has("=") || macroEnv.has("=") || sameValueEquality?.type !== "list" ||
+        sameValueEquality.values.length !== 3 || sameValueEquality.values[0]?.value !== "=" ||
+        sameValueEquality.values[0]?.type !== "atom" || sameValueEquality.values[0].binding === "ref") return null;
+    const typeofCall = typeofEquality.values[1];
+    if (typeofCall?.type !== "list" || typeofCall.values.length !== 2 ||
+        typeofCall.values[0]?.type !== "atom" || typeofCall.values[0]?.value !== "js:typeof" ||
+        typeofCall.values[0].binding === "ref" ||
+        shadowedNames.has("js:typeof") || typeofEquality.values[2]?.type !== "string" ||
+        typeofEquality.values[2].value !== "number") return null;
+    const candidate = typeofCall.values[1];
+    if (candidate?.type !== "atom" ||
+        !capturedPropertyReads.has(candidate.value) ||
+        sameValueEquality.values[1]?.type !== "atom" ||
+        sameValueEquality.values[2]?.type !== "atom" ||
+        sameValueEquality.values[1].value !== candidate.value ||
+        sameValueEquality.values[2].value !== candidate.value) return null;
+    const constructor = node.values[2];
+    if (constructor?.type !== "list" || constructor.values.length !== 2 ||
+        constructor.values[1]?.type !== "atom" || constructor.values[1].value !== candidate.value) return null;
+    const parts = directMemberCallParts(constructor.values[0]);
+    if (!parts || constructor.values[0].binding === "ref" || shadowedOwners.has(parts.base)) return null;
+    const owner = owners.get(parts.base);
+    const fields = owner?.generic ? caseFact(owner, parts.property) : null;
+    if (owner !== expected.owner || !fields || fields.length !== 1) return null;
+    const field = fields[0];
+    const fieldType = field?.owner === owner && Number.isInteger(field.index)
+      ? expected.args[field.index]
+      : field;
+    if (fieldType !== "number") return null;
+    return candidate;
+  }
+
+  function isCapturedPropertyRead(node) {
+    if (node?.type === "atom") {
+      const parts = directMemberCallParts(node);
+      return Boolean(parts && shadowedNames.has(parts.base));
+    }
+    if (node?.type !== "list" || node.values.length !== 3 ||
+        node.values[0]?.value !== "get" || node.values[0].binding === "ref" ||
+        shadowedNames.has("get")) return false;
+    return node.values[1]?.type === "atom" && shadowedNames.has(node.values[1].value) &&
+      node.values[2]?.type === "string";
+  }
+
+  function invalidatePayloadsFor(node, env = valueFacts, extraEnv = null, allowFieldTarget = false) {
+    const path = node?.type === "atom" ? node.value.split(":") : [];
+    const targetName = path.length === 1 || allowFieldTarget && path.length === 2 ? path[0] : null;
+    const target = targetName ? env.get(targetName) ?? valueFacts.get(targetName) : null;
     if (!target?.owner || !Array.isArray(target.args)) return false;
-    const replacement = { owner: target.owner, args: Array.from({ length: target.args.length }) };
+    const invalidate = (fact) => {
+      const replacement = { owner: fact.owner, args: Array.from({ length: fact.args.length }) };
+      const origins = originsOf(fact);
+      if (origins?.size) factOrigins.set(replacement, new Set(origins));
+      const fields = factFieldDeps.get(fact);
+      if (fields) factFieldDeps.set(replacement, new Map([...fields].map(([name, entries]) =>
+        [name, entries.map((entry) => ({ ...entry, invalid: true }))])));
+      return replacement;
+    };
+    const targetOrigins = originsOf(target);
+    const memo = new Map();
     const replace = (fact) => {
-      if (fact === target) return replacement;
+      if (memo.has(fact)) return memo.get(fact);
       if (!fact?.owner || !Array.isArray(fact.args)) return fact;
+      if (fact === target) {
+        const next = invalidate(fact);
+        memo.set(fact, next);
+        return next;
+      }
+      const origins = originsOf(fact);
+      if (targetOrigins?.size && origins?.size &&
+          [...origins].some((origin) => targetOrigins.has(origin))) {
+        const next = invalidate(fact);
+        memo.set(fact, next);
+        return next;
+      }
       const args = fact.args.map(replace);
-      return args.every((arg, index) => arg === fact.args[index]) ? fact : { owner: fact.owner, args };
+      let fields = factFieldDeps.get(fact);
+      if (targetOrigins?.size && fields?.size) {
+        let changed = false;
+        const nextFields = new Map([...fields].map(([name, entries]) => [name, entries.map((entry) => {
+          const child = replace(entry.fact);
+          const invalid = entry.invalid || [...entry.origins].some((origin) => targetOrigins.has(origin));
+          if (child !== entry.fact || invalid !== entry.invalid) changed = true;
+          return child === entry.fact && invalid === entry.invalid ? entry : { ...entry, fact: child, invalid };
+        })]));
+        if (changed) fields = nextFields;
+      }
+      if (args.every((arg, index) => arg === fact.args[index]) && fields === factFieldDeps.get(fact)) {
+        memo.set(fact, fact);
+        return fact;
+      }
+      const next = { owner: fact.owner, args };
+      if (origins?.size) factOrigins.set(next, new Set(origins));
+      if (fields?.size) factFieldDeps.set(next, fields);
+      memo.set(fact, next);
+      return next;
     };
     for (const facts of new Set([env, extraEnv, valueFacts])) {
       if (!(facts instanceof Map)) continue;
@@ -3943,12 +4166,24 @@ function checkParametricConstruction(forms, parametricTypes) {
       }
       for (let index = 0; index < args.length; index++) {
         if (args[index] === undefined) args[index] = branch.args[index];
-        else if (branch.args[index] !== undefined && !sameFact(args[index], branch.args[index])) {
-          parametricError("construction", "normal branches have conflicting constructor instances");
+        else if (branch.args[index] !== undefined) {
+          if (!sameFact(args[index], branch.args[index])) {
+            parametricError("construction", "normal branches have conflicting constructor instances");
+          }
+          args[index] = mergeFactEvidence(args[index], branch.args[index]);
         }
       }
     }
-    return { owner: first.owner, args };
+    const merged = { owner: first.owner, args };
+    const origins = new Set(originsOf(first) ?? []);
+    let fields = factFieldDeps.get(first);
+    for (const branch of branches.slice(1)) {
+      for (const origin of originsOf(branch) ?? []) origins.add(origin);
+      fields = mergeFieldDeps(fields, factFieldDeps.get(branch));
+    }
+    if (origins.size) factOrigins.set(merged, origins);
+    if (fields?.size) factFieldDeps.set(merged, fields);
+    return merged;
   }
 
   const nonCallForms = new Set([
@@ -3958,16 +4193,22 @@ function checkParametricConstruction(forms, parametricTypes) {
     "+", "-", "*", "/", "%",
   ]);
 
-  function hasOpaqueCall(node, safeFrozenTargets = null, trackedWrites = false) {
+  const isKnownEffectHead = (head, name, env = null) => {
+    const parts = directMemberCallParts(head);
+    return head?.type === "atom" && head.value === name && head.binding !== "ref" &&
+      !shadowedNames.has(parts?.base) && !env?.has(parts?.base);
+  };
+
+  function hasOpaqueCall(node, safeFrozenTargets = null, trackedWrites = false, env = null) {
     if (node?.type !== "list" || node.values.length === 0) return false;
     const head = node.values[0];
     if (head?.type === "atom" && (head.value === "quote" || head.value === "quasiquote")) return false;
-    if (trackedWrites && ["Reflect:set", "Object:assign"].includes(head?.value)) {
-      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, true));
+    if (trackedWrites && ["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(head, name, env))) {
+      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, true, env));
     }
-    if (["Reflect:set", "Object:assign"].includes(head?.value) &&
+    if (["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(head, name, env)) &&
         safeFrozenTargets?.has(node.values[1]?.value)) {
-      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites));
+      return node.values.slice(2).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
     }
     const parts = directMemberCallParts(head);
     const isGenericConstructor = parts && owners.get(parts.base)?.generic;
@@ -3979,7 +4220,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           ? !isSurfaceMatch
           : !nonCallForms.has(head.value) && !macroEnv.has(head.value));
     if (isOpaqueHead) return true;
-    return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites));
+    return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
   }
 
   function frozenWriteTargets(body, params) {
@@ -4022,7 +4263,14 @@ function checkParametricConstruction(forms, parametricTypes) {
       return;
     }
     for (const child of node.values.slice(1)) invalidateAfterArgument(child, env, extraEnv, preservePayloads);
-    if (["Reflect:set", "Object:assign"].includes(head?.value)) {
+    if (["set!", "set", "delete"].includes(head?.value)) {
+      if (!invalidatePayloadsFor(node.values[1], env, extraEnv, true)) {
+        valueFacts.clear();
+        if (env !== valueFacts) env.clear();
+      }
+      return;
+    }
+    if (["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(head, name, env))) {
       const target = node.values[1];
       const fact = target?.type === "atom" ? env.get(target.value) ?? valueFacts.get(target.value) : null;
       if (fact?.owner?.name === parametricTypes.selectedProducerOwnerName) return;
@@ -4032,12 +4280,34 @@ function checkParametricConstruction(forms, parametricTypes) {
       }
       return;
     }
-    if (hasOpaqueCall(node, null, preservePayloads) || hasMutation(node)) {
+    if (hasOpaqueCall(node, null, preservePayloads, env) || hasMutation(node)) {
       if (preservePayloads) {
-        const degrade = (fact) => fact?.owner && Array.isArray(fact.args) &&
-          fact.owner.name !== parametricTypes.selectedProducerOwnerName
-          ? { owner: fact.owner, args: fact.args.map((arg) => arg?.owner ? degrade(arg) : undefined) }
-          : fact;
+        const degrade = (fact) => {
+          if (!fact?.owner || !Array.isArray(fact.args)) return fact;
+          const protectedOwner = fact.owner.name === parametricTypes.selectedProducerOwnerName;
+          const args = fact.args.map((arg) => arg?.owner ? degrade(arg) : protectedOwner ? arg : undefined);
+          let fields = factFieldDeps.get(fact);
+          if (fields?.size) {
+            let changed = false;
+            fields = new Map([...fields].map(([name, entries]) => [name, entries.map((entry) => {
+              const child = entry.fact?.owner ? degrade(entry.fact) : entry.fact;
+              const invalid = entry.invalid || entry.origins.size > 0 &&
+                entry.fact?.owner?.name !== parametricTypes.selectedProducerOwnerName;
+              if (child !== entry.fact || invalid !== entry.invalid) {
+                changed = true;
+                return { ...entry, fact: child, invalid };
+              }
+              return entry;
+            })]));
+            if (!changed) fields = factFieldDeps.get(fact);
+          }
+          if (args.every((arg, index) => arg === fact.args[index]) && fields === factFieldDeps.get(fact)) return fact;
+          const next = { owner: fact.owner, args };
+          const origins = originsOf(fact);
+          if (origins?.size) factOrigins.set(next, new Set(origins));
+          if (fields?.size) factFieldDeps.set(next, fields);
+          return next;
+        };
         for (const facts of new Set([env, extraEnv, valueFacts])) {
           if (!(facts instanceof Map)) continue;
           for (const [name, fact] of facts) {
@@ -4220,6 +4490,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     const inferred = new Array(owner.slots.size);
     const known = expected?.args ?? inferred;
     const subst = new Map();
+    const actualFields = [];
     for (const slot of owner.slots.values()) {
       if (known[slot.index] !== undefined) subst.set(slot, known[slot.index]);
     }
@@ -4228,6 +4499,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       const field = fields[index];
       const fieldExpected = substituteField(field, subst);
       const actual = inferExpression(argumentsList[index], fieldExpected, env, allowPartial);
+      actualFields[index] = actual;
       unifyField(field, actual, subst, owner, parts.property);
       if (fieldExpected !== null && fieldExpected !== "any" && actual === null) {
         parametricError("construction", `payload for '${owner.name}:${parts.property}' has no admitted field fact`);
@@ -4241,7 +4513,14 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (expected && args.some((arg, index) => !sameFact(arg, expected.args[index]))) {
       parametricError("construction", `constructor instance does not match typed bind for '${owner.name}'`);
     }
-    return { owner, args };
+    const fact = { owner, args };
+    factOrigins.set(fact, new Set([node]));
+    factFieldDeps.set(fact, new Map([[parts.property, actualFields.map((actual) => ({
+      fact: actual,
+      origins: new Set(originsOf(actual) ?? []),
+      invalid: false,
+    }))]]));
+    return fact;
   }
 
   function checkValueTree(node, env = valueFacts) {
@@ -4287,7 +4566,10 @@ function checkParametricConstruction(forms, parametricTypes) {
       ? new Map()
       : env;
     for (const child of node.values) checkValueTree(child, nestedEnv);
-    if (["set!", "set", "swap!", "update!"].includes(formName)) valueFacts.clear();
+    if (["set!", "set", "swap!", "update!"].includes(formName) &&
+        !invalidatePayloadsFor(node.values[1], env, null, formName === "set!" || formName === "set")) {
+      valueFacts.clear();
+    }
   }
 
   for (const form of forms) {
@@ -4355,10 +4637,16 @@ function checkParametricConstruction(forms, parametricTypes) {
       return callable.rewritten;
     }
     if (form?.type !== "list" || form.values[0]?.value !== "bind") {
+      if (["set!", "set", "swap!", "update!"].includes(form?.values?.[0]?.value) &&
+          form.values[1]?.type === "atom") {
+        capturedPropertyReads.delete(form.values[1].value);
+      }
       checkValueTree(form);
       if (hasOpaqueCall(form)) {
         const head = form?.values?.[0]?.value;
-        const target = head === "Reflect:set" || head === "Object:assign" ? form.values[1] : null;
+        const target = ["Reflect:set", "Object:assign"].some((name) => isKnownEffectHead(form.values[0], name))
+          ? form.values[1]
+          : null;
         const fact = target?.type === "atom" ? valueFacts.get(target.value) : null;
         if (fact?.owner?.name !== parametricTypes.selectedProducerOwnerName &&
             (!target || !invalidatePayloadsFor(target))) valueFacts.clear();
@@ -4384,8 +4672,15 @@ function checkParametricConstruction(forms, parametricTypes) {
     const initializerIndex = expected ? valueIndex : values.length === 3 ? 2 : 3;
     const initializer = values[initializerIndex];
     let valueFact = null;
+    const previousReconstructionTarget = guardedReconstructionTarget;
+    guardedReconstructionTarget = expected ? initializer : null;
+    const guardedReconstruction = Boolean(expected && guardedReconstructionPayload(initializer, expected));
     if (initializer) {
-      valueFact = inferExpression(initializer, expected ?? primitiveExpected);
+      try {
+        valueFact = inferExpression(initializer, expected ?? primitiveExpected);
+      } finally {
+        guardedReconstructionTarget = previousReconstructionTarget;
+      }
       if (primitiveExpected && valueFact !== primitiveExpected) {
         parametricError("construction", `typed bind ':${primitiveExpected}' found '${valueFact ?? "unknown"}'`);
       }
@@ -4401,7 +4696,10 @@ function checkParametricConstruction(forms, parametricTypes) {
       }
       requireComplete(valueFact);
     }
-    if (hasOpaqueCall(initializer)) valueFacts.clear();
+    const opaqueInitializer = guardedReconstruction
+      ? hasOpaqueCall(initializer.values[2]) || hasOpaqueCall(initializer.values[3])
+      : hasOpaqueCall(initializer);
+    if (opaqueInitializer) valueFacts.clear();
     for (let index = 2; index < values.length; index++) {
       if (index === initializerIndex && valueFact) continue;
       checkValueTree(values[index]);
@@ -4414,6 +4712,11 @@ function checkParametricConstruction(forms, parametricTypes) {
     for (const binding of bindingNamesInPattern(nameNode)) {
       if (binding.name === nameNode?.value && valueFact) valueFacts.set(binding.name, valueFact);
       else valueFacts.delete(binding.name);
+      capturedPropertyReads.delete(binding.name);
+      if (!expected && !macroEnv.has("bind") && binding.name === nameNode?.value &&
+          isCapturedPropertyRead(initializer)) {
+        capturedPropertyReads.add(binding.name);
+      }
       shadowedNames.add(binding.name);
       if (owners.get(binding.name)?.generic) shadowedOwners.add(binding.name);
     }
