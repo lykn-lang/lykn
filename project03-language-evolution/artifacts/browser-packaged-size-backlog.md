@@ -10,6 +10,11 @@ pinned recipe. The Operator approved a temporary 98 KiB cap (100,352
 bytes), and the [close rerun](../arc14-applied-adt-matching/slice01-local-qualified-arms/artifacts/browser-size-close.md)
 passed with 549 bytes of headroom.
 
+**Updated for Slice 02 on 2026-12-21.** The Operator approved a temporary
+108 KiB cap (110,592 bytes). The [independent pinned rerun](../arc14-applied-adt-matching/slice02-nested-evidence-guards/artifacts/browser-size-close.md)
+measured 100,530 gzip bytes and left 10,062 bytes of headroom. Use this
+measurement for the queued investigation into a longer-term cap.
+
 First, test one static boundary for the private inspection methods
 that esbuild retains in the browser. Keep the live graph and identity
 probes. If that is insufficient, re-audit shared nominal and export

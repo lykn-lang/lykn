@@ -66,3 +66,10 @@ Pinned `make bundle-size-check`, Deno 2.7.7 and esbuild 0.27.4 with
 the frozen lock measured 100,530 gzip bytes. The 98 KiB limit is
 100,352 bytes. The recipe exited 2 at 178 bytes over. This gate holds
 the slice open pending the Operator's budget decision.
+
+## Iteration 04 disposition
+
+The 98 KiB result above records the hold at the technical candidate.
+The Operator subsequently approved the temporary 108 KiB cap. The
+[final size receipt](browser-size-close.md) records both passing runs
+against the private close candidate and the unchanged bundle size.

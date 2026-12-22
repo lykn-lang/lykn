@@ -1,5 +1,11 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc14 Slice 02 private close](arc14-applied-adt-matching/slice02-nested-evidence-guards/closing-report.md)
+verifies nested applied coverage and guard fallthrough at compiler
+`36da0b14` and Book `92919b4`. The pinned browser gate passes at
+100,530 gzip bytes under the temporary 108 KiB cap. Promotion and Slice 03
+retain separate approval gates.
+
 2026-12-21. [Arc14 Slice 01 promotion](arc14-applied-adt-matching/slice01-local-qualified-arms/artifacts/promotion-receipt.md)
 delivers local applied ADT matching on `release/0.6.x` at `b6f4a512`
 and the paired Book lesson at `08118b4`. Hosted CI and Book deployment

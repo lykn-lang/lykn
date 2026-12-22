@@ -8,6 +8,6 @@
 | Guard fallthrough and effects | Partial rows, pure and opaque guards, captured primitives, stale references, and both producer profiles | [Independently accepted](cdc-verification.md) in the reviewed local envelope |
 | Book | Actual fences, HTML and EPUB, in-app lesson link | Verified at Book `92919b4` |
 | Composition | Native check and checked/stripped modes, two stage replays, classic browser, retained Slice 01, and full `make check` | [Verification receipt](artifacts/verification-receipt.md) recorded |
-| Browser size | Pinned 100,530 gzip bytes, 100,352-byte cap | Gate failed by 178 bytes. Awaiting Operator budget decision |
+| Browser size | Pinned 100,530 gzip bytes in both final runs | [Passed](artifacts/browser-size-close.md) under the approved 110,592-byte cap with 10,062 bytes of headroom |
 
-The compiler and Book candidates remain local on their private branches.
+The [private close](closing-report.md) records the compiler and Book candidates. Promotion has a separate approval gate.
