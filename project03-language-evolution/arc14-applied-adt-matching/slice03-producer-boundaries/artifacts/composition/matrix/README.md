@@ -39,11 +39,11 @@ mkdir -p target
 "$cli" compile classic.lykn -o target/classic.mjs
 "$cli" compile verify.lykn -o target/verify.mjs
 "$cli" compile accept.lykn -o target/accept.mjs
+deno run --no-config --allow-read=. --allow-write=target --allow-run="$cli,$(command -v deno)" target/replay.mjs "$cli" "$compiler/project.json"
+cp target/observations.json build.json
 cat "$compiler/dist/lykn-browser.js" target/classic.mjs > target/bundle.js
 deno run --no-config --allow-read=. --allow-write=target --allow-run="$(command -v deno)" target/bundle.js
 cp target/classic-observations.json classic.json
-deno run --no-config --allow-read=. --allow-write=target --allow-run="$cli,$(command -v deno)" target/replay.mjs "$cli" "$compiler/project.json"
-cp target/observations.json build.json
 deno run --no-config --allow-read=target target/verify.mjs
 deno run --no-config --allow-read=. --allow-write=target --allow-run="$cli,$(command -v deno)" target/replay.mjs "$cli" "$compiler/target/lykn/dist/project.json"
 cp target/observations.json dist.json

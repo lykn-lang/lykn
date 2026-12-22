@@ -70,3 +70,8 @@ their own authorization. Start with the producer boundary checks.
   High CC contexts own separate ABI and cross-route evidence. Sol
   6.1 High CDC verifies independently. The coordinator records Book
   and combined results under `artifacts/composition/` on planning.
+- [Iteration 09 and conditional 10](cc-prompt-iteration09.md). The
+  Operator authorized Autonomous Mode for the native cross-arm repair,
+  independent validation, then typed match results only after green.
+  OpenAI Luna 6 High CC implements. OpenAI Sol 6.1 High CDC independently
+  reviews. The coordinating session owns gate decisions and local commits.

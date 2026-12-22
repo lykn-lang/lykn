@@ -410,3 +410,16 @@ isolated the native recursive failure to the frozen-wrapper checkpoint.
 The [combined disposition](artifacts/composition/README.md) keeps that
 repair ahead of applied match-result support. The historical 31-source
 packet remains unavailable. No compiler or Book edits or promotion.
+
+## Iteration 09 · native match alternatives
+
+2026-12-22 17:31 CST
+
+Luna 6 High CC reproduced the named-tail failure before fixing native
+path state. Sol 6.1 High CDC [accepted the detached patch](artifacts/cross-arm/review.md).
+The [coordinator replay](artifacts/cross-arm/README.md) recovered all
+nine regressions, retained the failed guard and alias controls and passed
+the full gate with loopback available. Fixed the order of steps in the
+earlier replay instructions after a missing cases manifest stopped a
+classic run. Source commit `643f8b68` passed post-commit checks. Opened
+the [conditional result work](cc-prompt-iteration09.md) on that base.
