@@ -10,11 +10,13 @@ is now independently accepted: one actual connected-source outerHTML GET,
 three real ordered ACKs and restored source/DOM. Root alone operated it.
 No candidate or disconnected-source claim follows. All eight rows stay OPEN.
 
-[Iteration02](cc-prompt-iteration02.md) now prepares one editable upstream
-self-target/two-ordinary-task fixture exercise. Its four existing fixture paths
-carry a new exact case while runtime/API/tests/package remain frozen. Initial
-upstream native and protocol evidence is pending. No wider matrix or delivered
-fallback/task claim follows from issue.
+[Iteration02](cc-prompt-iteration02.md) is now independently accepted for one
+[editable upstream self-target/two-task exercise](artifacts/iteration02-upstream-checkpoint.md).
+Its four existing fixture paths are committed at 4c92f2dd. The core/API/tests/
+package remain frozen at 2d200bd3. One Root-operated GET produced both actual
+retained task results, exact request/event/cleanup/resource identities and three
+accepted ACKs. Native candidate behavior and the wider matrix remain pending.
+The receiver is stopped with seven exact inputs and all eight rows stay OPEN.
 
 The [first source/caller increment](artifacts/iteration01-outerhtml-checkpoint.md)
 is now independently accepted at source 2d200bd3/tree 0d34a575. One guarded actual
@@ -36,7 +38,7 @@ test-intent expansion and no return-limit reset follows from this partition.
 | ID | Criterion | Required actual proof | Status | Evidence / boundary |
 | --- | --- | --- | --- | --- |
 | S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML upstream/candidate ESM comparator accepted. Other branches and formats remain. Historical unsupported outerHTML stays pinned. |
-| S6-RF02 | Mutable complete task list and swap lifecycle execute coherently. | Real before-swap cancellation/mutation/add/remove/multiple tasks, target refs, actual completion and once-only finally. | open | S07 generates OOB/partial/morph tasks. |
+| S6-RF02 | Mutable complete task list and swap lifecycle execute coherently. | Real before-swap cancellation/mutation/add/remove/multiple tasks, target refs, actual completion and once-only finally. | open | Explicit two-task input calibrated on upstream ESM. Candidate task loop remains pending. S07 generates automatic OOB/partial/morph tasks. |
 | S6-RF03 | Fragment/select/strip/title/scripts preserve the owned ordinary contract. | Real harmless local fragment/script responses, actual DOM/headers and security-owner dispositions. | open | S07 and S09 cross assertions remain named. |
 | S6-RF04 | CSS swap/settle and transition queue obey real conditional work and timing. | Actual no-task versus matched-attribute restore tasks, mutable settle list, classes/clocks and genuine platform branches. | open | Absent/aborted platform branches remain explicit when unmeasured. |
 | S6-RF05 | Preserve/focus/selection/autofocus/scroll/show retain identity and state. | Native focused controls, pantry identity, configured scroll/focus flags and task-target observations. | open | History/boost navigation remains S08. |

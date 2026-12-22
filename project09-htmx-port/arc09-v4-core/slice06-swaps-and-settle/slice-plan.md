@@ -3,12 +3,30 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.4"
+version: "1.5"
 ---
 
 # Ordinary swaps, task orchestration and settlement
 
-## Current assignment — editable self-target and two-task upstream smoke
+## Current checkpoint — editable self-target/two-task upstream exercise accepted
+
+The [iteration02 checkpoint](artifacts/iteration02-upstream-checkpoint.md) binds
+clean fixture source 4c92f2dd/tree 31462a37 and one actual Root-operated upstream
+ESM request. Three native clicks delivered both pre-retained result nodes,
+per-task extension settle hooks, eight native signal/identity phases, source
+rebound and the separate old-Element extension/document DOM finally endpoints.
+Actual held resources restored and three ordered ACKs reconciled. The owned
+receiver is stopped and all seven staged hashes remain exact. The full rendered
+fixture trace is preserved inside the literal original MCP result.
+
+This calibrates one editable case before broader runtime work. The core remains
+2d200bd3 and still consumes tasks[0]. Next issue a contained ordinary task-loop/
+insertion decomposition with this unchanged calibrated caller, focused checks
+and an early exact-tree Make before candidate release. No API/module/style or
+RF04 timing expansion follows automatically. All rows stay OPEN and zero formal
+corrective source returns have been used.
+
+## Iteration02 assignment — editable self-target and two-task upstream smoke
 
 [Iteration02](cc-prompt-iteration02.md) extends only the four existing response
 fixture paths with one self-target outerHTML case. Its real response supplies
@@ -164,6 +182,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.5 — Independently accept one actual upstream self-target/two-
+  task exercise, preserving exact event channels, raw evidence and open owners.
 
 - 2026-12-22 v1.4 — Issue the four-path editable self-target and explicit
   two-task upstream exercise before the next runtime tranche.
