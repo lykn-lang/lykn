@@ -3,10 +3,29 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.10"
+version: "1.11"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current checkpoint — upstream placement/textContent family accepted
+
+[Iteration06](artifacts/iteration06-upstream-family-checkpoint.md) independently
+accepts all5 actual upstream ESM cases at clean393f9139/tree0566032d. Correct
+source/lint/example build/emission and real protocol26/26/33/24 passed. Root's
+first textContent request/3 ACKs was independently reconciled before four fresh
+placement documents advanced the same receiver to5/15. Exact retained nodes,
+cleanup/settle/aggregate endpoints, held/restored resources and original receipt
+prefixes passed. All5 local tabs and the owned receiver are closed. Runtime is
+still2f698487. All8 RF rows remain OPEN, zero formal returns used.
+
+[Iteration07](cc-prompt-iteration07.md) owns only the five connected non-body
+runtime insertion branches. The calibrated caller and backend stay exact. Actual
+Node edge anchors, textContent's static powered-descendant traversal, insertion-
+only class finally, shared newContent/settle refs and existing aggregate promise
+flow are binding. Focused real gates, early clean-head Make, sequential dist and
+fresh candidate ESM family precede its acceptance. RF04 timing and all broader
+body/API/style/activation/final delivery owners remain explicit.
 
 ## Current checkpoint — non-body delete accepted
 
@@ -250,6 +269,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.11 — Accept the five-case editable upstream family and issue
+  the coupled five-style runtime increment. Preserve all8 open RF rows.
 
 - 2026-12-22 v1.10 — Accept the bounded non-body delete comparison and exact
   Make/dist. Prepare one editable placement/textContent family, all rows open.

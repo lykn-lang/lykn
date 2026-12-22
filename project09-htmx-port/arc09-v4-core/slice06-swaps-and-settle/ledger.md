@@ -1,5 +1,13 @@
 # Slice06 verification ledger
 
+[Iteration06](artifacts/iteration06-upstream-family-checkpoint.md) independently
+accepts5 upstream ESM native cases at393f9139: textContent followed by4 placement
+aliases, original cutoffs1/3→5/15, exact DOM/cleanup/resource/ACK proofs and zero
+errors. Correct focused gates and real protocol26/26/33/24 passed, receiver stopped.
+Runtime stays2f698487. [Iteration07](cc-prompt-iteration07.md) now owns only those
+five connected non-body insertion branches with unchanged caller/backend. All8
+rows stay OPEN, zero formal corrective returns used, whole-slice cap unchanged.
+
 [Iteration05](artifacts/iteration05-delete-checkpoint.md) independently accepts
 the17-line connected non-body delete increment at2f698487/treea761a51c with
 unchanged calibrated caller. Actual full Make exited0(1789 tests/94 steps,
@@ -78,7 +86,7 @@ test-intent expansion and no return-limit reset follows from this partition.
 
 | ID | Criterion | Required actual proof | Status | Evidence / boundary |
 | --- | --- | --- | --- | --- |
-| S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML and empty delete upstream/candidate ESM comparators accepted. Other branches and formats remain. Historical unsupported outerHTML stays pinned. |
+| S6-RF01 | Ordinary styles and options preserve actual insertion, removal and target identity. | Native none/delete/innerHTML/textContent/outerHTML/outerSync and four positions, aliases/body downgrade/disconnected cases and inserted controls. | open | Connected non-body outerHTML and empty delete upstream/candidate ESM comparators accepted. Upstream textContent/4 placement-alias calibration accepted06, candidate pending07. Broader branches/formats remain. Historical unsupported outerHTML stays pinned. |
 | S6-RF02 | Mutable complete task list and swap lifecycle execute coherently. | Real before-swap cancellation/mutation/add/remove/multiple tasks, target refs, actual completion and once-only finally. | open | Two-task source/candidate ESM increment accepted03. Wider mutation/reorder/removal/cancellation native duties remain. S07 generates automatic OOB/partial/morph tasks. |
 | S6-RF03 | Fragment/select/strip/title/scripts preserve the owned ordinary contract. | Real harmless local fragment/script responses, actual DOM/headers and security-owner dispositions. | open | S07 and S09 cross assertions remain named. |
 | S6-RF04 | CSS swap/settle and transition queue obey real conditional work and timing. | Actual no-task versus matched-attribute restore tasks, mutable settle list, classes/clocks and genuine platform branches. | open | Absent/aborted platform branches remain explicit when unmeasured. |
