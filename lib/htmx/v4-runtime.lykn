@@ -723,6 +723,72 @@
           (target:parentNode:removeChild target))
         null)
       (return target)))
+  (if (and target target:isConnected (!= target document:body)
+      (not (and empty-data (= task:swapSpec:swapEmpty false)))
+      (or (= style "textContent")
+        (= style "beforebegin")
+        (= style "afterbegin")
+        (= style "beforeend")
+        (= style "afterend")))
+    (do
+      (target:classList:add config:swappingClass)
+      (bind raw-swap-delay task:swapSpec:swap)
+      (bind swap-delay (parse-interval raw-swap-delay))
+      (if raw-swap-delay
+        (if (> swap-delay 0)
+          (await (new Promise (fn (:any resolve)
+            (globalThis:setTimeout resolve swap-delay))))
+          (await (Promise:resolve null)))
+        null)
+      (bind insertion-parent target:parentNode)
+      (bind raw-settle-delay (?? task:swapSpec:settle config:defaultSettleDelay))
+      (bind settle-tasks (array))
+      (bind incoming-nodes (Array:from fragment:childNodes))
+      (try
+        (if (= style "textContent")
+          (do
+            (bind powered-descendants
+              (Array:from (target:querySelectorAll "[data-htmx-powered]")))
+            (for-of powered powered-descendants (cleanup powered))
+            (set! target:textContent fragment:textContent))
+          (if (= style "beforebegin")
+            (if insertion-parent
+              (Reflect:apply target:before target incoming-nodes)
+              null)
+            (if (= style "afterbegin")
+              (if target:firstChild
+                (Reflect:apply target:firstChild:before target:firstChild incoming-nodes)
+                (Reflect:apply target:append target incoming-nodes))
+              (if (= style "beforeend")
+                (Reflect:apply target:append target incoming-nodes)
+                (if insertion-parent
+                  (if target:nextSibling
+                    (Reflect:apply target:nextSibling:before target:nextSibling incoming-nodes)
+                    (Reflect:apply insertion-parent:append insertion-parent incoming-nodes))
+                  null)))))
+        (finally (remove-swapping-class target)))
+      (set! task:target target)
+      (bind settle-detail (obj :task task :newContent incoming-nodes :settleTasks settle-tasks))
+      (trigger-event target "htmx:before:settle" settle-detail)
+      (for-of child incoming-nodes
+        (if child:classList (child:classList:add config:addedClass) null))
+      (if (> settle-tasks:length 0)
+        (do
+          (target:classList:add config:settlingClass)
+          (bind settle-delay (parse-interval raw-settle-delay))
+          (if (> settle-delay 0)
+            (await (new Promise (fn (:any resolve)
+              (globalThis:setTimeout resolve settle-delay))))
+            (await (Promise:resolve null)))
+          (for-of settle-task settle-tasks (settle-task))
+          (target:classList:remove config:settlingClass))
+        null)
+      (trigger-event target "htmx:after:settle" settle-detail)
+      (for-of child incoming-nodes
+        (do
+          (if child:classList (child:classList:remove config:addedClass) null)
+          (process child)))
+      (return target)))
   (if (or (not target) (not target:isConnected))
     target
     (if (or (= style "none") (and empty-data (= task:swapSpec:swapEmpty false)))
