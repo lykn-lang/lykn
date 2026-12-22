@@ -1,0 +1,7 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) original (Option:Some 7))
+(try
+  (console:log (match original
+    ((Option:Some captured) :when (throw (new Error "guard failed")) "wrong branch")
+    (_ "wrong fallback")))
+  (catch problem (console:log problem:message)))

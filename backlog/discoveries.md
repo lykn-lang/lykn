@@ -2808,3 +2808,20 @@ as one expression. Native compilation succeeds and writes
 An invalid binder should receive a source diagnostic. Review together
 with D-2612-FATM when scoping identifier legality. The L1 replay uses
 one ordinary binder and explicit indexing. It requires no new loop syntax.
+
+## D-2612-GTHR — direct throw in a match guard emits invalid JavaScript
+
+A direct `(throw ...)` in a match guard compiles on promoted
+`release/0.6.x` at `b6f4a512`. The emitted `if (throw ...)` fails
+JavaScript parsing, including when the match sits inside `try` and has
+an unguarded fallback. The native CLI reproduced the compile and Deno
+rejected the emitted expression. The Slice 02 CDC also reproduced the
+invalid output through strict Public and the browser API.
+
+- **How found** · probe during L3 Slice 02 guard verification, 2026-12-21.
+- **Kind / guess / status** · bug / invalid output for a bounded guard
+  placement / open.
+- **Evidence** · [Lykn source](../project03-language-evolution/arc14-applied-adt-matching/slice02-nested-evidence-guards/artifacts/direct-throw-guard.lykn).
+- **Disposition** · check match guard completion and expression placement
+  in a separate compiler correctness slice. L3 Slice 02 uses a guard
+  that calls a throwing function to test exception propagation.
