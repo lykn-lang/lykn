@@ -3,10 +3,22 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.5"
+version: "1.6"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Iteration03 assignment — ordinary task completion
+
+[Iteration03](cc-prompt-iteration03.md) owns only v4-runtime.lykn from clean
+4c92f2dd/tree 31462a37. Execute the actual mutable ordinary task list through
+private insertion promises and Promise.all. Retain the original main object
+independently and rebind a removed source after all tasks complete. The accepted
+self-target/two-task caller stays byte-identical. Focused checks and independent
+source review precede early exact-tree Make, followed sequentially by actual
+dist and a fresh guarded candidate ESM comparison. Root alone operates native
+guards and IAB. RF04 settle limitations remain explicit. All eight rows stay
+OPEN and zero formal corrective source returns have been used.
 
 ## Current checkpoint — editable self-target/two-task upstream exercise accepted
 
@@ -182,6 +194,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.6 — Issue the contained ordinary task-completion tranche with
+  unchanged calibrated caller and sequential Make/dist ownership.
 
 - 2026-12-22 v1.5 — Independently accept one actual upstream self-target/two-
   task exercise, preserving exact event channels, raw evidence and open owners.

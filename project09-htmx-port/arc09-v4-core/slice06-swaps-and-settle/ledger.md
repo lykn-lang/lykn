@@ -5,6 +5,15 @@ The first assignment prepares one real upstream editable smoke. A pass on that
 case does not close a row or establish candidate parity. No mocked DOM, Fetch,
 timers or platform APIs supply acceptance.
 
+[Iteration03](cc-prompt-iteration03.md) now assigns only the runtime ordinary
+task loop/private insertion decomposition at clean 4c92f2dd. The original main
+task remains separate from the mutable task array. Aggregate completion precedes
+source rebound. The calibrated caller and all backend inputs remain unchanged.
+Focused source/emission review, early canonical Make, sequential actual dist and
+one fresh Root-operated candidate ESM comparison remain required. No new style,
+API/module or RF04 timing claim follows. All rows remain OPEN with zero formal
+corrective source returns used.
+
 The [pre-freeze upstream smoke](artifacts/upstream-outerhtml-smoke-checkpoint.md)
 is now independently accepted: one actual connected-source outerHTML GET,
 three real ordered ACKs and restored source/DOM. Root alone operated it.
