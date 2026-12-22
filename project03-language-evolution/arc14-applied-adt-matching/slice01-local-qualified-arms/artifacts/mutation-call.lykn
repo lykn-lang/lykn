@@ -1,0 +1,6 @@
+(type (Option T) (Some :T value) None)
+(func read :args ((:Option :number) item) :returns :number :body
+  (match item ((Option:Some amount) amount) (Option:None 0)))
+(bind (:Option :number) original (Option:Some 7))
+(Object:assign original (obj :value "changed"))
+(console:log (read original))

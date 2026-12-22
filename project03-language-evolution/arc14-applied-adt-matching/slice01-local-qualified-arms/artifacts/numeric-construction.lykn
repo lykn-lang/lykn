@@ -1,0 +1,5 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) bad (Option:Some (/ 0 0)))
+(match bad
+  ((Option:Some value) (bind :number n value) (console:log n))
+  (Option:None (console:log "none")))

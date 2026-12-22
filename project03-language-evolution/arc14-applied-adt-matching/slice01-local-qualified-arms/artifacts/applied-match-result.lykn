@@ -1,0 +1,8 @@
+(type (Reading T) (Recorded :T grams) Missing)
+(type (Option T) (Some :T value) None)
+(bind (:Reading :number) reading (Reading:Recorded 7))
+(bind (:Option :number) result
+  (match reading
+    ((Reading:Recorded grams) (Option:Some grams))
+    (Reading:Missing Option:None)))
+(console:log result:tag)

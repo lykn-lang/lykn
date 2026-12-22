@@ -57,4 +57,12 @@ official browser size recipe at the first useful result with the
 unchanged 96 KiB cap. Run the compiler gate and targeted Book fences,
 HTML and EPUB builds, and independent review before close.
 
-Current assignment: [cc-prompt.md](cc-prompt.md).
+## Assignment history
+
+| Issued | Prompt | Disposition |
+| --- | --- | --- |
+| 2026-12-21 | [cc-prompt.md](cc-prompt.md) | Candidate returned. Independent review reproduced compatibility and soundness regressions. |
+| 2026-12-21 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | Active corrective assignment. |
+
+The [corrective checkpoint](artifacts/corrective-gates.md) preserves the
+first integrated result, independent findings, and held bundle gate.

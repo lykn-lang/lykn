@@ -1,0 +1,4 @@
+(type (Option T) (Some :T value) None)
+(bind match (fn (:any first :any second) "shadowed"))
+(bind (:Option :number) selected (Option:Some 1))
+(console:log (match selected (Option:Some "argument")))

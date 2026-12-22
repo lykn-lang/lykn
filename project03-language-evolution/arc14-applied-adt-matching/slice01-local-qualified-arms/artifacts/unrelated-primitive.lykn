@@ -1,0 +1,2 @@
+(func echo :args (:number value) :returns :number :body value)
+(console:log (echo "ordinary"))
