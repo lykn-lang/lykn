@@ -1603,6 +1603,10 @@ impl Checker<'_> {
         let saved_selected_arm_bindings = self.selected_arm_bindings.clone();
         let saved_stale_selected_arm_bindings = self.stale_selected_arm_bindings.clone();
         let saved_nested_binding_sources = self.nested_binding_sources.clone();
+        // Only failed guards can carry effects into a later alternative.
+        // Body effects are accumulated separately for the match exit.
+        let mut incoming_invalidations = self.invalidated_nested_paths.clone();
+        let mut exit_invalidations = incoming_invalidations.clone();
         let mut joined = None;
         let mut invalidates_after_match = false;
         let mut unproved_normal_arm = false;
@@ -1618,11 +1622,25 @@ impl Checker<'_> {
                 self.selected_arm_bindings = saved_selected_arm_bindings.clone();
                 self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
                 self.nested_binding_sources = saved_nested_binding_sources.clone();
+                self.invalidated_nested_paths = incoming_invalidations.clone();
+                if let Some(guard) = &clause.guard {
+                    self.check_expr(guard, None);
+                    if self.has_opaque_call(guard) {
+                        self.clear_invalidated_facts_after(guard);
+                        saved_facts.retain(|name, term| self.facts.get(name) == Some(term));
+                        incoming_invalidations = self.invalidated_nested_paths.clone();
+                        invalidates_after_match = true;
+                    }
+                }
                 for expression in &clause.body {
                     unproved_normal_arm |= normal_outcome(expression);
                     self.check_expr(expression, None);
-                    invalidates_after_match |= self.has_opaque_call(expression);
+                    if self.has_opaque_call(expression) {
+                        invalidates_after_match = true;
+                        self.clear_invalidated_facts_after(expression);
+                    }
                 }
+                exit_invalidations.extend(self.invalidated_nested_paths.iter().cloned());
                 continue;
             };
             let Some(case) = self.lexical_owners.qualified_pattern_case(*occurrence) else {
@@ -1635,6 +1653,7 @@ impl Checker<'_> {
             self.selected_arm_bindings = saved_selected_arm_bindings.clone();
             self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
             self.nested_binding_sources = saved_nested_binding_sources.clone();
+            self.invalidated_nested_paths = incoming_invalidations.clone();
             let stale_nested_path = self.nested_path_is_invalidated(&source_key, &source_base_path);
             self.project_pattern_bindings(
                 &clause.pattern,
@@ -1679,6 +1698,7 @@ impl Checker<'_> {
                     // the incoming bindings whose proofs survived its effect.
                     saved_facts.retain(|name, term| self.facts.get(name) == Some(term));
                     self.facts.extend(captured_scalars);
+                    incoming_invalidations = self.invalidated_nested_paths.clone();
                     invalidates_after_match = true;
                 }
             }
@@ -1706,17 +1726,18 @@ impl Checker<'_> {
                     }
                 }
             }
+            exit_invalidations.extend(self.invalidated_nested_paths.iter().cloned());
         }
+        self.invalidated_nested_paths = exit_invalidations;
+        self.facts = saved_facts;
+        self.selected_arm_bindings = saved_selected_arm_bindings;
+        self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings;
+        self.nested_binding_sources = saved_nested_binding_sources;
         if invalidates_after_match {
             self.clear_invalidated_facts();
             self.selected_arm_bindings.clear();
             self.stale_selected_arm_bindings.clear();
-        } else {
-            self.facts = saved_facts;
-            self.selected_arm_bindings = saved_selected_arm_bindings;
-            self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings;
         }
-        self.nested_binding_sources = saved_nested_binding_sources;
         if unproved_normal_arm || unknown_normal_result {
             if !unproved_normal_arm
                 && unknown_normal_result
@@ -3279,6 +3300,55 @@ mod tests {
 
     const OPTION: &str = "(type (Option T) (Some :T value) None)\n";
     const RESULT: &str = "(type (Result T E) (Ok :T value) (Err :E error))\n";
+
+    #[test]
+    fn test_recursive_match_sibling_bodies_do_not_invalidate_each_other() {
+        let source = "(type (List T) Nil (Cons :T head (:List :T) tail))\n\
+            (func use-number :args (:number value) :returns :number :body value)\n\
+            (bind (:List :number) tail (List:Cons 2 List:Nil))\n\
+            (bind (:List :number) values (List:Cons 1 tail))\n\
+            (console:log (match values\n\
+              (List:Nil 0)\n\
+              ((List:Cons head List:Nil) (use-number head))\n\
+              ((List:Cons head (List:Cons next rest)) (use-number next))))";
+        analyze(source).expect("mutually exclusive bodies preserve the later nested proof");
+        analyze_with_frozen_owner(source, "List")
+            .expect("frozen recursive owners preserve the later nested proof");
+    }
+
+    #[test]
+    fn test_match_effects_reach_fallthrough_and_outer_aliases() {
+        let prelude = "(type (Option T) (Some :T value) None)\n\
+            (type (Crate T) (Packed (:Option :T) child))\n\
+            (func change-child :args (:any child) :returns :boolean :body\n\
+              (Reflect:set child \"value\" \"changed\") false)\n\
+            (func read-option :args ((:Option :number) item) :returns :number :body 0)\n\
+            (bind (:Option :number) original (Option:Some 7))\n\
+            (bind alias original)\n\
+            (bind (:Crate :number) outer (Crate:Packed original))\n";
+        for tail in [
+            "(console:log (match outer\n\
+              (_ :when (change-child alias) 0)\n\
+              ((Crate:Packed child) (read-option child))))",
+            "(console:log (match outer\n\
+              ((Crate:Packed child) (change-child child))))\n\
+              (console:log (read-option alias))",
+        ] {
+            let source = format!("{prelude}{tail}");
+            for result in [
+                analyze(&source),
+                analyze_with_frozen_owner(&source, "Crate"),
+            ] {
+                let failure = result.expect_err("a changed child cannot retain its applied proof");
+                let message = failure.to_string();
+                assert!(
+                    message.contains("no checked construction evidence")
+                        || message.contains("no checked evidence"),
+                    "{tail}: {message}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn test_generic_some_infers_literal_payload_and_keeps_nominal_owner() {
