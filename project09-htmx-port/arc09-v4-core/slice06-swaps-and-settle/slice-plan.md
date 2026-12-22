@@ -3,10 +3,22 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.6"
+version: "1.7"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Current checkpoint — ordinary task completion accepted
+
+The [iteration03 checkpoint](artifacts/iteration03-task-completion-checkpoint.md)
+binds clean5fde3f83/tree949628f0, one runtime path, unchanged calibrated caller,
+distinct source/emission review and actual canonical Make exit0. The recipe
+passed1789 tests (94 steps), docs486/0 and all checks. Actual dist followed Make
+sequentially. Root's fresh candidate ESM case delivered both retained task nodes,
+exact source/target/request/event/signal identities and three ordered ACKs. The
+owned receiver is stopped and staged hashes remain exact. Native timing and
+startup observer differences stay explicit. All rows remain OPEN and zero
+formal corrective source returns have been used.
 
 ## Iteration03 assignment — ordinary task completion
 
@@ -194,6 +206,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.7 — Independently accept the bounded ordinary task-completion
+  increment, actual Make and calibrated candidate ESM two-task comparison.
 
 - 2026-12-22 v1.6 — Issue the contained ordinary task-completion tranche with
   unchanged calibrated caller and sequential Make/dist ownership.

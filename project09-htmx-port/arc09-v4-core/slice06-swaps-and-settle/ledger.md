@@ -5,6 +5,15 @@ The first assignment prepares one real upstream editable smoke. A pass on that
 case does not close a row or establish candidate parity. No mocked DOM, Fetch,
 timers or platform APIs supply acceptance.
 
+The [iteration03 checkpoint](artifacts/iteration03-task-completion-checkpoint.md)
+independently accepts the one-runtime-path increment at clean5fde3f83/tree
+949628f0. One actual Root-operated candidate ESM GET ran both calibrated tasks,
+retained all named identities and produced three accepted ACKs. Full canonical
+Make exited0 with1789 tests (94 steps), docs486/0 and all checks passed. Actual
+dist ran afterward. Source, caller and staged identities are bound separately.
+The receiver is stopped. All eight rows remain OPEN and zero formal corrective
+source returns have been used. Wider task/style edges and RF04 timing remain.
+
 [Iteration03](cc-prompt-iteration03.md) now assigns only the runtime ordinary
 task loop/private insertion decomposition at clean 4c92f2dd. The original main
 task remains separate from the mutable task array. Aggregate completion precedes

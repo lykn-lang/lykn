@@ -1,0 +1,7 @@
+# S06 iteration03 candidate ESM stage-readiness CRC
+
+Independently checked the prepared root at `/private/tmp/lykn-p09-s06-cc03/root8274`; no HTTP or browser action was performed. The 12-file closed native input manifest `root8274.sha256` (SHA `cabfaab1e09ed11a9d02a3b31d4b0de65c620950a3436a504e2047f41eeb5a6c`) passes every entry. The separate 19-file candidate package manifest (SHA `fa33c659bf9c78b4e11877a2077860b0f3e50fdd19791022b292a3b31ef6344c`) passes every entry.
+
+The staged runtime `candidate-package/v4-runtime.js` matches reviewed normal output `75b57cf433238268a94a844c248e59bc220c272615a0708858d6bf466e9d3c5d`. The copied response host/server/prelude/candidate entry/reader/HTML hashes match the packet and reviewed source/emission identities. Candidate entry imports `/candidate/mod.js` and `/assets/response-host.js`; `mod.js` imports `runtime.js`; `runtime.js` imports `v4-runtime.js`, which imports the existing hcon, request-queue and triggers modules. This validates the intended six-package-module ESM chain from the listed assets. Root README/license and other package files remain present in the 19-file package manifest but are not in the closed runtime read grant.
+
+The prepared URL uses candidate-esm, run id `response-candidate-esm`, and fresh 20-character nonce `s06candidateself0001`. Launch packet SHA is `85f6dabf59d2c5d149deb5d498efdf5e78086165496ec08a1bdebc2dea689b41`. This is stage readiness only; the packet's real isolated server check and Root's guard/native run are separate evidence still pending at this receipt.

@@ -1,0 +1,3 @@
+# S06 iteration03 dist provenance addendum
+
+This supplements `/private/tmp/s06-iteration03-candidate-stage-readiness-crc.md` (SHA `5425d9a42fed23db851c98b5e400ee29bd6aa28906000f56cd82829092a01d78`). The two original `lykn dist` tool-result events are preserved at `/private/tmp/lykn-p09-s06-iteration03-check.FYipwhl9/dist-original-native-events.jsonl`, SHA `8e9ca326ab52745524d6b50c64ca700d02787e879b98cb1c56ebb81abfc09d53`. They show the first source-root command exited 1 on target-write EPERM at `target/lykn/dist/lang/binding-projection.js`; the identical command's narrow retry exited 0 and staged all five packages. These event timestamps follow the original Make exit-0 event, so dist was sequential after Make. This is preserved provenance, not a new run.
