@@ -81,6 +81,101 @@ Deno.test("constructor evidence rejects missing slots, unsafe values, and mismat
   assertConstructionError(`${optionType} (exports (type Option))`, "cannot be exported");
 });
 
+Deno.test("captured property guards admit only the fresh checked constructor branch", async () => {
+  const rebuild = `${optionType}
+    (func print-reading :args ((:Option :number) reading) :returns :number :body
+      (match reading ((Option:Some amount) amount) (Option:None -1)))
+    (bind host (obj :grams 0))
+    (bind candidate (get host "grams"))
+    (bind (:Option :number) reading
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Option:Some candidate)
+        Option:None))
+    (console:log (print-reading reading))`;
+  const resultRebuild = `${resultType}
+    (bind host (obj :value 7))
+    (bind candidate (get host "value"))
+    (bind (:Result :number :string) reading
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Result:Ok candidate)
+        (Result:Err "invalid")))
+    (console:log reading:value)`;
+  const countedCapture = `${optionType}
+    (bind count (cell 0))
+    (bind host (obj))
+    (Object:define-property host "value"
+      (obj :get (fn ()
+        (swap! count (fn (:number n) (+ n 1)))
+        (if (= (express count) 1) 7 "changed"))))
+    (bind candidate (get host "value"))
+    (bind (:Option :number) rebuilt
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Option:Some candidate)
+        Option:None))
+    (console:log rebuilt:value (express count))`;
+  const keepsUnrelated = `${optionType}
+    (bind host (obj :value 7))
+    (bind candidate host:value)
+    (bind (:Option :number) untouched (Option:Some 9))
+    (bind (:Option :number) rebuilt
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Option:Some candidate)
+        Option:None))
+    (console:log rebuilt:value untouched:value)`;
+  const capturedBeforeWrite = `${optionType}
+    (bind (:Option :number) original (Option:Some 7))
+    (bind alias original)
+    (bind candidate original:value)
+    (Reflect:set alias "value" "changed")
+    (bind (:Option :number) rebuilt
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Option:Some candidate)
+        Option:None))
+    (console:log rebuilt:value)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, rebuild), "0\n");
+    assertEquals(await execute(compile, resultRebuild), "7\n");
+    assertEquals(await execute(compile, countedCapture), "7 1\n");
+    assertEquals(await execute(compile, keepsUnrelated), "7 9\n");
+    assertEquals(await execute(compile, capturedBeforeWrite), "7\n");
+  }
+
+  const canonical = `${optionType}
+    (bind host (obj :grams 7))
+    (bind candidate (get host "grams"))
+    (bind (:Option :number) rebuilt
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Option:Some candidate)
+        Option:None))`;
+  for (const [, source] of [
+    ["missing NaN rejection", canonical.replace("(= candidate candidate)", "true")],
+    ["reread instead of captured payload", canonical.replace("(Option:Some candidate)", '(Option:Some (get host "grams"))')],
+    ["different capture", canonical.replace("(js:typeof candidate)", "(js:typeof host:grams)")],
+    ["fallback branch", canonical.replace("(Option:Some candidate)", "Option:None").replace("Option:None))", "(Option:Some candidate)))")],
+    ["shadowed and", `${optionType} (bind and true) ${canonical.slice(optionType.length)}`],
+    ["shadowed equality", `${optionType} (bind = true) ${canonical.slice(optionType.length)}`],
+    ["shadowed typeof", `${optionType} (bind js:typeof "number") ${canonical.slice(optionType.length)}`],
+    ["reassigned capture", canonical.replace("(bind (:Option", '(set! candidate "changed") (bind (:Option')],
+    ["redirected capture", canonical.replace("(bind (:Option", '(bind candidate "changed") (bind (:Option')],
+  ]) {
+    for (const compile of [lykn, compileLykn]) {
+      assertThrows(() => compile(source), Error);
+    }
+  }
+  assertConstructionError(`${optionType}
+    (func print-reading :args ((:Option :number) reading) :returns :number :body
+      (match reading ((Option:Some amount) amount) (Option:None -1)))
+    (bind (:Option :number) original (Option:Some 7))
+    (bind alias original)
+    (bind candidate original:value)
+    (Reflect:set alias "value" "changed")
+    (bind (:Option :number) rebuilt
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Option:Some candidate)
+        Option:None))
+    (print-reading alias)`, "argument 1 to 'print-reading'");
+});
+
 Deno.test("nested substitution, direct bindings, and exact normal joins retain instances", () => {
   const source = `${resultType}
     ${optionType}
