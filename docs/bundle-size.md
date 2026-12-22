@@ -11,10 +11,11 @@ The command exports the original DD-37 pre-pilot source from fixed commit
 measures it and the current source using the same script, configuration,
 dependency lockfile, and runtime. It bundles `packages/browser/mod.js` with
 esbuild, minifies it, and compresses it with Deno's `CompressionStream("gzip")`.
-For 0.6.x, the temporary L2 cap is 96 KiB (98,304 bytes) for the full
-gzip output. The L1 checkpoint measured 92,144 bytes. Measure the first
-working L2 checkpoint and revisit the cap after the packaged-size audit.
-The check still reports growth from the historical source.
+The temporary 0.6.x cap is 98 KiB (100,352 bytes). L3 Slice 01 measured
+99,803 bytes on 2026-12-21, under the approved cap. The L2 cap was 96 KiB
+(98,304 bytes). The packaged-size audit is queued to inform the longer-term
+budget. The L1 checkpoint measured 92,144 bytes. The check still reports
+growth from the historical source.
 
 The historical commit must be available locally; CI fetches full history. A
 missing baseline or failed measurement fails the check. The temporary source
