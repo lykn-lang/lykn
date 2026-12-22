@@ -706,6 +706,23 @@
   (bind fragment task:fragment)
   (bind empty-data (and (= fragment:childElementCount 0)
     (= (fragment:textContent:trim) "")))
+  (if (and target target:isConnected (= style "delete") (!= target document:body))
+    (do
+      (target:classList:add config:swappingClass)
+      (bind raw-swap-delay task:swapSpec:swap)
+      (bind swap-delay (parse-interval raw-swap-delay))
+      (if raw-swap-delay
+        (if (> swap-delay 0)
+          (await (new Promise (fn (:any resolve)
+            (globalThis:setTimeout resolve swap-delay))))
+          (await (Promise:resolve null)))
+        null)
+      (if target:parentNode
+        (do
+          (cleanup target)
+          (target:parentNode:removeChild target))
+        null)
+      (return target)))
   (if (or (not target) (not target:isConnected))
     target
     (if (or (= style "none") (and empty-data (= task:swapSpec:swapEmpty false)))
