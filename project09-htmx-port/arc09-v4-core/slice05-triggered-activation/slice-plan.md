@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: in_progress
-version: "1.39"
+status: blocked
+version: "1.40"
 ---
 
 # Triggered activation and lifecycle
@@ -1107,3 +1107,32 @@ linkage. Root alone guards and operates all four fresh modes upstream-first.
 No source result, native pass or S05 close is claimed at issue. The remaining
 whole-owner/docs/package/make/retrospective obligations and later Arc09 scope
 continue after independent four-mode acceptance. No integration/push/other arc.
+
+## Current checkpoint — host accepted, static graph blocked
+
+Iteration23 returned cleanfbe2be6e/treefc3d526f with exactly the approved host
+change. [Independent source/copy review](artifacts/viewport-iteration23-source-readiness-crc.md)
+clears its corrected typed wait, empty native config FormData and six-phase
+reference checks. Focused gates passed with initial target-write EPERM preserved.
+The wrong author-return hash paragraph and explicit correction remain unchanged
+with actual viewport/prelude identities independently verified.
+
+The next real isolated [served check](artifacts/viewport-iteration23-served-failure.md)
+failed HTTP500 before any Root/native activity. The unchanged viewport server's
+async static-response declares resolved return promise while constructing a
+Response. Its generated Promise guard rejects. All15 script routes share that
+helper, and the awaited async caller is already any. [Independent diagnosis](artifacts/viewport-iteration23-served-blocker-crc.md)
+confirms mechanism and the accepted timed sibling's identical any-typed pattern.
+The host remains accepted within its source-only scope.
+
+All before/after app/runs/controls were zero until the sole archival receipt
+self-read. The owned8253 receiver is stopped, listener absent, and post-input
+hashes/inventory39 unchanged. [Original evidence](artifacts/viewport-iteration23-source-served-evidence.tar.gz)
+retains this actual failure separately from accepted host/protocol observations.
+
+The [one-line server proposal](artifacts/viewport-iteration23-server-return-proposal.md)
+awaits explicit Operator approval at the preserved cap. It changes only that
+return annotation, then requires a fresh bounded new-server protocol and all15
+actual HTTP200/MIME/hash plus zero-app/real import-graph gates before native.
+No repair, retry, docs work, native release or S06 activation is authorized by
+this stop. All four viewport modes remain unrun. No integration or push.

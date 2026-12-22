@@ -497,3 +497,18 @@ target/source/event/signal phase predicates, preserving every case/action/wire/
 timing and backend input. Same original roles and cap, no post-return repair.
 Real gates/emission walk/independent review/served graph precede Root-only native
 guards and four modes. No implementation, native or closure result at issue.
+
+Iteration23 host/source and copied39-file root are independently accepted at
+cleanfbe2be6e, with [source review](artifacts/viewport-iteration23-source-readiness-crc.md)
+and preserved [original return](artifacts/viewport-iteration23-author-return.md)/
+[hash correction](artifacts/viewport-iteration23-hash-correction-addendum.md).
+The following real [served graph](artifacts/viewport-iteration23-served-failure.md)
+is BLOCKED: unchanged server static-response's promise annotation rejects the
+native Response and produces HTTP500. [Independent diagnosis](artifacts/viewport-iteration23-served-blocker-crc.md)
+maps all15 affected routes and confirms awaited caller any plus timed precedent.
+[Stopped handoff](artifacts/viewport-iteration23-stopped-handoff.md) and
+[original source/served archive](artifacts/viewport-iteration23-source-served-evidence.tar.gz)
+preserve zero-app originals, stopped owner and39 unchanged inputs. No browser
+or viewport program ran. [Exact one-line server proposal](artifacts/viewport-iteration23-server-return-proposal.md)
+awaits Operator decision, with fresh new-server protocol and15-route/hash/MIME/
+graph gates specified. No source edit, cap reset or further launch at this stop.
