@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc14 Slice 01 promotion](arc14-applied-adt-matching/slice01-local-qualified-arms/artifacts/promotion-receipt.md)
+delivers local applied ADT matching on `release/0.6.x` at `b6f4a512`
+and the paired Book lesson at `08118b4`. Hosted CI and Book deployment
+passed. Slice 02 owns nested applied patterns and guards.
+
 2026-12-21. [Arc14 Slice 01 private close](arc14-applied-adt-matching/slice01-local-qualified-arms/closing-report.md)
 verifies local qualified applied matches and the paired Book. The
 temporary browser cap is 98 KiB after a pinned rerun at 99,803 bytes.
