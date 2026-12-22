@@ -201,6 +201,55 @@
   :returns :number
   :body
   (count-records state "config" "targetId" target-id))
+(func observe-phase-reference
+  :args (:any state :string phase :any ctx)
+  :returns :void
+  :body
+  (bind saved (if ctx (state:contextRefs:get ctx) null))
+  (if (and saved (= phase "before-request") (not saved:issuedBodyCaptured))
+    (do
+      (set! saved:issuedBody ctx:request:body)
+      (set! saved:issuedBodyCaptured true)) null)
+  (bind expected-source
+    (if saved
+      (if (and (= state:caseId "cleanup-connected-target")
+          (or (= phase "after-swap") (= phase "finally"))) state:cleanupRegion saved:source)
+      null))
+  (bind body-matches-phase
+    (if saved
+      (if (= phase "config") (= ctx:request:body saved:configuredBody)
+        (if saved:issuedBodyCaptured
+          (and (= ctx:request:body saved:issuedBody) (= ctx:request:body null)) false)) false))
+  (bind phase-count (cell 0))
+  (if (and saved ctx)
+    (do
+      (if (not (state:phaseRefCounts:has ctx))
+        (state:phaseRefCounts:set ctx (new Map)) null)
+      (bind ctx-phase-counts (state:phaseRefCounts:get ctx))
+      (bind prior-count (if (ctx-phase-counts:has phase) (ctx-phase-counts:get phase) 0))
+      (reset! phase-count (+ prior-count 1))
+      (ctx-phase-counts:set phase (express phase-count))) null)
+  (bind configured-body (if saved saved:configuredBody null))
+  (bind configured-body-native (if configured-body (instanceof configured-body FormData) false))
+  (bind configured-body-entries (if configured-body (Array:from configured-body) (array)))
+  (record state "phase-reference" (obj :phase phase
+    :ctxPhaseCount (express phase-count)
+    :hasSaved (if saved true false)
+    :sameContext (if saved (= saved:ctx ctx) false)
+    :sameRequest (if saved (= saved:request ctx:request) false)
+    :sameEvent (if saved (= saved:event ctx:sourceEvent) false)
+    :sameSignal (if saved (= saved:signal ctx:request:signal) false)
+    :signalNative (if ctx (instanceof ctx:request:signal AbortSignal) false)
+    :signalAborted (if ctx ctx:request:signal:aborted true)
+    :sameTarget (if saved (= saved:target ctx:target) false)
+    :targetElement (if ctx (instanceof ctx:target Element) false)
+    :sameSource (if saved (= expected-source ctx:sourceElement) false)
+    :sourceId (if ctx ctx:sourceElement:id "")
+    :expectedSourceId (if expected-source expected-source:id "")
+    :configuredBodyNative configured-body-native
+    :configuredBodyEntries configured-body-entries:length
+    :bodyMatchesPhase body-matches-phase))
+  null)
 (func observed-arrival?
   :args (:any view)
   :returns :boolean
@@ -379,7 +428,7 @@
       (or (= state:prestate:bodyProcessSeen false) (= state:bodyRefreshSeen false) (= state:internalApi null)
         (= state:specsReady false) (= state:passiveInitialReady false)))
     (refresh-ready-join state)
-    (await (pause state 25)))
+    (await (pause-live state 25)))
   (assert (and (= state:failed false) state:prestate:bodyProcessSeen state:bodyRefreshSeen (if state:internalApi true false)
       state:specsReady state:passiveInitialReady) "viewport body/API/observer startup join timed out")
   (assert (= (count-prestate state:prestate "body-process" "targetBody" true) 1)
@@ -732,8 +781,32 @@
   (assert (= (count-records state "before-response" "" "") expected) "viewport before-response phase count mismatch")
   (assert (= (count-records state "after-request" "" "") expected) "viewport after-request phase count mismatch")
   (assert (= (count-records state "finally" "" "") expected) "viewport finally phase count mismatch")
+  (assert (and
+      (= (count-records state "phase-reference" "phase" "config") expected)
+      (= (count-records state "phase-reference" "phase" "before-request") expected)
+      (= (count-records state "phase-reference" "phase" "before-response") expected)
+      (= (count-records state "phase-reference" "phase" "after-request") expected)
+      (= (count-records state "phase-reference" "phase" "after-swap") expected)
+      (= (count-records state "phase-reference" "phase" "finally") expected))
+    "viewport saved-reference phase count mismatch")
   (assert (= (count-prestate state:prestate "after-swap" "" "") expected)
     "viewport actual after-swap phase count mismatch")
+  (assert (and
+      (all-records-equal? state "phase-reference" "ctxPhaseCount" 1)
+      (all-records-true? state "phase-reference" "hasSaved")
+      (all-records-true? state "phase-reference" "sameContext")
+      (all-records-true? state "phase-reference" "sameRequest")
+      (all-records-true? state "phase-reference" "sameEvent")
+      (all-records-true? state "phase-reference" "sameSignal")
+      (all-records-true? state "phase-reference" "signalNative")
+      (all-records-equal? state "phase-reference" "signalAborted" false)
+      (all-records-true? state "phase-reference" "sameTarget")
+      (all-records-true? state "phase-reference" "targetElement")
+      (all-records-true? state "phase-reference" "sameSource")
+      (all-records-true? state "phase-reference" "configuredBodyNative")
+      (all-records-equal? state "phase-reference" "configuredBodyEntries" 0)
+      (all-records-true? state "phase-reference" "bodyMatchesPhase"))
+    "viewport saved target/source/event/signal/body phase identity mismatch")
   (assert (and (all-records-true? state "config" "signalNative")
       (all-records-equal? state "config" "signalAborted" false)
       (all-records-true? state "config" "preludeEventSeen")
@@ -937,6 +1010,7 @@
     :startButton start-button :status status :root root :result result :outside outside
     :cleanupRegion cleanup-region :lastViewRead null :productSpecs (array) :specsReady false
     :cleanupOwner null :cleanupRaw null
+    :phaseRefCounts (new Map)
     :passiveInitialReady false :bodyRefreshSeen false :firstEntryObserver null :initialResult prestate:initialResult
     :initialOutside prestate:initialOutside :contextRefs prestate:contextRefs :rawRefs prestate:rawRefs))
   (bind extension (obj :init (fn (:any actual-api)
@@ -965,6 +1039,30 @@
       (if (not (state:contextRefs:has ctx))
         (state:contextRefs:set ctx (obj :ctx ctx :request ctx:request :source ctx:sourceElement
           :event ctx:sourceEvent :signal ctx:request:signal :configuredBody ctx:request:body)) null)
+      (bind saved (state:contextRefs:get ctx))
+      (bind configured-body ctx:request:body)
+      (assert (instanceof configured-body FormData)
+        "viewport config request body is not native FormData")
+      (bind configured-entries (Array:from configured-body))
+      (assert (= configured-entries:length 0)
+        "viewport unnamed button config FormData was not empty")
+      (bind target (if ctx ctx:target null))
+      (bind expected-target (if (= state:caseId "cleanup-connected-target") state:cleanupRegion state:result))
+      (bind selected-source (cell false))
+      (for-of spec-owner state:productSpecs
+        (if (= spec-owner:owner source) (reset! selected-source true) null))
+      (assert (and saved (= saved:ctx ctx) (= saved:request ctx:request)
+          (= saved:event ctx:sourceEvent) (= saved:signal ctx:request:signal)
+          (= saved:source source) (= source ctx:sourceElement)
+          (express selected-source)
+          (if (= state:caseId "cleanup-connected-target") (= source state:cleanupOwner) true)
+          (instanceof target Element) (= target expected-target)
+          (not saved:targetCaptured))
+        "viewport config source/target/native context baseline mismatch")
+      (set! saved:target target)
+      (set! saved:targetCaptured true)
+      (set! saved:issuedBodyCaptured false)
+      (observe-phase-reference state "config" ctx)
       (Object:defineProperty ctx:request:headers "X-S05-Event"
         (obj :value event:type :enumerable true :configurable true :writable true))
       (Object:defineProperty ctx:request:headers "X-S05-Observed-Target"
@@ -973,7 +1071,8 @@
         (obj :value state:currentStage :enumerable true :configurable true :writable true))
       (record state "config" (obj :sourceId source:id :targetId event:target:id
         :eventType event:type :stage state:currentStage :preludeEventSeen (express prelude-event-seen)
-        :configuredBodyType (typeof ctx:request:body)
+        :configuredBodyType (typeof configured-body) :configuredBodyNative true
+        :configuredBodyEntries configured-entries:length
         :signalNative (instanceof ctx:request:signal AbortSignal)
         :signalAborted ctx:request:signal:aborted))
       true)))
@@ -982,6 +1081,7 @@
     (bind detail event:detail)
     (bind ctx (if detail detail:ctx null))
     (bind saved (if ctx (state:contextRefs:get ctx) null))
+    (observe-phase-reference state "before-request" ctx)
     (record state "before-request" (obj :hasSaved (if saved true false)
       :sameCtx (if saved (= saved:ctx ctx) false)
       :sameRequest (if saved (= saved:request ctx:request) false)
@@ -1004,7 +1104,9 @@
       (do
         (bind raw (if ctx:response ctx:response:raw null))
         (if (not (state:rawRefs:has ctx)) (state:rawRefs:set ctx raw) null)
+        (observe-phase-reference state "before-response" ctx)
         (record state "before-response" (obj :sameCtx (if saved (= saved:ctx ctx) false)
+          :sameEvent (if saved (= saved:event ctx:sourceEvent) false)
           :sameRequest (if saved (= saved:request ctx:request) false)
           :sameSignal (if saved (= saved:signal ctx:request:signal) false)
           :signalNative (instanceof ctx:request:signal AbortSignal)
@@ -1016,6 +1118,7 @@
     (bind detail event:detail)
     (bind ctx (if detail detail:ctx null))
     (bind saved (if ctx (state:contextRefs:get ctx) null))
+    (observe-phase-reference state "after-request" ctx)
     (record state "after-request" (obj :hasSaved (if saved true false)
       :sameCtx (if saved (= saved:ctx ctx) false)
       :sameRequest (if saved (= saved:request ctx:request) false)
@@ -1025,10 +1128,15 @@
       :signalAborted ctx:request:signal:aborted
       :sourceId (if ctx ctx:sourceElement:id "")
       :rawSame (if saved (if ctx:response (= (state:rawRefs:get ctx) ctx:response:raw) false) false)))))
+  (document:addEventListener "htmx@after@swap" (fn (:any event)
+    (bind detail event:detail)
+    (bind ctx (if detail detail:ctx null))
+    (observe-phase-reference state "after-swap" ctx)))
   (document:addEventListener "htmx@finally@request" (fn (:any event)
     (bind detail event:detail)
     (bind ctx (if detail detail:ctx null))
     (bind saved (if ctx (state:contextRefs:get ctx) null))
+    (observe-phase-reference state "finally" ctx)
     (record state "finally" (obj :hasSaved (if saved true false)
       :sameCtx (if saved (= saved:ctx ctx) false)
       :sameRequest (if saved (= saved:request ctx:request) false)
