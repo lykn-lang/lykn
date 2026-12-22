@@ -637,7 +637,7 @@
   (styles:includes style))
 
 (async (func insert-outer-html
-  :args (:any task :any target :any swap-target)
+  :args (:any task :any target)
   :returns :any
   :body
   (bind current-target (cell target))
@@ -658,7 +658,6 @@
   (reset! new-content (Array:from fragment:childNodes))
   (bind raw-settle-delay (?? task:swapSpec:settle config:defaultSettleDelay))
   (try
-    (reset! swap-target null)
     (parent-node:insertBefore fragment target)
     (cleanup target)
     (parent-node:removeChild target)
@@ -695,6 +694,75 @@
       (process child)))
   actual-insertion-target))
 
+(async (func insert-task
+  :args (:any ctx :any task)
+  :returns :any
+  :body
+  (bind target (if (= (typeof task:target) "string")
+    (target-for ctx:sourceElement task:target)
+    task:target))
+  (set! task:target target)
+  (bind style (?? task:swapSpec:style config:defaultSwap))
+  (bind fragment task:fragment)
+  (bind empty-data (and (= fragment:childElementCount 0)
+    (= (fragment:textContent:trim) "")))
+  (if (or (not target) (not target:isConnected))
+    target
+    (if (or (= style "none") (and empty-data (= task:swapSpec:swapEmpty false)))
+      target
+      (if (and (= style "outerHTML") (!= target document:body))
+        (await (insert-outer-html task target))
+      (if (= style "innerHTML")
+        (do
+          (target:classList:add config:swappingClass)
+          (try
+            (bind children (Array:from target:children))
+            (for-of child children (cleanup child))
+            (Reflect:apply target:replaceChildren target (Array:from fragment:childNodes))
+            (bind new-content (Array:from target:childNodes))
+            (bind settle-detail (obj :task task :newContent new-content :settleTasks #a()))
+            (trigger-event target "htmx:before:settle" settle-detail)
+            (for-of child new-content
+              (if child:classList (child:classList:add config:addedClass)))
+            (await (new Promise (fn (:any resolve)
+              (globalThis:setTimeout resolve config:defaultSettleDelay))))
+            (trigger-event target "htmx:after:settle" settle-detail)
+            (for-of child new-content
+              (if child:classList
+                (do (child:classList:remove config:addedClass) (process child))))
+            target
+            (finally (remove-swapping-class target))))
+        (do
+          (bind methods (extension-methods:get "handle_swap"))
+          (bind handled (cell false))
+          (bind new-content (cell (Array:from fragment:childNodes)))
+          (target:classList:add config:swappingClass)
+          (try
+            (if (known-swap-style? style)
+              (throw (new Error (template "Unsupported built-in swap style: " style))))
+            (for-of method (if methods methods #a())
+              (if (not (express handled))
+                (do
+                  (bind result (method style target fragment task:swapSpec))
+                  (if result
+                    (do
+                      (reset! handled true)
+                      (if (Array:isArray result) (reset! new-content result)))))))
+            (if (not (express handled))
+              (throw (new Error (template "Unknown swap style: " style))))
+            (bind settle-detail (obj :task task :newContent (express new-content) :settleTasks #a()))
+            (trigger-event target "htmx:before:settle" settle-detail)
+            (for-of child (express new-content)
+              (if child:classList (child:classList:add config:addedClass)))
+            (await (new Promise (fn (:any resolve)
+              (globalThis:setTimeout resolve config:defaultSettleDelay))))
+            (trigger-event target "htmx:after:settle" settle-detail)
+            (for-of child (express new-content)
+              (if child:classList
+                (do (child:classList:remove config:addedClass) (process child))))
+            target
+            (finally (remove-swapping-class target))))))))))
+
 (async (func swap
   :args (:any ctx)
   :returns :any
@@ -710,98 +778,25 @@
       (Reflect:apply selected-fragment:append selected-fragment selected)
       (reset! fragment selected-fragment)))
   (bind actual-fragment (express fragment))
-  (bind tasks #a((make-task ctx actual-fragment)))
-  (bind swap-target (cell null))
+  (bind main-task (make-task ctx actual-fragment))
+  (bind tasks #a(main-task))
   (try
     (if (trigger-event ctx:sourceElement "htmx:before:swap" (obj :ctx ctx :tasks tasks))
-      (if (= tasks:length 0)
-        (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
-        (do
-        (bind task (get tasks 0))
-        (bind target (if (= (typeof task:target) "string")
-          (target-for ctx:sourceElement task:target)
-          task:target))
-        (set! task:target target)
-        (reset! swap-target target)
-        (bind style (?? task:swapSpec:style config:defaultSwap))
-        (bind empty-data (and (= actual-fragment:childElementCount 0)
-          (= (actual-fragment:textContent:trim) "")))
-        (if (or (not target) (not target:isConnected))
-          null
-        (if (or (= style "none") (and empty-data (= task:swapSpec:swapEmpty false)))
-          (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
-          (if (and (= style "outerHTML") (!= target document:body))
-            (do
-              (bind insertion-target (await (insert-outer-html task target swap-target)))
-              (if (and insertion-target:isConnected
-                  (or (= ctx:sourceElement undefined)
-                    (or (= ctx:sourceElement null) (not ctx:sourceElement:isConnected))))
-                (set! ctx:sourceElement insertion-target)
-                null)
-              (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx)))
-          (if (= style "innerHTML")
-            (do
-              (target:classList:add config:swappingClass)
-              (try
-                (bind children (Array:from target:children))
-                (for-of child children (cleanup child))
-                (Reflect:apply target:replaceChildren target (Array:from task:fragment:childNodes))
-                (bind new-content (Array:from target:childNodes))
-                (bind settle-detail (obj :task task :newContent new-content :settleTasks #a()))
-                (trigger-event target "htmx:before:settle" settle-detail)
-                (for-of child new-content
-                  (if child:classList (child:classList:add config:addedClass)))
-                (await (new Promise (fn (:any resolve)
-                  (globalThis:setTimeout resolve config:defaultSettleDelay))))
-                (trigger-event target "htmx:after:settle" settle-detail)
-                (for-of child new-content
-                  (if child:classList
-                    (do (child:classList:remove config:addedClass) (process child))))
-                (if (and target:isConnected
-                    (or (= ctx:sourceElement undefined)
-                      (or (= ctx:sourceElement null)
-                        (not ctx:sourceElement:isConnected))))
-                  (set! ctx:sourceElement target))
-                (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
-                (finally (remove-swapping-class target))))
-            (do
-              (bind methods (extension-methods:get "handle_swap"))
-              (bind handled (cell false))
-              (bind new-content (cell (Array:from task:fragment:childNodes)))
-              (target:classList:add config:swappingClass)
-              (try
-                (if (known-swap-style? style)
-                  (throw (new Error (template "Unsupported built-in swap style: " style))))
-                (for-of method (if methods methods #a())
-                  (if (not (express handled))
-                    (do
-                      (bind result (method style target task:fragment task:swapSpec))
-                      (if result
-                        (do
-                          (reset! handled true)
-                          (if (Array:isArray result) (reset! new-content result)))))))
-                (if (not (express handled))
-                  (throw (new Error (template "Unknown swap style: " style))))
-                (bind settle-detail (obj :task task :newContent (express new-content) :settleTasks #a()))
-                (trigger-event target "htmx:before:settle" settle-detail)
-                (for-of child (express new-content)
-                  (if child:classList (child:classList:add config:addedClass)))
-                (await (new Promise (fn (:any resolve)
-                  (globalThis:setTimeout resolve config:defaultSettleDelay))))
-                (trigger-event target "htmx:after:settle" settle-detail)
-                (for-of child (express new-content)
-                  (if child:classList
-                    (do (child:classList:remove config:addedClass) (process child))))
-                (if (and target:isConnected
-                    (or (= ctx:sourceElement undefined)
-                      (or (= ctx:sourceElement null)
-                        (not ctx:sourceElement:isConnected))))
-                  (set! ctx:sourceElement target))
-                (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
-                (finally (remove-swapping-class target))))))))))
+      (do
+        (bind insertion-promises (array))
+        (for-of task tasks
+          (insertion-promises:push (insert-task ctx task)))
+        (await (Promise:all insertion-promises))
+        (if (and
+            (or (= ctx:sourceElement undefined)
+              (or (= ctx:sourceElement null) (not ctx:sourceElement:isConnected)))
+            main-task:target
+            main-task:target:isConnected)
+          (set! ctx:sourceElement main-task:target)
+          null)
+        (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx)))
       null)
     (finally
-      (remove-swapping-class (express swap-target))
       (trigger-event ctx:sourceElement "htmx:finally:swap" (obj :ctx ctx))))))
 
 (func cleanup
