@@ -42,9 +42,31 @@
   (bind place-after-button (document:getElementById "place-after-action"))
   (bind text-content-button (document:getElementById "text-content-action"))
   (bind family-case-ids #a("place-before" "place-prepend" "place-append" "place-after" "text-content"))
+  (bind special-case-ids #a("outer-sync" "swap-none"))
+  (bind special-states (new Map))
+  (for-of special-case-id special-case-ids
+    (bind special-button (document:getElementById (template special-case-id "-action")))
+    (bind special-parent (document:getElementById (template special-case-id "-parent")))
+    (bind special-before (document:getElementById (template special-case-id "-before")))
+    (bind special-after (document:getElementById (template special-case-id "-after")))
+    (bind special-target (document:getElementById (template special-case-id "-target")))
+    (bind special-child (document:getElementById (template special-case-id "-child")))
+    (bind special-outside (document:getElementById "sync-none-outside"))
+    (special-states:set special-case-id (obj :button special-button :parent special-parent
+      :before special-before :after special-after :target special-target :child special-child
+      :outside special-outside :buttonText special-button:textContent
+      :beforeText special-before:textContent :afterText special-after:textContent
+      :targetText special-target:textContent :childText special-child:textContent
+      :outsideText special-outside:textContent :targetClass special-target:className
+      :targetKeep (special-target:getAttribute "data-keep")
+      :targetOldData (special-target:getAttribute "data-old")
+      :context null :task null :fragment null :wrapper null :result null :raw null :listener null
+      :cleanupOrder (array) :cleanupBefore 0 :cleanupAfter 0 :beforeSettle 0 :afterSettle 0
+      :afterSwap 0 :finallySwap 0 :styleCalls 0)))
   (bind family-outside (document:getElementById "response-family-outside"))
   (bind family-states (new Map))
   (bind family-registration-ready (cell false))
+  (bind special-registration-ready (cell false))
   (for-of family-case-id family-case-ids
     (bind family-button (document:getElementById (template family-case-id "-action")))
     (bind family-parent (document:getElementById (template family-case-id "-parent")))
@@ -231,6 +253,9 @@
       (bind family-state (family-states:get family-case-id))
       (bind family-button family-state:button)
       (set! family-button:disabled true))
+    (for-of special-case-id special-case-ids
+      (bind special-state (special-states:get special-case-id))
+      (set! special-state:button:disabled true))
     (record "failure" (obj :message message))
     null)
 
@@ -258,8 +283,10 @@
                                         (if (action:includes "/response/place-append?") "place-append"
                                           (if (action:includes "/response/place-after?") "place-after"
                                             (if (action:includes "/response/text-content?") "text-content"
-                                              (if (action:includes "/response/custom?") "custom"
-                                                (if (action:includes "/response/returned?") "returned" null)))))))))))))))))))))))
+                                              (if (action:includes "/response/outer-sync?") "outer-sync"
+                                                (if (action:includes "/response/swap-none?") "swap-none"
+                                                  (if (action:includes "/response/custom?") "custom"
+                                                    (if (action:includes "/response/returned?") "returned" null)))))))))))))))))))))))))
 
   (func observe-self-phase
     :args (:string phase :any element :any detail)
@@ -439,6 +466,11 @@
         (bind family-state (family-states:get family-case-id))
         (if (= target family-state:target)
           (set! family-state:styleCalls (+ family-state:styleCalls 1))
+          null))
+      (for-of special-case-id special-case-ids
+        (bind special-state (special-states:get special-case-id))
+        (if (= target special-state:target)
+          (set! special-state:styleCalls (+ special-state:styleCalls 1))
           null))
       (if (= target reserved-target)
         (swap! reserved-style-target-calls (fn (:number count) (+ count 1))) null)
@@ -713,6 +745,67 @@
             :buttonDisabled family-button:disabled :sourceInDisabledElements source-held
             :indicatorInIndicators indicator-owned :indicatorRequestClass indicator-active)))
         null)
+      (bind special-case-id (response-case-id key))
+      (if (and special-case-id (special-case-ids:includes special-case-id))
+        (do
+          (bind special-state (special-states:get special-case-id))
+          (bind ctx detail:ctx)
+          (bind tasks detail:tasks)
+          (bind task (if (and (Array:isArray tasks) (= tasks:length 1)) (get tasks 0) null))
+          (bind special-button special-state:button)
+          (bind special-target special-state:target)
+          (bind special-parent special-state:parent)
+          (bind special-before special-state:before)
+          (bind special-after special-state:after)
+          (bind special-outside special-state:outside)
+          (bind special-child special-state:child)
+          (bind special-listener special-state:listener)
+          (bind special-fragment (if task task:fragment null))
+          (bind special-wrapper (if (and (= special-case-id "outer-sync") special-fragment)
+            special-fragment:firstElementChild null))
+          (bind special-result (if (= special-case-id "outer-sync")
+            (if special-wrapper (special-wrapper:querySelector "#outer-sync-result") null)
+            (if special-fragment (special-fragment:querySelector "#swap-none-result") null)))
+          (bind expected-style (if (= special-case-id "outer-sync") "outerSync" "none"))
+          (bind disabled-elements ctx:disabledElements)
+          (bind indicators ctx:indicators)
+          (bind source-held (disabled-elements:includes special-button))
+          (bind indicator-owned (indicators:includes self-indicator))
+          (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+          (if (or (not (express special-registration-ready)) (!= element special-button)
+            (!= ctx:sourceElement special-button) (!= ctx:target special-target)
+            (!= ctx:request:method "GET") (!= tasks:length 1) (!= task:type "main")
+            (!= task:target special-target) (!= task:swapSpec:style expected-style)
+            (not (instanceof special-fragment DocumentFragment))
+            (!= special-fragment:childNodes:length 1) (!= task:fragment special-fragment)
+            (not special-result)
+            (!= special-result:textContent (if (= special-case-id "outer-sync") "outer-sync-body" "none-response-body"))
+            (!= special-target:parentElement special-parent) (!= special-child:parentElement special-target)
+            (not special-child:isConnected) (!= special-child:_htmx special-state:raw)
+            (not special-listener) (!= special-listener:fromElt special-child)
+            (!= special-listener:eventName "response-probe")
+            (!= (typeof special-listener:handler) "function")
+            (not special-button:disabled) (not source-held) (not indicator-owned) (not indicator-active)
+            (!= special-target:textContent special-state:targetText)
+            (!= special-before:textContent special-state:beforeText)
+            (!= special-after:textContent special-state:afterText)
+            (!= special-outside:textContent special-state:outsideText))
+            (throw (new Error (template "response special before-swap mismatch: " special-case-id)))
+            null)
+          (set! special-state:context ctx)
+          (set! special-state:task task)
+          (set! special-state:fragment special-fragment)
+          (set! special-state:wrapper special-wrapper)
+          (set! special-state:result special-result)
+          (record "response-special-before-swap" (obj :case special-case-id
+            :sourceId special-button:id :targetId special-target:id :taskType task:type
+            :style task:swapSpec:style :fragmentIsDocumentFragment true
+            :fragmentChildCount special-fragment:childNodes:length
+            :resultId special-result:id :resultText special-result:textContent
+            :targetIdentity true :sourceDisabled true :sourceInDisabledElements source-held
+            :indicatorInIndicators indicator-owned :indicatorRequestClass indicator-active
+            :responseTextExact true)))
+        null)
       (record "before-swap" (obj :action key :targetId detail:ctx:target:id
         :swap detail:ctx:swap :select detail:ctx:select))
       null)
@@ -757,6 +850,20 @@
           (record "response-family-after-swap" (obj :case family-case-id
             :targetId family-target:id :sourceId family-button:id :targetConnected true
             :incomingResultId family-result:id)))
+        null)
+      (bind special-case-id (response-case-id action))
+      (if (and special-case-id (special-case-ids:includes special-case-id))
+        (do
+          (bind special-state (special-states:get special-case-id))
+          (set! special-state:afterSwap (+ special-state:afterSwap 1))
+          (if (or (!= special-state:afterSwap 1) (!= detail:ctx special-state:context)
+            (!= detail:ctx:target special-state:target) (!= detail:ctx:sourceElement special-state:button)
+            (!= element special-state:button) (not (special-final-dom-ok? special-case-id special-state)))
+            (throw (new Error (template "response special after-swap mismatch: " special-case-id)))
+            null)
+          (record "response-special-after-swap" (obj :case special-case-id
+            :sourceId special-state:button:id :targetId special-state:target:id
+            :targetIdentity true :sourceIdentity true :finalDomValid true)))
         null)
       (record "after-swap" (obj :action detail:ctx:request:action
         :targetId detail:ctx:target:id :sourceId detail:ctx:sourceElement:id
@@ -848,6 +955,35 @@
                 :childId element:id :rawRetained true :powered true :connected true
                 :sourceHeld source-held :indicatorOwned indicator-owned :indicatorActive indicator-active))))
           null))
+      (for-of special-case-id special-case-ids
+        (bind special-state (special-states:get special-case-id))
+        (if (= element special-state:child)
+          (if (!= special-case-id "outer-sync")
+            (throw (new Error "explicit none unexpectedly cleaned the retained powered child"))
+            (do
+              (bind ctx special-state:context)
+              (bind disabled-elements ctx:disabledElements)
+              (bind indicators ctx:indicators)
+              (bind source-held (disabled-elements:includes special-state:button))
+              (bind indicator-owned (indicators:includes self-indicator))
+              (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+              (set! special-state:cleanupBefore (+ special-state:cleanupBefore 1))
+              (special-state:cleanupOrder:push "before")
+              (if (or (!= ctx special-state:context) (!= element special-state:child)
+                (!= element:_htmx special-state:raw) (!= special-state:listener:fromElt element)
+                (!= special-state:listener:eventName "response-probe")
+                (!= (typeof special-state:listener:handler) "function")
+                (not element:isConnected) (!= element:parentElement special-state:target)
+                (not (element:hasAttribute "data-htmx-powered"))
+                (!= special-state:cleanupBefore 1) (!= special-state:cleanupOrder:length 1)
+                (!= (get special-state:cleanupOrder 0) "before")
+                (not special-state:button:disabled) (not source-held) (not indicator-owned) (not indicator-active))
+                (throw (new Error "outerSync before-cleanup lost old powered child, raw listener, or held resources"))
+                null)
+              (record "outer-sync-before-cleanup" (obj :childId element:id :rawRetained true
+                :connected true :powered true :sourceHeld source-held :indicatorOwned indicator-owned
+                :indicatorActive indicator-active))))
+          null))
       null)
     :htmx_after_cleanup (fn (:any element :any detail)
       (if (= element delete-child)
@@ -937,6 +1073,35 @@
                 :childId element:id :rawRetained true :powered false :connected true
                 :sourceHeld source-held :indicatorOwned indicator-owned :indicatorActive indicator-active))))
           null))
+      (for-of special-case-id special-case-ids
+        (bind special-state (special-states:get special-case-id))
+        (if (= element special-state:child)
+          (if (!= special-case-id "outer-sync")
+            (throw (new Error "explicit none unexpectedly emitted after-cleanup for its retained child"))
+            (do
+              (bind ctx special-state:context)
+              (bind disabled-elements ctx:disabledElements)
+              (bind indicators ctx:indicators)
+              (bind source-held (disabled-elements:includes special-state:button))
+              (bind indicator-owned (indicators:includes self-indicator))
+              (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+              (set! special-state:cleanupAfter (+ special-state:cleanupAfter 1))
+              (special-state:cleanupOrder:push "after")
+              (if (or (!= ctx special-state:context) (!= element:_htmx special-state:raw)
+                (!= special-state:listener:fromElt element) (!= special-state:listener:eventName "response-probe")
+                (!= (typeof special-state:listener:handler) "function")
+                (not element:isConnected) (!= element:parentElement special-state:target)
+                (element:hasAttribute "data-htmx-powered") (!= special-state:cleanupAfter 1)
+                (!= special-state:cleanupOrder:length 2)
+                (!= (get special-state:cleanupOrder 0) "before")
+                (!= (get special-state:cleanupOrder 1) "after")
+                (not special-state:button:disabled) (not source-held) (not indicator-owned) (not indicator-active))
+                (throw (new Error "outerSync after-cleanup lost raw identity, marker removal, or held resources"))
+                null)
+              (record "outer-sync-after-cleanup" (obj :childId element:id :rawRetained true
+                :connected true :powered false :sourceHeld source-held :indicatorOwned indicator-owned
+                :indicatorActive indicator-active))))
+          null))
       null)
     :htmx_finally_swap (fn (:any element :any detail)
       (bind action detail:ctx:request:action)
@@ -974,6 +1139,20 @@
             null)
           (record "response-family-finally-swap" (obj :case family-case-id
             :targetId family-target:id :sourceId family-button:id :targetConnected true)))
+        null)
+      (bind special-case-id (response-case-id action))
+      (if (and special-case-id (special-case-ids:includes special-case-id))
+        (do
+          (bind special-state (special-states:get special-case-id))
+          (set! special-state:finallySwap (+ special-state:finallySwap 1))
+          (if (or (!= special-state:finallySwap 1) (!= detail:ctx special-state:context)
+            (!= detail:ctx:target special-state:target) (!= detail:ctx:sourceElement special-state:button)
+            (!= element special-state:button) (not (special-final-dom-ok? special-case-id special-state)))
+            (throw (new Error (template "response special finally-swap mismatch: " special-case-id)))
+            null)
+          (record "response-special-finally-swap" (obj :case special-case-id
+            :sourceId special-state:button:id :targetId special-state:target:id
+            :targetIdentity true :sourceIdentity true :finalDomValid true)))
         null)
       (finally-swap-counts:set action (+ (?? (finally-swap-counts:get action) 0) 1))
       (record "finally-swap" (obj :action detail:ctx:request:action))
@@ -1030,6 +1209,35 @@
             :taskIdentity true :targetId family-target:id :contentCount family-content:length
             :resultIdentity true :resultConnected family-result:isConnected :settleTaskCount 0)))
         null)
+      (bind special-case-cell (cell null))
+      (for-of special-case-id special-case-ids
+        (bind special-state (special-states:get special-case-id))
+        (if (= task special-state:task)
+          (reset! special-case-cell special-case-id)
+          null))
+      (bind special-case-id (express special-case-cell))
+      (if (and special-case-id (special-case-ids:includes special-case-id))
+        (if (= special-case-id "swap-none")
+          (throw (new Error "swap:none unexpectedly entered before:settle"))
+          (do
+            (bind special-state (special-states:get special-case-id))
+            (bind special-target special-state:target)
+            (bind special-content detail:newContent)
+            (set! special-state:beforeSettle (+ special-state:beforeSettle 1))
+            (if (or (!= special-state:beforeSettle 1) (!= task special-state:task)
+              (!= task:target special-target) (!= element special-target)
+              (not (Array:isArray special-content)) (!= special-content:length 1)
+              (!= (get special-content 0) special-target)
+              (!= detail:settleTasks:length 0)
+              (not (special-final-dom-ok? special-case-id special-state)))
+              (throw (new Error "outerSync before:settle did not retain target/newContent/empty tasks"))
+              null)
+            (set! special-state:newContent special-content)
+            (record "response-special-before-settle" (obj :case special-case-id
+              :targetId special-target:id :targetIdentity true :contentCount special-content:length
+              :contentIdentity true :settleTaskCount detail:settleTasks:length
+              :targetConnected special-target:isConnected))))
+        null)
       (if (or (= element delete-target) (= task (express delete-task)))
         (do
           (swap! delete-settle-before-count (fn (:number count) (+ count 1)))
@@ -1084,6 +1292,35 @@
             :taskIdentity true :targetId family-target:id :contentCount family-content:length
             :sameContentArray true :resultIdentity true :resultConnected family-result:isConnected
             :settleTaskCount 0)))
+        null)
+      (bind special-case-cell (cell null))
+      (for-of special-case-id special-case-ids
+        (bind special-state (special-states:get special-case-id))
+        (if (= task special-state:task)
+          (reset! special-case-cell special-case-id)
+          null))
+      (bind special-case-id (express special-case-cell))
+      (if (and special-case-id (special-case-ids:includes special-case-id))
+        (if (= special-case-id "swap-none")
+          (throw (new Error "swap:none unexpectedly entered after:settle"))
+          (do
+            (bind special-state (special-states:get special-case-id))
+            (bind special-target special-state:target)
+            (bind special-content detail:newContent)
+            (set! special-state:afterSettle (+ special-state:afterSettle 1))
+            (if (or (!= special-state:afterSettle 1) (!= task special-state:task)
+              (!= special-state:newContent special-content) (!= task:target special-target)
+              (!= element special-target) (not (Array:isArray special-content))
+              (!= special-content:length 1) (!= (get special-content 0) special-target)
+              (!= detail:settleTasks:length 0)
+              (not (special-target:classList:contains "htmx-added"))
+              (not (special-final-dom-ok? special-case-id special-state)))
+              (throw (new Error "outerSync after:settle did not retain target/newContent/added class"))
+              null)
+            (record "response-special-after-settle" (obj :case special-case-id
+              :targetId special-target:id :targetIdentity true :contentCount special-content:length
+              :sameContentArray true :contentIdentity true :addedClassPresent true
+              :settleTaskCount detail:settleTasks:length))))
         null)
       (bind content detail:newContent)
       (bind same-button (and (Array:isArray content)
@@ -1457,6 +1694,50 @@
             :customHandlerCalls family-state:styleCalls
             :caseResponseErrorCount case-error-count :caseHtmxErrorCount case-hx-error-count)))
         null)
+      (bind special-case-id (response-case-id action))
+      (if (special-case-ids:includes special-case-id)
+        (do
+          (bind special-state (special-states:get special-case-id))
+          (bind special-button special-state:button)
+          (bind special-target special-state:target)
+          (bind special-child special-state:child)
+          (bind special-cleanup-count (if (= special-case-id "outer-sync") 1 0))
+          (bind special-settle-count (if (= special-case-id "outer-sync") 1 0))
+          (bind special-cleanup-order-ok (if (= special-case-id "outer-sync")
+            (and (= special-state:cleanupOrder:length 2)
+              (= (get special-state:cleanupOrder 0) "before")
+              (= (get special-state:cleanupOrder 1) "after"))
+            (= special-state:cleanupOrder:length 0)))
+          (if (or (!= element special-button) (!= ctx:sourceElement special-button)
+            (!= ctx:target special-target) (!= ctx:request:method "GET") (!= ctx:request:body null)
+            (!= ctx:response:raw:status 200) (!= ctx:response:status 200)
+            (!= ctx:status "swapped")
+            (!= ctx:text (if (= special-case-id "outer-sync")
+              "<div id=\"outer-sync-target\" class=\"outer-sync-new\" data-new=\"incoming\"><span id=\"outer-sync-result\">outer-sync-body</span></div>"
+              "<span id=\"swap-none-result\">none-response-body</span>"))
+            (not special-button:isConnected) (not special-target:isConnected)
+            (not (special-final-dom-ok? special-case-id special-state))
+            (!= special-state:cleanupBefore special-cleanup-count)
+            (!= special-state:cleanupAfter special-cleanup-count) (not special-cleanup-order-ok)
+            (!= special-state:beforeSettle special-settle-count)
+            (!= special-state:afterSettle special-settle-count)
+            (!= special-state:styleCalls 0) (!= special-state:afterSwap 1)
+            (!= special-state:finallySwap 1) (!= (?? (swap-counts:get action) 0) 1)
+            (!= (?? (finally-swap-counts:get action) 0) 1)
+            (!= (?? (finally-counts:get action) 0) 1)
+            (!= case-error-count 0) (!= case-hx-error-count 0))
+            (throw (new Error (template "response special final request/DOM/lifecycle mismatch: " special-case-id)))
+            null)
+          (record "response-special-final-request" (obj :case special-case-id
+            :rawStatus ctx:response:raw:status :mutableStatus ctx:response:status :status ctx:status
+            :textExact true :targetId special-target:id :sourceId special-button:id
+            :childId special-child:id :targetConnected special-target:isConnected
+            :cleanupBefore special-state:cleanupBefore :cleanupAfter special-state:cleanupAfter
+            :cleanupOrder special-state:cleanupOrder:length :beforeSettle special-state:beforeSettle
+            :afterSettle special-state:afterSettle :customHandlerCalls special-state:styleCalls
+            :afterSwap special-state:afterSwap :finallySwap special-state:finallySwap
+            :responseErrorCount case-error-count :htmxErrorCount case-hx-error-count)))
+        null)
       (record "finally-request" (obj :action action :status ctx:status
         :rawStatus (if ctx:response ctx:response:raw:status null)
         :mutableStatus (if ctx:response ctx:response:status null)
@@ -1512,11 +1793,32 @@
               (= family-state:afterSettle 1)
               (= family-state:afterSwap 1)
               (= family-state:finallySwap 1))) true))
+        (bind restored-special-case-id (response-case-id action))
+        (bind special-restored (if (special-case-ids:includes restored-special-case-id)
+          (do
+            (bind special-state (special-states:get restored-special-case-id))
+            (bind special-button special-state:button)
+            (bind special-target special-state:target)
+            (bind special-cleanup-count (if (= restored-special-case-id "outer-sync") 1 0))
+            (bind special-settle-count (if (= restored-special-case-id "outer-sync") 1 0))
+            (and (= element special-button) special-button:isConnected (not special-button:disabled)
+              (not (special-button:classList:contains htmx:config:requestClass))
+              (not (self-indicator:classList:contains htmx:config:requestClass))
+              (not special-state:button:disabled) special-target:isConnected
+              (not (special-state:button:classList:contains htmx:config:requestClass))
+              (not (self-indicator:classList:contains htmx:config:requestClass))
+              (special-final-dom-ok? restored-special-case-id special-state)
+              (= special-state:cleanupBefore special-cleanup-count)
+              (= special-state:cleanupAfter special-cleanup-count)
+              (= special-state:beforeSettle special-settle-count)
+              (= special-state:afterSettle special-settle-count)
+              (= special-state:styleCalls 0) (= special-state:afterSwap 1)
+              (= special-state:finallySwap 1))) true))
         (record "post-finally-restoration" (obj :action action :sourceId element:id
           :sourceDisabled element:disabled
           :requestClassPresent (if (element:classList:contains htmx:config:requestClass) true false)
           :domFinallyValidated self-dom-finalized :deleteRestored delete-restored
-          :responseFamilyRestored family-restored))
+          :responseFamilyRestored family-restored :responseSpecialRestored special-restored))
         (if (action:includes "/response/self-outerhtml?")
           (do
             (if (not self-restored)
@@ -1540,8 +1842,15 @@
               :buttonIdentity true :buttonDisabled false :buttonRequestClass false
               :indicatorRequestClass false)))
           null)
+        (if (special-case-ids:includes restored-special-case-id)
+          (if (not special-restored)
+            (fail (template "response special requester/indicator did not restore: " restored-special-case-id))
+            (record "response-special-resources-restored" (obj :case restored-special-case-id
+              :buttonIdentity true :buttonDisabled false :buttonRequestClass false
+              :indicatorRequestClass false)))
+          null)
         (if (or element:disabled (element:classList:contains htmx:config:requestClass)
-          (not self-restored) (not delete-restored) (not family-restored))
+          (not self-restored) (not delete-restored) (not family-restored) (not special-restored))
           (fail (template "controls not restored after " action))
           (if case-id (queue-stage-ack case-id "restored") null))) 0)
       (if case-id (queue-stage-ack case-id "finally") null)
@@ -1930,6 +2239,98 @@
         (reset! family-registration-ready true)))
     null)
 
+  (func capture-special-registration
+    :returns :void
+    :body
+    (if (express special-registration-ready) null
+      (do
+        (for-of special-case-id special-case-ids
+          (bind special-state (special-states:get special-case-id))
+          (bind special-child special-state:child)
+          (bind special-raw special-child:_htmx)
+          (bind listeners (if special-raw special-raw:listeners null))
+          (bind matching-listener (cell null))
+          (bind matching-count (cell 0))
+          (if (Array:isArray listeners)
+            (for-of listener listeners
+              (if (and (= listener:fromElt special-child) (= listener:eventName "response-probe")
+                (= (typeof listener:handler) "function"))
+                (do
+                  (swap! matching-count (fn (:number count) (+ count 1)))
+                  (reset! matching-listener listener))
+                null))
+            null)
+          (bind listener-record (express matching-listener))
+          (if (or (not special-state:button:disabled) (not special-state:parent:isConnected)
+            (not special-state:target:isConnected) (!= special-state:target:parentElement special-state:parent)
+            (!= special-child:parentElement special-state:target) (not special-child:isConnected)
+            (not special-raw) (not (special-child:hasAttribute "data-htmx-powered"))
+            (!= (express matching-count) 1) (not listener-record)
+            (!= listener-record:fromElt special-child) (!= listener-record:eventName "response-probe")
+            (!= (typeof listener-record:handler) "function"))
+            (throw (new Error (template "body-process did not retain one powered listener for " special-case-id)))
+            null)
+          (set! special-state:raw special-raw)
+          (set! special-state:listener listener-record)
+          (record "response-special-registration" (obj :case special-case-id
+            :targetId special-state:target:id :childId special-child:id :rawRetained true
+            :powered true :listenerCount (express matching-count)
+            :listenerSourceId listener-record:fromElt:id :listenerEvent listener-record:eventName)))
+        (reset! special-registration-ready true)))
+    null)
+
+  (func special-final-dom-ok?
+    :args (:string case-id :any state)
+    :returns :boolean
+    :body
+    (bind special-parent state:parent)
+    (bind special-before state:before)
+    (bind special-after state:after)
+    (bind special-target state:target)
+    (bind special-child state:child)
+    (bind special-button state:button)
+    (bind special-outside state:outside)
+    (bind special-fragment state:fragment)
+    (bind special-wrapper state:wrapper)
+    (bind special-result state:result)
+    (bind special-raw state:raw)
+    (bind special-listener state:listener)
+    (bind first-parent-child (get special-parent:children 0))
+    (bind second-parent-child (get special-parent:children 1))
+    (bind third-parent-child (get special-parent:children 2))
+    (and special-parent:isConnected special-target:isConnected special-button:isConnected
+      special-outside:isConnected (= special-target:parentElement special-parent)
+      (= first-parent-child special-before) (= second-parent-child special-target)
+      (= third-parent-child special-after) (= special-before:textContent state:beforeText)
+      (= special-after:textContent state:afterText) (= special-outside:textContent state:outsideText)
+      (if (= case-id "outer-sync")
+        (and (= special-target:id "outer-sync-target")
+          (special-target:classList:contains "outer-sync-new")
+          (= (special-target:getAttribute "data-new") "incoming")
+          (= (special-target:getAttribute "data-old") null)
+          (= special-target:children:length 1) (= (get special-target:children 0) special-result)
+          (= special-target:textContent "outer-sync-body")
+          (not special-child:isConnected) (= special-child:parentElement null)
+          (= special-child:_htmx special-raw) (not (special-child:hasAttribute "data-htmx-powered"))
+          (not special-wrapper:isConnected) (= special-wrapper:children:length 0)
+          (= special-wrapper:parentNode special-fragment) (= special-fragment:childNodes:length 1)
+          (= (get special-fragment:childNodes 0) special-wrapper)
+          special-result:isConnected (= special-result:parentElement special-target)
+          (= (document:getElementById "outer-sync-target") special-target)
+          (= (document:getElementById "outer-sync-result") special-result)
+          (= (document:getElementById "outer-sync-child") null))
+        (and (= case-id "swap-none") (= special-target:className state:targetClass)
+          (= (special-target:getAttribute "data-keep") state:targetKeep)
+          (= (special-target:getAttribute "data-old") state:targetOldData)
+          (= special-target:textContent state:targetText)
+          (= special-target:children:length 1) (= (get special-target:children 0) special-child)
+          special-child:isConnected (= special-child:parentElement special-target)
+          (= special-child:_htmx special-raw) (special-child:hasAttribute "data-htmx-powered")
+          (not special-result:isConnected) (= special-result:parentNode special-fragment)
+          (= special-fragment:childNodes:length 1) (= (get special-fragment:childNodes 0) special-result)
+          (= (document:getElementById "swap-none-target") special-target)
+          (= (document:getElementById "swap-none-result") null)))))
+
   (func refresh-ready
     :returns :void
     :body
@@ -1939,6 +2340,7 @@
       (do
         (capture-delete-registration)
         (capture-family-registration)
+        (capture-special-registration)
         (set! registry-button:disabled false)
         (set! helper-button:disabled false))
       null)
@@ -1965,6 +2367,9 @@
           (bind family-state (family-states:get family-case-id))
           (bind family-button family-state:button)
           (set! family-button:disabled false))
+        (for-of special-case-id special-case-ids
+          (bind special-state (special-states:get special-case-id))
+          (set! special-state:button:disabled false))
         (record "controls-enabled" (obj :bodyProcessCount (express after-process-count)
           :priorGlobalPresent response-prestate:priorGlobalPresent
           :userAgent response-prestate:userAgent :visibility response-prestate:visibility)))
@@ -1975,7 +2380,8 @@
   (for-of button #a(header-button mutable-button exact-button pattern-button noswap-button
     exact-noswap-button status-203-button status-204-button reserved-button
     raw-trigger-button comma-trigger-button completed-button detached-button custom-button self-button delete-button
-    place-before-button place-prepend-button place-append-button place-after-button text-content-button)
+    place-before-button place-prepend-button place-append-button place-after-button text-content-button
+    (document:getElementById "outer-sync-action") (document:getElementById "swap-none-action"))
     (button:addEventListener "click" (fn (:any event)
       (record "native-control-click" (obj :id button:id
         :sourceIdentity (= event:currentTarget button)
@@ -2002,6 +2408,9 @@
     (bind family-state (family-states:get family-case-id))
     (bind family-button family-state:button)
     (set! family-button:dataset:caseId family-case-id))
+  (for-of special-case-id special-case-ids
+    (bind special-state (special-states:get special-case-id))
+    (set! special-state:button:dataset:caseId special-case-id))
 
   (if (not (and response-prestate:capturedBeforeRuntime
       (= response-prestate:userAgent navigator:userAgent)

@@ -354,16 +354,20 @@
     "<span id=\"place-append-result\">place-append-body</span>"))
   (await (run-response-family-case "place-after" "place-after-action" "place-after-target"
     "<span id=\"place-after-result\">place-after-body</span>"))
+  (await (run-response-family-case "outer-sync" "outer-sync-action" "outer-sync-target"
+    "<div id=\"outer-sync-target\" class=\"outer-sync-new\" data-new=\"incoming\"><span id=\"outer-sync-result\">outer-sync-body</span></div>"))
+  (await (run-response-family-case "swap-none" "swap-none-action" "swap-none-target"
+    "<span id=\"swap-none-result\">none-response-body</span>"))
   (bind family-final-receipts-result (await (request-json "/receipts" null)))
   (bind family-final-receipts family-final-receipts-result:body)
-  (assert (and family-final-receipts-result:response:ok (= family-final-receipts:attempts:length 26)
-    (= family-final-receipts:applicationArrivals:length 26)
-    (= family-final-receipts:controlAttempts:length 33)
-    (= family-final-receipts:acknowledgements:length 33)
-    (= family-final-receipts:acceptedAcks:length 24)
+  (assert (and family-final-receipts-result:response:ok (= family-final-receipts:attempts:length 32)
+    (= family-final-receipts:applicationArrivals:length 32)
+    (= family-final-receipts:controlAttempts:length 39)
+    (= family-final-receipts:acknowledgements:length 39)
+    (= family-final-receipts:acceptedAcks:length 30)
     (= family-final-receipts:serverErrors:length 0))
-    "placement/textContent family did not preserve prior cutoffs and add five application/ACK chains")
-  (results:push (obj :control "placement-and-textContent-final-cutoff"
+    "response insertion family did not preserve prior cutoffs and add seven application/ACK chains")
+  (results:push (obj :control "response-insertion-family-final-cutoff"
     :applicationAttempts family-final-receipts:attempts:length
     :applicationArrivals family-final-receipts:applicationArrivals:length
     :controlAttempts family-final-receipts:controlAttempts:length
