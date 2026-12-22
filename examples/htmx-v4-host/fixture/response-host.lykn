@@ -29,6 +29,33 @@
   (bind self-secondary-target (document:getElementById "self-secondary-target"))
   (bind self-button (document:getElementById "self-outerhtml"))
   (bind self-indicator (document:getElementById "indicator"))
+  (bind delete-parent (document:getElementById "delete-parent"))
+  (bind delete-before (document:getElementById "delete-before"))
+  (bind delete-after (document:getElementById "delete-after"))
+  (bind delete-target (document:getElementById "delete-target"))
+  (bind delete-child (document:getElementById "delete-child"))
+  (bind delete-outside (document:getElementById "delete-outside"))
+  (bind delete-button (document:getElementById "delete-action"))
+  (bind delete-before-text delete-before:textContent)
+  (bind delete-after-text delete-after:textContent)
+  (bind delete-target-text delete-target:textContent)
+  (bind delete-child-text delete-child:textContent)
+  (bind delete-outside-text delete-outside:textContent)
+  (bind delete-button-text delete-button:textContent)
+  (bind delete-parent-text delete-parent:textContent)
+  (bind delete-context (cell null))
+  (bind delete-raw (cell null))
+  (bind delete-listener (cell null))
+  (bind delete-task (cell null))
+  (bind delete-before-count (cell 0))
+  (bind delete-after-count (cell 0))
+  (bind delete-registration-ready (cell false))
+  (bind delete-cleanup-order (array))
+  (bind delete-settle-before-count (cell 0))
+  (bind delete-settle-after-count (cell 0))
+  (bind delete-style-call-count (cell 0))
+  (bind delete-after-swap-count (cell 0))
+  (bind delete-finally-swap-count (cell 0))
   (bind self-before-text self-before:textContent)
   (bind self-after-text self-after:textContent)
   (bind self-outside-text self-outside:textContent)
@@ -174,6 +201,7 @@
     (set! detached-button:disabled true)
     (set! custom-button:disabled true)
     (set! self-button:disabled true)
+    (set! delete-button:disabled true)
     (record "failure" (obj :message message))
     null)
 
@@ -195,8 +223,9 @@
                           (if (action:includes "/response/completed?") "completed"
                             (if (action:includes "/response/detached?") "detached"
                                 (if (action:includes "/response/self-outerhtml?") "self-outerhtml"
-                                  (if (action:includes "/response/custom?") "custom"
-                                    (if (action:includes "/response/returned?") "returned" null)))))))))))))))))
+                                  (if (action:includes "/response/delete-cleanup?") "delete-cleanup"
+                                    (if (action:includes "/response/custom?") "custom"
+                                      (if (action:includes "/response/returned?") "returned" null))))))))))))))))))
 
   (func observe-self-phase
     :args (:string phase :any element :any detail)
@@ -367,6 +396,11 @@
       (observe-self-phase "before-response" element detail)
       null)
     :handle_swap (fn (:any style :any target :any fragment :any spec)
+      (if (and (= target delete-target) (= style "delete"))
+        (do
+          (swap! delete-style-call-count (fn (:number count) (+ count 1)))
+          (record "delete-style-handler" (obj :owner "response-first" :targetId target:id :accepted false)))
+        null)
       (if (= target reserved-target)
         (swap! reserved-style-target-calls (fn (:number count) (+ count 1))) null)
       (record "extension-swap-style" (obj :owner "response-first" :style style :targetId target:id))
@@ -417,6 +451,11 @@
         :parentId detail:parent:id))
       null)
     :handle_swap (fn (:any style :any target :any fragment :any spec)
+      (if (and (= target delete-target) (= style "delete"))
+        (do
+          (swap! delete-style-call-count (fn (:number count) (+ count 1)))
+          (record "delete-style-handler" (obj :owner "response-second" :targetId target:id :accepted false)))
+        null)
       (if (= target reserved-target)
         (swap! reserved-style-target-calls (fn (:number count) (+ count 1))) null)
       (record "extension-swap-style" (obj :owner "response-second" :style style :targetId target:id))
@@ -443,6 +482,11 @@
       (custom-extension-order:push "custom")
       (canonical-hook "custom" element detail))
     :handle_swap (fn (:any style :any target :any fragment :any spec)
+      (if (and (= target delete-target) (= style "delete"))
+        (do
+          (swap! delete-style-call-count (fn (:number count) (+ count 1)))
+          (record "delete-style-handler" (obj :owner "response-custom" :targetId target:id :accepted false)))
+        null)
       (if (= target reserved-target)
         (swap! reserved-style-target-calls (fn (:number count) (+ count 1))) null)
       (record "extension-swap-style" (obj :owner "response-custom" :style style :targetId target:id))
@@ -461,6 +505,53 @@
       (bind key detail:ctx:request:action)
       (swap-counts:set key (+ (?? (swap-counts:get key) 0) 1))
       (observe-self-phase "before-swap" element detail)
+      (if (key:includes "/response/delete-cleanup?")
+        (do
+          (bind ctx detail:ctx)
+          (bind tasks detail:tasks)
+          (bind task (if (and (Array:isArray tasks) (= tasks:length 1)) (get tasks 0) null))
+          (bind child-state delete-child:_htmx)
+          (bind listeners (if child-state child-state:listeners null))
+          (bind matching-listener (cell null))
+          (bind matching-count (cell 0))
+          (if (Array:isArray listeners)
+            (for-of listener listeners
+              (if (and (= listener:fromElt delete-child) (= listener:eventName "delete-probe")
+                (= (typeof listener:handler) "function"))
+                (do
+                  (swap! matching-count (fn (:number count) (+ count 1)))
+                  (reset! matching-listener listener))
+                null))
+            null)
+          (bind listener-record (express matching-listener))
+          (if (or (!= element delete-button) (!= ctx:sourceElement delete-button)
+            (!= ctx:target delete-target) (not delete-button:isConnected)
+            (not delete-target:isConnected) (!= delete-target:parentElement delete-parent)
+            (!= delete-child:parentElement delete-target) (not delete-child:isConnected)
+            (not child-state) (not (delete-child:hasAttribute "data-htmx-powered"))
+            (!= (express matching-count) 1) (not (express matching-listener))
+            (!= listener-record:fromElt delete-child)
+            (!= listener-record:eventName "delete-probe")
+            (!= (typeof listener-record:handler) "function")
+            (not (express delete-registration-ready))
+            (!= child-state (express delete-raw))
+            (!= listener-record (express delete-listener))
+            (!= tasks:length 1) (!= task:type "main")
+            (not (instanceof task:fragment DocumentFragment))
+            (!= task:target delete-target)
+            (!= task:swapSpec:style "delete") (!= task:swapSpec:swapEmpty false)
+            (!= task:fragment:childNodes:length 0))
+            (throw (new Error "delete-cleanup did not observe its powered compound listener and one empty delete task"))
+            null)
+          (reset! delete-context ctx)
+          (reset! delete-task task)
+          (record "delete-before-swap" (obj :taskCount tasks:length
+            :taskTargetId task:target:id :style task:swapSpec:style
+            :swapEmpty task:swapSpec:swapEmpty :fragmentChildren task:fragment:childNodes:length
+            :poweredChildId delete-child:id :rawStateRetained true
+            :listenerCount (express matching-count) :listenerSourceId delete-child:id
+            :listenerEvent listener-record:eventName :listenerCallable true)))
+        null)
       (if (key:includes "/response/self-outerhtml?")
         (do
           (bind ctx detail:ctx)
@@ -518,6 +609,15 @@
     :htmx_after_swap (fn (:any element :any detail)
       (observe-self-phase "after-swap" element detail)
       (bind action detail:ctx:request:action)
+      (if (action:includes "/response/delete-cleanup?")
+        (do
+          (swap! delete-after-swap-count (fn (:number count) (+ count 1)))
+          (if (or (!= (express delete-after-swap-count) 1)
+            (!= detail:ctx:target delete-target) (!= detail:ctx:sourceElement delete-button)
+            delete-target:isConnected delete-child:isConnected)
+            (throw (new Error "delete-cleanup after-swap did not preserve the detached target/source identity"))
+            null))
+        null)
       (if (action:includes "/response/self-outerhtml?")
         (do
           (swap! self-after-swap-count (fn (:number count) (+ count 1)))
@@ -534,6 +634,35 @@
         :swap detail:ctx:swap :select detail:ctx:select))
       null)
     :htmx_before_cleanup (fn (:any element :any detail)
+      (if (= element delete-child)
+        (do
+          (bind ctx (express delete-context))
+          (bind disabled-elements ctx:disabledElements)
+          (bind indicators ctx:indicators)
+          (bind source-disabled (disabled-elements:includes delete-button))
+          (bind indicator-owned (indicators:includes self-indicator))
+          (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+          (bind listener-record (express delete-listener))
+          (swap! delete-before-count (fn (:number count) (+ count 1)))
+          (delete-cleanup-order:push "before")
+          (if (or (not ctx) (!= ctx (express delete-context))
+            (!= element delete-child) (!= element:_htmx (express delete-raw))
+            (!= listener-record:fromElt delete-child)
+            (!= listener-record:eventName "delete-probe")
+            (!= (typeof listener-record:handler) "function")
+            (not element:isConnected) (!= element:parentElement delete-target)
+            (not delete-target:isConnected) (!= delete-target:parentElement delete-parent)
+            (not (element:hasAttribute "data-htmx-powered"))
+            (!= (express delete-before-count) 1) (!= delete-cleanup-order:length 1)
+            (!= (get delete-cleanup-order 0) "before")
+            (not delete-button:disabled) (not source-disabled) (not indicator-owned) (not indicator-active))
+            (throw (new Error "delete-cleanup before-cleanup lost the powered child, raw listener, or held resources"))
+            null)
+          (record "delete-before-cleanup" (obj :elementId element:id :rawIdentity true
+            :connected element:isConnected :powered true :sourceDisabled true
+            :sourceInDisabledElements source-disabled :indicatorInIndicators indicator-owned
+            :indicatorRequestClass indicator-active)))
+        null)
       (if (= element self-button)
         (do
           (bind ctx (express self-context))
@@ -557,6 +686,35 @@
         null)
       null)
     :htmx_after_cleanup (fn (:any element :any detail)
+      (if (= element delete-child)
+        (do
+          (bind ctx (express delete-context))
+          (bind disabled-elements ctx:disabledElements)
+          (bind indicators ctx:indicators)
+          (bind source-disabled (disabled-elements:includes delete-button))
+          (bind indicator-owned (indicators:includes self-indicator))
+          (bind indicator-active (self-indicator:classList:contains htmx:config:requestClass))
+          (bind listener-record (express delete-listener))
+          (swap! delete-after-count (fn (:number count) (+ count 1)))
+          (delete-cleanup-order:push "after")
+          (if (or (not ctx) (!= ctx (express delete-context))
+            (!= element delete-child) (!= element:_htmx (express delete-raw))
+            (!= listener-record:fromElt delete-child)
+            (!= listener-record:eventName "delete-probe")
+            (!= (typeof listener-record:handler) "function")
+            (not element:isConnected) (!= element:parentElement delete-target)
+            (not delete-target:isConnected) (!= delete-target:parentElement delete-parent)
+            (element:hasAttribute "data-htmx-powered")
+            (!= (express delete-after-count) 1) (!= delete-cleanup-order:length 2)
+            (!= (get delete-cleanup-order 0) "before") (!= (get delete-cleanup-order 1) "after")
+            (not delete-button:disabled) (not source-disabled) (not indicator-owned) (not indicator-active))
+            (throw (new Error "delete-cleanup after-cleanup lost raw identity, marker removal, or held resources"))
+            null)
+          (record "delete-after-cleanup" (obj :elementId element:id :rawIdentity true
+            :connected element:isConnected :powered false :sourceDisabled true
+            :sourceInDisabledElements source-disabled :indicatorInIndicators indicator-owned
+            :indicatorRequestClass indicator-active)))
+        null)
       (if (= element self-button)
         (do
           (bind ctx (express self-context))
@@ -582,6 +740,15 @@
     :htmx_finally_swap (fn (:any element :any detail)
       (bind action detail:ctx:request:action)
       (observe-self-phase "finally-swap" element detail)
+      (if (action:includes "/response/delete-cleanup?")
+        (do
+          (swap! delete-finally-swap-count (fn (:number count) (+ count 1)))
+          (if (or (!= (express delete-finally-swap-count) 1)
+            (!= detail:ctx:target delete-target) (!= detail:ctx:sourceElement delete-button)
+            delete-target:isConnected delete-child:isConnected)
+            (throw (new Error "delete-cleanup finally-swap did not retain its removed target/source"))
+            null))
+        null)
       (if (action:includes "/response/self-outerhtml?")
         (do
           (swap! self-finally-swap-count (fn (:number count) (+ count 1)))
@@ -618,6 +785,11 @@
             :targetIdentity (= element task:target) :contentCount content:length
             :contentIdentity (= (get content 0) expected-node) :settleTaskCount detail:settleTasks:length)))
         null)
+      (if (or (= element delete-target) (= task (express delete-task)))
+        (do
+          (swap! delete-settle-before-count (fn (:number count) (+ count 1)))
+          (record "delete-unexpected-before-settle" (obj :targetId element:id)))
+        null)
       null)
     :htmx_after_settle (fn (:any element :any detail)
       (bind task detail:task)
@@ -647,6 +819,11 @@
           (bind returned (express returned-button))
           (record "returned-node-settled" (obj :sameIdentity true :tag returned:tagName
             :connected returned:isConnected)))
+        null)
+      (if (or (= element delete-target) (= task (express delete-task)))
+        (do
+          (swap! delete-settle-after-count (fn (:number count) (+ count 1)))
+          (record "delete-unexpected-after-settle" (obj :targetId element:id)))
         null)
       null)
     :htmx_finally_request (fn (:any element :any detail)
@@ -836,6 +1013,65 @@
               :caseResponseErrorCount case-error-count
               :caseHtmxErrorCount case-hx-error-count))))
         null)
+      (if (action:includes "/response/delete-cleanup?")
+        (do
+          (bind saved-child-raw (express delete-raw))
+          (bind saved-listener (express delete-listener))
+          (bind saved-context (express delete-context))
+          (if (or (!= element delete-button) (!= ctx saved-context)
+            (!= ctx:request:action action) (!= ctx:target delete-target)
+            (!= ctx:sourceElement delete-button) (not delete-button:isConnected)
+            (!= ctx:response:raw:status 200) (!= ctx:response:status 200)
+            (!= ctx:status "swapped") (!= ctx:text "")
+            (!= ctx:request:body null)
+            delete-target:isConnected delete-child:isConnected
+            (!= (document:getElementById "delete-target") null)
+            (!= (document:getElementById "delete-child") null)
+            (!= delete-child:parentElement delete-target)
+            (!= delete-child:_htmx saved-child-raw)
+            (delete-child:hasAttribute "data-htmx-powered")
+            (!= saved-listener:fromElt delete-child)
+            (!= saved-listener:eventName "delete-probe")
+            (!= (typeof saved-listener:handler) "function")
+            (not delete-parent:isConnected) (!= delete-parent:children:length 2)
+            (!= (get delete-parent:children 0) delete-before)
+            (!= (get delete-parent:children 1) delete-after)
+            (!= delete-before:nextElementSibling delete-after)
+            (!= delete-after:previousElementSibling delete-before)
+            (!= (document:getElementById "delete-before") delete-before)
+            (!= (document:getElementById "delete-after") delete-after)
+            (not delete-outside:isConnected)
+            (!= delete-before:textContent delete-before-text)
+            (!= delete-after:textContent delete-after-text)
+            (!= delete-target:textContent delete-target-text)
+            (!= delete-child:textContent delete-child-text)
+            (!= delete-outside:textContent delete-outside-text)
+            (!= delete-button:textContent delete-button-text)
+            (!= delete-parent-text (template delete-before-text delete-target-text delete-after-text))
+            (!= delete-parent:textContent (template delete-before-text delete-after-text))
+            (!= (express delete-before-count) 1) (!= (express delete-after-count) 1)
+            (!= delete-cleanup-order:length 2)
+            (!= (get delete-cleanup-order 0) "before") (!= (get delete-cleanup-order 1) "after")
+            (!= (express delete-settle-before-count) 0) (!= (express delete-settle-after-count) 0)
+            (!= (express delete-style-call-count) 0)
+            (!= (?? (swap-counts:get action) 0) 1)
+            (!= (?? (finally-swap-counts:get action) 0) 1)
+            (!= (express delete-after-swap-count) 1)
+            (!= (express delete-finally-swap-count) 1)
+            (!= (?? (finally-counts:get action) 0) 1)
+            (!= case-error-count 0) (!= case-hx-error-count 0))
+            (throw (new Error "delete-cleanup final response, cleanup order, retained refs, detached DOM, or no-settle oracle missed"))
+            null)
+          (record "delete-final-request" (obj :requestFinalCount 1 :rawStatus 200
+            :status "swapped" :textEmpty true :originalTargetDetached true
+            :childDetached true :childUnpowered true :childRawRetained true
+            :listenerSourceId delete-child:id :listenerEvent "delete-probe"
+            :parentAndSiblingsPreserved true :outsideSourceConnected true
+            :cleanupOrder #a("before" "after") :beforeSettle 0 :afterSettle 0
+            :deleteStyleHandlerCalls (express delete-style-call-count) :deleteStyleAccepted false
+            :swapCount 1 :finallySwapCount 1 :caseResponseErrorCount case-error-count
+            :caseHtmxErrorCount case-hx-error-count)))
+        null)
       (record "finally-request" (obj :action action :status ctx:status
         :rawStatus (if ctx:response ctx:response:raw:status null)
         :mutableStatus (if ctx:response ctx:response:status null)
@@ -858,10 +1094,21 @@
             (= element self-button) (not element:disabled)
             (not (element:classList:contains htmx:config:requestClass))
             (not (self-indicator:classList:contains htmx:config:requestClass))) true))
+        (bind delete-restored (if (action:includes "/response/delete-cleanup?")
+          (and (= element delete-button) element:isConnected (not element:disabled)
+            (not (element:classList:contains htmx:config:requestClass))
+            (not (self-indicator:classList:contains htmx:config:requestClass))
+            (express delete-registration-ready)
+            (not delete-target:isConnected) (not delete-child:isConnected)
+            (= (document:getElementById "delete-target") null)
+            (= (document:getElementById "delete-child") null)
+            (= (express delete-before-count) 1) (= (express delete-after-count) 1)
+            (= delete-cleanup-order:length 2)
+            (= (get delete-cleanup-order 0) "before") (= (get delete-cleanup-order 1) "after")) true))
         (record "post-finally-restoration" (obj :action action :sourceId element:id
           :sourceDisabled element:disabled
           :requestClassPresent (if (element:classList:contains htmx:config:requestClass) true false)
-          :domFinallyValidated self-dom-finalized))
+          :domFinallyValidated self-dom-finalized :deleteRestored delete-restored))
         (if (action:includes "/response/self-outerhtml?")
           (do
             (if (not self-restored)
@@ -871,8 +1118,15 @@
                 :indicatorRequestClass false :domFinallyEndpointIsDocument
                 (express self-finally-request-dom-observed)))))
           null)
+        (if (action:includes "/response/delete-cleanup?")
+          (if (not delete-restored)
+            (fail "delete-cleanup did not restore the original button/indicator after target removal")
+            (record "delete-resources-restored" (obj :buttonIdentity true
+              :buttonDisabled false :buttonRequestClass false :indicatorRequestClass false
+              :targetDetached true :childDetached true :cleanupPair true)))
+          null)
         (if (or element:disabled (element:classList:contains htmx:config:requestClass)
-          (not self-restored))
+          (not self-restored) (not delete-restored))
           (fail (template "controls not restored after " action))
           (if case-id (queue-stage-ack case-id "restored") null))) 0)
       (if case-id (queue-stage-ack case-id "finally") null)
@@ -1179,6 +1433,43 @@
         (refresh-ready)
         null))))
 
+  (func capture-delete-registration
+    :returns :void
+    :body
+    (if (express delete-registration-ready) null
+      (do
+        (bind child-state delete-child:_htmx)
+        (bind listeners (if child-state child-state:listeners null))
+        (bind matching-listener (cell null))
+        (bind matching-count (cell 0))
+        (if (Array:isArray listeners)
+          (for-of listener listeners
+            (if (and (= listener:fromElt delete-child) (= listener:eventName "delete-probe")
+              (= (typeof listener:handler) "function"))
+              (do
+                (swap! matching-count (fn (:number count) (+ count 1)))
+                (reset! matching-listener listener))
+              null))
+          null)
+        (bind listener-record (express matching-listener))
+        (if (or (not child-state) (not delete-child:isConnected)
+          (!= delete-child:parentElement delete-target)
+          (not (delete-child:hasAttribute "data-htmx-powered"))
+          (!= (express matching-count) 1) (not listener-record)
+          (!= listener-record:fromElt delete-child) (!= listener-record:eventName "delete-probe")
+          (!= (typeof listener-record:handler) "function") (not delete-button:disabled))
+          (throw (new Error "body-process join did not power exactly one live delete-probe compound listener"))
+          null)
+        (reset! delete-raw child-state)
+        (reset! delete-listener listener-record)
+        (reset! delete-registration-ready true)
+        (record "delete-registration-ready" (obj :childId delete-child:id
+          :rawIdentityRetained true :powered true :listenerCount (express matching-count)
+          :listenerSourceId listener-record:fromElt:id :listenerEvent listener-record:eventName
+          :listenerCallable true :nativeAddEventListenerLinked true)))
+      null)
+    null)
+
   (func refresh-ready
     :returns :void
     :body
@@ -1186,6 +1477,7 @@
     (bind ready (and processed (express registry-complete) (express helper-complete)))
     (if processed
       (do
+        (capture-delete-registration)
         (set! registry-button:disabled false)
         (set! helper-button:disabled false))
       null)
@@ -1207,6 +1499,7 @@
         (set! detached-button:disabled false)
         (set! custom-button:disabled false)
         (set! self-button:disabled false)
+        (set! delete-button:disabled false)
         (record "controls-enabled" (obj :bodyProcessCount (express after-process-count)
           :priorGlobalPresent response-prestate:priorGlobalPresent
           :userAgent response-prestate:userAgent :visibility response-prestate:visibility)))
@@ -1216,7 +1509,7 @@
 
   (for-of button #a(header-button mutable-button exact-button pattern-button noswap-button
     exact-noswap-button status-203-button status-204-button reserved-button
-    raw-trigger-button comma-trigger-button completed-button detached-button custom-button self-button)
+    raw-trigger-button comma-trigger-button completed-button detached-button custom-button self-button delete-button)
     (button:addEventListener "click" (fn (:any event)
       (record "native-control-click" (obj :id button:id
         :sourceIdentity (= event:currentTarget button)
@@ -1238,6 +1531,7 @@
   (set! detached-button:dataset:caseId "detached")
   (set! custom-button:dataset:caseId "custom")
   (set! self-button:dataset:caseId "self-outerhtml")
+  (set! delete-button:dataset:caseId "delete-cleanup")
 
   (if (not (and response-prestate:capturedBeforeRuntime
       (= response-prestate:userAgent navigator:userAgent)

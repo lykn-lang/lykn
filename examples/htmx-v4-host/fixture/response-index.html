@@ -54,6 +54,9 @@
     <div id="self-parent"><span id="self-before">self-before-original</span><button id="self-outerhtml" type="button" hx-get="/response/self-outerhtml?runId=__RUN_ID__" hx-target="this" hx-swap="outerHTML" hx-indicator="#indicator" hx-disable="this" disabled>Replace this source and run the secondary task</button><span id="self-after">self-after-original</span></div>
     <div id="self-outside">self-outside-original</div>
     <div id="self-secondary-target">secondary-original</div>
+    <div id="delete-parent"><span id="delete-before">delete-before-original</span><div id="delete-target">delete-target-original <span id="delete-child" hx-on="delete-probe -> null">delete-child-original</span></div><span id="delete-after">delete-after-original</span></div>
+    <div id="delete-outside">delete-outside-original</div>
+    <button id="delete-action" type="button" hx-get="/response/delete-cleanup?runId=__RUN_ID__" hx-target="#delete-target" hx-swap="delete swapEmpty:false" hx-indicator="#indicator" hx-disable="this" disabled>Delete powered target</button>
     <button id="status-raw-trigger" type="button" hx-get="/response/status-raw-trigger?runId=__RUN_ID__" hx-target="#raw-trigger-target" hx-swap="innerHTML" disabled>Raw HX-Trigger</button>
     <div id="raw-trigger-target">raw-trigger-original</div>
     <button id="status-comma-trigger" type="button" hx-get="/response/status-comma-trigger?runId=__RUN_ID__" hx-target="#comma-trigger-target" hx-swap="innerHTML" disabled>Comma HX-Trigger</button>

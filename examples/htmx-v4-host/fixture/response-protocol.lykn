@@ -233,6 +233,66 @@
     :controlAttempts final-receipts:controlAttempts:length
     :ackAttempts final-receipts:acknowledgements:length
     :acceptedAcks final-receipts:acceptedAcks:length))
+  (bind delete-wrong-target (await (globalThis:fetch
+    (template base-url "/response/delete-cleanup?runId=response")
+    (obj :method "GET" :headers (app-headers "button#delete-action"
+      "div#delete-before" "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (assert (= delete-wrong-target:status 422)
+    "delete-cleanup accepted a wrong HX-Target")
+  (bind delete-wrong-source (await (globalThis:fetch
+    (template base-url "/response/delete-cleanup?runId=response")
+    (obj :method "GET" :headers (app-headers "button#wrong-delete-source"
+      "div#delete-target" "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (assert (= delete-wrong-source:status 422)
+    "delete-cleanup accepted a wrong HX-Source")
+  (bind delete-valid (await (globalThis:fetch
+    (template base-url "/response/delete-cleanup?runId=response")
+    (obj :method "GET" :headers (app-headers "button#delete-action"
+      "div#delete-target" "partial" current-url)
+      :signal (AbortSignal:timeout 3000)))))
+  (bind delete-body (await (delete-valid:text)))
+  (assert (and (= delete-valid:status 200) (= delete-body ""))
+    "delete-cleanup did not return the exact empty HTTP 200 body")
+  (bind delete-after-request (await (ack "response" "delete-cleanup" "after-request"
+    "after-request" "text/plain;charset=UTF-8"
+    "case=delete-cleanup&stage=after-request" "POST")))
+  (assert (and (= delete-after-request:response:status 200)
+    delete-after-request:body:accepted (= delete-after-request:body:sequence 0))
+    "delete-cleanup after-request ACK did not match sequence zero")
+  (bind delete-finally (await (ack "response" "delete-cleanup" "finally"
+    "finally" "text/plain;charset=UTF-8"
+    "case=delete-cleanup&stage=finally" "POST")))
+  (assert (and (= delete-finally:response:status 200)
+    delete-finally:body:accepted (= delete-finally:body:sequence 1))
+    "delete-cleanup finally ACK did not match sequence one")
+  (bind delete-restored (await (ack "response" "delete-cleanup" "restored"
+    "restored" "text/plain;charset=UTF-8"
+    "case=delete-cleanup&stage=restored" "POST")))
+  (assert (and (= delete-restored:response:status 200)
+    delete-restored:body:accepted (= delete-restored:body:sequence 2))
+    "delete-cleanup restored ACK did not match sequence two")
+  (bind delete-receipts-result (await (request-json "/receipts" null)))
+  (bind delete-receipts delete-receipts-result:body)
+  (assert (and delete-receipts-result:response:ok (= delete-receipts:attempts:length 11)
+    (= delete-receipts:applicationArrivals:length 11)
+    (= delete-receipts:controlAttempts:length 18)
+    (= delete-receipts:acknowledgements:length 18)
+    (= delete-receipts:acceptedAcks:length 9))
+    "delete-cleanup deltas did not preserve prior cutoffs and add three app/ACK requests")
+  (results:push (obj :control "delete-cleanup-application-and-ack-chain"
+    :wrongTarget delete-wrong-target:status :wrongSource delete-wrong-source:status
+    :validStatus delete-valid:status :body delete-body
+    :ackStatuses #a(delete-after-request:response:status delete-finally:response:status
+      delete-restored:response:status)
+    :ackSequences #a(delete-after-request:body:sequence delete-finally:body:sequence
+      delete-restored:body:sequence)
+    :applicationAttempts delete-receipts:attempts:length
+    :applicationArrivals delete-receipts:applicationArrivals:length
+    :controlAttempts delete-receipts:controlAttempts:length
+    :ackAttempts delete-receipts:acknowledgements:length
+    :acceptedAcks delete-receipts:acceptedAcks:length))
   (globalThis:console:log (JSON:stringify (obj :ok true :results results)))
   null))
 
