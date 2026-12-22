@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 ---
 
@@ -19,7 +19,9 @@ inherited route differences, reconciled provenance and explicit
 context limits. The Operator reviewed the
 [migration priorities](artifacts/migration-priority-review.md) and opened
 [Slice 01](slice01-local-qualified-arms/slice-plan.md) on 2026-12-21.
-Authorization ends at Slice 01.
+The [private Slice 01 close](slice01-local-qualified-arms/closing-report.md)
+records the verified compiler and Book pair. Authorization ends at
+Slice 01. Promotion and Slice 02 retain their gates.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero
@@ -146,7 +148,10 @@ and inspect the rendered lesson and its links in the in-app browser.
    quoted syntax and shadowed form heads. Preserve current restrictions
    on generated declarations and construction wherever their separate
    L2 gate still applies. Measure the official browser bundle at this
-   checkpoint using the unchanged 96 KiB gate.
+   checkpoint with the pinned recipe. The initial 96 KiB gate held
+   Slice 01 at 99,803 bytes. The Operator approved a temporary 98 KiB
+   cap, and the [pinned rerun](slice01-local-qualified-arms/artifacts/browser-size-close.md)
+   passed with 549 bytes of headroom.
 3. **Composition before close:** exercise a complete typed result context
    around a match whose normal arms build the same applied instance.
    Reject a conflicting arm at its use. Replay a guard that fails after
@@ -160,3 +165,11 @@ and inspect the rendered lesson and its links in the in-app browser.
    actual unsupported positions and pinned producer profiles. A budget
    overrun or a proof requiring wider syntax or trust returns to the
    Operator before proceeding.
+
+## Version history
+
+- 1.1 · 2026-12-21. Slice 01 established local qualified arm behavior and
+  surfaced the need for a temporary 98 KiB browser cap. The Operator
+  approved the cap after the first pinned gate failed. Keep the
+  [packaged-size audit](../artifacts/browser-packaged-size-backlog.md)
+  queued and retain the nested pattern, guard and composition scope.

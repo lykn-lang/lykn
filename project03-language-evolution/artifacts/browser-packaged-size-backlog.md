@@ -5,6 +5,11 @@ make room for L2. L1 measured 92,144 bytes under the previous 92,160-byte
 cap. See the [retained dependency audit](../arc12-lexical-type-parameters/artifacts/browser-size-audit-and-plan.md).
 Measure the complete bundle at [the first L2 checkpoint](../arc13-local-parametric-construction/slice01-local-construction/slice-plan.md).
 
+**Updated 2026-12-21.** L3 Slice 01 measured 99,803 gzip bytes with the
+pinned recipe. The Operator approved a temporary 98 KiB cap (100,352
+bytes), and the [close rerun](../arc14-applied-adt-matching/slice01-local-qualified-arms/artifacts/browser-size-close.md)
+passed with 549 bytes of headroom.
+
 First, test one static boundary for the private inspection methods
 that esbuild retains in the browser. Keep the live graph and identity
 probes. If that is insufficient, re-audit shared nominal and export

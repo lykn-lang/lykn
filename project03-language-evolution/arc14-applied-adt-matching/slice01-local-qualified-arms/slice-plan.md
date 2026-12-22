@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 slice: slice01-local-qualified-arms
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 planned-release: null
 ---
 
@@ -19,7 +19,8 @@ Autonomous Mode ends at Slice 01. Use Sol 6.1/high for CDC and independent
 review and Luna 6/high for the native and Public/Book implementation lanes.
 The compiler task branch is `codex/p03-a14-s01-applied-match`. The Book
 task branch is `codex/p03-a14-s01-applied-match-book`. Record evidence on
-local `planning`. The Operator retains promotion and Slice 02 approval.
+local `planning`. The [private close](closing-report.md) records the
+verified pair. The Operator retains promotion and Slice 02 approval.
 
 ## Delivery
 
@@ -53,18 +54,26 @@ Slice 03. Conditional patterns and imported evidence have separate gates.
 Use the actual native check and checked/stripped output, Public strict
 and browser routes with both producer profiles. Replay existing census
 controls and add site-, binding- and effect-sensitive cases. Run the
-official browser size recipe at the first useful result with the
-unchanged 96 KiB cap. Run the compiler gate and targeted Book fences,
-HTML and EPUB builds, and independent review before close.
+official browser size recipe at the first useful result. The initial gate
+used 96 KiB. The Operator approved a temporary 98 KiB cap for the
+[closing rerun](artifacts/browser-size-close.md). The compiler gate,
+targeted Book fences, HTML and EPUB builds, and independent review are
+recorded in the [close](closing-report.md).
 
 ## Assignment history
 
 | Issued | Prompt | Disposition |
 | --- | --- | --- |
 | 2026-12-21 | [cc-prompt.md](cc-prompt.md) | Candidate returned. Independent review reproduced compatibility and soundness regressions. |
-| 2026-12-21 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | Corrective candidate independently verified. Browser size remains a held gate. |
+| 2026-12-21 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | Corrective candidate independently verified. The initial browser size gate held the close. |
+| 2026-12-21 | [cc-prompt-iteration03.md](cc-prompt-iteration03.md) | Approved cap change independently verified. Slice accepted on private branches. |
 
 The [corrective checkpoint](artifacts/corrective-gates.md) preserves the
 first integrated result, independent findings, and held bundle gate.
 The [candidate verification receipt](artifacts/verification-receipt.md)
-records the private commits, final evidence, and outstanding cap.
+records the prior private commits, functional evidence, and initial cap.
+
+## Version history
+
+- 1.1 · 2026-12-21. Recorded the Operator's temporary 98 KiB cap
+  approval and closure after the pinned rerun passed.

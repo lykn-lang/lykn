@@ -1,5 +1,11 @@
 # project03-language-evolution ledger
 
+2026-12-21. [Arc14 Slice 01 private close](arc14-applied-adt-matching/slice01-local-qualified-arms/closing-report.md)
+verifies local qualified applied matches and the paired Book. The
+temporary browser cap is 98 KiB after a pinned rerun at 99,803 bytes.
+The [packaged-size audit](artifacts/browser-packaged-size-backlog.md)
+remains queued. Promotion and Slice 02 require separate authorization.
+
 2026-12-21. [L1/L2 promotion](arc13-local-parametric-construction/artifacts/promotion-receipt.md)
 delivers lexical type parameters and local construction on `release/0.6.x`
 at `c11e41bf`, paired with Book `60da4c0`. L3 keeps a separate scope.
