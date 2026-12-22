@@ -514,19 +514,39 @@ fn collect_surface_deferred_calls(
 
 impl Checker<'_> {
     fn clear_invalidated_facts(&mut self) {
-        self.invalidated_nested_paths
-            .extend(self.nested_binding_sources.values().cloned());
+        let invalidated = self
+            .nested_binding_sources
+            .values()
+            .filter(|(source, path)| {
+                !path.is_empty()
+                    || !self
+                        .facts
+                        .get(source)
+                        .is_some_and(|term| self.is_frozen_owner_instance(term))
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        self.invalidated_nested_paths.extend(invalidated);
         self.clear_facts_preserving_frozen();
     }
 
     fn clear_facts_preserving_frozen(&mut self) {
+        // Freezing the outer object protects its own slots. A reference in
+        // one of those slots can still be changed through another alias.
+        let mutable_paths = self
+            .facts
+            .iter()
+            .flat_map(|(name, term)| {
+                self.frozen_reference_paths(term)
+                    .into_iter()
+                    .map(move |path| (name.clone(), path))
+            })
+            .collect::<Vec<_>>();
+        self.invalidated_nested_paths.extend(mutable_paths);
         let frozen = self
             .facts
             .iter()
-            .filter(|(_, term)| {
-                self.is_stable_frozen_primitive_instance(term)
-                    || self.is_frozen_owner_instance(term)
-            })
+            .filter(|(_, term)| self.is_frozen_owner_instance(term))
             .map(|(name, term)| (name.clone(), term.clone()))
             .collect();
         self.facts = frozen;
@@ -554,9 +574,28 @@ impl Checker<'_> {
             })
     }
 
+    fn binding_has_stale_referents(&self, expression: &SExpr) -> bool {
+        let Some(name) = expression.as_atom() else {
+            return false;
+        };
+        if !self
+            .facts
+            .get(name)
+            .is_some_and(|term| matches!(term, TypeTerm::Application { .. }))
+        {
+            return false;
+        }
+        let (source, base) = self.nested_source_context(expression, expression.span());
+        self.nested_path_is_invalidated(&source, &base)
+            || self
+                .invalidated_nested_paths
+                .iter()
+                .any(|(name, path)| *name == source && path.starts_with(&base))
+    }
+
     fn clear_invalidated_facts_after(&mut self, expression: &SExpr) {
         let Some(values) = expression.as_list() else {
-            self.facts.clear();
+            self.clear_invalidated_facts();
             return;
         };
         let writer = values.first();
@@ -585,11 +624,16 @@ impl Checker<'_> {
             let target_is_frozen = self
                 .facts
                 .get(target_name)
-                .is_some_and(|term| self.is_stable_frozen_primitive_instance(term));
-            let source = nested_source.clone().or_else(|| {
-                (!target_is_frozen && self.facts.contains_key(target_name))
-                    .then(|| (target_name.to_owned(), Vec::new()))
-            });
+                .is_some_and(|term| self.is_frozen_owner_instance(term));
+            let source = if target_is_frozen {
+                None
+            } else {
+                nested_source.clone().or_else(|| {
+                    self.facts
+                        .contains_key(target_name)
+                        .then(|| (target_name.to_owned(), Vec::new()))
+                })
+            };
             if let Some((source, path)) = &source {
                 self.invalidated_nested_paths
                     .insert((source.clone(), path.clone()));
@@ -600,17 +644,18 @@ impl Checker<'_> {
                         .get(source)
                         .is_some_and(|term| self.is_frozen_owner_instance(term))
                 });
-            let erased_target = if nested_source.is_some() && property_preserves_owner {
-                self.facts
-                    .get(target_name)
-                    .and_then(erased_application_arguments)
-            } else {
-                None
-            };
+            let erased_target =
+                if !target_is_frozen && nested_source.is_some() && property_preserves_owner {
+                    self.facts
+                        .get(target_name)
+                        .and_then(erased_application_arguments)
+                } else {
+                    None
+                };
             if frozen_parent {
                 self.clear_facts_preserving_frozen();
             } else {
-                self.facts.clear();
+                self.clear_invalidated_facts();
             }
             if let Some(erased_target) = erased_target {
                 self.facts.insert(target_name.to_owned(), erased_target);
@@ -618,41 +663,42 @@ impl Checker<'_> {
             self.selected_arm_bindings.clear();
             return;
         }
-        if target.is_some_and(|name| {
-            property_is_static
-                && replacement_is_scalar
-                && self
-                    .facts
-                    .get(name)
-                    .is_some_and(|term| self.is_stable_frozen_primitive_instance(term))
-        }) {
-            self.clear_invalidated_facts();
-        } else {
-            self.facts.clear();
-        }
+        self.clear_invalidated_facts();
     }
 
     fn is_stable_frozen_primitive_instance(&self, term: &TypeTerm) -> bool {
+        self.is_frozen_owner_instance(term) && self.frozen_reference_paths(term).is_empty()
+    }
+
+    /// Return the field positions whose referents may be mutated. Positions
+    /// are shared across cases, so a reference in any case invalidates that
+    /// position conservatively.
+    fn frozen_reference_paths(&self, term: &TypeTerm) -> Vec<Vec<usize>> {
         let TypeTerm::Application { owner, arguments } = term else {
-            return false;
+            return Vec::new();
         };
-        let Some(ordinal) = self
-            .generic_owner_by_id(owner)
-            .and_then(|generic| self.local_types.owner_source_ordinal(&generic.owner))
-        else {
-            return false;
+        let Some(generic) = self.generic_owner_by_id(owner) else {
+            return Vec::new();
         };
-        if !self.local_types.is_frozen_outer_at(ordinal) {
-            return false;
+        if !self.is_frozen_owner_instance(term) {
+            return Vec::new();
         }
-        arguments.iter().all(|argument| {
-            matches!(
-                argument,
-                TypeTerm::Builtin(
-                    BuiltinDtsType::Number | BuiltinDtsType::String | BuiltinDtsType::Boolean
-                )
-            )
-        })
+        let arguments = arguments.iter().cloned().map(Some).collect::<Vec<_>>();
+        let mut previous_case = None;
+        let mut index = 0;
+        let mut paths = Vec::new();
+        for field in &generic.fields {
+            if previous_case != Some(field.constructor.as_str()) {
+                previous_case = Some(field.constructor.as_str());
+                index = 0;
+            }
+            let field_type = self.instantiate_field(&field.ty, generic, &arguments);
+            if !field_type.as_ref().is_some_and(is_stable_scalar) {
+                paths.push(vec![index]);
+            }
+            index += 1;
+        }
+        paths
     }
 
     fn is_frozen_owner_instance(&self, term: &TypeTerm) -> bool {
@@ -1050,7 +1096,22 @@ impl Checker<'_> {
     ) {
         let diagnostic_count = self.diagnostics.len();
         let expected = annotation.and_then(|ann| self.resolve_annotation(ann));
-        let actual = self.infer_expr(value, expected.as_ref());
+        // A plain alias may retain the frozen outer slots without claiming
+        // that the entire value still satisfies its original application.
+        let actual = if expected.is_none()
+            && self.binding_has_stale_referents(value)
+            && value
+                .as_atom()
+                .and_then(|name| self.facts.get(name))
+                .is_some_and(|term| self.is_frozen_owner_instance(term))
+        {
+            value
+                .as_atom()
+                .and_then(|name| self.facts.get(name))
+                .cloned()
+        } else {
+            self.infer_expr(value, expected.as_ref())
+        };
         if self.diagnostics.len() == diagnostic_count
             && let (Some(expected), None) = (expected.as_ref(), actual.as_ref())
             && (is_parametric_term(expected) || self.contains_observed_qualified_match(value))
@@ -1094,6 +1155,24 @@ impl Checker<'_> {
         value: &SExpr,
         actual: &TypeTerm,
     ) {
+        if let Some(source) = value.as_atom() {
+            // A plain alias of a frozen wrapper carries the same stale
+            // referent paths. Later effects also invalidate both names.
+            let paths = self
+                .invalidated_nested_paths
+                .iter()
+                .filter(|(name, _)| name == source)
+                .map(|(_, path)| (destination.to_owned(), path.clone()))
+                .collect::<Vec<_>>();
+            self.invalidated_nested_paths.extend(paths);
+            if self.facts.get(source).is_some_and(is_parametric_term)
+                && !self.nested_binding_sources.contains_key(source)
+            {
+                self.nested_binding_sources
+                    .insert(destination.to_owned(), (source.to_owned(), Vec::new()));
+                return;
+            }
+        }
         if let Some(source) = value.as_atom()
             && let Some(origin) = self.nested_binding_sources.get(source).cloned()
         {
@@ -1269,7 +1348,16 @@ impl Checker<'_> {
             observation.pattern_occurrences == occurrence_ids
                 && matches!(observation.proof, SubjectProof::Proven { .. })
         });
-        let subject_term = self.infer_expr(target, None);
+        // Matching can use the frozen outer identity even when a referenced
+        // child is stale. Projection below checks each selected field.
+        let subject_term = if self.binding_has_stale_referents(target) {
+            target
+                .as_atom()
+                .and_then(|name| self.facts.get(name))
+                .cloned()
+        } else {
+            self.infer_expr(target, None)
+        };
         let downgraded_for_guard = self.observations.iter().any(|observation| {
             observation.pattern_occurrences == occurrence_ids
                 && matches!(
@@ -1385,7 +1473,7 @@ impl Checker<'_> {
             self.diagnostics.extend(nested_coverage);
             return None;
         }
-        let saved_facts = self.facts.clone();
+        let mut saved_facts = self.facts.clone();
         let saved_selected_arm_bindings = self.selected_arm_bindings.clone();
         let saved_stale_selected_arm_bindings = self.stale_selected_arm_bindings.clone();
         let saved_nested_binding_sources = self.nested_binding_sources.clone();
@@ -1450,10 +1538,20 @@ impl Checker<'_> {
                     if !statement_body_already_invalidated {
                         self.clear_invalidated_facts_after(guard);
                     }
-                    if !self.is_stable_frozen_primitive_instance(&applied_subject) {
+                    if self.is_frozen_owner_instance(&applied_subject) {
+                        for path in self.frozen_reference_paths(&applied_subject) {
+                            let mut full_path = source_base_path.clone();
+                            full_path.extend(path);
+                            self.invalidated_nested_paths
+                                .insert((source_key.clone(), full_path));
+                        }
+                    } else {
                         self.invalidated_nested_paths
                             .insert((source_key.clone(), source_base_path.clone()));
                     }
+                    // A failed guard can reach every later clause. Keep only
+                    // the incoming bindings whose proofs survived its effect.
+                    saved_facts.retain(|name, term| self.facts.get(name) == Some(term));
                     self.facts.extend(captured_scalars);
                     invalidates_after_match = true;
                 }
@@ -1677,6 +1775,9 @@ impl Checker<'_> {
         }
         if let Some(name) = expr.as_atom() {
             if let Some(term) = self.facts.get(name).cloned() {
+                if self.binding_has_stale_referents(expr) {
+                    return None;
+                }
                 return self.check_expected(term, expected, expr.span());
             }
             if let Some(owner) = self.generic_owner_for_value_name(name) {
@@ -2445,7 +2546,12 @@ impl Checker<'_> {
             };
             let mut child_path = path.to_vec();
             child_path.push(index);
-            let child_stale = stale || self.nested_path_is_invalidated(source, &child_path);
+            // A different case can have a reference at this same position.
+            // The selected frozen case still protects its own scalar slot.
+            let frozen_scalar =
+                self.is_frozen_owner_instance(expected) && is_stable_scalar(&field_type);
+            let child_stale =
+                stale || (!frozen_scalar && self.nested_path_is_invalidated(source, &child_path));
             let effective_field_type = if child_stale {
                 erased_application_arguments(&field_type).unwrap_or(field_type)
             } else {
@@ -2858,6 +2964,15 @@ fn is_parametric_term(term: &TypeTerm) -> bool {
         TypeTerm::Application { .. } | TypeTerm::PartialApplication { .. } => true,
         TypeTerm::Builtin(_) | TypeTerm::Nominal(_) | TypeTerm::Parameter { .. } => false,
     }
+}
+
+fn is_stable_scalar(term: &TypeTerm) -> bool {
+    matches!(
+        term,
+        TypeTerm::Builtin(
+            BuiltinDtsType::Number | BuiltinDtsType::String | BuiltinDtsType::Boolean
+        )
+    )
 }
 
 fn erased_application_arguments(term: &TypeTerm) -> Option<TypeTerm> {
@@ -3885,6 +4000,156 @@ mod tests {
         .expect("frozen call source classifies");
         super::super::analyze_strict_source_with_frozen_outer(forms, "Reading")
             .expect("a later argument write retains only the frozen scalar applied witness");
+    }
+
+    #[test]
+    fn test_frozen_wrapper_does_not_stabilize_mutable_child() {
+        let prelude = "(type (Option T) (Some :T value) None)\n\
+            (type (Crate T) (Packed (:Option :T) child :T count))\n\
+            (func change-child :args (:any child) :returns :boolean :body\n\
+              (Reflect:set child \"value\" \"changed\") false)\n\
+            (func read-number :args (:number n) :returns :number :body n)\n\
+            (bind (:Option :number) original (Option:Some 7))\n\
+            (bind (:Crate :number) outer (Crate:Packed original 11))\n";
+        let stale = format!(
+            "{prelude}\n\
+            (console:log (match outer\n\
+              ((Crate:Packed first _) :when (change-child first) 0)\n\
+              ((Crate:Packed (Option:Some later) _) (read-number later))\n\
+              (_ \"fallback\")))"
+        );
+        analyze(&stale).expect_err("ordinary writable producer rejects stale payload");
+        analyze_with_frozen_owner(&stale, "Crate")
+            .expect_err("a frozen outer does not freeze the selected child");
+
+        let scalar = format!(
+            "{prelude}\n\
+            (console:log (match outer\n\
+              ((Crate:Packed first _) :when (change-child first) 0)\n\
+              ((Crate:Packed _ later) (read-number later))\n\
+              (_ \"fallback\")))"
+        );
+        analyze(&scalar).expect_err("ordinary producer cannot retain the scalar slot");
+        let unit = analyze_with_frozen_owner(&scalar, "Crate")
+            .expect("the frozen own scalar slot remains valid");
+        for strip in [false, true] {
+            let kernel = crate::emitter::emit(&unit, strip).expect("native source emits");
+            let js = crate::codegen::emit_module_js(&kernel).expect("native JS emits");
+            assert!(js.contains("Object.freeze"));
+        }
+
+        let untouched = format!(
+            "{prelude}\n\
+            (console:log (match outer\n\
+              ((Crate:Packed (Option:Some value) _) (read-number value))\n\
+              (_ 0)))"
+        );
+        analyze_with_frozen_owner(&untouched, "Crate")
+            .expect("untouched mutable child has construction evidence");
+    }
+
+    #[test]
+    fn test_frozen_wrapper_alias_and_later_argument_invalidate_child_evidence() {
+        let prelude = "(type (Option T) (Some :T value) None)\n\
+            (type (Crate T) (Packed (:Option :T) child))\n\
+            (func change-child :args (:any child) :returns :boolean :body\n\
+              (Reflect:set child \"value\" \"changed\") false)\n\
+            (func read-crate :args ((:Crate :number) box :any ignored) :returns :number :body\n\
+              0)\n\
+            (bind (:Option :number) original (Option:Some 7))\n\
+            (bind alias original)\n\
+            (bind (:Crate :number) outer (Crate:Packed original))\n\
+            (bind outer-alias outer)\n";
+        for tail in [
+            "(change-child alias) (console:log (read-crate outer-alias 0))",
+            "(console:log (read-crate outer-alias (change-child alias)))",
+            "(change-child alias) (bind (:Crate :number) reused outer-alias)",
+            "(change-child alias) (bind (:Crate :number) reused (Crate:Packed original))",
+            "(change-child alias) (bind reused (Option:Some outer-alias))",
+            "(change-child alias) (bind after outer-alias) (bind reused (Option:Some after))",
+        ] {
+            let source = format!("{prelude}{tail}");
+            let failure = analyze_with_frozen_owner(&source, "Crate")
+                .expect_err("stale child evidence cannot enter a typed wrapper");
+            let message = failure.to_string();
+            assert!(
+                message.contains("no checked construction evidence")
+                    || message.contains("cannot establish the payload type")
+                    || message.contains("does not satisfy its declared field type")
+                    || message.contains("mutated by a later argument"),
+                "{tail}: {message}"
+            );
+        }
+        let source = format!("{prelude}(console:log (read-crate outer-alias 0))");
+        analyze_with_frozen_owner(&source, "Crate")
+            .expect("an untouched wrapper remains a valid typed argument");
+    }
+
+    #[test]
+    fn test_failed_guard_invalidates_other_bindings_before_later_arms() {
+        let prelude = "(type (Option T) (Some :T value) None)\n\
+            (type (Crate T) (Packed (:Option :T) child))\n\
+            (func change-child :args (:any child) :returns :boolean :body\n\
+              (Reflect:set child \"value\" \"changed\") false)\n\
+            (func take-crate :args ((:Crate :number) item) :returns :number :body 0)\n\
+            (func read-option :args ((:Option :number) item) :returns :number :body 0)\n\
+            (bind (:Option :number) original (Option:Some 7))\n\
+            (bind alias original)\n\
+            (bind (:Crate :number) outer (Crate:Packed original))\n\
+            (bind outer-alias outer)\n";
+        for sink in [
+            "(take-crate outer)",
+            "(take-crate outer-alias)",
+            "(read-option alias)",
+        ] {
+            let source = format!(
+                "{prelude}\n\
+                (console:log (match outer\n\
+                  ((Crate:Packed first) :when (change-child first) 0)\n\
+                  ((Crate:Packed later) {sink})\n\
+                  (_ 0)))"
+            );
+            for result in [
+                analyze(&source),
+                analyze_with_frozen_owner(&source, "Crate"),
+            ] {
+                assert!(result.is_err(), "accepted stale sink {sink}");
+                let failure = result.unwrap_err();
+                let message = failure.to_string();
+                assert!(
+                    message.contains("no checked construction evidence")
+                        || message.contains("no checked evidence"),
+                    "{sink}: {message}"
+                );
+            }
+        }
+        let untouched = format!(
+            "{prelude}\n\
+             (console:log (match outer\n\
+               ((Crate:Packed first) :when false 0)\n\
+               ((Crate:Packed later) (take-crate outer-alias))\n\
+               (_ 0)))"
+        );
+        analyze(&untouched).expect("a pure guard preserves the ordinary wrapper");
+        analyze_with_frozen_owner(&untouched, "Crate")
+            .expect("a pure guard preserves the frozen wrapper");
+    }
+
+    #[test]
+    fn test_frozen_wrapper_case_specific_scalar_survives_reference_at_same_position() {
+        let source = "(type (Option T) (Some :T value) None)\n\
+            (type (Crate T) (Packed (:Option :T) child) (Count :T count))\n\
+            (func change-count :args (:any box) :returns :boolean :body\n\
+              (Reflect:set box \"count\" \"changed\") false)\n\
+            (func read-number :args (:number n) :returns :number :body n)\n\
+            (bind (:Crate :number) outer (Crate:Count 13))\n\
+            (console:log (match outer\n\
+              ((Crate:Count first) :when (change-count outer) first)\n\
+              ((Crate:Count later) (read-number later))\n\
+              ((Crate:Packed _) 0)))";
+        analyze(source).expect_err("ordinary writable case loses scalar evidence");
+        analyze_with_frozen_owner(source, "Crate")
+            .expect("the selected frozen case retains its scalar slot");
     }
 
     #[test]
