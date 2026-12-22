@@ -1,0 +1,7 @@
+(type (Option T) (Some :T value) None)
+(func read :args ((:Option :number) item) :returns :number :body
+  (match item
+    ((Option:Some n) :when (> n 0) n)
+    ((Option:Some n) n)
+    (Option:None 0)))
+(console:log (read (Option:Some 7)))

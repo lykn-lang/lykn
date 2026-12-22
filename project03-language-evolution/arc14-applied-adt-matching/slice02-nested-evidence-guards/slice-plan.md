@@ -58,3 +58,15 @@ their own authorization.
 
 - [CC prompt](cc-prompt.md)
 - [Ledger](ledger.md)
+
+## Assignment history
+
+| Iteration | Prompt | Disposition |
+| --- | --- | --- |
+| 01 | [Initial brief](cc-prompt.md) | Established nested proof and uncovered guard and literal controls |
+| 02 | [Opaque guard and coverage correction](cc-prompt-iteration02.md) | Closed the named ordinary guard gap and reduced repeated usefulness work. Final replay found a protected scalar regression |
+| 03 | [Protected scalar correction](cc-prompt-iteration03.md) | [Independently verified](cdc-verification.md). The 98 KiB budget still holds acceptance |
+
+The [verification receipt](artifacts/verification-receipt.md) names the
+private candidates, verified compiler and Book paths, and inherited
+direct-formal proof limit.

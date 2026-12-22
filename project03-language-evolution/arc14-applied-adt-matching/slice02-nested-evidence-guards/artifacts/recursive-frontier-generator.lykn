@@ -1,0 +1,12 @@
+(bind count 32)
+(bind prefix "(List:Cons _ ")
+(bind closing ")")
+(bind rows #a())
+(for-of index (Array:from (obj :length count) (fn (:any unused :number index) index))
+  (rows:push (template "(" (prefix:repeat index) "List:Nil" (closing:repeat index) " 0)")))
+(bind declarations "(type (List T) Nil (Cons :T head (:List :T) tail))\n(bind (:List :number) values List:Nil)\n")
+(bind last-row (template "(" (prefix:repeat count) "rest" (closing:repeat count) " 0)"))
+(Deno:write-text-file-sync "recursive-frontier-deep-complete.lykn"
+  (template declarations "(console:log (match values\n" (rows:join "\n") "\n" last-row "))\n"))
+(Deno:write-text-file-sync "recursive-frontier-deep-gap.lykn"
+  (template declarations "(console:log (match values\n" (rows:join "\n") "))\n"))
