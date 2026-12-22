@@ -591,3 +591,12 @@ SHAb121f1fc5b9cbaaf300d060213f4d708e1f733e5ac5bbe6b0f4d3c55d229fabe
 awaits Operator decision at the preserved cap. No source/test change, retry,
 newround or whole-S05 close. Accepted native/package/protocol proofs remain
 qualified at their identities. Final Make/whole-owner/retrospective/S06 wait.
+
+Operator explicitly approved exact b121f1fc…d229fabe after the pause.
+[Approval27](artifacts/closing-iteration27-approval.md) and
+[iteration27](cc-prompt-iteration27.md) authorize only the existing host unit's
+strict six-key array and two callable checks. Focused real test, independent
+review and complete new-tree Make are required. No cap reset/post-return fix.
+Native/package/protocol proofs carry only by exact unchanged identities.
+The three agreed S06 local changes are recorded in approval/plan and apply
+only after canonical S05 close. No source/browser changes occurred while paused.

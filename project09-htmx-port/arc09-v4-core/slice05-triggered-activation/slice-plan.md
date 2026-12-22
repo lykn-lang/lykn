@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.45"
+status: in_progress
+version: "1.46"
 ---
 
 # Triggered activation and lifecycle
@@ -1216,3 +1216,19 @@ SHAb121f1fc5b9cbaaf300d060213f4d708e1f733e5ac5bbe6b0f4d3c55d229fabe
 requires explicit Operator approval at the preserved cap. No edit/retry/new
 issue or S05 close. All accepted native/receiver/package results retain their
 own exact applicability. S06 source stays unissued.
+
+## Approved round27 after pause
+
+Operator approved exact test-only proposal b121f1fc…d229fabe after the recorded
+pause. [Approval27](artifacts/closing-iteration27-approval.md) and
+[iteration27](cc-prompt-iteration27.md) own only the strict six-key expectation
+and two callable checks in the existing host test from clean548ed71f. Real
+focused test, independent review and complete new-tree Make precede S05 close.
+No cap reset or silent repair. Failed26 and exact accepted evidence remain.
+
+After canonical S05 close, S06 adopts the Operator's three local changes:
+coupled runtime/caller tests at its first coherent tranche; Root-only actual
+pinned-upstream start/request/DOM/receipt smoke with editable fixture before
+formal freeze; consolidated boundary findings before another decision. Record
+early checks/carryover and sticky scope. No effectiveness claim or automatic
+public module expansion. No integration/push/sync/rebase or other arc.
