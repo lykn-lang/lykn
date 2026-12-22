@@ -3,8 +3,11 @@
 | Claim | Evidence | State |
 | --- | --- | --- |
 | Entry | Promoted F1 pair, bounded migration census, priority review and Operator authorization on 2026-12-21 | Verified |
-| Native match positions | Real preserve/admit cases and targeted diagnostics in check, checked and stripped routes | Open |
-| Public and browser parity | Same accepted outcomes and negative compile-time diagnostics in both profile selections | Open |
-| Writable payload discipline | Actual ordinary slot replacement, frozen control and invalidation or proof limit | Open |
-| Paired Book §§10.3 and 10.8 | Real fences, HTML and EPUB plus rendered review | Open |
-| Integration | Official 96 KiB browser gate, full compiler gate and independent review of the exact pair | Open |
+| Native match positions | Preserved explicit return, native tail admission, and static diagnostics in check, checked and stripped outputs | Verified on private candidate |
+| Public and browser parity | Same outcomes in both producer profiles and real staged packages | Verified on private candidate |
+| Writable payload discipline | Real ordinary and frozen controls, both call mutation orders and untrusted deferred callers | Verified on private candidate |
+| Paired Book §§10.3 and 10.8 | 17 fences, HTML and EPUB, and in-app rendered review | Verified on private candidate |
+| Full compiler gate and independent review | [Candidate verification receipt](artifacts/verification-receipt.md) records the exact pair and replay | Verified on private candidate |
+| Browser size | 99,803 gzip bytes under the official recipe, with a limit of 98,304 bytes | Held for Operator decision |
+
+Slice 01 remains active at the browser size gate.

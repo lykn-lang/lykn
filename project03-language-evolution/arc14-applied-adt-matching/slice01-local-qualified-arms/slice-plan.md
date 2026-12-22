@@ -62,7 +62,9 @@ HTML and EPUB builds, and independent review before close.
 | Issued | Prompt | Disposition |
 | --- | --- | --- |
 | 2026-12-21 | [cc-prompt.md](cc-prompt.md) | Candidate returned. Independent review reproduced compatibility and soundness regressions. |
-| 2026-12-21 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | Active corrective assignment. |
+| 2026-12-21 | [cc-prompt-iteration02.md](cc-prompt-iteration02.md) | Corrective candidate independently verified. Browser size remains a held gate. |
 
 The [corrective checkpoint](artifacts/corrective-gates.md) preserves the
 first integrated result, independent findings, and held bundle gate.
+The [candidate verification receipt](artifacts/verification-receipt.md)
+records the private commits, final evidence, and outstanding cap.
