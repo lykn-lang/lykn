@@ -65,6 +65,8 @@ pub(super) fn check(
         signatures: std::collections::HashMap::new(),
         primitive_signatures: std::collections::HashMap::new(),
         unvalidated_call_targets: std::collections::HashSet::new(),
+        captured_payload_names: captured_payload_names(forms),
+        guarded_number_payload: None,
     };
     checker.collect_callable_signatures();
     checker.collect_unvalidated_ordinary_call_targets();
@@ -155,12 +157,85 @@ struct Checker<'a> {
     signatures: std::collections::HashMap<String, CallableSignature>,
     primitive_signatures: std::collections::HashMap<String, Vec<TypeTerm>>,
     unvalidated_call_targets: std::collections::HashSet<String>,
+    captured_payload_names: std::collections::HashSet<String>,
+    guarded_number_payload: Option<String>,
 }
 
 #[derive(Clone)]
 struct CallableSignature {
     arguments: Vec<Option<TypeTerm>>,
     returns: Option<TypeTerm>,
+}
+
+fn captured_payload_names(forms: &[SurfaceForm]) -> std::collections::HashSet<String> {
+    let mut definitions = std::collections::HashMap::<String, usize>::new();
+    let mut captures = std::collections::HashSet::new();
+    for form in forms {
+        match form {
+            SurfaceForm::Bind {
+                name,
+                type_ann,
+                value,
+                ..
+            } => {
+                if let Some(name) = binding_definition_name(name) {
+                    *definitions.entry(name.to_owned()).or_default() += 1;
+                    if type_ann.is_none() && is_simple_property_read(value) {
+                        captures.insert(name.to_owned());
+                    }
+                }
+            }
+            SurfaceForm::BindGroup { bindings, .. } | SurfaceForm::Let { bindings, .. } => {
+                for binding in bindings {
+                    if let Some(name) = binding_definition_name(&binding.name) {
+                        *definitions.entry(name.to_owned()).or_default() += 1;
+                    }
+                }
+            }
+            SurfaceForm::Func { name, .. } => {
+                *definitions.entry(name.clone()).or_default() += 1;
+            }
+            _ => {}
+        }
+    }
+
+    captures
+        .into_iter()
+        .filter_map(|name| (definitions.get(&name) == Some(&1)).then_some(name))
+        .collect()
+}
+
+fn binding_definition_name(expression: &SExpr) -> Option<&str> {
+    expression
+        .as_atom()
+        .filter(|_| expression.name_res() == NameRes::BindingDef)
+}
+
+fn is_simple_property_read(expression: &SExpr) -> bool {
+    if let Some(name) = expression.as_atom() {
+        let mut parts = name.split(':');
+        return parts.next().is_some_and(is_source_identifier)
+            && parts.next().is_some_and(is_source_identifier)
+            && parts.next().is_none();
+    }
+    let Some(values) = expression.as_list() else {
+        return false;
+    };
+    values.len() == 3
+        && values.first().and_then(SExpr::as_form_head) == Some("get")
+        && values[1].as_atom().is_some()
+        && values[1].name_res() == NameRes::BindingRef
+        && matches!(values[2], SExpr::String { .. } | SExpr::Keyword { .. })
+}
+
+fn is_source_identifier(value: &str) -> bool {
+    let mut chars = value.chars();
+    chars
+        .next()
+        .is_some_and(|first| first == '_' || first.is_ascii_alphabetic())
+        && chars.all(|character| {
+            character == '_' || character == '-' || character.is_ascii_alphanumeric()
+        })
 }
 
 fn collect_deferred_calls(
@@ -995,7 +1070,8 @@ impl Checker<'_> {
             Some(name) => name.to_string(),
             None => return,
         };
-        let crosses_opaque_call = self.has_opaque_call(value);
+        let crosses_opaque_call =
+            self.has_opaque_call(value) && !self.is_effect_free_guarded_reconstruction(value);
         if crosses_opaque_call {
             self.clear_invalidated_facts_after(value);
         }
@@ -1666,6 +1742,39 @@ impl Checker<'_> {
                     .and_then(|branch| self.infer_expr(branch, expected))
             };
         }
+        if values.len() == 4
+            && let Some(payload_name) = self.guarded_constructor_payload(test, &values[2])
+        {
+            let previous = self.guarded_number_payload.replace(payload_name);
+            let then_term = normal_outcome(&values[2])
+                .then(|| self.infer_expr(&values[2], expected))
+                .flatten();
+            self.guarded_number_payload = previous;
+            let else_term = normal_outcome(&values[3])
+                .then(|| self.infer_expr(&values[3], expected))
+                .flatten();
+            return match (then_term, else_term) {
+                (Some(then_term), Some(else_term)) => {
+                    if let Some(merged) = merge_type_terms(&then_term, &else_term) {
+                        Some(merged)
+                    } else {
+                        self.diagnostics.push(diagnostic(
+                            format!(
+                                "normal branches have incompatible constructor instances: {} and {}",
+                                self.term_name(&then_term),
+                                self.term_name(&else_term)
+                            ),
+                            values[3].span(),
+                            Some("make the normal branches construct the same exact type instance".into()),
+                        ));
+                        None
+                    }
+                }
+                (Some(term), None) if !normal_outcome(&values[3]) => Some(term),
+                (None, Some(term)) if !normal_outcome(&values[2]) => Some(term),
+                _ => None,
+            };
+        }
         let branches = values.get(2..values.len().min(4))?;
         if expected.is_none()
             && !branches
@@ -1678,6 +1787,66 @@ impl Checker<'_> {
             return None;
         }
         self.join_branches(branches, expected, span, values.len() < 4)
+    }
+
+    fn guarded_constructor_payload(&self, test: &SExpr, branch: &SExpr) -> Option<String> {
+        if self.checking_callable {
+            return None;
+        }
+        let test = test.as_list()?;
+        if test.len() != 3 || test.first().and_then(SExpr::as_form_head) != Some("and") {
+            return None;
+        }
+        let typeof_check = test[1].as_list()?;
+        if typeof_check.len() != 3
+            || typeof_check.first().and_then(SExpr::as_form_head) != Some("=")
+        {
+            return None;
+        }
+        let typeof_call = typeof_check[1].as_list()?;
+        if typeof_call.len() != 2
+            || typeof_call.first().and_then(SExpr::as_form_head) != Some("js:typeof")
+            || !matches!(&typeof_check[2], SExpr::String { value, .. } if value == "number")
+        {
+            return None;
+        }
+        let equality_check = test[2].as_list()?;
+        if equality_check.len() != 3
+            || equality_check.first().and_then(SExpr::as_form_head) != Some("=")
+        {
+            return None;
+        }
+        let payload = typeof_call.get(1)?;
+        let name = payload
+            .as_atom()
+            .filter(|_| payload.name_res() == NameRes::BindingRef)?;
+        if !self.captured_payload_names.contains(name)
+            || equality_check[1].as_atom() != Some(name)
+            || equality_check[2].as_atom() != Some(name)
+            || equality_check[1].name_res() != NameRes::BindingRef
+            || equality_check[2].name_res() != NameRes::BindingRef
+        {
+            return None;
+        }
+        let constructor = branch.as_list()?;
+        let actual = constructor.get(1)?;
+        (constructor.len() == 2
+            && self.is_generic_call(branch)
+            && actual.as_atom() == Some(name)
+            && actual.name_res() == NameRes::BindingRef)
+            .then(|| name.to_owned())
+    }
+
+    fn is_effect_free_guarded_reconstruction(&self, expression: &SExpr) -> bool {
+        let Some(values) = expression.as_list() else {
+            return false;
+        };
+        values.len() == 4
+            && values.first().and_then(SExpr::as_form_head) == Some("if")
+            && self
+                .guarded_constructor_payload(&values[1], &values[2])
+                .is_some()
+            && self.is_generic_value(&values[3])
     }
 
     fn infer_cond(
@@ -1841,7 +2010,16 @@ impl Checker<'_> {
             match &field.ty {
                 ResolvedType::Parameter { owner, slot } if *owner == generic.owner.declaration => {
                     let expected_field = inferred[*slot].clone();
-                    let actual_term = self.infer_expr(actual, expected_field.as_ref());
+                    let guarded_number = actuals.len() == 1
+                        && constructor.fields.len() == 1
+                        && expected_field == Some(TypeTerm::Builtin(BuiltinDtsType::Number))
+                        && actual.as_atom() == self.guarded_number_payload.as_deref()
+                        && actual.name_res() == NameRes::BindingRef;
+                    let actual_term =
+                        self.infer_expr(actual, expected_field.as_ref())
+                            .or_else(|| {
+                                guarded_number.then_some(TypeTerm::Builtin(BuiltinDtsType::Number))
+                            });
                     let Some(actual_term) = actual_term else {
                         self.diagnostics.push(diagnostic(
                             format!("cannot establish the payload type for {}.{} from this constructor argument", generic.name, generic.parameter_names[*slot]),
@@ -2837,6 +3015,87 @@ mod tests {
         let js = crate::codegen::emit_module_js(&kernel).expect("native JS emits");
         assert!(js.contains("Option"));
         assert!(js.contains("some"));
+    }
+
+    #[test]
+    fn test_guarded_property_capture_proves_only_the_exact_number_constructor_branch() {
+        let positive = format!(
+            "{OPTION}\
+             (bind raw (obj :grams 7))\
+             (bind payload (get raw \"grams\"))\
+             (bind (:Option :number) restored\
+               (if (and (= (js:typeof payload) \"number\") (= payload payload))\
+                 (Option:Some payload)\
+                 Option:None))"
+        );
+        analyze(&positive).expect("the exact positive guard validates the captured payload");
+
+        let missing_nan_guard = positive.replace("(= payload payload)", "true");
+        let reread = positive.replace("(Option:Some payload)", "(Option:Some (get raw \"grams\"))");
+        let wrong_capture = positive.replace("(js:typeof payload)", "(js:typeof raw:grams)");
+        let false_branch = positive
+            .replacen("(Option:Some payload)", "Option:None", 1)
+            .replacen("Option:None))", "(Option:Some payload)))", 1);
+        let shadowed_operator = positive.replace("(bind raw", "(bind and true) (bind raw");
+
+        for (label, source) in [
+            ("missing NaN guard", missing_nan_guard),
+            ("host property reread", reread),
+            ("different guard capture", wrong_capture),
+            ("construction in false branch", false_branch),
+            ("shadowed boolean operator", shadowed_operator),
+        ] {
+            let failure = analyze(&source).expect_err(label);
+            assert!(
+                failure
+                    .to_string()
+                    .contains("cannot establish the payload type"),
+                "{label}: {failure}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_guarded_reconstruction_preserves_unrelated_and_supplied_applied_arguments() {
+        let preserves_unrelated = format!(
+            "{OPTION}\
+             (func show-two :args ((:Option :number) rebuilt (:Option :number) untouched) :body\
+               (console:log rebuilt:value untouched:value))\
+             (bind host (obj :value 7))\
+             (bind candidate host:value)\
+             (bind (:Option :number) untouched (Option:Some 9))\
+             (bind (:Option :number) rebuilt\
+               (if (and (= (js:typeof candidate) \"number\") (= candidate candidate))\
+                 (Option:Some candidate)\
+                 Option:None))\
+             (show-two rebuilt untouched)"
+        );
+        analyze(&preserves_unrelated)
+            .expect("the pure exact guard preserves an unrelated applied bind fact");
+
+        let supplied_other_argument = format!(
+            "{OPTION}{RESULT}\
+             (bind host (obj :value 7))\
+             (bind candidate host:value)\
+             (bind (:Result :number :string) rebuilt\
+               (if (and (= (js:typeof candidate) \"number\") (= candidate candidate))\
+                 (Result:Ok candidate)\
+                 (Result:Err \"invalid\")))"
+        );
+        analyze(&supplied_other_argument)
+            .expect("the typed applied context supplies Result's other parameter");
+
+        let kebab_case_capture = format!(
+            "{OPTION}\
+             (bind my-host (obj :value 7))\
+             (bind candidate my-host:value)\
+             (bind (:Option :number) rebuilt\
+               (if (and (= (js:typeof candidate) \"number\") (= candidate candidate))\
+                 (Option:Some candidate)\
+                 Option:None))"
+        );
+        analyze(&kebab_case_capture)
+            .expect("kebab-case Source bindings remain eligible property receivers");
     }
 
     #[test]
