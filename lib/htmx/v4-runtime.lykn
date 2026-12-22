@@ -636,6 +636,65 @@
     "innerMorph" "outerMorph" "beforebegin" "afterbegin" "beforeend" "afterend"))
   (styles:includes style))
 
+(async (func insert-outer-html
+  :args (:any task :any target :any swap-target)
+  :returns :any
+  :body
+  (bind current-target (cell target))
+  (bind insertion-target (cell target))
+  (bind new-content (cell (array)))
+  (bind settle-tasks (array))
+  (bind fragment task:fragment)
+  (bind raw-swap-delay task:swapSpec:swap)
+  (bind swap-delay (parse-interval raw-swap-delay))
+  (target:classList:add config:swappingClass)
+  (if raw-swap-delay
+    (if (> swap-delay 0)
+      (await (new Promise (fn (:any resolve)
+        (globalThis:setTimeout resolve swap-delay))))
+      (await (Promise:resolve null)))
+    null)
+  (bind parent-node target:parentNode)
+  (reset! new-content (Array:from fragment:childNodes))
+  (bind raw-settle-delay (?? task:swapSpec:settle config:defaultSettleDelay))
+  (try
+    (reset! swap-target null)
+    (parent-node:insertBefore fragment target)
+    (cleanup target)
+    (parent-node:removeChild target)
+    (bind captured-content (express new-content))
+    (bind first-element (captured-content:find (fn (:any child) (= child:nodeType 1))))
+    (reset! insertion-target (?? first-element parent-node))
+    (reset! current-target (express insertion-target))
+    insertion-target
+    (finally (remove-swapping-class (express current-target))))
+  (bind actual-insertion-target (express insertion-target))
+  (set! task:target actual-insertion-target)
+  (bind inserted-content (express new-content))
+  (bind settle-detail (obj :task task :newContent inserted-content :settleTasks settle-tasks))
+  (trigger-event actual-insertion-target "htmx:before:settle" settle-detail)
+  (for-of child inserted-content
+    (if child:classList (child:classList:add config:addedClass) null))
+  (if (> settle-tasks:length 0)
+    (do
+      (actual-insertion-target:classList:add config:settlingClass)
+      (bind settle-delay (parse-interval raw-settle-delay))
+      (if raw-settle-delay
+        (if (> settle-delay 0)
+          (await (new Promise (fn (:any resolve)
+            (globalThis:setTimeout resolve settle-delay))))
+          (await (Promise:resolve null)))
+        null)
+      (for-of settle-task settle-tasks (settle-task))
+      (actual-insertion-target:classList:remove config:settlingClass))
+    null)
+  (trigger-event actual-insertion-target "htmx:after:settle" settle-detail)
+  (for-of child inserted-content
+    (do
+      (if child:classList (child:classList:remove config:addedClass) null)
+      (process child)))
+  actual-insertion-target))
+
 (async (func swap
   :args (:any ctx)
   :returns :any
@@ -671,6 +730,15 @@
           null
         (if (or (= style "none") (and empty-data (= task:swapSpec:swapEmpty false)))
           (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
+          (if (and (= style "outerHTML") (!= target document:body))
+            (do
+              (bind insertion-target (await (insert-outer-html task target swap-target)))
+              (if (and insertion-target:isConnected
+                  (or (= ctx:sourceElement undefined)
+                    (or (= ctx:sourceElement null) (not ctx:sourceElement:isConnected))))
+                (set! ctx:sourceElement insertion-target)
+                null)
+              (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx)))
           (if (= style "innerHTML")
             (do
               (target:classList:add config:swappingClass)
@@ -730,7 +798,7 @@
                         (not ctx:sourceElement:isConnected))))
                   (set! ctx:sourceElement target))
                 (trigger-event ctx:sourceElement "htmx:after:swap" (obj :ctx ctx))
-                (finally (remove-swapping-class target)))))))))
+                (finally (remove-swapping-class target))))))))))
       null)
     (finally
       (remove-swapping-class (express swap-target))
