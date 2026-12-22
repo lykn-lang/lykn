@@ -3,12 +3,32 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.2"
+version: "1.3"
 ---
 
 # Ordinary swaps, task orchestration and settlement
 
-## Current product assignment — contained outerHTML increment
+## Current checkpoint — first connected outerHTML increment accepted
+
+The [iteration01 source and native checkpoint](artifacts/iteration01-outerhtml-checkpoint.md)
+binds clean source 2d200bd3/tree 0d34a575, the exact updated existing caller and
+the real candidate ESM comparison. Root ran the two setup controls and one
+status-reserved action once. The old target was removed, the connected result
+and original source identities passed, and one actual GET plus three ordered
+accepted ACKs reconciled independently. The isolated receiver is stopped and
+all 32 staged hashes remain exact. The early canonical Make exited 0 with 1789
+tests (94 steps), 486 docs and zero failures. Its original process exit was
+recovered from the native transcript without rerunning the gate.
+
+Source, output and candidate-stage CRC preserve the build/dist shared-tree
+overlap as a provenance limit. The final six modules and caller hashes matched.
+For a nonempty settle-task list with a falsy delay, the omitted native await
+remains an explicit RF04 scheduling obligation. This selected zero-task case
+adds no timing or settle-endpoint identity claim. All eight rows remain OPEN,
+and the slice has used zero formal corrective source returns. Continue with a
+bounded source/fallback and task-insertion decomposition before a wider matrix.
+
+## First product assignment — contained outerHTML increment
 
 The [first product prompt](cc-prompt-iteration01.md) follows accepted smoke
 planning2bf1c941. Only v4-runtime.lykn and the existing response-host.lykn caller
@@ -126,6 +146,10 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.3 — Independently accept the connected non-body outerHTML
+  source/caller increment, real candidate ESM request and early exact-tree Make.
+  Keep all rows open and retain stage/settle limitations.
 
 - 2026-12-22 v1.2 — Issue the two-path non-body outerHTML/runtime-caller
   increment after the real upstream smoke. Name later timing/preservation/
