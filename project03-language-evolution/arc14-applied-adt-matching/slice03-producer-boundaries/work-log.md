@@ -423,3 +423,18 @@ the full gate with loopback available. Fixed the order of steps in the
 earlier replay instructions after a missing cases manifest stopped a
 classic run. Source commit `643f8b68` passed post-commit checks. Opened
 the [conditional result work](cc-prompt-iteration09.md) on that base.
+
+## Iteration 10 · typed match results
+
+2026-12-22 17:44 CST
+
+Two Luna 6 High CC contexts handled native and Public/browser analysis.
+The first independent preview exposed invalid native throw syntax and
+a Public result inferred from unreachable code. Both were corrected.
+Sol 6.1 High CDC [accepted the combined patch](artifacts/typed-match/REVIEW.md).
+The [verification record](artifacts/typed-match/README.md) reconciles
+five intended S01 changes and retains a separate late-declaration
+control. The reviewed diff matches `5b895dcd`. The full gate, 66
+committed citation checks by document and the pinned browser budget
+passed. Release and remote refs remain unchanged. Review the teaching
+example and settle the missing historical packet before slice close.

@@ -1,0 +1,59 @@
+;; Acceptance oracle. No exemption for an observed regression.
+(bind phase (get Deno:args 0))
+(bind classic (= phase "classic"))
+(bind routes (if classic #a("classic") #a("check" "checked" "stripped" "public" "browser")))
+(bind rows (JSON:parse (Deno:read-text-file-sync (template phase ".json"))))
+(bind names #a("nested" "missingInner" "wrongSink" "wrongNestedOwner" "pair" "diagonalGap"
+  "recursive" "recursiveGap" "source" "stale" "captured" "frozenOriginal" "guardOnly"
+  "frozenOuter" "opaqueFailedGuard" "shadowed" "absent" "failed" "literal-gap" "mono-gap"
+  "once" "open-host" "exception" "applied-result" "recursive-direct" "recursive-named"
+  "recursive-first" "recursive-conflict"))
+(bind expected (* 2 names:length routes:length))
+(bind seen (new Set))
+(bind failed #a())
+(for-of row rows
+  (bind n row:name)
+  (bind key (template n "/" row:profile "/" row:route))
+  (bind native (or (= row:route "check") (= row:route "checked") (= row:route "stripped")))
+  (bind v2 (= row:profile "v2"))
+  (bind valid (and (not (seen:has key)) (names:includes n) (or v2 (= row:profile "v1")) (routes:includes row:route)))
+  (seen:add key)
+  (bind diagnostic
+    (cond
+      ((= n "missingInner") "Option:None")
+      ((or (= n "wrongSink") (= n "recursive-conflict")) (if native "expected :string" "expects 'string'"))
+      ((= n "wrongNestedOwner") "Foreign:Some")
+      ((= n "diagonalGap") "Pair:Both")
+      ((= n "recursiveGap") "List:Cons")
+      ((= n "guardOnly") "Option:Some")
+      ((or (= n "stale") (= n "frozenOuter")
+           (and (not v2) (or (= n "frozenOriginal") (= n "opaqueFailedGuard"))))
+        (if native "no checked evidence for :number" "expects 'number'"))
+      ((and native (= n "shadowed")) "outside a directly checked bind")
+      ((or (= n "literal-gap") (= n "mono-gap")) "non-exhaustive match")
+      (:else "")))
+  (bind out
+    (cond
+      ((= n "applied-result") "Some\n")
+      ((or (= n "nested") (= n "source")) "0 g\n")
+      ((= n "pair") "7:x\n")
+      ((or (= n "recursive") (= n "recursive-direct") (= n "recursive-named")) "2\n")
+      ((= n "recursive-first") "1\n")
+      ((or (= n "captured") (= n "frozenOriginal") (= n "opaqueFailedGuard")) "7\n")
+      ((= n "shadowed") "shadowed\n")
+      ((= n "absent") "no measurement\n")
+      ((= n "failed") "offline\n")
+      ((= n "once") "0\n1\n")
+      ((= n "open-host") "outside\n")
+      (:else "")))
+  (bind ok
+    (cond
+      ((!= diagnostic "") (and (= row:compile:code 1) (= row:run null) (row:compile:err:includes diagnostic)))
+      ((!= row:compile:code 0) false)
+      ((= row:route "check") (= row:run null))
+      ((= n "exception") (and (= row:run:code 1) (row:run:err:includes "Error: guard-stop") (= row:run:out "")))
+      (:else (and (!= out "") (= row:run:code 0) (= row:run:out out) (= row:run:err "")))))
+  (if (not (and valid ok)) (failed:push key)))
+(console:log phase "rows" rows:length "distinct" seen:size "expected" expected "failures" failed:length)
+(console:log (JSON:stringify failed))
+(if (or (!= seen:size expected) (!= failed:length 0)) (Deno:exit 1))
