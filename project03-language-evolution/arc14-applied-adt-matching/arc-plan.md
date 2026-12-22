@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
-status: planned
+status: active
 version: "1.0"
 planned-release: null
 ---
@@ -9,16 +9,17 @@ planned-release: null
 # L3 · matching on applied ADTs
 
 Operator approved the scope and F1-first sequence on 2026-12-21.
-Implementation opens after the F1 and migration gates.
 The [F1 producer handoff](../arc15-frozen-outer-adt-producers/slice03-applied-producers/artifacts/l3-handoff.md)
 supplies the verified private compiler and both profile controls for
-the receiving census. Slice 01 implementation retains its approval gate.
+the receiving census.
 The census now uses the [promoted F1 pair](../arc15-frozen-outer-adt-producers/artifacts/promotion-receipt.md).
 The earlier L2 release remains the writable comparison.
 The [completed census](artifacts/migration-census-close.md) records the
 inherited route differences, reconciled provenance and explicit
-context limits. Review the [migration priorities](artifacts/migration-priority-review.md)
-before approving Slice 01.
+context limits. The Operator reviewed the
+[migration priorities](artifacts/migration-priority-review.md) and opened
+[Slice 01](slice01-local-qualified-arms/slice-plan.md) on 2026-12-21.
+Authorization ends at Slice 01.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero
