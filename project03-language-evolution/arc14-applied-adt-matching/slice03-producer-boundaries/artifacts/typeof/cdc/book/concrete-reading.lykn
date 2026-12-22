@@ -1,0 +1,23 @@
+(type Reading (Recorded :number grams))
+
+(func restore
+  :args (:any host)
+  :returns :string
+  :body
+  (if (and host (= (typeof host) "object"))
+    (let (candidate host:grams)
+      (if (and (= (typeof candidate) "number")
+               (not (Number:isNaN candidate)))
+        (let (:number grams candidate)
+          (match (Reading:Recorded grams)
+            ((Reading:Recorded checked) (template "recorded " checked))))
+        "invalid measurement"))
+    "invalid measurement"))
+
+(bind zero-reading (JSON:parse "{\"grams\":0}"))
+(bind invalid-reading (JSON:parse "{\"grams\":\"0\"}"))
+(bind nan-reading (obj :grams (/ 0 0)))
+(console:log (restore zero-reading))
+(console:log (restore invalid-reading))
+(console:log (restore nan-reading))
+(console:log (restore (JSON:parse "null")))

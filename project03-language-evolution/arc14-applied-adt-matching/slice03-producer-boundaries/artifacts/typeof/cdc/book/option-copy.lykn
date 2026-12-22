@@ -1,0 +1,11 @@
+(type (Option T) (Some :T value) None)
+
+(func describe :args (:any input) :body
+  (match input
+    ((Option:Some value) (template "some " value))
+    (Option:None "none")
+    (_ "outside value")))
+
+(bind original (Option:Some 7))
+(console:log (describe original))
+(console:log (describe (Object:assign (obj) original)))

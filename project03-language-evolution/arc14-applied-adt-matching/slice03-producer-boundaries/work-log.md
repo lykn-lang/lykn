@@ -242,3 +242,43 @@ were present in each format. In-app navigation was blocked for the
 local file URL. The Book transfer is complete. The selected-profile
 finding, native wrapper finding, S02 inputs and remaining composition
 work retain their previous dispositions.
+
+2026-12-22 16:08 CST
+
+Opened [iteration 05](cc-prompt-iteration05.md) after Operator approval.
+Fetched planning, the task branch and release. Local source `db0b325e`
+is five commits ahead of release `36da0b14` with no divergence. Start
+from the eight confirmed frozen-profile Book rejections. Keep ordinary
+compiler behavior and unrelated macro holds under independent review.
+
+2026-12-22 16:11 CST
+
+CC and CDC independently reproduced the two separate gates. An ordinary
+generic module accepts the Book guard but rejects standalone `js:typeof`
+in the L2 value check. The frozen producer rejected both in its earlier
+macro check. The monomorphic standalone example worked only in ordinary
+mode. Preserve the L2 boundary.
+
+CDC also found that the ordinary reconstruction proof could trust a
+replacement macro registration or a user macro named `typeof` that
+redirects the generated head. With the identity expansion and the
+string `"number"`, the guard compared the string directly to itself
+and constructed a purported numeric case. Check the operator at both
+the frozen visitor and the reconstruction proof. A separate Luna 6
+High CC is exercising the minified browser bundle under Deno.
+
+2026-12-22 16:18 CST
+
+CDC accepted the [iteration 05 repair and evidence](artifacts/typeof/README.md)
+at compiler `725bccc4`. Both strict Public and browser now run the Book
+guard with a selected frozen producer. The Book matrix reached 48/48.
+The reviewer retained the four ordinary local-alias runtime failures
+observed on both revisions. The initial driver callback needed an
+explicit return. For the separate docs run the CLI needed its compiler
+configuration beside the checkout. Both corrected runs passed.
+
+Full checks, retained controls, the rebuilt classic browser bundle
+and pinned size passed. GitHub refs were unchanged at the commit check.
+No Book edits, release changes or pushes. Keep the [native wrapper](artifacts/native-frozen-wrapper.md)
+separate. The original S02 replay inputs and remaining composition
+work are still outstanding.

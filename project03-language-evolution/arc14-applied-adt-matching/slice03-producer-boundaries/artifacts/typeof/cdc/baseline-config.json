@@ -1,0 +1,1 @@
+{"imports":{"lang/":"./baseline-stage/packages/lang/","browser/":"./baseline-stage/packages/browser/","@lykn/lang/":"./baseline-stage/packages/lang/","astring":"npm:astring@^1.9.0"}}

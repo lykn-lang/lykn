@@ -1,0 +1,5 @@
+Generated 2 test file(s) with 24 block(s) (4 skipped)
+error: Error reading config file 'file:///Users/oubiwann/lab/lykn/.worktrees/p03-a14-s03-book/project.json'.
+
+Caused by:
+    No such file or directory (os error 2)

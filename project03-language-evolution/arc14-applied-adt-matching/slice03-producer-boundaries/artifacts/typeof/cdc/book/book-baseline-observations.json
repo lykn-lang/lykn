@@ -1,0 +1,786 @@
+[
+  {
+    "name": "option-copy",
+    "profile": "v1",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "option-copy",
+    "profile": "v1",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "option-copy",
+    "profile": "v1",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "option-copy",
+    "profile": "v1",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "option-copy",
+    "profile": "v2",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction describe(input) {\n  {\n    const target__gensym6 = input;\n    let matched__gensym7 = false;\n    let pattern_field__gensym8;\n    if (!matched__gensym7 && ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym8 = target__gensym6[\"value\"], true))) {\n      const value = pattern_field__gensym8;\n      {\n        matched__gensym7 = true;\n        return `some ${value}`;\n      }\n    }\n    if (!matched__gensym7 && (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\")) {\n      {\n        matched__gensym7 = true;\n        return \"none\";\n      }\n    }\n    if (!matched__gensym7) {\n      {\n        matched__gensym7 = true;\n        return \"outside value\";\n      }\n    }\n  }\n}\nconst original = Option.Some(7);\nconsole.log(describe(original));\nconsole.log(describe(Object.assign({}, original)));\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "option-copy",
+    "profile": "v2",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction describe(input) {\n  {\n    const target__gensym6 = input;\n    let matched__gensym7 = false;\n    let pattern_field__gensym8;\n    if (!matched__gensym7 && ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym8 = target__gensym6[\"value\"], true))) {\n      const value = pattern_field__gensym8;\n      {\n        matched__gensym7 = true;\n        return `some ${value}`;\n      }\n    }\n    if (!matched__gensym7 && (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\")) {\n      {\n        matched__gensym7 = true;\n        return \"none\";\n      }\n    }\n    if (!matched__gensym7) {\n      {\n        matched__gensym7 = true;\n        return \"outside value\";\n      }\n    }\n  }\n}\nconst original = Option.Some(7);\nconsole.log(describe(original));\nconsole.log(describe(Object.assign({}, original)));\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "option-copy",
+    "profile": "v2",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "option-copy",
+    "profile": "v2",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "some 7\noutside value\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v1",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v1",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v1",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v1",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v2",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Reading = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(grams) {\n    if (typeof grams !== \"number\" || lyknIntrinsicNumberIsNaN0(grams)) {\n      throw new lyknIntrinsicTypeError0(\"Recorded: field 'grams' expected number, got \" + typeof grams);\n    }\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Recorded\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"grams\"]: { \"__proto__\": null, [\"value\"]: grams, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Recorded\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction restore(host) {\n  const result__gensym10 = host && typeof host === \"object\" ? (() => {\n    {\n      let let_init__gensym9 = undefined;\n      let_init__gensym9 = host.grams;\n      {\n        const candidate = let_init__gensym9;\n        {\n          if (typeof candidate === \"number\" && !Number.isNaN(candidate)) {\n            {\n              let let_init__gensym8 = undefined;\n              let_init__gensym8 = candidate;\n              {\n                const grams = let_init__gensym8;\n                if (typeof grams !== \"number\" || lyknIntrinsicNumberIsNaN0(grams)) {\n                  throw new lyknIntrinsicTypeError0(\"bind: binding 'grams' expected number, got \" + typeof grams);\n                }\n                {\n                  {\n                    const target__gensym5 = Reading.Recorded(grams);\n                    let matched__gensym6 = false;\n                    let pattern_field__gensym7;\n                    if (!matched__gensym6 && ((((((Reading, true) && target__gensym5 != null) && typeof target__gensym5 === \"object\") && target__gensym5[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym5.tag === \"Recorded\") && (pattern_field__gensym7 = target__gensym5[\"grams\"], true))) {\n                      const checked = pattern_field__gensym7;\n                      {\n                        matched__gensym6 = true;\n                        return `recorded ${checked}`;\n                      }\n                    }\n                    if (!matched__gensym6) {\n                      throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                    }\n                  }\n                }\n              }\n            }\n          } else {\n            return \"invalid measurement\";\n          }\n        }\n      }\n    }\n  })() : \"invalid measurement\";\n  if (typeof result__gensym10 !== \"string\") {\n    throw new lyknIntrinsicTypeError0(\"restore: return value expected string, got \" + typeof result__gensym10);\n  }\n  return result__gensym10;\n}\nconst zeroReading = JSON.parse(\"{\\\"grams\\\":0}\");\nconst invalidReading = JSON.parse(\"{\\\"grams\\\":\\\"0\\\"}\");\nconst nanReading = { grams: 0 / 0 };\nconsole.log(restore(zeroReading));\nconsole.log(restore(invalidReading));\nconsole.log(restore(nanReading));\nconsole.log(restore(JSON.parse(\"null\")));\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v2",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Reading = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(grams) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Recorded\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"grams\"]: { \"__proto__\": null, [\"value\"]: grams, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Recorded\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction restore(host) {\n  return host && typeof host === \"object\" ? (() => {\n    {\n      let let_init__gensym9 = undefined;\n      let_init__gensym9 = host.grams;\n      {\n        const candidate = let_init__gensym9;\n        {\n          if (typeof candidate === \"number\" && !Number.isNaN(candidate)) {\n            {\n              let let_init__gensym8 = undefined;\n              let_init__gensym8 = candidate;\n              {\n                const grams = let_init__gensym8;\n                {\n                  {\n                    const target__gensym5 = Reading.Recorded(grams);\n                    let matched__gensym6 = false;\n                    let pattern_field__gensym7;\n                    if (!matched__gensym6 && ((((((Reading, true) && target__gensym5 != null) && typeof target__gensym5 === \"object\") && target__gensym5[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym5.tag === \"Recorded\") && (pattern_field__gensym7 = target__gensym5[\"grams\"], true))) {\n                      const checked = pattern_field__gensym7;\n                      {\n                        matched__gensym6 = true;\n                        return `recorded ${checked}`;\n                      }\n                    }\n                    if (!matched__gensym6) {\n                      throw new lyknIntrinsicError0(\"match: no matching pattern\");\n                    }\n                  }\n                }\n              }\n            }\n          } else {\n            return \"invalid measurement\";\n          }\n        }\n      }\n    }\n  })() : \"invalid measurement\";\n}\nconst zeroReading = JSON.parse(\"{\\\"grams\\\":0}\");\nconst invalidReading = JSON.parse(\"{\\\"grams\\\":\\\"0\\\"}\");\nconst nanReading = { grams: 0 / 0 };\nconsole.log(restore(zeroReading));\nconsole.log(restore(invalidReading));\nconsole.log(restore(nanReading));\nconsole.log(restore(JSON.parse(\"null\")));\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v2",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "concrete-reading",
+    "profile": "v2",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "recorded 0\ninvalid measurement\ninvalid measurement\ninvalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v1",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v1",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v1",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v1",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v2",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  if (typeof grams !== \"number\" || lyknIntrinsicNumberIsNaN0(grams)) {\n    throw new lyknIntrinsicTypeError0(\"showGrams: arg 'grams' expected number, got \" + typeof grams);\n  }\n  const result__gensym6 = `${grams} g`;\n  if (typeof result__gensym6 !== \"string\") {\n    throw new lyknIntrinsicTypeError0(\"showGrams: return value expected string, got \" + typeof result__gensym6);\n  }\n  return result__gensym6;\n}\nconst host = JSON.parse(\"{\\\"grams\\\":0}\");\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nif (typeof reading !== \"object\" || (reading === null || !(\"tag\" in reading))) {\n  throw new lyknIntrinsicTypeError0(\"bind: binding 'reading' expected Option, got \" + typeof reading);\n}\nconsole.log((() => {\n  const target__gensym7 = reading;\n  let pattern_field__gensym8;\n  if ((((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"Some\") && (pattern_field__gensym8 = target__gensym7[\"value\"], true)) {\n    const grams = pattern_field__gensym8;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v2",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  return `${grams} g`;\n}\nconst host = JSON.parse(\"{\\\"grams\\\":0}\");\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nconsole.log((() => {\n  const target__gensym6 = reading;\n  let pattern_field__gensym7;\n  if ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym7 = target__gensym6[\"value\"], true)) {\n    const grams = pattern_field__gensym7;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v2",
+    "route": "public",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  },
+  {
+    "name": "applied-reading",
+    "profile": "v2",
+    "route": "browser",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v1",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v1",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v1",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v1",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v2",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  if (typeof grams !== \"number\" || lyknIntrinsicNumberIsNaN0(grams)) {\n    throw new lyknIntrinsicTypeError0(\"showGrams: arg 'grams' expected number, got \" + typeof grams);\n  }\n  const result__gensym6 = `${grams} g`;\n  if (typeof result__gensym6 !== \"string\") {\n    throw new lyknIntrinsicTypeError0(\"showGrams: return value expected string, got \" + typeof result__gensym6);\n  }\n  return result__gensym6;\n}\nconst host = JSON.parse(\"{\\\"grams\\\":7}\");\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nif (typeof reading !== \"object\" || (reading === null || !(\"tag\" in reading))) {\n  throw new lyknIntrinsicTypeError0(\"bind: binding 'reading' expected Option, got \" + typeof reading);\n}\nconsole.log((() => {\n  const target__gensym7 = reading;\n  let pattern_field__gensym8;\n  if ((((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"Some\") && (pattern_field__gensym8 = target__gensym7[\"value\"], true)) {\n    const grams = pattern_field__gensym8;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v2",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  return `${grams} g`;\n}\nconst host = JSON.parse(\"{\\\"grams\\\":7}\");\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nconsole.log((() => {\n  const target__gensym6 = reading;\n  let pattern_field__gensym7;\n  if ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym7 = target__gensym6[\"value\"], true)) {\n    const grams = pattern_field__gensym7;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v2",
+    "route": "public",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  },
+  {
+    "name": "applied-seven",
+    "profile": "v2",
+    "route": "browser",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  },
+  {
+    "name": "applied-string",
+    "profile": "v1",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string",
+    "profile": "v1",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string",
+    "profile": "v1",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string",
+    "profile": "v1",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string",
+    "profile": "v2",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  if (typeof grams !== \"number\" || lyknIntrinsicNumberIsNaN0(grams)) {\n    throw new lyknIntrinsicTypeError0(\"showGrams: arg 'grams' expected number, got \" + typeof grams);\n  }\n  const result__gensym6 = `${grams} g`;\n  if (typeof result__gensym6 !== \"string\") {\n    throw new lyknIntrinsicTypeError0(\"showGrams: return value expected string, got \" + typeof result__gensym6);\n  }\n  return result__gensym6;\n}\nconst host = JSON.parse(\"{\\\"grams\\\":\\\"0\\\"}\");\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nif (typeof reading !== \"object\" || (reading === null || !(\"tag\" in reading))) {\n  throw new lyknIntrinsicTypeError0(\"bind: binding 'reading' expected Option, got \" + typeof reading);\n}\nconsole.log((() => {\n  const target__gensym7 = reading;\n  let pattern_field__gensym8;\n  if ((((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"Some\") && (pattern_field__gensym8 = target__gensym7[\"value\"], true)) {\n    const grams = pattern_field__gensym8;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string",
+    "profile": "v2",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  return `${grams} g`;\n}\nconst host = JSON.parse(\"{\\\"grams\\\":\\\"0\\\"}\");\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nconsole.log((() => {\n  const target__gensym6 = reading;\n  let pattern_field__gensym7;\n  if ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym7 = target__gensym6[\"value\"], true)) {\n    const grams = pattern_field__gensym7;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string",
+    "profile": "v2",
+    "route": "public",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  },
+  {
+    "name": "applied-string",
+    "profile": "v2",
+    "route": "browser",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v1",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v1",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v1",
+    "route": "public",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v1",
+    "route": "browser",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v2",
+    "route": "native-checked",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicNumberIsNaN0 = Number.isNaN;\nconst lyknIntrinsicTypeError0 = TypeError;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  if (typeof grams !== \"number\" || lyknIntrinsicNumberIsNaN0(grams)) {\n    throw new lyknIntrinsicTypeError0(\"showGrams: arg 'grams' expected number, got \" + typeof grams);\n  }\n  const result__gensym6 = `${grams} g`;\n  if (typeof result__gensym6 !== \"string\") {\n    throw new lyknIntrinsicTypeError0(\"showGrams: return value expected string, got \" + typeof result__gensym6);\n  }\n  return result__gensym6;\n}\nconst host = { grams: 0 / 0 };\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nif (typeof reading !== \"object\" || (reading === null || !(\"tag\" in reading))) {\n  throw new lyknIntrinsicTypeError0(\"bind: binding 'reading' expected Option, got \" + typeof reading);\n}\nconsole.log((() => {\n  const target__gensym7 = reading;\n  let pattern_field__gensym8;\n  if ((((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"Some\") && (pattern_field__gensym8 = target__gensym7[\"value\"], true)) {\n    const grams = pattern_field__gensym8;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym7 != null) && typeof target__gensym7 === \"object\") && target__gensym7[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym7.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v2",
+    "route": "native-stripped",
+    "limited": false,
+    "passed": true,
+    "compile": {
+      "code": 0,
+      "out": "const lyknIntrinsicSymbol0 = Symbol;\nconst lyknIntrinsicSymbolFor0 = Symbol.for;\nconst lyknIntrinsicObjectFreeze0 = Object.freeze;\nconst lyknIntrinsicObjectDefineProperties0 = Object.defineProperties;\nconst lyknIntrinsicError0 = Error;\nconst adt_owner_token__gensym0 = lyknIntrinsicSymbol0();\nconst Option = (() => {\n  const adt_brand_key__gensym1 = lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\");\n  const adt_case__gensym2 = function(value) {\n    const adt_instance__gensym3 = {};\n    const adt_descriptors__gensym4 = { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"Some\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false }, [\"value\"]: { \"__proto__\": null, [\"value\"]: value, [\"writable\"]: true, [\"enumerable\"]: true, [\"configurable\"]: true } };\n    lyknIntrinsicObjectDefineProperties0(adt_instance__gensym3, adt_descriptors__gensym4);\n    lyknIntrinsicObjectFreeze0(adt_instance__gensym3);\n    return adt_instance__gensym3;\n  };\n  const adt_case__gensym5 = lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"tag\"]: { \"__proto__\": null, [\"value\"]: \"None\", [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [adt_brand_key__gensym1]: { \"__proto__\": null, [\"value\"]: adt_owner_token__gensym0, [\"writable\"]: false, [\"enumerable\"]: false, [\"configurable\"]: false } }));\n  return lyknIntrinsicObjectFreeze0(lyknIntrinsicObjectDefineProperties0({}, { \"__proto__\": null, [\"Some\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym2, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false }, [\"None\"]: { \"__proto__\": null, [\"value\"]: adt_case__gensym5, [\"writable\"]: false, [\"enumerable\"]: true, [\"configurable\"]: false } }));\n})();\nfunction showGrams(grams) {\n  return `${grams} g`;\n}\nconst host = { grams: 0 / 0 };\nconst candidate = host.grams;\nconst reading = typeof candidate === \"number\" && candidate === candidate ? Option.Some(candidate) : Option.None;\nconsole.log((() => {\n  const target__gensym6 = reading;\n  let pattern_field__gensym7;\n  if ((((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"Some\") && (pattern_field__gensym7 = target__gensym6[\"value\"], true)) {\n    const grams = pattern_field__gensym7;\n    return showGrams(grams);\n  }\n  if (((((Option, true) && target__gensym6 != null) && typeof target__gensym6 === \"object\") && target__gensym6[lyknIntrinsicSymbolFor0(\"lykn.adt.owner.v1\")] === adt_owner_token__gensym0) && target__gensym6.tag === \"None\") {\n    return \"invalid measurement\";\n  }\n  throw new lyknIntrinsicError0(\"match: no matching pattern\");\n})());\n",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "invalid measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v2",
+    "route": "public",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  },
+  {
+    "name": "applied-nan",
+    "profile": "v2",
+    "route": "browser",
+    "limited": false,
+    "passed": false,
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+    },
+    "run": null
+  }
+]

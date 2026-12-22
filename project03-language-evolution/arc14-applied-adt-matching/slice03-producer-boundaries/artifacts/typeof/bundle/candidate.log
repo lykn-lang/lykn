@@ -1,0 +1,9 @@
+candidate book runtime 0 "0 g\n" ""
+book pass true
+candidate string runtime 0 "invalid measurement\n" ""
+string pass true
+candidate nan runtime 0 "invalid measurement\n" ""
+nan pass true
+candidate write compile rejection frozen ADT producer 'Option' forbids direct writes to known local case values
+write pass true
+TOTAL 4 FAILURES 0

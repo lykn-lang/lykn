@@ -1,0 +1,8 @@
+canonical public 0 ACCEPTED
+canonical browser 0 ACCEPTED
+standalone-typeof public 1 parametric type construction: macro calls in modules with generic owners are not supported in L2
+standalone-typeof browser 1 parametric type construction: macro calls in modules with generic owners are not supported in L2
+no-macro public 0 ACCEPTED
+no-macro browser 0 ACCEPTED
+guard-without-typeof public 0 ACCEPTED
+guard-without-typeof browser 0 ACCEPTED

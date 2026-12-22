@@ -1,0 +1,16 @@
+(type (Option T) (Some :T value) None)
+
+(func show-grams :args (:number grams) :returns :string :body
+  (template grams " g"))
+
+(bind host (JSON:parse "{\"grams\":0}"))
+(bind candidate host:grams)
+(bind (:Option :number) reading
+  (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+    (Option:Some candidate)
+    Option:None))
+
+(console:log
+  (match reading
+    ((Option:Some grams) (show-grams grams))
+    (Option:None "invalid measurement")))

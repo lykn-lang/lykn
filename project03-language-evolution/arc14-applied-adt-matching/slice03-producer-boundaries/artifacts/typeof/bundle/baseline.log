@@ -1,0 +1,9 @@
+baseline book compile rejection frozen ADT producer 'Option' does not support macro calls in selected modules
+book pass true
+baseline string compile rejection frozen ADT producer 'Option' does not support macro calls in selected modules
+string pass true
+baseline nan compile rejection frozen ADT producer 'Option' does not support macro calls in selected modules
+nan pass true
+baseline write compile rejection frozen ADT producer 'Option' does not support macro calls in selected modules
+write pass true
+TOTAL 4 FAILURES 0

@@ -1,0 +1,642 @@
+[
+  {
+    "name": "standalone-generic-typeof",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "standalone-generic-typeof",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "standalone-generic-typeof",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "standalone-generic-typeof",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "standalone-monomorphic-typeof",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "standalone-monomorphic-typeof",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "standalone-monomorphic-typeof",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "standalone-monomorphic-typeof",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "no-macro-control",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "no-macro-control",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "no-macro-control",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "no-macro-control",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "canonical",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "canonical",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "canonical",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "canonical",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "macro-typeof-head",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "macro-typeof-head",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "macro-typeof-head",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "macro-typeof-head",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "lexical-js-typeof",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "parametric type construction: payload for 'Option:Some' has no admitted field fact"
+  },
+  {
+    "name": "lexical-js-typeof",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "parametric type construction: payload for 'Option:Some' has no admitted field fact"
+  },
+  {
+    "name": "lexical-js-typeof",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "lexical-js-typeof",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "user-js-typeof-macro",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "duplicate macro definition: 'js:typeof'"
+  },
+  {
+    "name": "user-js-typeof-macro",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "duplicate macro definition: 'js:typeof'"
+  },
+  {
+    "name": "user-js-typeof-macro",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "duplicate macro definition: 'js:typeof'"
+  },
+  {
+    "name": "user-js-typeof-macro",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "duplicate macro definition: 'js:typeof'"
+  },
+  {
+    "name": "registration-replacement",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "bad\n",
+    "err": ""
+  },
+  {
+    "name": "registration-replacement",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "bad\n",
+    "err": ""
+  },
+  {
+    "name": "registration-replacement",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "registration-replacement",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "typeof-arity-zero",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "typeof-arity-zero",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "typeof-arity-zero",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "typeof-arity-zero",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "typeof-arity-two",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "typeof-arity-two",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "typeof-arity-two",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "typeof-arity-two",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "operand-write",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "operand-write",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "operand-write",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "operand-write",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "operand-nested-macro",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "operand-nested-macro",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "parametric type construction: macro calls in modules with generic owners are not supported in L2"
+  },
+  {
+    "name": "operand-nested-macro",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "operand-nested-macro",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-zero-arity",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "error expanding macro 'js:typeof': js:typeof requires exactly 1 argument"
+  },
+  {
+    "name": "monomorphic-zero-arity",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "error expanding macro 'js:typeof': js:typeof requires exactly 1 argument"
+  },
+  {
+    "name": "monomorphic-zero-arity",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-zero-arity",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-two-arity",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 1,
+    "err": "error expanding macro 'js:typeof': js:typeof requires exactly 1 argument"
+  },
+  {
+    "name": "monomorphic-two-arity",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "error expanding macro 'js:typeof': js:typeof requires exactly 1 argument"
+  },
+  {
+    "name": "monomorphic-two-arity",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-two-arity",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-write-operand",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "object\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-write-operand",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "object\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-write-operand",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-write-operand",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-nested-macro",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-nested-macro",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-nested-macro",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-nested-macro",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "scoped-local-alias",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 1,
+    "out": "",
+    "err": "error: Uncaught SyntaxError: Missing initializer in const declaration\n    const js:typeof = let_init__gensym114;\n          ^\n    at <anonymous> (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-typeof-cdc/target/cdc/scoped-local-alias-v1-public.mjs:15:11)\n"
+  },
+  {
+    "name": "scoped-local-alias",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 1,
+    "out": "",
+    "err": "error: Uncaught SyntaxError: Missing initializer in const declaration\n    const js:typeof = let_init__gensym115;\n          ^\n    at <anonymous> (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-typeof-cdc/target/cdc/scoped-local-alias-v1-browser.mjs:15:11)\n"
+  },
+  {
+    "name": "scoped-local-alias",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "scoped-local-alias",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "formal-local-alias",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 1,
+    "out": "",
+    "err": "error: SyntaxError: Expected ',', got ':'\n   |\n12 | function query(js:typeof) {\n   |                  ~\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-typeof-cdc/target/cdc/formal-local-alias-v1-public.mjs:12:18\n"
+  },
+  {
+    "name": "formal-local-alias",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 1,
+    "out": "",
+    "err": "error: SyntaxError: Expected ',', got ':'\n   |\n12 | function query(js:typeof) {\n   |                  ~\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-typeof-cdc/target/cdc/formal-local-alias-v1-browser.mjs:12:18\n"
+  },
+  {
+    "name": "formal-local-alias",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "formal-local-alias",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-real-frozen",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "false object\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-real-frozen",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "false object\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-real-frozen",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-real-frozen",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-nested-call",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-nested-call",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "number\n",
+    "err": ""
+  },
+  {
+    "name": "monomorphic-nested-call",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "monomorphic-nested-call",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Reading' does not support macro calls in selected modules"
+  },
+  {
+    "name": "reset-recovery",
+    "profile": "v1",
+    "route": "public",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "reset-recovery",
+    "profile": "v1",
+    "route": "browser",
+    "compileCode": 0,
+    "runCode": 0,
+    "out": "7\n",
+    "err": ""
+  },
+  {
+    "name": "reset-recovery",
+    "profile": "v2",
+    "route": "public",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  },
+  {
+    "name": "reset-recovery",
+    "profile": "v2",
+    "route": "browser",
+    "compileCode": 1,
+    "err": "frozen ADT producer 'Option' does not support macro calls in selected modules"
+  }
+]

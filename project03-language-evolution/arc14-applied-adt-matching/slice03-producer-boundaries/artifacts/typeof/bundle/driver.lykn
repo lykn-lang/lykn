@@ -1,0 +1,52 @@
+(bind label (get Deno:args 0))
+(bind decoder (new TextDecoder))
+(bind source (Deno:read-text-file-sync "applied-reading.lykn"))
+(bind string-source
+  (source:replace "{\\\"grams\\\":0}" "{\\\"grams\\\":\\\"0\\\"}"))
+(bind nan-source
+  (source:replace "(JSON:parse \"{\\\"grams\\\":0}\")" "(obj :grams (/ 0 0))"))
+(bind prepared-write-source
+  (source:replace "(bind candidate host:grams)"
+    "(bind known (Option:Some 1)) (bind candidate host:grams)"))
+(bind write-source
+  (prepared-write-source:replace "(js:typeof candidate)"
+    "(js:typeof (do (set! known:value 1) candidate))"))
+(if (or (= source string-source) (= source nan-source)
+        (= source prepared-write-source) (= prepared-write-source write-source))
+  (throw (new Error "Input transformation did not match")))
+(bind rows #a(
+  (obj :name "book" :source source :expected "0 g\n")
+  (obj :name "string" :source string-source :expected "invalid measurement\n")
+  (obj :name "nan" :source nan-source :expected "invalid measurement\n")
+  (obj :name "write" :source write-source :expected "")
+))
+(bind failures (cell 0))
+(for-of row rows
+  (Deno:write-text-file-sync (template row:name ".lykn") row:source)
+  (bind passed (cell false))
+  (try
+    (bind output (lykn:compile row:source
+      (obj :strict true :adtProducerProfile "frozen-outer-v2" :adtProducerOwner "Option")))
+    (bind path (template label "-" row:name ".mjs"))
+    (Deno:write-text-file-sync path output)
+    (bind command (new Deno:Command (Deno:exec-path)
+      (obj :args #a("run" "--no-config" "--no-lock" path) :stdout "piped" :stderr "piped")))
+    (bind result (command:output-sync))
+    (bind stdout (decoder:decode result:stdout))
+    (bind stderr (decoder:decode result:stderr))
+    (reset! passed (and (= label "candidate") (!= row:name "write")
+      (= result:code 0) (= stdout row:expected) (= stderr "")))
+    (console:log label row:name "runtime" result:code (JSON:stringify stdout)
+      (JSON:stringify stderr))
+    (catch error
+      (bind message error:message)
+      (bind expected (if (= label "baseline")
+        "frozen ADT producer 'Option' does not support macro calls in selected modules"
+        "frozen ADT producer 'Option' forbids direct writes to known local case values"))
+      (reset! passed (and (or (= label "baseline") (= row:name "write"))
+        (= message expected)))
+      (console:log label row:name "compile rejection" message)))
+  (if (not (express passed)) (swap! failures (fn (:number count) (+ count 1))))
+  (console:log row:name "pass" (express passed)))
+(console:log "TOTAL" rows:length "FAILURES" (express failures))
+(if (!= (express failures) 0) (Deno:exit 1))
