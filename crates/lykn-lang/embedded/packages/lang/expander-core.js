@@ -50,6 +50,22 @@ let gensymCounter = 0;
 /** @type {Map<string, Function>} */
 export const macroEnv = new Map();
 
+// Retain the compiler-owned registration so a replacement cannot acquire its privileges.
+let builtinTypeofMacro = null;
+function registerBuiltins() {
+  registerSurfaceMacros(macroEnv);
+  builtinTypeofMacro = macroEnv.get("js:typeof");
+}
+
+function isBuiltinTypeofCall(node, shadows) {
+  if (node?.type !== "list" || node.values.length !== 2) return false;
+  const head = node.values[0];
+  if (head?.type !== "atom" || head.value !== "js:typeof" || head.binding === "ref" ||
+      shadows.has("js:typeof") || shadows.has("typeof") || macroEnv.has("typeof") ||
+      !builtinTypeofMacro || macroEnv.get("js:typeof") !== builtinTypeofMacro) return false;
+  return true;
+}
+
 const MAX_EXPAND_ITERATIONS = 1000;
 const RESULT_SLOT = Object.freeze({ SINGLE: "Single", SEQUENCE: "Sequence" });
 
@@ -674,7 +690,7 @@ function extractParamNames(pattern) {
  */
 export function resetMacros() {
   macroEnv.clear();
-  registerSurfaceMacros(macroEnv);
+  registerBuiltins();
 }
 
 
@@ -3188,6 +3204,7 @@ function validateProducerSelection(forms, profile, ownerName) {
 function rejectKnownFrozenOuterWrites(forms, selection) {
   if (!selection) return;
   const { ownerName, declarationForm } = selection;
+  const trackedShadowNames = new Set([ownerName, "js:typeof", "typeof"]);
   const cases = new Set(declarationForm.values.slice(2).map((entry) =>
     entry?.type === "atom" ? entry.value : entry?.values?.[0]?.value
   ).filter((name) => typeof name === "string"));
@@ -3201,7 +3218,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   const bindNames = (pattern, fact, facts, shadows) => {
     for (const { name } of bindingNamesInPattern(pattern)) {
       facts.set(name, pattern?.type === "atom" && pattern.value === name ? fact : null);
-      if (name === ownerName) shadows.add(name);
+      if (trackedShadowNames.has(name)) shadows.add(name);
     }
   };
   const directOwnerValue = (node, facts, shadows) => {
@@ -3268,13 +3285,13 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       if (current?.type === "keyword" && params.values[index + 1]?.type === "atom") {
         const name = params.values[index + 1].value;
         facts.delete(name);
-        if (name === ownerName) shadows.add(name);
+        if (trackedShadowNames.has(name)) shadows.add(name);
         index += 2;
         continue;
       }
       for (const { name } of bindingNamesInPattern(current, "param")) {
         facts.delete(name);
-        if (name === ownerName) shadows.add(name);
+        if (trackedShadowNames.has(name)) shadows.add(name);
       }
       index++;
     }
@@ -3332,6 +3349,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       return;
     }
     if (form === "func" || form === "genfunc") {
+      if (["js:typeof", "typeof"].includes(node.values[1]?.value)) shadows.add(node.values[1].value);
       const clauses = parseKeywordClauses(node.values.slice(2));
       const localFacts = copyFacts(facts);
       const localShadows = copyShadows(shadows);
@@ -3393,7 +3411,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       for (const child of node.values.slice(1)) visit(child, localFacts, localShadows);
       return;
     }
-    if (form && head?.binding !== "ref" && macroEnv.has(form)) {
+    if (form && head?.binding !== "ref" && macroEnv.has(form) && !isBuiltinTypeofCall(node, shadows)) {
       throw new Error(`frozen ADT producer '${ownerName}' does not support macro calls in selected modules`);
     }
     for (const child of node.values.slice(1)) visit(child, facts, shadows);
@@ -4047,10 +4065,7 @@ function checkParametricConstruction(forms, parametricTypes) {
         sameValueEquality.values.length !== 3 || sameValueEquality.values[0]?.value !== "=" ||
         sameValueEquality.values[0]?.type !== "atom" || sameValueEquality.values[0].binding === "ref") return null;
     const typeofCall = typeofEquality.values[1];
-    if (typeofCall?.type !== "list" || typeofCall.values.length !== 2 ||
-        typeofCall.values[0]?.type !== "atom" || typeofCall.values[0]?.value !== "js:typeof" ||
-        typeofCall.values[0].binding === "ref" ||
-        shadowedNames.has("js:typeof") || typeofEquality.values[2]?.type !== "string" ||
+    if (!isBuiltinTypeofCall(typeofCall, shadowedNames) || typeofEquality.values[2]?.type !== "string" ||
         typeofEquality.values[2].value !== "number") return null;
     const candidate = typeofCall.values[1];
     if (candidate?.type !== "atom" ||
@@ -4951,7 +4966,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   // macros — `macroEnv.has('bind')` was permanently false, so the guard never
   // skipped. Key on `js:eq` instead. (arc11/slice02)
   if (!macroEnv.has('js:eq')) {
-    registerSurfaceMacros(macroEnv);
+    registerBuiltins();
   }
   const { filePath = null, compilationStack = [], strict = true, kernelDialect = false } = context;
   // DD-60 D2 (via DD-61 §A2's binding walker): a JS reserved word in any

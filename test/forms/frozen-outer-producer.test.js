@@ -1,6 +1,7 @@
 import { assertEquals, assertThrows, assertStringIncludes } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
 import { resetGensym, resetMacros } from "lang/expander.js";
+import { macroEnv } from "lang/expander-core.js";
 import { compileLykn, run } from "browser/compiler.js";
 
 const PROFILE = Object.freeze({
@@ -224,4 +225,56 @@ Deno.test("profile writer checks fail closed for macro expansion", () => {
     (bind reading (Reading:Value 23))
     (macro write-reading () \`(set! reading:amount 24))
     (write-reading)`, "does not support macro calls");
+});
+
+Deno.test("the built-in type test preserves frozen reconstruction and operand checks", async () => {
+  const options = { ...PROFILE, adtProducerOwner: "Option" };
+  const option = "(type (Option T) (Some :T value) None)";
+  const rebuild = (input) => `${option}
+    (func use :args ((:Option :number) value) :returns :number :body
+      (match value ((Option:Some n) n) (Option:None -1)))
+    (bind host (obj :value ${input}))
+    (bind candidate host:value)
+    (bind (:Option :number) rebuilt
+      (if (and (= (js:typeof candidate) "number") (= candidate candidate))
+        (Option:Some candidate) Option:None))
+    (console:log (use rebuilt) (Object:is-frozen rebuilt))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const [input, expected] of [["0", "0 true\n"], ['"bad"', "-1 true\n"], ["(/ 0 0)", "-1 true\n"]]) {
+      assertEquals(await execute(compile, rebuild(input), options), expected);
+    }
+    assertEquals(await execute(compile, `${READING}
+      (bind reading (Reading:Value 23)) (console:log (js:typeof reading:amount))`, PROFILE), "number\n");
+    resetMacros();
+    assertThrows(() => compile(`${READING} (bind reading (Reading:Value 23))
+      (console:log (js:typeof (set! reading:amount 41)))`, PROFILE), Error, "forbids direct writes");
+    resetMacros();
+    assertThrows(() => compile(`${READING} (console:log (js:typeof 1 2))`, PROFILE), Error,
+      "does not support macro calls");
+    resetMacros();
+    assertThrows(() => compile(`${READING} (console:log (js:typeof (js:eq 1 1)))`, PROFILE), Error,
+      "does not support macro calls");
+    for (const [profile, diagnostic] of [
+      [{}, "no admitted field fact"],
+      [options, "does not support macro calls"],
+    ]) {
+      resetMacros();
+      const redirected = '(macro typeof (value) `,value) ' + rebuild('"number"');
+      assertThrows(() => compile(redirected, profile), Error, diagnostic);
+      resetMacros();
+      const shadowed = '(bind js:typeof (fn (:any value) "number")) ' + rebuild('"bad"');
+      assertThrows(() => compile(shadowed, profile), Error, diagnostic);
+      resetMacros();
+      try {
+        macroEnv.set("js:typeof", () => ({ type: "string", value: "number" }));
+        assertThrows(() => compile(rebuild('"bad"'), profile), Error, diagnostic);
+      } finally {
+        resetMacros();
+      }
+      assertThrows(() => compile(`${option} (console:log (js:typeof 7))`, profile),
+        Error, "macro calls in modules with generic owners");
+    }
+    resetMacros();
+    assertStringIncludes(compile(rebuild("7"), options), "typeof candidate");
+  }
 });
