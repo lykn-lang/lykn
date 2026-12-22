@@ -57,3 +57,18 @@ inputs. The planning commits are the durable record.
 - Started the equivalent Public/browser captured-number proof and
   independent review of the memoized stage and native guard. The paired
   Book example and combined gates remain in progress.
+2026-12-22 02:08:54 CST
+
+- Independent Sol review accepted the memoized Public/browser stage.
+  The same 230 observations matched the preceding functional replay.
+  The depth-24 compile fell from 1.863 s to 0.065 s in the independent
+  comparison.
+- Added the applied Book example and ran the extracted Source in
+  stripped native output. It printed `0 g`. The intermediate Book
+  fence run reported 23 passing and one failing. The new fence uses the
+  still-pending Public proof in the Book test runner. Rerender and rerun
+  the full scoped fence check on the paired implementation.
+- Started a targeted proof-preservation check. The native draft
+  admitted the reconstruction but cleared an unrelated earlier
+  `Option<number>` fact across the pure predicate. Both compiler lanes
+  will verify that this guard preserves the unrelated fact.
