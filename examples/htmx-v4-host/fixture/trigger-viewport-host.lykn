@@ -944,7 +944,16 @@
       (= state:caseId "cleanup-connected-target"))
     "viewport actual request-finally event endpoint mismatch")
   (bind output-target (if (= state:caseId "cleanup-connected-target") state:cleanupRegion state:result))
-  (bind last-target (get view:acceptedTargets (- expected 1)))
+  (bind last-target
+    (if (or (= state:caseId "threshold-crossing") (= state:caseId "intersect-repeat"))
+      (do
+        (assert (= view:acceptedTargets:length 1)
+          "viewport repeated-target unique target count mismatch")
+        (bind unique-target (get view:acceptedTargets 0))
+        (assert (= unique-target "vp-owner")
+          "viewport repeated-target unique target mismatch")
+        unique-target)
+      (get view:acceptedTargets (- expected 1))))
   (bind last-stage (get view:acceptedStages (- expected 1)))
   (bind expected-html (if (= state:caseId "cleanup-connected-target") "cleanup-replacement"
     (template state:caseId ":" last-target ":" (- expected 1) ":" last-stage)))
