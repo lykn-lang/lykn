@@ -224,3 +224,21 @@ Recover the exact Book branch at `c4db3d1` and the 31-source S02 matrix
 from the original workstation before claiming those replays. The final
 paired Book, browser navigation and package-consumer composition checks
 remain outstanding. No release, push or publication occurred here.
+
+2026-12-22 16:04 CST
+
+The Operator fetched the paired Book branch. Its two commits descend
+directly from Book main `92919b4`. Opened an isolated checkout at
+`c4db3d105cb7c9ab68a7cc4027031af7a4cceb13` for the scoped fence,
+runtime, HTML, EPUB and navigation checks against compiler `db0b325e`.
+The original branches and promotion hold are unchanged.
+
+2026-12-22 16:07 CST
+
+The [paired Book replay](artifacts/book-restart.md) passed 24 enabled
+fences, 15 tooling tests and both renderers. CDC reproduced 40 runtime
+outputs and eight frozen-profile rejections. Both links and targets
+were present in each format. In-app navigation was blocked for the
+local file URL. The Book transfer is complete. The selected-profile
+finding, native wrapper finding, S02 inputs and remaining composition
+work retain their previous dispositions.
