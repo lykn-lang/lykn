@@ -56,3 +56,13 @@ their own authorization. Start with the producer boundary checks.
   diff in a detached checkout and records the verdict under
   `artifacts/native-wrapper/` on `planning` in `.worktrees/planning`.
   Local commits only. Keep promotion, Book and slice closure separate.
+- [Iteration 07 · ordinary writable alias](cc-prompt-iteration07.md).
+  The Operator selected OpenAI Luna 6 High CC and Sol 6.1 High CDC in
+  Autonomous Mode for the native repair and independent validation,
+  continuing at `ade5f1bc` on the same branch. Separate CDC checkout,
+  exact diff review and replay under `artifacts/ordinary-alias/` in
+  the planning worktree. Same local commit and promotion boundaries.
+  The [standalone-call comparison](cc-prompt-iteration07-public.md)
+  reproduced the same alias issue on both JS entries. A second Luna 6
+  High CC covers their shared checker and tests in the same task tree,
+  disjoint from native Rust. Sol 6.1 High CDC verifies both patches.

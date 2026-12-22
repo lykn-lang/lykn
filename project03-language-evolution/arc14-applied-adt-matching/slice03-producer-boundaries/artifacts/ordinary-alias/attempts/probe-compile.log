@@ -1,0 +1,12 @@
+3:1: warning: unused binding 'config'
+  suggestion: prefix with underscore: _config
+15:1: warning: unused binding 'rows'
+  suggestion: prefix with underscore: _rows
+2:1: warning: unused binding 'native'
+  suggestion: prefix with underscore: _native
+35:7: warning: unused binding 'invoke'
+  suggestion: prefix with underscore: _invoke
+4:1: warning: unused binding 'options'
+  suggestion: prefix with underscore: _options
+3:1: warning: unused binding 'source'
+  suggestion: prefix with underscore: _source

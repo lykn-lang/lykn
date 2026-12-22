@@ -1,0 +1,19 @@
+{
+  "matrices": [
+    {
+      "matrix": "binding-shapes",
+      "observations": 100,
+      "accepted": 36,
+      "runtimeExecutions": 28
+    },
+    {
+      "matrix": "alias-order",
+      "observations": 16
+    },
+    {
+      "matrix": "public",
+      "observations": 24
+    }
+  ],
+  "failures": []
+}

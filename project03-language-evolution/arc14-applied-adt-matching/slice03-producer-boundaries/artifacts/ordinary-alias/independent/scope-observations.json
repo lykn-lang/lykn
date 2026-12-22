@@ -1,0 +1,496 @@
+[
+  {
+    "name": "original-late-alias-return",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/original-late-alias-return.lykn: ok (11 top-level expressions)\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 0,
+    "err": "16:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym15);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-original-late-alias-return-ordinary-checked.mjs:65:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-original-late-alias-return-ordinary-checked.mjs:89:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-original-late-alias-return-ordinary-checked.mjs:94:3\n"
+    }
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 0,
+    "err": "16:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/original-late-alias-return.lykn: error: 15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 1,
+    "err": "15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 1,
+    "err": "15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/original-late-alias-return.lykn: error: 15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 1,
+    "err": "15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 1,
+    "err": "15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/original-late-alias-return.lykn: error: 15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 1,
+    "err": "15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "original-late-alias-return",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 1,
+    "err": "15:37: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "shadow-let",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-let.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-let",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-let",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-let",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-let.lykn: error: 14:112: error: argument to `read-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "shadow-let",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 1,
+    "err": "14:112: error: argument to `read-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "shadow-let",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 1,
+    "err": "14:112: error: argument to `read-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "shadow-let",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-let.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-let",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-let",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-let",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-let.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-let",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-let",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:121: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-bind.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-bind.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-bind.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-bind.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-bind",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:125: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-scalar.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:118: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n14:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "before",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:118: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n14:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-scalar.lykn: error: 14:109: error: selected match value has no checked evidence for :number\n"
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 1,
+    "err": "14:109: error: selected match value has no checked evidence for :number\n"
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "before",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 1,
+    "err": "14:109: error: selected match value has no checked evidence for :number\n"
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-scalar.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:118: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n14:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "after",
+    "profile": "ordinary",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:118: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n14:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "check",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/shadow-scalar.lykn: ok (15 top-level expressions)\n"
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "checked",
+    "code": 0,
+    "err": "14:118: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n14:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadow-scalar",
+    "phase": "after",
+    "profile": "frozen",
+    "mode": "stripped",
+    "code": 0,
+    "err": "14:118: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n14:1: warning: unused binding 'fresh'\n  suggestion: prefix with underscore: _fresh\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  }
+]

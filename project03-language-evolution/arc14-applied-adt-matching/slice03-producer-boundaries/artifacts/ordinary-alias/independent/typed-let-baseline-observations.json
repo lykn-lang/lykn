@@ -1,0 +1,26 @@
+[
+  {
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  },
+  {
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  },
+  {
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  },
+  {
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  }
+]

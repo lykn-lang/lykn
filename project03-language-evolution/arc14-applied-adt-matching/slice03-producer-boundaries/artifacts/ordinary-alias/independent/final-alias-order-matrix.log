@@ -1,0 +1,16 @@
+early-alias ordinary public 1 null
+early-alias ordinary browser 1 null
+early-alias frozen public 1 null
+early-alias frozen browser 1 null
+direct-stale-outer ordinary public 1 null
+direct-stale-outer ordinary browser 1 null
+direct-stale-outer frozen public 1 null
+direct-stale-outer frozen browser 1 null
+late-chain ordinary public 1 null
+late-chain ordinary browser 1 null
+late-chain frozen public 1 null
+late-chain frozen browser 1 null
+early-then-late-chain ordinary public 1 null
+early-then-late-chain ordinary browser 1 null
+early-then-late-chain frozen public 1 null
+early-then-late-chain frozen browser 1 null

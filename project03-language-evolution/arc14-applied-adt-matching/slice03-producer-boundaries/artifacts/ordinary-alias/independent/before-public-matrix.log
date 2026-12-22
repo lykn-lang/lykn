@@ -1,0 +1,24 @@
+direct before ordinary public 0 {"code":1,"out":"","err":"error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym1);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-public.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-public.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-public.mjs:176:3\n"}
+direct before ordinary browser 0 {"code":1,"out":"","err":"error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym22);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-browser.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-browser.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-browser.mjs:176:3\n"}
+direct before frozen public 0 {"code":1,"out":"","err":"error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym43);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-public.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-public.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-public.mjs:176:3\n"}
+direct before frozen browser 0 {"code":1,"out":"","err":"error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym64);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-browser.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-browser.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-browser.mjs:176:3\n"}
+direct-pure before ordinary public 0 {"code":0,"out":"7\n","err":""}
+direct-pure before ordinary browser 0 {"code":0,"out":"7\n","err":""}
+direct-pure before frozen public 0 {"code":0,"out":"7\n","err":""}
+direct-pure before frozen browser 0 {"code":0,"out":"7\n","err":""}
+shallow before ordinary public 0 {"code":0,"out":"7\n","err":""}
+shallow before ordinary browser 0 {"code":0,"out":"7\n","err":""}
+shallow before frozen public 0 {"code":0,"out":"7\n","err":""}
+shallow before frozen browser 0 {"code":0,"out":"7\n","err":""}
+fallback-plain-host before ordinary public 0 {"code":0,"out":"fallback\n","err":""}
+fallback-plain-host before ordinary browser 0 {"code":0,"out":"fallback\n","err":""}
+fallback-plain-host before frozen public 0 {"code":0,"out":"fallback\n","err":""}
+fallback-plain-host before frozen browser 0 {"code":0,"out":"fallback\n","err":""}
+fallback-copied before ordinary public 1 null
+fallback-copied before ordinary browser 1 null
+fallback-copied before frozen public 1 null
+fallback-copied before frozen browser 1 null
+late-dynamic-read before ordinary public 1 null
+late-dynamic-read before ordinary browser 1 null
+late-dynamic-read before frozen public 1 null
+late-dynamic-read before frozen browser 1 null

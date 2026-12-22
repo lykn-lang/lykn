@@ -1,0 +1,84 @@
+{
+  "matrices": [
+    {
+      "matrix": "binding-shapes",
+      "observations": 80,
+      "accepted": 20,
+      "runtimeExecutions": 12
+    },
+    {
+      "matrix": "alias-order",
+      "observations": 16
+    },
+    {
+      "matrix": "public",
+      "observations": 24
+    }
+  ],
+  "failures": [
+    {
+      "key": "nested-unproved-match/ordinary/public",
+      "reason": "binding disposition",
+      "row": {
+        "name": "nested-unproved-match",
+        "profile": "ordinary",
+        "route": "public",
+        "expectedAccept": false,
+        "code": 0,
+        "runtime": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym101);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-public.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-public.mjs:178:16\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-public.mjs:183:7\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-public.mjs:188:3\n"
+        }
+      }
+    },
+    {
+      "key": "nested-unproved-match/ordinary/browser",
+      "reason": "binding disposition",
+      "row": {
+        "name": "nested-unproved-match",
+        "profile": "ordinary",
+        "route": "browser",
+        "expectedAccept": false,
+        "code": 0,
+        "runtime": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym123);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-browser.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-browser.mjs:178:16\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-browser.mjs:183:7\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-ordinary-browser.mjs:188:3\n"
+        }
+      }
+    },
+    {
+      "key": "nested-unproved-match/frozen/public",
+      "reason": "binding disposition",
+      "row": {
+        "name": "nested-unproved-match",
+        "profile": "frozen",
+        "route": "public",
+        "expectedAccept": false,
+        "code": 0,
+        "runtime": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym145);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-public.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-public.mjs:178:16\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-public.mjs:183:7\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-public.mjs:188:3\n"
+        }
+      }
+    },
+    {
+      "key": "nested-unproved-match/frozen/browser",
+      "reason": "binding disposition",
+      "row": {
+        "name": "nested-unproved-match",
+        "profile": "frozen",
+        "route": "browser",
+        "expectedAccept": false,
+        "code": 0,
+        "runtime": {
+          "code": 1,
+          "out": "",
+          "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym167);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-browser.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-browser.mjs:178:16\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-browser.mjs:183:7\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/binding-nested-unproved-match-frozen-browser.mjs:188:3\n"
+        }
+      }
+    }
+  ]
+}

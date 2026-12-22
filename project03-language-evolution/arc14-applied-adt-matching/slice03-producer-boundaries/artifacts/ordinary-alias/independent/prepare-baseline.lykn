@@ -1,0 +1,6 @@
+(bind home (template (Deno:cwd) "/target/alias-review"))
+(bind config (JSON:parse (Deno:read-text-file-sync "project.json")))
+(Reflect:delete-property config "workspace")
+(Reflect:set config:imports "lang/" "./baseline-build/lang/")
+(Reflect:set config:imports "browser/" "./baseline-build/browser/")
+(Deno:write-text-file-sync (template home "/baseline-project.json") (JSON:stringify config null 2))

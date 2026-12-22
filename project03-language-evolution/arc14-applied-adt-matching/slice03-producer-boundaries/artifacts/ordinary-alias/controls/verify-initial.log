@@ -1,0 +1,15 @@
+9:1: warning: unused binding 'early'
+  suggestion: prefix with underscore: _early
+10:1: warning: unused binding 'stale'
+  suggestion: prefix with underscore: _stale
+8:1: warning: unused binding 'js-routes'
+  suggestion: prefix with underscore: _js-routes
+6:1: warning: unused binding 'profiles'
+  suggestion: prefix with underscore: _profiles
+12:1: warning: unused binding 'controls'
+  suggestion: prefix with underscore: _controls
+7:1: warning: unused binding 'routes'
+  suggestion: prefix with underscore: _routes
+4:1: warning: unused binding 'rows'
+  suggestion: prefix with underscore: _rows
+44:5: error: cond clause must contain exactly a predicate and result

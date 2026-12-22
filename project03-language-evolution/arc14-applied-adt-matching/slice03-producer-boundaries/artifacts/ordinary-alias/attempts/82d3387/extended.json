@@ -1,0 +1,86 @@
+[
+  {
+    "name": "early-alias",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-alias",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-stale-outer",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-stale-outer",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "v1",
+    "passed": false,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym1);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v1.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v1.mjs:178:16\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v1.mjs:183:7\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v1.mjs:188:3\n",
+    "code": 1
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "v2",
+    "passed": false,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym23);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v2.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v2.mjs:178:16\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v2.mjs:183:7\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/extended/after-nested-unproved-match-v2.mjs:188:3\n",
+    "code": 1
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "v1",
+    "passed": true,
+    "out": "23\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "v2",
+    "passed": true,
+    "out": "23\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "nested-pure",
+    "profile": "v1",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "nested-pure",
+    "profile": "v2",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  }
+]

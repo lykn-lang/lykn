@@ -1,0 +1,110 @@
+[
+  {
+    "name": "direct",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-chain",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-chain",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-guard",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-guard",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-shadow",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-shadow",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "late-alias-child",
+    "profile": "v1",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "late-alias-child",
+    "profile": "v2",
+    "passed": true,
+    "diagnostic": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-pure",
+    "profile": "v1",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "direct-pure",
+    "profile": "v2",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "direct-dynamic",
+    "profile": "v1",
+    "passed": true,
+    "out": "changed\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "direct-dynamic",
+    "profile": "v2",
+    "passed": true,
+    "out": "changed\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "simple-fallback",
+    "profile": "v1",
+    "passed": true,
+    "out": "0\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "simple-fallback",
+    "profile": "v2",
+    "passed": true,
+    "out": "0\n",
+    "err": "",
+    "code": 0
+  }
+]

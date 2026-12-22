@@ -1,0 +1,1030 @@
+[
+  {
+    "name": "typed-let-stale",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-let-stale.lykn: error: 14:109: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:128: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:109: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:128: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:109: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:128: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-let-stale.lykn: error: 14:109: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:128: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:109: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:128: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:109: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:128: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-let-stale",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-let-fresh.lykn: ok (12 top-level expressions)\n"
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:137: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:137: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-let-fresh.lykn: ok (12 top-level expressions)\n"
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:137: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:137: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  },
+  {
+    "name": "typed-let-fresh",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "bind grouped form has an incomplete name/value pair"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-let-second-stale.lykn: error: 14:117: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:136: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:117: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:136: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:117: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:136: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-let-second-stale.lykn: error: 14:117: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:136: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:117: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:136: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:117: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:136: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-let-second-stale",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/grouped-bind-stale.lykn: error: 14:122: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:122: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:122: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/grouped-bind-stale.lykn: error: 14:122: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:122: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:122: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "grouped-bind-stale",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/grouped-bind-fresh.lykn: ok (12 top-level expressions)\n"
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:131: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:131: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/grouped-bind-fresh.lykn: ok (12 top-level expressions)\n"
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:131: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "err": "14:131: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "grouped-bind-fresh",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "23\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "23\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-bind-stale.lykn: error: 14:113: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:132: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:113: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:132: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:113: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:132: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/typed-bind-stale.lykn: error: 14:113: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:132: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:113: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:132: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:113: error: typed bind expects Option<:number>, but its initializer has no checked construction evidence\n  suggestion: initialize the bind with a qualified constructor whose payloads can be checked here\n14:132: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "typed-bind-stale",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type construction: typed bind for 'Option' has no matching constructor instance"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-do-no-leak.lykn: error: 14:139: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:139: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:139: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-do-no-leak.lykn: error: 14:139: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:139: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "14:139: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-do-no-leak",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-unproved-match.lykn: error: 17:40: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "17:40: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "17:40: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-unproved-match.lykn: error: 17:40: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "17:40: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "17:40: error: argument to `take-child` has no checked construction evidence for Option<:number>\n"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-unproved-match",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": false,
+    "expectedOut": "23\n",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-unproved-pure.lykn: ok (11 top-level expressions)\n"
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'mutate'\n  suggestion: prefix with underscore: _mutate\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'mutate'\n  suggestion: prefix with underscore: _mutate\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-unproved-pure.lykn: ok (11 top-level expressions)\n"
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'mutate'\n  suggestion: prefix with underscore: _mutate\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n3:7: warning: unused binding 'mutate'\n  suggestion: prefix with underscore: _mutate\n",
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-pure",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "7\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "ordinary",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-unproved-dynamic.lykn: ok (12 top-level expressions)\n"
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "ordinary",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "ordinary",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "ordinary",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "ordinary",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "frozen",
+    "route": "native-check",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-unproved-dynamic.lykn: ok (12 top-level expressions)\n"
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "frozen",
+    "route": "native",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "frozen",
+    "route": "native-stripped",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "err": "19:3: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n",
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "frozen",
+    "route": "public",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested-unproved-dynamic",
+    "profile": "frozen",
+    "route": "browser",
+    "expectedAccept": true,
+    "expectedOut": "changed\n",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "changed\n",
+      "err": ""
+    }
+  }
+]

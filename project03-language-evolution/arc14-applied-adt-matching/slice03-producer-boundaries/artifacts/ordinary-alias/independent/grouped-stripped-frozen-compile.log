@@ -1,0 +1,1 @@
+error: frozen-outer-v2 compile requires strict JavaScript output; -o, --kernel-json, and --no-strict are unsupported

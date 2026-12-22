@@ -314,3 +314,84 @@ trial exposed an unchanged [ordinary late-alias case](artifacts/native-wrapper/o
 The coordinator confirmed the checked throw and stripped string on
 both revisions. Keep it separate from the accepted frozen and guard
 repair. No promotion, push, Book edits or slice closure.
+
+2026-12-22 16:38 CST
+
+Opened [iteration 07](cc-prompt-iteration07.md) at compiler `ade5f1bc`
+and planning `a75fe9bf`. GitHub refresh confirmed no divergence from
+release `36da0b14`. Rebuilt the saved ordinary witness. Check accepts,
+checked execution throws on the string return and stripped execution
+prints `changed`. The selected frozen Crate rejects at 15:37.
+
+2026-12-22 16:41 CST
+
+The original bound seed encounters a separate constructor restriction
+on the JS routes. A [standalone seed](artifacts/ordinary-alias/controls/direct.lykn)
+makes the same stale argument observable in Public and browser under
+both profiles. Checked execution throws in all four compilations.
+All four [no-mutation controls](artifacts/ordinary-alias/controls/direct-pure.lykn)
+print 7. Opened the [parallel JS portion](cc-prompt-iteration07-public.md)
+with separate file ownership. The coordinator expanded the comparison
+from 80 to 120 to 160 observations and verified the actual baseline
+bundle separately.
+
+2026-12-22 16:49 CST
+
+The first native candidate rejected a valid fresh inner binding.
+CDC also found that both revised checkers missed the second name
+in a grouped bind. A stale value could borrow a fresh outer binding's
+proof and the reverse case rejected a valid call. The coordinator
+reproduced the scope distinction with [seven controls](artifacts/ordinary-alias/scope/replay.lykn).
+CC revised both implementations to process the group in source order.
+The [first full run](artifacts/ordinary-alias/attempts/make-check.log.gz)
+stopped in the kernel-only runner on a directory creation error. Its
+two tests share a directory. Both [passed serially](artifacts/ordinary-alias/attempts/runner.log.gz).
+
+2026-12-22 16:51 CST
+
+The broad JS trial conflicted with an existing runtime assertion for
+shadowed Reflect. Restricting traversal to new aliases missed both
+earlier aliases and the original wrapper. CDC reproduced eight throws.
+The [amended brief](cc-prompt-iteration07-public.md#review-amendments)
+requires a diagnostic at the typed call and retains an executable
+dynamic control. The replacement tracks names whose applied facts
+were discarded. It leaves genuinely dynamic subjects alone.
+
+2026-12-22 16:53 CST
+
+The [coordinator comparison](artifacts/ordinary-alias/controls/README.md)
+passed 160 observations, 70 scope checks and 16 bundled checks. The
+prior wrapper, reconstruction, S01 and Book controls replayed. Six
+ordinary native rows in the 120-row boundary comparison gained a
+diagnostic at the argument while retaining the return error. The
+browser bundle grew by 636 gzip bytes to 103,263.
+
+2026-12-22 16:54 CST
+
+The full run on that draft passed, but CDC identified a
+[separate nested match](artifacts/ordinary-alias/independent/inputs/nested-unproved-match.lykn)
+that dropped the unproved child on both JS entries. Extending the
+bundled checks [reproduced two failures](artifacts/ordinary-alias/attempts/82d3387/extended.json).
+CC preserved that information in copied lexical scopes, including
+through a local alias. The coordinator rebuilt all outputs and
+repeated the full comparisons.
+
+2026-12-22 16:57 CST
+
+CDC reported zero mismatches on the final five-file diff. The new
+[bundle controls](artifacts/ordinary-alias/bundle/extended.json) passed
+12/12 alongside the original 16. Final gzip size is 103,381 bytes.
+The 160, 70, 112, 120, 380, 108 and 48 row comparisons and the
+scoped fences retained the dispositions above. Some raw warning
+streams differ in the order of unused-binding diagnostics.
+
+2026-12-22 16:59 CST
+
+The final [independent review](artifacts/ordinary-alias/independent/verification.md)
+accepted 260 primary observations and 48 supplementary observations.
+The [combined gate](artifacts/ordinary-alias/README.md) passed after
+serializing Rust tests. A GitHub refresh showed no incoming release,
+task or planning commits. The five-file compiler commit `11a59fa8`
+matched both detached diffs and passed the post-commit citation check.
+Iteration 07 is accepted locally. S03 composition, the live Book check
+and promotion remain separate.

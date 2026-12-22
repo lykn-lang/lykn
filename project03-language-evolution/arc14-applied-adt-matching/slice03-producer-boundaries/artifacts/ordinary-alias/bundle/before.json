@@ -1,0 +1,130 @@
+[
+  {
+    "name": "direct",
+    "profile": "v1",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym1);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-v1.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-v1.mjs:171:12\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-v1.mjs:176:3\n",
+    "code": 1
+  },
+  {
+    "name": "direct",
+    "profile": "v2",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym22);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-v2.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-v2.mjs:171:12\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-v2.mjs:176:3\n",
+    "code": 1
+  },
+  {
+    "name": "direct-chain",
+    "profile": "v1",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym43);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-chain-v1.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-chain-v1.mjs:172:12\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-chain-v1.mjs:177:3\n",
+    "code": 1
+  },
+  {
+    "name": "direct-chain",
+    "profile": "v2",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym64);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-chain-v2.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-chain-v2.mjs:172:12\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-chain-v2.mjs:177:3\n",
+    "code": 1
+  },
+  {
+    "name": "direct-guard",
+    "profile": "v1",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym85);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-guard-v1.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-guard-v1.mjs:171:9\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-guard-v1.mjs:178:3\n",
+    "code": 1
+  },
+  {
+    "name": "direct-guard",
+    "profile": "v2",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym106);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-guard-v2.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-guard-v2.mjs:171:9\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-guard-v2.mjs:178:3\n",
+    "code": 1
+  },
+  {
+    "name": "direct-shadow",
+    "profile": "v1",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym127);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-shadow-v1.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-shadow-v1.mjs:172:12\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-shadow-v1.mjs:177:3\n",
+    "code": 1
+  },
+  {
+    "name": "direct-shadow",
+    "profile": "v2",
+    "passed": true,
+    "out": "",
+    "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym148);\n          ^\n    at takeChild (file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-shadow-v2.mjs:155:11)\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-shadow-v2.mjs:172:12\n    at file:///private/tmp/lykn-late-alias.Berrv7t7/bundle/before-direct-shadow-v2.mjs:177:3\n",
+    "code": 1
+  },
+  {
+    "name": "late-alias-child",
+    "profile": "v1",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "late-alias-child",
+    "profile": "v2",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "direct-pure",
+    "profile": "v1",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "direct-pure",
+    "profile": "v2",
+    "passed": true,
+    "out": "7\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "direct-dynamic",
+    "profile": "v1",
+    "passed": true,
+    "out": "changed\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "direct-dynamic",
+    "profile": "v2",
+    "passed": true,
+    "out": "changed\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "simple-fallback",
+    "profile": "v1",
+    "passed": true,
+    "out": "0\n",
+    "err": "",
+    "code": 0
+  },
+  {
+    "name": "simple-fallback",
+    "profile": "v2",
+    "passed": true,
+    "out": "0\n",
+    "err": "",
+    "code": 0
+  }
+]

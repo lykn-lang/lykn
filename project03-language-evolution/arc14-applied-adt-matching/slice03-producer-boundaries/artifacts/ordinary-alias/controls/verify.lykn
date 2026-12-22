@@ -1,0 +1,55 @@
+;; Standalone calls exercise both compilers. The original bound seed
+;; encounters a separate constructor restriction on the JS routes.
+(bind phase (get Deno:args 0))
+(bind rows (JSON:parse (Deno:read-text-file-sync "target/observations.json")))
+(bind before (= phase "before"))
+(bind profiles #a("v1" "v2"))
+(bind routes #a("check" "checked" "stripped" "public" "browser"))
+(bind js-routes #a("public" "browser"))
+(bind early #a("late-alias-return" "pure" "chain" "shadow" "guard" "dynamic" "fallback"))
+(bind stale #a("late-alias-return" "late-alias-child" "chain" "shadow" "guard"
+               "direct" "direct-chain" "direct-shadow" "direct-guard"))
+(bind controls #a("pure" "direct-pure" "simple-pure" "simple-fallback"
+                  "dynamic" "direct-dynamic" "fallback"))
+(bind seen (new Set))
+(bind failures (cell 0))
+(func verify :args (:string key :boolean ok) :body
+  (if (not ok)
+    (do
+      (console:error "unexpected" key)
+      (swap! failures (fn (:number n) (+ n 1))))))
+(verify "phase" (or before (= phase "after")))
+(for-of row rows
+  (bind key (template row:name "/" row:profile "/" row:route))
+  (bind js-route (js-routes:includes row:route))
+  (bind typed (stale:includes row:name))
+  (verify key (and (not (seen:has key)) (profiles:includes row:profile)
+                   (routes:includes row:route) (or typed (controls:includes row:name))))
+  (seen:add key)
+  (bind rejected (and (= row:compile:code 1) (= row:run null)))
+  (bind admitted (= row:compile:code 0))
+  (bind error-text row:compile:err)
+  (cond
+    ((and js-route (early:includes row:name))
+      (verify key (and rejected (error-text:includes "argument 1 to 'take-child' has no matching constructor instance"))))
+    ((and typed (or (not before) (and (not js-route) (= row:profile "v2"))))
+      (verify key (and rejected
+        (if js-route
+          (and (error-text:includes "take-child") (or (error-text:includes "unknown") (error-text:includes "no matching constructor instance")))
+          (and (error-text:includes "take-child") (error-text:includes "no checked construction evidence for Option<:number>"))))))
+    ((= row:route "check") (verify key (and admitted (= row:run null))))
+    ((and typed (!= row:name "late-alias-child") (!= row:route "stripped"))
+      (verify key (and admitted (= row:run:code 1)
+        (row:run:err:includes "takeChild: return value expected number, got string"))))
+    (:else (do
+      (bind expected
+        (cond
+          ((or (= row:name "guard") (= row:name "direct-guard")
+               (= row:name "fallback") (= row:name "simple-fallback")) "0\n")
+          ((or (= row:name "pure") (= row:name "simple-pure")
+               (= row:name "direct-pure") (= row:name "late-alias-child")) "7\n")
+          (:else "changed\n")))
+      (verify key (and admitted (= row:run:code 0) (= row:run:out expected) (= row:run:err "")))))))
+(verify "complete" (= seen:size 160))
+(console:log phase "rows" seen:size "failures" (express failures))
+(if (!= (express failures) 0) (Deno:exit 1))

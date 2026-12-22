@@ -1,0 +1,1 @@
+(type (Option T) (Some :T value) None) (type (Crate T) (Packed (:Option :T) child :T count)) (func inspect :args (:any item) :returns :string :body (match item ((Crate:Packed child _) "owned") (_ "fallback"))) (console:log (inspect (obj :tag "Packed" :child (obj :tag "Some" :value "changed") :count 0)))

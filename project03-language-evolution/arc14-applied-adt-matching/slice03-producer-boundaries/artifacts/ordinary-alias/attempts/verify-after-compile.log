@@ -1,0 +1,14 @@
+4:1: warning: unused binding 'rows'
+  suggestion: prefix with underscore: _rows
+8:1: warning: unused binding 'js-routes'
+  suggestion: prefix with underscore: _js-routes
+7:1: warning: unused binding 'routes'
+  suggestion: prefix with underscore: _routes
+9:1: warning: unused binding 'early'
+  suggestion: prefix with underscore: _early
+12:1: warning: unused binding 'controls'
+  suggestion: prefix with underscore: _controls
+6:1: warning: unused binding 'profiles'
+  suggestion: prefix with underscore: _profiles
+10:1: warning: unused binding 'stale'
+  suggestion: prefix with underscore: _stale

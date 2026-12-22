@@ -1,0 +1,152 @@
+{
+  "phase": "before",
+  "observations": 120,
+  "accepted": 90,
+  "runtimeExecutions": 60,
+  "failures": [
+    {
+      "key": "late-numeric/ordinary/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/late-numeric.lykn: ok (14 top-level expressions)\n"
+    },
+    {
+      "key": "late-numeric/ordinary/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:71: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n"
+    },
+    {
+      "key": "late-numeric/ordinary/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:71: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n"
+    },
+    {
+      "key": "late-shallow/ordinary/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/late-shallow.lykn: ok (14 top-level expressions)\n"
+    },
+    {
+      "key": "late-shallow/ordinary/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:71: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n"
+    },
+    {
+      "key": "late-shallow/ordinary/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:71: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n"
+    },
+    {
+      "key": "alias-chain/ordinary/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/alias-chain.lykn: ok (16 top-level expressions)\n"
+    },
+    {
+      "key": "alias-chain/ordinary/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:111: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n"
+    },
+    {
+      "key": "alias-chain/ordinary/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:111: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n"
+    },
+    {
+      "key": "guard-use/ordinary/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/guard-use.lykn: ok (14 top-level expressions)\n"
+    },
+    {
+      "key": "guard-use/ordinary/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n"
+    },
+    {
+      "key": "guard-use/ordinary/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n"
+    },
+    {
+      "key": "body-prefix-use/ordinary/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/body-prefix-use.lykn: ok (14 top-level expressions)\n"
+    },
+    {
+      "key": "body-prefix-use/ordinary/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:73: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n"
+    },
+    {
+      "key": "body-prefix-use/ordinary/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:73: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n"
+    },
+    {
+      "key": "fresh-shadowed-stale/ordinary/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/fresh-shadowed-stale.lykn: ok (14 top-level expressions)\n"
+    },
+    {
+      "key": "fresh-shadowed-stale/ordinary/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:90: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n"
+    },
+    {
+      "key": "fresh-shadowed-stale/ordinary/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "14:90: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n9:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n"
+    },
+    {
+      "key": "nested-applied-stale/ordinary/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-applied-stale.lykn: ok (16 top-level expressions)\n"
+    },
+    {
+      "key": "nested-applied-stale/ordinary/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "13:185: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n10:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n"
+    },
+    {
+      "key": "nested-applied-stale/ordinary/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "13:185: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n10:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n"
+    },
+    {
+      "key": "nested-applied-stale/frozen/check",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "/Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/inputs/nested-applied-stale.lykn: ok (16 top-level expressions)\n"
+    },
+    {
+      "key": "nested-applied-stale/frozen/checked",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "13:185: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n10:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n"
+    },
+    {
+      "key": "nested-applied-stale/frozen/stripped",
+      "reason": "compile disposition",
+      "code": 0,
+      "err": "13:185: warning: unreachable match clause\n  suggestion: remove this clause or reorder patterns\n4:43: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n7:42: warning: unused binding 'item'\n  suggestion: prefix with underscore: _item\n10:1: warning: unused binding 'safe'\n  suggestion: prefix with underscore: _safe\n6:7: warning: unused binding 'use-number'\n  suggestion: prefix with underscore: _use-number\n7:7: warning: unused binding 'take-crate'\n  suggestion: prefix with underscore: _take-crate\n4:7: warning: unused binding 'take-child'\n  suggestion: prefix with underscore: _take-child\n"
+    }
+  ]
+}

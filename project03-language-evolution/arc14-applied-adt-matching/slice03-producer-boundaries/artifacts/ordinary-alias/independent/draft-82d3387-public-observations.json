@@ -1,0 +1,226 @@
+[
+  {
+    "name": "direct",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-pure",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "direct-pure",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "direct-pure",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "direct-pure",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shallow",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "shallow",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "shallow",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "shallow",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "after",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "after",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  }
+]

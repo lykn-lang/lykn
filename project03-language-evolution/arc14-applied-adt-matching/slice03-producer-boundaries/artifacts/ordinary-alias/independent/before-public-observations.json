@@ -1,0 +1,258 @@
+[
+  {
+    "name": "direct",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym1);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-public.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-public.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-public.mjs:176:3\n"
+    }
+  },
+  {
+    "name": "direct",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym22);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-browser.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-browser.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-ordinary-browser.mjs:176:3\n"
+    }
+  },
+  {
+    "name": "direct",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym43);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-public.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-public.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-public.mjs:176:3\n"
+    }
+  },
+  {
+    "name": "direct",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) TypeError: takeChild: return value expected number, got string\n    throw new lyknIntrinsicTypeError0(\"takeChild: return value expected number, got \" + typeof result__gensym64);\n          ^\n    at takeChild (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-browser.mjs:155:11)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-browser.mjs:171:12\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-s03-alias-cdc/target/alias-review/emitted/before-direct-frozen-browser.mjs:176:3\n"
+    }
+  },
+  {
+    "name": "direct-pure",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "direct-pure",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "direct-pure",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "direct-pure",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shallow",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shallow",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shallow",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shallow",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "public",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-plain-host",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 0,
+    "runtime": {
+      "code": 0,
+      "out": "fallback\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "fallback-copied",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "before",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  },
+  {
+    "name": "late-dynamic-read",
+    "phase": "before",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type construction: argument 1 to 'read-child' has no matching constructor instance"
+  }
+]

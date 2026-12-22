@@ -1,0 +1,16 @@
+(type (Option T) (Some :T value) None)
+(type (Crate T) (Packed (:Option :T) child))
+(func mutate :args (:any child) :returns :boolean :body
+  (Reflect:set child "value" "changed")
+  false)
+(func take-child :args ((:Option :number) item) :returns :number :body
+  (match item ((Option:Some value) value) (Option:None 0)))
+(bind (:Option :number) seed (Option:Some 0))
+(take-child seed)
+(bind (:Option :number) original (Option:Some 7))
+(bind (:Crate :number) outer (Crate:Packed original))
+(mutate original)
+(bind alias outer)
+(console:log (match alias
+  ((Crate:Packed child) (take-child child))
+  (_ 0)))

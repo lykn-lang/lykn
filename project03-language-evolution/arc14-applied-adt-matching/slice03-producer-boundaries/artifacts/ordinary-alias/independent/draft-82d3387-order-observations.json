@@ -1,0 +1,114 @@
+[
+  {
+    "name": "early-alias",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-alias",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-alias",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-alias",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-stale-outer",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-stale-outer",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-stale-outer",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "direct-stale-outer",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "late-chain",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "late-chain",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "late-chain",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "late-chain",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-then-late-chain",
+    "profile": "ordinary",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-then-late-chain",
+    "profile": "ordinary",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-then-late-chain",
+    "profile": "frozen",
+    "route": "public",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  },
+  {
+    "name": "early-then-late-chain",
+    "profile": "frozen",
+    "route": "browser",
+    "code": 1,
+    "err": "parametric type application: argument 1 to 'take-child' expects 'Option', found 'unknown'"
+  }
+]
