@@ -512,3 +512,13 @@ preserve zero-app originals, stopped owner and39 unchanged inputs. No browser
 or viewport program ran. [Exact one-line server proposal](artifacts/viewport-iteration23-server-return-proposal.md)
 awaits Operator decision, with fresh new-server protocol and15-route/hash/MIME/
 graph gates specified. No source edit, cap reset or further launch at this stop.
+
+Operator explicitly approved proposal SHA
+1b0438d566a43465a4668a546f12c694645e2e813e9db42324fe67386997f1b5.
+[Approval24](artifacts/viewport-iteration24-approval.md) and
+[iteration24](cc-prompt-iteration24.md) resume one bounded server-annotation
+correction from clean fbe2be6e. Preserve accepted host and every other input.
+Independent source/output review, one fresh new-server real protocol and all15
+static routes plus zero-app/import-graph proof precede Root's four native modes.
+Root's separate repeated-target finalizer concern is under read-only CRC review.
+No host edit or native release follows merely from this dispatch.

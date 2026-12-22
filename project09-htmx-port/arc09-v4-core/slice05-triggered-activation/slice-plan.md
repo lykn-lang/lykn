@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.40"
+status: in_progress
+version: "1.41"
 ---
 
 # Triggered activation and lifecycle
@@ -1136,3 +1136,20 @@ return annotation, then requires a fresh bounded new-server protocol and all15
 actual HTTP200/MIME/hash plus zero-app/real import-graph gates before native.
 No repair, retry, docs work, native release or S06 activation is authorized by
 this stop. All four viewport modes remain unrun. No integration or push.
+
+## Assignment history — iteration24 active
+
+Operator explicitly approved the exact one-line server proposal SHA
+1b0438d566a43465a4668a546f12c694645e2e813e9db42324fe67386997f1b5.
+[Later approval](artifacts/viewport-iteration24-approval.md) preserves the prior
+blocked record. [Iteration24](cc-prompt-iteration24.md) owns only the viewport
+server static-response return annotation promise→any from clean fbe2be6e.
+Original roles, cap and accepted host remain. Focused gates and saved complete
+emitted walk precede independent review, one fresh real new-server protocol,
+and all15 HTTP200/MIME/hash plus zero-app/actual import-graph checks. Root alone
+then guards and operates four fresh modes upstream-first. No native result or
+S05 close is claimed. No other source, integration, push or other arc.
+
+Root also reported a possible repeated-target finalizer mismatch. Original CRC
+checks it read-only alongside the approved server work. Its disposition must
+clear before native release. That observation grants no host edit or new trial.
