@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 ---
 
@@ -20,8 +20,9 @@ context limits. The Operator reviewed the
 [migration priorities](artifacts/migration-priority-review.md) and opened
 [Slice 01](slice01-local-qualified-arms/slice-plan.md) on 2026-12-21.
 The [private Slice 01 close](slice01-local-qualified-arms/closing-report.md)
-records the verified compiler and Book pair. Authorization ends at
-Slice 01. Promotion and Slice 02 retain their gates.
+records the verified compiler and Book pair. The Operator subsequently
+opened [Slice 02](slice02-nested-evidence-guards/slice-plan.md) from the
+promoted pair. Promotion of Slice 02 and opening Slice 03 retain their gates.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero
@@ -173,3 +174,6 @@ and inspect the rendered lesson and its links in the in-app browser.
   approved the cap after the first pinned gate failed. Keep the
   [packaged-size audit](../artifacts/browser-packaged-size-backlog.md)
   queued and retain the nested pattern, guard and composition scope.
+- 1.2 · 2026-12-21. Opened Slice 02 from the promoted Slice 01 pair.
+  Nested coverage precedes guard fallthrough and the paired Book lessons.
+  The approved 98 KiB budget remains in force.
