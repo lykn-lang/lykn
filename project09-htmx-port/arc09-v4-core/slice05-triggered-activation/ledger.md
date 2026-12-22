@@ -486,3 +486,14 @@ all protocol owners are stopped, and accepted backend proof stays separate.
 The [single host-only proposal](artifacts/viewport-iteration22-host-only-recovery-proposal.md)
 awaits explicit Operator disposition. No correction, cap reset, docs issue,
 S06 activation, integration or whole-S05 close is authorized at this stop.
+
+Operator explicitly approved the exact frozen host-only proposal SHA
+09bcb350b76288c7c7f53e28ec78f7e2360bfcc0de6b34459585bae71fde313d.
+[Approval](artifacts/viewport-iteration23-approval.md) and
+[iteration23](cc-prompt-iteration23.md) resume one bounded pass from clean8962135d
+with only the existing viewport host editable. Original22 findings/raw evidence
+stay intact. Correct typed wait and complete native empty-FormData plus actual
+target/source/event/signal phase predicates, preserving every case/action/wire/
+timing and backend input. Same original roles and cap, no post-return repair.
+Real gates/emission walk/independent review/served graph precede Root-only native
+guards and four modes. No implementation, native or closure result at issue.

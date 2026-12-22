@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice05-triggered-activation
-status: blocked
-version: "1.38"
+status: in_progress
+version: "1.39"
 ---
 
 # Triggered activation and lifecycle
@@ -1083,3 +1083,27 @@ case/action/request or prelude/backend/product change. No correction, review-cap
 reset, docs issue, S06 activation, integration or push is authorized at this
 stop. All four original viewport modes and final S05 closure obligations remain
 open. The unissued closing-doc draft reserves no next iteration number.
+
+## Assignment history — iteration23 active
+
+2026-12-21. Predecessor cc-prompt-iteration22.md returned frozen8962135d and
+remains blocked at its preserved review result. Operator explicitly approved
+the exact [host-only proposal](artifacts/viewport-iteration22-host-only-recovery-proposal.md)
+SHA09bcb350b76288c7c7f53e28ec78f7e2360bfcc0de6b34459585bae71fde313d.
+[Approval record](artifacts/viewport-iteration23-approval.md) supplies that later
+decision without rewriting the original proposal or failed evidence.
+
+Current CC implementation assignment is [iteration23](cc-prompt-iteration23.md),
+one bounded correction from clean8962135d in the existing task branch/worktree.
+Only trigger-viewport-host.lykn may change. Correct typed readiness wait and
+complete existing native empty-FormData and actual target/source/event/signal
+phase proof. Original roles, all nine programs/13–15 apps per mode and preserved
+cap remain. No other source/stimulus/header/backend/product/package edit. No
+post-return repair authority or new review allowance follows.
+
+Changed-host gates, complete source/output snapshot and actual emitted walk
+precede distinct no-fix review, exact-input protocol retention and real served
+linkage. Root alone guards and operates all four fresh modes upstream-first.
+No source result, native pass or S05 close is claimed at issue. The remaining
+whole-owner/docs/package/make/retrospective obligations and later Arc09 scope
+continue after independent four-mode acceptance. No integration/push/other arc.
