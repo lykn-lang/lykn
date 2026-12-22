@@ -3,10 +3,25 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice06-swaps-and-settle
 status: in_progress
-version: "1.7"
+version: "1.8"
 ---
 
 # Ordinary swaps, task orchestration and settlement
+
+## Iteration04 assignment — editable empty-delete upstream witness
+
+[Iteration04](cc-prompt-iteration04.md) owns only the four existing response
+fixture paths at5fde3f83. One HTTP200 empty body and authored delete swapEmpty:false
+must admit a main task, remove a target and clean its powered descendant while
+retaining an outside requester/siblings. No settle or insertion occurs. Existing
+startup and three ACKs remain. Real protocol preserves prior cutoffs and appends
+strict new-case positives/negatives. Root alone will operate one fresh upstream
+ESM document after independent readiness. Product/runtime inputs remain frozen.
+
+The [194-body map disposition](artifacts/source-body-owner-map-disposition.md)
+now binds distinct full-body reconciliation of exact pinned source IDs and
+147/45/1/1 primary ownership. It supplies design accounting and keeps native
+acceptance separate. All eight rows remain OPEN, zero formal returns used.
 
 ## Current checkpoint — ordinary task completion accepted
 
@@ -189,11 +204,10 @@ need explicit design and named paths before issue.
 ## Proof and carryforward
 
 Retain the exact128-reference,23-config and15 internal/15 public rosters.
-The eight-file194 lexical declaration seed from the read-only intake is an
-inspection seed, not an S06 execution count or final ownership projection.
-Before wider implementation the body-grounded forward/reverse map must split
-S06 from S07/S08/S09/S10 assertions, account for every applicable source row
-and preserve native platform branches that cannot be exposed without mocks.
+The eight-file194 lexical declaration population has independently reviewed
+body-grounded forward/reverse ownership. Its147 S06,45 S07,1 S08 and1 S03 primary
+rows preserve separately named cross assertions and genuine native platform
+limits. This is source-body accounting and supplies no execution count.
 Full source/type/readiness, all required native modes, actual package/cold
 consumer and complete final Make remain binding before S06 close.
 
@@ -206,6 +220,9 @@ The complete exact-tree recipe runs early at the first coherent runtime tranche
 and finally after docs, with earlier same-byte results retained at their scope.
 
 ## Version history
+
+- 2026-12-22 v1.8 — Record independent194-body ownership and issue the small
+  editable empty-delete upstream fixture assignment.
 
 - 2026-12-22 v1.7 — Independently accept the bounded ordinary task-completion
   increment, actual Make and calibrated candidate ESM two-task comparison.

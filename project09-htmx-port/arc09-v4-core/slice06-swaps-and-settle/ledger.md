@@ -5,6 +5,12 @@ The first assignment prepares one real upstream editable smoke. A pass on that
 case does not close a row or establish candidate parity. No mocked DOM, Fetch,
 timers or platform APIs supply acceptance.
 
+[Iteration04](cc-prompt-iteration04.md) now prepares one editable upstream
+empty-delete case through four existing fixture paths. Runtime stays5fde3f83.
+The [194-body map](artifacts/source-body-owner-map-disposition.md) is independently
+reconciled at147 S06/45 S07/1 S08/1 S03 primary declarations. Counts are source
+ownership, with all native obligations and eight rows still OPEN.
+
 The [iteration03 checkpoint](artifacts/iteration03-task-completion-checkpoint.md)
 independently accepts the one-runtime-path increment at clean5fde3f83/tree
 949628f0. One actual Root-operated candidate ESM GET ran both calibrated tasks,
