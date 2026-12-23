@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: active
-version: "0.11"
+version: "0.12"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
@@ -12,7 +12,7 @@ related: [project03-language-evolution, project07-core-library-research]
 
 [Local component promoted](ledger.md). The v1 prerequisite passed. M1
 has [accepted readers](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md).
-[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) passed privately. PG-03 and PG-06 retain M3 obligations.
+[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) [passed CI](../../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md). [M2](../../project03-language-evolution/arc18-imported-helper-evidence/arc-plan.md) is active. PG-03 and PG-06 retain M3 obligations.
 
 ## Prior assignments
 

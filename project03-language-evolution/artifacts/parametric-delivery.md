@@ -2,8 +2,8 @@
 
 2026-12-23. [LI-01 and M1 reader promotion](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
 passed at compiler `9829360d` and Book `4f85bf6`.
-[M1 S03 producer verification](../arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed all six hosted jobs](../arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) passed privately on compiler `c73f176c` and Book `e95e09c`.
-Project11 received M1 as evidence for PG-03 and PG-06. Both rows remain open for the wider compatibility rehearsal. M2 helper proof is a separate assignment.
+[M1 S03 producer verification](../arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed all six hosted jobs](../arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](../arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`.
+Project11 received M1 as evidence for PG-03 and PG-06. Both rows remain open for the wider compatibility rehearsal. [M2](../arc18-imported-helper-evidence/arc-plan.md) is active for PG-07.
 
 2026-12-23. [M1 readers](../arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
 [S03](../arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
