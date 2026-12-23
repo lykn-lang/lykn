@@ -112,6 +112,40 @@ Deno.test("Public and browser resolve renamed imports independently per call", (
   }
 });
 
+Deno.test("kernel module escapes obey exact routes and resolve typed imports", () => {
+  const graph = fixture();
+  const source = `(kernel:import "./barrel.js" ((alias Renamed label)))
+    (func consume :args (:label item) :body
+      (match item ((label:Text value) value) (label:MissingField "missing")))`;
+  for (const compile of [lykn, compileLykn]) {
+    const output = compile(source, { typeInterfaces: graph });
+    equal(output.includes("__lykn_adt_v1_owner_Renamed"), true);
+    rejects(() => compile(source.replace("label:Text value", "label:Text"), {
+      typeInterfaces: graph,
+    }), "expects 1 pattern field");
+    rejects(() => compile('(kernel:import "./missing.js" (Renamed))', {
+      typeInterfaces: graph,
+    }), "no import");
+    rejects(() => compile('(kernel:export "./missing.js" (names Renamed))', {
+      typeInterfaces: graph,
+    }), "no import");
+    rejects(() => compile("(kernel:import module (Renamed))", {
+      typeInterfaces: graph,
+    }), "literal module specifier");
+    rejects(() => compile("(import module (Renamed))", {
+      typeInterfaces: graph,
+    }), "literal module specifier");
+    const plain = { schema: "lykn.type-interfaces", version: 1, runtimeAbi: "lykn.adt.v1",
+      currentModuleId: "plain", modules: [
+        { moduleId: "plain", imports: [{ specifier: "./ordinary.js", targetModuleId: "ordinary" }],
+          typeDefinitions: [], exports: [] },
+        { moduleId: "ordinary", imports: [], typeDefinitions: [], exports: [] },
+      ] };
+    equal(compile('(kernel:export "./ordinary.js" (names value))', { typeInterfaces: plain })
+      .includes('from "./ordinary.js"'), true);
+  }
+});
+
 Deno.test("Lykn import names and physical namespace exports remain separate", () => {
   const graph = fixture();
   graph.modules[1].exports[0].namespaceExport = "ActualNamespace";
@@ -201,7 +235,8 @@ Deno.test("real renamed ESM preserves token, guards and qualified patterns", asy
     await Deno.mkdir(root);
     await Deno.writeTextFile(`${root}/label.js`, compile(producer));
     await Deno.writeTextFile(`${root}/barrel.js`, compile(barrel, { typeInterfaces: barrelGraph }));
-    await Deno.writeTextFile(`${root}/main.js`, compile(consumer, { typeInterfaces: fixture() }));
+    const source = index === 0 ? consumer : consumer.replace("(import ", "(kernel:import ");
+    await Deno.writeTextFile(`${root}/main.js`, compile(source, { typeInterfaces: fixture() }));
     const url = (name) => new URL(`file://${root}/${name}`).href;
     const label = await import(url("label.js"));
     const renamed = await import(url("barrel.js"));

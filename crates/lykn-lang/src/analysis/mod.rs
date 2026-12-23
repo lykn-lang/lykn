@@ -749,12 +749,28 @@ fn validate_interface_source(
     };
     let mut imports = BTreeSet::new();
     for form in forms {
-        if let SurfaceForm::KernelPassthrough { raw, .. } = form
-            && let Some(parts) = raw.as_list()
-            && parts.first().and_then(SExpr::as_form_head) == Some("import")
-            && let Some(SExpr::String { value, .. }) = parts.get(1)
-        {
-            imports.insert(value.as_str());
+        let SurfaceForm::KernelPassthrough { raw, .. } = form else {
+            continue;
+        };
+        let Some(parts) = raw.as_list() else { continue };
+        match parts.first().and_then(SExpr::as_form_head) {
+            Some("import") => match parts.get(1) {
+                Some(SExpr::String { value, .. }) => {
+                    imports.insert(value.as_str());
+                }
+                _ => error(
+                    "static import requires a literal module specifier".into(),
+                    raw.span(),
+                ),
+            },
+            // Reexports request a module just as imports do. Ordinary value
+            // names and aliases still create an edge even without ADT exports.
+            Some("export") => {
+                if let Some(SExpr::String { value, .. }) = parts.get(1) {
+                    imports.insert(value.as_str());
+                }
+            }
+            _ => {}
         }
     }
     let declared_imports = module
@@ -764,7 +780,7 @@ fn validate_interface_source(
         .collect::<BTreeSet<_>>();
     if imports != declared_imports {
         error(
-            "current module imports do not match source specifiers".into(),
+            "current module imports and reexports do not match source specifiers".into(),
             Span::default(),
         );
     }
@@ -2798,6 +2814,97 @@ mod tests {
         let bad = format!(r#"{imports} (bind x (first:Text))"#);
         let error = analyze_source(&bad).expect_err("arity checked");
         assert!(error.to_string().contains("expects 1 argument"), "{error}");
+    }
+
+    #[test]
+    fn interface_routes_include_ordinary_static_reexports() {
+        let empty = crate::type_interfaces::TypeGraph::from_json(
+            r#"{"schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1",
+                "currentModuleId":"plain","modules":[
+                {"moduleId":"plain","imports":[],"typeDefinitions":[],"exports":[]}]}"#,
+        )
+        .expect("empty graph");
+        let routed = crate::type_interfaces::TypeGraph::from_json(
+            r#"{"schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1",
+                "currentModuleId":"plain","modules":[
+                {"moduleId":"plain","imports":[{"specifier":"./outcome.js","targetModuleId":"outcome"}],
+                 "typeDefinitions":[],"exports":[]},
+                {"moduleId":"outcome","imports":[],"typeDefinitions":[],"exports":[]}]}"#,
+        ).expect("routed graph");
+        let analyze_source = |source: &str, graph: &crate::type_interfaces::TypeGraph| {
+            let parsed = crate::reader::read(source).expect("source reads");
+            let resolved = crate::resolver::resolve(&parsed);
+            let forms = crate::classifier::classify_with_options(
+                &resolved,
+                crate::classifier::ClassifierOptions {
+                    strict: true,
+                    kernel_only: false,
+                },
+            )
+            .expect("source classifies");
+            analyze_strict_source_with_interfaces(forms, graph)
+        };
+        for source in [
+            r#"(export "./outcome.js" (names Outcome))"#,
+            r#"(export "./outcome.js" (names (alias Outcome Renamed)))"#,
+            r#"(kernel:export "./outcome.js" (names (alias Outcome Renamed)))"#,
+            r#"(import "./outcome.js" (Outcome))"#,
+            r#"(kernel:import "./outcome.js" (Outcome))"#,
+        ] {
+            let error = analyze_source(source, &empty).expect_err("unlisted static edge");
+            assert!(
+                error.to_string().contains("do not match source specifiers"),
+                "{error}"
+            );
+            analyze_source(source, &routed).expect("listed ordinary static edge");
+        }
+        let error = analyze_source("", &routed).expect_err("unused route");
+        assert!(
+            error.to_string().contains("do not match source specifiers"),
+            "{error}"
+        );
+        analyze_source("", &empty).expect("empty source has no module requests");
+    }
+
+    #[test]
+    fn current_declaration_cannot_resolve_to_an_imported_same_named_owner() {
+        // The dependency sorts before the current module, so its projected
+        // declaration is already present when the local owner is installed.
+        let graph = crate::type_interfaces::TypeGraph::from_json(r#"{
+          "schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1",
+          "currentModuleId":"z-app","modules":[
+            {"moduleId":"a-lib","imports":[],"typeDefinitions":[{
+              "ownerRef":{"moduleId":"a-lib","declarationId":"Label"},"name":"Label","visibility":"public",
+              "cases":[{"name":"Remote","fields":[]}]}],
+             "exports":[{"name":"Label","ownerRef":{"moduleId":"a-lib","declarationId":"Label"},
+               "namespaceExport":"Label","ownerTokenExport":"ownerRemote","caseExports":{"Remote":"caseRemote"}}]},
+            {"moduleId":"z-app","imports":[{"specifier":"./dep.js","targetModuleId":"a-lib"}],
+             "typeDefinitions":[{"ownerRef":{"moduleId":"z-app","declarationId":"Label"},
+               "name":"Label","visibility":"public","cases":[{"name":"Local","fields":[]}]}],
+             "exports":[{"name":"Label","ownerRef":{"moduleId":"z-app","declarationId":"Label"},
+               "namespaceExport":"Label","ownerTokenExport":"__lykn_adt_v1_owner_Label",
+               "caseExports":{"Local":"__lykn_adt_v1_case_Label_Local"}}]}
+          ]}"#).expect("valid graph");
+        let source = r#"(import "./dep.js" ((alias Label remote)))
+            (type Label Local) (exports (type Label))
+            (bind local-value Label:Local) (bind remote-value remote:Remote)"#;
+        let parsed = crate::reader::read(source).expect("source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("source classifies");
+        let unit = analyze_strict_source_with_interfaces(forms, &graph)
+            .expect("local and imported owners remain distinct");
+        crate::emitter::emit(&unit, false).expect("emits both owners");
+        let dependency = graph.for_module("a-lib").expect("dependency closure");
+        assert!(dependency.module("z-app").is_none());
+        assert_eq!(dependency.modules().count(), 1);
+        assert!(dependency.for_module("z-app").is_err());
     }
 
     #[test]

@@ -202,6 +202,54 @@ fn stale_inputs_fail_before_overwriting_output() {
 }
 
 #[test]
+fn loader_identity_distinguishes_query_and_fragment_from_an_alias() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    setup(dir, false);
+    let mut routes = graph();
+    for (specifier, target) in [
+        ("././label.js", "pkg/label"),
+        ("./label.js?copy", "pkg/query"),
+        ("./label.js#copy", "pkg/fragment"),
+    ] {
+        if target != "pkg/label" {
+            let mut module = routes["modules"][0].clone();
+            module["moduleId"] = json!(target);
+            module["typeDefinitions"][0]["ownerRef"]["moduleId"] = json!(target);
+            module["exports"][0]["ownerRef"]["moduleId"] = json!(target);
+            routes["modules"].as_array_mut().unwrap().push(module);
+        }
+        routes["modules"][2]["imports"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"specifier":specifier, "targetModuleId":target}));
+    }
+    fs::write(dir.join("graph.json"), routes.to_string()).unwrap();
+    fs::write(
+        dir.join("main.lykn"),
+        r#"(import "./barrel.js" ((alias Renamed first)))
+(import "././label.js" ((alias Label again)))
+(import "./label.js?copy" ((alias Label query)))
+(import "./label.js#copy" ((alias Label fragment)))
+(console:log (= first:MissingField again:MissingField)
+             (= first:MissingField query:MissingField)
+             (= query:MissingField fragment:MissingField))"#,
+    )
+    .unwrap();
+    cli(dir, BUILD, true);
+    let output = Command::new("deno")
+        .args(["run", "--no-config", "--cached-only", "main.js"])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "producer ran\nproducer ran\nproducer ran\ntrue false false\n"
+    );
+}
+
+#[test]
 fn conflicting_identity_and_non_strict_modes_fail_closed() {
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();

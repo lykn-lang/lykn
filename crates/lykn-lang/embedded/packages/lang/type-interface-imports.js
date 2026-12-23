@@ -1,11 +1,21 @@
+/** The kernel escape dispatches to the same static module forms. */
+export function sourceModuleHead(form) {
+  const head = form?.type === "list" ? form.values[0] : null;
+  if (head?.type !== "atom") return null;
+  if (head.value === "kernel:import" || head.value === "kernel:export") return head.value.slice(7);
+  return head.binding === "ref" ? null : head.value;
+}
+
 /** Check the current module's exact static ESM edges before lowering. */
 export function validateImportRoutes(forms, graph) {
   if (!graph) return;
   const specifiers = new Set();
   for (const form of forms) {
-    const head = form?.type === "list" ? form.values[0] : null;
-    if (head?.type === "atom" && head.binding !== "ref" &&
-        (head.value === "import" || head.value === "export") && form.values[1]?.type === "string") {
+    const head = sourceModuleHead(form);
+    if (head === "import" && form.values[1]?.type !== "string") {
+      throw new TypeError("typeInterfaces: import requires a literal module specifier");
+    }
+    if ((head === "import" || head === "export") && form.values[1]?.type === "string") {
       specifiers.add(form.values[1].value);
     }
   }
@@ -14,8 +24,7 @@ export function validateImportRoutes(forms, graph) {
 
 /** Resolve named Source imports against an explicit graph, without loading code. */
 export function importedTypeBindings(form, graph) {
-  if (!graph || form?.type !== "list" || form.values[0]?.type !== "atom" ||
-      form.values[0].binding === "ref" || form.values[0].value !== "import" ||
+  if (!graph || sourceModuleHead(form) !== "import" ||
       form.values[1]?.type !== "string") return [];
   const specifier = form.values[1].value;
   const specs = form.values[2]?.type === "list" ? form.values[2] : form.values[3];

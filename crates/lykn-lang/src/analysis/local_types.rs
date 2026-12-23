@@ -1083,13 +1083,15 @@ impl LocalTypes {
         for module in graph.modules() {
             for definition in &module.type_definitions {
                 if module.module_id == graph.current_module_id() {
-                    let local = self.declarations.values().find(|d| {
-                        self.declaration_at_forms(forms, d.source_ordinal)
-                            .is_some_and(|view| view.name == definition.name)
+                    let local = (0..forms.len()).find_map(|ordinal| {
+                        let view = self.declaration_at_forms(forms, ordinal)?;
+                        (view.name == definition.name)
+                            .then(|| self.owner_at(ordinal))
+                            .flatten()
                     });
                     if let Some(local) = local {
                         self.graph_owners
-                            .insert(definition.owner_ref.clone(), local.owner.clone());
+                            .insert(definition.owner_ref.clone(), local);
                     } else {
                         diagnostics.push(Diagnostic {
                             severity: Severity::Error,

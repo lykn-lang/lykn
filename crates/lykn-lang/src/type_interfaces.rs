@@ -395,16 +395,14 @@ impl TypeGraph {
     }
     /// Select a reachable module as the current compilation unit.
     pub fn for_module(&self, id: &str) -> Result<Self, InterfaceError> {
+        if !self.modules.contains_key(id) {
+            return Err(invalid(format!("module {id:?} is unreachable")));
+        }
         let mut seen = BTreeSet::new();
-        let mut pending = vec![self.current.as_str()];
+        let mut pending = vec![id];
         while let Some(next) = pending.pop() {
             if !seen.insert(next) {
                 continue;
-            }
-            if next == id {
-                let mut graph = self.clone();
-                graph.current = id.to_owned();
-                return Ok(graph);
             }
             pending.extend(
                 self.modules[next]
@@ -413,7 +411,18 @@ impl TypeGraph {
                     .map(|i| i.target_module_id.as_str()),
             );
         }
-        Err(invalid(format!("module {id:?} is unreachable")))
+        // Revalidate the selected closure. Keeping unrelated modules would
+        // violate v1 reachability and could leak unrelated owner definitions.
+        Self::validate(TypeInterfaces {
+            schema: "lykn.type-interfaces".into(),
+            version: 1,
+            runtime_abi: "lykn.adt.v1".into(),
+            current_module_id: id.to_owned(),
+            modules: seen
+                .into_iter()
+                .map(|key| self.modules[key].clone())
+                .collect(),
+        })
     }
     pub fn module(&self, id: &str) -> Option<&Module> {
         self.modules.get(id)
