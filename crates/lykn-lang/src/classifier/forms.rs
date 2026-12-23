@@ -539,6 +539,13 @@ pub(crate) fn nested_declared_type_export_diagnostics(forms: &[SExpr]) -> Vec<Di
 /// constructor relationship is not checked. Direct top-level binds are
 /// checked by native analysis; other forms cannot use a generic owner value.
 pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnostic> {
+    parametric_declaration_diagnostics_for_mode(forms, false)
+}
+
+pub(crate) fn parametric_declaration_diagnostics_for_mode(
+    forms: &[SExpr],
+    producer: bool,
+) -> Vec<Diagnostic> {
     let generic_owners: HashSet<&str> = forms
         .iter()
         .filter_map(|form| {
@@ -614,6 +621,19 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
                 )];
             }
             if values.first().and_then(SExpr::as_form_head) == Some("type") {
+                continue;
+            }
+            if producer
+                && values.first().and_then(SExpr::as_form_head) == Some("exports")
+                && values.len() > 1
+                && values[1..].iter().all(|entry| {
+                    entry.as_list().is_some_and(|parts| {
+                        parts.len() == 2
+                            && parts[0].as_form_head() == Some("type")
+                            && parts[1].as_atom().is_some()
+                    })
+                })
+            {
                 continue;
             }
             if values.first().and_then(SExpr::as_form_head) == Some("bind") {

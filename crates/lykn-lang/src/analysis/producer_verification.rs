@@ -5,9 +5,11 @@ use std::{collections::BTreeSet, sync::Arc};
 
 use serde_json::{Value, json};
 
-use super::{AnalyzedUnit, BuiltinDtsType, FieldLocator, InterfaceMode, analyze_inner};
+use super::{AnalyzedUnit, BuiltinDtsType, InterfaceMode, ResolvedType, analyze_inner};
 use crate::ast::surface::SurfaceForm;
-use crate::classifier::{self, ClassifierOptions};
+use crate::classifier;
+#[cfg(test)]
+use crate::classifier::ClassifierOptions;
 use crate::codegen::names::{
     emitted_identifier_key, emitted_text_identifier_key, to_js_identifier,
 };
@@ -82,14 +84,7 @@ impl ProducerCompiler {
             }
         }
         let resolved = resolver::resolve(&parsed);
-        let forms = classifier::classify_with_options(
-            &resolved,
-            ClassifierOptions {
-                strict: true,
-                kernel_only: false,
-            },
-        )
-        .map_err(|e| format!("{e:?}"))?;
+        let forms = classifier::classify_producer(&resolved).map_err(|e| format!("{e:?}"))?;
         for form in &forms {
             if let SurfaceForm::Type { name, .. } = form
                 && BuiltinDtsType::parse(name).is_some()
@@ -102,24 +97,17 @@ impl ProducerCompiler {
                     parameters,
                     constructors,
                     ..
-                } if parameters.is_empty()
-                    && source_name(name)
+                } if source_name(name)
+                    && parameters.iter().all(|p| source_name(&p.name))
                     && constructors.iter().all(|case| {
                         source_name(&case.name)
                             && case.fields.iter().all(|field| source_name(&field.name))
-                            && case
-                                .field_types
-                                .iter()
-                                .all(|ty| !ty.is_application && ty.arguments.is_empty())
                     }) => {}
                 SurfaceForm::Exports {
                     names, type_names, ..
                 } if names.is_empty() && !type_names.is_empty() => {}
                 _ => {
-                    return Err(
-                        "producer requires monomorphic direct types and explicit type exports"
-                            .into(),
-                    );
+                    return Err("producer requires direct types and explicit type exports".into());
                 }
             }
         }
@@ -318,16 +306,6 @@ fn check_declaration_exports(description: &Value, declaration: &str) -> Result<(
 fn describe(unit: &AnalyzedUnit, options: &Options) -> Result<Value, String> {
     let mut definitions = Vec::new();
     let mut exports = Vec::new();
-    let mut owners = Vec::new();
-    for ordinal in 0..unit.forms.len() {
-        if let Some(decl) = unit.declared_type_at(ordinal) {
-            let owner = unit
-                .local_types
-                .owner_at(ordinal)
-                .ok_or("missing local owner")?;
-            owners.push((owner, decl.name.to_owned()));
-        }
-    }
     for ordinal in 0..unit.forms.len() {
         let Some(decl) = unit.declared_type_at(ordinal) else {
             continue;
@@ -336,29 +314,16 @@ fn describe(unit: &AnalyzedUnit, options: &Options) -> Result<Value, String> {
         let version = if frozen { 2 } else { 1 };
         let public = unit.public_local_type_at(ordinal);
         let reference = json!({"moduleId":options.module_id,"declarationId":decl.name});
+        let owner = unit.local_types.owner_at(ordinal).ok_or("missing owner")?;
         let mut cases = Vec::new();
         let mut case_exports = serde_json::Map::new();
-        for (case_index, case) in decl.constructors.iter().enumerate() {
+        for case in decl.constructors {
             let mut fields = Vec::new();
-            for (field_index, field) in case.fields.iter().enumerate() {
-                let keyword = &field.type_ann.name;
-                let ty = if BuiltinDtsType::parse(keyword).is_some() {
-                    json!({"kind":"builtin","keyword":keyword})
-                } else {
-                    let owner = unit
-                        .lexical_owners
-                        .field_owner(FieldLocator {
-                            source_ordinal: ordinal,
-                            constructor_index: case_index,
-                            field_index,
-                        })
-                        .ok_or_else(|| format!("unresolved source field type {keyword:?}"))?;
-                    let (_, name) = owners
-                        .iter()
-                        .find(|(candidate, _)| candidate == owner)
-                        .ok_or("field owner is outside this producer")?;
-                    json!({"kind":"owner","ownerRef":{"moduleId":options.module_id,"declarationId":name},"arguments":[]})
-                };
+            for field in &case.fields {
+                let ty = unit
+                    .resolved_field_type(ordinal, &case.name, &field.name)
+                    .ok_or("missing resolved producer field")?;
+                let ty = describe_type(unit, options, &owner.declaration, ty)?;
                 fields.push(json!({"name":field.name,"type":ty}));
             }
             cases.push(json!({"name":case.name,"fields":fields}));
@@ -373,7 +338,8 @@ fn describe(unit: &AnalyzedUnit, options: &Options) -> Result<Value, String> {
         }
         definitions.push(json!({
             "ownerRef":reference,"name":decl.name,"visibility":if public {"public"} else {"private"},
-            "runtimeAbi":format!("lykn.adt.v{version}"),"parameters":[],
+            "runtimeAbi":format!("lykn.adt.v{version}"),
+            "parameters":decl.parameters.iter().enumerate().map(|(slot, p)| json!({"binderId":slot,"name":p.name})).collect::<Vec<_>>(),
             "producerProfile":{"id":"lykn.adt.producer","version":version,
                 "capabilities":[if frozen {"outer-case-frozen"} else {"mutable-payload"}]},
             "cases":cases
@@ -392,6 +358,54 @@ fn describe(unit: &AnalyzedUnit, options: &Options) -> Result<Value, String> {
         "modules":[{"moduleId":options.module_id,"imports":[],"typeDefinitions":definitions,
             "callables":[],"exports":exports}]}),
     )
+}
+
+fn describe_type(
+    unit: &AnalyzedUnit,
+    options: &Options,
+    scope: &super::DeclarationId,
+    ty: &ResolvedType,
+) -> Result<Value, String> {
+    let owner_ref = |id: &super::DeclarationId| -> Result<Value, String> {
+        let name = unit
+            .resolved_owner_name(id)
+            .ok_or("owner outside producer")?;
+        Ok(json!({"moduleId":options.module_id,"declarationId":name}))
+    };
+    Ok(match ty {
+        ResolvedType::Builtin(builtin) => {
+            let keyword = match builtin {
+                BuiltinDtsType::Number => "number",
+                BuiltinDtsType::String => "string",
+                BuiltinDtsType::Boolean => "boolean",
+                BuiltinDtsType::Function => "function",
+                BuiltinDtsType::Object => "object",
+                BuiltinDtsType::Array => "array",
+                BuiltinDtsType::Symbol => "symbol",
+                BuiltinDtsType::Bigint => "bigint",
+                BuiltinDtsType::Any => "any",
+                BuiltinDtsType::Void => "void",
+                BuiltinDtsType::Promise => "promise",
+            };
+            json!({"kind":"builtin","keyword":keyword})
+        }
+        ResolvedType::Parameter { owner, slot } => {
+            if owner != scope {
+                return Err("captured foreign type parameter".into());
+            }
+            json!({"kind":"param","binderId":slot})
+        }
+        ResolvedType::MonomorphicOwner(id) => {
+            json!({"kind":"owner","ownerRef":owner_ref(id)?,"arguments":[]})
+        }
+        ResolvedType::Application { owner, arguments } => {
+            let arguments = arguments
+                .iter()
+                .map(|arg| describe_type(unit, options, scope, arg))
+                .collect::<Result<Vec<_>, _>>()?;
+            json!({"kind":"owner","ownerRef":owner_ref(owner)?,"arguments":arguments})
+        }
+    })
 }
 
 #[cfg(test)]
@@ -526,6 +540,228 @@ mod tests {
         assert!(
             check_declaration_exports(&description, "export declare const ΔReading: unknown;")
                 .is_err()
+        );
+    }
+
+    #[test]
+    fn generic_products_preserve_scoped_slots_and_private_closure() {
+        let source = "
+            (type (Receipt T) (Issued :T value) Pending)
+            (type (Pair L R) (Both :L left :R right))
+            (type (Batch T)
+              (Pack (:Pair :string (:Receipt :T)) data :number count)
+              (Next (:Batch :T) tail)
+              (Hidden (:Tag :T) label)
+              Empty)
+            (type (Tag T) (Label :T item))
+            (exports (type Receipt) (type Pair) (type Batch))
+        ";
+        let compiler = ProducerCompiler::new();
+        for profile in [
+            Profile::Mutable,
+            Profile::FrozenOuter {
+                owner: "Batch".into(),
+            },
+        ] {
+            for mode in [Assertions::Checked, Assertions::Stripped] {
+                let opts = options(profile.clone(), mode);
+                let build = compiler.build(source, &opts).unwrap();
+                let graph = InterfaceGraph::from_json(build.wire()).unwrap();
+                let key = |name: &str| OwnerRef {
+                    module_id: opts.module_id.clone(),
+                    declaration_id: name.into(),
+                };
+                assert_eq!(
+                    graph.owner(&key("Tag")).unwrap().visibility,
+                    crate::type_interfaces::Visibility::Private
+                );
+                assert_eq!(graph.owner(&key("Pair")).unwrap().parameters[1].name, "R");
+                assert_eq!(
+                    graph.owner(&key("Batch")).unwrap().runtime_abi,
+                    if matches!(profile, Profile::Mutable) {
+                        "lykn.adt.v1"
+                    } else {
+                        "lykn.adt.v2"
+                    }
+                );
+                assert!(
+                    build
+                        .declaration()
+                        .contains("declare const __lykn_adt_v1_private_owner_Tag: unique symbol;")
+                );
+                assert!(
+                    !build
+                        .declaration()
+                        .contains("export declare const __lykn_adt_v1_private_owner_Tag")
+                );
+                assert!(
+                    build
+                        .declaration()
+                        .contains("export declare function __lykn_adt_v1_case_Receipt_Issued<")
+                );
+                assert!(
+                    build
+                        .declaration()
+                        .contains("export declare const __lykn_adt_v1_case_Receipt_Pending:")
+                );
+                assert!(build.declaration().contains("export type Receipt<"));
+                assert!(
+                    build
+                        .javascript()
+                        .contains("__lykn_adt_v1_case_Receipt_Pending")
+                );
+                compiler
+                    .verify(
+                        &build,
+                        source,
+                        &opts,
+                        build.wire(),
+                        build.javascript(),
+                        build.declaration(),
+                    )
+                    .unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn generic_private_monomorphic_application_and_invalid_sources() {
+        let compiler = ProducerCompiler::new();
+        let opts = options(
+            Profile::FrozenOuter {
+                owner: "Invoice".into(),
+            },
+            Assertions::Checked,
+        );
+        let source = "(type (Receipt T) (Issued :T value) Pending)
+            (type Invoice (Billed (:Receipt :number) paid))
+            (exports (type Invoice) (type Receipt))";
+        let build = compiler.build(source, &opts).unwrap();
+        assert!(
+            build.declaration().contains("Receipt<number>"),
+            "{}",
+            build.declaration()
+        );
+        assert!(build.javascript().contains("Symbol.for"));
+        for invalid in [
+            "(type (Box T) (Wrap (:Box :number) value)) (exports (type Box))",
+            "(type (Pair A B) (Wrap (:Pair :B :A) value)) (exports (type Pair))",
+            "(type (Box T) (Wrap :Free value)) (exports (type Box))",
+            "(type (Box T) (Wrap :T value)) (type (Other U) (Wrap (:Box :U :U) value)) (exports (type Box))",
+            "(type (Box T) (Wrap :T value)) (export (type (Box T) (Wrap :T value)))",
+            "(type (Box T) (Wrap :T value)) (exports Box)",
+        ] {
+            let mutable = options(Profile::Mutable, Assertions::Checked);
+            assert!(compiler.build(invalid, &mutable).is_err(), "{invalid}");
+        }
+    }
+
+    #[test]
+    fn generic_typescript_and_runtime_products() {
+        let source = "
+            (type (Receipt T) (Issued :T value) Pending)
+            (type (Pair L R) (Both :L left :R right))
+            (type (Batch T)
+              (Pack (:Pair :string (:Receipt :T)) data :number count)
+              (Next (:Batch :T) tail)
+              (Hidden (:Tag :T) label)
+              Empty)
+            (type (Tag T) (Label :T item))
+            (exports (type Receipt) (type Pair) (type Batch))
+        ";
+        let compiler = ProducerCompiler::new();
+        let opts = options(
+            Profile::FrozenOuter {
+                owner: "Batch".into(),
+            },
+            Assertions::Checked,
+        );
+        let build = compiler.build(source, &opts).unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("product.js"), build.javascript()).unwrap();
+        std::fs::write(dir.path().join("product.d.ts"), build.declaration()).unwrap();
+        std::fs::write(
+            dir.path().join("types.ts"),
+            r#"
+            import { Receipt, Pair, Batch } from "./product.d.ts";
+            // @ts-expect-error Private declarations cannot be imported.
+            import type { Tag } from "./product.d.ts";
+            const number: Receipt<number> = Receipt.Issued(1);
+            const string: Receipt<string> = Receipt.Pending;
+            const pair: Pair<string, Receipt<number>> = Pair.Both("x", number);
+            const batch: Batch<number> = Batch.Pack(pair, 1);
+            number.value = 2;
+            // @ts-expect-error The payload is a number.
+            number.value = "x";
+            // @ts-expect-error Frozen outer fields are readonly.
+            batch.count = 2;
+            // @ts-expect-error Different ordered arguments are incompatible.
+            const wrong: Pair<number, string> = pair;
+            if (batch.tag === "Pack") {
+              const count: number = batch.count;
+              const receipt: Receipt<number> = batch.data.right;
+            }
+            void string;
+        "#,
+        )
+        .unwrap();
+        let check = std::process::Command::new("deno")
+            .args([
+                "check",
+                "--no-config",
+                "--cached-only",
+                "--no-remote",
+                "--no-npm",
+                "types.ts",
+            ])
+            .current_dir(dir.path())
+            .output()
+            .expect("Deno must be available for declaration verification");
+        assert!(
+            check.status.success(),
+            "{}",
+            String::from_utf8_lossy(&check.stderr)
+        );
+        // Execution is an independent test after verification, never part
+        // of issuing or checking a receipt.
+        std::fs::write(
+            dir.path().join("runtime.ts"),
+            r#"
+            import { Receipt, Pair, Batch } from "./product.js";
+            function assert(ok: boolean) { if (!ok) throw new Error("assertion failed"); }
+            const payload = Receipt.Issued(1);
+            const pair = Pair.Both("x", payload);
+            const batch = Batch.Pack(pair, 1);
+            assert(Receipt.Pending === Receipt.Pending);
+            assert(Object.isFrozen(batch));
+            assert(!Reflect.set(batch, "count", 2));
+            assert(Reflect.set(payload, "value", 2));
+            assert(batch.data.right.value === 2);
+            let rejected = false;
+            try { Batch.Pack({}, 1); } catch { rejected = true; }
+            assert(rejected);
+            rejected = false;
+            try { Batch.Pack(pair, "bad"); } catch { rejected = true; }
+            assert(rejected);
+        "#,
+        )
+        .unwrap();
+        let run = std::process::Command::new("deno")
+            .args([
+                "run",
+                "--no-config",
+                "--cached-only",
+                "--no-remote",
+                "--no-npm",
+                "runtime.ts",
+            ])
+            .current_dir(dir.path())
+            .output()
+            .expect("Deno must be available for runtime verification");
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stderr)
         );
     }
 
@@ -683,7 +919,7 @@ mod tests {
             "(macro evil (x) x)",
             "(js:console:log \"effect\")",
             "(bind x (effect))",
-            "(type (Box T) (Wrap :T value))",
+            "(type (Box T) (Wrap :Missing value))",
             "(exports Reading)",
         ] {
             assert!(

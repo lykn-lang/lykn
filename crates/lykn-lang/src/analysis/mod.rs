@@ -1,6 +1,7 @@
 pub mod func_check;
 mod lexical_owners;
 mod local_types;
+pub(crate) use local_types::{DeclarationId, ResolvedType};
 pub mod maranget;
 pub mod match_check;
 mod match_subject;
@@ -63,9 +64,49 @@ pub struct AnalyzedUnit {
     public_type_names: HashMap<String, String>,
     lexical_owners: OwnerFacts,
     diagnostics: Vec<Diagnostic>,
+    producer_unit: bool,
 }
 
 impl AnalyzedUnit {
+    pub(crate) fn is_producer_unit(&self) -> bool {
+        self.producer_unit
+    }
+
+    pub(crate) fn resolved_owner_name(&self, id: &DeclarationId) -> Option<&str> {
+        (0..self.forms.len()).find_map(|ordinal| {
+            let owner = self.local_types.owner_at(ordinal)?;
+            (owner.declaration == *id)
+                .then(|| self.local_types.source_owner_name(&owner, &self.forms))
+                .flatten()
+        })
+    }
+
+    pub(crate) fn resolved_owner_ordinal(&self, id: &DeclarationId) -> Option<usize> {
+        (0..self.forms.len()).find(|ordinal| {
+            self.local_types
+                .owner_at(*ordinal)
+                .is_some_and(|owner| owner.declaration == *id)
+        })
+    }
+
+    pub(crate) fn resolved_field_type(
+        &self,
+        ordinal: usize,
+        case: &str,
+        field: &str,
+    ) -> Option<&ResolvedType> {
+        let owner = self.local_types.owner_at(ordinal)?;
+        self.local_types
+            .generic_graph
+            .as_ref()?
+            .owners
+            .iter()
+            .find(|g| g.owner == owner)?
+            .fields
+            .iter()
+            .find(|f| f.constructor == case && f.field == field)
+            .map(|f| &f.ty)
+    }
     /// Returns the forms that were analyzed, in source order.
     pub fn forms(&self) -> &[SurfaceForm] {
         &self.forms
@@ -522,6 +563,7 @@ fn analyze_inner(
         public_type_names,
         lexical_owners: collected.lexical_owners.finish(),
         diagnostics: collected.diagnostics,
+        producer_unit: matches!(mode, InterfaceMode::Producer),
     })
 }
 
@@ -605,7 +647,11 @@ fn collect_analysis_inputs_with_graph(
         }
     }
     if strict_source {
-        diagnostics.extend(local_types::resolve_generic_types(forms, &mut local_types));
+        diagnostics.extend(local_types::resolve_generic_types(
+            forms,
+            &mut local_types,
+            matches!(mode, InterfaceMode::Producer),
+        ));
     }
 
     let mut lexical_owners = LexicalOwners::new(forward_owners.clone(), strict_source);
@@ -670,6 +716,7 @@ fn collect_analysis_inputs_with_graph(
             &mut local_types,
             &lexical_owners,
             allow_frozen_outer_export,
+            matches!(mode, InterfaceMode::Producer),
         ));
     }
 
@@ -980,6 +1027,7 @@ fn select_frozen_outer_owner(
     local_types: &mut LocalTypes,
     lexical_owners: &LexicalOwners,
     allow_public_export: bool,
+    producer: bool,
 ) -> Vec<Diagnostic> {
     let candidates = forms
         .iter()
@@ -1032,7 +1080,7 @@ fn select_frozen_outer_owner(
             .iter()
             .any(|name| name.as_atom() == Some(owner_name))
     });
-    if local_types.is_generic_at(*ordinal) && requests_generic_type_export {
+    if !producer && local_types.is_generic_at(*ordinal) && requests_generic_type_export {
         return vec![error(
             format!(
                 "frozen-outer-v2 generic owner `{owner_name}` cannot be publicly exported on this route"

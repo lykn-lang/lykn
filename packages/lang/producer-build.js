@@ -39,27 +39,36 @@ function optionsFor(input) {
   return Object.freeze({ moduleId: o.moduleId, assertions, profile, ...(o.owner ? { owner: o.owner } : {}) });
 }
 
-// Admit only direct, monomorphic type declarations and explicit type exports.
+// Admit only direct type declarations and explicit type exports.
 // No imports, macro definitions or calls, executable expressions or kernel escapes.
 function admit(forms, options) {
-  const owners = new Set();
+  const owners = new Map();
   const exported = new Set();
   const fields = [];
   for (const form of forms) {
     if (head(form, "type")) {
-      const name = form.values[1];
+      const headNode = form.values[1];
+      const name = headNode?.type === "list" ? headNode.values[0] : headNode;
+      const parameters = headNode?.type === "list" ? headNode.values.slice(1) : [];
       if (!atom(name) || owners.has(name.value) || isBuiltinTypeName(name.value) || form.values.length < 3) {
-        fail("expected a unique direct monomorphic type");
+        fail("expected a unique direct type");
       }
-      owners.add(name.value);
+      if (headNode?.type === "list" && !parameters.length) fail("expected type parameters");
+      const slots = new Set();
+      for (const parameter of parameters) {
+        if (!atom(parameter) || isBuiltinTypeName(parameter.value) || parameter.value === name.value ||
+            slots.has(parameter.value)) fail("invalid type parameter");
+        slots.add(parameter.value);
+      }
+      owners.set(name.value, slots);
       for (const variant of form.values.slice(2)) {
         if (atom(variant)) continue;
         if (variant?.type !== "list" || !atom(variant.values[0]) || variant.values.length < 1 ||
             variant.values.length % 2 !== 1) fail("expected a case with typed fields");
         for (let i = 1; i < variant.values.length; i += 2) {
           const type = variant.values[i];
-          if (type?.type !== "keyword" || !atom(variant.values[i + 1])) fail("expected a typed field");
-          fields.push(type.value);
+          if (!atom(variant.values[i + 1])) fail("expected a typed field");
+          fields.push([type, slots]);
         }
       }
     } else if (head(form, "exports")) {
@@ -73,7 +82,17 @@ function admit(forms, options) {
   }
   if (!owners.size || !exported.size) fail("a producer needs a type and an explicit type export");
   for (const name of exported) if (!owners.has(name)) fail("unknown exported type " + name);
-  for (const name of fields) if (!builtins.has(name) && !owners.has(name)) fail("unknown field type " + name);
+  function checkType(node, slots) {
+    if (node?.type === "keyword") {
+      if (!builtins.has(node.value) && !slots.has(node.value) && !owners.has(node.value)) {
+        fail("unknown field type " + node.value);
+      }
+    } else if (node?.type === "list" && node.values[0]?.type === "keyword" &&
+        owners.has(node.values[0].value)) {
+      for (const argument of node.values.slice(1)) checkType(argument, slots);
+    } else fail("unsupported field type");
+  }
+  for (const [type, slots] of fields) checkType(type, slots);
   if (options.profile === "lykn.adt.v2" && !owners.has(options.owner)) fail("unknown selected owner");
   if (options.profile === "lykn.adt.v2" && !exported.has(options.owner)) fail("selected owner must be explicitly exported");
 }
@@ -86,20 +105,59 @@ function freezeData(value) {
   return value;
 }
 
-function interfaceFor(moduleId, owners) {
+// Retain the nominal owner check when the ordinary generic lowering erases an
+// application. Type arguments remain erased at runtime.
+function preserveApplicationGuards(types) {
+  if (!types) return;
+  for (const owner of types.owners.values()) {
+    const lowered = types.loweredForms.get(owner.form) ?? (!owner.generic ? owner.form : null);
+    if (!lowered) fail("generic declaration was not lowered");
+    for (const [index, variant] of owner.form.values.slice(2).entries()) {
+      if (variant.type !== "list") continue;
+      const target = lowered.values[index + 2];
+      for (let i = 1; i < variant.values.length; i += 2) {
+        if (variant.values[i].type !== "list") continue;
+        const fieldName = variant.values[i + 1].value;
+        const field = owner.fields.find(([caseName, name]) => caseName === variant.values[0].value && name === fieldName);
+        if (!Array.isArray(field?.[2]) || !field[2][0]?.name) fail("unresolved applied owner");
+        target.values[i] = { type: "keyword", value: field[2][0].name };
+      }
+    }
+  }
+}
+
+function interfaceFor(moduleId, owners, types) {
   const ref = (name) => ({ moduleId, declarationId: name });
   const names = new Set(owners.map((owner) => owner.name));
+  function wireType(type, scope) {
+    if (typeof type === "string" && builtins.has(type)) return { kind: "builtin", keyword: type };
+    if (type?.owner === scope && Number.isInteger(type.index)) return { kind: "param", binderId: type.index };
+    const target = Array.isArray(type) ? type[0] : type;
+    if (!target?.name || types.owners.get(target.name) !== target || !names.has(target.name)) {
+      fail("unresolved generic field type");
+    }
+    return { kind: "owner", ownerRef: ref(target.name),
+      arguments: Array.isArray(type) ? type.slice(1).map((arg) => wireType(arg, scope)) : [] };
+  }
   const typeDefinitions = owners.map((owner) => {
     const version = owner.frozen ? 2 : 1;
+    const resolved = types?.owners.get(owner.name);
+    const parameters = resolved?.generic
+      ? [...resolved.slots].map(([name, slot]) => ({ name, binderId: slot.index })) : [];
     const cases = owner.cases.map((variant) => ({
       name: variant.name, fields: variant.fields.map(({ name, keyword, owner: target }) => {
+        if (resolved?.fields.length) {
+          const field = resolved.fields.find(([caseName, fieldName]) => caseName === variant.name && fieldName === name);
+          if (!field) fail("missing resolved field " + variant.name + "." + name);
+          return { name, type: wireType(field[2], resolved) };
+        }
         if (builtins.has(keyword)) return { name, type: { kind: "builtin", keyword } };
         if (!target || !names.has(target)) fail("unresolved field owner " + keyword);
         return { name, type: { kind: "owner", ownerRef: ref(target), arguments: [] } };
       }),
     }));
     return { ownerRef: ref(owner.name), name: owner.name, visibility: owner.abi ? "public" : "private",
-      runtimeAbi: "lykn.adt.v" + version, parameters: [],
+      runtimeAbi: "lykn.adt.v" + version, parameters,
       producerProfile: { id: "lykn.adt.producer", version,
         capabilities: [version === 1 ? "mutable-payload" : "outer-case-frozen"] }, cases };
   });
@@ -151,9 +209,10 @@ export function createProducerCompiler() {
       const selection = options.profile === "lykn.adt.v2"
         ? { adtProducerProfile: "frozen-outer-v2", adtProducerOwner: options.owner } : {};
       const owners = [];
-      const unit = prepareProducerExpansion(forms, { strict: true, ...selection }, (owner) => owners.push(owner));
+      const collect = Object.assign((owner) => owners.push(owner), { prepare: preserveApplicationGuards });
+      const unit = prepareProducerExpansion(forms, { strict: true, ...selection }, collect);
       const javascript = compile(unit.result);
-      const typeInterfaces = interfaceFor(options.moduleId, owners);
+      const typeInterfaces = interfaceFor(options.moduleId, owners, unit.typeContext.parametricTypes);
       readTypeInterfaces(typeInterfaces, options.moduleId);
       checkEmittedExports(typeInterfaces, unit.result);
       freezeData(typeInterfaces);

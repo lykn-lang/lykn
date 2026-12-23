@@ -4587,7 +4587,7 @@ impl Checker<'_> {
             .as_ref()?
             .owners
             .iter()
-            .find(|owner| owner.name == name)
+            .find(|owner| owner.name == name && !owner.parameter_names.is_empty())
     }
 
     fn generic_owner_for_value_name(&self, name: &str) -> Option<&GenericTypeOwner> {
@@ -4601,7 +4601,7 @@ impl Checker<'_> {
             .as_ref()?
             .owners
             .iter()
-            .find(|generic| generic.owner == *owner)
+            .find(|generic| generic.owner == *owner && !generic.parameter_names.is_empty())
     }
 
     fn owner_named(&self, name: &str) -> Option<OwnerRef> {
@@ -4677,7 +4677,7 @@ impl Checker<'_> {
             .as_ref()?
             .owners
             .iter()
-            .find(|owner| owner.owner.declaration == *id)
+            .find(|owner| owner.owner.declaration == *id && !owner.parameter_names.is_empty())
     }
 
     fn owner_name_by_id(&self, id: &DeclarationId) -> Option<&str> {

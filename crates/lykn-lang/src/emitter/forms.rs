@@ -23,7 +23,8 @@ use super::contracts::{
     emit_post_check_with_predicate, emit_pre_check_with_predicate, replace_tilde,
 };
 use super::type_checks::{
-    emit_annotation_return_type_check, emit_annotation_type_check, emit_type_check,
+    emit_annotation_return_type_check, emit_annotation_type_check, emit_producer_owner_check,
+    emit_type_check,
 };
 
 fn codegen_error(message: impl Into<String>, span: Span) -> LyknError {
@@ -4231,7 +4232,7 @@ fn emit_active_local_type(
     ]));
     let mut namespace_properties = Vec::with_capacity(constructors.len());
 
-    for constructor in constructors {
+    for (constructor_index, constructor) in constructors.iter().enumerate() {
         let version = if ctx.frozen_outer_type { "v2" } else { "v1" };
         let case_binding = atom(&if ctx.public_local_type {
             format!(
@@ -4279,17 +4280,52 @@ fn emit_active_local_type(
             let instance = atom(&ctx.gensym.next("adt_instance"));
             let descriptors = atom(&ctx.gensym.next("adt_descriptors"));
             let mut body = Vec::new();
-            if !ctx.strip_assertions && !erase_parameterized_fields {
-                for field in &constructor.fields {
-                    if let Some(check) = emit_annotation_type_check(
-                        &atom(&field.name),
-                        &field.name,
-                        &field.type_ann,
-                        &constructor.name,
-                        "field",
-                        field.name_span,
-                        ctx,
-                    ) {
+            if !ctx.strip_assertions {
+                for (field_index, field) in constructor.fields.iter().enumerate() {
+                    use super::context::ProducerFieldGuard as Guard;
+                    let guard = ctx
+                        .producer_field_guards
+                        .as_ref()
+                        .and_then(|cases| cases.get(constructor_index))
+                        .and_then(|fields| fields.get(field_index))
+                        .cloned();
+                    let check = match guard {
+                        Some(Guard::Builtin(keyword)) => emit_type_check(
+                            &field.name,
+                            &keyword,
+                            &constructor.name,
+                            "field",
+                            field.name_span,
+                        ),
+                        Some(Guard::Owner(ordinal)) => emit_producer_owner_check(
+                            &atom(&field.name),
+                            &field.name,
+                            &field.type_ann.name,
+                            &constructor.name,
+                            field.name_span,
+                            ordinal,
+                            ctx,
+                        ),
+                        Some(Guard::Parameter) => None,
+                        Some(Guard::Missing) => {
+                            ctx.record_fatal(codegen_error(
+                                "missing producer field owner",
+                                field.name_span,
+                            ));
+                            None
+                        }
+                        _ if erase_parameterized_fields => None,
+                        _ => emit_annotation_type_check(
+                            &atom(&field.name),
+                            &field.name,
+                            &field.type_ann,
+                            &constructor.name,
+                            "field",
+                            field.name_span,
+                            ctx,
+                        ),
+                    };
+                    if let Some(check) = check {
                         body.push(check);
                     }
                 }

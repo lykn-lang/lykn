@@ -119,6 +119,44 @@ pub(super) fn emit_annotation_type_check(
     }
 }
 
+/// Check the nominal head of a producer field. Type arguments are erased and
+/// cannot be established by this token.
+pub(super) fn emit_producer_owner_check(
+    actual: &SExpr,
+    field: &str,
+    type_name: &str,
+    case: &str,
+    span: Span,
+    ordinal: usize,
+    ctx: &mut EmitterContext,
+) -> Option<SExpr> {
+    let Some(guard) = ctx.named_type_guards.get(&ordinal).cloned() else {
+        ctx.record_fatal(crate::error::LyknError::Codegen(
+            crate::diagnostics::Diagnostic {
+                severity: crate::diagnostics::Severity::Error,
+                message: "producer field owner has no emitted nominal guard".into(),
+                span,
+                suggestion: None,
+            },
+        ));
+        return None;
+    };
+    Some(emit_named_type_check(
+        actual,
+        NamedTypeCheckMetadata {
+            source_name: field,
+            type_name,
+            func_name: case,
+            label: "field",
+            span,
+        },
+        &guard,
+        false,
+        true,
+        ctx,
+    ))
+}
+
 pub(super) fn emit_annotation_return_type_check(
     result_var: &str,
     annotation: &TypeAnnotation,

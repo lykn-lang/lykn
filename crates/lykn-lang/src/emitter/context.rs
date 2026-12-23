@@ -30,6 +30,15 @@ pub(super) struct NamedTypeGuard {
     pub(super) type_parameters: Vec<String>,
 }
 
+#[derive(Debug, Clone)]
+pub(super) enum ProducerFieldGuard {
+    Builtin(String),
+    Owner(usize),
+    Parameter,
+    Legacy,
+    Missing,
+}
+
 /// Describes how the result of an emitted expression will be used.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExprContext {
@@ -57,6 +66,7 @@ pub struct EmitterContext {
     pub(super) imported_cases: HashMap<QualifiedCallId, Vec<(String, String)>>,
     pub(super) annotation_owner_ordinals: HashMap<AnnotationOccurrenceId, usize>,
     pub(super) named_type_guards: HashMap<usize, NamedTypeGuard>,
+    pub(super) producer_field_guards: Option<Vec<Vec<ProducerFieldGuard>>>,
     /// Deterministic name generator for intermediate bindings.
     pub gensym: EmitterGensym,
     /// Whether we're currently inside a class body (enables `assign`).
@@ -86,6 +96,7 @@ impl EmitterContext {
             imported_cases: HashMap::new(),
             annotation_owner_ordinals: HashMap::new(),
             named_type_guards: HashMap::new(),
+            producer_field_guards: None,
             in_class_body: false,
             legacy_statement_match: false,
             direct_return_region: false,

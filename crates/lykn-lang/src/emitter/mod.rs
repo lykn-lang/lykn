@@ -269,6 +269,47 @@ pub fn emit(
         ctx.frozen_outer_type = unit.frozen_outer_type_at(source_ordinal);
         ctx.public_local_type = unit.public_local_type_at(source_ordinal);
         ctx.active_local_owner_token = owner_tokens.get(&source_ordinal).cloned();
+        ctx.producer_field_guards = if unit.is_producer_unit() {
+            unit.declared_type_at(source_ordinal).map(|declaration| {
+                declaration
+                    .constructors
+                    .iter()
+                    .map(|case| {
+                        case.fields
+                            .iter()
+                            .map(|field| {
+                                use crate::analysis::ResolvedType;
+                                use context::ProducerFieldGuard as Guard;
+                                match unit.resolved_field_type(
+                                    source_ordinal,
+                                    &case.name,
+                                    &field.name,
+                                ) {
+                                    Some(ResolvedType::Parameter { .. }) => Guard::Parameter,
+                                    Some(ResolvedType::Builtin(_))
+                                        if !declaration.parameters.is_empty() =>
+                                    {
+                                        Guard::Builtin(field.type_ann.name.clone())
+                                    }
+                                    Some(ResolvedType::MonomorphicOwner(id))
+                                        if !declaration.parameters.is_empty() =>
+                                    {
+                                        unit.resolved_owner_ordinal(id)
+                                            .map_or(Guard::Missing, Guard::Owner)
+                                    }
+                                    Some(ResolvedType::Application { owner, .. }) => unit
+                                        .resolved_owner_ordinal(owner)
+                                        .map_or(Guard::Missing, Guard::Owner),
+                                    _ => Guard::Legacy,
+                                }
+                            })
+                            .collect()
+                    })
+                    .collect()
+            })
+        } else {
+            None
+        };
         if let Some(import) = rewrite_interface_import(form, &imported_interfaces) {
             result.push(import);
         } else if let crate::ast::surface::SurfaceForm::Exports { names, .. } = form

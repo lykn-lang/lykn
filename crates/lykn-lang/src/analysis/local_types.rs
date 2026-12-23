@@ -17,15 +17,15 @@ use crate::{
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub(super) struct DeclarationId(String);
+pub(crate) struct DeclarationId(String);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct CaseKey(String);
 
 #[derive(Debug, Clone)]
-pub(super) struct OwnerRef {
+pub(crate) struct OwnerRef {
     unit: Arc<()>,
-    pub(super) declaration: DeclarationId,
+    pub(crate) declaration: DeclarationId,
 }
 
 impl PartialEq for OwnerRef {
@@ -154,7 +154,7 @@ pub(super) struct ResolvedGenericField {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum ResolvedType {
+pub(crate) enum ResolvedType {
     Builtin(super::type_names::BuiltinDtsType),
     MonomorphicOwner(DeclarationId),
     Parameter {
@@ -173,6 +173,7 @@ pub(super) enum ResolvedType {
 pub(super) fn resolve_generic_types(
     forms: &[SurfaceForm],
     local_types: &mut LocalTypes,
+    producer: bool,
 ) -> Vec<Diagnostic> {
     let declarations: Vec<_> = (0..forms.len())
         .filter_map(|ordinal| {
@@ -194,7 +195,7 @@ pub(super) fn resolve_generic_types(
     let mut diagnostics = Vec::new();
     let mut generic_declarations = Vec::new();
     for (ordinal, declaration) in &declarations {
-        if declaration.parameters.is_empty() {
+        if declaration.parameters.is_empty() && !producer {
             continue;
         }
         for constructor in declaration.constructors {
@@ -222,7 +223,7 @@ pub(super) fn resolve_generic_types(
         let _ = ordinal;
     }
     for (ordinal, declaration) in declarations {
-        if declaration.parameters.is_empty() {
+        if declaration.parameters.is_empty() && !producer {
             continue;
         }
         let owner_id = local_types
@@ -273,7 +274,9 @@ pub(super) fn resolve_generic_types(
     let mut graph_owners = Vec::with_capacity(generic_declarations.len());
     let mut generic_index = HashMap::new();
     for (index, (ordinal, owner_id, declaration, _)) in generic_declarations.iter().enumerate() {
-        generic_index.insert(owner_id.clone(), index);
+        if !declaration.parameters.is_empty() {
+            generic_index.insert(owner_id.clone(), index);
+        }
         let owner = local_types
             .owner_at(*ordinal)
             .expect("generic declaration was registered");
@@ -335,6 +338,9 @@ pub(super) fn resolve_generic_types(
             .filter(|declaration| declaration.parameters.is_empty())
             .map(|declaration| (ordinal, declaration))
     }) {
+        if producer {
+            break;
+        }
         for type_ref in declaration
             .constructors
             .iter()
@@ -838,9 +844,12 @@ impl LocalTypes {
         let Some(owner) = self.owner_at(source_ordinal) else {
             return false;
         };
-        self.generic_graph
-            .as_ref()
-            .is_some_and(|graph| graph.owners.iter().any(|generic| generic.owner == owner))
+        self.generic_graph.as_ref().is_some_and(|graph| {
+            graph
+                .owners
+                .iter()
+                .any(|generic| generic.owner == owner && !generic.parameter_names.is_empty())
+        })
     }
 
     pub(super) fn owner_name<'a>(

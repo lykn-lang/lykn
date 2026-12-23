@@ -28,6 +28,27 @@ pub fn classify_with_options(
     forms: &[SExpr],
     opts: ClassifierOptions,
 ) -> Result<Vec<SurfaceForm>, Vec<Diagnostic>> {
+    classify_with_mode(forms, opts, false)
+}
+
+/// The producer preflight restricts this route to direct type declarations
+/// and explicit type exports before classification.
+pub(crate) fn classify_producer(forms: &[SExpr]) -> Result<Vec<SurfaceForm>, Vec<Diagnostic>> {
+    classify_with_mode(
+        forms,
+        ClassifierOptions {
+            strict: true,
+            kernel_only: false,
+        },
+        true,
+    )
+}
+
+fn classify_with_mode(
+    forms: &[SExpr],
+    opts: ClassifierOptions,
+    producer: bool,
+) -> Result<Vec<SurfaceForm>, Vec<Diagnostic>> {
     // Mark qualified pattern occurrences on a private expanded-source clone.
     // Surface forms and nested reclassification then retain the same exact
     // occurrence identity without changing reader-facing syntax.
@@ -64,7 +85,9 @@ pub fn classify_with_options(
 
     if opts.strict && !opts.kernel_only {
         errors.extend(forms::nested_declared_type_export_diagnostics(&prepared));
-        errors.extend(forms::parametric_declaration_diagnostics(&prepared));
+        errors.extend(forms::parametric_declaration_diagnostics_for_mode(
+            &prepared, producer,
+        ));
     }
 
     if errors.is_empty() {

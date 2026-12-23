@@ -3430,7 +3430,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   }
 }
 
-function validateParametricTypeModule(forms, producerSelection = null) {
+function validateParametricTypeModule(forms, producerSelection = null, producerBuild = false) {
   const genericFunctionForms = new Set();
   const functionBindings = new Set();
   for (const form of forms) {
@@ -3520,7 +3520,7 @@ function validateParametricTypeModule(forms, producerSelection = null) {
   }
 
   function resolveOwner(owner) {
-    if (!owner.generic || owner.state === 2) return;
+    if ((!owner.generic && !producerBuild) || owner.state === 2) return;
     if (owner.state === 1) parametricError("cycle", `cycle '${owner.name}'`);
     owner.state = 1;
     for (const ctor of owner.form.values.slice(2)) {
@@ -3539,7 +3539,7 @@ function validateParametricTypeModule(forms, producerSelection = null) {
         const fieldKey = toJsIdentifier(fieldName);
         if (names.has(fieldKey)) parametricError("field", `duplicate field '${fieldName}' in '${ctor.values[0].value}'`);
         names.add(fieldKey);
-        if (owner.generic) owner.fields.push([ctor.values[0].value, fieldName,
+        if (owner.generic || producerBuild) owner.fields.push([ctor.values[0].value, fieldName,
           fieldType(typeNode, owner)]);
       }
     }
@@ -3547,7 +3547,7 @@ function validateParametricTypeModule(forms, producerSelection = null) {
   }
 
   for (const owner of owners.values()) {
-    if (owner.generic) resolveOwner(owner);
+    if (owner.generic || producerBuild) resolveOwner(owner);
     else for (const ctor of owner.form.values.slice(2)) {
       if (ctor?.type !== "list") continue;
       const fields = ctor.values.slice(1);
@@ -3600,7 +3600,7 @@ function primitiveFact(node) {
   return null;
 }
 
-function checkParametricConstruction(forms, parametricTypes) {
+function checkParametricConstruction(forms, parametricTypes, producerBuild = false) {
   if (!parametricTypes) return forms;
   const owners = parametricTypes.owners;
   const builtinFacts = new Set(["number", "string", "boolean", "function", "object", "array", "symbol", "bigint", "promise", "void", "any"]);
@@ -5730,7 +5730,7 @@ function checkParametricConstruction(forms, parametricTypes) {
   for (const form of output) {
     if (form?.type !== "list" || form.values[0]?.value !== "exports") continue;
     const entries = form.values.slice(1);
-    if (entries.some((entry) =>
+    if (!producerBuild && entries.some((entry) =>
       (entry?.type === "atom" && owners.get(entry.value)?.generic) ||
       (entry?.type === "list" && entry.values[0]?.value === "type" &&
         owners.get(entry.values[1]?.value)?.generic)
@@ -5991,11 +5991,12 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
     ? validateProducerSelection(afterPass0, context.adtProducerProfile, context.adtProducerOwner)
     : null;
   const parametricTypes = strict && !kernelDialect
-    ? validateParametricTypeModule(afterPass0, producerSelection)
+    ? validateParametricTypeModule(afterPass0, producerSelection, producerBuild)
     : null;
   const afterPass1 = pass1RegisterMacros(afterPass0);
   rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
-  const constructionChecked = checkParametricConstruction(afterPass1, parametricTypes);
+  const constructionChecked = checkParametricConstruction(afterPass1, parametricTypes, producerBuild);
+  producerBuild?.prepare?.(parametricTypes);
   const selectedProducer = producerSelection && parametricTypes?.loweredForms.get(producerSelection.declarationForm)
     ? { ...producerSelection, declarationForm: parametricTypes.loweredForms.get(producerSelection.declarationForm) }
     : producerSelection;

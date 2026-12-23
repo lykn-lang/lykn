@@ -16,6 +16,8 @@ use crate::binding::{BindingKind, binding_names_in_pattern};
 use crate::codegen::names::to_js_identifier;
 use crate::diagnostics::{Diagnostic, Severity};
 
+mod producer;
+
 pub fn lykn_type_to_ts(ann: &TypeAnnotation, _registry: &TypeRegistry) -> String {
     field_type_to_ts(ann, None)
 }
@@ -336,7 +338,7 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     let mut out = String::new();
     let mut warnings = Vec::new();
     let named_exports = named_export_set(forms);
-    let public_brand = public_brand_key_name(forms);
+    let public_brand = public_brand_key_name(unit, forms);
     let public_variant_aliases = public_variant_aliases(unit, forms);
     let private_owner_tokens =
         private_owner_tokens(unit, forms, &public_brand, &public_variant_aliases);
@@ -380,6 +382,59 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
 
     for (source_ordinal, form) in forms.iter().enumerate() {
         if let Some(declaration) = unit.declared_type_at(source_ordinal) {
+            if unit.is_producer_unit()
+                && forms
+                    .iter()
+                    .enumerate()
+                    .any(|(i, _)| unit.is_parametric_type_at(i))
+            {
+                let public = unit.public_local_type_at(source_ordinal);
+                let version = if unit.frozen_outer_type_at(source_ordinal) {
+                    2
+                } else {
+                    1
+                };
+                let token = if public {
+                    format!(
+                        "__lykn_adt_v{version}_owner_{}",
+                        to_js_identifier(declaration.name)
+                    )
+                } else if let Some(token) = private_owner_tokens.get(&source_ordinal) {
+                    token.clone()
+                } else {
+                    warnings.push(Diagnostic {
+                        severity: Severity::Error,
+                        message: "missing private producer token".into(),
+                        span: declaration.name_span,
+                        suggestion: None,
+                    });
+                    continue;
+                };
+                match producer::emit_type(
+                    unit,
+                    source_ordinal,
+                    &public_brand,
+                    &token,
+                    public_variant_aliases
+                        .get(&source_ordinal)
+                        .map(Vec::as_slice)
+                        .unwrap_or(&[]),
+                    public,
+                    !emitted_public_brand,
+                ) {
+                    Ok(text) => {
+                        out.push_str(&text);
+                        emitted_public_brand = true;
+                    }
+                    Err(message) => warnings.push(Diagnostic {
+                        severity: Severity::Error,
+                        message,
+                        span: declaration.name_span,
+                        suggestion: None,
+                    }),
+                }
+                continue;
+            }
             if unit.is_parametric_type_at(source_ordinal) {
                 continue;
             }
@@ -611,7 +666,7 @@ fn private_owner_tokens(
     brand: &str,
     public_aliases: &std::collections::HashMap<usize, Vec<String>>,
 ) -> std::collections::HashMap<usize, String> {
-    let mut reserved = dts_module_names(forms);
+    let mut reserved = producer_reserved_names(unit, forms);
     reserved.insert(dts_emitted_name_key(brand));
     reserved.extend(
         unit.imported_adt_bindings()
@@ -625,7 +680,7 @@ fn private_owner_tokens(
     for ordinal in 0..forms.len() {
         if !unit.active_local_type_at(ordinal)
             || unit.public_local_type_at(ordinal)
-            || unit.is_parametric_type_at(ordinal)
+            || (unit.is_parametric_type_at(ordinal) && !unit.is_producer_unit())
         {
             continue;
         }
@@ -740,8 +795,8 @@ fn emit_public_local_type_dts<'a>(
     out
 }
 
-fn public_brand_key_name(forms: &[SurfaceForm]) -> String {
-    let reserved = dts_module_names(forms);
+fn public_brand_key_name(unit: &AnalyzedUnit, forms: &[SurfaceForm]) -> String {
+    let reserved = producer_reserved_names(unit, forms);
     let base = "__lykn_adt_v1_brand";
     if !reserved.contains(base) {
         return base.to_string();
@@ -764,7 +819,7 @@ fn public_variant_aliases(
     unit: &AnalyzedUnit,
     forms: &[SurfaceForm],
 ) -> std::collections::HashMap<usize, Vec<String>> {
-    let mut reserved = dts_module_names(forms);
+    let mut reserved = producer_reserved_names(unit, forms);
     let mut aliases = std::collections::HashMap::new();
     for (source_ordinal, _) in forms.iter().enumerate() {
         if !unit.public_local_type_at(source_ordinal) {
@@ -773,7 +828,7 @@ fn public_variant_aliases(
         let Some(declaration) = unit.declared_type_at(source_ordinal) else {
             continue;
         };
-        if unit.is_parametric_type_at(source_ordinal) {
+        if unit.is_parametric_type_at(source_ordinal) && !unit.is_producer_unit() {
             continue;
         }
         let owner = to_js_identifier(declaration.name);
@@ -802,6 +857,18 @@ fn public_variant_aliases(
         aliases.insert(source_ordinal, owner_aliases);
     }
     aliases
+}
+
+fn producer_reserved_names(unit: &AnalyzedUnit, forms: &[SurfaceForm]) -> HashSet<String> {
+    let mut names = dts_module_names(forms);
+    if unit.is_producer_unit() {
+        for ordinal in 0..forms.len() {
+            if let Some(declaration) = unit.declared_type_at(ordinal) {
+                names.insert(dts_emitted_name_key(declaration.name));
+            }
+        }
+    }
+    names
 }
 
 fn collect_dts_module_names(form: &SurfaceForm, names: &mut HashSet<String>) {
