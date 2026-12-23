@@ -16,6 +16,8 @@ use crate::codegen::names::{
 use crate::type_interfaces::versioned::InterfaceGraph;
 use crate::{codegen, emitter, reader, resolver};
 
+pub(crate) mod closure;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Assertions {
     Checked,

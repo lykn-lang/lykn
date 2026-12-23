@@ -308,7 +308,7 @@ fn emit_bind_dts_with(
     format!("{modifier}const {js_name}: {ts_type};\n")
 }
 
-fn deno_types_for_interface(specifier: &str) -> String {
+pub(crate) fn deno_types_for_interface(specifier: &str) -> String {
     if !(specifier.starts_with("./")
         || specifier.starts_with("../")
         || specifier.starts_with('/')

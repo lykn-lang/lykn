@@ -2,8 +2,9 @@
 import { read } from "./reader.js";
 import { prepareProducerExpansion } from "./expander-core.js";
 import { compile, compileExpr } from "./compiler.js";
-import { decodeIdentifierEscapes } from "./identifier.js";
+import { decodeIdentifierEscapes, toJsIdentifier } from "./identifier.js";
 import { isBuiltinTypeName } from "./surface-type-context.js";
+import { validateReservedNames } from "./binding.js";
 import { readTypeInterfaces } from "./versioned-type-interfaces.js";
 
 const builtins = new Set(["any", "number", "string", "boolean", "function", "object",
@@ -197,10 +198,243 @@ function sameData(expected, actual) {
   });
 }
 
+function dataList(value, label) {
+  if (!Array.isArray(value) || Reflect.ownKeys(value).length !== value.length + 1) fail("invalid " + label);
+  const result = [];
+  for (let i = 0; i < value.length; i++) {
+    const d = Object.getOwnPropertyDescriptor(value, String(i));
+    if (!d || !Object.hasOwn(d, "value")) fail("invalid " + label);
+    result.push(d.value);
+  }
+  return result;
+}
+
+const text = (value, label) => {
+  if (typeof value !== "string" || !value.trim()) fail("invalid " + label);
+  return value;
+};
+const physical = (name) => decodeIdentifierEscapes(toJsIdentifier(name));
+const astAtom = (value) => ({ type: "atom", value });
+const astString = (value) => ({ type: "string", value });
+const astList = (...values) => ({ type: "list", values });
+const astAlias = (from, to) => astList(astAtom("alias"), astAtom(from), astAtom(to));
+const localSpecifier = (s) => !s.includes("\\") && ![...s].some((c) => c.codePointAt(0) < 32 || c.codePointAt(0) === 127) &&
+  /^(?:\.\/|\.\.\/)[^?#]+\.m?js(?:[?#].*)?$/.test(s);
+
+function closureInputs(input) {
+  const root = dataRecord(input, ["currentModuleId", "units"], ["currentModuleId", "units"], "closure");
+  const currentModuleId = text(root.currentModuleId, "currentModuleId");
+  const seen = new Set();
+  const units = dataList(root.units, "units").map((value) => {
+    const u = dataRecord(value, ["moduleId", "source", "options", "imports"],
+      ["moduleId", "source", "options", "imports"], "unit");
+    const moduleId = text(u.moduleId, "moduleId");
+    if (seen.has(moduleId)) fail("duplicate module " + moduleId);
+    seen.add(moduleId);
+    const options = optionsFor(u.options);
+    if (options.moduleId !== moduleId) fail(moduleId + ": options moduleId mismatch");
+    const specifiers = new Set();
+    const imports = dataList(u.imports, moduleId + " imports").map((edge) => {
+      const e = dataRecord(edge, ["specifier", "targetModuleId"], ["specifier", "targetModuleId"], "edge");
+      const specifier = text(e.specifier, "specifier");
+      if (specifiers.has(specifier)) fail(moduleId + ": duplicate edge " + specifier);
+      specifiers.add(specifier);
+      return { specifier, targetModuleId: text(e.targetModuleId, "targetModuleId") };
+    });
+    if (typeof u.source !== "string") fail(moduleId + ": source must be text");
+    return { moduleId, source: u.source, options, imports };
+  });
+  return { currentModuleId, units };
+}
+
+function parseClosureUnit(unit) {
+  const forms = read(unit.source);
+  const barrel = forms.some((form) => head(form, "import"));
+  const edges = new Map(unit.imports.map((e) => [e.specifier, e.targetModuleId]));
+  if (!barrel) {
+    if (edges.size) fail("unrepresented import edges");
+    return { kind: "producer" };
+  }
+  if (unit.options.profile !== "lykn.adt.v1") fail("a forwarding unit cannot select a producer owner");
+  const bindings = new Map();
+  const imports = [];
+  const exports = [];
+  const used = new Set();
+  const locals = new Set();
+  const exported = new Set();
+  for (const form of forms) {
+    if (head(form, "import")) {
+      const [, path, specs] = form.values;
+      if (path?.type !== "string" || form.values.length > 3 ||
+          !localSpecifier(path.value) ||
+          (specs !== undefined && (specs.type !== "list" || !specs.values.length))) fail("unsupported import");
+      const specifier = path.value;
+      if (!edges.has(specifier)) fail("missing edge " + specifier);
+      used.add(specifier);
+      const entries = [];
+      for (const spec of specs?.values ?? []) {
+        const from = atom(spec) ? spec : head(spec, "alias") && spec.values.length === 3 ? spec.values[1] : null;
+        const local = atom(spec) ? spec : spec?.values?.[2];
+        if (!atom(from) || !atom(local)) fail("unsupported named import " + specifier);
+        const name = physical(local.value);
+        if (locals.has(name)) fail("duplicate local import " + local.value);
+        locals.add(name);
+        const binding = { specifier, target: edges.get(specifier), from: from.value, local: local.value };
+        bindings.set(local.value, binding);
+        entries.push(binding);
+      }
+      imports.push({ specifier, entries });
+    } else if (head(form, "exports")) {
+      if (form.values.length < 2) fail("empty export");
+      for (const name of form.values.slice(1)) {
+        if (!atom(name) || exported.has(physical(name.value))) fail("duplicate or unsupported export");
+        exported.add(physical(name.value));
+        exports.push(name.value);
+      }
+    } else fail("only named imports and exports are supported in a forwarding unit");
+  }
+  if (used.size !== edges.size) fail("unrepresented import edges");
+  for (const name of exports) if (!bindings.has(name)) fail("unresolved local export " + name);
+  validateReservedNames(forms);
+  return { kind: "barrel", bindings, imports, exports };
+}
+
+function forwardProduct(unit, parsed, resolve) {
+  const exports = parsed.exports.map((name) => resolve(unit.moduleId, name));
+  const forms = [];
+  const expected = [];
+  for (const imp of parsed.imports) {
+    const pairs = [];
+    const specs = imp.entries.map((binding) => {
+      const original = resolve(binding.target, binding.from);
+      pairs.push([original.namespaceExport, physical(binding.local)]);
+      return astAlias(original.namespaceExport, binding.local);
+    });
+    forms.push(astList(astAtom("import"), astString(imp.specifier), ...(specs.length ? [astList(...specs)] : [])));
+    expected.push({ kind: "ImportDeclaration", source: imp.specifier, pairs });
+  }
+  for (const item of exports) {
+    const binding = parsed.bindings.get(item.name);
+    const original = resolve(binding.target, binding.from);
+    const aliases = [astAlias(original.namespaceExport, item.namespaceExport),
+      astAlias(original.ownerTokenExport, item.ownerTokenExport),
+      ...Object.keys(item.caseExports).map((name) => astAlias(original.caseExports[name], item.caseExports[name]))];
+    forms.push(astList(astAtom("export"), astString(binding.specifier), astList(astAtom("names"), ...aliases)));
+    expected.push({ kind: "ExportNamedDeclaration", source: binding.specifier,
+      pairs: [[original.namespaceExport, item.namespaceExport], [original.ownerTokenExport, item.ownerTokenExport],
+        ...Object.keys(item.caseExports).map((name) => [original.caseExports[name], item.caseExports[name]])] });
+  }
+  const javascript = compile(forms);
+  for (const [index, form] of forms.entries()) {
+    const statement = compileExpr(form);
+    const check = expected[index];
+    if (statement.type !== check.kind || statement.source?.value !== check.source ||
+        statement.specifiers.length !== check.pairs.length) fail("forwarding emission mismatch");
+    for (const [slot, spec] of statement.specifiers.entries()) {
+      const pair = check.pairs[slot];
+      const from = spec.imported ?? spec.local;
+      const to = spec.exported ?? spec.local;
+      if (decodeIdentifierEscapes(from.name) !== pair[0] || decodeIdentifierEscapes(to.name) !== pair[1]) {
+        fail("forwarding binding mismatch");
+      }
+    }
+  }
+  return { javascript, exports };
+}
+
+function buildClosureData(request, build) {
+  const { currentModuleId, units } = request;
+  const byId = new Map(units.map((u) => [u.moduleId, u]));
+  if (!byId.has(currentModuleId)) fail("missing current module " + currentModuleId);
+  const parsed = new Map();
+  for (const unit of units) {
+    try { parsed.set(unit.moduleId, parseClosureUnit(unit)); }
+    catch (e) { fail(unit.moduleId + ": " + e.message); }
+  }
+  const reached = new Set();
+  function visit(id) {
+    if (reached.has(id)) return;
+    const unit = byId.get(id);
+    if (!unit) fail("missing module " + id);
+    reached.add(id);
+    for (const edge of unit.imports) {
+      if (!byId.has(edge.targetModuleId)) fail(id + ": missing target for " + edge.specifier);
+      visit(edge.targetModuleId);
+    }
+  }
+  visit(currentModuleId);
+  if (reached.size !== units.length) fail("detached module records");
+  const records = new Map();
+  const javascript = new Map();
+  const definitions = new Map();
+  for (const unit of units) {
+    if (parsed.get(unit.moduleId).kind !== "producer") continue;
+    try {
+      const product = build(unit.source, unit.options);
+      const record = product.typeInterfaces.modules[0];
+      records.set(unit.moduleId, record);
+      javascript.set(unit.moduleId, product.javascript);
+      for (const d of record.typeDefinitions) definitions.set(JSON.stringify([d.ownerRef.moduleId, d.ownerRef.declarationId]), d);
+    } catch (e) { fail(unit.moduleId + ": " + e.message); }
+  }
+  const resolved = new Map();
+  function resolve(id, name, seen = new Set()) {
+    const normalized = physical(name);
+    const key = JSON.stringify([id, normalized]);
+    if (resolved.has(key)) return resolved.get(key);
+    if (seen.has(key)) fail(id + ": ungrounded export cycle for " + name);
+    const next = new Set(seen).add(key);
+    const unit = parsed.get(id);
+    let result;
+    if (unit.kind === "producer") result = records.get(id).exports.find((e) => physical(e.name) === normalized);
+    else if (unit.exports.some((entry) => physical(entry) === normalized)) {
+      const exportedName = unit.exports.find((entry) => physical(entry) === normalized);
+      const binding = unit.bindings.get(exportedName);
+      const original = resolve(binding.target, binding.from, next);
+      const definition = definitions.get(JSON.stringify([original.ownerRef.moduleId, original.ownerRef.declarationId]));
+      const version = definition.runtimeAbi === "lykn.adt.v1" ? 1 : 2;
+      const p = physical(exportedName);
+      result = { name: exportedName, ownerRef: original.ownerRef, namespaceExport: p,
+        ownerTokenExport: `__lykn_adt_v${version}_owner_${p}`,
+        caseExports: Object.fromEntries(definition.cases.map((c) =>
+          [c.name, `__lykn_adt_v${version}_case_${p}_${physical(c.name)}`])) };
+    }
+    if (!result) fail(id + ": missing or private export " + name);
+    resolved.set(key, result);
+    return result;
+  }
+  for (const unit of units) {
+    const p = parsed.get(unit.moduleId);
+    if (p.kind !== "barrel") continue;
+    try {
+      for (const binding of p.bindings.values()) resolve(binding.target, binding.from);
+      const product = forwardProduct(unit, p, resolve);
+      records.set(unit.moduleId, { moduleId: unit.moduleId, imports: unit.imports,
+        typeDefinitions: [], callables: [], exports: product.exports });
+      javascript.set(unit.moduleId, product.javascript);
+    } catch (e) { fail(unit.moduleId + ": " + e.message); }
+  }
+  return units.map((unit) => {
+    const reachable = new Set();
+    function collect(id) {
+      if (reachable.has(id)) return;
+      reachable.add(id);
+      for (const e of byId.get(id).imports) collect(e.targetModuleId);
+    }
+    collect(unit.moduleId);
+    const typeInterfaces = { schema: "lykn.type-interfaces", version: 2, currentModuleId: unit.moduleId,
+      modules: units.filter((u) => reachable.has(u.moduleId)).map((u) => records.get(u.moduleId)) };
+    try { readTypeInterfaces(typeInterfaces, unit.moduleId); }
+    catch (e) { fail(unit.moduleId + ": " + e.message); }
+    return { moduleId: unit.moduleId, javascript: javascript.get(unit.moduleId), typeInterfaces };
+  });
+}
+
 /** Each instance issues and recognizes its own receipts. No persistent authority is exported. */
 export function createProducerCompiler() {
   const receipts = new WeakMap();
-  return Object.freeze({
+  const closures = new WeakMap();
+  const issuer = {
     build(source, input) {
       if (typeof source !== "string") fail("source must be text");
       const options = optionsFor(input);
@@ -229,6 +463,26 @@ export function createProducerCompiler() {
       if (!sameData(built.options, optionsFor(e.options))) fail("options mismatch");
       if (e.javascript !== built.javascript) fail("JavaScript mismatch");
       if (!sameData(built.typeInterfaces, e.typeInterfaces)) fail("interface mismatch");
+      return true;
+    },
+  };
+  return Object.freeze({
+    ...issuer,
+    buildClosure(input) {
+      const request = freezeData(closureInputs(input));
+      const products = freezeData(buildClosureData(request, issuer.build));
+      const receipt = Object.freeze(Object.create(null));
+      closures.set(receipt, { request, products });
+      return Object.freeze({ receipt, products });
+    },
+    verifyClosure(receipt, input) {
+      const built = closures.get(receipt);
+      if (!built) fail("foreign or unknown closure receipt; rebuild with this compiler instance");
+      const e = dataRecord(input, ["currentModuleId", "units", "products"],
+        ["currentModuleId", "units", "products"], "closure verification");
+      const request = closureInputs({ currentModuleId: e.currentModuleId, units: e.units });
+      if (!sameData(built.request, request)) fail("closure inputs mismatch");
+      if (!sameData(built.products, e.products)) fail("closure products mismatch");
       return true;
     },
   });
