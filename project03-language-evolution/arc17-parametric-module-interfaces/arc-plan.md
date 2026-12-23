@@ -1,12 +1,15 @@
 ---
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
-status: active
-version: "0.5"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
 # Parametric module interfaces
+
+[Private acceptance](closing-report.md) covers M1 only. S03 is on release.
+The consumer compiler and Book changes await separate promotion.
 
 ## December 23, 2026 · S03 promotion and S04 assignment
 
@@ -50,7 +53,7 @@ and opt-in browser decision. Consumer activation belongs to S04.
 [LI-01 passed](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md).
 [LI-01 and S02 were promoted](artifacts/reader-promotion.md) at
 `9829360d` and Book `4f85bf6`. [S03](slice03-producer-verification/closing-report.md)
-[passed CI](producer-promotion.md) at `86eccc36`. [S04](slice04-imported-consumers/slice-plan.md) is active.
+[passed CI](producer-promotion.md) at `86eccc36`. [S04](slice04-imported-consumers/closing-report.md) passed privately on compiler `c73f176c` and Book `e95e09c`.
 Use the [opt-in browser design](slice02-versioned-graph-readers/browser-entry.md)
 for v2 support. The ordinary browser compiler remains v1-compatible.
 

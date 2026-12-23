@@ -2,12 +2,14 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 slice: slice04-imported-consumers
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
 # Use a parametric type across an actual module boundary
+
+[Private acceptance and remaining limits](closing-report.md).
 
 Start at [86eccc36](../producer-promotion.md), after all six hosted jobs.
 Use the [S03 handoff](../slice03-producer-verification/handoff.md),

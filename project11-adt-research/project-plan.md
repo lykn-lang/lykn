@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.52"
+version: "1.53"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -14,7 +14,7 @@ related: [project03-language-evolution, project07-core-library-research, project
 passed both hosted gates. [M1 design](../project03-language-evolution/arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
 passed. [LI-01](../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
 and M1 S02 [passed hosted checks](../project03-language-evolution/arc17-parametric-module-interfaces/artifacts/reader-promotion.md).
-[S03 producer verification](../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed CI](../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../project03-language-evolution/arc17-parametric-module-interfaces/slice04-imported-consumers/slice-plan.md) is active. AD-08 stays open.
+[S03 producer verification](../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed CI](../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../project03-language-evolution/arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) passed privately on compiler `c73f176c` and Book `e95e09c`. AD-08 stays open.
 
 2026-12-22. [Local higher-order calls](arc05-parametric-callables-and-modules/ledger.md)
 passed privately. AD-08 remains open for module evidence and composition.
