@@ -17,11 +17,16 @@ export function normalizeCompileOptions(options = {}) {
   if (options === null || typeof options !== "object" || Array.isArray(options)) {
     throw new TypeError("lykn compiler options must be an object");
   }
+  const interfaces = Object.getOwnPropertyDescriptor(options, "typeInterfaces");
+  if (Object.hasOwn(options, "modules") ||
+      Object.getOwnPropertyDescriptor(interfaces?.value ?? {}, "version")?.value === 2) {
+    throw new TypeError("typeInterfaces: use @lykn/lang/modules or @lykn/browser/modules for v2");
+  }
   const { strict = true } = options;
   const hasProfile = Object.hasOwn(options, "adtProducerProfile");
   const hasOwner = Object.hasOwn(options, "adtProducerOwner");
   const hasModule = Object.hasOwn(options, "moduleId");
-  const hasInterfaces = Object.hasOwn(options, "typeInterfaces");
+  const hasInterfaces = !!interfaces;
   if (!hasProfile && !hasOwner && !hasModule && !hasInterfaces) return { strict };
   if (hasModule && (typeof options.moduleId !== "string" || !options.moduleId.trim())) {
     throw new TypeError("moduleId must be a nonempty string");
@@ -46,7 +51,7 @@ export function normalizeCompileOptions(options = {}) {
   return {
     strict,
     ...(hasModule ? { moduleId: options.moduleId } : {}),
-    ...(hasInterfaces ? { typeGraph: validateTypeInterfaces(options.typeInterfaces, options.moduleId) } : {}),
+    ...(hasInterfaces ? { typeGraph: validateTypeInterfaces(interfaces.value, options.moduleId) } : {}),
     ...(hasProfile ? { adtProducerProfile: options.adtProducerProfile, adtProducerOwner: options.adtProducerOwner } : {}),
   };
 }

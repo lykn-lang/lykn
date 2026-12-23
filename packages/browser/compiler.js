@@ -27,6 +27,9 @@ export function run(source, options = {}) {
   if (Object.hasOwn(options, 'adtProducerProfile') || Object.hasOwn(options, 'adtProducerOwner')) {
     throw new TypeError('ADT producer profiles are compile-only options');
   }
+  if (['moduleId', 'typeInterfaces', 'modules'].some(key => Object.hasOwn(options, key))) {
+    throw new TypeError('Typed imports are compile-only. Use @lykn/browser/modules for v2');
+  }
   const { strict = true } = options;
   const js = compileLykn(source, { strict });
   return (0, eval)(js);
