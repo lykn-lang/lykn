@@ -3881,7 +3881,28 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (expected) constrain(signature.returnType, expected, "expected result");
     const deferred = new Map();
     const snapshots = [];
+    const mutable = [];
+    function evaluatesEffect(node) {
+      if (node?.type !== "list") return false;
+      const head = node.values[0]?.value;
+      if (node.values[0]?.binding === "ref" || env.has(head) || shadowedNames.has(head)) return true;
+      if (["fn", "lambda", "quote", "quasiquote"].includes(head)) return false;
+      if (["set!", "set", "swap!", "update!"].includes(head)) return true;
+      if (head === "cond") return node.values.slice(1).some((clause) =>
+        clause.values?.some(evaluatesEffect) ?? false);
+      if (head === "match") return evaluatesEffect(node.values[1]) || node.values.slice(2).some((clause) =>
+        clause.values?.slice(1).some(evaluatesEffect) ?? false);
+      const parts = directMemberCallParts(node.values[0]);
+      if (nonCallForms.has(head) || ["<", "<=", ">=", "=", "!="].includes(head) ||
+          parts && owners.has(parts.base) && !env.has(parts.base) && !shadowedOwners.has(parts.base)) {
+        return node.values.slice(1).some(evaluatesEffect);
+      }
+      return true;
+    }
     const actuals = args.map((arg, index) => {
+      if (mutable.length && evaluatesEffect(arg)) {
+        parametricError("application", `argument ${mutable[0] + 1} to '${signature.name}' crosses a mutable operation`);
+      }
       const pattern = signature.params[index].expected;
       snapshots.push(copyFactEnv(env));
       const named = arg?.type === "atom" && !env.has(arg.value) && !shadowedNames.has(arg.value)
@@ -3896,6 +3917,14 @@ function checkParametricConstruction(forms, parametricTypes) {
       if (!actual || actual === abruptFact) {
         parametricError("application", `argument ${index + 1} to '${signature.name}' has no proved type`);
       }
+      const frozen = actual.owner && actual.owner.name === parametricTypes.selectedProducerOwnerName &&
+        actual.owner.form.values.slice(2).every((ctor) => {
+          const name = ctor.type === "atom" ? ctor.value : ctor.values[0].value;
+          const subst = new Map([...actual.owner.slots.values()].map((slot) => [slot, actual.args[slot.index]]));
+          return caseFact(actual.owner, name)?.every((field) =>
+            ["number", "string", "boolean"].includes(substituteField(field, subst)));
+        });
+      if (!["number", "string", "boolean"].includes(actual) && !Array.isArray(actual.inputs) && !frozen) mutable.push(index);
       constrain(pattern, actual, `argument ${index + 1}`);
       if (Array.isArray(pattern?.inputs) && arg?.values?.[0]?.value === "do") {
         for (const prefix of arg.values.slice(1, -1)) invalidateAfterArgument(prefix, env, null, true);

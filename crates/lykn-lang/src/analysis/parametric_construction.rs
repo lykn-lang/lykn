@@ -4340,7 +4340,7 @@ impl Checker<'_> {
                 .filter(|(_, term, _, _)| term_contains(expected, term))
                 .map(|(slot, term, origin, origin_span)| {
                     format!(
-                        "`{slot}` is {} from {origin} at {}:{}",
+                        "`{slot}` being {} from {origin} at {}:{}",
                         self.term_name(term),
                         origin_span.start.line,
                         origin_span.start.column
