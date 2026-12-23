@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.113"
+version: "1.114"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,11 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 ---
 
 # Language evolution
+
+[Arc16](arc16-local-parametric-callables/arc-plan.md) opens C1 on the
+[corrected local ADT compiler](../project11-adt-research/arc04-local-parametric-adts/closing-report.md).
+This is a private task on top of `7afe1df8`, paired with Book `9c769baf`.
+Keep C2, generic interfaces and propagation separate.
 
 [Arc14 delivered L3](arc14-applied-adt-matching/closing-report.md).
 The [verified release pair](arc14-applied-adt-matching/artifacts/promotion-receipt.md)
@@ -1387,6 +1392,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-22 v1.114 — Receive local ADT acceptance and open rank-one definitions.
 
 - 2026-12-22 v1.113 — Record L3 promotion and exact-commit CI.
 - 2026-12-22 v1.112 — Record private L3 acceptance and pending promotion.

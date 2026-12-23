@@ -1,5 +1,10 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-22. [Arc04 accepted privately](../arc04-local-parametric-adts/closing-report.md).
+[C1 evidence](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/ledger.md)
+is due for PG-01 and the local definition portion of PG-05.
+The skipped callback control remains with C2. No receiving row is closed.
+
 2026-12-20. [L0b private evidence](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice02-function-head-diagnostics/closing-report.md)
 establishes the malformed-head baseline for PG-01/05. Carry the
 class-method and object-key controls into callable syntax work.

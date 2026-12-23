@@ -1,14 +1,19 @@
 ---
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
-status: planned
-version: "0.3"
+status: active
+version: "0.4"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric callables and module interfaces
+
+**S01 assignment** · [Project03 Arc16 S01](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/slice-plan.md)
+owns C1 in the authorized private pair, with Luna 6 High implementation
+and independent Sol 6.1 High verification. Receive direct named functions
+and monomorphic storage here. Keep C2 callbacks and imported proofs open.
 
 First delivery is unconstrained. Before adding bounds, traits or dispatch,
 reopen [D-2612-WHER and the `:where` design](../artifacts/where-constraints.md).
@@ -78,6 +83,8 @@ Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
 boundary. Cover the first callable change when S01 ships.
 
 ## Version history
+
+- 2026-12-22 v0.4 — Start S01 after corrected private local acceptance.
 
 - 2026-12-19 v0.3 — Coordinate PG-03 and PG-07 with the local subject evidence work.
 
