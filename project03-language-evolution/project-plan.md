@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.122"
+version: "1.123"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -14,7 +14,7 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 [M1 entry and design](arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
 passed. [LI-01](arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
 and M1 S02 [passed hosted checks](arc17-parametric-module-interfaces/artifacts/reader-promotion.md).
-[S03 producer verification](arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) passed privately at `86eccc36`. S04 is next.
+[S03 producer verification](arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed CI](arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](arc17-parametric-module-interfaces/slice04-imported-consumers/slice-plan.md) is active.
 
 [C1 passed private review](arc16-local-parametric-callables/slice01-rank-one-definitions/closing-report.md)
 on compiler `4c124abf` above the [local ADT repair](../project11-adt-research/arc04-local-parametric-adts/closing-report.md)

@@ -8,6 +8,25 @@ planned-release: null
 
 # Parametric module interfaces
 
+## December 23, 2026 · S03 promotion and S04 assignment
+
+The Operator authorized a fast-forward of compiler release/0.6.x
+from 9829360d to 86eccc36, full validation, ordinary GitHub push
+with release CI, then M1 S04 only after exact green CI. The other
+workflows do not publish on this push. No new release, tag, registry,
+Book or planning push. Use the [promotion brief](producer-promotion.md).
+
+Autonomous Mode continues through S04 and the Arc17 acceptance review.
+Use planning at lang/.worktrees/planning, the private codex/p03-a17-m1
+branch at lang/.worktrees/p03-a17-m1 and a dedicated Book worktree.
+The coordinator owns local commits and integration. Separate Luna 6 High
+CC contexts cover independent Rust and Public compiler implementations
+with separate build trees. Sol 6.1 High CDC uses separate scratch and
+replays pinned products independently. Keep the existing five-pass
+limit and all failed evidence. Preserve the 112 KiB base gate, the
+opt-in compiler decision, and the Project11 reception and operator
+gates. M2 and M3 require separate assignments.
+
 ## December 23, 2026 · release integration and S03 assignment
 
 The Operator authorized a linear promotion of compiler `9829360d`
@@ -31,7 +50,7 @@ and opt-in browser decision. Consumer activation belongs to S04.
 [LI-01 passed](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md).
 [LI-01 and S02 were promoted](artifacts/reader-promotion.md) at
 `9829360d` and Book `4f85bf6`. [S03](slice03-producer-verification/closing-report.md)
-passed privately at `86eccc36`. S04 is next for imported consumers.
+[passed CI](producer-promotion.md) at `86eccc36`. [S04](slice04-imported-consumers/slice-plan.md) is active.
 Use the [opt-in browser design](slice02-versioned-graph-readers/browser-entry.md)
 for v2 support. The ordinary browser compiler remains v1-compatible.
 

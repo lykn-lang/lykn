@@ -2,7 +2,7 @@
 
 2026-12-23. [LI-01 and M1 reader promotion](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
 passed at compiler `9829360d` and Book `4f85bf6`.
-[M1 S03 producer verification](slice03-producer-verification/closing-report.md) passed privately at `86eccc36`.
+[M1 S03 producer verification](slice03-producer-verification/closing-report.md) [passed all six hosted jobs](producer-promotion.md) at `86eccc36`. [S04](slice04-imported-consumers/ledger.md) is active.
 S04 consumer work and Project11 reception remain open.
 
 | Row | Evidence required | State |
