@@ -5,8 +5,9 @@
 both compilers can open a proved local applied ADT by qualified case
 and check the selected fields against the actual arguments. The
 [paired Book](artifacts/acceptance/publication.md) is already published
-at `9c769baf`. The release branch at `5b895dcd` still needs the last two
-compiler commits. [Independent review](artifacts/typed-prefix/independent/README.md)
+at `9c769baf`. The [subsequent release promotion](artifacts/promotion-receipt.md)
+fast-forwarded `5b895dcd` to the accepted tip and verified CI.
+[Independent review](artifacts/typed-prefix/independent/README.md)
 and the [ledger](ledger.md) cover the acceptance decision.
 
 ## Three slices delivered

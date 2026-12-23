@@ -2,15 +2,24 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 status: closed
-version: "1.8"
+version: "1.9"
 planned-release: null
 ---
 
 # L3 · matching on applied ADTs
 
-**Private close · December 22, 2026.** [Arc14 delivered L3](closing-report.md)
-at compiler `64b8b2e8` and published Book `9c769baf`. The two acceptance
-corrections remain on the task branch pending release integration.
+**Promotion assignment · December 22, 2026.** The Operator authorized
+fetch, fast-forward to `64b8b2e8`, local validation, push of only
+`release/0.6.x` and exact-commit CI monitoring in Autonomous Mode.
+The coordinator owns Git, release builds, repository gates and receipts.
+Luna 6 High CC replays the held cases against the release artifacts.
+Separate Sol 6.1 High CDC checks the range and independently validates
+release behavior. No Python or other non-Lykn helper logic. Stop after
+the promotion receipt. No Book or planning push.
+
+**Promoted · December 22, 2026.** [Arc14 delivered L3](closing-report.md)
+at compiler `64b8b2e8` and published Book `9c769baf`. The
+[release fast-forward](artifacts/promotion-receipt.md) passed all six CI jobs.
 The following records preserve the order of decisions and the initial hold.
 
 Operator approved the scope and F1-first sequence on 2026-12-21.
@@ -236,3 +245,4 @@ and inspect the rendered lesson and its links in the in-app browser.
 - 1.7 · 2026-12-22. Authorized the bounded PA-03 repair and PA-04 replay.
 - 1.8 · 2026-12-22. Closed the local proof envelope after the typed-prefix
   and embedded compiler corrections. The previous publisher pins stand.
+- 1.9 · 2026-12-22. Integrated the final corrections and verified hosted CI.

@@ -12,8 +12,9 @@ temporary 96 KiB browser cap. Arc04, Arc06 and Arc10 retain their acceptance.
 
 **2026-12-22.** [Private L3 acceptance](../arc14-applied-adt-matching/closing-report.md)
 at `64b8b2e8` clears the [initial hold](../arc14-applied-adt-matching/acceptance-review.md).
-The published Book remains at `9c769baf`. Use the verified task pin for
-local composition until the corrections reach the release branch.
+The [release promotion](../arc14-applied-adt-matching/artifacts/promotion-receipt.md)
+verified that same compiler pin on `release/0.6.x`. The published Book
+remains at `9c769baf`. Separate consumer gates continue to apply.
 
 ## Start with the two ways an old compiler can mislead us
 

@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-22. [Arc14 promoted](arc14-applied-adt-matching/artifacts/promotion-receipt.md).
+Both release tips now contain the accepted L3 corrections at `64b8b2e8`.
+Independent replay and all six hosted jobs passed. The paired Book
+remains at `9c769baf`. Project11 owns its consumer decision.
+
 2026-12-22. [Arc14 private close](arc14-applied-adt-matching/closing-report.md)
 accepts L3 at task compiler `64b8b2e8` and published Book `9c769baf`.
 [Independent re-entry](arc14-applied-adt-matching/cdc-verification.md)

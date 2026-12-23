@@ -1,5 +1,8 @@
 # L3 planning ledger
 
+**Promoted December 22, 2026.** [Release integration and hosted CI](artifacts/promotion-receipt.md)
+verified `64b8b2e8` on local and GitHub `release/0.6.x`.
+
 The Operator approved the arc scope and prerequisite sequence on 2026-12-21.
 
 **December 22 · [Private close](closing-report.md).** All six claims
