@@ -1529,6 +1529,11 @@ export function createSurfaceTypeContext({
     activateQualifiedDeclarations(forms) {
       if (!sealed) throw new TypeError("surface type context is not sealed");
       const active = new Set();
+      // A supplied v1 graph describes nominal owners even when their namespace
+      // remains private and no qualified expression activates them in Source.
+      for (const definition of typeGraph?.currentDefinitions() ?? []) {
+        for (const owner of declarationsByName.get(definition.name) ?? []) active.add(owner);
+      }
       for (const handle of requests) {
         const fact = requestFacts.get(handle);
         if (!fact || !["qualified-call", "qualified-value", "qualified-pattern"].includes(fact.metadata.kind)) continue;

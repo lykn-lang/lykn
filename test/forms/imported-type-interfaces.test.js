@@ -289,3 +289,48 @@ Deno.test("generated ABI imports preserve authored ESM evaluation order", async 
     await Deno.remove(directory, { recursive: true });
   }
 });
+
+Deno.test("graph-described private owners retain nominal constructor field checks", async () => {
+  const graph = {
+    schema: "lykn.type-interfaces", version: 1, runtimeAbi: "lykn.adt.v1",
+    currentModuleId: "producer", modules: [{
+      moduleId: "producer", imports: [], typeDefinitions: [
+        { ownerRef: { moduleId: "producer", declarationId: "Metadata" }, name: "Metadata",
+          visibility: "private", cases: [{ name: "Code", fields: [
+            { name: "code", type: { kind: "builtin", keyword: "string" } },
+          ] }] },
+        { ownerRef: { moduleId: "producer", declarationId: "Label" }, name: "Label",
+          visibility: "public", cases: [{ name: "Stamped", fields: [
+            { name: "metadata", type: { kind: "adt",
+              ownerRef: { moduleId: "producer", declarationId: "Metadata" } } },
+          ] }] },
+      ], exports: [{ name: "Label", ownerRef: { moduleId: "producer", declarationId: "Label" },
+        namespaceExport: "Label", ownerTokenExport: "__lykn_adt_v1_owner_Label",
+        caseExports: { Stamped: "__lykn_adt_v1_case_Label_Stamped" } }],
+    }],
+  };
+  const source = `(type Metadata (Code :string code))
+    (type Label (Stamped :Metadata metadata)) (exports (type Label))`;
+  const directory = await Deno.makeTempDir();
+  try {
+    for (const [index, compile] of [lykn, compileLykn].entries()) {
+      equal(compile(source).includes("function Code("), true);
+      const output = compile(source, { typeInterfaces: graph });
+      equal(output.includes("const Metadata ="), true);
+      const path = `${directory}/producer-${index}.js`;
+      await Deno.writeTextFile(path, output);
+      const producer = await import(new URL(`file://${path}`).href);
+      equal("Metadata" in producer, false);
+      equal("__lykn_adt_v1_owner_Metadata" in producer, false);
+      rejects(() => producer.Label.Stamped({ tag: "Code", code: "fake" }), "expected Metadata");
+      const withFactory = `${source}
+        (func make :args (:string code) :body (Metadata:Code code)) (exports make)`;
+      const factoryPath = `${directory}/factory-${index}.js`;
+      await Deno.writeTextFile(factoryPath, compile(withFactory, { typeInterfaces: graph }));
+      const factory = await import(new URL(`file://${factoryPath}`).href);
+      equal(factory.Label.Stamped(factory.make("real")).metadata.code, "real");
+    }
+  } finally {
+    await Deno.remove(directory, { recursive: true });
+  }
+});

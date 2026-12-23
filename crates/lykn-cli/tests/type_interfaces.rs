@@ -164,13 +164,48 @@ fn private_payload_is_described_without_exporting_implementation_bindings() {
 (exports (type Stamp))"#,
     )
     .unwrap();
-    cli(dir, &["compile", "stamps.lykn", "-o", "stamps.js"], true);
+    let private = json!({"moduleId":"sample","declarationId":"Metadata"});
+    let stamp = json!({"moduleId":"sample","declarationId":"Stamp"});
+    let metadata = json!({
+        "schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1",
+        "currentModuleId":"sample","modules":[{
+            "moduleId":"sample","imports":[],
+            "typeDefinitions":[
+                {"ownerRef":private,"name":"Metadata","visibility":"private",
+                "cases":[{"name":"Code","fields":[{"name":"code","type":{"kind":"builtin","keyword":"string"}}]}]},
+                {"ownerRef":stamp,"name":"Stamp","visibility":"public",
+                "cases":[{"name":"Stamped","fields":[{"name":"metadata","type":{"kind":"adt","ownerRef":private}}]}]}
+            ],
+            "exports":[{"ownerRef":stamp,"name":"Stamp","namespaceExport":"Stamp",
+                "ownerTokenExport":"__lykn_adt_v1_owner_Stamp",
+                "caseExports":{"Stamped":"__lykn_adt_v1_case_Stamp_Stamped"}}]
+        }]
+    });
+    fs::write(dir.join("graph.json"), metadata.to_string()).unwrap();
+    cli(
+        dir,
+        &[
+            "compile",
+            "stamps.lykn",
+            "--type-interfaces",
+            "graph.json",
+            "-o",
+            "stamps.js",
+        ],
+        true,
+    );
     fs::write(
         dir.join("privacy.ts"),
         r#"// @deno-types="./stamps.d.ts"
 import { Stamp } from "./stamps.js";
 declare const received: Stamp;
 const code: string = received.metadata.code;
+const again: Stamp = Stamp.Stamped(received.metadata);
+received.metadata.code = "mutable";
+// @ts-expect-error a structural value lacks the private owner
+Stamp.Stamped({tag:"Code",code:"fake"});
+// @ts-expect-error the tag is immutable
+received.metadata.tag = "Code";
 // @ts-expect-error missing property on the private payload
 received.metadata.value;
 // @ts-expect-error this declaration belongs to the producer

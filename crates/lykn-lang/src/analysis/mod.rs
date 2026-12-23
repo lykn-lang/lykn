@@ -102,8 +102,8 @@ impl AnalyzedUnit {
         self.local_types.is_public_export_at(source_ordinal)
     }
 
-    /// Returns the emitted TypeScript name for an explicitly exported local
-    /// type owner, when `name` resolves to that exact source declaration.
+    /// Returns the emitted TypeScript name for an active local type owner,
+    /// when `name` resolves to that exact source declaration.
     pub(crate) fn public_type_name(&self, name: &str) -> Option<&str> {
         self.public_type_names.get(name).map(String::as_str)
     }
@@ -478,7 +478,7 @@ fn analyze_inner(
     }
 
     let public_type_names = (0..forms.len())
-        .filter(|ordinal| collected.local_types.is_public_export_at(*ordinal))
+        .filter(|ordinal| collected.local_types.is_active_at(*ordinal))
         .filter_map(|ordinal| {
             let declaration = collected
                 .local_types

@@ -338,6 +338,8 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     let named_exports = named_export_set(forms);
     let public_brand = public_brand_key_name(forms);
     let public_variant_aliases = public_variant_aliases(unit, forms);
+    let private_owner_tokens =
+        private_owner_tokens(unit, forms, &public_brand, &public_variant_aliases);
     let mut emitted_public_brand = false;
 
     let imported = unit.imported_adt_bindings();
@@ -404,6 +406,48 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                     },
                 ));
                 emitted_public_brand = true;
+                continue;
+            }
+            if let Some(token) = private_owner_tokens.get(&source_ordinal) {
+                if !emitted_public_brand {
+                    out.push_str(&format!("declare const {public_brand}: unique symbol;\n"));
+                    emitted_public_brand = true;
+                }
+                out.push_str(&format!("declare const {token}: unique symbol;\n"));
+                let mut captured_field = |constructor_index, field_index| {
+                    public_capture_name(
+                        unit,
+                        unit.captured_field_type_name(
+                            source_ordinal,
+                            constructor_index,
+                            field_index,
+                        ),
+                    )
+                };
+                let variants = declaration
+                    .constructors
+                    .iter()
+                    .enumerate()
+                    .map(|(index, constructor)| {
+                        public_variant_type(
+                            &public_brand,
+                            token,
+                            constructor,
+                            index,
+                            unit.frozen_outer_type_at(source_ordinal),
+                            &mut captured_field,
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                let ty = if variants.is_empty() {
+                    "never".to_owned()
+                } else {
+                    variants.join(" | ")
+                };
+                out.push_str(&format!(
+                    "type {} = {ty};\n",
+                    to_js_identifier(declaration.name)
+                ));
                 continue;
             }
             out.push_str(&emit_type_dts_with(
@@ -557,6 +601,55 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     }
 
     (out, warnings)
+}
+
+/// Allocate private type-only tokens without capturing source or generated
+/// declaration names. These tokens have no public ABI or runtime exports.
+fn private_owner_tokens(
+    unit: &AnalyzedUnit,
+    forms: &[SurfaceForm],
+    brand: &str,
+    public_aliases: &std::collections::HashMap<usize, Vec<String>>,
+) -> std::collections::HashMap<usize, String> {
+    let mut reserved = dts_module_names(forms);
+    reserved.insert(dts_emitted_name_key(brand));
+    reserved.extend(
+        unit.imported_adt_bindings()
+            .iter()
+            .map(|(local, _, _, _)| dts_emitted_name_key(local)),
+    );
+    for aliases in public_aliases.values() {
+        reserved.extend(aliases.iter().map(|alias| dts_emitted_name_key(alias)));
+    }
+    let mut tokens = std::collections::HashMap::new();
+    for ordinal in 0..forms.len() {
+        if !unit.active_local_type_at(ordinal)
+            || unit.public_local_type_at(ordinal)
+            || unit.is_parametric_type_at(ordinal)
+        {
+            continue;
+        }
+        let Some(declaration) = unit.declared_type_at(ordinal) else {
+            continue;
+        };
+        let base = format!(
+            "__lykn_adt_v1_private_owner_{}",
+            to_js_identifier(declaration.name)
+        );
+        let token = (0..)
+            .map(|suffix| {
+                if suffix == 0 {
+                    base.clone()
+                } else {
+                    format!("{base}_{suffix}")
+                }
+            })
+            .find(|candidate| !reserved.contains(&dts_emitted_name_key(candidate)))
+            .unwrap_or_else(|| format!("{base}_fallback"));
+        reserved.insert(dts_emitted_name_key(&token));
+        tokens.insert(ordinal, token);
+    }
+    tokens
 }
 
 fn emit_public_local_type_dts<'a>(
@@ -1035,6 +1128,52 @@ mod tests {
         assert!(declarations.contains("export type Label"));
         assert!(declarations.ends_with("export {};\n"));
         assert!(!declarations.contains("export type Metadata"));
+    }
+
+    #[test]
+    fn active_private_owners_have_nominal_mutable_payloads_without_exports() {
+        let source = r#"
+          (type Metadata (Code :string code))
+          (type Label (Stamped :Metadata metadata))
+          (bind sample (Metadata:Code "x"))
+          (exports (type Label))
+        "#;
+        let read = crate::reader::read(source).expect("fixture reads");
+        let resolved = crate::resolver::resolve(&read);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("fixture classifies");
+        let unit = crate::analysis::analyze_strict_source(forms).expect("fixture analyzes");
+        let (declarations, _) = emit_dts_module(&unit, "label.lykn");
+        assert!(
+            declarations
+                .contains("declare const __lykn_adt_v1_private_owner_Metadata: unique symbol;")
+        );
+        assert!(declarations.contains("type Metadata = { readonly tag: \"Code\"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_private_owner_Metadata; [\"code\"]: string };"));
+        assert!(declarations.contains("[\"metadata\"]: Metadata"));
+        assert!(
+            !declarations.contains("export declare const __lykn_adt_v1_private_owner_Metadata")
+        );
+        assert!(!declarations.contains("export type Metadata"));
+        assert!(!declarations.contains("readonly [\"code\"]"));
+        assert_eq!(
+            declarations
+                .matches("declare const __lykn_adt_v1_brand:")
+                .count(),
+            1
+        );
+
+        let flat = analyzed("(type Metadata (Code :string code))");
+        let flat_dts = emit_dts_module(&flat, "flat.lykn").0;
+        assert_eq!(
+            flat_dts,
+            "type Metadata = { tag: \"Code\"; code: string };\n"
+        );
     }
 
     #[test]
