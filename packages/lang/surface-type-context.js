@@ -1347,7 +1347,7 @@ export function createSurfaceTypeContext({
       emissions.push({ owner, output: [...output], activeOutput });
     },
 
-    /** Select only private top-level declarations reached by qualified Source uses. */
+    /** Select private top-level declarations reached by qualified Source uses. */
     activateQualifiedDeclarations(forms) {
       if (!sealed) throw new TypeError("surface type context is not sealed");
       const active = new Set();
@@ -1485,9 +1485,13 @@ export function createSurfaceTypeContext({
       }
       for (const emission of emissions) {
         const { owner, output, activeOutput } = emission;
-        if (!active.has(owner) || !moduleOwners.has(owner) ||
-            (exportedOwners.has(owner) && !publicTypeExportOwners.has(owner))) continue;
         const ownerFact = ownerFacts.get(owner);
+        // Generic declarations have no flat runtime constructors. An unused
+        // generic owner must not leave its lowered legacy case forms behind.
+        const eraseUnusedGeneric = !active.has(owner) && moduleOwners.has(owner) &&
+          this.parametricTypes?.owners.get(ownerFact?.rawName)?.generic;
+        if ((!active.has(owner) && !eraseUnusedGeneric) || !moduleOwners.has(owner) ||
+            (exportedOwners.has(owner) && !publicTypeExportOwners.has(owner))) continue;
         const indices = output.map((node) => forms.indexOf(node));
         if (indices.some((index) => index < 0)) {
           throw new Error(`internal compiler error: selected private ADT owner '${ownerFact?.rawName ?? "<unknown>"}' lost its emitted declaration`);
@@ -1495,6 +1499,11 @@ export function createSurfaceTypeContext({
         const start = indices[0];
         if (indices.some((index, offset) => index !== start + offset)) {
           throw new Error(`internal compiler error: selected private ADT owner '${ownerFact?.rawName ?? "<unknown>"}' has noncontiguous emitted forms`);
+        }
+        if (eraseUnusedGeneric) {
+          replacements.set(start, []);
+          for (const index of indices) if (index !== start) skipped.add(index);
+          continue;
         }
         const activeResult = activeOutput();
         if (activeResult && !Array.isArray(activeResult) && activeResult.forms) {

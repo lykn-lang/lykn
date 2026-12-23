@@ -19,8 +19,8 @@ Deno.test("strict Public validates and erases parameterized declarations", () =>
     assertEquals(output.includes("function Pair"), true);
     assertEquals(output.includes("const Pair ="), false);
     assertEquals(output.includes("function Nil"), false);
-    assertEquals(output.includes("function Cons"), true);
-    assertEquals(output.includes("function Some"), true);
+    assertEquals(output.includes("function Cons"), false);
+    assertEquals(output.includes("function Some"), false);
   }
 });
 

@@ -29,6 +29,32 @@ async function execute(compile, source, options) {
   }
 }
 
+Deno.test("unused generic owners cannot leak flat case bindings", async () => {
+  const declarations = `
+    (type (One T) (Value :T x) Empty)
+    (type (Two T) (Value :T y) Empty)
+  `;
+  const cases = [
+    [`(console:log "ok")`, "ok\n"],
+    [`(bind a (One:Value 42)) (console:log a:x)`, "42\n"],
+    [`(bind b (Two:Value "tea")) (console:log b:y)`, "tea\n"],
+    [`(bind a (One:Value 42)) (bind b (Two:Value "tea"))
+       (bind (:One :number) first One:Empty)
+       (bind (:One :string) second One:Empty)
+       (bind (:Two :number) other Two:Empty)
+       (console:log a:x b:y (= first second) (= first other))`, "42 tea true false\n"],
+    [`(bind Value 42) (console:log Value)`, "42\n"],
+    [`(bind Value 42) (exports Value) (console:log Value)`, "42\n"],
+    [`(type Legacy (Value :number amount))
+       (bind legacy (Legacy:Value 42)) (console:log legacy:amount)`, "42\n"],
+  ];
+  for (const compile of [lykn, compileLykn]) {
+    for (const [body, expected] of cases) {
+      assertEquals(await execute(compile, `${declarations}\n${body}`), expected);
+    }
+  }
+});
+
 Deno.test("qualified generic construction accepts literals and typed bind context", () => {
   const source = `${resultType}
     (bind (:Result :number :string) success (Result:Ok 42))
