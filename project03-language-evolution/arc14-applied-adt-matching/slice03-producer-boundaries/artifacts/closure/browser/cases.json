@@ -1,0 +1,114 @@
+[
+  {
+    "name": "nested",
+    "owner": "Result"
+  },
+  {
+    "name": "missingInner",
+    "owner": "Result"
+  },
+  {
+    "name": "wrongSink",
+    "owner": "Result"
+  },
+  {
+    "name": "wrongNestedOwner",
+    "owner": "Result"
+  },
+  {
+    "name": "pair",
+    "owner": "Pair"
+  },
+  {
+    "name": "diagonalGap",
+    "owner": "Pair"
+  },
+  {
+    "name": "recursive",
+    "owner": "List"
+  },
+  {
+    "name": "recursiveGap",
+    "owner": "List"
+  },
+  {
+    "name": "source",
+    "owner": "Result"
+  },
+  {
+    "name": "stale",
+    "owner": "Result"
+  },
+  {
+    "name": "captured",
+    "owner": "Option"
+  },
+  {
+    "name": "frozenOriginal",
+    "owner": "Option"
+  },
+  {
+    "name": "guardOnly",
+    "owner": "Result"
+  },
+  {
+    "name": "frozenOuter",
+    "owner": "Box"
+  },
+  {
+    "name": "opaqueFailedGuard",
+    "owner": "Option"
+  },
+  {
+    "name": "shadowed",
+    "owner": "Option"
+  },
+  {
+    "name": "absent",
+    "owner": "Result"
+  },
+  {
+    "name": "failed",
+    "owner": "Result"
+  },
+  {
+    "name": "literal-gap",
+    "owner": "Option"
+  },
+  {
+    "name": "mono-gap",
+    "owner": "Option"
+  },
+  {
+    "name": "once",
+    "owner": "Option"
+  },
+  {
+    "name": "open-host",
+    "owner": "Option"
+  },
+  {
+    "name": "exception",
+    "owner": "Option"
+  },
+  {
+    "name": "applied-result",
+    "owner": "Reading"
+  },
+  {
+    "name": "recursive-direct",
+    "owner": "List"
+  },
+  {
+    "name": "recursive-named",
+    "owner": "List"
+  },
+  {
+    "name": "recursive-first",
+    "owner": "List"
+  },
+  {
+    "name": "recursive-conflict",
+    "owner": "List"
+  }
+]

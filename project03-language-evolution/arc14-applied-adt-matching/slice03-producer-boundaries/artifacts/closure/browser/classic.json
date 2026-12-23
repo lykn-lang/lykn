@@ -1,0 +1,746 @@
+[
+  {
+    "name": "nested",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "nested",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "missingInner",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Result:Ok Option:None"
+    },
+    "run": null
+  },
+  {
+    "name": "missingInner",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Result:Ok Option:None"
+    },
+    "run": null
+  },
+  {
+    "name": "wrongSink",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'show-reason' expects 'string', found 'number'"
+    },
+    "run": null
+  },
+  {
+    "name": "wrongSink",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'show-reason' expects 'string', found 'number'"
+    },
+    "run": null
+  },
+  {
+    "name": "wrongNestedOwner",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: pattern 'Foreign:Some' does not belong to applied owner 'Option'"
+    },
+    "run": null
+  },
+  {
+    "name": "wrongNestedOwner",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: pattern 'Foreign:Some' does not belong to applied owner 'Option'"
+    },
+    "run": null
+  },
+  {
+    "name": "pair",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7:x\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "pair",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7:x\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "diagonalGap",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Pair:Both Option:Some Option:None"
+    },
+    "run": null
+  },
+  {
+    "name": "diagonalGap",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Pair:Both Option:Some Option:None"
+    },
+    "run": null
+  },
+  {
+    "name": "recursive",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "2\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "2\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursiveGap",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing List:Cons List:Cons <unmatched value>"
+    },
+    "run": null
+  },
+  {
+    "name": "recursiveGap",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing List:Cons List:Cons <unmatched value>"
+    },
+    "run": null
+  },
+  {
+    "name": "source",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "source",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "stale",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'show-grams' expects 'number', found 'unknown'"
+    },
+    "run": null
+  },
+  {
+    "name": "stale",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'show-grams' expects 'number', found 'unknown'"
+    },
+    "run": null
+  },
+  {
+    "name": "captured",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "captured",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "frozenOriginal",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'use-number' expects 'number', found 'unknown'"
+    },
+    "run": null
+  },
+  {
+    "name": "frozenOriginal",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "guardOnly",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Result:Ok Option:Some <unmatched value>"
+    },
+    "run": null
+  },
+  {
+    "name": "guardOnly",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Result:Ok Option:Some <unmatched value>"
+    },
+    "run": null
+  },
+  {
+    "name": "frozenOuter",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'use-number' expects 'number', found 'unknown'"
+    },
+    "run": null
+  },
+  {
+    "name": "frozenOuter",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'use-number' expects 'number', found 'unknown'"
+    },
+    "run": null
+  },
+  {
+    "name": "opaqueFailedGuard",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'use-number' expects 'number', found 'unknown'"
+    },
+    "run": null
+  },
+  {
+    "name": "opaqueFailedGuard",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "7\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadowed",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "shadowed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "shadowed",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "shadowed\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "absent",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "no measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "absent",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "no measurement\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "failed",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "offline\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "failed",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "offline\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "literal-gap",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Option:Some"
+    },
+    "run": null
+  },
+  {
+    "name": "literal-gap",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type match: non-exhaustive match: missing Option:Some"
+    },
+    "run": null
+  },
+  {
+    "name": "mono-gap",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "non-exhaustive match: missing '(Option:Some _)'"
+    },
+    "run": null
+  },
+  {
+    "name": "mono-gap",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "non-exhaustive match: missing '(Option:Some _)'"
+    },
+    "run": null
+  },
+  {
+    "name": "once",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0\n1\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "once",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "0\n1\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "open-host",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "outside\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "open-host",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "outside\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "exception",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) Error: guard-stop\n  throw new Error(\"guard-stop\");\n        ^\n    at stop (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-a14-s03/target/iteration10/replay/target/exception-v1-classic.mjs:82:9)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-a14-s03/target/iteration10/replay/target/exception-v1-classic.mjs:91:9\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-a14-s03/target/iteration10/replay/target/exception-v1-classic.mjs:98:3\n"
+    }
+  },
+  {
+    "name": "exception",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 1,
+      "out": "",
+      "err": "error: Uncaught (in promise) Error: guard-stop\n  throw new Error(\"guard-stop\");\n        ^\n    at stop (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-a14-s03/target/iteration10/replay/target/exception-v2-classic.mjs:82:9)\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-a14-s03/target/iteration10/replay/target/exception-v2-classic.mjs:91:9\n    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p03-a14-s03/target/iteration10/replay/target/exception-v2-classic.mjs:98:3\n"
+    }
+  },
+  {
+    "name": "applied-result",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "Some\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-result",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "Some\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive-direct",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "2\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive-direct",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "2\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive-named",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "2\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive-named",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "2\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive-first",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "1\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive-first",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "run": {
+      "code": 0,
+      "out": "1\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "recursive-conflict",
+    "profile": "v1",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'use-number' expects 'string', found 'number'"
+    },
+    "run": null
+  },
+  {
+    "name": "recursive-conflict",
+    "profile": "v2",
+    "route": "classic",
+    "compile": {
+      "code": 1,
+      "out": "",
+      "err": "parametric type application: argument 1 to 'use-number' expects 'string', found 'number'"
+    },
+    "run": null
+  }
+]

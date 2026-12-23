@@ -449,3 +449,33 @@ retains the first sandbox failures and successful retries. A second
 fetch confirmed the base before the release-only push. All six jobs
 passed at the pushed SHA, and the remote tip still matched after CI.
 The teaching review and historical packet disposition remain open.
+
+## Iteration 11 · December 22, 2026
+
+Refreshed both remotes and confirmed compiler `5b895dcd` on the
+release branch, paired Book `c4db3d1` and planning `9ccf7ae0`.
+The [assignment](cc-prompt-iteration11.md) separated Book CC,
+retention CC and independent CDC. The coordinator owned the
+historical search, extra position tests, browser and planning records.
+
+The [teaching revision](artifacts/teaching-close/README.md) is local
+Book `9c769baf`. Both destinations worked in the rendered Book. The
+[replacement replay](artifacts/retention-close/README.md) and
+[coverage map](artifacts/closure/README.md) separate source recovery
+from behavior. The initial failures, including opaque return proof,
+indirect `Choice` construction and the browser helper drafts, are
+retained. The live rerun passed 56/56 at 18:26. At 18:28 the four
+position logs agreed. The first planning link check's read scope
+excluded sibling projects. Rerunning with read access to planning
+resolved all 192 local targets in that draft.
+
+The [independent review](artifacts/closure/independent/initial-review.md)
+added both infinity signs to the guard checks. Registered the sign
+and conditional discrepancies as D-2612-UMIN and D-2612-MCON in
+the [discovery register](../../../backlog/discoveries.md).
+No compiler changes, branch promotions or remote writes in this pass.
+
+At 18:37 the [independent verdict](artifacts/closure/independent/final-review.md)
+accepted all ten rows, including the named substitute coverage.
+Closed Slice 03 and updated the Arc14 plan and ledger. Arc acceptance
+and Book promotion remain separate.

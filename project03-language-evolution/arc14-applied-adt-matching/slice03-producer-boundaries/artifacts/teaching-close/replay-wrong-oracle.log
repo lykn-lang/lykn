@@ -1,0 +1,25 @@
+result-good/ordinary/checked PASS
+result-good/ordinary/stripped PASS
+result-good/frozen/checked PASS
+result-good/frozen/stripped PASS
+result-bad-choice/ordinary/checked PASS
+result-bad-choice/ordinary/stripped PASS
+result-bad-choice/frozen/checked PASS
+result-bad-choice/frozen/stripped PASS
+result-conflict/ordinary/checked FAIL
+result-conflict/ordinary/stripped FAIL
+result-conflict/frozen/checked FAIL
+result-conflict/frozen/stripped FAIL
+applied-zero/ordinary/checked PASS
+applied-zero/ordinary/stripped PASS
+applied-zero/frozen/checked PASS
+applied-zero/frozen/stripped PASS
+applied-string/ordinary/checked PASS
+applied-string/ordinary/stripped PASS
+applied-string/frozen/checked PASS
+applied-string/frozen/stripped PASS
+applied-nan/ordinary/checked PASS
+applied-nan/ordinary/stripped PASS
+applied-nan/frozen/checked PASS
+applied-nan/frozen/stripped PASS
+TOTAL 24 FAILURES 4

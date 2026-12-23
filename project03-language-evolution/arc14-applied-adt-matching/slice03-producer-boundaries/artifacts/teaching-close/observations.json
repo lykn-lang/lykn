@@ -1,0 +1,214 @@
+[
+  {
+    "name": "result-good/ordinary/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "42 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-good/ordinary/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "42 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-good/frozen/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "42 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-good/frozen/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "42 g\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-bad-choice/ordinary/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "weight unavailable\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-bad-choice/ordinary/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "weight unavailable\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-bad-choice/frozen/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "weight unavailable\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-bad-choice/frozen/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "weight unavailable\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "result-conflict/ordinary/checked",
+    "passed": true,
+    "detail": {
+      "code": 1,
+      "stderr": "7:29: error: constructor payload type :number does not match expected :string\n7:29: error: cannot establish the payload type for Result.E from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+    }
+  },
+  {
+    "name": "result-conflict/ordinary/stripped",
+    "passed": true,
+    "detail": {
+      "code": 1,
+      "stderr": "7:29: error: constructor payload type :number does not match expected :string\n7:29: error: cannot establish the payload type for Result.E from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+    }
+  },
+  {
+    "name": "result-conflict/frozen/checked",
+    "passed": true,
+    "detail": {
+      "code": 1,
+      "stderr": "7:29: error: constructor payload type :number does not match expected :string\n7:29: error: cannot establish the payload type for Result.E from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+    }
+  },
+  {
+    "name": "result-conflict/frozen/stripped",
+    "passed": true,
+    "detail": {
+      "code": 1,
+      "stderr": "7:29: error: constructor payload type :number does not match expected :string\n7:29: error: cannot establish the payload type for Result.E from this constructor argument\n  suggestion: use a directly known value or supply a compatible complete typed bind\n"
+    }
+  },
+  {
+    "name": "applied-zero/ordinary/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "0 g\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-zero/ordinary/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "0 g\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-zero/frozen/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "0 g\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-zero/frozen/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "0 g\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string/ordinary/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string/ordinary/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string/frozen/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-string/frozen/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan/ordinary/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan/ordinary/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan/frozen/checked",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  },
+  {
+    "name": "applied-nan/frozen/stripped",
+    "passed": true,
+    "detail": {
+      "code": 0,
+      "out": "invalid measurement\nchanged\n",
+      "err": ""
+    }
+  }
+]

@@ -1,0 +1,67 @@
+Generated 3 test file(s) with 38 block(s) (4 skipped)
+running 12 tests from ./target/lykn/test/doctest/src__part2__chapter10__7-exhaustiveness_md.test.js
+src/part2/chapter10/7-exhaustiveness.md block 1 ... ok (10ms)
+src/part2/chapter10/7-exhaustiveness.md block 2 ... ok (36ms)
+src/part2/chapter10/7-exhaustiveness.md block 3 ... ok (9ms)
+src/part2/chapter10/7-exhaustiveness.md block 4 ... ok (13ms)
+src/part2/chapter10/7-exhaustiveness.md block 5 ... ok (1ms)
+src/part2/chapter10/7-exhaustiveness.md block 6 ... ok (23ms)
+src/part2/chapter10/7-exhaustiveness.md block 7 ... ok (1ms)
+src/part2/chapter10/7-exhaustiveness.md block 8 ... ok (617µs)
+src/part2/chapter10/7-exhaustiveness.md block 9 ... ok (9ms)
+src/part2/chapter10/7-exhaustiveness.md block 10 ... ok (1ms)
+src/part2/chapter10/7-exhaustiveness.md block 11 ... ok (1ms)
+src/part2/chapter10/7-exhaustiveness.md block 12 ... ok (1ms)
+running 22 tests from ./target/lykn/test/doctest/src__part2__chapter10__8-option-result_md.test.js
+src/part2/chapter10/8-option-result.md block 1 ... ok (24ms)
+src/part2/chapter10/8-option-result.md block 2 ... ok (1ms)
+src/part2/chapter10/8-option-result.md block 3 ... ok (7ms)
+src/part2/chapter10/8-option-result.md block 5 ... ok (1ms)
+src/part2/chapter10/8-option-result.md block 7 ... ok (950µs)
+src/part2/chapter10/8-option-result.md block 9 ... ok (4ms)
+src/part2/chapter10/8-option-result.md block 11 ... ok (2ms)
+src/part2/chapter10/8-option-result.md block 12 ... ok (676µs)
+src/part2/chapter10/8-option-result.md block 13 ... ok (4ms)
+src/part2/chapter10/8-option-result.md block 14 ... FAILED (2ms)
+src/part2/chapter10/8-option-result.md block 15 ... ok (752µs)
+src/part2/chapter10/8-option-result.md block 16 ... ok (10ms)
+src/part2/chapter10/8-option-result.md block 17 ... ok (5ms)
+src/part2/chapter10/8-option-result.md block 18 ... ok (8ms)
+src/part2/chapter10/8-option-result.md block 19 ... ok (7ms)
+src/part2/chapter10/8-option-result.md block 20 ... ok (9ms)
+src/part2/chapter10/8-option-result.md block 21 ... ok (26ms)
+src/part2/chapter10/8-option-result.md block 22 ... ok (687µs)
+src/part2/chapter10/8-option-result.md block 23 ... ok (433µs)
+src/part2/chapter10/8-option-result.md block 24 ... ok (24ms)
+src/part2/chapter10/8-option-result.md block 25 ... ok (529µs)
+src/part2/chapter10/8-option-result.md block 26 ... ok (558µs)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter14__4-interop-spectrum_md.test.js
+src/part3/chapter14/4-interop-spectrum.md block 1 ... ok (38ms)
+src/part3/chapter14/4-interop-spectrum.md block 2 ... ok (12ms)
+src/part3/chapter14/4-interop-spectrum.md block 3 ... ok (15ms)
+src/part3/chapter14/4-interop-spectrum.md block 4 ... ok (18ms)
+
+ ERRORS
+
+src/part2/chapter10/8-option-result.md block 14 => ./target/lykn/test/doctest/src__part2__chapter10__8-option-result_md.test.js:77:6
+error: Error: parametric type construction: normal branches do not agree on one constructor instance
+  throw new Error(`parametric type ${category}: ${message}`);
+        ^
+    at parametricError (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander-core.js:3146:9)
+    at inferExpression (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander-core.js:3884:51)
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander-core.js:4949:21
+    at Array.map (<anonymous>)
+    at checkParametricConstruction (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander-core.js:4872:24)
+    at expandWithMacroImportsPrepared (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander-core.js:5252:31)
+    at prepareExpansionUnit (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander-core.js:5292:10)
+    at expandWithMacroImports (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander-core.js:5296:10)
+    at expand (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/expander.js:22:10)
+    at lykn (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/packages/lang/mod.js:26:18)
+
+ FAILURES
+
+src/part2/chapter10/8-option-result.md block 14 => ./target/lykn/test/doctest/src__part2__chapter10__8-option-result_md.test.js:77:6
+
+FAILED | 37 passed | 1 failed (553ms)
+
+error: Test failed

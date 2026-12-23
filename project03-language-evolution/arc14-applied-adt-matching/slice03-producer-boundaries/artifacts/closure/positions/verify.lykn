@@ -1,0 +1,30 @@
+(bind names #a("statement" "binding" "argument" "explicit" "tail"
+               "opaque-tail" "opaque-explicit" "shadow"))
+(bind routes #a("check" "checked" "stripped" "public" "browser"))
+(for-of stage #a("base-workspace" "base-dist" "release-workspace" "release-dist")
+  (bind rows (JSON:parse (Deno:read-text-file-sync (template stage ".json"))))
+  (bind seen (new Set))
+  (for-of row rows
+    (bind key (template stage "/" row:name "/" row:profile "/" row:route))
+    (if (or (seen:has key) (not (names:includes row:name))
+            (not (routes:includes row:route))
+            (and (!= row:profile "v1") (!= row:profile "v2")))
+      (throw (new Error key)))
+    (seen:add key)
+    (bind public-route (or (= row:route "public") (= row:route "browser")))
+    (bind diagnostic
+      (cond
+        ((= row:name "shadow")
+          (if public-route "bare generic owner 'Option'" "generic owner values and constructor aliases"))
+        ((row:name:starts-with "opaque-")
+          (if public-route "crosses an opaque call" "no checked construction evidence for :number"))
+        (:else "")))
+    (bind pass
+      (cond
+        ((!= diagnostic "") (and (= row:compile:code 1) (row:compile:err:includes diagnostic) (= row:run null)))
+        ((!= row:compile:code 0) false)
+        ((= row:route "check") (= row:run null))
+        (:else (and (= row:run:code 0) (= row:run:out "14\n") (= row:run:err "")))))
+    (if (not pass) (throw (new Error key))))
+  (if (!= seen:size 80) (throw (new Error stage)))
+  (console:log stage seen:size "distinct checks passed"))

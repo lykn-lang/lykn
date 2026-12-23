@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: null
 ---
 
@@ -27,6 +27,10 @@ records nested evidence and guard fallthrough, and the approved temporary
 108 KiB browser cap. From that promoted pair, the Operator opened
 [Slice 03](slice03-producer-boundaries/slice-plan.md) on 2026-12-22,
 starting with the producer boundaries and paired Book lessons.
+The [accepted Slice 03 close](slice03-producer-boundaries/closing-report.md)
+records the integrated compiler at `5b895dcd`, paired Book candidate
+`9c769baf` and [retention decision](slice03-producer-boundaries/artifacts/closure/README.md).
+Book promotion and arc acceptance remain separate.
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero
@@ -186,3 +190,8 @@ and inspect the rendered lesson and its links in the in-app browser.
   inherited native guarded-formal limit. Slice 03 retains its planned scope.
 - 1.4 · 2026-12-22. Opened Slice 03 on the promoted Slice 02 pair.
   Check both producer profiles before selecting the validation witness.
+- 1.5 · 2026-12-22. Slice 03 exposed invalidation leaking across
+  mutually exclusive bodies and missing expected types in result arms.
+  Both repairs landed on the release branch. Retain the named controls
+  with their sources and oracles because the original Slice 02 matrix
+  was unavailable. The slice sequence and proof contract are unchanged.

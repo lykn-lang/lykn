@@ -1,0 +1,89 @@
+;; Replay the Book's actual fences with the integrated native compiler.
+(bind args Deno:args)
+(bind book (get args 0))
+(bind cli (get args 1))
+(bind scratch (get args 2))
+(Deno:mkdir-sync scratch (obj :recursive true))
+(Deno:write-text-file-sync (template scratch "/project.json") "{}")
+(bind decoder (new TextDecoder))
+(bind results #a())
+(bind failures (cell 0))
+
+(func invoke :args (:string program :array command-args) :returns :object :body
+  (bind command (new Deno:Command program
+    (obj :args command-args :cwd scratch :stdout "piped" :stderr "piped")))
+  (bind output (command:output-sync))
+  (obj :code output:code :out (decoder:decode output:stdout)
+       :err (decoder:decode output:stderr)))
+
+(func fence-after :args (:string source :string heading :string fence)
+  :returns :string :body
+  (bind section (get (source:split heading) 1))
+  (bind body (get (section:split fence) 1))
+  (get (body:split "```") 0))
+
+(bind result-book (Deno:read-text-file-sync
+  (template book "/src/part2/chapter10/8-option-result.md")))
+(bind interop-book (Deno:read-text-file-sync
+  (template book "/src/part3/chapter14/4-interop-spectrum.md")))
+(bind result-source (fence-after result-book
+  "### Give both match arms an expected result" "```lisp,run\n"))
+(bind conflict-source (fence-after result-book
+  "What if the failure arm returns a number?" "```lisp,compile-fail\n"))
+(bind applied-source (fence-after interop-book
+  "### Rebuild an applied case" "```lisp,run\n"))
+
+(func record :args (:string name :boolean passed :object detail) :body
+  (results:push (obj :name name :passed passed :detail detail))
+  (if (not passed) (swap! failures (fn (:number n) (+ n 1))))
+  (console:log name (if passed "PASS" "FAIL")))
+
+(func run-case :args (:string name :string source :string owner :string expected)
+  :body
+  (bind path (template scratch "/" name ".lykn"))
+  (Deno:write-text-file-sync path source)
+  (for-of profile #a("ordinary" "frozen")
+    (for-of checks #a("checked" "stripped")
+      (bind command #a("compile" path))
+      (if (= profile "frozen")
+        (command:push "--adt-producer-profile" "frozen-outer-v2"
+          "--adt-producer-owner" owner))
+      (if (= checks "stripped") (command:push "--strip-assertions"))
+      (bind compiled (invoke cli command))
+      (bind label (template name "/" profile "/" checks))
+      (if (= expected "reject")
+        (record label (and (!= compiled:code 0)
+          (compiled:err:includes "constructor payload type :number does not match expected :string"))
+          (obj :code compiled:code :stderr compiled:err))
+        (if (= compiled:code 0)
+          (do
+            (bind output-path (template scratch "/output.mjs"))
+            (Deno:write-text-file-sync output-path compiled:out)
+            (bind executed (invoke (Deno:exec-path) #a("run" "--no-config" output-path)))
+            (record label (and (= executed:code 0) (= executed:out expected)) executed))
+          (record label false (obj :code compiled:code :stderr compiled:err)))))))
+
+(run-case "result-good" result-source "Result" "42 g\n")
+(run-case "result-bad-choice"
+  (result-source:replace "(bind choice Choice:Good)" "(bind choice Choice:Bad)")
+  "Result" "weight unavailable\n")
+(run-case "result-conflict" conflict-source "Result" "reject")
+(run-case "applied-zero" applied-source "Option" "0 g\nchanged\n")
+
+;; Replace only the host initializer to exercise the same captured-value guard.
+(func with-host :args (:string source :string initializer) :returns :string :body
+  (bind lines (source:split "\n"))
+  (-> lines
+    (:map (fn (:string line)
+      (if (line:starts-with "(bind host ")
+        (template "(bind host " initializer ")") line)))
+    (:join "\n")))
+
+(run-case "applied-string" (with-host applied-source "(obj :grams \"0\")")
+  "Option" "invalid measurement\nchanged\n")
+(run-case "applied-nan" (with-host applied-source "(obj :grams (/ 0 0))")
+  "Option" "invalid measurement\nchanged\n")
+(Deno:write-text-file-sync (template scratch "/observations.json")
+  (JSON:stringify results null 2))
+(console:log "TOTAL" results:length "FAILURES" (express failures))
+(if (!= (express failures) 0) (Deno:exit 1))

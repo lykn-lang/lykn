@@ -2825,3 +2825,36 @@ invalid output through strict Public and the browser API.
 - **Disposition** · check match guard completion and expression placement
   in a separate compiler correctness slice. L3 Slice 02 uses a guard
   that calls a throwing function to test exception propagation.
+
+### `D-2612-UMIN` — unary minus loses the sign of Infinity in Public and browser
+
+The probe `(console:log (- Infinity))` prints `-Infinity` in native
+output and `Infinity` through strict Public and browser on `5b895dcd`.
+Strict Public already printed the positive value on `36da0b14`.
+Constructing the negative number with `(Number "-Infinity")` preserves
+its sign across the routes and isolates the Book's numeric guard.
+
+- **How found** · CDC review of the Chapter 14 examples, 2026-12-22.
+- **Kind / guess / status** · bug / silent numeric disagreement / open.
+- **Evidence** · [independent observations](../project03-language-evolution/arc14-applied-adt-matching/slice03-producer-boundaries/artifacts/closure/independent/initial-review.md).
+- **Disposition** · compare unary subtraction lowering with finite,
+  infinite and signed-zero operands in separate compiler work.
+
+### `D-2612-MCON` — an unrelated generic declaration changes conditional checking
+
+Declare `(type Choice Good Bad)`, bind `recorded` to true and bind
+`choice` to `(if recorded Choice:Good Choice:Bad)`. Strict Public
+accepts the initializer on its own. Add an unrelated
+`(type (Option T) (Some :T value) None)` and it rejects the same
+initializer because the normal branches do not agree on one
+constructor instance. Native accepts it. The Public difference
+predates the match-result change, on both `36da0b14` and `5b895dcd`.
+
+- **How found** · CDC review of the first §10.8 example, 2026-12-22.
+- **Kind / guess / status** · bug / valid local programs become
+  sensitive to an unrelated declaration / open.
+- **Evidence** · [first fence](../project03-language-evolution/arc14-applied-adt-matching/slice03-producer-boundaries/artifacts/teaching-close/fences.log)
+  and [independent isolation](../project03-language-evolution/arc14-applied-adt-matching/slice03-producer-boundaries/artifacts/closure/independent/final-review.md).
+- **Disposition** · test monomorphic conditional producers with and
+  without a generic family in native, strict Public and browser before
+  changing the applied construction checker.

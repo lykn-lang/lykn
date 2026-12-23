@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 slice: slice03-producer-boundaries
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 planned-release: null
 ---
 
@@ -96,3 +96,17 @@ execution is permitted. Use Lykn for authored helpers and validators,
 with shell limited to direct CLI invocation and file lifecycle.
 No source edits, Book or planning push, package publication or slice
 closure in this integration.
+
+### Iteration 11 · teaching and historical coverage
+
+The Operator authorized Autonomous Mode to review the Book, resolve
+the historical regression evidence gap and close Slice 03 only if
+green. The [current assignment](cc-prompt-iteration11.md) uses
+OpenAI Luna 6 High for CC and OpenAI Sol 6.1 High for independent
+CDC. Stop at the slice boundary. Local Book and planning commits only.
+
+Completed December 22, 2026. The [report](closing-report.md) and
+[CDC acceptance](cdc-verification.md) cover the released compiler
+branch and unpromoted Book candidate. The original 31-source packet
+remains unavailable. The accepted replacement tests the documented
+behavior at both compiler revisions.
