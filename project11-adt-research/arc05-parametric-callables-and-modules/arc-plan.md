@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: active
-version: "0.7"
+version: "0.8"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
@@ -10,8 +10,8 @@ related: [project03-language-evolution, project07-core-library-research]
 
 # Parametric callables and module interfaces
 
-[Local component accepted](ledger.md). C2 awaits integration. The next
-interface work is separate from these two local increments.
+[Local component promoted](ledger.md). The first module assignment
+depends on the imported ADT graph. See [the entry decision](../../project03-language-evolution/arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md).
 
 ## Prior assignments
 
@@ -94,6 +94,7 @@ boundary. Cover the first callable change when S01 ships.
 
 ## Version history
 
+- 2026-12-22 v0.8 — Record C2 promotion and the LI-01 prerequisite.
 - 2026-12-22 v0.7 — Accept the private C2 handoff.
 - 2026-12-22 v0.6 — Record C1 promotion and start S02.
 - 2026-12-22 v0.5 — Accept the C1 private pair.

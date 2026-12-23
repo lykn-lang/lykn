@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-22. [C2 promotion](arc16-local-parametric-callables/artifacts/c2-promotion.md) passed.
+[M1 entry and design](arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
+passed. [LI-01](arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
+is active before M1 implementation.
+
 2026-12-22. [Arc16](arc16-local-parametric-callables/closing-report.md) passes
 locally on `5ddf0e40` with Book `b89c3c2`. C2 integration is separate.
 

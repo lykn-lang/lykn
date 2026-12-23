@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.117"
+version: "1.118"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,11 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 ---
 
 # Language evolution
+
+[C2 promotion](arc16-local-parametric-callables/artifacts/c2-promotion.md) passed.
+[M1 entry and design](arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
+passed. [LI-01](arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
+is active before M1 implementation.
 
 [C1 passed private review](arc16-local-parametric-callables/slice01-rank-one-definitions/closing-report.md)
 on compiler `4c124abf` above the [local ADT repair](../project11-adt-research/arc04-local-parametric-adts/closing-report.md)
@@ -1394,6 +1399,7 @@ implementation definition of done is not established by this migration.
 
 ## Version history
 
+- 2026-12-22 v1.118 — Record C2 promotion, accept M1 design and open LI-01.
 - 2026-12-22 v1.117 — Accept C2 and local callable composition privately.
 - 2026-12-22 v1.116 — Promote C1 and open higher-order local calls.
 - 2026-12-22 v1.115 — Accept the private C1 compiler and Book pair.

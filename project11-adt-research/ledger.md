@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-22 v1.47. [C2](../project03-language-evolution/arc16-local-parametric-callables/artifacts/c2-promotion.md)
+passed both hosted gates. [M1 design](../project03-language-evolution/arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
+passed. [LI-01](../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
+now precedes M1 delivery. AD-08 remains open.
+
 2026-12-22 v1.46. [C2 accepted privately](arc05-parametric-callables-and-modules/ledger.md)
 at `5ddf0e40` with Book `b89c3c2`. AD-08 remains open for PG-03/04/06/07.
 

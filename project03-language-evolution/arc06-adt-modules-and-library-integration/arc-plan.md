@@ -1,14 +1,26 @@
 ---
 project: project03-language-evolution
 arc: arc06-adt-modules-and-library-integration
-status: planned
-version: "0.10"
+status: active
+version: "0.11"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc05-binding-semantics-and-hygienic-emission, project07-core-library-research]
 ---
 
 # ADT modules and library integration
+
+**Current authority · December 22, 2026.** The Operator explicitly opened
+[LI-01](slice01-imported-adt-interfaces/slice-plan.md) before resuming
+[M1](../arc17-parametric-module-interfaces/arc-plan.md). This supersedes
+the earlier implementation hold for S01 only. Autonomous Mode, dedicated
+`lang/.worktrees/p03-a06-li01` at `5ddf0e40` on `codex/p03-a06-li01`,
+Book `.worktrees/p03-a06-li01-book` at `b89c3c2` on
+`codex/p03-a06-li01-book`, planning in `lang/.worktrees/planning`.
+Two Luna 6 High CC contexts own native and Public separately. Sol 6.1
+High CDC verifies both independently against fresh consumers. The
+coordinator owns integration, documents, evidence and commits. Retain
+the current browser cap. No subsequent LI rows or promotion authorized.
 
 ## Authority and useful result
 

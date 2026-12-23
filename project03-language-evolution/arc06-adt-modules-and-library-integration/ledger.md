@@ -1,5 +1,9 @@
 # ADT modules and library integration ledger
 
+2026-12-22. [S01](slice01-imported-adt-interfaces/ledger.md) opened by
+the Operator. LI-01 remains open until real v1 consumers and a separate
+independent review pass. M1 implementation waits for this evidence.
+
 2026-12-20. Preserve LI-01 as the independent v1 prerequisite.
 [M1, M2 and M3](../artifacts/parametric-delivery.md#imported-evidence-and-rollout)
 receive generic metadata, helper results and compatibility rehearsal

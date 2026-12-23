@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.46"
+version: "1.47"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -9,6 +9,11 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-22. [C2](../project03-language-evolution/arc16-local-parametric-callables/artifacts/c2-promotion.md)
+passed both hosted gates. [M1 design](../project03-language-evolution/arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
+passed. [LI-01](../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
+now precedes M1 delivery. AD-08 remains open.
 
 2026-12-22. [Local higher-order calls](arc05-parametric-callables-and-modules/ledger.md)
 passed privately. AD-08 remains open for module evidence and composition.
@@ -358,6 +363,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-22 v1.47 — Receive C2 promotion and M1 entry review.
 - 2026-12-22 v1.46 — Receive C2 local evidence and preserve module gates.
 - 2026-12-22 v1.45 — Receive C1 promotion and open the C2 handoff.
 - 2026-12-22 v1.44 — Accept local generic definitions, direct calls and single-instance storage privately.

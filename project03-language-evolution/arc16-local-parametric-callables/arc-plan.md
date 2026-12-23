@@ -8,8 +8,19 @@ planned-release: null
 
 # Local parametric callables
 
+**C2 promotion assignment · 2026-12-22.** The Operator authorized the
+fast-forward of `release/0.6.x` in `lang/.worktrees/0.6.x` to `5ddf0e40`
+and Book `main` in `book` to `b89c3c2`, validation, push and exact-head
+CI including Pages and the rolling EPUB. Retain planning locally in
+`lang/.worktrees/planning`. In Autonomous Mode the coordinator manages
+integration and full gates, Luna 6 High CC checks paired teaching and
+controls, and a separate Sol 6.1 High CDC independently reviews the
+integrated products and Book before push. Use isolated scratch. Only
+after both workflows pass, move to M1 on dedicated private branches.
+The assignment ends at M1, before M2 or further publication.
+
 [Composition accepted privately](closing-report.md) at `5ddf0e40` with Book
-`b89c3c2`. The C1 and C2 publication states differ. See [ledger](ledger.md).
+`b89c3c2`. [Both promotions passed](artifacts/c2-promotion.md). See [ledger](ledger.md).
 
 **2026-12-22 · integration assignment.** After [private C1 acceptance](slice01-rank-one-definitions/closing-report.md)
 the Operator authorized fast-forwarding, validating and pushing exactly
@@ -37,7 +48,7 @@ and the [delivery sequence](../artifacts/parametric-delivery.md).
 
 Project11 Arc05 receives the [evidence](ledger.md). M1–3, imports,
 libraries, propagation and changed runtime defaults remain separate.
-The C2 assignment remains private.
+Private acceptance preceded the separate C2 promotion assignment.
 
 ## Original C1 assignment · December 22, 2026
 
