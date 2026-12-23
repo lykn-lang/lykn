@@ -2,11 +2,19 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 status: active
-version: "0.1"
+version: "0.2"
 planned-release: null
 ---
 
 # Parametric module interfaces
+
+## Current work
+
+[LI-01 passed](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md).
+The M1 worktree fast-forwarded privately to `3f20af81` with Book
+`4f85bf6` as reference. [S02](slice02-versioned-graph-readers/slice-plan.md)
+is active. Preserve the 112 KiB compiler budget. The same implementation
+and review roles continue. S03 and S04 remain subsequent M1 scopes.
 
 ## Assignment · December 22, 2026
 

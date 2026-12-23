@@ -2,13 +2,15 @@
 project: project03-language-evolution
 arc: arc06-adt-modules-and-library-integration
 status: active
-version: "0.11"
+version: "0.12"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc05-binding-semantics-and-hygienic-emission, project07-core-library-research]
 ---
 
 # ADT modules and library integration
+
+[LI-01 accepted](slice01-imported-adt-interfaces/closing-report.md). Resume private M1. No additional LI assignment.
 
 **Current authority · December 22, 2026.** The Operator explicitly opened
 [LI-01](slice01-imported-adt-interfaces/slice-plan.md) before resuming
@@ -20,7 +22,11 @@ Book `.worktrees/p03-a06-li01-book` at `b89c3c2` on
 Two Luna 6 High CC contexts own native and Public separately. Sol 6.1
 High CDC verifies both independently against fresh consumers. The
 coordinator owns integration, documents, evidence and commits. Retain
-the current browser cap. No subsequent LI rows or promotion authorized.
+the browser size gate. No subsequent LI rows or promotion authorized.
+
+The Operator authorized a temporary **112 KiB hard cap** if required
+on December 22. The [candidate record](slice01-imported-adt-interfaces/review-candidate.md)
+includes both measurements and the previous 108 KiB gate.
 
 ## Authority and useful result
 

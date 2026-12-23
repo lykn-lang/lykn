@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc06-adt-modules-and-library-integration
 slice: slice01-imported-adt-interfaces
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 

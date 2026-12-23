@@ -1,5 +1,9 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-22. [LI-01](../../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md)
+passed privately. [M1 S02](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/ledger.md)
+is active at `3f20af81` with Book `4f85bf6` as reference. AD-08 stays open.
+
 2026-12-22. [C2](../../project03-language-evolution/arc16-local-parametric-callables/artifacts/c2-promotion.md)
 passed both hosted gates. [M1 design](../../project03-language-evolution/arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
 passed. [LI-01](../../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)

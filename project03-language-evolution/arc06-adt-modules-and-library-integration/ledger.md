@@ -1,5 +1,8 @@
 # ADT modules and library integration ledger
 
+2026-12-22. [LI-01 accepted privately](slice01-imported-adt-interfaces/closing-report.md)
+at `3f20af81` with Book `4f85bf6`. Resume M1. No other LI gate moved.
+
 2026-12-22. [S01](slice01-imported-adt-interfaces/ledger.md) opened by
 the Operator. LI-01 remains open until real v1 consumers and a separate
 independent review pass. M1 implementation waits for this evidence.
@@ -142,7 +145,7 @@ and implementation/experiment checkpoints are unchanged.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| LI-01 | Imported interfaces and runtime ABI preserve actual ADT identity | Non-executing metadata graph, logical/anonymous/loader identities, real owner/alias/module consumers, token/case/facade ABI and no stale sidecar identity | correctness-grade | Former Arc04 S04, QA-03/04 and S01 contract | open | [Accepted contract](../arc04-qualified-adts/slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md); no implementation claim |
+| LI-01 | Imported interfaces and runtime ABI preserve actual ADT identity | Non-executing metadata graph, logical/anonymous/loader identities, real owner/alias/module consumers, token/case/facade ABI and no stale sidecar identity | correctness-grade | Former Arc04 S04, QA-03/04 and S01 contract | accepted privately | [Verification and scope](slice01-imported-adt-interfaces/closing-report.md) |
 | LI-02 | Agreed selective-emission comparison yields supported conclusions | Existing frozen operator checkpoint, exact candidate/source/tool/fixture pins,24 cells per contributor, actual effects/TDZ/size observations and independent disposition | correctness-grade | Former Arc04 S04 and S01 emission protocol | open | Existing gate remains unrun; planning does not select a winner |
 | LI-03 | Production build/package outputs and original JSON research specimen compose | Accepted implementation, actual selective/escaping consumers, final artifacts/exports/declarations, source re-pin and unchanged original control comparison | correctness-grade | Former Arc04 S05, QA-04 and S03 LC-07/08 | open | Project07 research/library obligations remain separate |
 | LI-04 | Complete API/documentation impact is accounted for | Explicit source ranges and actual language/JS/Rust/CLI/AST/generated/browser changes, compatibility and guide/book destinations; coordinate Arc01 audit | correctness-grade | Former Arc04 S06, QA-05, S03 LC-05 and operator audit request | open | Includes internal helper-export replacements, rest diagnostics, kernel/fragment/JSON and browser execution-policy boundaries; [accepted S02](../arc05-binding-semantics-and-hygienic-emission/slice02-native-binding-discards/cdc-verification.md#final-correction04-verdict--accept--2026-11-14) adds bounded static Atom/Keyword-to-String classified alias keys/spans, negative numeric-key emission, native SIMPLE multi-clause rejection and Source/raw-IR guide/admission impacts; [accepted S03](../arc05-binding-semantics-and-hygienic-emission/slice03-public-binding-discards/cdc-verification.md#final-correction03-verdict--accept--2026-11-14) adds exact9e→c60 helper/layout/region/classified-key/single-clause/signature/raw-source/guide audit inputs described in arc-plan.md |

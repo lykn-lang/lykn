@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-22. [LI-01](arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md)
+passed privately. [M1 S02](arc17-parametric-module-interfaces/slice02-versioned-graph-readers/ledger.md)
+is active at `3f20af81` with Book `4f85bf6` as reference.
+
 2026-12-22. [C2 promotion](arc16-local-parametric-callables/artifacts/c2-promotion.md) passed.
 [M1 entry and design](arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
 passed. [LI-01](arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)

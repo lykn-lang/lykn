@@ -3,7 +3,7 @@
 2026-12-22. [C2 promotion](../arc16-local-parametric-callables/artifacts/c2-promotion.md) passed.
 [M1 entry and design](../arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
 passed. [LI-01](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
-is active before M1 implementation.
+passed privately. [M1 S02](../arc17-parametric-module-interfaces/slice02-versioned-graph-readers/ledger.md) is active.
 
 **2026-12-22.** [Project11 accepts local ADTs](../../project11-adt-research/arc04-local-parametric-adts/closing-report.md)
 on the private correction `7afe1df8`. [Arc16 S01](../arc16-local-parametric-callables/slice01-rank-one-definitions/slice-plan.md)
