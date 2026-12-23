@@ -1,0 +1,6 @@
+(bind source (Deno:read-text-file-sync (get Deno:args 0)))
+(try
+  (console:log (lykn:compile source (obj :strict true)))
+  (catch error
+    (console:error error:message)
+    (Deno:exit 1)))

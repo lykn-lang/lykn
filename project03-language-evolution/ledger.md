@@ -3,7 +3,8 @@
 2026-12-22. [Correction 01](../project11-adt-research/arc04-local-parametric-adts/artifacts/acceptance/candidate.md)
 at `7afe1df8` clears the Project11 local gate privately.
 [C1](arc16-local-parametric-callables/slice01-rank-one-definitions/ledger.md)
-is open for PG-01 and the definition part of PG-05. No promotion.
+passed private review at `4c124abf` with Book `9472482` for PG-01
+and the definition part of PG-05. C2 remains queued. No promotion.
 
 2026-12-22. [Arc14 promoted](arc14-applied-adt-matching/artifacts/promotion-receipt.md).
 Both release tips now contain the accepted L3 corrections at `64b8b2e8`.

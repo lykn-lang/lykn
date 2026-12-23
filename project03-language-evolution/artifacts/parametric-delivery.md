@@ -2,7 +2,8 @@
 
 **2026-12-22.** [Project11 accepts local ADTs](../../project11-adt-research/arc04-local-parametric-adts/closing-report.md)
 on the private correction `7afe1df8`. [Arc16 S01](../arc16-local-parametric-callables/slice01-rank-one-definitions/slice-plan.md)
-receives C1 on that pin, ahead of integration into the release branch.
+delivers [local definitions and direct calls](../arc16-local-parametric-callables/slice01-rank-one-definitions/closing-report.md)
+at private compiler `4c124abf` and Book `9472482`. C2 remains queued.
 
 **Accepted scopes · 2026-12-20 · L0–L2 promoted 2026-12-21.** Project03 owns
 compiler and build work. Project11 owns the [language contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)

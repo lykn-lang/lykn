@@ -1,0 +1,10 @@
+(import "lang/mod.js" ((alias lykn public-compile)))
+(import "browser/compiler.js" ((alias compileLykn browser-compile)))
+(bind route (get Deno:args 0))
+(bind source (Deno:read-text-file-sync (get Deno:args 1)))
+(try
+  (bind compile (? (= route "browser") browser-compile public-compile))
+  (console:log (compile source (obj :strict (!= route "non-strict"))))
+  (catch error
+    (console:error error:message)
+    (Deno:exit 1)))

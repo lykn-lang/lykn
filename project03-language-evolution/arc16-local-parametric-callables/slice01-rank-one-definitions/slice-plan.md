@@ -2,12 +2,23 @@
 project: project03-language-evolution
 arc: arc16-local-parametric-callables
 slice: slice01-rank-one-definitions
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
 # C1 · prove a named function before any use
+
+[Accepted privately](closing-report.md) after correction 03.
+
+**Integrated review** · [Correction 01](cc-prompt-iteration01.md)
+consolidates the initial scope and invalidation findings. Treat each
+compiler draft and test revision as evidence under this assignment.
+[Correction 02](cc-prompt-iteration02.md) isolates the subsequent CLI
+test migration and legacy diagnostic preservation.
+[Correction 03](cc-prompt-iteration03.md) addresses the independent
+review's diagnostic findings. Distinguish the cause and the two
+constraint origins even where an existing check already rejects.
 
 Use the [assigned private pair](../arc-plan.md) and [prompt](cc-prompt.md).
 The [matrix](../../../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-matrix.md)
@@ -40,3 +51,11 @@ supply the controls. Use the accepted decision for exact equality.
 Review the smallest coherent increment when a construct needs a larger
 compiler design. Keep unproved rows open. No silent fallback to dynamic
 or expansion of the 108 KiB budget.
+
+### Compatibility decision
+
+Retain the L0b rejection for `(func (f A) :args () :returns :number :body 1)`.
+No argument or expected result can determine A, and the accepted syntax
+has no call-site type operand. Diagnose the unused type parameter at the
+definition. A result-only parameter such as A in `(:Option :A)` is
+observable and can be supplied by the immediate expected result.

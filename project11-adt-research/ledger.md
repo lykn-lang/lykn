@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-22 v1.44. [C1 accepted privately](arc05-parametric-callables-and-modules/ledger.md)
+at `4c124abf` with Book `9472482`. AD-08 remains open for higher-order
+calls, callback checks and module interfaces.
+
 2026-12-22 v1.43. [C1](arc05-parametric-callables-and-modules/ledger.md)
 is the first local component of AD-08. The wider requirement remains open.
 

@@ -2,8 +2,9 @@
 
 2026-12-22. [Arc04 accepted privately](../arc04-local-parametric-adts/closing-report.md).
 [C1 evidence](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/ledger.md)
-is due for PG-01 and the local definition portion of PG-05.
-The skipped callback control remains with C2. No receiving row is closed.
+passes for PG-01 and the local definition portion of PG-05 at private
+compiler `4c124abf` and Book `9472482`. The skipped callback control
+remains with C2. Keep PG-04 open for composition.
 
 2026-12-20. [L0b private evidence](../../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/slice02-function-head-diagnostics/closing-report.md)
 establishes the malformed-head baseline for PG-01/05. Carry the
@@ -42,10 +43,10 @@ and any local proof leave separate generic delivery criteria open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| PG-01 | Generic callable signatures preserve accepted parameter/return relationships | Positive and discriminating incompatible-call tests, explicit/inferred instances and dynamic boundary controls | correctness-grade | Arc03 contract, Option/Result proposal | open | — |
+| PG-01 | Generic callable signatures preserve accepted parameter/return relationships | Positive and discriminating incompatible-call tests, explicit/inferred instances and dynamic boundary controls | correctness-grade | Arc03 contract, Option/Result proposal | accepted privately | Direct calls and explicit expected types, see [C1](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/cdc-verification.md) |
 | PG-02 | Generic callback transformations retain independent success and error types | Actual transformations, folds and sequencing with wrong callback/return controls and agreed eager/lazy effect behavior | correctness-grade | Arc03 contract, Option/Result proposal | open | — |
 | PG-03 | Parametric interfaces and declarations work through actual modules | Installed/staged consumers, aliases/reexports, resolved type owner identity and strict native/public/JS/TS interface checks | correctness-grade | Project03 Arc06, Arc03 contract | open | — |
 | PG-04 | Generic callable and module evidence composes | Actual accepted source/compiler routes, checked/stripped and build gates, paired docs and independent pipeline comparison | correctness-grade | Operator, Project07 consumer needs | open | — |
-| PG-05 | Definitions are valid for every admitted instantiation | Reject constant-return identity without callers and with only numeric callers. Accept identity at two types together. Reject an incompatible skipped callback. Repeat under stripping. | correctness-grade | PT-05, S01–02 | open | — |
+| PG-05 | Definitions are valid for every admitted instantiation | Reject constant-return identity without callers and with only numeric callers. Accept identity at two types together. Reject an incompatible skipped callback. Repeat under stripping. | correctness-grade | PT-05, S01–02 | open | Definitions pass, skipped callback awaits C2, see [C1](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/cdc-verification.md) |
 | PG-06 | Module metadata evolves explicitly and independently of runtime ABI | Record v2 decision and actual old/new reader and producer results, malformed and stale inputs, substitution through reexports, and runtime token interop or a reviewed migration. | correctness-grade | LI-01, S03 | open | — |
 | PG-07 | A closed imported helper result has evidence beyond its owner's existence | Name receiving owner. Compare direct constructor, verified helper and declaration-only JS at real staged boundaries. Check missing-case versus fallback diagnostics, different loader instances and stripped checks. | correctness-grade | Exhaustiveness contract, S03–04 | open | — |

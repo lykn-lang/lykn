@@ -2,13 +2,16 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: active
-version: "0.4"
+version: "0.5"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric callables and module interfaces
+
+[Private C1 review](ledger.md) accepts named definitions, direct calls
+and exact storage. C2 owns the next local callback evidence.
 
 **S01 assignment** · [Project03 Arc16 S01](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/slice-plan.md)
 owns C1 in the authorized private pair, with Luna 6 High implementation

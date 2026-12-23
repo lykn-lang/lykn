@@ -2,11 +2,14 @@
 project: project03-language-evolution
 arc: arc16-local-parametric-callables
 status: active
-version: "0.1"
+version: "0.2"
 planned-release: null
 ---
 
 # Local parametric callables
+
+[C1 accepted privately](slice01-rank-one-definitions/closing-report.md)
+at `4c124abf` and Book `9472482`. C2 remains queued.
 
 The Operator authorized C1 planning and implementation after
 [Project11 Arc04 acceptance](../../project11-adt-research/arc04-local-parametric-adts/closing-report.md).

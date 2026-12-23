@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.43"
+version: "1.44"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -11,7 +11,8 @@ related: [project03-language-evolution, project07-core-library-research, project
 ## Current assignment
 
 2026-12-22. [Arc05 S01](arc05-parametric-callables-and-modules/arc-plan.md)
-receives C1 from Project03 Arc16. No C2, module or propagation work yet.
+accepts the private Project03 C1 pair `4c124abf` and Book `9472482`.
+AD-08 remains open for C2 and module work. Propagation comes later.
 
 2026-12-22. [Arc04 accepted privately](arc04-local-parametric-adts/closing-report.md)
 after correcting unused generic cases in `7afe1df8`, paired with
@@ -262,7 +263,7 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Contract recorded; Project03 S25's narrow native component and paired Book are accepted locally at b58e10eb/2c90f1a8. Broader coverage/provenance and draft library API remain open. |
 | [03 Parametric type contract](arc03-parametric-type-contract/arc-plan.md) | Settle type parameters, type constructors, substitution, callable relationships, inference and gradual/runtime/module boundaries | DD-17/DD-21 deferrals, Arc01 evidence, Arc02 use cases, accepted Project03 local ADT and interface contracts | [Design accepted](arc03-parametric-type-contract/closing-report.md). |
 | [04 Local parametric ADTs](arc04-local-parametric-adts/arc-plan.md) | Deliver typed local declarations, concrete instantiation, constructor and match behavior | Arc03 contract and specific accepted Project03 ADT prerequisites; receiving compiler implementation | [Accepted privately](arc04-local-parametric-adts/closing-report.md) |
-| [05 Parametric callables and modules](arc05-parametric-callables-and-modules/arc-plan.md) | Deliver generic functions, typed callbacks and imported generic type/interface relationships | Arcs03–04, accepted Project03 Arc06 imported interfaces and delivery | C1 active |
+| [05 Parametric callables and modules](arc05-parametric-callables-and-modules/arc-plan.md) | Deliver generic functions, typed callbacks and imported generic type/interface relationships | Arcs03–04, accepted Project03 Arc06 imported interfaces and delivery | C1 accepted privately, C2 queued |
 | [06 Option, Result and structured propagation](arc06-option-result-and-propagation/arc-plan.md) | Prove concrete local propagation, then deliver the accepted shared typed Result/Option and imported propagation pipeline | Arc02 API design; local proof can proceed beside Arcs03–05. Shared typed delivery consumes Arcs04–05 and actual package/Project07 consumer evidence | Planned |
 
 The [cross-project implementation sequence](artifacts/implementation-sequence.md)
@@ -352,6 +353,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-22 v1.44 — Accept local generic definitions, direct calls and single-instance storage privately.
 - 2026-12-22 v1.43 — Open the local callable handoff.
 
 - 2026-12-22 v1.42 — Close Arc04 locally on the corrected compiler.
