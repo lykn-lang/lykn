@@ -236,16 +236,38 @@ URL relative to the manifest, `checked` or `stripped` assertions, and a
 profile. Use `{"kind":"mutable"}` for the ordinary profile or
 `{"kind":"frozen-outer","owner":"Receipt"}` for one defining owner.
 A forwarding unit reexports the original namespace and companion bindings.
-Use direct type declarations with explicit type exports or a separate
-forwarding module of named imports and exports. Rebuild each changed
-dependency before checking the consumer.
+Use direct type declarations with explicit type exports, a restricted
+verified helper, or a separate forwarding module of named imports and
+exports. Rebuild each changed dependency before checking the consumer.
 
 The checker resolves relative JS imports beside the consumer source.
 Compilation resolves them beside its output, or beside the source for
 stdout. The native compiler checks the actual JavaScript and declaration
 bytes for every required dependency, including unused imports. Stripping
-the consumer's runtime assertions preserves static type checks. This
-route supplies no evidence for imported helper returns.
+the consumer's runtime assertions preserves static type checks. A verified
+helper's source and the actual call arguments can establish an applied
+result. An ordinary foreign declaration supplies no such evidence.
+
+### Stage and check a verified helper
+
+Copy `receipt.lykn`, `helper.lykn`, `shop.lykn`, `counter.lykn` and
+`helpers.json` from `examples/surface/imported-receipts` to a fresh directory.
+Build the producer chain in dependency order.
+
+```sh
+lykn compile receipt.lykn --producer-modules helpers.json -o receipt.js
+lykn compile helper.lykn --producer-modules helpers.json -o helper.js
+lykn compile shop.lykn --producer-modules helpers.json -o shop.js
+lykn check counter.lykn --resolved-modules helpers.json
+lykn compile counter.lykn --resolved-modules helpers.json -o counter.js
+deno run --no-config counter.js
+```
+
+The manifest lets Lykn rebuild the sources and compare their products.
+Standalone compilation of the helper lacks the imported owner evidence.
+The consumer calls the forwarded helper and matches both receipt cases.
+An ordinary foreign import remains available for interoperation. Its
+declaration cannot establish a verified result application.
 
 ### Select a module compiler from a host
 

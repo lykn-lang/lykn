@@ -166,7 +166,9 @@ An optional `moduleId` must agree with the current module in the graph.
 Those synchronous APIs validate the records and the current source.
 Their caller must verify the actual dependencies. An ordinary import
 by itself provides no imported type facts. A successful match on a
-known constructor says nothing about a helper's return type.
+known constructor says nothing about an arbitrary helper's return type.
+The resolved-module route can separately verify a restricted helper body
+and its call arguments as described below.
 For a guard on an imported owner with an ADT field, the field owner's
 token must also be available. Import the field owner if it is public.
 If it is private, perform that check in the defining module. The
@@ -218,6 +220,22 @@ readonly. A case's nested references still follow their own types.
 **See also**: `01-core-idioms.md` ID-30, `02-api-design.md` ID-11
 
 ---
+
+### Applied results from verified imports
+
+The opt-in resolved-module route can carry an applied owner through a
+verified helper call. For example, `(sell true "paid")` can establish
+`(:Receipt :string)` when the helper's source proves that result and the
+argument types agree. Match both `Receipt:Issued` and `Receipt:Pending`.
+The selected payload then has the proved argument type while its evidence
+remains valid.
+
+The manifest supplies the source dependency chain for rebuilding. A
+declaration, a familiar tag, or a runtime assertion alone cannot establish
+the owner and its type argument. For unknown values, retain an explicit
+fallback and validate the payload before using it. A write or opaque operation
+can invalidate earlier payload evidence. See
+`examples/surface/imported-receipts/README.md` for the staged exercise.
 
 ## ID-04: Use `match` for Exhaustive Type Dispatch
 

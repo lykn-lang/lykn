@@ -16,7 +16,7 @@ use crate::{classifier, reader, resolver};
 
 type NamedImports = Vec<(String, Vec<(String, String)>)>;
 
-fn imports(forms: &[SExpr]) -> Result<NamedImports, String> {
+pub(super) fn imports(forms: &[SExpr]) -> Result<NamedImports, String> {
     fn reject_nested(form: &SExpr, root: bool) -> Result<(), String> {
         if let Some(parts) = form.as_list() {
             let head = parts.first().and_then(SExpr::as_atom);
@@ -173,18 +173,73 @@ pub fn analyze_resolved_consumer(
             if !locals.insert(emitted_identifier_key(local)) {
                 return Err(format!("duplicate or colliding local import {local:?}"));
             }
-            if !matches!(
-                graph
-                    .resolve_export(specifier, original)
-                    .map_err(|e| e.to_string())?,
-                BoundaryExport::Owner(_)
-            ) {
-                return Err(format!("unsupported callable import {original:?}"));
-            }
+            graph
+                .resolve_export(specifier, original)
+                .map_err(|e| e.to_string())?;
         }
     }
     let lowering = TypeGraph::for_nominal_lowering(&graph);
     let resolved = resolver::resolve(&forms);
+    let callable_locals = named
+        .iter()
+        .flat_map(|(specifier, bindings)| {
+            bindings.iter().filter_map(|(original, local)| {
+                matches!(
+                    graph.resolve_export(specifier, original),
+                    Ok(BoundaryExport::Callable(_))
+                )
+                .then_some(local.as_str())
+            })
+        })
+        .collect::<Vec<_>>();
+    // Resolve the same source without import declarations. A reference that
+    // becomes unbound can only have come from the import. This preserves the
+    // resolver's existing rules for nested scopes and initializer visibility.
+    let is_import = |form: &SExpr| {
+        form.as_list()
+            .and_then(|p| p.first())
+            .and_then(SExpr::as_form_head)
+            == Some("import")
+    };
+    let without_imports = forms
+        .iter()
+        .filter(|f| !is_import(f))
+        .cloned()
+        .collect::<Vec<_>>();
+    let without_imports = resolver::resolve(&without_imports);
+    let mut imported_refs = std::collections::HashSet::new();
+    fn collect_refs(
+        full: &SExpr,
+        without: &SExpr,
+        names: &[&str],
+        direct_head: bool,
+        out: &mut std::collections::HashSet<(u32, u32)>,
+    ) -> Result<(), String> {
+        use crate::ast::sexpr::NameRes;
+        if full.name_res() == NameRes::BindingRef
+            && without.name_res() == NameRes::Unresolved
+            && full.as_atom().is_some_and(|name| names.contains(&name))
+        {
+            if !direct_head {
+                return Err("imported callable must remain a direct call".into());
+            }
+            let start = full.span().start;
+            out.insert((start.line, start.column));
+        }
+        if let (Some(a), Some(b)) = (full.as_list(), without.as_list()) {
+            for (index, (a, b)) in a.iter().zip(b).enumerate() {
+                collect_refs(a, b, names, index == 0, out)?;
+            }
+        }
+        Ok(())
+    }
+    for (full, without) in resolved
+        .iter()
+        .filter(|f| !is_import(f))
+        .zip(&without_imports)
+    {
+        collect_refs(full, without, &callable_locals, false, &mut imported_refs)?;
+    }
     let classified = classifier::classify_with_options(
         &resolved,
         classifier::ClassifierOptions {
@@ -198,7 +253,7 @@ pub fn analyze_resolved_consumer(
         true,
         None,
         false,
-        InterfaceMode::Resolved(&lowering, &graph),
+        InterfaceMode::Resolved(&lowering, &graph, Some(&imported_refs)),
     )
     .map_err(|e| e.to_string())
 }

@@ -454,6 +454,7 @@ enum InterfaceMode<'a> {
     Resolved(
         &'a crate::type_interfaces::TypeGraph,
         &'a crate::type_interfaces::versioned::InterfaceGraph,
+        Option<&'a HashSet<(u32, u32)>>,
     ),
     Producer,
 }
@@ -461,7 +462,7 @@ enum InterfaceMode<'a> {
 impl<'a> InterfaceMode<'a> {
     fn graph(self) -> Option<&'a crate::type_interfaces::TypeGraph> {
         match self {
-            Self::V1(graph) | Self::Resolved(graph, _) => Some(graph),
+            Self::V1(graph) | Self::Resolved(graph, ..) => Some(graph),
             Self::Ordinary | Self::Producer => None,
         }
     }
@@ -506,6 +507,14 @@ fn analyze_inner(
             &forms,
             &collected,
             &observations,
+            match mode {
+                InterfaceMode::Resolved(_, graph, _) => Some(graph),
+                _ => None,
+            },
+            match mode {
+                InterfaceMode::Resolved(_, _, refs) => refs,
+                _ => None,
+            },
         ));
     }
     let mut match_observations = observations.into_iter().peekable();
@@ -683,7 +692,7 @@ fn collect_analysis_inputs_with_graph(
             matches!(mode, InterfaceMode::Producer),
         ));
     }
-    if let InterfaceMode::Resolved(_, graph) = mode {
+    if let InterfaceMode::Resolved(_, graph, _) = mode {
         diagnostics.extend(local_types.install_resolved_generics(graph));
     }
 

@@ -73,8 +73,9 @@ defer the choice to a later use.
 An ordinary `func` supports runtime checks on concrete parameter and
 return types, `:pre`/`:post` contracts and multi-clause dispatch.
 For the generic form use a single synchronous top-level definition
-with fixed positional parameters and an explicit result. Keep it
-local to the module. Type parameters are erased during compilation.
+with fixed positional parameters and an explicit result. For imported
+helpers, use the source-backed route described below. Type parameters
+are erased during compilation.
 
 For exported `func` declarations included in native CLI TypeScript output,
 compiler-chosen labels describe `_` and anonymous destructured parameter slots.
@@ -83,6 +84,25 @@ bindings. The declarations describe supported default and rest inputs; runtime
 guards keep their existing source behavior. `_value` remains an ordinary name.
 
 **See also**: `01-core-idioms.md` ID-09
+
+### Verified imported helpers
+
+A fixed synchronous helper can return an imported applied owner. The
+resolved-module compiler checks its explicitly typed source body, including
+both branches of a total conditional. The supported leaves are parameter
+references and exact literals in qualified constructors. Calls to unchecked
+helpers, mutation, ambient reads and arbitrary control flow are outside this
+proof profile.
+
+Use direct calls with arguments whose types the compiler can establish.
+Native checking rejects arguments that depend solely on removable checks,
+even when compiling with assertions enabled.
+
+Import aliases and forwarding preserve the defining callable. Each call
+still checks its arguments and establishes its own type application. A
+callable declaration alone supplies no proof of the returned value. Follow
+`helper.lykn`, `shop.lykn` and `counter.lykn` in
+`examples/surface/imported-receipts` to see the actual call and match.
 
 ### Keep a callback's input and output related
 

@@ -11,8 +11,10 @@ use crate::ast::sexpr::SExpr;
 use crate::codegen::names::{emitted_identifier_key, to_js_identifier};
 use crate::emitter::dts::deno_types_for_interface;
 use crate::type_interfaces::Export;
-use crate::type_interfaces::versioned::{BoundaryExport, InterfaceGraph};
+use crate::type_interfaces::versioned::{BoundaryExport, CallableExport, InterfaceGraph};
 use crate::{binding, reader};
+
+mod helper;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClosureEdge {
@@ -73,6 +75,10 @@ struct NamedImport {
 #[derive(Debug)]
 enum SourceKind {
     Definition,
+    Helper {
+        imports: Vec<NamedImport>,
+        specifiers: Vec<String>,
+    },
     Forward {
         imports: Vec<NamedImport>,
         exports: Vec<String>,
@@ -105,6 +111,7 @@ fn source_kind(source: &str) -> Result<SourceKind, String> {
     {
         return Ok(SourceKind::Definition);
     }
+    let helper = heads.contains(&Some("func"));
     let mut imports = Vec::new();
     let mut exports = Vec::new();
     let mut specifiers = Vec::new();
@@ -158,6 +165,7 @@ fn source_kind(source: &str) -> Result<SourceKind, String> {
                     }
                 }
             }
+            Some("func") if helper => {}
             Some("exports") => {
                 if parts.len() < 2 {
                     return Err("empty exports".into());
@@ -176,12 +184,18 @@ fn source_kind(source: &str) -> Result<SourceKind, String> {
         }
     }
     for name in &exports {
-        if !imports.iter().any(|i| i.local == *name) {
+        if !helper && !imports.iter().any(|i| i.local == *name) {
             return Err(format!("export {name:?} is not an imported local"));
         }
     }
     if specifiers.is_empty() {
         return Err("forwarding unit requires a static dependency".into());
+    }
+    if helper {
+        return Ok(SourceKind::Helper {
+            imports,
+            specifiers,
+        });
     }
     Ok(SourceKind::Forward {
         imports,
@@ -194,6 +208,7 @@ fn source_kind(source: &str) -> Result<SourceKind, String> {
 pub fn producer_imports(source: &str) -> Result<Vec<String>, String> {
     match source_kind(source)? {
         SourceKind::Definition => Ok(Vec::new()),
+        SourceKind::Helper { specifiers, .. } => Ok(specifiers),
         SourceKind::Forward { specifiers, .. } => Ok(specifiers),
     }
 }
@@ -228,7 +243,7 @@ impl ProducerCompiler {
                         return Err(format!("module {id:?}: definition has undeclared edges"));
                     }
                 }
-                SourceKind::Forward { specifiers, .. } => {
+                SourceKind::Forward { specifiers, .. } | SourceKind::Helper { specifiers, .. } => {
                     if !matches!(unit.options.profile, Profile::Mutable) {
                         return Err(format!(
                             "module {id:?}: forwarding unit cannot select an owner"
@@ -259,6 +274,68 @@ impl ProducerCompiler {
         }
         // Resolve each named import through its immediate boundary. A cycle
         // in the module graph is valid when each binding reaches a definition.
+        let mut helpers = BTreeMap::new();
+        let no_helpers = BTreeMap::new();
+        for id in &reachable {
+            if let SourceKind::Helper { imports, .. } = &kinds[id] {
+                let unit = units[id];
+                let reached = reachable_ids(id, &units)?;
+                let mut modules = Vec::new();
+                for target in reached.iter().filter(|target| *target != id) {
+                    let product = match &kinds[target] {
+                        SourceKind::Definition => {
+                            let built = &definitions[target];
+                            ClosureProduct {
+                                module_id: target.clone(),
+                                javascript: built.javascript.clone(),
+                                declaration: built.declaration.clone(),
+                                wire: built.wire.clone(),
+                            }
+                        }
+                        SourceKind::Forward {
+                            imports,
+                            exports,
+                            specifiers,
+                        } => forward_product(
+                            target,
+                            imports,
+                            exports,
+                            specifiers,
+                            &BindingGraph {
+                                units: &units,
+                                kinds: &kinds,
+                                definitions: &definitions,
+                                helpers: &no_helpers,
+                            },
+                        )?,
+                        SourceKind::Helper { .. } => {
+                            return Err("helpers cannot import helpers".into());
+                        }
+                    };
+                    let wire: Value =
+                        serde_json::from_str(&product.wire).map_err(|e| e.to_string())?;
+                    modules.push(wire["modules"][0].clone());
+                }
+                modules.push(json!({"moduleId":id,"imports":unit.imports.iter().map(|e|
+                    json!({"specifier":e.specifier,"targetModuleId":e.target_module_id})).collect::<Vec<_>>(),
+                    "typeDefinitions":[],"callables":[],"exports":[]}));
+                let graph = InterfaceGraph::from_json(
+                    &json!({"schema":"lykn.type-interfaces",
+                    "version":2,"currentModuleId":id,"modules":modules})
+                    .to_string(),
+                )
+                .map_err(|e| e.to_string())?;
+                let product = helper::build(unit, imports, &graph)
+                    .map_err(|e| format!("module {id:?}: {e}"))?;
+                helpers.insert(id.clone(), product);
+            }
+        }
+        let graph = BindingGraph {
+            units: &units,
+            kinds: &kinds,
+            definitions: &definitions,
+            helpers: &helpers,
+        };
         let mut records = BTreeMap::new();
         for id in &reachable {
             let product = match &kinds[id] {
@@ -271,20 +348,13 @@ impl ProducerCompiler {
                         wire: built.wire.clone(),
                     }
                 }
+                SourceKind::Helper { .. } => helpers[id].product.clone(),
                 SourceKind::Forward {
                     imports,
                     exports,
                     specifiers,
-                } => forward_product(
-                    id,
-                    imports,
-                    exports,
-                    specifiers,
-                    &units,
-                    &kinds,
-                    &definitions,
-                )
-                .map_err(|e| format!("module {id:?}: {e}"))?,
+                } => forward_product(id, imports, exports, specifiers, &graph)
+                    .map_err(|e| format!("module {id:?}: {e}"))?,
             };
             records.insert(id.clone(), product);
         }
@@ -378,13 +448,25 @@ fn forwarded_export(name: &str, original: &Export, version: u8) -> Export {
 
 // Follow the actual named binding rather than the module dependency graph.
 // A module cycle can still have a unique, grounded definition.
+enum ResolvedBinding {
+    Owner(Export, u8),
+    Callable(CallableExport),
+}
+
+/// Borrowed source and validated products for one closure build. Resolution
+/// never consults another build or a public wire description as authority.
+struct BindingGraph<'a> {
+    units: &'a BTreeMap<String, &'a ClosureUnit>,
+    kinds: &'a BTreeMap<String, SourceKind>,
+    definitions: &'a BTreeMap<String, ProducerBuild>,
+    helpers: &'a BTreeMap<String, helper::HelperBuild>,
+}
+
 fn resolve_binding(
     id: &str,
     name: &str,
-    units: &BTreeMap<String, &ClosureUnit>,
-    kinds: &BTreeMap<String, SourceKind>,
-    definitions: &BTreeMap<String, ProducerBuild>,
-) -> Result<(Export, u8), String> {
+    graph: &BindingGraph<'_>,
+) -> Result<ResolvedBinding, String> {
     let mut id = id.to_string();
     let mut name = name.to_string();
     let mut seen = BTreeSet::new();
@@ -395,13 +477,14 @@ fn resolve_binding(
                 "ungrounded binding cycle at {id:?} export {name:?}"
             ));
         }
-        match kinds
+        match graph
+            .kinds
             .get(&id)
             .ok_or_else(|| format!("missing module {id:?}"))?
         {
             SourceKind::Definition => {
-                let graph =
-                    InterfaceGraph::from_json(&definitions[&id].wire).map_err(|e| e.to_string())?;
+                let graph = InterfaceGraph::from_json(&graph.definitions[&id].wire)
+                    .map_err(|e| e.to_string())?;
                 let BoundaryExport::Owner(export) = graph
                     .module_export(&id, &name)
                     .map_err(|e| format!("module {id:?} export {name:?}: {e}"))?
@@ -420,7 +503,23 @@ fn resolve_binding(
                 for alias in aliases.into_iter().rev() {
                     result = forwarded_export(&alias, &result, version);
                 }
-                return Ok((result, version));
+                return Ok(ResolvedBinding::Owner(result, version));
+            }
+            SourceKind::Helper { .. } => {
+                let product = graph
+                    .helpers
+                    .get(&id)
+                    .ok_or("helper dependency is not validated")?;
+                let mut export = product
+                    .exports
+                    .get(&emitted_identifier_key(&name))
+                    .cloned()
+                    .ok_or("missing helper export")?;
+                if let Some(alias) = aliases.first() {
+                    export.name = alias.clone();
+                    export.value_export = to_js_identifier(alias);
+                }
+                return Ok(ResolvedBinding::Callable(export));
             }
             SourceKind::Forward {
                 imports, exports, ..
@@ -433,7 +532,7 @@ fn resolve_binding(
                     .iter()
                     .find(|i| i.local == *exported)
                     .ok_or("missing forwarding binding")?;
-                let edge = units[&id]
+                let edge = graph.units[&id]
                     .imports
                     .iter()
                     .find(|e| e.specifier == import.specifier)
@@ -451,12 +550,10 @@ fn forward_product(
     imports: &[NamedImport],
     exports: &[String],
     specifiers: &[String],
-    units: &BTreeMap<String, &ClosureUnit>,
-    kinds: &BTreeMap<String, SourceKind>,
-    definitions: &BTreeMap<String, ProducerBuild>,
+    graph: &BindingGraph<'_>,
 ) -> Result<ClosureProduct, String> {
     let edge_target = |specifier: &str| -> Result<&str, String> {
-        units[id]
+        graph.units[id]
             .imports
             .iter()
             .find(|e| e.specifier == specifier)
@@ -481,17 +578,37 @@ fn forward_product(
     let mut resolved = BTreeMap::new();
     for import in imports {
         let target = edge_target(&import.specifier)?;
-        let (export, version) =
-            resolve_binding(target, &import.imported, units, kinds, definitions).map_err(|e| {
-                format!(
-                    "import {:?} from {:?}: {e}",
-                    import.imported, import.specifier
-                )
-            })?;
-        resolved.insert(import.local.clone(), (import, export, version));
+        let export = resolve_binding(target, &import.imported, graph).map_err(|e| {
+            format!(
+                "import {:?} from {:?}: {e}",
+                import.imported, import.specifier
+            )
+        })?;
+        resolved.insert(import.local.clone(), (import, export));
     }
     for name in exports {
-        let (import, original, version) = resolved.get(name).ok_or("missing forwarding binding")?;
+        let (import, binding) = resolved.get(name).ok_or("missing forwarding binding")?;
+        let ResolvedBinding::Owner(original, version) = binding else {
+            let ResolvedBinding::Callable(original) = binding else {
+                unreachable!()
+            };
+            let quoted = serde_json::to_string(&import.specifier).map_err(|e| e.to_string())?;
+            let local = to_js_identifier(name);
+            let names = if original.value_export == local {
+                local.clone()
+            } else {
+                format!("{} as {local}", original.value_export)
+            };
+            let statement = format!("export {{ {names} }} from {quoted};\n");
+            javascript.push_str(&statement);
+            declaration.push_str(&deno_types_for_interface(&import.specifier));
+            declaration.push_str(&statement);
+            wire_exports.push(
+                json!({"name":name,"callableRef":{"moduleId":original.callable_ref.module_id,
+                "declarationId":original.callable_ref.declaration_id},"valueExport":local}),
+            );
+            continue;
+        };
         let forwarded = forwarded_export(name, original, *version);
         let mut bindings = vec![
             (
@@ -555,6 +672,324 @@ mod tests {
     use crate::analysis::producer_verification::Assertions;
 
     const LEAF: &str = "(type (Receipt T) (Issued :T value) Pending) (exports (type Receipt))";
+    const HELPER: &str = r#"
+        (import "./receipt.js" (Receipt))
+        (func (issue T) :args (:boolean ready :T value) :returns (:Receipt :T)
+          :body (if ready (Receipt:Issued value) Receipt:Pending))
+        (exports issue)
+    "#;
+    const SHOP: &str = r#"(import "./helper.js" ((alias issue sell))) (exports sell)"#;
+
+    fn helper_fixture() -> ClosureInputs {
+        ClosureInputs {
+            current_module_id: "shop".into(),
+            units: vec![
+                unit("shop", SHOP, &[("./helper.js", "helper")], false),
+                unit("helper", HELPER, &[("./receipt.js", "receipt")], false),
+                unit("receipt", LEAF, &[], true),
+            ],
+        }
+    }
+
+    #[test]
+    fn verified_helper_calls_and_rejections() {
+        let compiler = ProducerCompiler::new();
+        let inputs = helper_fixture();
+        let build = compiler.build_closure(&inputs).expect("helper builds");
+        let graph = InterfaceGraph::from_json(&build.products()[0].wire).unwrap();
+        assert!(matches!(
+            graph.module_export("shop", "sell").unwrap(),
+            BoundaryExport::Callable(_)
+        ));
+        let consumer = r#"
+          (import "./receipt.js" (Receipt))
+          (import "./shop.js" ((alias sell issue)))
+          (bind ( :Receipt :string) r (issue true "hello"))
+          (match r ((Receipt:Issued value) value) (Receipt:Pending "pending"))
+        "#;
+        let edges = vec![
+            ClosureEdge {
+                specifier: "./receipt.js".into(),
+                target_module_id: "receipt".into(),
+            },
+            ClosureEdge {
+                specifier: "./shop.js".into(),
+                target_module_id: "shop".into(),
+            },
+        ];
+        let analyze = |source: &str| {
+            super::super::super::analyze_resolved_consumer(
+                &compiler,
+                source,
+                "consumer",
+                &edges,
+                std::slice::from_ref(&build),
+            )
+        };
+        analyze(consumer).expect("checked helper consumer");
+        analyze(&consumer.replace("(bind ( :Receipt :string) r", "(bind r"))
+            .expect("inferred helper result");
+        let direct = r#"
+          (import "./receipt.js" (Receipt))
+          (import "./shop.js" ((alias sell issue)))
+          (match (issue true "ok") ((Receipt:Issued value) value) (Receipt:Pending "pending"))
+        "#;
+        analyze(direct).expect("direct helper match");
+        assert!(analyze(&direct.replace("(Receipt:Pending \"pending\")", "")).is_err());
+        let shadow = format!("{consumer} (let (issue (fn (:number x) x)) (issue 3))");
+        analyze(&shadow).expect("lexical shadow is an ordinary call");
+        let shadow_bad = format!(
+            "{consumer} (let (issue (fn (:number x) x)) (bind ( :Receipt :string) forged (issue 3)))"
+        );
+        assert!(analyze(&shadow_bad).is_err());
+        let imports =
+            r#"(import "./receipt.js" (Receipt)) (import "./shop.js" ((alias sell issue)))"#;
+        for body in [
+            "(func foreign :args (:any value) :body (bind (:Receipt :number) r (issue true value)) r)",
+            "(func foreign :args (:any value) :body (bind :number amount value) (bind (:Receipt :number) r (issue true amount)) r)",
+            "(func foreign :args (:any ready) :body (issue ready 1))",
+            "(func foreign :args (:number value) :body (bind (:Receipt :number) r (issue true value)) r)",
+            "(func foreign :args (:boolean flag :number x) :body (bind (:Receipt :number) p (issue true (if flag x 1))) p)",
+            "(func foreign :args (:number x) :body (bind (:Receipt :number) p (issue true (do x))) p)",
+            "(func foreign :args (:boolean flag :number x) :body (bind :number n (if flag x 1)) (bind (:Receipt :number) p (issue true n)) p)",
+        ] {
+            assert!(analyze(&format!("{imports} {body}")).is_err(), "{body}");
+        }
+        assert!(analyze(&consumer.replace("\"hello\"", "42")).is_err());
+        assert!(analyze(&consumer.replace("(Receipt:Pending \"pending\")", "")).is_err());
+        assert!(analyze(&consumer.replace("(issue true", "(issue 1")).is_err());
+        let mut bad = inputs.clone();
+        bad.units[1].source = HELPER.replace("Receipt:Pending", "(Receipt:Issued 42)");
+        assert!(compiler.build_closure(&bad).is_err());
+        bad.units[1].source = HELPER.replace(":T value", ":T _");
+        assert!(compiler.build_closure(&bad).is_err());
+        bad.units[1].source = HELPER.replace(
+            "(if ready (Receipt:Issued value) Receipt:Pending)",
+            "(if true (Receipt:Issued value) (Receipt:Issued 42))",
+        );
+        assert!(compiler.build_closure(&bad).is_err());
+        bad = inputs.clone();
+        bad.units[1].options.assertions = Assertions::Stripped;
+        assert!(
+            compiler
+                .verify_closure(&build, &bad, build.products())
+                .is_err()
+        );
+        let mut products = build.products().to_vec();
+        products[1].javascript.push(' ');
+        assert!(compiler.verify_closure(&build, &inputs, &products).is_err());
+
+        let other = compiler
+            .build_closure(&ClosureInputs {
+                current_module_id: "other".into(),
+                units: vec![unit("other", LEAF, &[], true)],
+            })
+            .unwrap();
+        let other_edges = [
+            ClosureEdge {
+                specifier: "./other.js".into(),
+                target_module_id: "other".into(),
+            },
+            ClosureEdge {
+                specifier: "./shop.js".into(),
+                target_module_id: "shop".into(),
+            },
+        ];
+        assert!(
+            super::super::super::analyze_resolved_consumer(
+                &compiler,
+                r#"(import "./other.js" (Receipt)) (import "./shop.js" ((alias sell issue)))
+               (bind (:Receipt :string) r (issue true "hello"))"#,
+                "consumer",
+                &other_edges,
+                &[build, other],
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn mutable_helper_projection_and_invalidation() {
+        let compiler = ProducerCompiler::new();
+        let mut inputs = helper_fixture();
+        inputs.units[2].options.profile = Profile::Mutable;
+        let build = compiler.build_closure(&inputs).unwrap();
+        let edges = [
+            ClosureEdge {
+                specifier: "./receipt.js".into(),
+                target_module_id: "receipt".into(),
+            },
+            ClosureEdge {
+                specifier: "./shop.js".into(),
+                target_module_id: "shop".into(),
+            },
+        ];
+        let analyze = |body: &str| {
+            super::super::super::analyze_resolved_consumer(
+                &compiler,
+                &format!(
+                    r#"(import "./receipt.js" (Receipt)) (import "./shop.js" ((alias sell issue))) {body}"#
+                ),
+                "consumer",
+                &edges,
+                std::slice::from_ref(&build),
+            )
+        };
+        for bind in [
+            r#"(bind (:Receipt :string) value (issue true "paid"))"#,
+            r#"(bind value (issue true "paid"))"#,
+        ] {
+            let good = format!(
+                r#"{bind} (match value ((Receipt:Issued text) (bind :string result text) result) (Receipt:Pending "pending"))"#
+            );
+            let analyzed = analyze(&good).expect("checked projected string");
+            for stripped in [false, true] {
+                let kernel = crate::emitter::emit(&analyzed, stripped).unwrap();
+                assert!(!crate::codegen::emit_module_js(&kernel).unwrap().is_empty());
+            }
+            assert!(analyze(&good.replace(":string result", ":number result")).is_err());
+            let result = format!(
+                r#"{bind} (bind :string result (match value ((Receipt:Issued text) text) (Receipt:Pending "pending")))"#
+            );
+            analyze(&result).expect("typed match result");
+            assert!(
+                analyze(&result.replace("bind :string result", "bind :number result")).is_err()
+            );
+            for mutation in [
+                "(set! value:value 9)",
+                "(bind alias value) (set! alias:value 9)",
+            ] {
+                let stale = format!(
+                    r#"{bind} {mutation} (match value ((Receipt:Issued text) (bind :string result text) result) (Receipt:Pending "pending"))"#
+                );
+                assert!(analyze(&stale).is_err(), "{stale}");
+            }
+        }
+        analyze(r#"
+          (bind value (Receipt:Issued 7))
+          (let (value (issue true "paid")) (match value ((Receipt:Issued text) text) (Receipt:Pending "pending")))
+          (match value ((Receipt:Issued n) (bind :number result n) result) (Receipt:Pending 0))
+        "#).expect("inner helper lineage does not escape its scope");
+        for outer in [
+            "(bind value 0)",
+            "(bind value (issue true \"outer\"))",
+            "(let (value 0) value)",
+            "(let (value (issue true \"scoped\")) value)",
+        ] {
+            let body = format!(
+                r#"{outer} (bind :any incoming 9)
+                (console:log (match incoming
+                    (value (match value ((Receipt:Issued text) (bind :string result text) result) (_ "fallback")))))"#
+            );
+            analyze(&body).expect("unrelated match binding retains ordinary behavior");
+        }
+        for scoped in ["", "(let (value 0) value)"] {
+            let stale = format!(
+                r#"(bind value (issue true "outer")) {scoped}
+                (set! value:value 9)
+                (match value ((Receipt:Issued text) (bind :string result text) result) (Receipt:Pending "pending"))"#
+            );
+            assert!(analyze(&stale).is_err(), "{stale}");
+        }
+        for body in [
+            r#"(func inspect :args (:function issue) :body (bind (:Receipt :string) value (issue true "paid")) value)"#,
+            r#"(func inspect :args (:function issue) :body (bind (:Receipt :string) value (issue true "paid")) (match value ((Receipt:Issued text) (bind :string result text) result) (Receipt:Pending "pending")))"#,
+            r#"(func inspect :args (:function issue) :body (bind value (issue true "paid")) (match value ((Receipt:Issued text) (bind :string result text) result) (Receipt:Pending "pending")))"#,
+        ] {
+            assert!(analyze(body).is_err(), "{body}");
+        }
+    }
+
+    #[test]
+    fn helper_products_run_and_declare_in_both_modes() {
+        for producer_mode in [Assertions::Checked, Assertions::Stripped] {
+            let compiler = ProducerCompiler::new();
+            let mut inputs = helper_fixture();
+            for unit in &mut inputs.units {
+                unit.options.assertions = producer_mode;
+            }
+            let build = compiler.build_closure(&inputs).expect("build helper");
+            let dir = tempfile::tempdir().unwrap();
+            for (product, stem) in build.products().iter().zip(["shop", "helper", "receipt"]) {
+                std::fs::write(dir.path().join(format!("{stem}.js")), &product.javascript).unwrap();
+                std::fs::write(
+                    dir.path().join(format!("{stem}.d.ts")),
+                    &product.declaration,
+                )
+                .unwrap();
+            }
+            let source = r#"
+                (import "./receipt.js" (Receipt))
+                (import "./shop.js" ((alias sell issue)))
+                (bind (:Receipt :string) first (issue true "hello"))
+                (bind (:Receipt :number) second (issue false 42))
+                (match first ((Receipt:Issued value) value) (Receipt:Pending "pending"))
+                (match second ((Receipt:Issued value) value) (Receipt:Pending 0))
+            "#;
+            let edges = [
+                ClosureEdge {
+                    specifier: "./receipt.js".into(),
+                    target_module_id: "receipt".into(),
+                },
+                ClosureEdge {
+                    specifier: "./shop.js".into(),
+                    target_module_id: "shop".into(),
+                },
+            ];
+            let analyzed = super::super::super::analyze_resolved_consumer(
+                &compiler,
+                source,
+                "consumer",
+                &edges,
+                std::slice::from_ref(&build),
+            )
+            .expect("consumer checks");
+            for consumer_mode in [Assertions::Checked, Assertions::Stripped] {
+                let kernel =
+                    crate::emitter::emit(&analyzed, consumer_mode == Assertions::Stripped).unwrap();
+                let js = crate::codegen::emit_module_js(&kernel).unwrap();
+                assert!(js.contains("issue(true,") && js.contains("issue(false,"));
+                std::fs::write(dir.path().join("consumer.js"), js).unwrap();
+                std::fs::write(dir.path().join("runtime.ts"), r#"
+                    // @deno-types="./shop.d.ts"
+                    import { sell } from "./shop.js";
+                    // @deno-types="./helper.d.ts"
+                    import { issue } from "./helper.js";
+                    // @deno-types="./receipt.d.ts"
+                    import { Receipt } from "./receipt.js";
+                    import "./consumer.js";
+                    const s: Receipt<string> = sell(true, "hello");
+                    const n: Receipt<number> = issue(false, 42);
+                    if (s.tag !== "Issued" || s.value !== "hello" || n.tag !== "Pending") throw new Error("wrong outcome");
+                    if (sell !== issue || issue(false, "x") !== Receipt.Pending) throw new Error("wrong binding");
+                    // @ts-expect-error argument must agree with the result type
+                    const wrong: Receipt<number> = sell(true, "hello");
+                    // @ts-expect-error boolean required
+                    if (false) sell(1, "hello");
+                    void wrong;
+                "#).unwrap();
+                for command in ["check", "run"] {
+                    let output = std::process::Command::new("deno")
+                        .args([
+                            command,
+                            "--no-config",
+                            "--cached-only",
+                            "--no-remote",
+                            "--no-npm",
+                            "runtime.ts",
+                        ])
+                        .current_dir(dir.path())
+                        .output()
+                        .expect("Deno required");
+                    assert!(
+                        output.status.success(),
+                        "{command}: {}",
+                        String::from_utf8_lossy(&output.stderr)
+                    );
+                }
+            }
+        }
+    }
     const BILL: &str = r#"(import "./a.js" ((alias Receipt Bill))) (exports Bill)"#;
     const CATALOG: &str = r#"
         (import "./bill.js" ((alias Bill Through)))

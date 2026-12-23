@@ -52,6 +52,8 @@ pub(super) fn check(
     forms: &[SurfaceForm],
     collected: &CollectedAnalysisInputs,
     observations: &[MatchObservation],
+    graph: Option<&crate::type_interfaces::versioned::InterfaceGraph>,
+    imported_refs: Option<&std::collections::HashSet<(u32, u32)>>,
 ) -> Vec<Diagnostic> {
     let mut checker = Checker {
         forms,
@@ -81,7 +83,13 @@ pub(super) fn check(
         unvalidated_call_targets: std::collections::HashSet::new(),
         captured_payload_names: captured_payload_names(forms),
         guarded_number_payload: None,
+        imported_refs,
+        imported_names: std::collections::HashSet::new(),
+        helper_results: std::collections::HashSet::new(),
     };
+    if let Some(graph) = graph {
+        checker.install_imported_callables(graph);
+    }
     checker.collect_callable_signatures();
     checker.collect_unvalidated_ordinary_call_targets();
     for form in forms {
@@ -102,6 +110,9 @@ pub(super) fn check(
                         binding.type_ann.as_ref(),
                     );
                 }
+            }
+            SurfaceForm::Let { bindings, body, .. } if !checker.imported_names.is_empty() => {
+                checker.infer_let(bindings, body);
             }
             SurfaceForm::Let { .. } => {
                 // Local construction is intentionally a later checkpoint.
@@ -166,6 +177,11 @@ pub(super) fn check(
 }
 
 struct Checker<'a> {
+    /// Bindings descended from a helper call, including unproved shadowed
+    /// calls and invalidated results. Membership alone never supplies a type.
+    helper_results: std::collections::HashSet<String>,
+    imported_refs: Option<&'a std::collections::HashSet<(u32, u32)>>,
+    imported_names: std::collections::HashSet<String>,
     forms: &'a [SurfaceForm],
     local_types: &'a LocalTypes,
     lexical_owners: &'a LexicalOwners,
@@ -211,6 +227,7 @@ struct CallbackResultOrigin {
 #[derive(Clone)]
 struct FlowFacts {
     facts: std::collections::HashMap<String, TypeTerm>,
+    helper_results: std::collections::HashSet<String>,
     unproved: std::collections::HashSet<String>,
     trusted: std::collections::HashSet<String>,
     selected: std::collections::HashSet<String>,
@@ -224,6 +241,8 @@ impl FlowFacts {
         self.facts
             .retain(|name, term| other.facts.get(name) == Some(term));
         self.unproved.extend(other.unproved.iter().cloned());
+        self.helper_results
+            .extend(other.helper_results.iter().cloned());
         self.trusted.retain(|name| other.trusted.contains(name));
         self.selected.retain(|name| other.selected.contains(name));
         self.stale.extend(other.stale.iter().cloned());
@@ -580,9 +599,161 @@ fn collect_surface_deferred_calls(
 }
 
 impl Checker<'_> {
+    /// Install signatures only on the freshly rebuilt resolved route.
+    fn install_imported_callables(
+        &mut self,
+        graph: &crate::type_interfaces::versioned::InterfaceGraph,
+    ) {
+        use crate::type_interfaces::versioned::{BoundaryExport, CallableRef, Scope, Type};
+        fn convert(
+            ty: &Type,
+            callable: &CallableRef,
+            locals: &LocalTypes,
+            name: &str,
+        ) -> Option<TypeTerm> {
+            Some(match ty {
+                Type::Builtin(name) => TypeTerm::Builtin(BuiltinDtsType::parse(name)?),
+                Type::Param(key) if key.scope == Scope::Callable(callable.clone()) => {
+                    TypeTerm::CallableParameter {
+                        owner: name.into(),
+                        slot: key.id as usize,
+                    }
+                }
+                Type::Owner(owner, args) => {
+                    let declaration = locals.graph_owner(owner)?.declaration;
+                    if args.is_empty() {
+                        TypeTerm::Nominal(declaration)
+                    } else {
+                        TypeTerm::Application {
+                            owner: declaration,
+                            arguments: args
+                                .iter()
+                                .map(|arg| convert(arg, callable, locals, name))
+                                .collect::<Option<Vec<_>>>()?,
+                        }
+                    }
+                }
+                Type::Function(args, result) => TypeTerm::Function {
+                    arguments: args
+                        .iter()
+                        .map(|arg| convert(arg, callable, locals, name))
+                        .collect::<Option<Vec<_>>>()?,
+                    result: Box::new(convert(result, callable, locals, name)?),
+                },
+                _ => return None,
+            })
+        }
+        if self.imported_refs.is_none() {
+            return;
+        }
+        let raw = self
+            .forms
+            .iter()
+            .filter_map(|form| match form {
+                SurfaceForm::KernelPassthrough { raw, .. }
+                    if raw
+                        .as_list()
+                        .and_then(|p| p.first())
+                        .and_then(SExpr::as_form_head)
+                        == Some("import") =>
+                {
+                    Some(raw.clone())
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        let Ok(imports) = super::resolved_consumers::imports(&raw) else {
+            return;
+        };
+        for (specifier, bindings) in imports {
+            for (original, name) in bindings {
+                let Ok(BoundaryExport::Callable(export)) =
+                    graph.resolve_export(&specifier, &original)
+                else {
+                    continue;
+                };
+                let Some(callable) = graph.callable(&export.callable_ref) else {
+                    continue;
+                };
+                let Type::Function(args, result) = &callable.signature else {
+                    continue;
+                };
+                let arguments = args
+                    .iter()
+                    .map(|arg| convert(arg, &callable.callable_ref, self.local_types, &name))
+                    .collect::<Option<Vec<_>>>();
+                let returns = convert(result, &callable.callable_ref, self.local_types, &name);
+                let (Some(arguments), Some(returns)) = (arguments, returns) else {
+                    self.diagnostics.push(diagnostic(
+                        format!("unsupported imported callable signature for `{name}`"),
+                        Span::default(),
+                        None,
+                    ));
+                    continue;
+                };
+                self.imported_names.insert(name.clone());
+                self.generic_functions.insert(
+                    name.clone(),
+                    callable.parameters.iter().map(|p| p.name.clone()).collect(),
+                );
+                self.signatures.insert(
+                    name,
+                    CallableSignature {
+                        arguments: arguments.into_iter().map(Some).collect(),
+                        returns: Some(returns),
+                    },
+                );
+            }
+        }
+    }
+
+    fn checked_callable_reference(&self, head: &SExpr) -> bool {
+        let Some(name) = head.as_atom() else {
+            return false;
+        };
+        if !self.imported_names.contains(name) {
+            return true;
+        }
+        let start = head.span().start;
+        self.imported_refs
+            .is_some_and(|refs| refs.contains(&(start.line, start.column)))
+    }
+
+    /// Follow dependencies before using a contextual type as call evidence.
+    fn contains_unproved_source(&self, expr: &SExpr) -> bool {
+        if let Some(name) = expr.as_atom() {
+            return self.unproved_formals.contains(name)
+                || self.facts.get(name) == Some(&TypeTerm::Builtin(BuiltinDtsType::Any));
+        }
+        expr.as_list()
+            .is_some_and(|parts| parts.iter().any(|part| self.contains_unproved_source(part)))
+    }
+
+    fn contains_imported_call(&self, expr: &SExpr) -> bool {
+        let Some(parts) = expr.as_list() else {
+            return false;
+        };
+        parts.first().is_some_and(|head| {
+            head.as_atom()
+                .is_some_and(|name| self.imported_names.contains(name))
+                && self.checked_callable_reference(head)
+        }) || parts.iter().any(|part| self.contains_imported_call(part))
+    }
+
+    fn mentions_imported_call(&self, expr: &SExpr) -> bool {
+        let Some(parts) = expr.as_list() else {
+            return false;
+        };
+        parts
+            .first()
+            .and_then(SExpr::as_atom)
+            .is_some_and(|name| self.imported_names.contains(name))
+            || parts.iter().any(|part| self.mentions_imported_call(part))
+    }
     fn flow_facts(&self) -> FlowFacts {
         FlowFacts {
             facts: self.facts.clone(),
+            helper_results: self.helper_results.clone(),
             unproved: self.unproved_formals.clone(),
             trusted: self.trusted_formal_names.clone(),
             selected: self.selected_arm_bindings.clone(),
@@ -594,6 +765,7 @@ impl Checker<'_> {
 
     fn restore_flow_facts(&mut self, flow: FlowFacts) {
         self.facts = flow.facts;
+        self.helper_results = flow.helper_results;
         self.unproved_formals = flow.unproved;
         self.trusted_formal_names = flow.trusted;
         self.selected_arm_bindings = flow.selected;
@@ -1210,6 +1382,7 @@ impl Checker<'_> {
                 .cloned()
                 .expect("collected signature");
             self.facts.clear();
+            self.helper_results.clear();
             self.unproved_formals.clear();
             self.trusted_formal_names.clear();
             self.checking_callable = true;
@@ -1276,6 +1449,48 @@ impl Checker<'_> {
                 _ => {}
             }
             if let Some(values) = expr.as_list() {
+                if !checker.imported_names.is_empty()
+                    && let Some(SurfaceForm::Bind {
+                        name,
+                        value,
+                        type_ann,
+                        ..
+                    }) = crate::classifier::classify_nested_statement(expr)
+                {
+                    if checker.contains_imported_call(&value)
+                        || (type_ann
+                            .as_ref()
+                            .is_some_and(|ann| ann.application.is_some())
+                            && checker.mentions_imported_call(&value))
+                    {
+                        checker.check_initializer(&name, &value, type_ann.as_ref());
+                    } else {
+                        visit(checker, &value);
+                        if let Some(name) = name.as_atom() {
+                            let known = checker
+                                .literal_type(&value)
+                                .map(TypeTerm::Builtin)
+                                .or_else(|| {
+                                    value.as_atom().and_then(|n| checker.facts.get(n)).cloned()
+                                });
+                            let unproved = checker.contains_unproved_source(&value)
+                                || known.is_none()
+                                || known == Some(TypeTerm::Builtin(BuiltinDtsType::Any));
+                            checker.facts.remove(name);
+                            checker.helper_results.remove(name);
+                            if checker.mentions_imported_call(&value) {
+                                checker.helper_results.insert(name.to_owned());
+                            }
+                            checker.unproved_formals.remove(name);
+                            if unproved {
+                                checker.unproved_formals.insert(name.to_owned());
+                            } else if let Some(known) = known {
+                                checker.facts.insert(name.to_owned(), known);
+                            }
+                        }
+                    }
+                    return;
+                }
                 if matches!(
                     values.first().and_then(SExpr::as_form_head),
                     Some("quote" | "quasiquote" | "syntax-quote")
@@ -1284,10 +1499,13 @@ impl Checker<'_> {
                 }
                 if values.first().and_then(SExpr::as_form_head) == Some("do") {
                     let incoming = checker.facts.clone();
+                    let helper_results = checker.helper_results.clone();
+                    let unproved = checker.unproved_formals.clone();
                     for child in &values[1..] {
                         visit(checker, child);
-                        if let Some(SurfaceForm::Bind { name, .. }) =
-                            crate::classifier::classify_nested_statement(child)
+                        if checker.imported_names.is_empty()
+                            && let Some(SurfaceForm::Bind { name, .. }) =
+                                crate::classifier::classify_nested_statement(child)
                             && let Some(name) = name.as_atom()
                         {
                             checker
@@ -1296,15 +1514,20 @@ impl Checker<'_> {
                         }
                     }
                     checker.facts = incoming;
+                    checker.helper_results = helper_results;
+                    checker.unproved_formals = unproved;
                     return;
                 }
                 if let Some(SurfaceForm::Let { bindings, body, .. }) =
                     crate::classifier::classify_nested_statement(expr)
                 {
                     let incoming = checker.facts.clone();
+                    let helper_results = checker.helper_results.clone();
+                    let unproved = checker.unproved_formals.clone();
                     for binding in bindings {
                         visit(checker, &binding.value);
                         if let Some(name) = binding.name.as_atom() {
+                            checker.helper_results.remove(name);
                             checker
                                 .facts
                                 .insert(name.to_owned(), TypeTerm::Builtin(BuiltinDtsType::Any));
@@ -1314,6 +1537,20 @@ impl Checker<'_> {
                         visit(checker, &child);
                     }
                     checker.facts = incoming;
+                    checker.helper_results = helper_results;
+                    checker.unproved_formals = unproved;
+                    return;
+                }
+                if let Some(SurfaceForm::Match {
+                    target,
+                    clauses,
+                    span,
+                }) = crate::classifier::classify_nested_statement(expr)
+                    && target
+                        .as_atom()
+                        .is_some_and(|name| checker.helper_results.contains(name))
+                {
+                    checker.infer_match(&target, &clauses, span, None);
                     return;
                 }
                 if values.first().is_some_and(|head| {
@@ -1344,12 +1581,17 @@ impl Checker<'_> {
         for clauses in functions {
             for clause in clauses {
                 self.facts = self.function_slots.clone();
+                self.helper_results.clear();
+                self.unproved_formals.clear();
                 for parameter in clause.args.iter().flat_map(|shape| shape.typed_params()) {
                     self.facts.remove(&parameter.name);
                     let term = self
                         .resolve_annotation(&parameter.type_ann)
                         .unwrap_or(TypeTerm::Builtin(BuiltinDtsType::Any));
                     self.facts.insert(parameter.name.clone(), term);
+                    if !self.imported_names.is_empty() {
+                        self.unproved_formals.insert(parameter.name.clone());
+                    }
                 }
                 for expression in &clause.body {
                     visit(self, expression);
@@ -1357,12 +1599,14 @@ impl Checker<'_> {
             }
         }
         self.facts.clear();
+        self.unproved_formals.clear();
     }
 
     /// Inspect explicit exits in evaluation order, then restore the incoming
     /// facts for the normal-result pass. The two passes describe one execution.
     fn check_explicit_returns_without_effects(&mut self, expression: &SExpr, expected: &TypeTerm) {
         let facts = self.facts.clone();
+        let helper_results = self.helper_results.clone();
         let unproved = self.unproved_formals.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
@@ -1370,6 +1614,7 @@ impl Checker<'_> {
         let invalidations = self.invalidated_nested_paths.clone();
         self.check_explicit_returns_ordered(expression, expected);
         self.facts = facts;
+        self.helper_results = helper_results;
         self.unproved_formals = unproved;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
@@ -1642,6 +1887,12 @@ impl Checker<'_> {
         annotation: Option<&TypeAnnotation>,
     ) {
         let diagnostic_count = self.diagnostics.len();
+        let unproved_source =
+            !self.imported_names.is_empty() && self.contains_unproved_source(value);
+        let helper_source = self.mentions_imported_call(value)
+            || value
+                .as_atom()
+                .is_some_and(|name| self.helper_results.contains(name));
         let expected = annotation.and_then(|ann| self.resolve_annotation(ann));
         // A plain alias may retain the frozen outer slots without claiming
         // that the entire value still satisfies its original application.
@@ -1681,6 +1932,10 @@ impl Checker<'_> {
             Some(name) => name.to_string(),
             None => return,
         };
+        self.helper_results.remove(&name);
+        if helper_source {
+            self.helper_results.insert(name.clone());
+        }
         let crosses_opaque_call =
             self.has_opaque_call(value) && !self.is_effect_free_guarded_reconstruction(value);
         if crosses_opaque_call {
@@ -1718,6 +1973,9 @@ impl Checker<'_> {
             }
             self.unproved_formals.remove(&name);
             self.facts.insert(name.clone(), actual);
+            if unproved_source && !self.imported_names.is_empty() {
+                self.unproved_formals.insert(name.clone());
+            }
             if source_is_selected {
                 self.selected_arm_bindings.insert(name);
             }
@@ -1726,6 +1984,7 @@ impl Checker<'_> {
 
     fn infer_let(&mut self, bindings: &[crate::ast::surface::BindBinding], body: &[SExpr]) {
         let facts = self.facts.clone();
+        let helper_results = self.helper_results.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
         let sources = self.nested_binding_sources.clone();
@@ -1743,6 +2002,7 @@ impl Checker<'_> {
             }
         }
         self.facts = facts;
+        self.helper_results = helper_results;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
         self.nested_binding_sources = sources;
@@ -1954,12 +2214,14 @@ impl Checker<'_> {
     /// shadow incoming bindings even when the subject cannot be proved.
     fn check_unproved_match_arms(&mut self, clauses: &[MatchClause]) {
         let mut incoming = self.facts.clone();
+        let helper_results = self.helper_results.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
         let sources = self.nested_binding_sources.clone();
         let mut effectful = false;
         for clause in clauses {
             self.facts = incoming.clone();
+            self.helper_results = helper_results.clone();
             self.selected_arm_bindings = selected.clone();
             self.stale_selected_arm_bindings = stale.clone();
             self.nested_binding_sources = sources.clone();
@@ -1967,6 +2229,7 @@ impl Checker<'_> {
             pattern_bindings(&clause.pattern, &mut names);
             for name in names {
                 self.facts.remove(&name);
+                self.helper_results.remove(&name);
                 self.selected_arm_bindings.remove(&name);
                 self.stale_selected_arm_bindings.remove(&name);
                 self.nested_binding_sources.remove(&name);
@@ -1988,6 +2251,7 @@ impl Checker<'_> {
             }
         }
         self.facts = incoming;
+        self.helper_results = helper_results;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
         self.nested_binding_sources = sources;
@@ -1996,6 +2260,38 @@ impl Checker<'_> {
             self.selected_arm_bindings.clear();
             self.stale_selected_arm_bindings.clear();
         }
+    }
+
+    fn check_invalidated_helper_match_arms(&mut self, clauses: &[MatchClause]) {
+        let facts = self.facts.clone();
+        let helper_results = self.helper_results.clone();
+        let selected = self.selected_arm_bindings.clone();
+        let stale = self.stale_selected_arm_bindings.clone();
+        for clause in clauses {
+            self.facts = facts.clone();
+            self.helper_results = helper_results.clone();
+            self.selected_arm_bindings = selected.clone();
+            self.stale_selected_arm_bindings = stale.clone();
+            let mut names = Vec::new();
+            pattern_bindings(&clause.pattern, &mut names);
+            for name in names {
+                self.facts.remove(&name);
+                self.helper_results.remove(&name);
+                self.selected_arm_bindings.insert(name.clone());
+                self.helper_results.insert(name.clone());
+                self.stale_selected_arm_bindings.insert(name);
+            }
+            if let Some(guard) = &clause.guard {
+                self.check_expr(guard, None);
+            }
+            for expression in &clause.body {
+                self.check_expr(expression, None);
+            }
+        }
+        self.facts = facts;
+        self.helper_results = helper_results;
+        self.selected_arm_bindings = selected;
+        self.stale_selected_arm_bindings = stale;
     }
 
     fn infer_match(
@@ -2048,7 +2344,14 @@ impl Checker<'_> {
             &subject_term,
             Some(TypeTerm::Application { .. } | TypeTerm::Nominal(_))
         ) {
-            self.check_unproved_match_arms(clauses);
+            if target
+                .as_atom()
+                .is_some_and(|name| self.helper_results.contains(name))
+            {
+                self.check_invalidated_helper_match_arms(clauses);
+            } else {
+                self.check_unproved_match_arms(clauses);
+            }
             return None;
         }
         let downgraded_for_guard = self.observations.iter().any(|observation| {
@@ -2060,19 +2363,21 @@ impl Checker<'_> {
         });
         let applied_observation = if matches!(&subject_term, Some(TypeTerm::Application { .. }))
             && observed.is_none()
-            && target.as_atom().is_some_and(|name| {
-                !self.unproved_formals.contains(name)
-                    && self.facts.contains_key(name)
-                    && (downgraded_for_guard
-                        || self.nested_binding_sources.contains_key(name)
-                        || self
-                            .facts
-                            .get(name)
-                            .is_some_and(|term| self.is_frozen_owner_instance(term)))
-                    && !self
-                        .invalidated_nested_paths
-                        .contains(&(name.to_owned(), Vec::new()))
-            }) {
+            && (self.contains_imported_call(target)
+                || target.as_atom().is_some_and(|name| {
+                    !self.unproved_formals.contains(name)
+                        && self.facts.contains_key(name)
+                        && (downgraded_for_guard
+                            || self.nested_binding_sources.contains_key(name)
+                            || self.helper_results.contains(name)
+                            || self
+                                .facts
+                                .get(name)
+                                .is_some_and(|term| self.is_frozen_owner_instance(term)))
+                        && !self
+                            .invalidated_nested_paths
+                            .contains(&(name.to_owned(), Vec::new()))
+                })) {
             let Some(TypeTerm::Application { owner, .. }) = subject_term.as_ref() else {
                 self.check_unproved_match_arms(clauses);
                 return None;
@@ -2180,6 +2485,7 @@ impl Checker<'_> {
             return None;
         }
         let mut saved_facts = self.facts.clone();
+        let saved_helper_results = self.helper_results.clone();
         let saved_selected_arm_bindings = self.selected_arm_bindings.clone();
         let saved_stale_selected_arm_bindings = self.stale_selected_arm_bindings.clone();
         let saved_nested_binding_sources = self.nested_binding_sources.clone();
@@ -2208,6 +2514,7 @@ impl Checker<'_> {
             };
             if !admitted_pattern {
                 self.facts = saved_facts.clone();
+                self.helper_results = saved_helper_results.clone();
                 self.selected_arm_bindings = saved_selected_arm_bindings.clone();
                 self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
                 self.nested_binding_sources = saved_nested_binding_sources.clone();
@@ -2233,6 +2540,7 @@ impl Checker<'_> {
                 continue;
             }
             self.facts = saved_facts.clone();
+            self.helper_results = saved_helper_results.clone();
             self.selected_arm_bindings = saved_selected_arm_bindings.clone();
             self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
             self.nested_binding_sources = saved_nested_binding_sources.clone();
@@ -2244,6 +2552,7 @@ impl Checker<'_> {
             pattern_bindings(&clause.pattern, &mut names);
             for name in names {
                 self.facts.remove(&name);
+                self.helper_results.remove(&name);
                 self.selected_arm_bindings.remove(&name);
                 self.stale_selected_arm_bindings.remove(&name);
                 self.nested_binding_sources.remove(&name);
@@ -2337,6 +2646,7 @@ impl Checker<'_> {
         }
         self.invalidated_nested_paths = exit_invalidations;
         self.facts = saved_facts;
+        self.helper_results = saved_helper_results;
         self.selected_arm_bindings = saved_selected_arm_bindings;
         self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings;
         self.nested_binding_sources = saved_nested_binding_sources;
@@ -2432,6 +2742,7 @@ impl Checker<'_> {
             names.push(parameter.name.clone());
         }
         let saved_facts = self.facts.clone();
+        let saved_helper_results = self.helper_results.clone();
         let saved_unproved = self.unproved_formals.clone();
         let saved_trusted = self.trusted_formal_names.clone();
         let saved_selected = self.selected_arm_bindings.clone();
@@ -2445,6 +2756,7 @@ impl Checker<'_> {
         self.clear_facts_preserving_frozen();
         for (name, term) in names.iter().zip(&arguments) {
             self.facts.insert(name.clone(), term.clone());
+            self.helper_results.remove(name);
             self.unproved_formals.remove(name);
             self.trusted_formal_names.insert(name.clone());
             self.selected_arm_bindings.remove(name);
@@ -2475,6 +2787,7 @@ impl Checker<'_> {
             }
         }
         self.facts = saved_facts;
+        self.helper_results = saved_helper_results;
         self.unproved_formals = saved_unproved;
         self.trusted_formal_names = saved_trusted;
         self.selected_arm_bindings = saved_selected;
@@ -2732,6 +3045,17 @@ impl Checker<'_> {
         let mut named_callbacks = Vec::new();
         let mut earlier_mutable = Vec::new();
         for (index, (actual, formal)) in actuals.iter().zip(&signature.arguments).enumerate() {
+            if self.imported_names.contains(name) && self.contains_unproved_source(actual) {
+                self.diagnostics.push(diagnostic(
+                    format!(
+                        "argument {} to `{name}` has no checked type evidence",
+                        index + 1
+                    ),
+                    actual.span(),
+                    None,
+                ));
+                return None;
+            }
             if self.has_opaque_call(actual) {
                 for previous in &earlier_mutable {
                     self.diagnostics.push(diagnostic(
@@ -2901,6 +3225,19 @@ impl Checker<'_> {
                 self.clear_invalidated_facts_after(actual);
             }
             match actual_type {
+                Some(TypeTerm::Builtin(BuiltinDtsType::Any))
+                    if self.imported_names.contains(name) =>
+                {
+                    self.diagnostics.push(diagnostic(
+                        format!(
+                            "argument {} to `{name}` has no checked type evidence",
+                            index + 1
+                        ),
+                        actual.span(),
+                        None,
+                    ));
+                    return None;
+                }
                 Some(actual_type)
                     if self.is_complete(&actual_type)
                         || matches!(actual_type, TypeTerm::PartialApplication { .. })
@@ -3073,7 +3410,7 @@ impl Checker<'_> {
             }
             return;
         };
-        if self.generic_functions.contains_key(name) {
+        if self.generic_functions.contains_key(name) && self.checked_callable_reference(head) {
             self.infer_generic_call(name, actuals, None, span);
             return;
         }
@@ -3101,6 +3438,12 @@ impl Checker<'_> {
                         None,
                     ));
                 }
+            }
+            return;
+        }
+        if !self.checked_callable_reference(head) {
+            for actual in actuals {
+                self.check_expr(actual, None);
             }
             return;
         }
@@ -3256,6 +3599,7 @@ impl Checker<'_> {
             && head.name_res() == NameRes::BindingRef
             && let Some(name) = head.as_atom()
             && self.generic_functions.contains_key(name)
+            && self.checked_callable_reference(head)
         {
             return self.infer_generic_call(name, &values[1..], expected, expr.span());
         }
@@ -3273,6 +3617,7 @@ impl Checker<'_> {
         if let Some(values) = expr.as_list()
             && let Some(head) = values.first()
             && head.name_res() == NameRes::BindingRef
+            && self.checked_callable_reference(head)
             && (self
                 .signatures
                 .contains_key(head.as_atom().unwrap_or_default())
@@ -3329,13 +3674,28 @@ impl Checker<'_> {
             return self.check_expected(term, expected, expr.span());
         }
         if let Some(name) = expr.as_atom() {
+            if self.stale_selected_arm_bindings.contains(name)
+                && self.helper_results.contains(name)
+                && expected
+                    .is_some_and(|term| !matches!(term, TypeTerm::Builtin(BuiltinDtsType::Any)))
+            {
+                self.diagnostics.push(diagnostic(
+                    format!("selected match value `{name}` has no checked type evidence"),
+                    expr.span(),
+                    None,
+                ));
+                return None;
+            }
             if let Some(term) = self.facts.get(name).cloned() {
                 if self.binding_has_stale_referents(expr) {
                     return None;
                 }
                 return self.check_expected(term, expected, expr.span());
             }
-            if self.generic_functions.contains_key(name) && expr.name_res() == NameRes::BindingRef {
+            if self.generic_functions.contains_key(name)
+                && expr.name_res() == NameRes::BindingRef
+                && self.checked_callable_reference(expr)
+            {
                 let signature = self.signatures.get(name)?.clone();
                 let Some(TypeTerm::Function { arguments, result }) = expected else {
                     self.diagnostics.push(diagnostic(format!("parametric function `{name}` cannot escape without an exact function type"), expr.span(), None));

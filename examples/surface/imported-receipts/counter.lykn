@@ -1,0 +1,17 @@
+(import "./receipt.js" (Receipt))
+(import "./shop.js" (sell))
+
+(bind paid (sell true "paid"))
+(bind waiting (sell false 42))
+
+(bind message
+  (match paid
+    ((Receipt:Issued text) text)
+    (Receipt:Pending "pending")))
+
+(bind total
+  (match waiting
+    ((Receipt:Issued amount) amount)
+    (Receipt:Pending 0)))
+
+(console:log message total)

@@ -1,0 +1,8 @@
+(import "./receipt.js" (Receipt))
+
+(func (issue T)
+  :args (:boolean ready :T value)
+  :returns (:Receipt :T)
+  :body (if ready (Receipt:Issued value) Receipt:Pending))
+
+(exports issue)
