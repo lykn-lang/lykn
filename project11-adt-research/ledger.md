@@ -1,5 +1,8 @@
 # Project11 verification ledger
 
+2026-12-22 v1.46. [C2 accepted privately](arc05-parametric-callables-and-modules/ledger.md)
+at `5ddf0e40` with Book `b89c3c2`. AD-08 remains open for PG-03/04/06/07.
+
 2026-12-22 v1.45. [C1 and Arc04 promoted](../project03-language-evolution/arc16-local-parametric-callables/artifacts/promotion-receipt.md). Higher-order checking remains open under AD-08.
 
 2026-12-22 v1.44. [C1 accepted privately](arc05-parametric-callables-and-modules/ledger.md)

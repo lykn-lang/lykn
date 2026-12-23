@@ -1,7 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-22. [Arc16](arc16-local-parametric-callables/closing-report.md) passes
+locally on `5ddf0e40` with Book `b89c3c2`. C2 integration is separate.
+
 2026-12-22. [C1 promoted](arc16-local-parametric-callables/artifacts/promotion-receipt.md).
-Both workflows passed. [C2](arc16-local-parametric-callables/slice02-higher-order-calls/ledger.md) is open.
+Both workflows passed. [C2](arc16-local-parametric-callables/slice02-higher-order-calls/ledger.md) opened on the promoted pair.
 
 2026-12-22. [Correction 01](../project11-adt-research/arc04-local-parametric-adts/artifacts/acceptance/candidate.md)
 at `7afe1df8` clears the Project11 local gate privately.

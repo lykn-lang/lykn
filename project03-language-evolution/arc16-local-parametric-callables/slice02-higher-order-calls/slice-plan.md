@@ -2,12 +2,16 @@
 project: project03-language-evolution
 arc: arc16-local-parametric-callables
 slice: slice02-higher-order-calls
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
 # C2 · type a transformation through the callback
+
+[Private acceptance](closing-report.md) follows [correction 01](cc-prompt-iteration01.md),
+[correction 02](cc-prompt-iteration02.md), [correction 03](cc-prompt-iteration03.md),
+[correction 04](cc-prompt-iteration04.md) and [correction 05](cc-prompt-iteration05.md).
 
 [Green integration](../artifacts/promotion-receipt.md) clears entry.
 Use [Project11's decision](../../../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md),

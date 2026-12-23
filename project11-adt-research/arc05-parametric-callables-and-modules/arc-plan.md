@@ -2,13 +2,18 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: active
-version: "0.6"
+version: "0.7"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # Parametric callables and module interfaces
+
+[Local component accepted](ledger.md). C2 awaits integration. The next
+interface work is separate from these two local increments.
+
+## Prior assignments
 
 **S02 assignment.** [C2](../../project03-language-evolution/arc16-local-parametric-callables/slice02-higher-order-calls/slice-plan.md) follows the promoted C1 pair. Retain module obligations separately.
 
@@ -88,6 +93,10 @@ Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
 boundary. Cover the first callable change when S01 ships.
 
 ## Version history
+
+- 2026-12-22 v0.7 — Accept the private C2 handoff.
+- 2026-12-22 v0.6 — Record C1 promotion and start S02.
+- 2026-12-22 v0.5 — Accept the C1 private pair.
 
 - 2026-12-22 v0.4 — Start S01 after corrected private local acceptance.
 

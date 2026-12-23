@@ -1,12 +1,15 @@
 ---
 project: project03-language-evolution
 arc: arc16-local-parametric-callables
-status: active
-version: "0.3"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
 # Local parametric callables
+
+[Composition accepted privately](closing-report.md) at `5ddf0e40` with Book
+`b89c3c2`. The C1 and C2 publication states differ. See [ledger](ledger.md).
 
 **2026-12-22 · integration assignment.** After [private C1 acceptance](slice01-rank-one-definitions/closing-report.md)
 the Operator authorized fast-forwarding, validating and pushing exactly

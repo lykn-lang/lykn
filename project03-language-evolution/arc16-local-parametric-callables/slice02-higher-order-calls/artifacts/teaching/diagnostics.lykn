@@ -1,0 +1,4 @@
+(bind observations (JSON:parse (Deno:read-text-file-sync (get Deno:args 0))))
+(for-of item observations
+  (if (and (!= item:compile:code 0) (or (= item:route "check") (= item:route "public")))
+    (console:log item:name item:route (get (item:compile:err:split "\n") 0))))

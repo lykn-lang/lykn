@@ -3,7 +3,7 @@
 **2026-12-22.** [Project11 accepts local ADTs](../../project11-adt-research/arc04-local-parametric-adts/closing-report.md)
 on the private correction `7afe1df8`. [Arc16 S01](../arc16-local-parametric-callables/slice01-rank-one-definitions/slice-plan.md)
 delivers [local definitions and direct calls](../arc16-local-parametric-callables/slice01-rank-one-definitions/closing-report.md)
-at [promoted compiler `4c124abf` and Book `9472482`](../arc16-local-parametric-callables/artifacts/promotion-receipt.md). [C2](../arc16-local-parametric-callables/slice02-higher-order-calls/slice-plan.md) is open.
+at [promoted compiler `4c124abf` and Book `9472482`](../arc16-local-parametric-callables/artifacts/promotion-receipt.md). [C2](../arc16-local-parametric-callables/slice02-higher-order-calls/slice-plan.md) passed [private composition](../arc16-local-parametric-callables/closing-report.md).
 
 **Accepted scopes · 2026-12-20 · L0–L2 promoted 2026-12-21.** Project03 owns
 compiler and build work. Project11 owns the [language contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
