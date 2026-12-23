@@ -1,0 +1,52 @@
+;; A scale reports a weight in grams or a numeric fault code.
+;; Run with lykn run examples/surface/result-pipeline.lykn.
+(type (Result T E) (Ok :T value) (Err :E error))
+
+(func (map-error A E F)
+  :args ((:Result :A :E) result (:function (:E) :F) convert)
+  :returns (:Result :A :F)
+  :body
+  (match result
+    ((Result:Ok value) (Result:Ok value))
+    ((Result:Err problem) (Result:Err (convert problem)))))
+
+(func (and-then-result A B E)
+  :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (next value))
+    ((Result:Err problem) (Result:Err problem))))
+
+(func (map-result A B E)
+  :args ((:Result :A :E) result (:function (:A) :B) transform)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (Result:Ok (transform value)))
+    ((Result:Err problem) (Result:Err problem))))
+
+(func (fold-result A E R)
+  :args ((:Result :A :E) result (:function (:A) :R) on-ok (:function (:E) :R) on-err)
+  :returns :R
+  :body
+  (match result
+    ((Result:Ok value) (on-ok value))
+    ((Result:Err problem) (on-err problem))))
+
+;; Try (Result:Err 7) or (Result:Ok -1) in place of (Result:Ok 42).
+(bind (:Result :number :number) reading (Result:Ok 42))
+
+(bind :string label
+  (-> reading
+    (map-error (fn (:number code) (template "scale fault " code)))
+    (and-then-result
+      (fn (:number grams)
+        (if (< grams 0)
+          (Result:Err "negative weight")
+          (Result:Ok grams))))
+    (map-result (fn (:number grams) (template grams " g")))
+    (fold-result (fn (:string text) text)
+                 (fn (:string problem) (template "error: " problem)))))
+
+(console:log label)

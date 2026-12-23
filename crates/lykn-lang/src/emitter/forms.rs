@@ -3950,48 +3950,13 @@ fn apply_threading_step(
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
 ) -> SExpr {
-    match step {
-        ThreadingStep::Bare(expr) => {
-            if let SExpr::Keyword { value, .. } = expr {
-                // Bare keyword: method call on acc — :method → (. acc method)
-                list(vec![atom("."), acc, atom(value)])
-            } else {
-                list(vec![emit_expr(expr, ctx, registry), acc])
-            }
-        }
-        ThreadingStep::Call(exprs) => {
-            if exprs.is_empty() {
-                return acc;
-            }
-            // Check for keyword-headed step: (:method args...) → (. acc method args...)
-            if let SExpr::Keyword { value, .. } = &exprs[0] {
-                let rest: Vec<SExpr> = exprs[1..]
-                    .iter()
-                    .map(|e| emit_expr(e, ctx, registry))
-                    .collect();
-                let mut items = vec![atom("."), acc, atom(value)];
-                items.extend(rest);
-                return list(items);
-            }
-            let func = emit_expr(&exprs[0], ctx, registry);
-            let rest: Vec<SExpr> = exprs[1..]
-                .iter()
-                .map(|e| emit_expr(e, ctx, registry))
-                .collect();
-            if first {
-                // Thread-first: acc goes after func, before rest
-                let mut items = vec![func, acc];
-                items.extend(rest);
-                list(items)
-            } else {
-                // Thread-last: acc goes at the end
-                let mut items = vec![func];
-                items.extend(rest);
-                items.push(acc);
-                list(items)
-            }
-        }
-    }
+    step.apply_to(
+        acc,
+        first,
+        |expr| emit_expr(expr, ctx, registry),
+        atom,
+        Some(Span::default()),
+    )
 }
 
 fn emit_thread_first(
@@ -9335,6 +9300,45 @@ mod tests {
     }
 
     // --- ThreadFirst ---
+
+    #[test]
+    fn checked_threads_preserve_call_order_and_receiver_placement() {
+        use crate::ast::surface::thread_application;
+        use crate::reader::source_loc::SourceLoc;
+
+        let location = SourceLoc { line: 2, column: 7 };
+        let site = Span::new(location, location);
+        let head = SExpr::atom("transform", site);
+        let steps = [
+            ThreadingStep::Bare(atom("read")),
+            ThreadingStep::Call(Vec::new()),
+            ThreadingStep::Call(vec![head.clone(), atom("callback")]),
+        ];
+        let input = atom("device");
+        let read = list(vec![atom("read"), input.clone()]);
+        for first in [true, false] {
+            let projected = thread_application(&input, &steps, first);
+            let expected = if first {
+                vec![head.clone(), read.clone(), atom("callback")]
+            } else {
+                vec![head.clone(), atom("callback"), read.clone()]
+            };
+            assert_eq!(projected.as_list(), Some(expected.as_slice()));
+            assert_eq!(projected.span(), site);
+
+            let method = SExpr::Keyword {
+                value: "slice".into(),
+                span: site,
+                annotation_occurrence: None,
+            };
+            let method_call = ThreadingStep::Call(vec![method, num(1.0)]);
+            let receiver = thread_application(&input, &[method_call], first);
+            assert_eq!(
+                receiver.as_list(),
+                Some([atom("."), input.clone(), atom("slice"), num(1.0)].as_slice())
+            );
+        }
+    }
 
     #[test]
     fn test_emit_thread_first_bare() {

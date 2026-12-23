@@ -280,6 +280,60 @@ pub enum ThreadingStep {
     Call(Vec<SExpr>),
 }
 
+impl ThreadingStep {
+    /// Insert the accumulated value once. The source checker keeps original
+    /// occurrences, while the emitter lowers only the newly introduced operands.
+    pub(crate) fn apply_to(
+        &self,
+        acc: SExpr,
+        first: bool,
+        mut operand: impl FnMut(&SExpr) -> SExpr,
+        symbol: impl Fn(&str) -> SExpr,
+        span: Option<Span>,
+    ) -> SExpr {
+        let (head, args) = match self {
+            Self::Bare(head) => (head, &[][..]),
+            Self::Call(items) => match items.split_first() {
+                Some(parts) => parts,
+                None => return acc,
+            },
+        };
+        let mut values = Vec::with_capacity(args.len() + 3);
+        if let SExpr::Keyword { value, .. } = head {
+            // A keyword always invokes a method on the accumulated receiver.
+            values.extend([symbol("."), acc, symbol(value)]);
+            values.extend(args.iter().map(operand));
+        } else {
+            values.push(operand(head));
+            if first {
+                values.push(acc);
+                values.extend(args.iter().map(operand));
+            } else {
+                values.extend(args.iter().map(operand));
+                values.push(acc);
+            }
+        }
+        SExpr::List {
+            values,
+            span: span.unwrap_or_else(|| head.span()),
+        }
+    }
+}
+
+/// Reconstruct the actual calls for ordinary (non-short-circuiting) threads.
+/// A step by itself omits an argument and is not a standalone call.
+pub(crate) fn thread_application(initial: &SExpr, steps: &[ThreadingStep], first: bool) -> SExpr {
+    steps.iter().fold(initial.clone(), |acc, step| {
+        step.apply_to(
+            acc,
+            first,
+            SExpr::clone,
+            |s| SExpr::atom(s, Span::default()),
+            None,
+        )
+    })
+}
+
 /// A classified class member whose body expressions have been run through the
 /// surface pipeline.
 #[derive(Debug, Clone, PartialEq)]

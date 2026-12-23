@@ -84,6 +84,43 @@ guards keep their existing source behavior. `_value` remains an ordinary name.
 
 **See also**: `01-core-idioms.md` ID-09
 
+### Keep a callback's input and output related
+
+Use a function type in the parameter list when the result depends on
+what the callback returns. A bare `:function` cannot express this.
+
+```lykn
+(type (Result T E) (Ok :T value) (Err :E error))
+
+(func (map-result A B E)
+  :args ((:Result :A :E) result
+         (:function (:A) :B) transform)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (Result:Ok (transform value)))
+    ((Result:Err problem) (Result:Err problem))))
+
+(bind (:Result :number :string) reading (Result:Err "offline"))
+(bind (:Result :string :string) label
+  (-> reading
+    (map-result (fn (:number grams) (template grams " g")))))
+
+(console:log
+  (match label
+    ((Result:Ok text) text)
+    ((Result:Err problem) problem)))
+```
+
+The callback changes the success type from number to string.
+The error stays a string. The compiler checks the input against
+`A` even when the result is an error and the callback never runs.
+Keep each handler's effects in its own arm. A callback signature
+doesn't guarantee purity or validate data supplied by JavaScript.
+
+See [the complete pipeline](../../examples/surface/result-pipeline.lykn)
+for explicit error conversion, sequencing and a fold to a common result.
+
 ### Function-tail try and settled results
 
 Function result tails may use `try`: the selected try/catch branch's final

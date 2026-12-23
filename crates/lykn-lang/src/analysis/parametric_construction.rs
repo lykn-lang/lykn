@@ -138,7 +138,20 @@ pub(super) fn check(
                 checker.infer_match(target, clauses, *span, None);
                 checker.facts.clear();
             }
-            SurfaceForm::Type { .. } => {}
+            SurfaceForm::ThreadFirst { initial, steps, .. }
+            | SurfaceForm::ThreadLast { initial, steps, .. } => {
+                let first = matches!(form, SurfaceForm::ThreadFirst { .. });
+                let expression = crate::ast::surface::thread_application(initial, steps, first);
+                checker.check_expr(&expression, None);
+                if checker.has_opaque_call(&expression) {
+                    checker.clear_invalidated_facts_after(&expression);
+                }
+            }
+            SurfaceForm::Type { .. }
+            | SurfaceForm::Func { .. }
+            | SurfaceForm::GenericFunc { .. } => {
+                // Declaring a function does not execute its body.
+            }
             _ => {
                 // Callable and nested control-flow boundaries are handled by
                 // later L2 checkpoints. Keep their own source intact here.
@@ -1147,7 +1160,12 @@ impl Checker<'_> {
                     (shape, expected)
                 {
                     self.facts.insert(parameter.name.clone(), expected.clone());
-                    if !self.trusted_formals.contains(&(name.clone(), index)) {
+                    // A local generic body is checked for every rigid instance.
+                    // Its direct callers and instantiated callback uses are
+                    // checked at their respective boundaries.
+                    if !self.generic_functions.contains_key(&name)
+                        && !self.trusted_formals.contains(&(name.clone(), index))
+                    {
                         self.unproved_formals.insert(parameter.name.clone());
                     } else {
                         self.trusted_formal_names.insert(parameter.name.clone());
@@ -1156,7 +1174,7 @@ impl Checker<'_> {
             }
             for (index, expression) in clause.body.iter().enumerate() {
                 if let Some(expected) = signature.returns.as_ref() {
-                    self.check_explicit_returns_ordered(expression, expected);
+                    self.check_explicit_returns_without_effects(expression, expected);
                     if index + 1 == clause.body.len()
                         && !is_return_expression(expression)
                         && normal_outcome(expression)
@@ -1180,6 +1198,23 @@ impl Checker<'_> {
 
     fn check_stored_function_uses(&mut self) {
         fn visit(checker: &mut Checker<'_>, expr: &SExpr) {
+            match crate::classifier::classify_nested_statement(expr) {
+                Some(SurfaceForm::ThreadFirst { initial, steps, .. }) => {
+                    visit(
+                        checker,
+                        &crate::ast::surface::thread_application(&initial, &steps, true),
+                    );
+                    return;
+                }
+                Some(SurfaceForm::ThreadLast { initial, steps, .. }) => {
+                    visit(
+                        checker,
+                        &crate::ast::surface::thread_application(&initial, &steps, false),
+                    );
+                    return;
+                }
+                _ => {}
+            }
             if let Some(values) = expr.as_list() {
                 if matches!(
                     values.first().and_then(SExpr::as_form_head),
@@ -1264,9 +1299,33 @@ impl Checker<'_> {
         self.facts.clear();
     }
 
+    /// Inspect explicit exits in evaluation order, then restore the incoming
+    /// facts for the normal-result pass. The two passes describe one execution.
+    fn check_explicit_returns_without_effects(&mut self, expression: &SExpr, expected: &TypeTerm) {
+        let facts = self.facts.clone();
+        let unproved = self.unproved_formals.clone();
+        let selected = self.selected_arm_bindings.clone();
+        let stale = self.stale_selected_arm_bindings.clone();
+        let sources = self.nested_binding_sources.clone();
+        let invalidations = self.invalidated_nested_paths.clone();
+        self.check_explicit_returns_ordered(expression, expected);
+        self.facts = facts;
+        self.unproved_formals = unproved;
+        self.selected_arm_bindings = selected;
+        self.stale_selected_arm_bindings = stale;
+        self.nested_binding_sources = sources;
+        self.invalidated_nested_paths = invalidations;
+    }
+
     fn check_explicit_returns_ordered(&mut self, expression: &SExpr, expected: &TypeTerm) {
         match expression {
             SExpr::List { values, .. } => {
+                if matches!(
+                    values.first().and_then(SExpr::as_form_head),
+                    Some("fn" | "lambda" | "genfn")
+                ) {
+                    return;
+                }
                 if is_return_expression(expression) {
                     if let Some(value) = values.get(1) {
                         self.check_expected_return(value, expected);
@@ -2157,6 +2216,201 @@ impl Checker<'_> {
         })
     }
 
+    /// Check a monomorphic closure in its own scope. Its body is checked now,
+    /// but its effects occur only when the closure is called.
+    fn infer_inline_function(
+        &mut self,
+        params: &[crate::ast::surface::ParamShape],
+        body: &[SExpr],
+        expected: Option<&TypeTerm>,
+        result_override: Option<&TypeTerm>,
+        span: Span,
+    ) -> Option<TypeTerm> {
+        let expected_function = match expected {
+            Some(TypeTerm::Function { arguments, result }) => Some((arguments, result.as_ref())),
+            Some(TypeTerm::Builtin(BuiltinDtsType::Any)) | None => None,
+            Some(other) => {
+                self.diagnostics.push(diagnostic(
+                    format!("function does not match expected {}", self.term_name(other)),
+                    span,
+                    None,
+                ));
+                return None;
+            }
+        };
+        if expected_function.is_some_and(|(arguments, _)| arguments.len() != params.len()) {
+            self.diagnostics.push(diagnostic(
+                "callback has the wrong positional arity".into(),
+                span,
+                None,
+            ));
+            return None;
+        }
+        let generic = self.current_generic.clone();
+        let parameters = generic
+            .as_ref()
+            .and_then(|name| self.generic_functions.get(name))
+            .cloned()
+            .unwrap_or_default();
+        let mut arguments = Vec::new();
+        let mut names = Vec::new();
+        for (index, shape) in params.iter().enumerate() {
+            let crate::ast::surface::ParamShape::Simple(parameter) = shape else {
+                self.diagnostics.push(diagnostic(
+                    "typed callbacks require simple positional parameters".into(),
+                    span,
+                    None,
+                ));
+                return None;
+            };
+            if parameter.is_rest || parameter.default_value.is_some() {
+                self.diagnostics.push(diagnostic(
+                    "typed callbacks do not support rest or default parameters".into(),
+                    span,
+                    None,
+                ));
+                return None;
+            }
+            let term = if let Some(owner) = generic.as_deref() {
+                self.resolve_callable_annotation(&parameter.type_ann, owner, &parameters)
+            } else {
+                self.resolve_annotation(&parameter.type_ann)
+            }?;
+            if let Some((expected_args, _)) = expected_function {
+                self.check_expected(
+                    term.clone(),
+                    expected_args.get(index),
+                    parameter.type_ann.span,
+                )?;
+            }
+            arguments.push(term);
+            names.push(parameter.name.clone());
+        }
+        let saved_facts = self.facts.clone();
+        let saved_unproved = self.unproved_formals.clone();
+        let saved_trusted = self.trusted_formal_names.clone();
+        let saved_selected = self.selected_arm_bindings.clone();
+        let saved_stale = self.stale_selected_arm_bindings.clone();
+        let saved_sources = self.nested_binding_sources.clone();
+        let saved_invalidations = self.invalidated_nested_paths.clone();
+        let saved_inferring_argument = self.inferring_callable_argument;
+        self.inferring_callable_argument = true;
+        // The closure may run after an opaque call or a write through a
+        // captured alias. Only stable outer facts are available in its body.
+        self.clear_facts_preserving_frozen();
+        for (name, term) in names.iter().zip(&arguments) {
+            self.facts.insert(name.clone(), term.clone());
+            self.unproved_formals.remove(name);
+            self.trusted_formal_names.insert(name.clone());
+            self.selected_arm_bindings.remove(name);
+            self.stale_selected_arm_bindings.remove(name);
+            self.nested_binding_sources.remove(name);
+        }
+        let result_context = expected_function
+            .map(|(_, result)| result)
+            .or(result_override);
+        let mut result = None;
+        for (index, expression) in body.iter().enumerate() {
+            if let Some(context) = result_context {
+                self.check_explicit_returns_without_effects(expression, context);
+            } else if is_return_expression(expression) {
+                self.diagnostics.push(diagnostic(
+                    "callback with explicit returns requires a known result type".into(),
+                    expression.span(),
+                    None,
+                ));
+            }
+            if index + 1 == body.len() && normal_outcome(expression) {
+                result = self.infer_expr(expression, result_context);
+            } else {
+                self.check_expr(expression, None);
+                if self.has_opaque_call(expression) {
+                    self.clear_invalidated_facts_after(expression);
+                }
+            }
+        }
+        self.facts = saved_facts;
+        self.unproved_formals = saved_unproved;
+        self.trusted_formal_names = saved_trusted;
+        self.selected_arm_bindings = saved_selected;
+        self.stale_selected_arm_bindings = saved_stale;
+        self.nested_binding_sources = saved_sources;
+        self.invalidated_nested_paths = saved_invalidations;
+        self.inferring_callable_argument = saved_inferring_argument;
+        let result = result.or_else(|| {
+            // An always-throwing body can satisfy an explicitly known result.
+            body.last()
+                .filter(|last| !normal_outcome(last))
+                .and(result_context.cloned())
+        })?;
+        Some(TypeTerm::Function {
+            arguments,
+            result: Box::new(result),
+        })
+    }
+
+    fn infer_named_callback(
+        &mut self,
+        callback: &str,
+        inputs: &[TypeTerm],
+        output: &TypeTerm,
+        caller: &str,
+        caller_slots: &[Option<TypeTerm>],
+        span: Span,
+    ) -> Option<TypeTerm> {
+        let signature = self.signatures.get(callback)?.clone();
+        let actual_inputs = signature
+            .arguments
+            .into_iter()
+            .collect::<Option<Vec<_>>>()?;
+        let actual_output = signature.returns?;
+        let mut slots = vec![None; self.generic_functions.get(callback)?.len()];
+        if actual_inputs.len() != inputs.len() {
+            self.diagnostics.push(diagnostic(
+                "callback has the wrong positional arity".into(),
+                span,
+                None,
+            ));
+            return None;
+        }
+        for (actual, formal) in actual_inputs.iter().zip(inputs) {
+            if let Some(context) = substitute_callable(formal, caller, caller_slots)
+                && !unify_callable(actual, &context, callback, &mut slots)
+            {
+                self.diagnostics.push(diagnostic(
+                    format!("parametric callback `{callback}` has an incompatible input"),
+                    span,
+                    None,
+                ));
+                return None;
+            }
+        }
+        if let Some(context) = substitute_callable(output, caller, caller_slots)
+            && !unify_callable(&actual_output, &context, callback, &mut slots)
+        {
+            self.diagnostics.push(diagnostic(
+                format!("parametric callback `{callback}` has an incompatible result"),
+                span,
+                None,
+            ));
+            return None;
+        }
+        let arguments = actual_inputs
+            .iter()
+            .map(|term| substitute_callable(term, callback, &slots))
+            .collect::<Option<Vec<_>>>();
+        let result = substitute_callable(&actual_output, callback, &slots);
+        match (arguments, result) {
+            (Some(arguments), Some(result)) if slots.iter().all(Option::is_some) => {
+                Some(TypeTerm::Function {
+                    arguments,
+                    result: Box::new(result),
+                })
+            }
+            _ => None,
+        }
+    }
+
     fn infer_generic_call(
         &mut self,
         name: &str,
@@ -2194,6 +2448,7 @@ impl Checker<'_> {
         let mut origins: Vec<Option<(String, Span)>> = vec![None; substitutions.len()];
         let result = signature.returns?;
         if let Some(expected) = expected
+            && expected != &TypeTerm::Builtin(BuiltinDtsType::Any)
             && !unify_callable(&result, expected, name, &mut substitutions)
         {
             self.diagnostics.push(diagnostic(
@@ -2212,6 +2467,7 @@ impl Checker<'_> {
             }
         }
         let mut pending = Vec::new();
+        let mut named_callbacks = Vec::new();
         let mut earlier_mutable = Vec::new();
         for (index, (actual, formal)) in actuals.iter().zip(&signature.arguments).enumerate() {
             if self.has_opaque_call(actual) {
@@ -2224,6 +2480,18 @@ impl Checker<'_> {
                 }
             }
             let formal = formal.as_ref()?;
+            if matches!(formal, TypeTerm::Function { .. })
+                && actual.name_res() == NameRes::BindingRef
+                && actual.as_atom().is_some_and(|callback| {
+                    self.generic_functions.contains_key(callback)
+                        && !self.facts.contains_key(callback)
+                })
+            {
+                // A named function reference is evaluated without invoking
+                // it. Its instance can depend on later argument evidence.
+                named_callbacks.push(index);
+                continue;
+            }
             let context = substitute_callable(formal, name, &substitutions);
             // Simple values already have evidence. Compare their resolved types
             // before passing context into the ordinary expression checker.
@@ -2253,11 +2521,52 @@ impl Checker<'_> {
             let before = self.diagnostics.len();
             let previous = self.inferring_callable_argument;
             self.inferring_callable_argument = true;
-            let actual_type = self.infer_expr(actual, context.as_ref());
+            let actual_type = if let TypeTerm::Function { arguments, result } = formal {
+                // A callback can supply a result parameter that is still
+                // unknown. Give its body the known portions of the result
+                // context without guessing the remaining parameters.
+                let callback_result = partial_callable_context(result, name, &substitutions);
+                if let Some(SurfaceForm::Fn { params, body, .. }) =
+                    crate::classifier::classify_nested_statement(actual)
+                {
+                    self.infer_inline_function(
+                        &params,
+                        &body,
+                        context.as_ref(),
+                        callback_result.as_ref(),
+                        actual.span(),
+                    )
+                } else if let Some(callback_name) = actual
+                    .as_atom()
+                    .filter(|_| actual.name_res() == NameRes::BindingRef)
+                    .filter(|callback_name| self.generic_functions.contains_key(*callback_name))
+                {
+                    self.infer_named_callback(
+                        callback_name,
+                        arguments,
+                        result,
+                        name,
+                        &substitutions,
+                        actual.span(),
+                    )
+                } else {
+                    self.infer_expr(actual, context.as_ref())
+                }
+            } else {
+                self.infer_expr(actual, context.as_ref())
+            };
             self.inferring_callable_argument = previous;
+            if self.has_opaque_call(actual) {
+                self.clear_invalidated_facts_after(actual);
+            }
             match actual_type {
-                Some(actual_type) if self.is_complete(&actual_type) => {
+                Some(actual_type)
+                    if self.is_complete(&actual_type)
+                        || matches!(actual_type, TypeTerm::PartialApplication { .. })
+                            && matches!(formal, TypeTerm::Application { .. }) =>
+                {
                     if !is_stable_scalar(&actual_type)
+                        && !matches!(actual_type, TypeTerm::Function { .. })
                         && !self.is_stable_frozen_primitive_instance(&actual_type)
                     {
                         earlier_mutable.push(actual.span());
@@ -2272,6 +2581,9 @@ impl Checker<'_> {
                             None,
                         ));
                     }
+                    if !self.is_complete(&actual_type) {
+                        pending.push(index);
+                    }
                     for (slot, value) in substitutions.iter().enumerate() {
                         if value.is_some() && origins[slot].is_none() {
                             origins[slot] =
@@ -2282,6 +2594,61 @@ impl Checker<'_> {
                 _ if self.diagnostics.len() == before => pending.push(index),
                 _ => {}
             }
+        }
+        while !named_callbacks.is_empty() {
+            let mut remaining = Vec::new();
+            let mut progress = false;
+            for index in named_callbacks {
+                let actual = &actuals[index];
+                let callback = actual.as_atom()?;
+                let formal = signature.arguments[index].as_ref()?;
+                let TypeTerm::Function { arguments, result } = formal else {
+                    return None;
+                };
+                let before = self.diagnostics.len();
+                if let Some(instance) = self.infer_named_callback(
+                    callback,
+                    arguments,
+                    result,
+                    name,
+                    &substitutions,
+                    actual.span(),
+                ) {
+                    if !unify_callable(formal, &instance, name, &mut substitutions) {
+                        self.diagnostics.push(diagnostic(
+                            format!(
+                                "callback argument {} to `{name}` conflicts with the inferred type",
+                                index + 1
+                            ),
+                            actual.span(),
+                            None,
+                        ));
+                    }
+                    for (slot, value) in substitutions.iter().enumerate() {
+                        if value.is_some() && origins[slot].is_none() {
+                            origins[slot] =
+                                Some((format!("argument {}", index + 1), actual.span()));
+                        }
+                    }
+                    progress = true;
+                } else if self.diagnostics.len() == before {
+                    remaining.push(index);
+                }
+            }
+            if !progress && !remaining.is_empty() {
+                for index in remaining {
+                    self.diagnostics.push(diagnostic(
+                        format!(
+                            "cannot infer one instance of callback `{}`",
+                            actuals[index].as_atom().unwrap_or_default()
+                        ),
+                        actuals[index].span(),
+                        None,
+                    ));
+                }
+                return None;
+            }
+            named_callbacks = remaining;
         }
         if self.current_generic.as_deref() == Some(name)
             && substitutions.iter().enumerate().any(|(slot, value)| {
@@ -2296,6 +2663,18 @@ impl Checker<'_> {
                 format!("recursive call to `{name}` must retain the same type instance"),
                 span,
                 None,
+            ));
+            return None;
+        }
+        if let Some(slot) = substitutions.iter().position(Option::is_none) {
+            let parameter = &self.generic_functions[name][slot];
+            self.diagnostics.push(diagnostic(
+                format!("cannot infer type parameter `{parameter}` of `{name}` at this call"),
+                span,
+                Some(
+                    "supply a typed bind for the result when its type determines this parameter"
+                        .into(),
+                ),
             ));
             return None;
         }
@@ -2497,6 +2876,22 @@ impl Checker<'_> {
     }
 
     fn infer_expr(&mut self, expr: &SExpr, expected: Option<&TypeTerm>) -> Option<TypeTerm> {
+        match crate::classifier::classify_nested_statement(expr) {
+            Some(SurfaceForm::ThreadFirst { initial, steps, .. }) => {
+                let expanded = crate::ast::surface::thread_application(&initial, &steps, true);
+                return self.infer_expr(&expanded, expected);
+            }
+            Some(SurfaceForm::ThreadLast { initial, steps, .. }) => {
+                let expanded = crate::ast::surface::thread_application(&initial, &steps, false);
+                return self.infer_expr(&expanded, expected);
+            }
+            _ => {}
+        }
+        if let Some(SurfaceForm::Fn { params, body, .. }) =
+            crate::classifier::classify_nested_statement(expr)
+        {
+            return self.infer_inline_function(&params, &body, expected, None, expr.span());
+        }
         if self.is_generic_value(expr) || self.is_generic_call(expr) {
             return self.infer_constructor(expr, expected);
         }
@@ -2633,6 +3028,39 @@ impl Checker<'_> {
             return None;
         };
         match values.first().and_then(SExpr::as_form_head) {
+            Some("String") if values.len() == 2 && self.inferring_callable_argument => {
+                self.check_expr(&values[1], None);
+                self.check_expected(
+                    TypeTerm::Builtin(BuiltinDtsType::String),
+                    expected,
+                    expr.span(),
+                )
+            }
+            Some("template") => {
+                for value in values.iter().skip(1) {
+                    self.check_expr(value, None);
+                }
+                self.check_expected(
+                    TypeTerm::Builtin(BuiltinDtsType::String),
+                    expected,
+                    expr.span(),
+                )
+            }
+            Some("+" | "-" | "*" | "/" | "%" | "**")
+                if self.inferring_callable_argument || self.current_generic.is_some() =>
+            {
+                let number = TypeTerm::Builtin(BuiltinDtsType::Number);
+                if values.len() < 2 {
+                    return None;
+                }
+                let mut proved = true;
+                for value in values.iter().skip(1) {
+                    proved &= self.infer_expr(value, Some(&number)).is_some();
+                }
+                proved
+                    .then(|| self.check_expected(number, expected, expr.span()))
+                    .flatten()
+            }
             Some("if" | "?") => self.infer_if(values, expected, expr.span()),
             Some("cond") => self.infer_cond(values, expected, expr.span()),
             Some("match") => None,
@@ -2671,7 +3099,9 @@ impl Checker<'_> {
         if self.inferring_callable_argument && self.has_opaque_call(test) {
             self.clear_invalidated_facts_after(test);
         }
-        if let Some(selected) = literal_boolean(test) {
+        if !self.inferring_callable_argument
+            && let Some(selected) = literal_boolean(test)
+        {
             return if selected {
                 values
                     .get(2)
@@ -2807,11 +3237,13 @@ impl Checker<'_> {
                 has_else = true;
                 complete = true;
                 branches.push(&clause[1]);
-            } else if literal_boolean(&clause[0]) == Some(false) {
+            } else if !self.inferring_callable_argument
+                && literal_boolean(&clause[0]) == Some(false)
+            {
                 continue;
             } else {
                 branches.push(&clause[1]);
-                if literal_boolean(&clause[0]) == Some(true) {
+                if !self.inferring_callable_argument && literal_boolean(&clause[0]) == Some(true) {
                     complete = true;
                     break;
                 }
@@ -2904,6 +3336,12 @@ impl Checker<'_> {
                 if arguments.len() != generic.parameter_names.len() {
                     return None;
                 }
+                Some(arguments.iter().cloned().map(Some).collect::<Vec<_>>())
+            }
+            Some(TypeTerm::PartialApplication { owner, arguments })
+                if *owner == generic.owner.declaration
+                    && arguments.len() == generic.parameter_names.len() =>
+            {
                 Some(arguments.clone())
             }
             Some(TypeTerm::Application { .. }) => {
@@ -2934,10 +3372,8 @@ impl Checker<'_> {
         let ordinal = self.local_types.owner_source_ordinal(&case.owner)?;
         let declaration = self.local_types.declaration_at_forms(self.forms, ordinal)?;
         let constructor = declaration.constructors.get(case.constructor_index)?;
-        let mut inferred = expected_arguments.map_or_else(
-            || vec![None; generic.parameter_names.len()],
-            |arguments| arguments.into_iter().map(Some).collect(),
-        );
+        let mut inferred =
+            expected_arguments.unwrap_or_else(|| vec![None; generic.parameter_names.len()]);
 
         for (index, actual) in actuals.iter().enumerate() {
             let Some(field_decl) = constructor.fields.get(index) else {
@@ -3440,6 +3876,11 @@ impl Checker<'_> {
         let Some(expected) = expected else {
             return Some(actual);
         };
+        if matches!(expected, TypeTerm::PartialApplication { .. })
+            && let Some(merged) = merge_type_terms(expected, &actual)
+        {
+            return Some(merged);
+        }
         if expected == &TypeTerm::Builtin(BuiltinDtsType::Any) || expected == &actual {
             return Some(expected.clone());
         }
@@ -3581,15 +4022,46 @@ impl Checker<'_> {
     }
 
     fn has_opaque_call(&self, expr: &SExpr) -> bool {
+        match crate::classifier::classify_nested_statement(expr) {
+            Some(SurfaceForm::ThreadFirst { initial, steps, .. }) => {
+                return self.has_opaque_call(&crate::ast::surface::thread_application(
+                    &initial, &steps, true,
+                ));
+            }
+            Some(SurfaceForm::ThreadLast { initial, steps, .. }) => {
+                return self.has_opaque_call(&crate::ast::surface::thread_application(
+                    &initial, &steps, false,
+                ));
+            }
+            _ => {}
+        }
         if self.is_generic_value(expr) {
             return false;
         }
         if let SExpr::List { values, .. } = expr {
+            if matches!(
+                values.first().and_then(SExpr::as_form_head),
+                Some("fn" | "lambda")
+            ) {
+                // Creating a closure does not run its body. Invoking it is
+                // still an opaque effect, including effects on captures.
+                return false;
+            }
             let local_constructor = values
                 .first()
                 .and_then(SExpr::qualified_call_id)
                 .and_then(|id| self.lexical_owners.qualified_call_case(id))
                 .is_some_and(|case| self.local_types.owner_source_ordinal(&case.owner).is_some());
+            if values.first().is_some_and(|head| {
+                head.name_res() == NameRes::BindingRef
+                    && head
+                        .as_atom()
+                        .is_some_and(|name| self.generic_functions.contains_key(name))
+            }) {
+                // A checked signature has no effect summary. The function
+                // can mutate captured aliases even without a callback.
+                return true;
+            }
             if self.is_generic_call(expr) || local_constructor {
                 return values
                     .iter()
@@ -3924,6 +4396,9 @@ fn unify_callable(
             },
             _,
         ) if parameter_owner == owner => {
+            if matches!(actual, TypeTerm::Builtin(BuiltinDtsType::Void)) {
+                return false;
+            }
             let Some(value) = slots.get_mut(*slot) else {
                 return false;
             };
@@ -3950,6 +4425,24 @@ fn unify_callable(
                     .iter()
                     .zip(ba)
                     .all(|(a, b)| unify_callable(a, b, owner, slots))
+        }
+        (
+            TypeTerm::Application {
+                owner: formal_owner,
+                arguments: formal_args,
+            },
+            TypeTerm::PartialApplication {
+                owner: actual_owner,
+                arguments: actual_args,
+            },
+        ) => {
+            formal_owner == actual_owner
+                && formal_args.len() == actual_args.len()
+                && formal_args.iter().zip(actual_args).all(|(formal, actual)| {
+                    actual
+                        .as_ref()
+                        .is_none_or(|actual| unify_callable(formal, actual, owner, slots))
+                })
         }
         (
             TypeTerm::Function {
@@ -4000,6 +4493,31 @@ fn substitute_callable(
             result: Box::new(substitute_callable(result, owner, slots)?),
         }),
         _ => Some(term.clone()),
+    }
+}
+
+/// Preserve the known slots of an applied callback result while its other
+/// slots are inferred from the callback body.
+fn partial_callable_context(
+    term: &TypeTerm,
+    owner: &str,
+    slots: &[Option<TypeTerm>],
+) -> Option<TypeTerm> {
+    if let Some(complete) = substitute_callable(term, owner, slots) {
+        return Some(complete);
+    }
+    match term {
+        TypeTerm::Application {
+            owner: nominal,
+            arguments,
+        } => Some(TypeTerm::PartialApplication {
+            owner: nominal.clone(),
+            arguments: arguments
+                .iter()
+                .map(|arg| substitute_callable(arg, owner, slots))
+                .collect(),
+        }),
+        _ => None,
     }
 }
 
@@ -4259,6 +4777,189 @@ mod tests {
         )
         .expect("test source classifies");
         super::super::analyze_strict_source(forms)
+    }
+
+    const RESULT_HELPERS: &str = r#"
+        (type (Result T E) (Ok :T value) (Err :E error))
+        (func (map-error A E F)
+          :args ((:Result :A :E) result (:function (:E) :F) convert)
+          :returns (:Result :A :F)
+          :body (match result
+            ((Result:Ok value) (Result:Ok value))
+            ((Result:Err problem) (Result:Err (convert problem)))))
+        (func (and-then-result A B E)
+          :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+          :returns (:Result :B :E)
+          :body (match result
+            ((Result:Ok value) (next value))
+            ((Result:Err problem) (Result:Err problem))))
+        (func (map-result A B E)
+          :args ((:Result :A :E) result (:function (:A) :B) transform)
+          :returns (:Result :B :E)
+          :body (match result
+            ((Result:Ok value) (Result:Ok (transform value)))
+            ((Result:Err problem) (Result:Err problem))))
+        (func (fold-result A E R)
+          :args ((:Result :A :E) result (:function (:A) :R) on-ok (:function (:E) :R) on-err)
+          :returns :R
+          :body (match result
+            ((Result:Ok value) (on-ok value))
+            ((Result:Err problem) (on-err problem))))
+    "#;
+
+    #[test]
+    fn higher_order_rigid_helpers_and_callbacks() {
+        analyze(RESULT_HELPERS).expect("all four unused helper bodies check rigidly");
+        let direct = r#"
+            (bind (:Result :number :number) reading (Result:Ok 42))
+            (bind :string label
+              (fold-result
+                (map-result
+                  (and-then-result
+                    (map-error reading (fn (:number code) (template "scale fault " code)))
+                    (fn (:number grams)
+                      (if (< grams 0)
+                        (Result:Err "negative weight")
+                        (Result:Ok grams))))
+                  (fn (:number grams) (template grams " g")))
+                (fn (:string text) text)
+                (fn (:string problem) (template "error: " problem))))
+        "#;
+        analyze(&format!("{RESULT_HELPERS} {direct}")).expect("direct pipeline checks");
+    }
+
+    #[test]
+    fn higher_order_rejects_invalid_skipped_callbacks_and_rigid_bodies() {
+        for source in [
+            "(bind (:Result :number :string) r (Result:Err \"bad\")) (map-result r (fn (:string x) x))",
+            "(bind (:Result :number :string) r (Result:Ok 1)) (map-error r (fn (:number x) x))",
+            "(type (Other T E) (Ok :T value) (Err :E error)) (bind (:Result :number :string) r (Result:Err \"bad\")) (and-then-result r (fn (:number x) (Other:Ok x)))",
+            "(bind (:Result :number :string) r (Result:Err \"bad\")) (and-then-result r (fn (:number x) (bind (:Result :number :number) next (Result:Ok x)) next))",
+            "(bind (:Result :number :string) r (Result:Err \"bad\")) (fold-result r (fn (:number x) x) (fn (:string x) x))",
+        ] {
+            analyze(&format!("{RESULT_HELPERS} {source}")).expect_err(source);
+        }
+        let wrong_body =
+            RESULT_HELPERS.replace("(Result:Err (convert problem))", "(Result:Err problem)");
+        analyze(&wrong_body).expect_err("rigid error conversion cannot be omitted");
+    }
+
+    #[test]
+    fn higher_order_named_generic_callback_is_instantiated_once() {
+        let identity = "(func (identity X) :args (:X value) :returns :X :body value)";
+        analyze(&format!(
+            "{RESULT_HELPERS} {identity} (bind (:Result :number :string) r (Result:Ok 1)) (bind (:Result :number :string) out (map-result r identity))"
+        )).expect("named generic callback specializes at the input");
+        analyze(&format!(
+            "{RESULT_HELPERS} {identity} (bind (:Result :number :string) r (Result:Ok 1)) (bind (:Result :string :string) out (map-result r identity))"
+        )).expect_err("one callback instance cannot have different input and output");
+        analyze(&format!(
+            "{RESULT_HELPERS} (bind (:Result :number :string) r (Result:Ok 1)) {identity} (bind (:function (:number) :number) saved identity) (bind (:Result :number :string) out (map-result r saved))"
+        )).expect("a declaration does not invalidate a previously checked value");
+        for source in [
+            "(func (via A B) :args ((:function (:A) :B) change :A start) :returns :B :body (change start)) (via identity 5)",
+            "(func (via A B) :args (:A start (:function (:A) :B) change) :returns :B :body (change start)) (via 5 identity)",
+        ] {
+            analyze(&format!("{identity} {source}"))
+                .expect("named callback can use evidence from either argument order");
+        }
+    }
+
+    #[test]
+    fn higher_order_nested_nominal_callback_and_normal_joins() {
+        analyze(&format!(
+            "{RESULT_HELPERS} (type (Parcel T) (Wrap :T item)) (bind (:Result (:Parcel :number) :string) r (Result:Ok (Parcel:Wrap 8))) (bind (:Result :number :string) out (map-result r (fn ((:Parcel :number) p) (match p ((Parcel:Wrap n) n)))))"
+        )).expect("a typed callback may match its nested nominal input");
+        for body in ["(if true \"warm\" 99)", "(cond (true \"warm\") (:else 99))"] {
+            analyze(&format!(
+                "{RESULT_HELPERS} (bind (:Result :number :string) r (Result:Ok 1)) (bind out (map-result r (fn (:number n) {body})))"
+            )).expect_err("all normal callback alternatives must agree");
+        }
+    }
+
+    #[test]
+    fn higher_order_callback_effects_do_not_preserve_captured_aliases() {
+        let source = r#"
+          (func (unsafe-return A E)
+            :args ((:Result :A :E) original :A value (:function (:A) :A) change)
+            :returns (:Result :A :E)
+            :body (do (change value) original))
+        "#;
+        analyze(&format!("{RESULT_HELPERS} {source}"))
+            .expect_err("a callback can mutate an alias captured outside its arguments");
+    }
+
+    #[test]
+    fn higher_order_opaque_callback_preserves_only_stable_snapshots() {
+        for body in [
+            "(do (visit value) held)",
+            "(do (visit value) (if true held held))",
+        ] {
+            let source = format!(
+                "(type (Parcel T) (Wrap :T value)) \
+                 (func (tap A B) :args (:A held (:function (:B) :B) visit :B value) :returns :A :body {body}) \
+                 (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet) \
+                 (bind (:Parcel :number) stale (tap packet (fn (:number n) (do (set! alias:value \"changed\") n)) 1))"
+            );
+            let failure =
+                analyze(&source).expect_err("an abstract value may contain mutable references");
+            assert!(
+                !failure
+                    .to_string()
+                    .contains("argument to `visit` has no checked type evidence"),
+                "{failure}"
+            );
+        }
+        analyze(
+            "(func tap :args (:number held (:function (:number) :number) visit :number value) \
+             :returns :number :body (do (visit value) held)) (console:log (tap 4 (fn (:number n) n) 1))"
+        ).expect("a primitive snapshot survives the callback");
+    }
+
+    #[test]
+    fn higher_order_primitive_and_callable_arguments_survive_later_effects() {
+        analyze(
+            r#"
+            (func (compose A B C)
+              :args (:A start (:function (:A) :B) first (:function (:B) :C) second)
+              :returns :C :body (second (first start)))
+            (console:log
+              (compose
+                (do (console:log "input") 4)
+                (do (console:log "first handler") (fn (:number n) (do (console:log "first") (String n))))
+                (do (console:log "second handler") (fn (:string s) (do (console:log "second") (template s "!"))))))
+            "#,
+        )
+        .expect("selected primitive and checked function values survive later effects");
+    }
+
+    #[test]
+    fn higher_order_threaded_pipeline_checks_all_variants() {
+        let source = format!(
+            r#"{RESULT_HELPERS}
+          (bind (:Result :number :number) reading (Result:Ok 42))
+          (bind :string label
+            (-> reading
+              (map-error (fn (:number code) (template "scale fault " code)))
+              (and-then-result
+                (fn (:number grams)
+                  (if (< grams 0) (Result:Err "negative weight") (Result:Ok grams))))
+              (map-result (fn (:number grams) (template grams " g")))
+              (fold-result (fn (:string text) text)
+                           (fn (:string problem) (template "error: " problem)))))
+        "#
+        );
+        for reading in ["(Result:Ok 42)", "(Result:Err 7)", "(Result:Ok -1)"] {
+            let variant = source.replace("(Result:Ok 42)", reading);
+            analyze(&variant).expect("threaded pipeline checks its expanded calls");
+        }
+        let invalid = source
+            .replace(
+                "(fn (:number grams) (template grams \" g\"))",
+                "(fn (:string grams) (template grams \" g\"))",
+            )
+            .replace("(Result:Ok 42)", "(Result:Err 7)");
+        analyze(&invalid).expect_err("skipped transform still checks its input");
     }
 
     #[test]
