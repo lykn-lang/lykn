@@ -3793,11 +3793,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   const instanceFunctions = new Map();
   const genericEdges = new Map();
   let rigidFunction = null;
-  for (const form of forms) {
-    if (!parametricTypes.genericFunctionForms.has(form)) continue;
+  const importedCallables = parametricTypes.importedCallables;
+  for (const form of parametricTypes.genericFunctionForms) {
     const head = form.values[1].values;
     const name = parametricName(head[0], "head");
-    if (head.length < 2 || genericFunctions.has(name)) parametricError("head", `invalid callable head '${name}'`);
+    if ((!importedCallables?.includes(form) && !parametricTypes.localHelpers && head.length < 2) || genericFunctions.has(name)) parametricError("head", `invalid callable head '${name}'`);
     const signature = { name, slots: new Map(), params: [] };
     for (const binder of head.slice(1)) {
       const parameter = parametricName(binder, "head");
@@ -3839,6 +3839,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
     }
     signature.body = body[0];
+    signature.imported = importedCallables?.includes(form);
     signature.pure = body[0]?.type === "atom" &&
       (names.has(body[0].value) || Boolean(primitiveFact(body[0]))) || Boolean(primitiveFact(body[0]));
     const tail = body[0]?.values?.[0]?.value === "do" &&
@@ -5479,6 +5480,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   }
 
   for (const signature of genericFunctions.values()) {
+    // These signatures are supplied only by the source-backed module route.
+    // Their original bodies were checked while rebuilding the producer.
+    if (signature.imported) continue;
     rigidFunction = signature;
     const localNames = new Set(signature.params.map((parameter) => parameter.name));
     const verifyForms = (node, tailPosition = true) => {
@@ -6001,6 +6005,11 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
   const parametricTypes = strict && !kernelDialect
     ? validateParametricTypeModule(afterPass0, producerSelection, producerBuild, imported)
     : null;
+  if (parametricTypes && imported?.callables) {
+    parametricTypes.importedCallables = imported.callables;
+    for (const form of imported.callables) parametricTypes.genericFunctionForms.add(form);
+  }
+  if (parametricTypes && imported?.localHelpers) parametricTypes.localHelpers = true;
   const afterPass1 = pass1RegisterMacros(afterPass0);
   rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
   const constructionChecked = checkParametricConstruction(afterPass1, parametricTypes, producerBuild);

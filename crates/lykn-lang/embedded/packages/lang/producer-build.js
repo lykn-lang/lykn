@@ -6,6 +6,7 @@ import { decodeIdentifierEscapes, toJsIdentifier } from "./identifier.js";
 import { isBuiltinTypeName } from "./surface-type-context.js";
 import { validateReservedNames } from "./binding.js";
 import { readTypeInterfaces } from "./versioned-type-interfaces.js";
+import { buildHelper } from "./verified-helper.js";
 
 const builtins = new Set(["any", "number", "string", "boolean", "function", "object",
   "array", "symbol", "bigint", "promise"]);
@@ -257,6 +258,7 @@ function parseClosureUnit(unit) {
   }
   if (unit.options.profile !== "lykn.adt.v1") fail("a forwarding unit cannot select a producer owner");
   const bindings = new Map();
+  const functions = new Map();
   const imports = [];
   const exports = [];
   const used = new Set();
@@ -291,12 +293,20 @@ function parseClosureUnit(unit) {
         exported.add(physical(name.value));
         exports.push(name.value);
       }
-    } else fail("only named imports and exports are supported in a forwarding unit");
+    } else if (head(form, "func")) {
+      const h = form.values[1];
+      const name = h?.type === "list" ? h.values[0] : h;
+      if (!atom(name) || functions.has(name.value)) fail("invalid or duplicate helper");
+      functions.set(name.value, form);
+    } else fail("only named imports, functions and exports are supported in a forwarding unit");
   }
   if (used.size !== edges.size) fail("unrepresented import edges");
-  for (const name of exports) if (!bindings.has(name)) fail("unresolved local export " + name);
+  for (const name of exports) if (!bindings.has(name) && !functions.has(name)) fail("unresolved local export " + name);
+  for (const name of functions.keys()) {
+    if ([...bindings.keys()].some((local) => physical(local) === physical(name))) fail("colliding helper " + name);
+  }
   validateReservedNames(forms);
-  return { kind: "barrel", bindings, imports, exports };
+  return { kind: functions.size ? "helper" : "barrel", bindings, imports, exports, functions, forms };
 }
 
 function forwardProduct(unit, parsed, resolve) {
@@ -307,8 +317,9 @@ function forwardProduct(unit, parsed, resolve) {
     const pairs = [];
     const specs = imp.entries.map((binding) => {
       const original = resolve(binding.target, binding.from);
-      pairs.push([original.namespaceExport, physical(binding.local)]);
-      return astAlias(original.namespaceExport, binding.local);
+      const value = original.valueExport ?? original.namespaceExport;
+      pairs.push([value, physical(binding.local)]);
+      return astAlias(value, binding.local);
     });
     forms.push(astList(astAtom("import"), astString(imp.specifier), ...(specs.length ? [astList(...specs)] : [])));
     expected.push({ kind: "ImportDeclaration", source: imp.specifier, pairs });
@@ -316,6 +327,13 @@ function forwardProduct(unit, parsed, resolve) {
   for (const item of exports) {
     const binding = parsed.bindings.get(item.name);
     const original = resolve(binding.target, binding.from);
+    if (item.callableRef) {
+      forms.push(astList(astAtom("export"), astString(binding.specifier),
+        astList(astAtom("names"), astAlias(original.valueExport, item.valueExport))));
+      expected.push({ kind: "ExportNamedDeclaration", source: binding.specifier,
+        pairs: [[original.valueExport, item.valueExport]] });
+      continue;
+    }
     const aliases = [astAlias(original.namespaceExport, item.namespaceExport),
       astAlias(original.ownerTokenExport, item.ownerTokenExport),
       ...Object.keys(item.caseExports).map((name) => astAlias(original.caseExports[name], item.caseExports[name]))];
@@ -388,10 +406,25 @@ function buildClosureData(request, build, forest = false) {
     const unit = parsed.get(id);
     let result;
     if (unit.kind === "producer") result = records.get(id).exports.find((e) => physical(e.name) === normalized);
-    else if (unit.exports.some((entry) => physical(entry) === normalized)) {
+    else if (unit.kind === "helper" && unit.functions.has(name)) {
+      ensureRecord(id);
+      result = records.get(id).exports.find((e) => physical(e.name) === normalized);
+    } else if (unit.exports.some((entry) => physical(entry) === normalized)) {
       const exportedName = unit.exports.find((entry) => physical(entry) === normalized);
       const binding = unit.bindings.get(exportedName);
+      if (!binding) {
+        ensureRecord(id);
+        result = records.get(id).exports.find((e) => physical(e.name) === normalized);
+        if (!result) fail(id + ": missing or private export " + name);
+        resolved.set(key, result);
+        return result;
+      }
       const original = resolve(binding.target, binding.from, next);
+      if (original.callableRef) {
+        result = { name: exportedName, callableRef: original.callableRef, valueExport: physical(exportedName) };
+        resolved.set(key, result);
+        return result;
+      }
       const definition = definitions.get(JSON.stringify([original.ownerRef.moduleId, original.ownerRef.declarationId]));
       const version = definition.runtimeAbi === "lykn.adt.v1" ? 1 : 2;
       const p = physical(exportedName);
@@ -404,17 +437,38 @@ function buildClosureData(request, build, forest = false) {
     resolved.set(key, result);
     return result;
   }
-  for (const unit of units) {
-    const p = parsed.get(unit.moduleId);
-    if (p.kind !== "barrel") continue;
+  const building = new Set();
+  function ensureRecord(id) {
+    if (records.has(id)) return;
+    if (building.has(id)) fail("cyclic helper dependency " + id);
+    building.add(id);
+    const unit = byId.get(id);
+    const p = parsed.get(id);
     try {
+      if (p.kind === "helper") {
+        for (const edge of unit.imports) ensureRecord(edge.targetModuleId);
+        const dependencies = new Map();
+        const collect = (id) => {
+          if (dependencies.has(id)) return;
+          ensureRecord(id);
+          dependencies.set(id, records.get(id));
+          for (const edge of byId.get(id).imports) collect(edge.targetModuleId);
+        };
+        for (const edge of unit.imports) collect(edge.targetModuleId);
+        const product = buildHelper(unit, p, [...dependencies.values()]);
+        records.set(id, product.record);
+        javascript.set(id, product.javascript);
+        return;
+      }
       for (const binding of p.bindings.values()) resolve(binding.target, binding.from);
       const product = forwardProduct(unit, p, resolve);
       records.set(unit.moduleId, { moduleId: unit.moduleId, imports: unit.imports,
         typeDefinitions: [], callables: [], exports: product.exports });
       javascript.set(unit.moduleId, product.javascript);
     } catch (e) { fail(unit.moduleId + ": " + e.message); }
+    finally { building.delete(id); }
   }
+  for (const unit of units) if (parsed.get(unit.moduleId).kind !== "producer") ensureRecord(unit.moduleId);
   return units.map((unit) => {
     const reachable = new Set();
     function collect(id) {
