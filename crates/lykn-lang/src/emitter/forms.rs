@@ -752,6 +752,44 @@ fn emit_expr_inner_mode(
     registry: &TypeRegistry,
     callable_mode: CallableStageMode,
 ) -> SExpr {
+    // A statically resolved imported case uses the producer's actual ABI
+    // binding. Read the source qualifier first to retain lexical TDZ behavior.
+    let linked_case = |head: &SExpr, ctx: &EmitterContext| {
+        let id = head.qualified_call_id()?;
+        let (base, _) = direct_member_call_parts(head)?;
+        let bindings = ctx.imported_cases.get(&id)?;
+        let (_, binding) = bindings
+            .iter()
+            .find(|(local, _)| local == base)
+            .or_else(|| bindings.first())?;
+        Some(list(vec![atom("seq"), atom(base), atom(binding)]))
+    };
+    if let SExpr::List { values, span } = expr
+        && let Some(head) = values.first()
+        && let Some(callee) = linked_case(head, ctx)
+    {
+        if ctx.direct_return_region && ctx.expr_context == ExprContext::Statement {
+            return match emit_direct_lexical_call(&callee, &values[1..], *span, None, ctx, registry)
+            {
+                DirectTailResult::Value(value) => value,
+                DirectTailResult::Statements(statements) => direct_statement_block(statements),
+            };
+        }
+        let saved = ctx.expr_context;
+        ctx.expr_context = ExprContext::Value;
+        let args = values[1..]
+            .iter()
+            .map(|arg| emit_expr(arg, ctx, registry))
+            .collect::<Vec<_>>();
+        ctx.expr_context = saved;
+        return SExpr::List {
+            values: std::iter::once(callee).chain(args).collect(),
+            span: *span,
+        };
+    }
+    if let Some(value) = linked_case(expr, ctx) {
+        return value;
+    }
     match expr {
         SExpr::List { values, span } if !values.is_empty() => {
             if ctx.direct_return_region

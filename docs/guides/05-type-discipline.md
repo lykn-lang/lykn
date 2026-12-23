@@ -151,6 +151,28 @@ applications share one namespace and one empty case per evaluated
 declaration. A frozen outer case can hold a reference to a writable
 case from a different owner.
 
+For an ordinary v1 ADT used in another module, export the whole owner
+with `(exports (type Reading))`. With a verified import graph,
+`(import "./reading.js" ((alias Reading sample)))` makes `sample` the
+local name for that owner. Use `:sample` on a parameter and
+`sample:Ready` in the corresponding pattern. A renamed export keeps
+the original owner. Two separately loaded copies have distinct owners
+even when their case names and files match.
+
+Supply the graph explicitly through `--type-interfaces` (CLI guide,
+ID-02) or as trusted, inert `typeInterfaces` data to strict
+`lykn(source, options)` or browser `compileLykn(source, options)`.
+An optional `moduleId` must agree with the current module in the graph.
+Those synchronous APIs validate the records and the current source.
+Their caller must verify the actual dependencies. An ordinary import
+by itself provides no imported type facts. A successful match on a
+known constructor says nothing about a helper's return type.
+For a guard on an imported owner with an ADT field, the field owner's
+token must also be available. Import the field owner if it is public.
+If it is private, perform that check in the defining module. The
+compiler diagnoses an unavailable nominal check. This route excludes
+generic interfaces and the frozen-outer trial.
+
 To try a monomorphic owner across a module boundary, declare
 `(exports (type Reading))` and add
 `--adt-producer-out-dir PATH` to the same native compile command. Choose

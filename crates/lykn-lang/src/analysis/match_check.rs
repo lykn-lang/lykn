@@ -141,6 +141,13 @@ pub(super) fn check_proved_match(
     forms: &[SurfaceForm],
     observation: &MatchObservation,
 ) -> Vec<Diagnostic> {
+    let augmented;
+    let registry = if local_types.has_graph() {
+        augmented = local_types.match_registry(registry, forms);
+        &augmented
+    } else {
+        registry
+    };
     let SurfaceForm::Match { clauses, span, .. } = form else {
         return Vec::new();
     };
@@ -204,6 +211,49 @@ pub(super) fn check_proved_match(
     diagnostics
 }
 
+/// Check a match with authenticated qualified patterns and an unknown subject.
+pub(super) fn check_interface_match(
+    form: &SurfaceForm,
+    registry: &TypeRegistry,
+    local_types: &LocalTypes,
+    owners: &LexicalOwners,
+    forms: &[SurfaceForm],
+) -> Vec<Diagnostic> {
+    let SurfaceForm::Match { clauses, span, .. } = form else {
+        return Vec::new();
+    };
+    let registry = local_types.match_registry(registry, forms);
+    let mut patterns = Vec::new();
+    for clause in clauses {
+        match deconstruct_authenticated_pattern(
+            &clause.pattern,
+            &registry,
+            local_types,
+            owners,
+            forms,
+        ) {
+            Ok(pattern) => patterns.push((pattern, clause.guard.is_some())),
+            Err(error) => return vec![error],
+        }
+    }
+    let matrix = patterns
+        .iter()
+        .filter(|(_, guarded)| !guarded)
+        .map(|(pattern, _)| vec![pattern.clone()])
+        .collect::<Vec<_>>();
+    let mut diagnostics = Vec::new();
+    if !maranget::is_exhaustive(&matrix, 1, &registry) {
+        diagnostics.push(Diagnostic {
+            severity: Severity::Error,
+            message: "non-exhaustive match: not all cases are covered".into(),
+            span: *span,
+            suggestion: Some("add a wildcard `_` clause or cover all variants".into()),
+        });
+    }
+    diagnostics.extend(check_reachability(clauses, &patterns, &registry));
+    diagnostics
+}
+
 pub(super) fn deconstruct_authenticated_pattern(
     pattern: &Pattern,
     registry: &TypeRegistry,
@@ -248,7 +298,13 @@ pub(super) fn deconstruct_authenticated_pattern(
                     suggestion: None,
                 })?;
             Ok(DeconPattern::Constructor {
-                type_name: owner_name.to_owned(),
+                type_name: if local_types.has_graph() {
+                    local_types
+                        .match_owner_key(&case.owner)
+                        .unwrap_or_else(|| owner_name.to_owned())
+                } else {
+                    owner_name.to_owned()
+                },
                 ctor_name: crate::codegen::names::to_js_identifier(case_name),
                 fields: bindings
                     .iter()

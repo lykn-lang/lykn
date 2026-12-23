@@ -9,6 +9,8 @@ import { compileExpr, formHead, lowerHostReferences, toJsIdentifier } from './co
 import { generate } from 'astring';
 import { registerSurfaceMacros } from './surface.js';
 import { createSurfaceTypeContext, isBuiltinTypeName, isLexicalOwnerName } from './surface-type-context.js';
+import { validateTypeInterfaces } from "./type-interfaces.js";
+import { validateImportRoutes } from "./type-interface-imports.js";
 import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBodyProtectsStatementExit, parseKeywordClauses, mayHaveTailTry } from './classifier.js';
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
 import { markKernel, isKernel } from './kernel-mark.js';
@@ -795,9 +797,14 @@ function inRegion(env, region) {
   return { ...env, region };
 }
 
-function extendAfterExpanded(env, sibling) {
+function extendAfterExpanded(env, sibling, sourceForm = null) {
   const hoist = actualExpandedHoists(sibling, env);
   const ownerUpdates = env.typeContext.bindingUpdatesForOutput(sibling, hoist);
+  if (sourceForm) {
+    for (const [name, update] of env.typeContext.importedTypeUpdates(sourceForm)) {
+      ownerUpdates.set(name, update);
+    }
+  }
   if (hoist.length === 0 && ownerUpdates.size === 0) return env;
   return extendEnv(env, hoist, ownerUpdates);
 }
@@ -5750,7 +5757,8 @@ function checkParametricConstruction(forms, parametricTypes) {
  * @param {*[]} forms - Forms after Pass 1 (macros removed)
  * @returns {*[]} Fully expanded forms
  */
-function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null, producerSelection = null) {
+function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null, producerSelection = null, typeGraph = null) {
+  if (qualifiedCallValidation) validateImportRoutes(forms, typeGraph);
   const result = [];
   const compilerPrivateAtomsAtStart = compilerPrivateAtomCount;
   // Top-level forms are a sibling SEQUENCE: a `bind`/`import` at top level is in
@@ -5760,7 +5768,9 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, 
   const typeContext = createSurfaceTypeContext({
     selectedProducerForm: producerSelection?.declarationForm ?? null,
     selectedProducerProfile: producerSelection?.profile ?? null,
+    typeGraph,
   });
+  if (qualifiedCallValidation) typeContext.prepareImportedTypes(forms, generatedNames);
   typeContext.parametricTypes = parametricTypes;
   if (qualifiedCallValidation) {
     typeContext.enableQualifiedPatterns();
@@ -5783,6 +5793,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, 
     }
     const expanded = expandAt(form, env, "Statement", null, null, RESULT_SLOT.SEQUENCE);
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
+    const reexports = qualifiedCallValidation ? env.typeContext.importedTypeReexports(form, env.ownerScope) : [];
     for (const sibling of siblings) {
       if (sibling !== null && sibling !== undefined) result.push(sibling);
       env.typeContext.observeModuleOutput(
@@ -5791,8 +5802,10 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, 
           ? enclosingDeclarationSites(sibling, env.bindings)
           : null,
       );
-      env = extendAfterExpanded(env, sibling);
+      env = extendAfterExpanded(env, sibling, form);
     }
+    result.push(...env.typeContext.importedTypePreamble(form));
+    result.push(...reexports);
   }
   env.typeContext.seal();
   if (qualifiedCallValidation) {
@@ -5817,6 +5830,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, 
     }
     env.typeContext.finalizeQualifiedPatternTokens();
     env.typeContext.finalizeOwnerAnnotationChecks(result);
+    env.typeContext.validateCurrentInterface();
   }
   if (compilerPrivateAtomCount !== compilerPrivateAtomsAtStart) {
     finalizeCompilerPrivateAtoms(result);
@@ -5987,6 +6001,8 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
     strict && !kernelDialect,
     parametricTypes,
     selectedProducer,
+    context.typeGraph ?? (Object.hasOwn(context, "typeInterfaces")
+      ? validateTypeInterfaces(context.typeInterfaces, context.moduleId) : null),
   );
   let expanded = prepared.result;
   expanded = stageOrdinaryFormals(expanded, generatedNames);

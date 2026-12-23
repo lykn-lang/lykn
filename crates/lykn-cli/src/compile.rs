@@ -29,6 +29,10 @@ pub enum CompileError {
     #[error("{0}")]
     Lang(#[from] lykn_lang::error::LyknError),
 
+    /// Invalid explicit import metadata.
+    #[error(transparent)]
+    Interfaces(#[from] lykn_lang::type_interfaces::InterfaceError),
+
     /// A classification or static-analysis error.
     #[error("{0}")]
     Analysis(String),
@@ -159,6 +163,47 @@ fn prepare_source_with_frozen_outer(
     frozen_outer_owner: Option<&str>,
     allow_frozen_outer_export: bool,
 ) -> Result<analysis::AnalyzedUnit, CompileError> {
+    prepare_unit(
+        source,
+        file_path,
+        classify_opts,
+        frozen_outer_owner,
+        allow_frozen_outer_export,
+        None,
+    )
+}
+
+pub(crate) fn prepare_interface_source(
+    source: &str,
+    path: &Path,
+    graph: &lykn_lang::type_interfaces::TypeGraph,
+) -> Result<analysis::AnalyzedUnit, CompileError> {
+    if !path
+        .extension()
+        .is_some_and(|extension| extension == "lykn")
+    {
+        return Err(CompileError::Analysis(
+            "--type-interfaces requires strict .lykn source".into(),
+        ));
+    }
+    prepare_unit(
+        source,
+        Some(path),
+        classifier_options_for(Some(path)),
+        None,
+        false,
+        Some(graph),
+    )
+}
+
+fn prepare_unit(
+    source: &str,
+    file_path: Option<&Path>,
+    classify_opts: classifier::ClassifierOptions,
+    frozen_outer_owner: Option<&str>,
+    allow_frozen_outer_export: bool,
+    graph: Option<&lykn_lang::type_interfaces::TypeGraph>,
+) -> Result<analysis::AnalyzedUnit, CompileError> {
     if frozen_outer_owner.is_some() && !(classify_opts.strict && !classify_opts.kernel_only) {
         return Err(CompileError::Analysis(
             "frozen-outer-v2 requires strict `.lykn` Source".to_owned(),
@@ -166,6 +211,9 @@ fn prepare_source_with_frozen_outer(
     }
     let forms = reader::read(source)?;
     let strict_source = classify_opts.strict && !classify_opts.kernel_only;
+    if let Some(graph) = graph {
+        crate::interface_sources::check_forms(&forms, graph)?;
+    }
     if frozen_outer_owner.is_some() && contains_user_macro_invocation(&forms) {
         return Err(CompileError::Analysis(
             "frozen-outer-v2 does not accept user macro invocations".to_owned(),
@@ -254,7 +302,9 @@ fn prepare_source_with_frozen_outer(
         )
     })?;
 
-    let analyzed = if classify_opts.strict && !classify_opts.kernel_only {
+    let analyzed = if let Some(interfaces) = graph {
+        analysis::analyze_strict_source_with_interfaces(classified, interfaces)
+    } else if classify_opts.strict && !classify_opts.kernel_only {
         if let Some(owner_name) = frozen_outer_owner {
             if allow_frozen_outer_export {
                 analysis::analyze_strict_source_with_exported_frozen_outer(classified, owner_name)
@@ -648,14 +698,29 @@ pub fn compile_source_with_dts(
     CompileError,
 > {
     let unit = prepare_source(source, file_path, classifier_options_for(file_path))?;
+    emit_with_dts(&unit, file_path, strip_assertions, kernel_json_only)
+}
 
+pub(crate) fn emit_with_dts(
+    unit: &analysis::AnalyzedUnit,
+    file_path: Option<&Path>,
+    strip_assertions: bool,
+    kernel_json_only: bool,
+) -> Result<
+    (
+        String,
+        Option<String>,
+        Vec<lykn_lang::diagnostics::Diagnostic>,
+    ),
+    CompileError,
+> {
     for diag in unit.diagnostics() {
         if diag.severity == Severity::Warning {
             eprintln!("{diag}");
         }
     }
 
-    let kernel = emitter::emit(&unit, strip_assertions)?;
+    let kernel = emitter::emit(unit, strip_assertions)?;
 
     let js = if kernel_json_only {
         emitter::json::emit_module_json(&kernel)?
@@ -666,7 +731,7 @@ pub fn compile_source_with_dts(
     let file_str = file_path
         .map(|p| p.display().to_string())
         .unwrap_or_default();
-    let (dts_content, dts_warnings) = emitter::dts::emit_dts_module(&unit, &file_str);
+    let (dts_content, dts_warnings) = emitter::dts::emit_dts_module(unit, &file_str);
     let dts_opt = if dts_content.is_empty() {
         None
     } else {

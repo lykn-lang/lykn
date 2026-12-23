@@ -191,6 +191,32 @@ deployment recipe in the Book for a separate consumer and local preview.
 
 ---
 
+### Verify local ADT imports with `--type-interfaces PATH`
+
+Use one strict `.lykn` entry and an explicit `lykn.type-interfaces`
+v1 JSON graph for it. Each module lists its exact static imports, ADT
+definitions and exported names. The graph associates a name in a
+forwarding module with the original declaration and records the
+JavaScript namespace, owner token and case exports at that boundary.
+See Chapter 16, “Match through a renamed import”, for the complete files.
+
+```sh
+lykn compile outcome.lykn -o outcome.js
+lykn compile replies.lykn --type-interfaces replies.json -o replies.js
+lykn check display.lykn --type-interfaces display.json
+lykn compile display.lykn --type-interfaces display.json -o display.js
+```
+
+Use relative `.js` or `.mjs` imports. Resolve them beside the output,
+or beside the entry source for `check` and stdout. Keep each producer's
+`.lykn` source, JavaScript and any generated `.d.ts` together. The CLI recompiles dependencies
+in memory and compares their bytes before writing the entry. It accepts
+checked or stripped v1 producers and preserves distinct URLs including
+queries and fragments. Rebuild dependencies in order after a change.
+The adapter does not execute modules, evaluate user macros, or discover
+graphs from installed packages. The graph is incompatible with lax
+compilation, source path overrides and frozen producer selection.
+
 ## ID-03: `lykn fmt` — Format `.lykn`/`.lyk` Source
 
 **Strength**: SHOULD

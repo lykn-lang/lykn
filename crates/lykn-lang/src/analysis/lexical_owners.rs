@@ -101,6 +101,7 @@ pub(super) struct LexicalOwners {
     annotation_owners: HashMap<AnnotationOccurrenceId, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     forward_owners: HashMap<String, OwnerRef>,
+    import_owners: HashMap<String, OwnerRef>,
     visible: HashMap<String, Option<OwnerRef>>,
     root_bindings: HashMap<String, RootBindingFact>,
     capture_qualified_calls: bool,
@@ -110,6 +111,7 @@ pub(super) struct LexicalOwners {
     qualified_call_cases: HashMap<QualifiedCallId, CaseRef>,
     qualified_values: Vec<QualifiedValue>,
     qualified_value_cases: HashMap<QualifiedCallId, CaseRef>,
+    qualified_emission_cases: HashMap<QualifiedCallId, CaseRef>,
     qualified_patterns: Vec<QualifiedPatternUse>,
     resolved_pattern_cases: HashMap<u64, CaseRef>,
     qualified_pattern_producers: HashMap<u64, (OwnerRef, String)>,
@@ -163,9 +165,17 @@ pub(super) struct OwnerFacts {
     annotation_owners: HashMap<AnnotationOccurrenceId, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     qualified_patterns: HashMap<u64, CaseRef>,
+    qualified_emission_cases: HashMap<QualifiedCallId, CaseRef>,
 }
 
 impl LexicalOwners {
+    pub(super) fn annotation_owners(
+        &self,
+    ) -> impl Iterator<Item = (AnnotationOccurrenceId, &OwnerRef)> {
+        self.annotation_owners
+            .iter()
+            .map(|(id, owner)| (*id, owner))
+    }
     pub(super) fn new(
         forward_owners: HashMap<String, OwnerRef>,
         capture_qualified_calls: bool,
@@ -176,6 +186,7 @@ impl LexicalOwners {
             annotation_owners: HashMap::new(),
             function_headers: HashMap::new(),
             forward_owners,
+            import_owners: HashMap::new(),
             visible: HashMap::new(),
             root_bindings: HashMap::new(),
             capture_qualified_calls,
@@ -185,6 +196,7 @@ impl LexicalOwners {
             qualified_call_cases: HashMap::new(),
             qualified_values: Vec::new(),
             qualified_value_cases: HashMap::new(),
+            qualified_emission_cases: HashMap::new(),
             qualified_patterns: Vec::new(),
             resolved_pattern_cases: HashMap::new(),
             qualified_pattern_producers: HashMap::new(),
@@ -193,9 +205,15 @@ impl LexicalOwners {
             observed_qualified_values: HashSet::new(),
         }
     }
+    pub(super) fn set_import_owners(&mut self, owners: HashMap<String, OwnerRef>) {
+        self.import_owners = owners;
+    }
 
     pub(super) fn qualified_pattern_case(&self, id: u64) -> Option<&CaseRef> {
         self.resolved_pattern_cases.get(&id)
+    }
+    pub(super) fn field_owner(&self, locator: FieldLocator) -> Option<&OwnerRef> {
+        self.fields.get(&locator)
     }
 
     pub(super) fn qualified_pattern_producer(&self, id: u64) -> Option<&CaseRef> {
@@ -275,6 +293,8 @@ impl LexicalOwners {
                 && let Some(occurrence) = call.occurrence
             {
                 self.qualified_call_cases.insert(occurrence, case.clone());
+                self.qualified_emission_cases
+                    .insert(occurrence, case.clone());
             }
         }
         for value in &self.qualified_values {
@@ -296,6 +316,10 @@ impl LexicalOwners {
                 && let Some(occurrence) = value.occurrence
             {
                 self.qualified_value_cases.insert(occurrence, case.clone());
+            }
+            if let Some(occurrence) = value.occurrence {
+                self.qualified_emission_cases
+                    .insert(occurrence, case.clone());
             }
         }
         diagnostics
@@ -324,7 +348,7 @@ impl LexicalOwners {
             let Some(owner_name) = local_types.owner_name(owner, forms) else {
                 continue;
             };
-            if local_types.owner_is_inline_export(owner, forms) {
+            if local_types.owner_is_inline_export(owner, forms) && !local_types.has_graph() {
                 diagnostics.push(qualified_call_diagnostic(
                     format!("qualified patterns for inline/export type owner '{owner_name}' are not supported yet"),
                     usage.span,
@@ -374,11 +398,19 @@ impl LexicalOwners {
                 let parent_case =
                     local_types.case_for_owner(parent_owner, &parent.case_spelling, forms)?;
                 let ordinal = local_types.owner_source_ordinal(&parent_case.owner)?;
-                self.fields.get(&FieldLocator {
-                    source_ordinal: ordinal,
-                    constructor_index: parent_case.constructor_index,
-                    field_index,
-                })
+                self.fields
+                    .get(&FieldLocator {
+                        source_ordinal: ordinal,
+                        constructor_index: parent_case.constructor_index,
+                        field_index,
+                    })
+                    .or_else(|| {
+                        local_types.external_field_owner(
+                            ordinal,
+                            parent_case.constructor_index,
+                            field_index,
+                        )
+                    })
             });
             if let Some(expected) = expected_field_owner
                 && expected != owner
@@ -644,6 +676,27 @@ impl LexicalOwners {
                     &mut self.visible,
                     &mut self.root_bindings,
                 );
+                if let SurfaceForm::KernelPassthrough { raw, .. } = form
+                    && let Some(parts) = raw.as_list()
+                    && parts.first().and_then(SExpr::as_form_head) == Some("import")
+                    && let Some(specs) = parts
+                        .get(2)
+                        .and_then(SExpr::as_list)
+                        .or_else(|| parts.get(3).and_then(SExpr::as_list))
+                {
+                    for spec in specs {
+                        let local = spec
+                            .as_list()
+                            .and_then(|alias| alias.get(2))
+                            .unwrap_or(spec)
+                            .as_atom();
+                        if let Some(local) = local
+                            && let Some(owner) = self.import_owners.get(local)
+                        {
+                            self.visible.insert(local.to_owned(), Some(owner.clone()));
+                        }
+                    }
+                }
             }
         }
     }
@@ -2497,11 +2550,17 @@ impl LexicalOwners {
             annotation_owners: self.annotation_owners,
             function_headers: self.function_headers,
             qualified_patterns: self.resolved_pattern_cases,
+            qualified_emission_cases: self.qualified_emission_cases,
         }
     }
 }
 
 impl OwnerFacts {
+    pub(super) fn emission_cases(&self) -> impl Iterator<Item = (QualifiedCallId, &CaseRef)> {
+        self.qualified_emission_cases
+            .iter()
+            .map(|(id, case)| (*id, case))
+    }
     pub(super) fn root_binding(&self, name: &str) -> Option<(usize, Span, Option<&OwnerRef>)> {
         let fact = self.root_bindings.get(name)?;
         Some((fact.source_ordinal, fact.span, fact.alias_owner.as_ref()))

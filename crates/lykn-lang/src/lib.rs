@@ -12,3 +12,4 @@ mod protected_host;
 pub mod reader;
 pub mod resolver;
 mod semantic_roles;
+pub mod type_interfaces;

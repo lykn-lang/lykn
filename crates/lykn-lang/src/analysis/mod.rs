@@ -20,7 +20,7 @@ use lexical_owners::FunctionLocator;
 use lexical_owners::{FieldLocator, LexicalOwners, ModuleBindingLocator, OwnerFacts};
 use local_types::LocalTypes;
 use scope::ScopeTracker;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 pub(crate) use type_names::BuiltinDtsType;
 use type_registry::TypeRegistry;
@@ -144,7 +144,8 @@ impl AnalyzedUnit {
     ) -> Option<usize> {
         let owner = self.lexical_owners.annotation_owner(occurrence)?;
         let ordinal = self.local_types.owner_source_ordinal(owner)?;
-        self.local_types.is_active_at(ordinal).then_some(ordinal)
+        (self.local_types.is_active_at(ordinal) || self.local_types.is_external(ordinal))
+            .then_some(ordinal)
     }
 
     pub(crate) fn active_annotation_owners(
@@ -156,7 +157,9 @@ impl AnalyzedUnit {
                 let ordinal = self.local_types.owner_source_ordinal(owner)?;
                 self.local_types
                     .is_active_at(ordinal)
-                    .then_some((occurrence, ordinal))
+                    .then_some(ordinal)
+                    .or_else(|| self.local_types.is_external(ordinal).then_some(ordinal))
+                    .map(|ordinal| (occurrence, ordinal))
             })
     }
 
@@ -174,6 +177,58 @@ impl AnalyzedUnit {
             .collect()
     }
 
+    pub(crate) fn imported_adt_bindings(
+        &self,
+    ) -> Vec<(String, String, crate::type_interfaces::Export, usize)> {
+        self.local_types
+            .imported()
+            .iter()
+            .filter_map(|binding| {
+                Some((
+                    binding.local.clone(),
+                    binding.specifier.clone(),
+                    binding.export.clone(),
+                    self.local_types.owner_source_ordinal(&binding.owner)?,
+                ))
+            })
+            .collect()
+    }
+    pub(crate) fn imported_case_uses(
+        &self,
+    ) -> Vec<(crate::ast::sexpr::QualifiedCallId, usize, String)> {
+        self.lexical_owners
+            .emission_cases()
+            .filter_map(|(id, case)| {
+                let ordinal = self.local_types.owner_source_ordinal(&case.owner)?;
+                self.local_types.is_external(ordinal).then_some(())?;
+                Some((
+                    id,
+                    ordinal,
+                    self.local_types.case_name(case, &self.forms)?.to_owned(),
+                ))
+            })
+            .collect()
+    }
+
+    pub(crate) fn external_field_owner_ordinal(
+        &self,
+        ordinal: usize,
+        case: usize,
+        field: usize,
+    ) -> Option<usize> {
+        self.local_types.owner_source_ordinal(
+            self.local_types
+                .external_field_owner(ordinal, case, field)?,
+        )
+    }
+
+    pub(crate) fn external_type_ordinals(&self) -> impl Iterator<Item = usize> + '_ {
+        self.local_types.external_ordinals()
+    }
+    pub(crate) fn interface_exports(&self) -> &[crate::type_interfaces::Export] {
+        self.local_types.current_exports()
+    }
+
     pub(crate) fn captured_field_type_name(
         &self,
         source_ordinal: usize,
@@ -185,7 +240,7 @@ impl AnalyzedUnit {
             constructor_index,
             field_index,
         })?;
-        self.local_types.owner_name(owner, &self.forms)
+        self.local_types.source_owner_name(owner, &self.forms)
     }
 
     pub(crate) fn captured_function_type_name(
@@ -196,7 +251,7 @@ impl AnalyzedUnit {
         let owner = self
             .lexical_owners
             .function_owner(&FunctionLocator::root(source_ordinal), annotation)?;
-        self.local_types.owner_name(owner, &self.forms)
+        self.local_types.source_owner_name(owner, &self.forms)
     }
 
     pub(crate) fn captured_module_binding_type_name(
@@ -210,7 +265,7 @@ impl AnalyzedUnit {
                 source_ordinal,
                 pair,
             })?;
-        self.local_types.owner_name(owner, &self.forms)
+        self.local_types.source_owner_name(owner, &self.forms)
     }
 }
 
@@ -268,7 +323,7 @@ impl std::error::Error for AnalysisFailure {}
 /// let _ = emitter::emit(&forms, &registry, false);
 /// ```
 pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, false, None, false)
+    analyze_inner(forms, false, None, false, None)
 }
 
 /// Analyze forms classified from a strict `.lykn` Source unit.
@@ -283,7 +338,15 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
 /// Returns all analysis diagnostics, including unknown qualified cases,
 /// zero-field case calls, and fixed-arity mismatches.
 pub fn analyze_strict_source(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, None, false)
+    analyze_inner(forms, true, None, false, None)
+}
+
+/// Analyze strict Source against an explicit, validated v1 interface graph.
+pub fn analyze_strict_source_with_interfaces(
+    forms: Vec<SurfaceForm>,
+    graph: &crate::type_interfaces::TypeGraph,
+) -> Result<AnalyzedUnit, AnalysisFailure> {
+    analyze_inner(forms, true, None, false, Some(graph))
 }
 
 /// Analyze strict Source with one exact private owner selected for
@@ -297,7 +360,7 @@ pub fn analyze_strict_source_with_frozen_outer(
     forms: Vec<SurfaceForm>,
     owner_name: &str,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, Some(owner_name), false)
+    analyze_inner(forms, true, Some(owner_name), false, None)
 }
 
 /// Analyze an explicitly exported monomorphic owner for the isolated F1.2
@@ -306,7 +369,7 @@ pub fn analyze_strict_source_with_exported_frozen_outer(
     forms: Vec<SurfaceForm>,
     owner_name: &str,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, Some(owner_name), true)
+    analyze_inner(forms, true, Some(owner_name), true, None)
 }
 
 fn analyze_inner(
@@ -314,12 +377,14 @@ fn analyze_inner(
     strict_source: bool,
     frozen_outer_owner: Option<&str>,
     allow_frozen_outer_export: bool,
+    graph: Option<&crate::type_interfaces::TypeGraph>,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    let mut collected = collect_analysis_inputs(
+    let mut collected = collect_analysis_inputs_with_graph(
         &forms,
         strict_source,
         frozen_outer_owner,
         allow_frozen_outer_export,
+        graph,
     );
     let (observations, profile_diagnostics) = frozen_outer_owner
         .and_then(|owner_name| {
@@ -373,11 +438,23 @@ fn analyze_inner(
             }
         }
         if !proved_direct_root {
-            collected.diagnostics.extend(form.check(
-                &collected.registry,
-                &collected.local_types,
-                &forms,
-            ));
+            if graph.is_some() && matches!(form, SurfaceForm::Match { .. }) {
+                collected
+                    .diagnostics
+                    .extend(match_check::check_interface_match(
+                        form,
+                        &collected.registry,
+                        &collected.local_types,
+                        &collected.lexical_owners,
+                        &forms,
+                    ));
+            } else {
+                collected.diagnostics.extend(form.check(
+                    &collected.registry,
+                    &collected.local_types,
+                    &forms,
+                ));
+            }
         }
         form.track_scope(&mut collected.scope);
     }
@@ -431,11 +508,28 @@ struct CollectedAnalysisInputs {
     lexical_owners: LexicalOwners,
 }
 
+#[cfg(test)]
 fn collect_analysis_inputs(
     forms: &[SurfaceForm],
     strict_source: bool,
     frozen_outer_owner: Option<&str>,
     allow_frozen_outer_export: bool,
+) -> CollectedAnalysisInputs {
+    collect_analysis_inputs_with_graph(
+        forms,
+        strict_source,
+        frozen_outer_owner,
+        allow_frozen_outer_export,
+        None,
+    )
+}
+
+fn collect_analysis_inputs_with_graph(
+    forms: &[SurfaceForm],
+    strict_source: bool,
+    frozen_outer_owner: Option<&str>,
+    allow_frozen_outer_export: bool,
+    graph: Option<&crate::type_interfaces::TypeGraph>,
 ) -> CollectedAnalysisInputs {
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
@@ -470,11 +564,30 @@ fn collect_analysis_inputs(
         }
     }
 
+    if let Some(graph) = graph {
+        diagnostics.extend(local_types.install_graph(graph, forms));
+        diagnostics.extend(local_types.install_imports(graph, forms));
+        for ordinal in 0..forms.len() {
+            if let Some(owner) = local_types.owner_at(ordinal) {
+                local_types.activate_private_owner(&owner, forms);
+            }
+        }
+        for imported in local_types.imported() {
+            forward_owners.insert(imported.local.clone(), imported.owner.clone());
+        }
+    }
     if strict_source {
         diagnostics.extend(local_types::resolve_generic_types(forms, &mut local_types));
     }
 
     let mut lexical_owners = LexicalOwners::new(forward_owners.clone(), strict_source);
+    lexical_owners.set_import_owners(
+        local_types
+            .imported()
+            .iter()
+            .map(|binding| (binding.local.clone(), binding.owner.clone()))
+            .collect(),
+    );
     for (source_ordinal, form) in forms.iter().enumerate() {
         lexical_owners.observe_form(forms, source_ordinal, form, &local_types);
     }
@@ -497,6 +610,31 @@ fn collect_analysis_inputs(
         &lexical_owners,
         frozen_outer_owner.filter(|_| allow_frozen_outer_export),
     ));
+    if let Some(graph) = graph {
+        diagnostics.extend(validate_interface_source(
+            graph,
+            forms,
+            &local_types,
+            &lexical_owners,
+        ));
+        let mut checked = HashSet::new();
+        let mut missing_guards = Vec::new();
+        for (_, owner) in lexical_owners.annotation_owners() {
+            if checked.insert(owner.clone())
+                && let Some(field_owner) = local_types.inaccessible_guard_field(owner, forms)
+            {
+                let name = local_types.owner_name(owner, forms).unwrap_or("?");
+                missing_guards.push(format!("typeInterfaces: full guard for '{name}' requires the token for '{field_owner}'; import that owner or check inside the producer"));
+            }
+        }
+        missing_guards.sort();
+        diagnostics.extend(missing_guards.into_iter().map(|message| Diagnostic {
+            severity: Severity::Error,
+            message,
+            span: Span::default(),
+            suggestion: None,
+        }));
+    }
     if let Some(owner_name) = frozen_outer_owner {
         diagnostics.extend(select_frozen_outer_owner(
             forms,
@@ -588,6 +726,210 @@ fn collect_analysis_inputs(
     }
 }
 
+fn validate_interface_source(
+    graph: &crate::type_interfaces::TypeGraph,
+    forms: &[SurfaceForm],
+    local: &LocalTypes,
+    lexical: &LexicalOwners,
+) -> Vec<Diagnostic> {
+    use crate::ast::sexpr::SExpr;
+    use crate::type_interfaces::{FieldType, Visibility};
+    use std::collections::BTreeSet;
+    let Some(module) = graph.module(graph.current_module_id()) else {
+        return Vec::new();
+    };
+    let mut diagnostics = Vec::new();
+    let mut error = |message: String, span: Span| {
+        diagnostics.push(Diagnostic {
+            severity: Severity::Error,
+            message: format!("typeInterfaces: {message}"),
+            span,
+            suggestion: None,
+        })
+    };
+    let mut imports = BTreeSet::new();
+    for form in forms {
+        if let SurfaceForm::KernelPassthrough { raw, .. } = form
+            && let Some(parts) = raw.as_list()
+            && parts.first().and_then(SExpr::as_form_head) == Some("import")
+            && let Some(SExpr::String { value, .. }) = parts.get(1)
+        {
+            imports.insert(value.as_str());
+        }
+    }
+    let declared_imports = module
+        .imports
+        .iter()
+        .map(|i| i.specifier.as_str())
+        .collect::<BTreeSet<_>>();
+    if imports != declared_imports {
+        error(
+            "current module imports do not match source specifiers".into(),
+            Span::default(),
+        );
+    }
+    let source_declarations = (0..forms.len())
+        .filter_map(|ordinal| {
+            local
+                .declaration_at_forms(forms, ordinal)
+                .map(|decl| (ordinal, decl))
+        })
+        .collect::<Vec<_>>();
+    if source_declarations.len() != module.type_definitions.len() {
+        error(
+            "current module type definitions do not match source declarations".into(),
+            Span::default(),
+        );
+    }
+    for definition in &module.type_definitions {
+        let Some((ordinal, decl)) = source_declarations
+            .iter()
+            .find(|(_, decl)| decl.name == definition.name)
+        else {
+            continue;
+        };
+        if !decl.parameters.is_empty() {
+            error(
+                format!("v1 owner {:?} cannot have type parameters", definition.name),
+                decl.name_span,
+            );
+        }
+        if decl.constructors.len() != definition.cases.len() {
+            error(
+                format!("case set for {:?} does not match source", definition.name),
+                decl.name_span,
+            );
+            continue;
+        }
+        for (case_index, (source, case)) in
+            decl.constructors.iter().zip(&definition.cases).enumerate()
+        {
+            if source.name != case.name || source.fields.len() != case.fields.len() {
+                error(
+                    format!("case {:?} does not match source", case.name),
+                    source.name_span,
+                );
+                continue;
+            }
+            for (field_index, (source, field)) in source.fields.iter().zip(&case.fields).enumerate()
+            {
+                let matches_type = match &field.ty {
+                    FieldType::Builtin { keyword } => {
+                        source.type_ann.name == *keyword && BuiltinDtsType::parse(keyword).is_some()
+                    }
+                    FieldType::Adt { owner_ref } => lexical
+                        .field_owner(FieldLocator {
+                            source_ordinal: *ordinal,
+                            constructor_index: case_index,
+                            field_index,
+                        })
+                        .is_some_and(|owner| Some(owner) == local.graph_owner(owner_ref).as_ref()),
+                };
+                if source.name != field.name || !matches_type {
+                    error(
+                        format!(
+                            "field {:?} of {:?} does not match source",
+                            field.name, case.name
+                        ),
+                        source.name_span,
+                    );
+                }
+            }
+        }
+    }
+    let mut source_exports = BTreeSet::new();
+    for (ordinal, decl) in &source_declarations {
+        if local.is_public_export_at(*ordinal) {
+            source_exports.insert(decl.name.to_owned());
+        }
+    }
+    for form in forms {
+        if let SurfaceForm::Exports { names, .. } = form {
+            for name in names.iter().filter_map(SExpr::as_atom) {
+                if local.imported().iter().any(|i| i.local == name) {
+                    source_exports.insert(name.to_owned());
+                }
+            }
+        }
+    }
+    let graph_exports = module
+        .exports
+        .iter()
+        .map(|e| e.name.clone())
+        .collect::<BTreeSet<_>>();
+    if source_exports != graph_exports {
+        error(
+            "current module ADT exports do not match source".into(),
+            Span::default(),
+        );
+    }
+    for export in &module.exports {
+        let expected = local.graph_owner(&export.owner_ref);
+        let actual = local
+            .imported()
+            .iter()
+            .find(|i| i.local == export.name)
+            .map(|i| i.owner.clone())
+            .or_else(|| {
+                source_declarations
+                    .iter()
+                    .find(|(_, d)| d.name == export.name)
+                    .and_then(|(ordinal, _)| local.owner_at(*ordinal))
+            })
+            .or_else(|| {
+                lexical
+                    .root_binding(&export.name)
+                    .and_then(|(_, _, owner)| owner.cloned())
+            });
+        if expected.is_none() || expected != actual {
+            error(
+                format!("export {:?} does not name its source owner", export.name),
+                Span::default(),
+            );
+        }
+        if export.owner_ref.module_id == module.module_id
+            && let Some(definition) = graph.definition(&export.owner_ref)
+        {
+            let name = crate::codegen::names::to_js_identifier(&definition.name);
+            if definition.visibility != Visibility::Public
+                || export.namespace_export != name
+                || export.owner_token_export != format!("__lykn_adt_v1_owner_{name}")
+                || definition.cases.iter().any(|case| {
+                    export.case_exports.get(&case.name)
+                        != Some(&format!(
+                            "__lykn_adt_v1_case_{name}_{}",
+                            crate::codegen::names::to_js_identifier(&case.name)
+                        ))
+                })
+            {
+                error(
+                    format!(
+                        "export {:?} does not match generated source ABI names",
+                        export.name
+                    ),
+                    Span::default(),
+                );
+            }
+        }
+    }
+    for definition in &module.type_definitions {
+        let exported = module
+            .exports
+            .iter()
+            .any(|e| e.owner_ref == definition.owner_ref);
+        if exported != (definition.visibility == Visibility::Public) {
+            error(
+                format!(
+                    "visibility of {:?} does not match source exports",
+                    definition.name
+                ),
+                Span::default(),
+            );
+        }
+    }
+    diagnostics
+}
+
 fn select_frozen_outer_owner(
     forms: &[SurfaceForm],
     owner_name: &str,
@@ -600,13 +942,18 @@ fn select_frozen_outer_owner(
         .enumerate()
         .filter_map(|(ordinal, _)| {
             let declaration = local_types.declaration_at_forms(forms, ordinal)?;
-            (declaration.name == owner_name)
-                .then(|| (ordinal, declaration, local_types.owner_at(ordinal)))
+            (declaration.name == owner_name).then(|| {
+                (
+                    ordinal,
+                    (declaration.inline_export, declaration.name_span),
+                    local_types.owner_at(ordinal),
+                )
+            })
         })
         .collect::<Vec<_>>();
     let fallback_span = candidates
         .first()
-        .map_or_else(Span::default, |(_, declaration, _)| declaration.name_span);
+        .map_or_else(Span::default, |(_, declaration, _)| declaration.1);
     let error = |message: String, span| Diagnostic {
         severity: Severity::Error,
         message,
@@ -625,14 +972,12 @@ fn select_frozen_outer_owner(
             fallback_span,
         )];
     };
-    if declaration.inline_export
-        || (local_types.is_public_export_at(*ordinal) && !allow_public_export)
-    {
+    if declaration.0 || (local_types.is_public_export_at(*ordinal) && !allow_public_export) {
         return vec![error(
             format!(
                 "frozen-outer-v2 owner `{owner_name}` cannot be publicly exported on this route"
             ),
-            declaration.name_span,
+            declaration.1,
         )];
     }
     let requests_generic_type_export = forms.iter().any(|form| {
@@ -648,7 +993,7 @@ fn select_frozen_outer_owner(
             format!(
                 "frozen-outer-v2 generic owner `{owner_name}` cannot be publicly exported on this route"
             ),
-            declaration.name_span,
+            declaration.1,
         )];
     }
     let escapes_through_export = forms.iter().any(|form| {
@@ -671,7 +1016,7 @@ fn select_frozen_outer_owner(
             format!(
                 "frozen-outer-v2 owner `{owner_name}` cannot escape through a public value export"
             ),
-            declaration.name_span,
+            declaration.1,
         )];
     }
     if !local_types.activate_frozen_outer_owner(owner, forms) {
@@ -679,7 +1024,7 @@ fn select_frozen_outer_owner(
             format!(
                 "frozen-outer-v2 owner `{owner_name}` could not be selected as a private local type"
             ),
-            declaration.name_span,
+            declaration.1,
         )];
     }
     Vec::new()
@@ -2399,6 +2744,103 @@ mod tests {
         )
         .expect("strict source classifies");
         analyze_strict_source(forms)
+    }
+
+    #[test]
+    fn imported_interfaces_keep_aliases_and_owners_distinct() {
+        let graph = crate::type_interfaces::TypeGraph::from_json(r#"{
+          "schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1",
+          "currentModuleId":"app","modules":[
+            {"moduleId":"one","imports":[],"typeDefinitions":[{
+              "ownerRef":{"moduleId":"one","declarationId":"L"},"name":"Label","visibility":"public",
+              "cases":[{"name":"Empty","fields":[]},{"name":"Text","fields":[{"name":"value","type":{"kind":"builtin","keyword":"string"}}]}]
+            }],"exports":[{"name":"Label","ownerRef":{"moduleId":"one","declarationId":"L"},
+              "namespaceExport":"Label","ownerTokenExport":"ownerOne","caseExports":{"Empty":"emptyOne","Text":"textOne"}}]},
+            {"moduleId":"two","imports":[],"typeDefinitions":[{
+              "ownerRef":{"moduleId":"two","declarationId":"L"},"name":"Label","visibility":"public",
+              "cases":[{"name":"Empty","fields":[]},{"name":"Text","fields":[{"name":"value","type":{"kind":"builtin","keyword":"string"}}]}]
+            }],"exports":[{"name":"Label","ownerRef":{"moduleId":"two","declarationId":"L"},
+              "namespaceExport":"Label","ownerTokenExport":"ownerTwo","caseExports":{"Empty":"emptyTwo","Text":"textTwo"}}]},
+            {"moduleId":"app","imports":[{"specifier":"./one","targetModuleId":"one"},{"specifier":"./two","targetModuleId":"two"}],
+              "typeDefinitions":[],"exports":[]}
+          ]}"#).expect("valid graph");
+        let analyze_source = |source: &str| {
+            let parsed = crate::reader::read(source).expect("source reads");
+            let resolved = crate::resolver::resolve(&parsed);
+            let forms = crate::classifier::classify_with_options(
+                &resolved,
+                crate::classifier::ClassifierOptions {
+                    strict: true,
+                    kernel_only: false,
+                },
+            )
+            .expect("classifies");
+            analyze_strict_source_with_interfaces(forms, &graph)
+        };
+        let imports = r#"(import "./one" ((alias Label first) (alias Label second)))
+                         (import "./two" ((alias Label other)))"#;
+        let source = format!(
+            r#"{imports}
+            (bind value (first:Text "hello"))
+            (match value (second:Empty 0) ((first:Text text) text))"#
+        );
+        let unit = analyze_source(&source).expect("aliases share original owner");
+        let kernel = crate::emitter::emit(&unit, false).expect("emits");
+        assert!(!kernel.is_empty());
+        let mixed = format!(r#"{imports} (match x (first:Empty 1) (other:Empty 2))"#);
+        let error = analyze_source(&mixed).expect_err("distinct modules have distinct owners");
+        assert!(
+            error
+                .to_string()
+                .contains("mixed constructor types in match"),
+            "{error}"
+        );
+        let bad = format!(r#"{imports} (bind x (first:Text))"#);
+        let error = analyze_source(&bad).expect_err("arity checked");
+        assert!(error.to_string().contains("expects 1 argument"), "{error}");
+    }
+
+    #[test]
+    fn imported_private_field_requires_an_accessible_token_only_for_full_guards() {
+        let graph = crate::type_interfaces::TypeGraph::from_json(r#"{
+          "schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1","currentModuleId":"app",
+          "modules":[
+            {"moduleId":"producer","imports":[],"typeDefinitions":[
+              {"ownerRef":{"moduleId":"producer","declarationId":"Secret"},"name":"Secret","visibility":"private",
+               "cases":[{"name":"Hidden","fields":[]}]},
+              {"ownerRef":{"moduleId":"producer","declarationId":"Wrapper"},"name":"Wrapper","visibility":"public",
+               "cases":[{"name":"Wrap","fields":[{"name":"value","type":{"kind":"adt","ownerRef":{"moduleId":"producer","declarationId":"Secret"}}}]}]}
+            ],"exports":[{"name":"Wrapper","ownerRef":{"moduleId":"producer","declarationId":"Wrapper"},
+               "namespaceExport":"Wrapper","ownerTokenExport":"ownerWrapper","caseExports":{"Wrap":"caseWrap"}}]},
+            {"moduleId":"app","imports":[{"specifier":"./wrapper.mjs?x#y","targetModuleId":"producer"}],
+             "typeDefinitions":[],"exports":[]}
+          ]}"#).expect("valid graph");
+        let analyze_source = |source: &str| {
+            let parsed = crate::reader::read(source).expect("source reads");
+            let resolved = crate::resolver::resolve(&parsed);
+            let forms = crate::classifier::classify_with_options(
+                &resolved,
+                crate::classifier::ClassifierOptions {
+                    strict: true,
+                    kernel_only: false,
+                },
+            )
+            .expect("classifies");
+            analyze_strict_source_with_interfaces(forms, &graph)
+        };
+        let import = r#"(import "./wrapper.mjs?x#y" ((alias Wrapper wrapper)))"#;
+        let unit = analyze_source(&format!("{import} (bind x (wrapper:Wrap value))"))
+            .expect("construction needs no private token in the consumer");
+        let (declarations, _) = crate::emitter::dts::emit_dts_module(&unit, "app.lykn");
+        assert!(declarations.contains("// @deno-types=\"./wrapper.d.ts?x#y\""));
+        let error = analyze_source(&format!("{import} (bind :wrapper x value)"))
+            .expect_err("full guard requires the private token");
+        assert!(
+            error
+                .to_string()
+                .contains("requires the token for 'Secret'"),
+            "{error}"
+        );
     }
 
     #[test]

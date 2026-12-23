@@ -47,6 +47,9 @@ struct RegisteredConstructor {
 }
 
 impl TypeRegistry {
+    pub(super) fn insert_match_type(&mut self, typedef: TypeDef) {
+        self.types.insert(typedef.name.clone(), typedef);
+    }
     /// Register a type definition. Returns an error diagnostic if any
     /// constructor name is already registered to a non-blessed (user-defined)
     /// type. Blessed (prelude) types can be shadowed by user definitions per

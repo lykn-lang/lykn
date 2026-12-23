@@ -8,6 +8,7 @@ use std::process::{self, Command};
 mod command_host;
 mod compile;
 mod doctest;
+mod interface_sources;
 mod lint;
 mod plugins;
 mod test_compiler;
@@ -34,6 +35,7 @@ struct AdtProducerSelection {
     profile: Option<AdtProducerProfile>,
     owner: Option<String>,
     output_dir: Option<PathBuf>,
+    interfaces: Option<PathBuf>,
 }
 
 /// Options stop at FILE: even recognized flags after it belong to the program.
@@ -169,6 +171,9 @@ enum Commands {
     Check {
         /// Files to check
         files: Vec<PathBuf>,
+        /// Check one source against an explicit v1 graph and its local JS dependencies
+        #[arg(long, value_name = "PATH", conflicts_with_all = ["adt_producer_profile", "adt_producer_owner"])]
+        type_interfaces: Option<PathBuf>,
         /// Opt into an experimental ADT producer profile
         #[arg(long, value_enum)]
         adt_producer_profile: Option<AdtProducerProfile>,
@@ -180,6 +185,9 @@ enum Commands {
     Compile {
         /// Input .lykn file
         file: PathBuf,
+        /// Resolve imported ADTs against a v1 graph and matching local JS dependencies
+        #[arg(long, value_name = "PATH", conflicts_with_all = ["adt_producer_profile", "adt_producer_owner", "adt_producer_out_dir", "no_strict", "source_context_path"])]
+        type_interfaces: Option<PathBuf>,
         /// Output file (default: stdout)
         #[arg(short, long)]
         output: Option<PathBuf>,
@@ -398,6 +406,7 @@ fn dispatch(
     match cli.command {
         Commands::Check {
             files,
+            type_interfaces,
             adt_producer_profile,
             adt_producer_owner,
         } => cmd_check(
@@ -406,10 +415,12 @@ fn dispatch(
                 profile: adt_producer_profile,
                 owner: adt_producer_owner,
                 output_dir: None,
+                interfaces: type_interfaces,
             },
         ),
         Commands::Compile {
             file,
+            type_interfaces,
             output,
             strip_assertions,
             kernel_json,
@@ -429,6 +440,7 @@ fn dispatch(
                 profile: adt_producer_profile,
                 owner: adt_producer_owner,
                 output_dir: adt_producer_out_dir,
+                interfaces: type_interfaces,
             },
         ),
         Commands::Run(run) => cmd_run(&run),
@@ -620,7 +632,12 @@ fn parse_core_only(argv: &[OsString], catalogue: &CommandCatalogue) -> Cli {
     }
 }
 
-fn cmd_check(files: &[PathBuf], selection: AdtProducerSelection) {
+fn cmd_check(files: &[PathBuf], mut selection: AdtProducerSelection) {
+    let interfaces = selection.interfaces.take();
+    if interfaces.is_some() && files.len() != 1 {
+        eprintln!("error: --type-interfaces requires exactly one source file");
+        process::exit(1);
+    }
     let selected_owner = match resolve_adt_producer_owner(selection) {
         Ok(owner) => owner,
         Err(message) => {
@@ -650,10 +667,13 @@ fn cmd_check(files: &[PathBuf], selection: AdtProducerSelection) {
             Ok(exprs) => {
                 // DD-58 strict validation for `.lykn` surface files (`.lyk`
                 // exempt): reject bare kernel-only declaration forms.
-                let checked = selected_owner.as_deref().map_or_else(
-                    || compile::check_strict(&source, path),
-                    |owner_name| compile::check_strict_with_frozen_outer(&source, path, owner_name),
-                );
+                let checked = if let Some(graph) = &interfaces {
+                    interface_sources::analyze(graph, path, None, &source).map(|_| ())
+                } else if let Some(owner) = &selected_owner {
+                    compile::check_strict_with_frozen_outer(&source, path, owner)
+                } else {
+                    compile::check_strict(&source, path)
+                };
                 if let Err(e) = checked {
                     eprintln!("{}: error: {e}", path.display());
                     process::exit(1);
@@ -702,8 +722,9 @@ fn cmd_compile(
     kernel_json: bool,
     source_context_path: Option<&std::path::Path>,
     no_strict: bool,
-    selection: AdtProducerSelection,
+    mut selection: AdtProducerSelection,
 ) {
+    let interfaces = selection.interfaces.take();
     // Synthetic-path routing for --source-context-path.
     //
     // The expander resolves relative imports via file_path.parent()
@@ -803,12 +824,19 @@ fn cmd_compile(
                 process::exit(1);
             }
         };
-        match compile::compile_source_with_dts(
-            &source,
-            Some(&resolve_path),
-            strip_assertions,
-            kernel_json,
-        ) {
+        let compiled = if let Some(graph) = &interfaces {
+            interface_sources::analyze(graph, file, Some(out_path), &source).and_then(|unit| {
+                compile::emit_with_dts(&unit, Some(file), strip_assertions, kernel_json)
+            })
+        } else {
+            compile::compile_source_with_dts(
+                &source,
+                Some(&resolve_path),
+                strip_assertions,
+                kernel_json,
+            )
+        };
+        match compiled {
             Ok((js, dts_opt, dts_warnings)) => {
                 for w in &dts_warnings {
                     eprintln!("{w}");
@@ -838,7 +866,12 @@ fn cmd_compile(
                 process::exit(1);
             }
         };
-        let compiled = if no_strict {
+        let compiled = if let Some(graph) = &interfaces {
+            interface_sources::analyze(graph, file, None, &source).and_then(|unit| {
+                compile::emit_with_dts(&unit, Some(file), strip_assertions, kernel_json)
+                    .map(|(output, _, _)| output)
+            })
+        } else if no_strict {
             compile::compile_source_lax(&source, Some(&resolve_path), strip_assertions, kernel_json)
         } else {
             compile::compile_source(&source, Some(&resolve_path), strip_assertions, kernel_json)
@@ -1608,6 +1641,7 @@ mod tests {
                 profile: adt_producer_profile,
                 owner: adt_producer_owner,
                 output_dir: None,
+                interfaces: None,
             }),
             Ok(Some("Reading".to_owned()))
         );
@@ -1616,6 +1650,7 @@ mod tests {
                 profile: Some(AdtProducerProfile::FrozenOuterV2),
                 owner: None,
                 output_dir: None,
+                interfaces: None,
             })
             .is_err()
         );

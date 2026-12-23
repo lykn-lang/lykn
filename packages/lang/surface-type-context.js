@@ -6,6 +6,7 @@
 import { decodeIdentifierEscapes, toJsIdentifier } from "./identifier.js";
 import { clearCompilerPrivateAtom, compilerPrivateAtomInfo } from "./compiler-private-atoms.js";
 import { isKernel, markKernel } from "./kernel-mark.js";
+import { importedTypeBindings } from "./type-interface-imports.js";
 
 const PRELUDE_CASES = [
   ["Some", ["value"]],
@@ -44,6 +45,7 @@ export function isLexicalOwnerName(name) {
 export function createSurfaceTypeContext({
   selectedProducerForm = null,
   selectedProducerProfile = null,
+  typeGraph = null,
 } = {}) {
   const ownerFacts = new WeakMap();
   const caseFacts = new WeakMap();
@@ -71,6 +73,10 @@ export function createSurfaceTypeContext({
   const moduleOwners = new WeakSet();
   const moduleBindingsByName = new Map();
   const moduleExports = [];
+  const importedOwners = new Map();
+  const importedBindings = new WeakMap();
+  const importedTokenForms = new WeakMap();
+  const observedInterfaceExports = new Map();
   const activeNamespaceNames = new Map();
   const requests = [];
   const requestsByOccurrence = new WeakMap();
@@ -106,6 +112,35 @@ export function createSurfaceTypeContext({
   const rootScope = Object.freeze(Object.create(null));
   callFrame = { parent: null, decls: new Map(), order: 0, occurrence: null, scope: rootScope };
   scopeFacts.set(rootScope, { parent: null, entries: new Map(), callFrame });
+
+  // One opaque owner per original declaration, including transitively used fields.
+  function importedOwner(ref) {
+    const key = JSON.stringify([ref.moduleId, ref.declarationId]);
+    if (importedOwners.has(key)) return importedOwners.get(key);
+    const definition = typeGraph.definition(ref);
+    if (!definition) throw new TypeError("unresolved imported owner");
+    const owner = Object.freeze(Object.create(null));
+    const casesByRawName = new Map();
+    ownerFacts.set(owner, Object.freeze({
+      rawName: definition.name, declarationOccurrence: null, casesByRawName, imported: true,
+    }));
+    importedOwners.set(key, owner);
+    for (const variant of definition.cases) {
+      const handle = Object.freeze(Object.create(null));
+      const caseFact = Object.freeze({
+        owner, declarationOccurrence: null, rawName: variant.name,
+        normalizedName: toJsIdentifier(variant.name),
+        fields: Object.freeze(variant.fields.map((field) => field.name)), prelude: false,
+      });
+      caseFacts.set(handle, caseFact);
+      casesByRawName.set(variant.name, handle);
+      caseFieldTypes.set(caseFact, variant.fields.map((field) => field.type.kind === "builtin"
+        ? field.type.keyword : typeGraph.definition(field.type.ownerRef).name));
+      caseFieldOwners.set(caseFact, variant.fields.map((field) => field.type.kind === "adt"
+        ? importedOwner(field.type.ownerRef) : null));
+    }
+    return owner;
+  }
 
   const requireOpen = () => {
     if (sealed) throw new TypeError("surface type context is sealed");
@@ -317,6 +352,144 @@ export function createSurfaceTypeContext({
 
   return {
     rootScope,
+
+    /** Install explicit named imports in the same lexical frames as other bindings. */
+    prepareImportedTypes(forms, generatedNames) {
+      requireOpen();
+      if (!typeGraph) return;
+      for (const form of forms) {
+        const bindings = importedTypeBindings(form, typeGraph);
+        if (!bindings.length) continue;
+        const updates = new Map();
+        for (const binding of bindings) {
+          const owner = importedOwner(binding.exported.ownerRef);
+          if (!activeOwnerTokens.has(owner)) {
+            const token = generatedNames.next("imported_adt_owner");
+            activeOwnerTokens.set(owner, typeof token === "string" ? token : token.value);
+            const atom = (value) => ({ type: "atom", value });
+            const tokenForm = markKernel({ type: "list", values: [
+              atom("import"), { type: "string", value: binding.specifier },
+              { type: "list", values: [{ type: "list", values: [
+                atom("alias"), atom(binding.exported.ownerTokenExport), atom(activeOwnerTokens.get(owner)),
+              ] }] },
+            ] });
+            const forms = importedTokenForms.get(form) ?? [];
+            forms.push(tokenForm);
+            importedTokenForms.set(form, forms);
+          }
+          const entry = { kind: "owner", owner, binding };
+          updates.set(binding.local, entry);
+          scopeFacts.get(rootScope).entries.set(binding.local, entry);
+        }
+        importedBindings.set(form, updates);
+      }
+    },
+
+    importedTypePreamble(form) {
+      return importedTokenForms.get(form) ?? [];
+    },
+
+    importedTypeUpdates(form) {
+      return importedBindings.get(form) ?? new Map();
+    },
+
+    /** Reexport the actual boundary ABI, retaining the original owner token. */
+    importedTypeReexports(form, scope) {
+      if (!typeGraph || form?.type !== "list" || form.values[0]?.value !== "exports") return [];
+      const result = [];
+      for (const item of form.values.slice(1)) {
+        if (item.type !== "atom") continue;
+        let frame = scope;
+        let entry;
+        while (frame) {
+          const fact = scopeFacts.get(frame);
+          if (fact.entries.has(item.value)) { entry = fact.entries.get(item.value); break; }
+          frame = fact.parent;
+        }
+        if (!entry?.binding) continue;
+        const { exported, specifier } = entry.binding;
+        const name = toJsIdentifier(item.value);
+        observedInterfaceExports.set(emittedName(item.value), {
+          name: item.value, ownerRef: exported.ownerRef,
+          cases: Object.keys(exported.caseExports),
+        });
+        const aliases = [
+          [exported.ownerTokenExport, `__lykn_adt_v1_owner_${name}`],
+          ...Object.entries(exported.caseExports).map(([caseName, actual]) =>
+            [actual, `__lykn_adt_v1_case_${name}_${toJsIdentifier(caseName)}`]),
+        ];
+        const atom = (value) => ({ type: "atom", value });
+        result.push(markKernel({ type: "list", values: [
+          atom("export"), { type: "string", value: specifier },
+          { type: "list", values: [atom("names"), ...aliases.map(([from, to]) =>
+            ({ type: "list", values: [atom("alias"), atom(from), atom(to)] }))] },
+        ] }));
+      }
+      return result;
+    },
+
+    /** Check the current source's declarations and exported ABI against its record. */
+    validateCurrentInterface() {
+      if (!typeGraph) return;
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      const fail = (message) => { throw new TypeError(`typeInterfaces: current module ${message}`); };
+      const definitions = typeGraph.currentDefinitions();
+      const refs = new Map();
+      for (const [key, owner] of importedOwners) refs.set(owner, key);
+      const locals = [...declarationsByName.values()].flat();
+      if (locals.length !== definitions.length) fail("has different type declarations");
+      for (const definition of definitions) {
+        const candidates = declarationsByName.get(definition.name) ?? [];
+        if (candidates.length !== 1) fail(`has no unique declaration '${definition.name}'`);
+        const owner = candidates[0];
+        const expectedPublic = definition.visibility === "public";
+        if (publicTypeExportOwners.has(owner) !== expectedPublic) fail(`has different visibility for '${definition.name}'`);
+        refs.set(owner, JSON.stringify([definition.ownerRef.moduleId, definition.ownerRef.declarationId]));
+      }
+      for (const definition of definitions) {
+        const owner = declarationsByName.get(definition.name)[0];
+        const cases = ownerFacts.get(owner).casesByRawName;
+        if (cases.size !== definition.cases.length) fail(`has different cases for '${definition.name}'`);
+        for (const variant of definition.cases) {
+          const fact = caseFacts.get(cases.get(variant.name));
+          if (!fact || fact.fields.length !== variant.fields.length) fail(`has different fields for '${variant.name}'`);
+          const types = caseFieldTypes.get(fact);
+          const owners = caseFieldOwners.get(fact);
+          for (const [index, field] of variant.fields.entries()) {
+            const key = field.type.kind === "adt"
+              ? JSON.stringify([field.type.ownerRef.moduleId, field.type.ownerRef.declarationId]) : null;
+            if (fact.fields[index] !== field.name || (key
+              ? refs.get(owners[index]) !== key
+              : types[index] !== field.type.keyword)) {
+              fail(`has different field '${variant.name}.${field.name}'`);
+            }
+          }
+        }
+      }
+      for (const owner of publicTypeExportOwners) {
+        const fact = ownerFacts.get(owner);
+        const definition = definitions.find((item) => item.name === fact.rawName);
+        if (!definition) fail(`has undeclared export '${fact.rawName}'`);
+        observedInterfaceExports.set(emittedName(fact.rawName), {
+          name: fact.rawName, ownerRef: definition.ownerRef,
+          cases: [...fact.casesByRawName.keys()],
+        });
+      }
+      const exports = typeGraph.currentExports();
+      if (exports.length !== observedInterfaceExports.size) fail("has different ADT exports");
+      for (const item of exports) {
+        const observed = observedInterfaceExports.get(emittedName(item.name));
+        const name = toJsIdentifier(item.name);
+        const sameRef = observed && observed.ownerRef.moduleId === item.ownerRef.moduleId &&
+          observed.ownerRef.declarationId === item.ownerRef.declarationId;
+        if (!sameRef || emittedName(item.namespaceExport) !== emittedName(item.name) ||
+            decodeIdentifierEscapes(item.ownerTokenExport) !== `__lykn_adt_v1_owner_${decodeIdentifierEscapes(name)}` ||
+            observed.cases.some((c) => decodeIdentifierEscapes(item.caseExports[c]) !==
+              `__lykn_adt_v1_case_${decodeIdentifierEscapes(name)}_${emittedName(c)}`)) {
+          fail(`has different ABI export '${item.name}'`);
+        }
+      }
+    },
 
     enablePublicTypeExports() {
       requireOpen();
@@ -1244,6 +1417,11 @@ export function createSurfaceTypeContext({
                     const fieldOwner = fieldOwners?.[index] ?? null;
                     const nestedOwnerFact = ownerFacts.get(fieldOwner);
                     const nestedOwnerTokenName = activeOwnerTokens.get(fieldOwner) ?? null;
+                    if (ownerFact?.imported && nestedOwnerFact && !nestedOwnerTokenName) {
+                      throw new Error(
+                        `cannot check field '${item.rawName}.${fieldName}': owner '${nestedOwnerFact.rawName}' has no available token; import its owner or check the field inside the producer`,
+                      );
+                    }
                     const nestedCases = nestedOwnerTokenName && nestedOwnerFact
                       ? [...nestedOwnerFact.casesByRawName.values()].map((nestedHandle) => {
                         const nestedCase = caseFacts.get(nestedHandle);

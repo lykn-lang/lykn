@@ -306,6 +306,27 @@ fn emit_bind_dts_with(
     format!("{modifier}const {js_name}: {ts_type};\n")
 }
 
+fn deno_types_for_interface(specifier: &str) -> String {
+    if !(specifier.starts_with("./")
+        || specifier.starts_with("../")
+        || specifier.starts_with('/')
+        || specifier.starts_with("file:"))
+    {
+        return String::new();
+    }
+    let split = specifier.find(['?', '#']).unwrap_or(specifier.len());
+    let (path, suffix) = specifier.split_at(split);
+    let stem = path
+        .strip_suffix(".mjs")
+        .or_else(|| path.strip_suffix(".js"));
+    let Some(stem) = stem else {
+        return String::new();
+    };
+    let path = format!("{stem}.d.ts{suffix}");
+    let quoted = serde_json::to_string(&path).unwrap_or_default();
+    format!("// @deno-types={quoted}\n")
+}
+
 /// Build module declarations from the same analyzed forms used by emission.
 ///
 /// Returns declaration text and any warnings generated while interpreting the
@@ -318,6 +339,42 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     let public_brand = public_brand_key_name(forms);
     let public_variant_aliases = public_variant_aliases(unit, forms);
     let mut emitted_public_brand = false;
+
+    let imported = unit.imported_adt_bindings();
+    for (local, specifier, export, _) in &imported {
+        out.push_str(&deno_types_for_interface(specifier));
+        let path = serde_json::to_string(specifier).unwrap_or_default();
+        out.push_str(&format!(
+            "import {{ {} as {} }} from {path};\n",
+            export.namespace_export,
+            to_js_identifier(local)
+        ));
+    }
+    for export in unit.interface_exports() {
+        let Some((_, specifier, original, _)) = imported.iter().find(|(local, _, original, _)| {
+            local == &export.name && original.owner_ref == export.owner_ref
+        }) else {
+            continue;
+        };
+        let path = serde_json::to_string(specifier).unwrap_or_default();
+        let mut names = vec![
+            format!(
+                "{} as {}",
+                original.namespace_export, export.namespace_export
+            ),
+            format!(
+                "{} as {}",
+                original.owner_token_export, export.owner_token_export
+            ),
+        ];
+        for (case, physical) in &export.case_exports {
+            if let Some(original) = original.case_exports.get(case) {
+                names.push(format!("{original} as {physical}"));
+            }
+        }
+        out.push_str(&deno_types_for_interface(specifier));
+        out.push_str(&format!("export {{ {} }} from {path};\n", names.join(", ")));
+    }
 
     for (source_ordinal, form) in forms.iter().enumerate() {
         if let Some(declaration) = unit.declared_type_at(source_ordinal) {

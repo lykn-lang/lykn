@@ -21,6 +21,53 @@ use context::EmitterContext;
 use forms::{emit_form_raw_checked, finalize_completion_value_markers};
 use json::emit_module_json;
 
+fn rewrite_interface_import(
+    form: &crate::ast::surface::SurfaceForm,
+    imported: &[(String, String, crate::type_interfaces::Export, usize)],
+) -> Option<SExpr> {
+    use crate::ast::surface::SurfaceForm;
+    let SurfaceForm::KernelPassthrough {
+        raw: SExpr::List { values, span },
+        ..
+    } = form
+    else {
+        return None;
+    };
+    if values.first().and_then(SExpr::as_form_head) != Some("import") {
+        return None;
+    }
+    let mut rewritten = values.clone();
+    let mut changed = false;
+    for part in rewritten.iter_mut().skip(2) {
+        let SExpr::List { values: specs, .. } = part else {
+            continue;
+        };
+        for spec in specs {
+            let local = spec
+                .as_list()
+                .and_then(|alias| alias.get(2))
+                .unwrap_or(spec);
+            let Some(name) = local.as_atom() else {
+                continue;
+            };
+            let Some((_, _, export, _)) = imported.iter().find(|(local, _, _, _)| local == name)
+            else {
+                continue;
+            };
+            *spec = forms::list(vec![
+                forms::atom("alias"),
+                forms::atom(&export.namespace_export),
+                local.clone(),
+            ]);
+            changed = true;
+        }
+    }
+    changed.then_some(SExpr::List {
+        values: rewritten,
+        span: *span,
+    })
+}
+
 /// Emit a successfully analyzed unit to kernel `SExpr` nodes.
 ///
 /// Each surface form may produce one or more kernel forms. `emit` preserves
@@ -47,6 +94,76 @@ pub fn emit(
         source_names::reserve_form_names(form, &mut ctx.gensym);
     }
     let mut owner_tokens = std::collections::HashMap::<usize, String>::new();
+    let mut interface_imports = Vec::new();
+    let imported_interfaces = unit.imported_adt_bindings();
+    let mut interface_exports = Vec::new();
+    let mut imported_bindings = Vec::new();
+    let mut imported_cases =
+        std::collections::HashMap::<(usize, String), Vec<(String, String)>>::new();
+    for (local, specifier, export, ordinal) in imported_interfaces.iter().cloned() {
+        let token = ctx.gensym.next("adt_import_owner");
+        owner_tokens.entry(ordinal).or_insert_with(|| token.clone());
+        let mut specs = vec![forms::list(vec![
+            forms::atom("alias"),
+            forms::atom(&export.owner_token_export),
+            forms::atom(&token),
+        ])];
+        let mut cases = std::collections::BTreeMap::new();
+        for (case, physical) in &export.case_exports {
+            let binding = ctx.gensym.next("adt_import_case");
+            specs.push(forms::list(vec![
+                forms::atom("alias"),
+                forms::atom(physical),
+                forms::atom(&binding),
+            ]));
+            cases.insert(case.clone(), binding);
+        }
+        for (case, binding) in &cases {
+            imported_cases
+                .entry((ordinal, case.clone()))
+                .or_default()
+                .push((local.clone(), binding.clone()));
+        }
+        interface_imports.push(forms::list(vec![
+            forms::atom("import"),
+            forms::str_lit(&specifier),
+            forms::list(specs),
+        ]));
+        imported_bindings.push((local, export, token, cases));
+    }
+    for (id, ordinal, case) in unit.imported_case_uses() {
+        if let Some(bindings) = imported_cases.get(&(ordinal, case)) {
+            ctx.imported_cases.insert(id, bindings.clone());
+        }
+    }
+    for export in unit.interface_exports() {
+        let binding = imported_bindings.iter().find(|(local, original, _, _)| {
+            local == &export.name && original.owner_ref == export.owner_ref
+        });
+        let Some((_, _, token, cases)) = binding else {
+            continue;
+        };
+        let mut names = vec![forms::list(vec![
+            forms::atom("alias"),
+            forms::atom(token),
+            forms::atom(&export.owner_token_export),
+        ])];
+        for (case, physical) in &export.case_exports {
+            if let Some(binding) = cases.get(case) {
+                names.push(forms::list(vec![
+                    forms::atom("alias"),
+                    forms::atom(binding),
+                    forms::atom(physical),
+                ]));
+            }
+        }
+        let mut export_names = vec![forms::atom("names")];
+        export_names.extend(names);
+        interface_exports.push(forms::list(vec![
+            forms::atom("export"),
+            forms::list(export_names),
+        ]));
+    }
     for source_ordinal in unit.active_local_type_ordinals() {
         let token = if unit.public_local_type_at(source_ordinal) {
             unit.declared_type_at(source_ordinal)
@@ -73,7 +190,10 @@ pub fn emit(
                 .insert(occurrence, source_ordinal);
         }
     }
-    for source_ordinal in unit.active_local_type_ordinals() {
+    for source_ordinal in unit
+        .active_local_type_ordinals()
+        .chain(unit.external_type_ordinals())
+    {
         let Some(declaration) = unit.declared_type_at(source_ordinal) else {
             continue;
         };
@@ -83,16 +203,26 @@ pub fn emit(
         let cases = declaration
             .constructors
             .iter()
-            .map(|constructor| {
+            .enumerate()
+            .map(|(case_index, constructor)| {
                 let fields = constructor
                     .fields
                     .iter()
-                    .map(|field| context::NamedFieldGuard {
+                    .enumerate()
+                    .map(|(field_index, field)| context::NamedFieldGuard {
                         name: crate::codegen::names::to_js_identifier(&field.name),
                         type_name: field.type_ann.name.clone(),
-                        active_owner_ordinal: field.type_ann.occurrence.and_then(|occurrence| {
-                            unit.active_annotation_owner_ordinal(occurrence)
-                        }),
+                        active_owner_ordinal: field
+                            .type_ann
+                            .occurrence
+                            .and_then(|occurrence| unit.active_annotation_owner_ordinal(occurrence))
+                            .or_else(|| {
+                                unit.external_field_owner_ordinal(
+                                    source_ordinal,
+                                    case_index,
+                                    field_index,
+                                )
+                            }),
                     })
                     .collect();
                 context::NamedCaseGuard {
@@ -139,8 +269,46 @@ pub fn emit(
         ctx.frozen_outer_type = unit.frozen_outer_type_at(source_ordinal);
         ctx.public_local_type = unit.public_local_type_at(source_ordinal);
         ctx.active_local_owner_token = owner_tokens.get(&source_ordinal).cloned();
-        result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);
+        if let Some(import) = rewrite_interface_import(form, &imported_interfaces) {
+            result.push(import);
+        } else if let crate::ast::surface::SurfaceForm::Exports { names, .. } = form
+            && !imported_interfaces.is_empty()
+        {
+            let mut specs = vec![forms::atom("names")];
+            for name in names {
+                let replacement = name.as_atom().and_then(|name| {
+                    unit.interface_exports().iter().find(|export| {
+                        export.name == name
+                            && imported_interfaces.iter().any(|(local, _, original, _)| {
+                                local == name && original.owner_ref == export.owner_ref
+                            })
+                    })
+                });
+                if let Some(export) = replacement
+                    && name.as_atom().is_some_and(|local| {
+                        crate::codegen::names::to_js_identifier(local) != export.namespace_export
+                    })
+                {
+                    specs.push(forms::list(vec![
+                        forms::atom("alias"),
+                        name.clone(),
+                        forms::atom(&export.namespace_export),
+                    ]));
+                } else {
+                    specs.push(name.clone());
+                }
+            }
+            if specs.len() > 1 {
+                result.push(forms::list(vec![forms::atom("export"), forms::list(specs)]));
+            }
+        } else {
+            result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);
+        }
     }
+    // Preserve the source order of module requests. Extra ABI imports follow
+    // all authored imports, so they cannot reorder dependency evaluation.
+    result.extend(interface_imports);
+    result.extend(interface_exports);
     finalize_completion_value_markers(&mut result, &mut ctx);
     let name_plan = runtime_names::NamePlan::build(&result).map_err(|message| {
         crate::error::LyknError::Codegen(crate::diagnostics::Diagnostic {

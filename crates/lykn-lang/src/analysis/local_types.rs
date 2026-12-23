@@ -90,6 +90,11 @@ pub(super) struct LocalTypes {
     active_declarations: HashSet<DeclarationId>,
     public_exports: HashSet<DeclarationId>,
     frozen_outer_declarations: HashSet<DeclarationId>,
+    external_forms: HashMap<usize, SurfaceForm>,
+    graph_owners: HashMap<crate::type_interfaces::OwnerRef, OwnerRef>,
+    external_fields: HashMap<(usize, usize, usize), OwnerRef>,
+    imported: Vec<ImportedOwner>,
+    current_exports: Vec<crate::type_interfaces::Export>,
     pub(super) generic_graph: Option<GenericTypeGraph>,
 }
 
@@ -102,9 +107,22 @@ impl Default for LocalTypes {
             active_declarations: HashSet::new(),
             public_exports: HashSet::new(),
             frozen_outer_declarations: HashSet::new(),
+            external_forms: HashMap::new(),
+            graph_owners: HashMap::new(),
+            external_fields: HashMap::new(),
+            imported: Vec::new(),
+            current_exports: Vec::new(),
             generic_graph: None,
         }
     }
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct ImportedOwner {
+    pub(super) local: String,
+    pub(super) specifier: String,
+    pub(super) export: crate::type_interfaces::Export,
+    pub(super) owner: OwnerRef,
 }
 
 #[derive(Debug, Clone)]
@@ -842,7 +860,7 @@ impl LocalTypes {
     }
 
     fn constructor_at<'a>(
-        &self,
+        &'a self,
         forms: &'a [SurfaceForm],
         case_ref: &CaseRef,
     ) -> Option<&'a Constructor> {
@@ -850,7 +868,7 @@ impl LocalTypes {
         if !Arc::ptr_eq(&self.unit, &case_ref.owner.unit) || declaration.owner != case_ref.owner {
             return None;
         }
-        let declaration_view = direct_type(forms.get(declaration.source_ordinal)?)?;
+        let declaration_view = direct_type(self.form_at(forms, declaration.source_ordinal)?)?;
         let constructor = declaration_view
             .constructors
             .get(case_ref.constructor_index)?;
@@ -858,14 +876,337 @@ impl LocalTypes {
     }
 
     pub(super) fn declaration_at_forms<'a>(
-        &self,
+        &'a self,
         forms: &'a [SurfaceForm],
         source_ordinal: usize,
     ) -> Option<TypeDeclaration<'a>> {
         let declaration = self.declaration_at(source_ordinal)?;
-        let view = direct_type(forms.get(declaration.source_ordinal)?)?;
-        (DeclarationId(to_js_identifier(view.name)) == declaration.owner.declaration)
+        let view = direct_type(self.form_at(forms, declaration.source_ordinal)?)?;
+        (self.external_forms.contains_key(&source_ordinal)
+            || DeclarationId(to_js_identifier(view.name)) == declaration.owner.declaration)
             .then_some(view)
+    }
+
+    fn form_at<'a>(&'a self, forms: &'a [SurfaceForm], ordinal: usize) -> Option<&'a SurfaceForm> {
+        self.external_forms
+            .get(&ordinal)
+            .or_else(|| forms.get(ordinal))
+    }
+
+    pub(super) fn graph_owner(&self, owner: &crate::type_interfaces::OwnerRef) -> Option<OwnerRef> {
+        self.graph_owners.get(owner).cloned()
+    }
+
+    pub(super) fn source_owner_name<'a>(
+        &'a self,
+        owner: &OwnerRef,
+        forms: &'a [SurfaceForm],
+    ) -> Option<&'a str> {
+        if let Some(binding) = self.imported.iter().find(|binding| binding.owner == *owner) {
+            return Some(&binding.local);
+        }
+        self.owner_name(owner, forms)
+    }
+
+    pub(super) fn external_field_owner(
+        &self,
+        ordinal: usize,
+        case: usize,
+        field: usize,
+    ) -> Option<&OwnerRef> {
+        self.external_fields.get(&(ordinal, case, field))
+    }
+
+    pub(super) fn inaccessible_guard_field(
+        &self,
+        owner: &OwnerRef,
+        forms: &[SurfaceForm],
+    ) -> Option<String> {
+        let ordinal = self.owner_source_ordinal(owner)?;
+        if !self.is_external(ordinal) {
+            return None;
+        }
+        let declaration = self.declaration_at_forms(forms, ordinal)?;
+        for (case, constructor) in declaration.constructors.iter().enumerate() {
+            for field in 0..constructor.fields.len() {
+                let Some(target) = self.external_field_owner(ordinal, case, field) else {
+                    continue;
+                };
+                let Some(target_ordinal) = self.owner_source_ordinal(target) else {
+                    continue;
+                };
+                if self.is_external(target_ordinal)
+                    && !self.imported.iter().any(|binding| binding.owner == *target)
+                {
+                    return self.owner_name(target, forms).map(str::to_owned);
+                }
+            }
+        }
+        None
+    }
+
+    pub(super) fn is_external(&self, ordinal: usize) -> bool {
+        self.external_forms.contains_key(&ordinal)
+    }
+
+    pub(super) fn imported(&self) -> &[ImportedOwner] {
+        &self.imported
+    }
+    pub(super) fn current_exports(&self) -> &[crate::type_interfaces::Export] {
+        &self.current_exports
+    }
+    pub(super) fn external_ordinals(&self) -> impl Iterator<Item = usize> + '_ {
+        self.external_forms.keys().copied()
+    }
+    pub(super) fn has_graph(&self) -> bool {
+        !self.graph_owners.is_empty() || !self.imported.is_empty()
+    }
+    pub(super) fn match_owner_key(&self, owner: &OwnerRef) -> Option<String> {
+        self.owner_source_ordinal(owner)
+            .map(|ordinal| format!("\0owner:{ordinal}"))
+    }
+
+    pub(super) fn match_registry(
+        &self,
+        registry: &super::type_registry::TypeRegistry,
+        forms: &[SurfaceForm],
+    ) -> super::type_registry::TypeRegistry {
+        let mut result = registry.clone();
+        for declaration in self.declarations.values() {
+            let Some(mut ty) = self.type_def_at(forms, declaration.source_ordinal) else {
+                continue;
+            };
+            let Some(key) = self.match_owner_key(&declaration.owner) else {
+                continue;
+            };
+            ty.name = key.clone();
+            for case in &mut ty.constructors {
+                case.name = to_js_identifier(&case.name);
+                case.owning_type = key.clone();
+            }
+            result.insert_match_type(ty);
+        }
+        result
+    }
+
+    pub(super) fn install_imports(
+        &mut self,
+        graph: &crate::type_interfaces::TypeGraph,
+        forms: &[SurfaceForm],
+    ) -> Vec<Diagnostic> {
+        use crate::ast::sexpr::SExpr;
+        let mut diagnostics = Vec::new();
+        for form in forms {
+            let SurfaceForm::KernelPassthrough { raw, .. } = form else {
+                continue;
+            };
+            let Some(parts) = raw.as_list() else { continue };
+            if parts.first().and_then(SExpr::as_form_head) != Some("import") {
+                continue;
+            }
+            let Some(SExpr::String {
+                value: specifier, ..
+            }) = parts.get(1)
+            else {
+                continue;
+            };
+            let target = match graph.import_target(specifier) {
+                Ok(target) => target,
+                Err(error) => {
+                    diagnostics.push(Diagnostic {
+                        severity: Severity::Error,
+                        message: error.to_string(),
+                        span: raw.span(),
+                        suggestion: None,
+                    });
+                    continue;
+                }
+            };
+            let specs = parts
+                .get(2)
+                .and_then(SExpr::as_list)
+                .or_else(|| parts.get(3).and_then(SExpr::as_list));
+            let Some(specs) = specs else { continue };
+            for spec in specs {
+                let (original, local) = if let Some(alias) = spec.as_list() {
+                    if alias.first().and_then(SExpr::as_atom) != Some("alias") {
+                        continue;
+                    }
+                    (
+                        alias.get(1).and_then(SExpr::as_atom),
+                        alias.get(2).and_then(SExpr::as_atom),
+                    )
+                } else {
+                    (spec.as_atom(), spec.as_atom())
+                };
+                let (Some(original), Some(local)) = (original, local) else {
+                    continue;
+                };
+                let normalized = crate::codegen::names::emitted_identifier_key(original);
+                let Some(export) = target
+                    .exports
+                    .iter()
+                    .find(|e| crate::codegen::names::emitted_identifier_key(&e.name) == normalized)
+                else {
+                    // Ordinary named imports remain ordinary values.
+                    continue;
+                };
+                let Some(owner) = self.graph_owner(&export.owner_ref) else {
+                    continue;
+                };
+                self.imported.push(ImportedOwner {
+                    local: local.to_owned(),
+                    specifier: specifier.clone(),
+                    export: export.clone(),
+                    owner,
+                });
+            }
+        }
+        diagnostics
+    }
+
+    /// Project validated external definitions into private, non-emitted locators.
+    /// A single locator is allocated per original OwnerRef, including private
+    /// definitions referenced by exported fields.
+    pub(super) fn install_graph(
+        &mut self,
+        graph: &crate::type_interfaces::TypeGraph,
+        forms: &[SurfaceForm],
+    ) -> Vec<Diagnostic> {
+        use crate::ast::surface::{TypeAnnotation, TypeReference, TypedParam};
+        use crate::type_interfaces::FieldType;
+        let mut diagnostics = Vec::new();
+        if let Some(current) = graph.module(graph.current_module_id()) {
+            self.current_exports = current.exports.clone();
+        }
+        let span = Span::default();
+        for module in graph.modules() {
+            for definition in &module.type_definitions {
+                if module.module_id == graph.current_module_id() {
+                    let local = self.declarations.values().find(|d| {
+                        self.declaration_at_forms(forms, d.source_ordinal)
+                            .is_some_and(|view| view.name == definition.name)
+                    });
+                    if let Some(local) = local {
+                        self.graph_owners
+                            .insert(definition.owner_ref.clone(), local.owner.clone());
+                    } else {
+                        diagnostics.push(Diagnostic {
+                            severity: Severity::Error,
+                            message: format!(
+                                "typeInterfaces: current module has no source declaration {:?}",
+                                definition.name
+                            ),
+                            span,
+                            suggestion: None,
+                        });
+                    }
+                    continue;
+                }
+                let ordinal = forms.len() + self.external_forms.len();
+                let id = DeclarationId(format!("\0external:{}", self.external_forms.len()));
+                let owner = OwnerRef {
+                    unit: Arc::clone(&self.unit),
+                    declaration: id.clone(),
+                };
+                let constructors: Vec<Constructor> = definition
+                    .cases
+                    .iter()
+                    .map(|case| {
+                        let fields = case
+                            .fields
+                            .iter()
+                            .map(|field| {
+                                let name = match &field.ty {
+                                    FieldType::Builtin { keyword } => keyword.clone(),
+                                    FieldType::Adt { owner_ref } => graph
+                                        .definition(owner_ref)
+                                        .map_or_else(|| "any".into(), |d| d.name.clone()),
+                                };
+                                TypedParam {
+                                    type_ann: TypeAnnotation::new(name, span),
+                                    name: field.name.clone(),
+                                    name_span: span,
+                                    default_value: None,
+                                    is_rest: false,
+                                }
+                            })
+                            .collect::<Vec<_>>();
+                        let field_types = fields
+                            .iter()
+                            .map(|field| TypeReference {
+                                name: field.type_ann.name.clone(),
+                                name_span: span,
+                                span,
+                                is_application: false,
+                                arguments: Vec::new(),
+                            })
+                            .collect();
+                        Constructor {
+                            name: case.name.clone(),
+                            name_span: span,
+                            fields,
+                            field_types,
+                            span,
+                        }
+                    })
+                    .collect::<Vec<_>>();
+                let constructor_refs = constructors
+                    .iter()
+                    .enumerate()
+                    .map(|(constructor_index, constructor)| CaseRef {
+                        owner: owner.clone(),
+                        key: CaseKey(to_js_identifier(&constructor.name)),
+                        constructor_index,
+                    })
+                    .collect();
+                self.external_forms.insert(
+                    ordinal,
+                    SurfaceForm::Type {
+                        name: definition.name.clone(),
+                        name_span: span,
+                        parameters: Vec::new(),
+                        constructors,
+                        span,
+                    },
+                );
+                self.by_ordinal.insert(ordinal, id.clone());
+                self.declarations.insert(
+                    id,
+                    LocalDeclaration {
+                        owner: owner.clone(),
+                        source_ordinal: ordinal,
+                        constructor_refs,
+                    },
+                );
+                self.graph_owners
+                    .insert(definition.owner_ref.clone(), owner);
+            }
+        }
+        for module in graph.modules() {
+            for definition in &module.type_definitions {
+                let Some(owner) = self.graph_owners.get(&definition.owner_ref) else {
+                    continue;
+                };
+                let Some(ordinal) = self.owner_source_ordinal(owner) else {
+                    continue;
+                };
+                if !self.is_external(ordinal) {
+                    continue;
+                }
+                for (case, constructor) in definition.cases.iter().enumerate() {
+                    for (field, value) in constructor.fields.iter().enumerate() {
+                        if let FieldType::Adt { owner_ref } = &value.ty
+                            && let Some(target) = self.graph_owners.get(owner_ref)
+                        {
+                            self.external_fields
+                                .insert((ordinal, case, field), target.clone());
+                        }
+                    }
+                }
+            }
+        }
+        diagnostics
     }
 
     pub(super) fn type_def_at(
@@ -920,7 +1261,7 @@ impl LocalTypes {
 
     #[cfg(test)]
     fn test_resolve_case<'a>(
-        &self,
+        &'a self,
         forms: &'a [SurfaceForm],
         case: &CaseRef,
     ) -> Option<&'a Constructor> {

@@ -489,6 +489,7 @@ dependencies = [
 name = "lykn-lang"
 version = "0.6.0"
 dependencies = [
+ "icu_properties",
  "include_dir",
  "serde",
  "serde_json",

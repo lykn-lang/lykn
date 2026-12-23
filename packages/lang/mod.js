@@ -18,7 +18,7 @@ import { normalizeCompileOptions } from './compile-options.js';
  * reach them via the `(kernel:<form> …)` escape. Pass `{ strict: false }`
  * for the coherence harness / kernel-form testing only.
  * @param {string} source - lykn source text
- * @param {{ strict?: boolean }} [options] - `strict` defaults to `true`
+ * @param {{ strict?: boolean, moduleId?: string, typeInterfaces?: object, adtProducerProfile?: string, adtProducerOwner?: string }} [options]
  * @returns {string} - JavaScript source text
  */
 export function lykn(source, options = {}) {

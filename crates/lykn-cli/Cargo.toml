@@ -18,6 +18,7 @@ sha2 = "0.10.9"
 tempfile = "3"
 thiserror = "2"
 unicode-width = { version = "0.2", default-features = false }
+url = { version = "2.5.9", default-features = false, features = ["std"] }
 
 [lib]
 name = "lykn_cli"
@@ -25,7 +26,6 @@ path = "src/lib.rs"
 
 [dev-dependencies]
 insta = { version = "1", features = ["json", "redactions"] }
-url = { version = "2.5.9", default-features = false, features = ["std"] }
 
 [[bin]]
 name = "lykn"

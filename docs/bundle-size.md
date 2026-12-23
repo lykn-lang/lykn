@@ -11,7 +11,14 @@ The command exports the original DD-37 pre-pilot source from fixed commit
 measures it and the current source using the same script, configuration,
 dependency lockfile, and runtime. It bundles `packages/browser/mod.js` with
 esbuild, minifies it, and compresses it with Deno's `CompressionStream("gzip")`.
-The temporary 0.6.x cap is 108 KiB (110,592 bytes), approved for the private
+The temporary 0.6.x hard cap is 112 KiB (114,688 bytes), approved for
+LI-01 on 2026-12-22. The pinned C2 compiler measured 110,086 bytes.
+The imported ADT reader and source checks measured 114,016 bytes, an
+increase of 3,930 bytes. This leaves 672 bytes under the revised cap.
+These numbers describe the browser compiler. They do not measure a
+compiled application or a single imported module.
+
+The previous cap of 108 KiB (110,592 bytes) was approved for the private
 L3 Slice 02 close. The historical L2 cap was 96 KiB (98,304 bytes). During L3
 Slice 01 the approved cap was 98 KiB (100,352 bytes), and the source measured
 99,803 bytes on 2026-12-21. The Slice 02 candidate measured 100,530 bytes with

@@ -1,21 +1,30 @@
+import { validateTypeInterfaces } from "./type-interfaces.js";
+
 const ALLOWED_OPTIONS = new Set([
   "strict",
   "adtProducerProfile",
   "adtProducerOwner",
+  "moduleId",
+  "typeInterfaces",
 ]);
 
 /**
  * Validate the public JavaScript compiler options.
- * @param {object} options
- * @returns {{strict: boolean, adtProducerProfile?: string, adtProducerOwner?: string}}
+ * @param {{strict?: boolean, moduleId?: string, typeInterfaces?: object, adtProducerProfile?: string, adtProducerOwner?: string}} options
+ * @returns {{strict: boolean, moduleId?: string, typeGraph?: object, adtProducerProfile?: string, adtProducerOwner?: string}}
  */
 export function normalizeCompileOptions(options = {}) {
+  if (options === null || typeof options !== "object" || Array.isArray(options)) {
+    throw new TypeError("lykn compiler options must be an object");
+  }
   const { strict = true } = options;
   const hasProfile = Object.hasOwn(options, "adtProducerProfile");
   const hasOwner = Object.hasOwn(options, "adtProducerOwner");
-  if (!hasProfile && !hasOwner) return { strict };
-  if (options === null || typeof options !== "object" || Array.isArray(options)) {
-    throw new TypeError("lykn compiler options must be an object");
+  const hasModule = Object.hasOwn(options, "moduleId");
+  const hasInterfaces = Object.hasOwn(options, "typeInterfaces");
+  if (!hasProfile && !hasOwner && !hasModule && !hasInterfaces) return { strict };
+  if (hasModule && (typeof options.moduleId !== "string" || !options.moduleId.trim())) {
+    throw new TypeError("moduleId must be a nonempty string");
   }
   for (const key of Reflect.ownKeys(options)) {
     if (typeof key !== "string" || !ALLOWED_OPTIONS.has(key)) {
@@ -25,16 +34,19 @@ export function normalizeCompileOptions(options = {}) {
   if (hasProfile !== hasOwner) {
     throw new TypeError("'adtProducerProfile' and 'adtProducerOwner' must be supplied together");
   }
-  if (options.adtProducerProfile !== "frozen-outer-v2") {
+  if (hasProfile && options.adtProducerProfile !== "frozen-outer-v2") {
     throw new TypeError("unsupported ADT producer profile");
   }
-  if (typeof options.adtProducerOwner !== "string" || options.adtProducerOwner.length === 0) {
+  if (hasOwner && (typeof options.adtProducerOwner !== "string" || options.adtProducerOwner.length === 0)) {
     throw new TypeError("'adtProducerOwner' must be a nonempty string");
   }
-  if (!strict) throw new TypeError("ADT producer profiles require strict compilation");
+  if (!strict && hasProfile) throw new TypeError("ADT producer profiles require strict compilation");
+  if (!strict && hasInterfaces) throw new TypeError("typeInterfaces require strict compilation");
+  if (hasProfile && hasInterfaces) throw new TypeError("frozen ADT producer profile cannot be combined with v1 typeInterfaces");
   return {
     strict,
-    adtProducerProfile: options.adtProducerProfile,
-    adtProducerOwner: options.adtProducerOwner,
+    ...(hasModule ? { moduleId: options.moduleId } : {}),
+    ...(hasInterfaces ? { typeGraph: validateTypeInterfaces(options.typeInterfaces, options.moduleId) } : {}),
+    ...(hasProfile ? { adtProducerProfile: options.adtProducerProfile, adtProducerOwner: options.adtProducerOwner } : {}),
   };
 }

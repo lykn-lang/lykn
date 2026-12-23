@@ -9,7 +9,7 @@ import { normalizeCompileOptions } from 'lang/compile-options.js';
  * DD-58 strict mode is default-on (surface). Pass `{ strict: false }` for
  * kernel-form source (`.lyk`).
  * @param {string} source - lykn source text
- * @param {{ strict?: boolean }} [options] - `strict` defaults to `true`
+ * @param {{ strict?: boolean, moduleId?: string, typeInterfaces?: object, adtProducerProfile?: string, adtProducerOwner?: string }} [options]
  * @returns {string} JavaScript source text
  */
 export function compileLykn(source, options = {}) {

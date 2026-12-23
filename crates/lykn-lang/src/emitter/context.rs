@@ -1,5 +1,5 @@
 use super::gensym::EmitterGensym;
-use crate::ast::sexpr::{AnnotationOccurrenceId, CompletionValueId};
+use crate::ast::sexpr::{AnnotationOccurrenceId, CompletionValueId, QualifiedCallId};
 use crate::error::LyknError;
 use std::collections::HashMap;
 
@@ -54,6 +54,7 @@ pub struct EmitterContext {
     pub(super) public_local_type: bool,
     pub(super) active_local_owner_token: Option<String>,
     pub(super) qualified_patterns: HashMap<u64, QualifiedPatternEmission>,
+    pub(super) imported_cases: HashMap<QualifiedCallId, Vec<(String, String)>>,
     pub(super) annotation_owner_ordinals: HashMap<AnnotationOccurrenceId, usize>,
     pub(super) named_type_guards: HashMap<usize, NamedTypeGuard>,
     /// Deterministic name generator for intermediate bindings.
@@ -82,6 +83,7 @@ impl EmitterContext {
             public_local_type: false,
             active_local_owner_token: None,
             qualified_patterns: HashMap::new(),
+            imported_cases: HashMap::new(),
             annotation_owner_ordinals: HashMap::new(),
             named_type_guards: HashMap::new(),
             in_class_body: false,
