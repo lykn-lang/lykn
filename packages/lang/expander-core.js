@@ -3430,7 +3430,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   }
 }
 
-function validateParametricTypeModule(forms, producerSelection = null, producerBuild = false) {
+function validateParametricTypeModule(forms, producerSelection = null, producerBuild = false, imported = null) {
   const genericFunctionForms = new Set();
   const functionBindings = new Set();
   for (const form of forms) {
@@ -3442,7 +3442,7 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
     for (const site of enclosingDeclarationSites(form, functionBindings)) functionBindings.add(site.name);
   }
   const hasFunctions = genericFunctionForms.size > 0;
-  if (!hasFunctions && !forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
+  if (!imported && !hasFunctions && !forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
       form.values[0].value === "type" && form.values[1]?.type === "list")) return null;
   const bindings = new Set();
   const declarations = [];
@@ -3453,7 +3453,9 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
       for (const site of enclosingDeclarationSites(form, bindings)) bindings.add(site.name);
     }
   }
-  if (!hasFunctions && !declarations.some((form) => form.values[1]?.type === "list")) return null;
+  if (!imported && !hasFunctions && !declarations.some((form) => form.values[1]?.type === "list")) return null;
+  const importedForms = new Set(imported?.forms ?? []);
+  declarations.push(...importedForms);
   // Construction is checked against the declaration graph below.  Keep the
   // rest of the source module available to the ordinary expansion pipeline;
   // L1 deliberately had no value consumers, while L2 adds a bounded set.
@@ -3483,7 +3485,11 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
     }
     if (owner.generic && form.values.length < 3) parametricError("owner", `no cases for '${name}'`);
     owners.set(name, owner);
-    if (owner.generic) genericForms.add(form);
+    if (owner.generic && !importedForms.has(form)) genericForms.add(form);
+  }
+  for (const [alias, name] of imported?.aliases ?? []) {
+    if (owners.has(alias)) parametricError("owner", `duplicate imported owner '${alias}'`);
+    owners.set(alias, owners.get(name));
   }
 
   function fieldType(node, owner) {
@@ -5247,9 +5253,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (!parts) return null;
     const owner = owners.get(parts.base);
     if (!owner?.generic) return null;
-    if (head.binding === "ref" || shadowedOwners.has(parts.base) || env.has(parts.base)) {
-      parametricError("construction", `owner '${parts.base}' is shadowed at this constructor call`);
-    }
+    if (head.binding === "ref" || shadowedOwners.has(parts.base) || env.has(parts.base)) return null;
     const fields = caseFact(owner, parts.property);
     if (!fields) parametricError("construction", `unknown case '${parts.property}' for '${owner.name}'`);
     const argumentsList = isCall ? node.values.slice(1) : [];
@@ -5304,14 +5308,14 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           instanceFunctions.has(node.value)) && !env.has(node.value)) {
         parametricError("application", `callable '${node.value}' cannot escape without an exact function type`);
       }
-      if (owners.get(node.value)?.generic) {
+      if (owners.get(node.value)?.generic && !env.has(node.value) && !shadowedNames.has(node.value)) {
         parametricError("construction", `bare generic owner '${node.value}' has no value instance`);
       }
       if (callableSignatures.has(node.value) && !shadowedNames.has(node.value)) {
         parametricError("construction", `applied callable '${node.value}' cannot be aliased`);
       }
       const parts = directMemberCallParts(node);
-      if (parts && owners.get(parts.base)?.generic) {
+      if (parts && owners.get(parts.base)?.generic && !env.has(parts.base) && !shadowedNames.has(parts.base)) {
         const owner = owners.get(parts.base);
         if (caseFact(owner, parts.property)?.length === 0) {
           inferConstructor(node, null, env);
@@ -5322,7 +5326,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     if (node?.type !== "list") return;
     const formName = node.values[0]?.type === "atom" ? node.values[0].value : null;
-    if (formName === "quote" || formName === "quasiquote" || formName === "exports") return;
+    if (formName === "quote" || formName === "quasiquote" || formName === "exports" || formName === "import") return;
     const annotation = node.values[1];
     if (formName === "bind" && annotation?.type === "list" &&
         owners.get(annotation.values[0]?.value)?.generic) {
@@ -5405,7 +5409,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       requireComplete(constructed);
       return;
     }
-    if (genericFunctions.size && (formName === "func" || formName === "fn")) {
+    if (formName === "func" || formName === "fn") {
       const clauses = formName === "func" ? parseKeywordClauses(node.values.slice(2)) : null;
       const args = formName === "func"
         ? clauses.get("args")?.[0] : node.values[1];
@@ -5430,7 +5434,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const nestedEnv = ["func", "genfunc", "function", "function*", "=>", "let"].includes(formName)
       ? new Map()
       : env;
-    for (const child of node.values) checkValueTree(child, nestedEnv);
+    for (const child of node.values) {
+      if ((formName === "=" || formName === "!=") && child?.type === "atom" &&
+          owners.has(child.value) && !nestedEnv.has(child.value)) continue;
+      checkValueTree(child, nestedEnv);
+    }
     if (["set!", "set", "swap!", "update!"].includes(formName) &&
         !invalidatePayloadsFor(node.values[1], env, null, formName === "set!" || formName === "set")) {
       clearValueFacts();
@@ -5566,8 +5574,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         if (callable.body.length !== 1) {
           parametricError("construction", `applied return for '${callable.name}' requires one expression body in C3`);
         }
-        const bodyEnv = new Map(callable.params.filter((parameter) => parameter.expected)
-          .map((parameter) => [parameter.name, parameter.expected]));
+        const bodyEnv = new Map(callable.params.map((parameter) => [parameter.name, parameter.expected]));
         const result = inferExpression(callable.body[0], callable.returnType, bodyEnv);
         const unprovedPrimitiveResult = typeof callable.returnType === "string" && result === null;
         const safeFrozenTargets = frozenWriteTargets(callable.body, callable.params);
@@ -5961,7 +5968,7 @@ function markRawKernelLetRoles(form, kernelDialect, strict, forInitializer = fal
  *   processImports - Host-specific Pass 0 implementation
  * @returns {*[]} Expanded forms ready for the compiler
  */
-function expandWithMacroImportsPrepared(forms, context = {}, processImports, producerBuild = false) {
+function expandWithMacroImportsPrepared(forms, context = {}, processImports, producerBuild = false, imported = null) {
   // Ensure the surface macros are registered (idempotent). Key on a name the
   // registration actually installs: since DD-37 moved `bind` (and the rest) to
   // the classifier, `registerSurfaceMacros` only registers the `js:*` interop
@@ -5980,7 +5987,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
     markRawKernelLetRoles(form, kernelDialect, strict),
   );
   let producerNameIndex = 0;
-  const generatedNames = createGeneratedNameAllocator(producerBuild
+  const generatedNames = createGeneratedNameAllocator(producerBuild || imported
     ? (prefix) => ({ type: "atom", value: `${prefix}__gensym${producerNameIndex++}` })
     : gensym);
   reserveOwnedGeneratedNames(generatedNames, ownedForms);
@@ -5991,7 +5998,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
     ? validateProducerSelection(afterPass0, context.adtProducerProfile, context.adtProducerOwner)
     : null;
   const parametricTypes = strict && !kernelDialect
-    ? validateParametricTypeModule(afterPass0, producerSelection, producerBuild)
+    ? validateParametricTypeModule(afterPass0, producerSelection, producerBuild, imported)
     : null;
   const afterPass1 = pass1RegisterMacros(afterPass0);
   rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
@@ -6042,15 +6049,26 @@ export function prepareExpansionUnit(forms, context = {}, processImports) {
   return expandWithMacroImportsPrepared(forms, context, processImports);
 }
 
+/** Internal opt-in route for the source-backed modules compiler. */
+export function prepareImportedExpansion(forms, typeGraph, imported) {
+  return isolatedExpansion(() =>
+    expandWithMacroImportsPrepared(forms, { strict: true, typeGraph }, (items) => items, false, imported));
+}
+
 /** Internal entry for the source-restricted producer builder. */
 export function prepareProducerExpansion(forms, context, collect) {
+  return isolatedExpansion(() => expandWithMacroImportsPrepared(forms, context, (items) => items, collect));
+}
+
+function isolatedExpansion(run) {
   const previous = [...macroEnv];
   const previousTypeof = builtinTypeofMacro;
   const previousCounter = gensymCounter;
   macroEnv.clear();
   try {
+    gensymCounter = 0;
     registerBuiltins();
-    return expandWithMacroImportsPrepared(forms, context, (items) => items, collect);
+    return run();
   } finally {
     macroEnv.clear();
     for (const [name, macro] of previous) macroEnv.set(name, macro);

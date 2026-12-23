@@ -186,7 +186,7 @@ function checkEmittedExports(typeInterfaces, forms) {
 }
 
 // Compare inert data without invoking accessors or serialization hooks.
-function sameData(expected, actual) {
+export function sameData(expected, actual) {
   if (expected === null || typeof expected !== "object") return Object.is(expected, actual);
   if (!actual || typeof actual !== "object" || Array.isArray(expected) !== Array.isArray(actual) ||
       (!Array.isArray(actual) && ![null, Object.prototype].includes(Object.getPrototypeOf(actual)))) return false;
@@ -221,7 +221,7 @@ const astAlias = (from, to) => astList(astAtom("alias"), astAtom(from), astAtom(
 const localSpecifier = (s) => !s.includes("\\") && ![...s].some((c) => c.codePointAt(0) < 32 || c.codePointAt(0) === 127) &&
   /^(?:\.\/|\.\.\/)[^?#]+\.m?js(?:[?#].*)?$/.test(s);
 
-function closureInputs(input) {
+export function closureInputs(input) {
   const root = dataRecord(input, ["currentModuleId", "units"], ["currentModuleId", "units"], "closure");
   const currentModuleId = text(root.currentModuleId, "currentModuleId");
   const seen = new Set();
@@ -342,7 +342,7 @@ function forwardProduct(unit, parsed, resolve) {
   return { javascript, exports };
 }
 
-function buildClosureData(request, build) {
+function buildClosureData(request, build, forest = false) {
   const { currentModuleId, units } = request;
   const byId = new Map(units.map((u) => [u.moduleId, u]));
   if (!byId.has(currentModuleId)) fail("missing current module " + currentModuleId);
@@ -363,7 +363,8 @@ function buildClosureData(request, build) {
     }
   }
   visit(currentModuleId);
-  if (reached.size !== units.length) fail("detached module records");
+  if (!forest && reached.size !== units.length) fail("detached module records");
+  if (forest) for (const unit of units) visit(unit.moduleId);
   const records = new Map();
   const javascript = new Map();
   const definitions = new Map();
@@ -428,6 +429,12 @@ function buildClosureData(request, build) {
     catch (e) { fail(unit.moduleId + ": " + e.message); }
     return { moduleId: unit.moduleId, javascript: javascript.get(unit.moduleId), typeInterfaces };
   });
+}
+
+/** Internal rebuild for a consumer with several independent dependency roots. */
+export function rebuildProducerForest(input) {
+  const request = freezeData(closureInputs(input));
+  return freezeData(buildClosureData(request, createProducerCompiler().build, true));
 }
 
 /** Each instance issues and recognizes its own receipts. No persistent authority is exported. */
