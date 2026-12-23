@@ -154,6 +154,43 @@ const fake: Renamed = {tag:"MissingField"};
 }
 
 #[test]
+fn private_payload_is_described_without_exporting_implementation_bindings() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    fs::write(
+        dir.join("stamps.lykn"),
+        r#"(type Metadata (Code :string code))
+(type Stamp (Stamped :Metadata metadata))
+(exports (type Stamp))"#,
+    )
+    .unwrap();
+    cli(dir, &["compile", "stamps.lykn", "-o", "stamps.js"], true);
+    fs::write(
+        dir.join("privacy.ts"),
+        r#"// @deno-types="./stamps.d.ts"
+import { Stamp } from "./stamps.js";
+declare const received: Stamp;
+const code: string = received.metadata.code;
+// @ts-expect-error missing property on the private payload
+received.metadata.value;
+// @ts-expect-error this declaration belongs to the producer
+type Hidden = import("./stamps.d.ts").Metadata;
+// @ts-expect-error there is no runtime export for the private brand key
+type Brand = typeof import("./stamps.d.ts").__lykn_adt_v1_brand;
+// @ts-expect-error the variant helper is internal
+type Variant = import("./stamps.d.ts").__lykn_adt_v1_variant_Stamp_Stamped;
+"#,
+    )
+    .unwrap();
+    let output = Command::new("deno")
+        .args(["check", "--no-config", "--cached-only", "privacy.ts"])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
 fn stale_inputs_fail_before_overwriting_output() {
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();

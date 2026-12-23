@@ -550,7 +550,9 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
         }
     }
 
-    if has_only_empty_inline_bind_exports(forms) {
+    // An explicit module export list keeps ambient private types and the
+    // brand key private in .d.ts files, even alongside exported declarations.
+    if emitted_public_brand || !imported.is_empty() || has_only_empty_inline_bind_exports(forms) {
         out.push_str("export {};\n");
     }
 
@@ -1007,6 +1009,70 @@ mod tests {
         let resolved = crate::resolver::resolve(&read);
         let classified = crate::classifier::classify(&resolved).expect("fixture classifies");
         crate::analysis::analyze(classified).expect("fixture analyzes")
+    }
+
+    #[test]
+    fn public_adt_declarations_keep_private_types_and_brand_private() {
+        let read = crate::reader::read(
+            "(type Metadata (Code :string code))\n\
+             (type Label (Stamped :Metadata metadata))\n\
+             (exports (type Label))",
+        )
+        .expect("fixture reads");
+        let resolved = crate::resolver::resolve(&read);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("fixture classifies");
+        let unit = crate::analysis::analyze_strict_source(forms).expect("fixture analyzes");
+        let (declarations, _) = emit_dts_module(&unit, "label.lykn");
+        assert!(declarations.contains("type Metadata"));
+        assert!(declarations.contains("declare const __lykn_adt_v1_brand: unique symbol;"));
+        assert!(declarations.contains("export type Label"));
+        assert!(declarations.ends_with("export {};\n"));
+        assert!(!declarations.contains("export type Metadata"));
+    }
+
+    #[test]
+    fn typed_forwarding_marks_module_without_changing_unrelated_declarations() {
+        let graph = crate::type_interfaces::TypeGraph::from_json(r#"{
+          "schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1","currentModuleId":"barrel",
+          "modules":[
+            {"moduleId":"origin","imports":[],"typeDefinitions":[{
+              "ownerRef":{"moduleId":"origin","declarationId":"Label"},"name":"Label","visibility":"public",
+              "cases":[{"name":"Empty","fields":[]}]}],
+             "exports":[{"name":"Label","ownerRef":{"moduleId":"origin","declarationId":"Label"},
+               "namespaceExport":"Label","ownerTokenExport":"ownerLabel","caseExports":{"Empty":"caseEmpty"}}]},
+            {"moduleId":"barrel","imports":[{"specifier":"./origin.js","targetModuleId":"origin"}],
+             "typeDefinitions":[],"exports":[{"name":"Renamed","ownerRef":{"moduleId":"origin","declarationId":"Label"},
+               "namespaceExport":"Renamed","ownerTokenExport":"ownerRenamed","caseExports":{"Empty":"caseRenamed"}}]}
+          ]}"#).expect("valid graph");
+        let read = crate::reader::read(
+            "(import \"./origin.js\" ((alias Label Renamed))) (exports Renamed)",
+        )
+        .expect("fixture reads");
+        let resolved = crate::resolver::resolve(&read);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("fixture classifies");
+        let unit = crate::analysis::analyze_strict_source_with_interfaces(forms, &graph)
+            .expect("fixture analyzes");
+        let (declarations, _) = emit_dts_module(&unit, "barrel.lykn");
+        assert!(declarations.contains("export { Label as Renamed"));
+        assert!(declarations.ends_with("export {};\n"));
+        assert_eq!(
+            emit_dts_module(&analyzed("(export (bind answer 42))"), "plain.lykn").0,
+            "export const answer: number;\n"
+        );
     }
 
     #[test]
