@@ -1,0 +1,380 @@
+//! End-to-end local producer and consumer checks.
+use serde_json::json;
+use std::{
+    fs,
+    path::Path,
+    process::{Command, Output},
+};
+
+const LEAF: &str = "(type (Receipt T) (Issued :T value) Pending)
+(type (Pair L R) (Both :L left :R right))
+(type (Wrapper T) (Wrap (:Receipt :T) item))
+(type Partner (Kept :number amount))
+(exports (type Receipt) (type Pair) (type Wrapper) (type Partner))";
+const BARREL: &str = "(import \"./a.js\" ((alias Receipt Bill) Pair Wrapper Partner)) (exports Bill Pair Wrapper Partner)";
+const MAIN: &str = "(import \"./a.js\" (Receipt))
+(import \"./bill.js\" (Bill Pair Wrapper Partner))
+(import \"./b.js\" ((alias Receipt Other)))
+(import \"./a.js?copy=1\" ((alias Receipt Query)))
+(func read-bill :args ((:Bill :string) item) :returns :string :body
+  (match item ((Bill:Issued payload) payload) (Bill:Pending \"pending\")))
+(bind (:Receipt :string) direct (Receipt:Issued \"direct\"))
+(bind (:Bill :string) renamed direct)
+(bind (:Pair :number :string) pair (Pair:Both 7 \"tea\"))
+(bind (:Wrapper :string) wrapped (Wrapper:Wrap direct))
+(bind (:Other :string) other (Other:Issued \"other\"))
+(bind (:Query :string) query (Query:Issued \"query\"))
+(bind (:Receipt :number) empty Receipt:Pending)
+(bind (:Bill :string) also-empty Bill:Pending)
+(console:log (read-bill renamed) pair:left pair:right other:value query:value
+  (= empty also-empty) (Object:is-frozen direct) wrapped:item:value)";
+
+fn cli(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_lykn"))
+        .current_dir(dir)
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn succeeds(dir: &Path, args: &[&str]) {
+    let result = cli(dir, args);
+    assert!(result.status.success(), "{args:?}: {result:?}");
+}
+
+fn setup(dir: &Path, stripped: bool) {
+    for (name, source) in [
+        ("a.lykn", LEAF),
+        ("b.lykn", LEAF),
+        ("bill.lykn", BARREL),
+        ("main.lykn", MAIN),
+    ] {
+        fs::write(dir.join(name), source).unwrap();
+    }
+    let mode = if stripped { "stripped" } else { "checked" };
+    let frozen = json!({"kind":"frozen-outer","owner":"Receipt"});
+    let mutable = json!({"kind":"mutable"});
+    let manifest = json!({"modules":[
+        {"source":"a.lykn","output":"a.js","profile":frozen,"assertions":mode},
+        {"source":"a.lykn","output":"a.js?copy=1","profile":frozen,"assertions":mode},
+        {"source":"b.lykn","output":"b.js","profile":frozen,"assertions":mode},
+        {"source":"bill.lykn","output":"bill.js","profile":mutable,"assertions":mode}
+    ]});
+    fs::write(dir.join("modules.json"), manifest.to_string()).unwrap();
+    succeeds(
+        dir,
+        &[
+            "compile",
+            "--producer-modules",
+            "modules.json",
+            "a.lykn",
+            "-o",
+            "a.js",
+        ],
+    );
+    succeeds(
+        dir,
+        &[
+            "compile",
+            "--producer-modules",
+            "modules.json",
+            "b.lykn",
+            "-o",
+            "b.js",
+        ],
+    );
+    succeeds(
+        dir,
+        &[
+            "compile",
+            "--producer-modules",
+            "modules.json",
+            "bill.lykn",
+            "-o",
+            "bill.js",
+        ],
+    );
+}
+
+#[test]
+fn staged_aliases_slots_and_installations_execute() {
+    for stripped in [false, true] {
+        let scratch = tempfile::tempdir().unwrap();
+        let dir = scratch.path();
+        setup(dir, stripped);
+        succeeds(
+            dir,
+            &["check", "--resolved-modules", "modules.json", "main.lykn"],
+        );
+        let mut args = vec![
+            "compile",
+            "--resolved-modules",
+            "modules.json",
+            "main.lykn",
+            "-o",
+            "main.js",
+        ];
+        if stripped {
+            args.push("--strip-assertions");
+        }
+        succeeds(dir, &args);
+        let run = Command::new("deno")
+            .current_dir(dir)
+            .args([
+                "run",
+                "--no-config",
+                "--cached-only",
+                "--no-remote",
+                "--no-npm",
+                "main.js",
+            ])
+            .output()
+            .unwrap();
+        assert!(run.status.success(), "{run:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&run.stdout),
+            "direct 7 tea other query true true direct\n"
+        );
+    }
+}
+
+#[test]
+fn rejects_wrong_applications_and_unproved_values_in_both_modes() {
+    for stripped in [false, true] {
+        let scratch = tempfile::tempdir().unwrap();
+        let dir = scratch.path();
+        setup(dir, stripped);
+        for (source, diagnostic) in [
+            ("(bind (:Bill :string) x (Bill:Issued 7))", "does not match"),
+            (
+                "(bind (:Bill :number) x (Bill:Issued 7)) (bind (:Bill :string) y x)",
+                "does not match",
+            ),
+            (
+                "(bind (:Other :string) x (Other:Issued \"x\")) (bind (:Bill :string) y x)",
+                "does not match",
+            ),
+            (
+                "(bind (:Pair :number :string) x (Pair:Both \"x\" 7))",
+                "does not match",
+            ),
+            (
+                "(bind (:Wrapper :string) x (Wrapper:Wrap (Receipt:Issued 7)))",
+                "does not match",
+            ),
+            (
+                "(bind (:Bill :string :number) x Bill:Pending)",
+                "expects 1 arguments",
+            ),
+        ] {
+            let text = format!(
+                "(import \"./a.js\" (Receipt)) (import \"./bill.js\" (Bill Pair Wrapper)) (import \"./b.js\" ((alias Receipt Other))) {source}"
+            );
+            fs::write(dir.join("main.lykn"), text).unwrap();
+            let mut args = vec![
+                "compile",
+                "--resolved-modules",
+                "modules.json",
+                "main.lykn",
+                "-o",
+                "main.js",
+            ];
+            if stripped {
+                args.push("--strip-assertions");
+            }
+            let result = cli(dir, &args);
+            let error = String::from_utf8_lossy(&result.stderr);
+            assert!(
+                !result.status.success() && error.contains(diagnostic),
+                "{source}: {result:?}"
+            );
+            assert!(!dir.join("main.js").exists());
+        }
+    }
+}
+
+#[test]
+fn rejects_stale_unused_products_and_protects_both_output_files() {
+    let scratch = tempfile::tempdir().unwrap();
+    let dir = scratch.path();
+    setup(dir, false);
+    fs::write(dir.join("main.lykn"), "(import \"./a.js\" (Receipt)) (import \"./bill.js\" (Bill)) (bind (:Bill :string) x (Bill:Issued \"x\"))").unwrap();
+    let original = fs::read(dir.join("a.d.ts")).unwrap();
+    let result = cli(
+        dir,
+        &[
+            "compile",
+            "--resolved-modules",
+            "modules.json",
+            "main.lykn",
+            "-o",
+            "a.mjs",
+        ],
+    );
+    assert!(!result.status.success(), "{result:?}");
+    assert_eq!(fs::read(dir.join("a.d.ts")).unwrap(), original);
+    assert!(!dir.join("a.mjs").exists());
+    fs::write(dir.join("a.js"), "throw new Error('must not execute')").unwrap();
+    let result = cli(
+        dir,
+        &["check", "--resolved-modules", "modules.json", "main.lykn"],
+    );
+    assert!(
+        !result.status.success()
+            && String::from_utf8_lossy(&result.stderr).contains("stale producer"),
+        "{result:?}"
+    );
+    assert!(result.stdout.is_empty());
+}
+
+#[test]
+fn rejects_hidden_module_forms_even_with_valid_imports() {
+    let scratch = tempfile::tempdir().unwrap();
+    let dir = scratch.path();
+    setup(dir, false);
+    for hidden in [
+        "(kernel:import \"./a.js\" (Receipt))",
+        "(do (import \"./a.js\" (Receipt)))",
+        "(kernel:export Receipt)",
+        "(import-macros \"./a.js\" (Receipt))",
+    ] {
+        fs::write(
+            dir.join("main.lykn"),
+            format!("(import \"./a.js\" (Receipt)) {hidden}"),
+        )
+        .unwrap();
+        let result = cli(
+            dir,
+            &["check", "--resolved-modules", "modules.json", "main.lykn"],
+        );
+        assert!(
+            !result.status.success()
+                && String::from_utf8_lossy(&result.stderr).contains("static module forms"),
+            "{result:?}"
+        );
+    }
+}
+
+#[test]
+fn checks_side_effect_edges_and_resolves_from_output_location() {
+    let scratch = tempfile::tempdir().unwrap();
+    let dir = scratch.path();
+    fs::create_dir(dir.join("out")).unwrap();
+    fs::write(dir.join("a.lykn"), LEAF).unwrap();
+    fs::write(dir.join("b.lykn"), LEAF).unwrap();
+    fs::write(dir.join("main.lykn"), "(import \"./a.js\" (Receipt)) (import \"./b.js\") (bind (:Receipt :string) x (Receipt:Issued \"ok\")) (console:log x:value)").unwrap();
+    let manifest = json!({"modules":[
+        {"source":"a.lykn","output":"out/a.js","profile":{"kind":"frozen-outer","owner":"Receipt"},"assertions":"checked"},
+        {"source":"b.lykn","output":"out/b.js","profile":{"kind":"mutable"},"assertions":"checked"}
+    ]});
+    fs::write(dir.join("modules.json"), manifest.to_string()).unwrap();
+    succeeds(
+        dir,
+        &[
+            "compile",
+            "--producer-modules",
+            "modules.json",
+            "a.lykn",
+            "-o",
+            "out/a.js",
+        ],
+    );
+    succeeds(
+        dir,
+        &[
+            "compile",
+            "--producer-modules",
+            "modules.json",
+            "b.lykn",
+            "-o",
+            "out/b.js",
+        ],
+    );
+    let missing = cli(
+        dir,
+        &["check", "--resolved-modules", "modules.json", "main.lykn"],
+    );
+    assert!(!missing.status.success(), "{missing:?}");
+    succeeds(
+        dir,
+        &[
+            "compile",
+            "--resolved-modules",
+            "modules.json",
+            "main.lykn",
+            "-o",
+            "out/main.js",
+        ],
+    );
+    fs::write(
+        dir.join("out/b.js"),
+        "throw new Error('unused dependency executed')",
+    )
+    .unwrap();
+    let stale = cli(
+        dir,
+        &[
+            "compile",
+            "--resolved-modules",
+            "modules.json",
+            "main.lykn",
+            "-o",
+            "out/other.js",
+        ],
+    );
+    assert!(
+        !stale.status.success()
+            && String::from_utf8_lossy(&stale.stderr).contains("stale producer"),
+        "{stale:?}"
+    );
+    assert!(!dir.join("out/other.js").exists());
+    assert!(stale.stdout.is_empty());
+}
+
+#[test]
+fn rejects_shared_declaration_destinations_and_changed_source() {
+    let scratch = tempfile::tempdir().unwrap();
+    let dir = scratch.path();
+    setup(dir, false);
+    fs::write(
+        dir.join("main.lykn"),
+        "(import \"./bill.js\" (Bill)) (bind (:Bill :string) x (Bill:Issued \"ok\"))",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("a.lykn"),
+        format!("{LEAF}\n(type Extra ExtraCase)"),
+    )
+    .unwrap();
+    let stale = cli(
+        dir,
+        &["check", "--resolved-modules", "modules.json", "main.lykn"],
+    );
+    assert!(
+        !stale.status.success()
+            && String::from_utf8_lossy(&stale.stderr).contains("stale producer"),
+        "{stale:?}"
+    );
+    let manifest = json!({"modules":[
+        {"source":"b.lykn","output":"same.js","profile":{"kind":"mutable"},"assertions":"checked"},
+        {"source":"b.lykn","output":"same.mjs","profile":{"kind":"mutable"},"assertions":"checked"}
+    ]});
+    fs::write(dir.join("collision.json"), manifest.to_string()).unwrap();
+    let collision = cli(
+        dir,
+        &[
+            "compile",
+            "--producer-modules",
+            "collision.json",
+            "b.lykn",
+            "-o",
+            "same.js",
+        ],
+    );
+    assert!(
+        !collision.status.success()
+            && String::from_utf8_lossy(&collision.stderr).contains("share a declaration"),
+        "{collision:?}"
+    );
+    assert!(!dir.join("same.js").exists());
+}

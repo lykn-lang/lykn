@@ -177,6 +177,77 @@ fn owner_label(owner: &OwnerRef) -> String {
 }
 
 impl TypeGraph {
+    /// Build the nominal locator table used by the existing emitter. The
+    /// validated v2 graph remains the authority for applications and fields.
+    /// This table is never serialized or accepted as a producer interface.
+    pub(crate) fn for_nominal_lowering(graph: &versioned::InterfaceGraph) -> Self {
+        use versioned::{BoundaryExport, Type};
+        let mut modules = BTreeMap::new();
+        let mut definitions = BTreeMap::new();
+        for module in graph.modules() {
+            let mut types = Vec::new();
+            for owner in &module.type_definitions {
+                let cases = owner
+                    .cases
+                    .iter()
+                    .map(|case| Case {
+                        name: case.name.clone(),
+                        fields: case
+                            .fields
+                            .iter()
+                            .map(|field| Field {
+                                name: field.name.clone(),
+                                // The runtime guard checks the outer owner only.
+                                // Applied arguments remain in the v2 checker.
+                                ty: match &field.ty {
+                                    Type::Owner(owner_ref, _) => FieldType::Adt {
+                                        owner_ref: owner_ref.clone(),
+                                    },
+                                    Type::Builtin(keyword) => FieldType::Builtin {
+                                        keyword: keyword.clone(),
+                                    },
+                                    Type::Param(_) | Type::Function(..) => FieldType::Builtin {
+                                        keyword: "any".into(),
+                                    },
+                                },
+                            })
+                            .collect(),
+                    })
+                    .collect();
+                let definition = Definition {
+                    owner_ref: owner.owner_ref.clone(),
+                    name: owner.name.clone(),
+                    visibility: owner.visibility,
+                    cases,
+                };
+                definitions.insert(owner.owner_ref.clone(), definition.clone());
+                types.push(definition);
+            }
+            let exports = module
+                .exports
+                .iter()
+                .filter_map(|export| match export {
+                    BoundaryExport::Owner(owner) => Some(owner.clone()),
+                    BoundaryExport::Callable(_) => None,
+                })
+                .collect();
+            modules.insert(
+                module.module_id.clone(),
+                Module {
+                    module_id: module.module_id.clone(),
+                    imports: module.imports.clone(),
+                    type_definitions: types,
+                    exports,
+                },
+            );
+        }
+        Self {
+            current: graph.current_module_id().to_owned(),
+            modules,
+            definitions,
+        }
+    }
+
     /// Decode and validate the exact v1 schema. Validation is deterministic and performs no I/O.
     pub fn from_json(json: &str) -> Result<Self, InterfaceError> {
         let input: TypeInterfaces = serde_json::from_str(json)?;

@@ -137,7 +137,7 @@ fn verify_producer(graph: &TypeGraph, url: &Url) -> Result<(), CompileError> {
 
 /// Reject writes that would invalidate an input after it has been verified.
 /// Use file identity as well as paths so a link cannot alias a producer.
-fn protect_inputs(
+pub(crate) fn protect_inputs(
     output: &Path,
     inputs: &BTreeSet<std::path::PathBuf>,
 ) -> Result<(), CompileError> {

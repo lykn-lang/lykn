@@ -1,0 +1,2 @@
+(import "./receipt.js" ((alias Receipt Bill)))
+(exports Bill)

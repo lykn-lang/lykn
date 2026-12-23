@@ -3,7 +3,10 @@ use std::collections::{HashMap, HashSet};
 use crate::{
     ast::{
         sexpr::{AnnotationOccurrenceId, QualifiedCallId, SExpr},
-        surface::{ArrayParamElement, DestructuredField, ParamShape, SurfaceForm, TypeAnnotation},
+        surface::{
+            ArrayParamElement, DestructuredField, ParamShape, SurfaceForm, TypeAnnotation,
+            TypeReference,
+        },
     },
     binding::{BindingKind, binding_names_in_pattern, binding_occurrences, kernel_param_names},
     classifier,
@@ -98,6 +101,7 @@ struct ClassifiedClause<'a> {
 pub(super) struct LexicalOwners {
     fields: HashMap<FieldLocator, OwnerRef>,
     module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
+    module_binding_types: HashMap<ModuleBindingLocator, HashMap<String, OwnerRef>>,
     annotation_owners: HashMap<AnnotationOccurrenceId, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     forward_owners: HashMap<String, OwnerRef>,
@@ -162,6 +166,7 @@ pub(super) struct OwnerFacts {
     root_bindings: HashMap<String, RootBindingFact>,
     fields: HashMap<FieldLocator, OwnerRef>,
     module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
+    module_binding_types: HashMap<ModuleBindingLocator, HashMap<String, OwnerRef>>,
     annotation_owners: HashMap<AnnotationOccurrenceId, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     qualified_patterns: HashMap<u64, CaseRef>,
@@ -183,6 +188,7 @@ impl LexicalOwners {
         Self {
             fields: HashMap::new(),
             module_bindings: HashMap::new(),
+            module_binding_types: HashMap::new(),
             annotation_owners: HashMap::new(),
             function_headers: HashMap::new(),
             forward_owners,
@@ -780,6 +786,25 @@ impl LexicalOwners {
         pair: usize,
         locator: &FunctionLocator,
     ) {
+        if self.capture_qualified_calls
+            && pattern.as_atom().is_some_and(|name| name != "_")
+            && let Some(application) = type_ann.and_then(|ann| ann.application.as_deref())
+        {
+            let mut owners = HashMap::new();
+            capture_type_reference_owners(
+                application,
+                &self.visible,
+                &self.forward_owners,
+                &mut owners,
+            );
+            self.module_binding_types.insert(
+                ModuleBindingLocator {
+                    source_ordinal,
+                    pair,
+                },
+                owners,
+            );
+        }
         if let Some(type_ann) = type_ann
             && pattern.as_atom().is_some_and(|name| name != "_")
             && BuiltinDtsType::parse(&type_ann.name).is_none()
@@ -980,6 +1005,16 @@ impl LexicalOwners {
         collect_header_annotations(function, &mut names);
         let mut captured = HashMap::new();
         for annotation in names {
+            if self.capture_qualified_calls
+                && let Some(application) = annotation.application.as_deref()
+            {
+                capture_type_reference_owners(
+                    application,
+                    scope,
+                    &self.forward_owners,
+                    &mut captured,
+                );
+            }
             if BuiltinDtsType::parse(&annotation.name).is_some() {
                 continue;
             }
@@ -2547,6 +2582,7 @@ impl LexicalOwners {
             root_bindings: self.root_bindings,
             fields: self.fields,
             module_bindings: self.module_bindings,
+            module_binding_types: self.module_binding_types,
             annotation_owners: self.annotation_owners,
             function_headers: self.function_headers,
             qualified_patterns: self.resolved_pattern_cases,
@@ -2584,6 +2620,14 @@ impl OwnerFacts {
 
     pub(super) fn module_binding_owner(&self, locator: ModuleBindingLocator) -> Option<&OwnerRef> {
         self.module_bindings.get(&locator)
+    }
+
+    pub(super) fn module_binding_type_owner(
+        &self,
+        locator: ModuleBindingLocator,
+        name: &str,
+    ) -> Option<&OwnerRef> {
+        self.module_binding_types.get(&locator)?.get(name)
     }
 
     pub(super) fn field_owner(&self, locator: FieldLocator) -> Option<&OwnerRef> {
@@ -2826,6 +2870,22 @@ fn lookup_owner(
     match visible.get(name) {
         Some(owner) => owner.clone(),
         None => forward_owners.get(name).cloned(),
+    }
+}
+
+fn capture_type_reference_owners(
+    reference: &TypeReference,
+    visible: &HashMap<String, Option<OwnerRef>>,
+    forward: &HashMap<String, OwnerRef>,
+    captured: &mut HashMap<String, OwnerRef>,
+) {
+    if BuiltinDtsType::parse(&reference.name).is_none()
+        && let Some(owner) = lookup_owner(&reference.name, visible, forward)
+    {
+        captured.insert(reference.name.clone(), owner);
+    }
+    for argument in &reference.arguments {
+        capture_type_reference_owners(argument, visible, forward, captured);
     }
 }
 

@@ -588,6 +588,103 @@ fn parametric_diagnostic(category: &str, message: impl Into<String>, span: Span)
 }
 
 impl LocalTypes {
+    /// Install the verified v2 field types into the same scoped owner/slot
+    /// graph used for local parametric checking. Boundary aliases name the
+    /// original declaration and never create a fresh owner.
+    pub(super) fn install_resolved_generics(
+        &mut self,
+        graph: &crate::type_interfaces::versioned::InterfaceGraph,
+    ) -> Vec<Diagnostic> {
+        use crate::type_interfaces::versioned::{Scope, Type};
+        fn resolve(
+            ty: &Type,
+            current: &crate::type_interfaces::OwnerRef,
+            owners: &HashMap<crate::type_interfaces::OwnerRef, OwnerRef>,
+        ) -> Option<ResolvedType> {
+            Some(match ty {
+                Type::Builtin(name) => ResolvedType::Builtin(super::BuiltinDtsType::parse(name)?),
+                Type::Param(key) if key.scope == Scope::Owner(current.clone()) => {
+                    ResolvedType::Parameter {
+                        owner: owners.get(current)?.declaration.clone(),
+                        slot: usize::try_from(key.id).ok()?,
+                    }
+                }
+                Type::Owner(owner, args) if args.is_empty() => {
+                    ResolvedType::MonomorphicOwner(owners.get(owner)?.declaration.clone())
+                }
+                Type::Owner(owner, args) => ResolvedType::Application {
+                    owner: owners.get(owner)?.declaration.clone(),
+                    arguments: args
+                        .iter()
+                        .map(|arg| resolve(arg, current, owners))
+                        .collect::<Option<Vec<_>>>()?,
+                },
+                _ => return None,
+            })
+        }
+        let mut diagnostics = Vec::new();
+        let generics = self
+            .generic_graph
+            .get_or_insert_with(|| GenericTypeGraph { owners: Vec::new() });
+        for module in graph.modules() {
+            for decl in &module.type_definitions {
+                let Some(owner) = self.graph_owners.get(&decl.owner_ref).cloned() else {
+                    continue;
+                };
+                if decl.runtime_abi == "lykn.adt.v2" {
+                    self.frozen_outer_declarations
+                        .insert(owner.declaration.clone());
+                }
+                let mut fields = Vec::new();
+                for case in &decl.cases {
+                    for field in &case.fields {
+                        if let Some(ty) = resolve(&field.ty, &decl.owner_ref, &self.graph_owners) {
+                            fields.push(ResolvedGenericField {
+                                constructor: case.name.clone(),
+                                field: field.name.clone(),
+                                span: Span::default(),
+                                ty,
+                            });
+                        } else {
+                            diagnostics.push(Diagnostic {
+                                severity: Severity::Error,
+                                message: format!(
+                                    "resolved modules: unsupported field {}.{}",
+                                    decl.name, field.name
+                                ),
+                                span: Span::default(),
+                                suggestion: None,
+                            });
+                        }
+                    }
+                }
+                let aliases = self
+                    .imported
+                    .iter()
+                    .filter(|binding| binding.owner == owner)
+                    .map(|binding| binding.local.clone())
+                    .collect::<Vec<_>>();
+                let aliases = if aliases.is_empty() {
+                    vec![format!(
+                        "\0resolved:{}:{}",
+                        decl.owner_ref.module_id, decl.owner_ref.declaration_id
+                    )]
+                } else {
+                    aliases
+                };
+                for name in aliases {
+                    generics.owners.push(GenericTypeOwner {
+                        owner: owner.clone(),
+                        name,
+                        parameter_names: decl.parameters.iter().map(|p| p.name.clone()).collect(),
+                        fields: fields.clone(),
+                    });
+                }
+            }
+        }
+        diagnostics
+    }
+
     pub(super) fn register(
         &mut self,
         declaration: TypeDeclaration<'_>,

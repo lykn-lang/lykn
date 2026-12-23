@@ -1,0 +1,11 @@
+(import "./receipt.js" (Receipt))
+(import "./billing.js" (Bill))
+
+(bind (:Receipt :string) paid (Receipt:Issued "paid"))
+(bind (:Bill :string) invoice paid)
+(bind message
+  (match invoice
+    ((Bill:Issued text) text)
+    (Bill:Pending "pending")))
+
+(console:log message)

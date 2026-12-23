@@ -10,6 +10,14 @@ pub mod pattern;
 pub mod prelude;
 #[allow(dead_code)]
 mod producer_verification;
+mod resolved_consumers;
+pub use producer_verification::closure::{
+    ClosureBuild, ClosureEdge, ClosureInputs, ClosureProduct, ClosureUnit, producer_imports,
+};
+pub use producer_verification::{
+    Assertions, Options as ProducerOptions, ProducerCompiler, Profile,
+};
+pub use resolved_consumers::{analyze_resolved_consumer, source_imports};
 pub mod scope;
 mod type_names;
 pub mod type_registry;
@@ -310,6 +318,24 @@ impl AnalyzedUnit {
             })?;
         self.local_types.source_owner_name(owner, &self.forms)
     }
+
+    /// Resolve one name in a binding's complete type application at its
+    /// original lexical site, including nested type arguments.
+    pub(crate) fn captured_module_binding_type_argument_name(
+        &self,
+        source_ordinal: usize,
+        pair: usize,
+        name: &str,
+    ) -> Option<&str> {
+        let owner = self.lexical_owners.module_binding_type_owner(
+            ModuleBindingLocator {
+                source_ordinal,
+                pair,
+            },
+            name,
+        )?;
+        self.local_types.source_owner_name(owner, &self.forms)
+    }
 }
 
 /// Diagnostics from an analysis run that did not produce an [`AnalyzedUnit`].
@@ -425,13 +451,17 @@ pub fn analyze_strict_source_with_exported_frozen_outer(
 enum InterfaceMode<'a> {
     Ordinary,
     V1(&'a crate::type_interfaces::TypeGraph),
+    Resolved(
+        &'a crate::type_interfaces::TypeGraph,
+        &'a crate::type_interfaces::versioned::InterfaceGraph,
+    ),
     Producer,
 }
 
 impl<'a> InterfaceMode<'a> {
     fn graph(self) -> Option<&'a crate::type_interfaces::TypeGraph> {
         match self {
-            Self::V1(graph) => Some(graph),
+            Self::V1(graph) | Self::Resolved(graph, _) => Some(graph),
             Self::Ordinary | Self::Producer => None,
         }
     }
@@ -653,6 +683,9 @@ fn collect_analysis_inputs_with_graph(
             matches!(mode, InterfaceMode::Producer),
         ));
     }
+    if let InterfaceMode::Resolved(_, graph) = mode {
+        diagnostics.extend(local_types.install_resolved_generics(graph));
+    }
 
     let mut lexical_owners = LexicalOwners::new(forward_owners.clone(), strict_source);
     lexical_owners.set_import_owners(
@@ -685,12 +718,14 @@ fn collect_analysis_inputs_with_graph(
         frozen_outer_owner.filter(|_| allow_frozen_outer_export),
     ));
     if let Some(graph) = graph {
-        diagnostics.extend(validate_interface_source(
-            graph,
-            forms,
-            &local_types,
-            &lexical_owners,
-        ));
+        if !matches!(mode, InterfaceMode::Resolved(..)) {
+            diagnostics.extend(validate_interface_source(
+                graph,
+                forms,
+                &local_types,
+                &lexical_owners,
+            ));
+        }
         let mut checked = HashSet::new();
         let mut missing_guards = Vec::new();
         for (_, owner) in lexical_owners.annotation_owners() {

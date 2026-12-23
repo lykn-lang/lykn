@@ -1,7 +1,4 @@
-import { read } from 'lang/reader.js';
-import { expand } from 'lang/expander.js';
-import { compile } from 'lang/compiler.js';
-import { normalizeCompileOptions } from 'lang/compile-options.js';
+import { lykn } from 'lang/mod.js';
 
 /**
  * Compile lykn source to JavaScript string.
@@ -13,8 +10,7 @@ import { normalizeCompileOptions } from 'lang/compile-options.js';
  * @returns {string} JavaScript source text
  */
 export function compileLykn(source, options = {}) {
-  const context = normalizeCompileOptions(options);
-  return compile(expand(read(source), context));
+  return lykn(source, options);
 }
 
 /**

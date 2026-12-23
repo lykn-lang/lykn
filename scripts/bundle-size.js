@@ -25,15 +25,18 @@ const nodePathShimPlugin = {
 const lyknImportPlugin = {
   name: "lykn-import-map",
   setup(build) {
-    build.onResolve({ filter: /^lang\// }, (args) => {
-      if (args.path === "lang/expander.js" &&
-          args.importer === Deno.cwd() + "/packages/browser/compiler.js") {
+    build.onResolve({ filter: /^(?:lang\/|\.\/expander\.js$)/ }, (args) => {
+      const fromModule = args.path === "./expander.js";
+      if (fromModule && args.importer !== Deno.cwd() + "/packages/lang/mod.js") return;
+      if (fromModule || (args.path === "lang/expander.js" &&
+          args.importer === Deno.cwd() + "/packages/browser/compiler.js")) {
         const browserExpander = Deno.cwd() + "/packages/lang/expander-browser.js";
         try {
           Deno.statSync(browserExpander);
           return { path: browserExpander };
         } catch (error) {
           if (!(error instanceof Deno.errors.NotFound)) throw error;
+          if (fromModule) return;
           /* legacy source tree: retain the historical expander route */
         }
       }

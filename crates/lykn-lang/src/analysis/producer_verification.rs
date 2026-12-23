@@ -16,35 +16,41 @@ use crate::codegen::names::{
 use crate::type_interfaces::versioned::InterfaceGraph;
 use crate::{codegen, emitter, reader, resolver};
 
-pub(crate) mod closure;
+pub mod closure;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Assertions {
+pub enum Assertions {
     Checked,
     Stripped,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Profile {
+pub enum Profile {
     Mutable,
     FrozenOuter { owner: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Options {
+pub struct Options {
     pub module_id: String,
     pub assertions: Assertions,
     pub profile: Profile,
 }
 
 /// Each compiler context has a distinct, non-serializable issuer identity.
-pub(crate) struct ProducerCompiler {
+pub struct ProducerCompiler {
     issuer: Arc<()>,
+}
+
+impl Default for ProducerCompiler {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// Only a successful build can construct this result. Its contents are
 /// inspectable through borrowed accessors and cannot be replaced by callers.
-pub(crate) struct ProducerBuild {
+pub struct ProducerBuild {
     issuer: Arc<()>,
     source: String,
     options: Options,
@@ -54,25 +60,25 @@ pub(crate) struct ProducerBuild {
 }
 
 impl ProducerBuild {
-    pub(crate) fn wire(&self) -> &str {
+    pub fn wire(&self) -> &str {
         &self.wire
     }
-    pub(crate) fn javascript(&self) -> &str {
+    pub fn javascript(&self) -> &str {
         &self.javascript
     }
-    pub(crate) fn declaration(&self) -> &str {
+    pub fn declaration(&self) -> &str {
         &self.declaration
     }
 }
 
 impl ProducerCompiler {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             issuer: Arc::new(()),
         }
     }
 
-    pub(crate) fn build(&self, source: &str, options: &Options) -> Result<ProducerBuild, String> {
+    pub fn build(&self, source: &str, options: &Options) -> Result<ProducerBuild, String> {
         // Only direct type declarations and explicit type exports are
         // supported. Check the authored forms before resolving any input.
         let parsed = reader::read(source).map_err(|e| e.to_string())?;

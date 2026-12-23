@@ -3594,15 +3594,20 @@ fn coverage_facts(
     collected: &CollectedAnalysisInputs,
 ) -> Option<(Vec<MissingCase>, Option<WrongOwnerArm>)> {
     let owner_name = collected.local_types.owner_name(owner, forms)?;
-    let owner_ordinal = forms.iter().enumerate().find_map(|(ordinal, _)| {
+    let owner_ordinal = collected.local_types.owner_source_ordinal(owner)?;
+    let declared_cases = collected.local_types.cases_at(owner_ordinal)?;
+    let match_registry = collected.local_types.is_external(owner_ordinal).then(|| {
         collected
             .local_types
-            .owner_at(ordinal)
-            .filter(|declared| declared == owner)
-            .map(|_| ordinal)
-    })?;
-    let declared_cases = collected.local_types.cases_at(owner_ordinal)?;
-    let constructors = collected.registry.all_constructors_of(owner_name);
+            .match_registry(&collected.registry, forms)
+    });
+    let registry = match_registry.as_ref().unwrap_or(&collected.registry);
+    let registry_name = if match_registry.is_some() {
+        collected.local_types.match_owner_key(owner)?
+    } else {
+        owner_name.to_owned()
+    };
+    let constructors = registry.all_constructors_of(&registry_name);
     if declared_cases.len() != constructors.len() || declared_cases.is_empty() {
         return None;
     }
@@ -3627,11 +3632,11 @@ fn coverage_facts(
     let mut missing = Vec::new();
     for (name, arity, case) in &family {
         let candidate = DeconPattern::Constructor {
-            type_name: owner_name.to_string(),
+            type_name: registry_name.clone(),
             ctor_name: name.clone(),
             fields: vec![DeconPattern::Wildcard; *arity],
         };
-        if crate::analysis::maranget::is_useful(&matrix, &[candidate], &collected.registry) {
+        if crate::analysis::maranget::is_useful(&matrix, &[candidate], registry) {
             missing.push(MissingCase {
                 name: name.clone(),
                 case: case.clone(),
@@ -3742,7 +3747,14 @@ fn admitted_coverage_row(
             }
             fields.resize(arity, DeconPattern::Wildcard);
             Some(DeconPattern::Constructor {
-                type_name: collected.local_types.owner_name(owner, forms)?.to_owned(),
+                type_name: if collected
+                    .local_types
+                    .is_external(collected.local_types.owner_source_ordinal(owner)?)
+                {
+                    collected.local_types.match_owner_key(owner)?
+                } else {
+                    collected.local_types.owner_name(owner, forms)?.to_owned()
+                },
                 ctor_name: to_js_identifier(name),
                 fields,
             })

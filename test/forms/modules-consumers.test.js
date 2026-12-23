@@ -155,6 +155,14 @@ Deno.test("mutable imported payload writes invalidate applied evidence", () => {
   rejects(() => compile(input, options), "parametric type");
 });
 
+Deno.test("typed modules cannot hide extra dependency routes in nested forms", () => {
+  const options = fixture();
+  for (const form of ['(kernel:import "./extra.js" (Hidden))',
+    '(kernel:exports Other)', '(do (export "./extra.js" (Hidden)))']) {
+    rejects(() => compile(source + "\n" + form, options), "unsupported typed interop");
+  }
+});
+
 Deno.test("opt-in entry retains the exact legacy v1 interface route", () => {
   const ref = { moduleId: "legacy", declarationId: "Label" };
   const interfaces = { schema: "lykn.type-interfaces", version: 1, runtimeAbi: "lykn.adt.v1",

@@ -1543,6 +1543,20 @@ impl Checker<'_> {
                     expressions.extend(pairs.iter().map(|(_, value)| value))
                 }
                 SurfaceForm::Type { .. } => {}
+                SurfaceForm::KernelPassthrough { raw, .. }
+                    if !self.local_types.imported().is_empty()
+                        && raw
+                            .as_list()
+                            .and_then(|parts| parts.first())
+                            .and_then(SExpr::as_form_head)
+                            == Some("import") =>
+                {
+                    shadowed |= self
+                        .local_types
+                        .imported()
+                        .iter()
+                        .any(|binding| binding.local == name);
+                }
                 _ => {
                     shadowed = true;
                 }
@@ -1599,6 +1613,16 @@ impl Checker<'_> {
                 }
                 SurfaceForm::Obj { pairs, .. } => pairs.iter().map(|(_, value)| value).collect(),
                 SurfaceForm::Type { .. } => continue,
+                SurfaceForm::KernelPassthrough { raw, .. }
+                    if !self.local_types.imported().is_empty()
+                        && raw
+                            .as_list()
+                            .and_then(|parts| parts.first())
+                            .and_then(SExpr::as_form_head)
+                            == Some("import") =>
+                {
+                    continue;
+                }
                 _ => return true,
             };
             if expressions
@@ -3360,6 +3384,24 @@ impl Checker<'_> {
             return None;
         };
         match values.first().and_then(SExpr::as_form_head) {
+            Some("=" | "!=")
+                if values
+                    .iter()
+                    .skip(1)
+                    .any(|value| self.imported_namespace(value)) =>
+            {
+                // Namespace identity comparisons carry no applied type fact.
+                for value in values.iter().skip(1) {
+                    if !self.imported_namespace(value) {
+                        self.check_expr(value, None);
+                    }
+                }
+                self.check_expected(
+                    TypeTerm::Builtin(BuiltinDtsType::Boolean),
+                    expected,
+                    expr.span(),
+                )
+            }
             Some("String") if values.len() == 2 && self.inferring_callable_argument => {
                 self.check_expr(&values[1], None);
                 self.check_expected(
@@ -3408,7 +3450,13 @@ impl Checker<'_> {
             }
             Some("throw" | "return") => None,
             _ => {
-                for value in values {
+                // A member call without a resolved owner can be an ordinary
+                // lexical object shadowing an imported namespace. Its head
+                // is not a standalone constructor value.
+                let member = values.first().is_some_and(|head| {
+                    crate::codegen::names::direct_member_call_parts(head).is_some()
+                });
+                for value in values.iter().skip(usize::from(member)) {
                     self.check_expr(value, None);
                 }
                 if expected == Some(&TypeTerm::Builtin(BuiltinDtsType::Any)) {
@@ -4581,6 +4629,17 @@ impl Checker<'_> {
         }
     }
 
+    fn imported_namespace(&self, value: &SExpr) -> bool {
+        value.as_atom().is_some_and(|name| {
+            !self.facts.contains_key(name)
+                && self
+                    .local_types
+                    .imported()
+                    .iter()
+                    .any(|binding| binding.local == name)
+        })
+    }
+
     fn generic_owner_named(&self, name: &str) -> Option<&GenericTypeOwner> {
         self.local_types
             .generic_graph
@@ -4605,12 +4664,25 @@ impl Checker<'_> {
     }
 
     fn owner_named(&self, name: &str) -> Option<OwnerRef> {
-        self.forms.iter().enumerate().find_map(|(ordinal, _form)| {
-            let declaration = self.local_types.declaration_at_forms(self.forms, ordinal)?;
-            (declaration.name == name)
-                .then(|| self.local_types.owner_at(ordinal))
-                .flatten()
-        })
+        self.forms
+            .iter()
+            .enumerate()
+            .find_map(|(ordinal, _form)| {
+                let declaration = self.local_types.declaration_at_forms(self.forms, ordinal)?;
+                (declaration.name == name)
+                    .then(|| self.local_types.owner_at(ordinal))
+                    .flatten()
+            })
+            .or_else(|| {
+                if self.generic_owner_named(name).is_some() {
+                    return None;
+                }
+                self.local_types
+                    .imported()
+                    .iter()
+                    .find(|binding| binding.local == name)
+                    .map(|binding| binding.owner.clone())
+            })
     }
 
     fn term_name(&self, term: &TypeTerm) -> String {

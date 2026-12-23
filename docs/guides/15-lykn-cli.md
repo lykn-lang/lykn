@@ -217,6 +217,61 @@ The adapter does not execute modules, evaluate user macros, or discover
 graphs from installed packages. The graph is incompatible with lax
 compilation, source path overrides and frozen producer selection.
 
+### Build and check a generic import
+
+Copy the files in `examples/surface/imported-receipts` into a fresh
+directory. Run these commands there. Expect `paid`.
+
+```sh
+lykn compile receipt.lykn --producer-modules modules.json -o receipt.js
+lykn compile billing.lykn --producer-modules modules.json -o billing.js
+lykn check display.lykn --resolved-modules modules.json
+lykn compile display.lykn --resolved-modules modules.json -o display.js
+deno run --no-config display.js
+```
+
+This experimental route uses a build description instead of a hand-edited
+type graph. Each entry in `modules` selects a strict Lykn source, output
+URL relative to the manifest, `checked` or `stripped` assertions, and a
+profile. Use `{"kind":"mutable"}` for the ordinary profile or
+`{"kind":"frozen-outer","owner":"Receipt"}` for one defining owner.
+A forwarding unit reexports the original namespace and companion bindings.
+Use direct type declarations with explicit type exports or a separate
+forwarding module of named imports and exports. Rebuild each changed
+dependency before checking the consumer.
+
+The checker resolves relative JS imports beside the consumer source.
+Compilation resolves them beside its output, or beside the source for
+stdout. The native compiler checks the actual JavaScript and declaration
+bytes for every required dependency, including unused imports. Stripping
+the consumer's runtime assertions preserves static type checks. This
+route supplies no evidence for imported helper returns.
+
+### Select a module compiler from a host
+
+Import `buildModules` and `compile` from `@lykn/lang/modules` or
+`@lykn/browser/modules`. The compile-only classic bundle
+`dist/lykn-browser-modules.js` provides the same operations on
+`lyknModules`. The ordinary browser entry still owns automatic scripts
+and `run`. Use the module entry explicitly for v2.
+
+The host resolves the actual graph and supplies inert data. A producer
+unit has `moduleId`, `source`, `options` and `imports`. Repeat the same
+ID in `options.moduleId`. For a frozen owner, add
+`profile: "lykn.adt.v2"` and `owner: "Receipt"`. Each import carries its
+literal `specifier` and resolved `targetModuleId`. Preserve queries,
+fragments and installation identity.
+
+1. Call `buildModules({ currentModuleId, units })` with a producer ID
+   and all required dependency units. Retain the returned array.
+2. Install or compare each product's `javascript` at its exact module ID.
+   Reject different bytes for the same physical file. The synchronous
+   compiler performs no file or network discovery.
+3. Call `compile(source, { moduleId, modules: { imports, units, products } })`
+   with the consumer ID, its own edges and the same array and inputs.
+   Use strict checked compilation. Rebuild after any input changes or
+   across compiler instances. A serialized graph is insufficient.
+
 ## ID-03: `lykn fmt` — Format `.lykn`/`.lyk` Source
 
 **Strength**: SHOULD

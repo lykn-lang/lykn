@@ -1,6 +1,9 @@
 import { expandWithMacroImports } from './expander-core.js';
 import { parseMacroImport } from './macro-import-form.js';
 
+// Keep the public module's expression export when the bundler selects this host.
+export { expandExpr } from './expander-core.js';
+
 function pass0BrowserImports(forms) {
   const remaining = [];
   for (const form of forms) {

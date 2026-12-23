@@ -60,8 +60,8 @@ function edgesFor(source, input) {
   function inspect(form, top) {
     if (form?.type !== "list") return;
     const name = form.values[0]?.value;
-    if (["import-macros", "macro", "kernel:import", "kernel:export"].includes(name) ||
-        (!top && name === "import") || name === "import" && !head(form, "import")) {
+    if (["import-macros", "macro", "kernel:import", "kernel:export", "kernel:exports"].includes(name) ||
+        (!top && ["import", "export", "exports"].includes(name)) || name === "import" && !head(form, "import")) {
       fail("unsupported typed interop " + name);
     }
     if (name === "export" && form.values[1]?.type === "string") fail("unsupported direct reexport");

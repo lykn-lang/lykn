@@ -173,6 +173,41 @@ If it is private, perform that check in the defining module. The
 compiler diagnoses an unavailable nominal check. This route excludes
 generic interfaces and the frozen-outer trial.
 
+For an imported generic owner, choose the experimental source-backed
+route in `15-lykn-cli.md` ID-02. A forwarding import preserves the
+defining owner. Check the positions of the type arguments as well as
+the spelling of the alias. For example, with `Receipt` forwarded as
+`Bill`, this assignment keeps the payload type.
+
+```lykn,compile-fail
+(import "./receipt.js" (Receipt))
+(import "./billing.js" (Bill))
+
+(bind (:Receipt :string) paid (Receipt:Issued "paid"))
+(bind (:Bill :string) invoice paid)
+(bind message
+  (match invoice
+    ((Bill:Issued text) text)
+    (Bill:Pending "pending")))
+
+(console:log message)
+```
+
+The example requires the matching producers from
+`examples/surface/imported-receipts`. Ordinary standalone compilation
+must reject it. With those inputs, changing the second annotation to
+`(:Bill :number)` still fails. The compiler checks arguments statically.
+The runtime token identifies the owner across applications. It cannot
+distinguish string and numeric receipts. A separate installation gets
+its own token. Keep the defining producer's profile when forwarding.
+Freezing a case leaves any object it contains shared.
+
+Prefer a qualified pattern when you need the payload's type. In the
+`Bill:Issued` arm the checker knows that `text` is a string. A direct
+`paid:value` lookup is ordinary property access. The pending case has
+no such field, and a primitive annotation on that lookup can rely on
+a runtime assertion that disappears under `--strip-assertions`.
+
 To try a monomorphic owner across a module boundary, declare
 `(exports (type Reading))` and add
 `--adt-producer-out-dir PATH` to the same native compile command. Choose

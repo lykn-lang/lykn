@@ -3570,6 +3570,7 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
   return {
     genericForms,
     genericFunctionForms,
+    importedForms,
     owners,
     loweredForms: new WeakMap(),
     selectedProducerOwnerName: producerSelection?.profile === "frozen-outer-v2"
@@ -5436,7 +5437,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       : env;
     for (const child of node.values) {
       if ((formName === "=" || formName === "!=") && child?.type === "atom" &&
-          owners.has(child.value) && !nestedEnv.has(child.value)) continue;
+          parametricTypes.importedForms.has(owners.get(child.value)?.form) && !nestedEnv.has(child.value)) continue;
       checkValueTree(child, nestedEnv);
     }
     if (["set!", "set", "swap!", "update!"].includes(formName) &&

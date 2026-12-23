@@ -824,6 +824,10 @@ impl InterfaceGraph {
         self.modules.get(id)
     }
 
+    pub(crate) fn modules(&self) -> impl Iterator<Item = &Module> {
+        self.modules.values()
+    }
+
     pub fn owner(&self, key: &OwnerRef) -> Option<&Owner> {
         self.owners.get(key)
     }

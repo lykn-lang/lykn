@@ -11,6 +11,7 @@ mod doctest;
 mod interface_sources;
 mod lint;
 mod plugins;
+mod resolved_modules;
 mod test_compiler;
 mod validation;
 
@@ -174,6 +175,9 @@ enum Commands {
         /// Check one source against an explicit v1 graph and its local JS dependencies
         #[arg(long, value_name = "PATH", conflicts_with_all = ["adt_producer_profile", "adt_producer_owner"])]
         type_interfaces: Option<PathBuf>,
+        /// Check against rebuilt local producer modules from a manifest
+        #[arg(long, value_name = "PATH", conflicts_with_all = ["type_interfaces", "adt_producer_profile", "adt_producer_owner"])]
+        resolved_modules: Option<PathBuf>,
         /// Opt into an experimental ADT producer profile
         #[arg(long, value_enum)]
         adt_producer_profile: Option<AdtProducerProfile>,
@@ -188,6 +192,12 @@ enum Commands {
         /// Resolve imported ADTs against a v1 graph and matching local JS dependencies
         #[arg(long, value_name = "PATH", conflicts_with_all = ["adt_producer_profile", "adt_producer_owner", "adt_producer_out_dir", "no_strict", "source_context_path"])]
         type_interfaces: Option<PathBuf>,
+        /// Compile against rebuilt local producer modules from a manifest
+        #[arg(long, value_name = "PATH", conflicts_with_all = ["type_interfaces", "producer_modules", "adt_producer_profile", "adt_producer_owner", "adt_producer_out_dir", "no_strict", "source_context_path", "kernel_json"])]
+        resolved_modules: Option<PathBuf>,
+        /// Stage one producer and its declaration using a local manifest
+        #[arg(long, value_name = "PATH", conflicts_with_all = ["type_interfaces", "adt_producer_profile", "adt_producer_owner", "adt_producer_out_dir", "no_strict", "source_context_path", "kernel_json", "strip_assertions"])]
+        producer_modules: Option<PathBuf>,
         /// Output file (default: stdout)
         #[arg(short, long)]
         output: Option<PathBuf>,
@@ -224,7 +234,7 @@ enum Commands {
     Run(Box<RunArgs>),
     /// Build all workspace packages to target/lykn/build/
     Build {
-        /// Build the browser bundle (dist/lykn-browser.js)
+        /// Build ordinary and compile-only module bundles in dist/
         #[arg(long)]
         browser: bool,
         /// Build the npm package [deprecated: use lykn dist]
@@ -407,20 +417,30 @@ fn dispatch(
         Commands::Check {
             files,
             type_interfaces,
+            resolved_modules,
             adt_producer_profile,
             adt_producer_owner,
-        } => cmd_check(
-            &files,
-            AdtProducerSelection {
-                profile: adt_producer_profile,
-                owner: adt_producer_owner,
-                output_dir: None,
-                interfaces: type_interfaces,
-            },
-        ),
+        } => {
+            if let Some(manifest) = resolved_modules {
+                process::exit(resolved_modules::finish(resolved_modules::check(
+                    &manifest, &files,
+                )));
+            }
+            cmd_check(
+                &files,
+                AdtProducerSelection {
+                    profile: adt_producer_profile,
+                    owner: adt_producer_owner,
+                    output_dir: None,
+                    interfaces: type_interfaces,
+                },
+            )
+        }
         Commands::Compile {
             file,
             type_interfaces,
+            resolved_modules,
+            producer_modules,
             output,
             strip_assertions,
             kernel_json,
@@ -429,20 +449,39 @@ fn dispatch(
             adt_producer_profile,
             adt_producer_owner,
             adt_producer_out_dir,
-        } => cmd_compile(
-            &file,
-            output.as_deref(),
-            strip_assertions,
-            kernel_json,
-            source_context_path.as_deref(),
-            no_strict,
-            AdtProducerSelection {
-                profile: adt_producer_profile,
-                owner: adt_producer_owner,
-                output_dir: adt_producer_out_dir,
-                interfaces: type_interfaces,
-            },
-        ),
+        } => {
+            if let Some(manifest) = producer_modules {
+                process::exit(resolved_modules::finish(resolved_modules::stage_selected(
+                    &manifest,
+                    &file,
+                    output.as_deref(),
+                )));
+            }
+            if let Some(manifest) = resolved_modules {
+                process::exit(resolved_modules::finish(
+                    resolved_modules::compile_consumer(
+                        &manifest,
+                        &file,
+                        output.as_deref(),
+                        strip_assertions,
+                    ),
+                ));
+            }
+            cmd_compile(
+                &file,
+                output.as_deref(),
+                strip_assertions,
+                kernel_json,
+                source_context_path.as_deref(),
+                no_strict,
+                AdtProducerSelection {
+                    profile: adt_producer_profile,
+                    owner: adt_producer_owner,
+                    output_dir: adt_producer_out_dir,
+                    interfaces: type_interfaces,
+                },
+            )
+        }
         Commands::Run(run) => cmd_run(&run),
         Commands::Build { browser, npm, dist } => cmd_build(browser, npm, dist),
         Commands::Dist => cmd_dist(),
@@ -1556,15 +1595,18 @@ const nodePathShimPlugin = {
 const lyknImportPlugin = {
   name: "lykn-import-map",
   setup(build) {
-    build.onResolve({ filter: /^lang\// }, (args) => {
-      if (args.path === "lang/expander.js" &&
-          args.importer === Deno.cwd() + "/packages/browser/compiler.js") {
+    build.onResolve({ filter: /^(?:lang\/|\.\/expander\.js$)/ }, (args) => {
+      const fromModule = args.path === "./expander.js";
+      if (fromModule && args.importer !== Deno.cwd() + "/packages/lang/mod.js") return;
+      if (fromModule || (args.path === "lang/expander.js" &&
+          args.importer === Deno.cwd() + "/packages/browser/compiler.js")) {
         const browserExpander = Deno.cwd() + "/packages/lang/expander-browser.js";
         try {
           Deno.statSync(browserExpander);
           return { path: browserExpander };
         } catch (error) {
           if (!(error instanceof Deno.errors.NotFound)) throw error;
+          if (fromModule) return;
           /* legacy source tree: retain the historical expander route */
         }
       }
@@ -1585,15 +1627,20 @@ const lyknImportPlugin = {
   },
 };
 const shared = {
-  entryPoints: ["packages/browser/mod.js"],
-  bundle: true, format: "iife", globalName: "lykn",
+  bundle: true, format: "iife",
   alias: { "astring": astringPkg },
   plugins: [nodePathShimPlugin, lyknImportPlugin],
 };
 await Deno.mkdir("dist", { recursive: true });
-await esbuild.build({ ...shared, outfile: "dist/lykn-browser.js", minify: true });
-await esbuild.build({ ...shared, outfile: "dist/lykn-browser.dev.js", minify: false });
-console.log("Build complete: dist/lykn-browser.js and dist/lykn-browser.dev.js");
+for (const [entry, globalName, stem] of [
+  ["mod", "lykn", "dist/lykn-browser"],
+  ["modules", "lyknModules", "dist/lykn-browser-modules"],
+]) {
+  const options = { ...shared, entryPoints: [`packages/browser/${entry}.js`], globalName };
+  await esbuild.build({ ...options, outfile: stem + ".js", minify: true });
+  await esbuild.build({ ...options, outfile: stem + ".dev.js", minify: false });
+  console.log(`Build complete: ${stem}.js and ${stem}.dev.js`);
+}
 esbuild.stop();
 "#;
 

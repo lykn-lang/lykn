@@ -15,41 +15,51 @@ use crate::type_interfaces::versioned::{BoundaryExport, InterfaceGraph};
 use crate::{binding, reader};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ClosureEdge {
+pub struct ClosureEdge {
     pub specifier: String,
     pub target_module_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ClosureUnit {
+pub struct ClosureUnit {
     pub source: String,
     pub options: Options,
     pub imports: Vec<ClosureEdge>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ClosureInputs {
+pub struct ClosureInputs {
     pub current_module_id: String,
     pub units: Vec<ClosureUnit>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ClosureProduct {
+pub struct ClosureProduct {
     pub module_id: String,
     pub javascript: String,
     pub declaration: String,
     pub wire: String,
 }
 
-pub(crate) struct ClosureBuild {
+pub struct ClosureBuild {
     issuer: Arc<()>,
     inputs: ClosureInputs,
     products: Vec<ClosureProduct>,
 }
 
 impl ClosureBuild {
-    pub(crate) fn products(&self) -> &[ClosureProduct] {
+    pub fn products(&self) -> &[ClosureProduct] {
         &self.products
+    }
+}
+
+impl ProducerCompiler {
+    pub(crate) fn verified_products<'a>(
+        &self,
+        build: &'a ClosureBuild,
+    ) -> Result<&'a [ClosureProduct], String> {
+        self.verify_closure(build, &build.inputs, &build.products)?;
+        Ok(&build.products)
     }
 }
 
@@ -70,7 +80,7 @@ enum SourceKind {
     },
 }
 
-fn valid_specifier(s: &str) -> bool {
+pub(crate) fn valid_specifier(s: &str) -> bool {
     let path = s.split(['?', '#']).next().unwrap_or_default();
     (path.starts_with("./") || path.starts_with("../"))
         && (path.ends_with(".js") || path.ends_with(".mjs"))
@@ -180,8 +190,16 @@ fn source_kind(source: &str) -> Result<SourceKind, String> {
     })
 }
 
+/// Literal dependencies accepted by the closed producer route.
+pub fn producer_imports(source: &str) -> Result<Vec<String>, String> {
+    match source_kind(source)? {
+        SourceKind::Definition => Ok(Vec::new()),
+        SourceKind::Forward { specifiers, .. } => Ok(specifiers),
+    }
+}
+
 impl ProducerCompiler {
-    pub(crate) fn build_closure(&self, inputs: &ClosureInputs) -> Result<ClosureBuild, String> {
+    pub fn build_closure(&self, inputs: &ClosureInputs) -> Result<ClosureBuild, String> {
         let mut units = BTreeMap::new();
         let mut kinds = BTreeMap::new();
         let mut definitions = BTreeMap::new();
@@ -300,7 +318,7 @@ impl ProducerCompiler {
         })
     }
 
-    pub(crate) fn verify_closure(
+    pub fn verify_closure(
         &self,
         build: &ClosureBuild,
         inputs: &ClosureInputs,

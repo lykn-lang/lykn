@@ -1,0 +1,5 @@
+(type (Receipt T)
+  (Issued :T value)
+  Pending)
+
+(exports (type Receipt))

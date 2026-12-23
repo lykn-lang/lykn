@@ -10,7 +10,7 @@ use crate::analysis::{AnalyzedUnit, BuiltinDtsType, type_registry::TypeRegistry}
 use crate::ast::sexpr::SExpr;
 use crate::ast::surface::{
     ArrayParamElement, Constructor, DestructuredField, FuncClause, ParamShape, SurfaceForm,
-    TypeAnnotation,
+    TypeAnnotation, TypeReference,
 };
 use crate::binding::{BindingKind, binding_names_in_pattern};
 use crate::codegen::names::to_js_identifier;
@@ -26,11 +26,79 @@ fn public_capture_name<'a>(unit: &'a AnalyzedUnit, captured: Option<&'a str>) ->
     captured.map(|name| unit.public_type_name(name).unwrap_or(name))
 }
 
+fn binding_capture_name<'a>(
+    unit: &'a AnalyzedUnit,
+    ordinal: usize,
+    pair: usize,
+    annotation: Option<&TypeAnnotation>,
+    name: &str,
+) -> Option<&'a str> {
+    let captured = unit
+        .captured_module_binding_type_argument_name(ordinal, pair, name)
+        .or_else(|| {
+            (annotation.is_some_and(|ann| ann.name == name))
+                .then(|| unit.captured_module_binding_type_name(ordinal, pair))
+                .flatten()
+        });
+    public_capture_name(unit, captured)
+}
+
 fn field_type_to_ts(ann: &TypeAnnotation, captured_owner: Option<&str>) -> String {
+    field_type_to_ts_with(ann, &mut |name| {
+        (name == ann.name).then_some(captured_owner).flatten()
+    })
+}
+
+fn field_type_to_ts_with<'a>(
+    ann: &TypeAnnotation,
+    captured_owner: &mut impl FnMut(&str) -> Option<&'a str>,
+) -> String {
+    if let Some(application) = &ann.application {
+        return type_reference_to_ts(application, captured_owner);
+    }
     BuiltinDtsType::parse(&ann.name).map_or_else(
-        || captured_owner.unwrap_or(&ann.name).to_string(),
+        || captured_owner(&ann.name).map_or_else(|| ann.name.clone(), to_js_identifier),
         |builtin| builtin.as_typescript().to_string(),
     )
+}
+
+fn type_reference_to_ts<'a>(
+    reference: &TypeReference,
+    captured_owner: &mut impl FnMut(&str) -> Option<&'a str>,
+) -> String {
+    if reference.is_application
+        && reference.name == "function"
+        && let [inputs, result] = reference.arguments.as_slice()
+    {
+        let args = inputs
+            .arguments
+            .iter()
+            .enumerate()
+            .map(|(index, arg)| {
+                format!("arg{index}: {}", type_reference_to_ts(arg, captured_owner))
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        return format!(
+            "({args}) => {}",
+            type_reference_to_ts(result, captured_owner)
+        );
+    }
+    let name = BuiltinDtsType::parse(&reference.name).map_or_else(
+        || to_js_identifier(captured_owner(&reference.name).unwrap_or(&reference.name)),
+        |builtin| builtin.as_typescript().to_string(),
+    );
+    if reference.is_application {
+        let arguments = reference
+            .arguments
+            .iter()
+            .map(|arg| type_reference_to_ts(arg, captured_owner))
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!("{name}<{arguments}>")
+    } else {
+        name
+    }
 }
 
 pub fn param_shape_to_ts(shape: &ParamShape, _registry: &TypeRegistry) -> String {
@@ -42,15 +110,14 @@ fn param_shape_to_ts_with<'a>(
     captured_owner: &mut impl FnMut(&str) -> Option<&'a str>,
 ) -> String {
     match shape {
-        ParamShape::Simple(tp) => field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name)),
+        ParamShape::Simple(tp) => field_type_to_ts_with(&tp.type_ann, captured_owner),
         ParamShape::DestructuredObject { fields, .. } => {
             let parts: Vec<String> = fields
                 .iter()
                 .map(|f| match f {
                     DestructuredField::Simple(tp) => {
                         let name = to_js_identifier(&tp.name);
-                        let ts_type =
-                            field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
+                        let ts_type = field_type_to_ts_with(&tp.type_ann, captured_owner);
                         if tp.default_value.is_some() {
                             format!("{name}?: {ts_type} | undefined")
                         } else {
@@ -82,7 +149,7 @@ fn param_shape_to_ts_with<'a>(
             for (index, elem) in elements.iter().enumerate() {
                 match elem {
                     ArrayParamElement::Typed(tp) => {
-                        let ty = field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
+                        let ty = field_type_to_ts_with(&tp.type_ann, captured_owner);
                         if tp.default_value.is_some() {
                             if last_required.is_none_or(|required| index > required) {
                                 parts.push(format!("({ty} | undefined)?"));
@@ -94,8 +161,7 @@ fn param_shape_to_ts_with<'a>(
                         }
                     }
                     ArrayParamElement::Rest(tp) => {
-                        let inner =
-                            field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
+                        let inner = field_type_to_ts_with(&tp.type_ann, captured_owner);
                         parts.push(format!("...{inner}[]"));
                     }
                     ArrayParamElement::Skip(_) => {
@@ -142,11 +208,11 @@ fn emit_func_args_with<'a>(
             };
             match shape {
                 ParamShape::Simple(tp) if tp.is_rest => {
-                    let ty = field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
+                    let ty = field_type_to_ts_with(&tp.type_ann, captured_owner);
                     format!("...{arg_name}: {ty}[]")
                 }
                 ParamShape::Simple(tp) if tp.default_value.is_some() => {
-                    let ty = field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
+                    let ty = field_type_to_ts_with(&tp.type_ann, captured_owner);
                     if last_required.is_none_or(|required| index > required) {
                         format!("{arg_name}?: {ty}")
                     } else {
@@ -218,7 +284,7 @@ fn emit_func_dts_with<'a>(
         let args = emit_func_args_with(&clause.args, &mut captured_owner);
 
         let return_type = match &clause.returns {
-            Some(ann) => field_type_to_ts(ann, captured_owner(&ann.name)),
+            Some(ann) => field_type_to_ts_with(ann, &mut captured_owner),
             None => {
                 if exported {
                     warnings.push(Diagnostic {
@@ -329,6 +395,93 @@ pub(crate) fn deno_types_for_interface(specifier: &str) -> String {
     format!("// @deno-types={quoted}\n")
 }
 
+// Applications retain source syntax, but each owner must be resolved in the
+// annotation's lexical scope before it can be named in a declaration file.
+fn check_application_names<'a>(
+    annotation: &TypeAnnotation,
+    captured: &mut impl FnMut(&str) -> Option<&'a str>,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    fn visit<'a>(
+        reference: &TypeReference,
+        captured: &mut impl FnMut(&str) -> Option<&'a str>,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) {
+        if !reference.name.is_empty()
+            && BuiltinDtsType::parse(&reference.name).is_none()
+            && captured(&reference.name).is_none()
+        {
+            diagnostics.push(Diagnostic {
+                severity: Severity::Error,
+                message: format!(
+                    "cannot emit applied declaration: unresolved type owner `{}`",
+                    reference.name
+                ),
+                span: reference.name_span,
+                suggestion: None,
+            });
+        }
+        for argument in &reference.arguments {
+            visit(argument, captured, diagnostics);
+        }
+    }
+    if let Some(application) = annotation.application.as_deref() {
+        visit(application, captured, diagnostics);
+    }
+}
+
+fn check_exported_application_names(
+    unit: &AnalyzedUnit,
+    ordinal: usize,
+    form: &SurfaceForm,
+    exports: &HashSet<String>,
+    inline: bool,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let selected = |pattern: &SExpr| {
+        inline
+            || binding_names_in_pattern(pattern, BindingKind::Bind)
+                .iter()
+                .any(|binding| exports.contains(&binding.name))
+    };
+    let mut check_binding = |pair, pattern: &SExpr, annotation: Option<&TypeAnnotation>| {
+        if selected(pattern)
+            && let Some(annotation) = annotation
+        {
+            check_application_names(
+                annotation,
+                &mut |name| binding_capture_name(unit, ordinal, pair, Some(annotation), name),
+                diagnostics,
+            );
+        }
+    };
+    match form {
+        SurfaceForm::Export { inner, .. } => {
+            check_exported_application_names(unit, ordinal, inner, exports, true, diagnostics);
+        }
+        SurfaceForm::Bind { name, type_ann, .. } => check_binding(0, name, type_ann.as_ref()),
+        SurfaceForm::BindGroup { bindings, .. } => {
+            for (pair, binding) in bindings.iter().enumerate() {
+                check_binding(pair, &binding.name, binding.type_ann.as_ref());
+            }
+        }
+        SurfaceForm::Func { name, clauses, .. } if inline || exports.contains(name) => {
+            let mut captured = |name: &str| unit.captured_function_type_name(ordinal, name);
+            for clause in clauses {
+                for shape in &clause.args {
+                    for parameter in shape.typed_params() {
+                        check_application_names(&parameter.type_ann, &mut captured, diagnostics);
+                    }
+                }
+                if let Some(annotation) = &clause.returns {
+                    check_application_names(annotation, &mut captured, diagnostics);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
 /// Build module declarations from the same analyzed forms used by emission.
 ///
 /// Returns declaration text and any warnings generated while interpreting the
@@ -338,6 +491,12 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     let mut out = String::new();
     let mut warnings = Vec::new();
     let named_exports = named_export_set(forms);
+    for (ordinal, form) in forms.iter().enumerate() {
+        check_exported_application_names(unit, ordinal, form, &named_exports, false, &mut warnings);
+    }
+    if !warnings.is_empty() {
+        return (String::new(), warnings);
+    }
     let public_brand = public_brand_key_name(unit, forms);
     let public_variant_aliases = public_variant_aliases(unit, forms);
     let private_owner_tokens =
@@ -574,10 +733,9 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         value,
                         true,
                         None,
-                        public_capture_name(
-                            unit,
-                            unit.captured_module_binding_type_name(source_ordinal, 0),
-                        ),
+                        |name| {
+                            binding_capture_name(unit, source_ordinal, 0, type_ann.as_ref(), name)
+                        },
                     ));
                 }
                 SurfaceForm::BindGroup { bindings, .. } => {
@@ -588,10 +746,15 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                             &binding.value,
                             true,
                             None,
-                            public_capture_name(
-                                unit,
-                                unit.captured_module_binding_type_name(source_ordinal, pair),
-                            ),
+                            |name| {
+                                binding_capture_name(
+                                    unit,
+                                    source_ordinal,
+                                    pair,
+                                    binding.type_ann.as_ref(),
+                                    name,
+                                )
+                            },
                         ));
                     }
                 }
@@ -624,10 +787,7 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                     value,
                     true,
                     Some(&named_exports),
-                    public_capture_name(
-                        unit,
-                        unit.captured_module_binding_type_name(source_ordinal, 0),
-                    ),
+                    |name| binding_capture_name(unit, source_ordinal, 0, type_ann.as_ref(), name),
                 ));
             }
             SurfaceForm::BindGroup { bindings, .. } => {
@@ -638,10 +798,15 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         &binding.value,
                         true,
                         Some(&named_exports),
-                        public_capture_name(
-                            unit,
-                            unit.captured_module_binding_type_name(source_ordinal, pair),
-                        ),
+                        |name| {
+                            binding_capture_name(
+                                unit,
+                                source_ordinal,
+                                pair,
+                                binding.type_ann.as_ref(),
+                                name,
+                            )
+                        },
                     ));
                 }
             }
@@ -969,13 +1134,13 @@ fn ts_string_literal(value: &str) -> String {
     serde_json::to_string(value).expect("string literal JSON encoding is infallible")
 }
 
-fn emit_bind_pattern_dts(
+fn emit_bind_pattern_dts<'a>(
     pattern: &SExpr,
     type_ann: Option<&TypeAnnotation>,
     value: &SExpr,
     exported: bool,
     selected_names: Option<&HashSet<String>>,
-    captured_owner: Option<&str>,
+    mut captured_owner: impl FnMut(&str) -> Option<&'a str>,
 ) -> String {
     let scalar_name = pattern.as_atom();
     let mut out = String::new();
@@ -985,12 +1150,10 @@ fn emit_bind_pattern_dts(
         }
         if scalar_name == Some(binding.name.as_str()) {
             if let Some(ann) = type_ann {
-                out.push_str(&emit_bind_dts_with(
-                    &binding.name,
-                    ann,
-                    exported,
-                    captured_owner,
-                ));
+                let modifier = if exported { "export " } else { "declare " };
+                let name = to_js_identifier(&binding.name);
+                let ty = field_type_to_ts_with(ann, &mut captured_owner);
+                out.push_str(&format!("{modifier}const {name}: {ty};\n"));
             } else {
                 out.push_str(&emit_bind_inferred_dts(&binding.name, value, exported));
             }
@@ -1307,6 +1470,174 @@ mod tests {
         assert!(!declarations.contains("direct: Alias"), "{declarations}");
         assert!(!declarations.contains("grouped: Alias"), "{declarations}");
         assert!(!declarations.contains("inline: Alias"), "{declarations}");
+    }
+
+    #[test]
+    fn resolved_consumer_declarations_preserve_nested_applied_arguments() {
+        use crate::analysis::{
+            Assertions, ClosureEdge, ClosureInputs, ClosureUnit, ProducerCompiler, ProducerOptions,
+            Profile, analyze_resolved_consumer,
+        };
+
+        let compiler = ProducerCompiler::new();
+        let options = |id: &str| ProducerOptions {
+            module_id: id.into(),
+            assertions: Assertions::Checked,
+            profile: Profile::Mutable,
+        };
+        let edge = || ClosureEdge {
+            specifier: "./a.js".into(),
+            target_module_id: "a".into(),
+        };
+        let build = compiler
+            .build_closure(&ClosureInputs {
+                current_module_id: "barrel".into(),
+                units: vec![
+                    ClosureUnit {
+                        source: "(type (Receipt T) (Issued :T value) Pending) \
+                            (type (Pair L R) (Both :L left :R right)) \
+                            (exports (type Receipt) (type Pair))"
+                            .into(),
+                        options: options("a"),
+                        imports: vec![],
+                    },
+                    ClosureUnit {
+                        source: r#"(import "./a.js" ((alias Receipt Bill) (alias Pair Couple)))
+                            (exports Bill Couple)"#
+                            .into(),
+                        options: options("barrel"),
+                        imports: vec![edge()],
+                    },
+                ],
+            })
+            .expect("producer closure builds");
+        let other = compiler
+            .build_closure(&ClosureInputs {
+                current_module_id: "other".into(),
+                units: vec![ClosureUnit {
+                    source: "(type (Receipt T) (Issued :T value) Pending) (exports (type Receipt))"
+                        .into(),
+                    options: options("other"),
+                    imports: vec![],
+                }],
+            })
+            .expect("second installation builds");
+        let source = r#"
+            (import "./barrel.js" (Bill Couple))
+            (import "./other.js" ((alias Receipt other-receipt)))
+            (bind (:Bill :string) invoice (Bill:Issued "paid"))
+            (bind (:Couple :number (:Bill :string)) pair (Couple:Both 1 invoice))
+            (bind (:other-receipt :number) second (other-receipt:Issued 2))
+            (bind (:Couple (:Bill :string) (:other-receipt :number)) distinct
+              (Couple:Both invoice second))
+            (exports invoice pair second distinct)
+        "#;
+        let unit = analyze_resolved_consumer(
+            &compiler,
+            source,
+            "consumer",
+            &[
+                ClosureEdge {
+                    specifier: "./barrel.js".into(),
+                    target_module_id: "barrel".into(),
+                },
+                ClosureEdge {
+                    specifier: "./other.js".into(),
+                    target_module_id: "other".into(),
+                },
+            ],
+            &[build, other],
+        )
+        .expect("consumer analyzes");
+        let (declarations, diagnostics) = emit_dts_module(&unit, "consumer.lykn");
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        assert!(
+            declarations.contains("export const invoice: Bill<string>;"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export const pair: Couple<number, Bill<string>>;"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export const second: otherReceipt<number>;"),
+            "{declarations}"
+        );
+        assert!(
+            declarations
+                .contains("export const distinct: Couple<Bill<string>, otherReceipt<number>>;"),
+            "{declarations}"
+        );
+    }
+
+    #[test]
+    fn function_declarations_render_complete_application_annotations() {
+        let source = r#"
+            (func identity :args ((:Couple :number (:Bill :string)) item)
+              :returns (:Couple :number (:Bill :string)) :body item)
+        "#;
+        let read = crate::reader::read(source).expect("fixture reads");
+        let resolved = crate::resolver::resolve(&read);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("fixture classifies");
+        let SurfaceForm::Func { name, clauses, .. } = &forms[0] else {
+            panic!("expected a function");
+        };
+        let mut diagnostics = Vec::new();
+        let declaration = emit_func_dts_with(
+            name,
+            clauses,
+            true,
+            "fixture.lykn",
+            &mut diagnostics,
+            |name| match name {
+                "Couple" => Some("Pair"),
+                "Bill" => Some("Receipt"),
+                _ => None,
+            },
+        );
+        assert!(diagnostics.is_empty());
+        assert_eq!(
+            declaration,
+            "export function identity(item: Pair<number, Receipt<string>>): Pair<number, Receipt<string>>;\n"
+        );
+    }
+
+    #[test]
+    fn unresolved_nested_application_names_are_diagnosed() {
+        let source = r#"(bind (:Pair :string (:Missing :number)) value input)"#;
+        let read = crate::reader::read(source).expect("fixture reads");
+        let resolved = crate::resolver::resolve(&read);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("fixture classifies");
+        let SurfaceForm::Bind {
+            type_ann: Some(annotation),
+            ..
+        } = &forms[0]
+        else {
+            panic!("expected a typed binding");
+        };
+        let mut diagnostics = Vec::new();
+        check_application_names(
+            annotation,
+            &mut |name| (name == "Pair").then_some("Pair"),
+            &mut diagnostics,
+        );
+        assert_eq!(diagnostics.len(), 1);
+        assert_eq!(diagnostics[0].severity, Severity::Error);
+        assert!(diagnostics[0].message.contains("Missing"));
     }
 
     #[test]
