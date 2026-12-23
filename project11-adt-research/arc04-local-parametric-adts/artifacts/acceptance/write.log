@@ -1,0 +1,7 @@
+Check write.ts
+TS2540 [ERROR]: Cannot assign to 'measurement' because it is a read-only property.
+reading.measurement = { grams: 17 };
+        ~~~~~~~~~~~
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p11-a04-accept/lead/target/iteration08/abi/write.ts:3:9
+
+error: Type checking failed.

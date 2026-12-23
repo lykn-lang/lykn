@@ -2877,3 +2877,20 @@ and `9c5e45cf`. The working value-producing form is
   Public and browser lowering. Test valid JS or a deliberate diagnostic,
   including grouped declarations. Preserve the static error for an
   incompatible selected payload regardless of binding position.
+
+### `D-2612-UGEN` — unused generic owners leak duplicate case names
+
+On `release/0.6.x` at `64b8b2e8`, declare two unused parameterized
+types with the same fielded case. Public and browser produce two flat
+functions with that name. The ESM parser rejects the entire module.
+Using both qualified cases hides the problem.
+
+- **Where** · `packages/lang/surface-type-context.js`, activation of
+  private declarations in the Project03 compiler and its embedded copy.
+- **How found** · cdc-review and replay of a declaration-only case in
+  Project11 Arc04 on December 22, 2026.
+- **Guess** · high for affected consumers. Valid Source can prevent any
+  of the program from running.
+- **Kind / status** · bug, routed to [Arc04 correction 01](../project11-adt-research/arc04-local-parametric-adts/artifacts/acceptance/candidate.md).
+  Task commit `7afe1df8` removes the inactive generic forms. Keep release
+  integration separate. Free JS identifiers still require real bindings.

@@ -1,5 +1,23 @@
 # Arc04 local parametric ADTs ledger
 
+## Final acceptance · December 22, 2026
+
+The [independent verdict](artifacts/acceptance/independent/README.md)
+supersedes the historical statuses below for `7afe1df8` and Book
+`9c769baf` only. The original release still has D-2612-UGEN.
+
+| ID | Private decision | Evidence |
+| --- | --- | --- |
+| PA-01 | Accepted | [Declaration and dormant-owner controls](artifacts/acceptance/correction-01/report.md) |
+| PA-02 | Accepted | [Actual constructor routes](artifacts/acceptance/candidate.md) |
+| PA-03 | Accepted | [Substitution, nested paths and guards](cdc-verification.md) |
+| PA-04 | Accepted | [Clean combined gate and paired teaching](artifacts/acceptance/candidate.md) |
+| PA-05 | Accepted | [PT-06](artifacts/acceptance/cc/report.md) and [comparison](artifacts/acceptance/candidate.md) |
+| PA-06 | Accepted | [Mutation, escape, reconstruction and primitive limits](artifacts/acceptance/independent/README.md) |
+| PA-07 | Accepted | [Identity, ABI, strict TS, output and budget](artifacts/acceptance/candidate.md) |
+
+## Historical entry state and original criteria
+
 2026-12-21. [PA-01 and local PA-02/05 promoted](../../project03-language-evolution/arc13-local-parametric-construction/artifacts/promotion-receipt.md)
 on compiler `c11e41bf` with Book `60da4c0`. Use this pair as the base
 for the remaining local matching and composition checks.

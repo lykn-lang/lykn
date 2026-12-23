@@ -1,0 +1,1 @@
+(type (One T) (Value :T x)) (type (Two T) (Value :T y))

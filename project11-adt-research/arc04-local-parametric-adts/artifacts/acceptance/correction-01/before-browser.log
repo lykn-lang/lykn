@@ -1,0 +1,4 @@
+error: Uncaught SyntaxError: Identifier 'Value' has already been declared
+function Value(y) {
+^
+    at <anonymous> (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p11-a04-unused/target/pa-correction-01/before-browser.js:7:1)

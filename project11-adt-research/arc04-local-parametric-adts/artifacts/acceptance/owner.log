@@ -1,0 +1,11 @@
+Check owner.ts
+TS2322 [ERROR]: Type '__lykn_adt_v2_variant_Reading_Recorded' is not assignable to type 'Reading'.
+  Property '[__lykn_adt_v1_brand]' is missing in type 'import("file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p11-a04-accept/lead/target/iteration08/abi/separate/mod.d.ts", { with: { "resolution-mode": "import" } }).__lykn_adt_v2_variant_Reading_Recorded' but required in type 'import("file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p11-a04-accept/lead/target/iteration08/abi/node_modules/@lykn-trial/frozen-outer/mod.d.ts", { with: { "resolution-mode": "import" } }).__lykn_adt_v2_variant_Reading_Recorded'.
+const reading: Reading = Other.Recorded({ grams: 17 });
+      ~~~~~~~
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p11-a04-accept/lead/target/iteration08/abi/owner.ts:4:7
+
+    '[__lykn_adt_v1_brand]' is declared here.
+        at file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p11-a04-accept/lead/target/iteration08/abi/node_modules/@lykn-trial/frozen-outer/mod.d.ts:3:84
+
+error: Type checking failed.

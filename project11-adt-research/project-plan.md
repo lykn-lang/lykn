@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.41"
+version: "1.42"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -9,6 +9,10 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-22. [Arc04 accepted privately](arc04-local-parametric-adts/closing-report.md)
+after correcting unused generic cases in `7afe1df8`, paired with
+Book `9c769baf`. The release pin still needs this correction.
 
 2026-12-21. [Project03 promoted the L1/L2 pair](../project03-language-evolution/arc13-local-parametric-construction/artifacts/promotion-receipt.md)
 for PA-01, PA-02, and PA-05. The compiler and Book cover lexical declarations, local
@@ -254,7 +258,7 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
 | 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Contract recorded; Project03 S25's narrow native component and paired Book are accepted locally at b58e10eb/2c90f1a8. Broader coverage/provenance and draft library API remain open. |
 | [03 Parametric type contract](arc03-parametric-type-contract/arc-plan.md) | Settle type parameters, type constructors, substitution, callable relationships, inference and gradual/runtime/module boundaries | DD-17/DD-21 deferrals, Arc01 evidence, Arc02 use cases, accepted Project03 local ADT and interface contracts | [Design accepted](arc03-parametric-type-contract/closing-report.md). |
-| [04 Local parametric ADTs](arc04-local-parametric-adts/arc-plan.md) | Deliver typed local declarations, concrete instantiation, constructor and match behavior | Arc03 contract and specific accepted Project03 ADT prerequisites; receiving compiler implementation | Planned |
+| [04 Local parametric ADTs](arc04-local-parametric-adts/arc-plan.md) | Deliver typed local declarations, concrete instantiation, constructor and match behavior | Arc03 contract and specific accepted Project03 ADT prerequisites; receiving compiler implementation | [Accepted privately](arc04-local-parametric-adts/closing-report.md) |
 | [05 Parametric callables and modules](arc05-parametric-callables-and-modules/arc-plan.md) | Deliver generic functions, typed callbacks and imported generic type/interface relationships | Arcs03–04, accepted Project03 Arc06 imported interfaces and delivery | Planned |
 | [06 Option, Result and structured propagation](arc06-option-result-and-propagation/arc-plan.md) | Prove concrete local propagation, then deliver the accepted shared typed Result/Option and imported propagation pipeline | Arc02 API design; local proof can proceed beside Arcs03–05. Shared typed delivery consumes Arcs04–05 and actual package/Project07 consumer evidence | Planned |
 
@@ -344,6 +348,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-22 v1.42 — Close Arc04 locally on the corrected compiler.
 
 - 2026-12-21 v1.41 — Record promotion of the L1/L2 compiler and paired Book.
 - 2026-12-21 v1.40 — Record private L2 construction and Book evidence for PA-02/05.

@@ -1,0 +1,4 @@
+error: Uncaught SyntaxError: Identifier 'Value' has already been declared
+function Value(y) {
+^
+    at <anonymous> (file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/p11-a04-accept/cc/target/duplicate-declarations-public.js:7:1)

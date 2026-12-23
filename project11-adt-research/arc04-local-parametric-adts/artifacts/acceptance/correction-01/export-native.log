@@ -1,0 +1,4 @@
+error: Uncaught SyntaxError: Export 'Value' is not defined in module
+export {Value};
+        ^
+    at <anonymous> (file:///Users/oubiwann/lab/lykn/lang/.worktrees/p11-a04-unused/target/pa-correction-01/export-native.js:1:9)

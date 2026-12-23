@@ -1,0 +1,23 @@
+(bind old (JSON:parse (Deno:read-text-file-sync (get Deno:args 0))))
+(bind fresh (JSON:parse (Deno:read-text-file-sync (get Deno:args 1))))
+(bind mismatches #a())
+(bind routes (cell 0))
+(bind cells (cell 0))
+(for-of row old
+  (bind next (fresh:find (fn (:any entry) (= entry:name row:name))))
+  (if (not next)
+    (mismatches:push (template row:name " missing"))
+    (do
+      (swap! cells (fn (:number n) (+ n 1)))
+      (if (or (!= row:source next:source) (!= row:expected next:expected) (!= row:stdout next:stdout))
+        (mismatches:push (template row:name " source or oracle changed")))
+      (for-of route row:routes
+        (bind actual (next:routes:find (fn (:any entry) (= entry:mode route:mode))))
+        (swap! routes (fn (:number n) (+ n 1)))
+        (if (or (not actual) (!= route:ok actual:ok) (!= route:category actual:category)
+                (!= route:compile:code actual:compile:code)
+                (!= (? route:run route:run:code null) (? actual:run actual:run:code null))
+                (!= (? route:run route:run:out null) (? actual:run actual:run:out null)))
+          (mismatches:push (template row:name " " route:mode)))))))
+(console:log "Compared" (express cells) "sources" (express routes) "routes. Differences" (JSON:stringify mismatches))
+(if (> mismatches:length 0) (Deno:exit 1))

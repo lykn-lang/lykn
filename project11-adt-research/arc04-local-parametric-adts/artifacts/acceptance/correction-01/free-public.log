@@ -1,0 +1,4 @@
+error: Uncaught (in promise) ReferenceError: Value is not defined
+console.log(Value(42));
+        ^
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p11-a04-unused/target/pa-correction-01/free-public.js:1:9

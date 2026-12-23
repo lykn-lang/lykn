@@ -1,0 +1,10 @@
+Check test/forms/parametric-type-construction.test.js
+Check test/forms/parametric-type-declarations.test.js
+Check test/forms/frozen-outer-producer.test.js
+TS2307 [ERROR]: Import "browser/compiler.js" not a dependency and not in import map from "file:///Users/oubiwann/lab/lykn/lang/.worktrees/p11-a04-unused/test/forms/frozen-outer-producer.test.js"
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/p11-a04-unused/test/forms/frozen-outer-producer.test.js:5:34
+
+error: Type checking failed.
+
+  [33minfo:[39m The program failed type-checking, but it still might work correctly.
+  [36mhint:[39m Re-run with [4m--no-check[24m to skip type-checking.

@@ -1,14 +1,42 @@
 ---
 project: project11-adt-research
 arc: arc04-local-parametric-adts
-status: active
-version: "0.6"
+status: closed
+version: "0.9"
 planned-release: null
 depends-on: [arc03-parametric-type-contract]
 related: [project03-language-evolution]
 ---
 
 # Local parametric ADTs
+
+**Accepted privately** at compiler `7afe1df8` with Book `9c769baf`.
+The [close](closing-report.md) supersedes the original held result for
+this private pair only. Historical assignments follow.
+
+## Correction 01 · unused declarations
+
+The first pass held PA-01/04. Public and browser compile two unused
+parameterized owners with a common case into an invalid module. Preserve
+that release observation. Correct only the affected Project03 emission and
+its regressions in `lang/.worktrees/p11-a04-unused` on
+`codex/p11-a04-unused` from `64b8b2e8`. See [iteration 01](cc-prompt-iteration01.md).
+Luna 6 High CC implements and Sol 6.1 High CDC independently tests the
+candidate. Require the full local gates and repeat the affected acceptance
+cases. Private acceptance can unlock private C1 on the exact reviewed tree.
+Release integration, publication and external actions remain separate.
+
+## Acceptance assignment · December 22, 2026
+
+The Operator commissioned the PA-01–07 acceptance review in Autonomous
+Mode, then C1 planning and implementation only after a green decision.
+Use Project03's [promoted L3](../../project03-language-evolution/arc14-applied-adt-matching/artifacts/promotion-receipt.md)
+at compiler `64b8b2e8` and Book `9c769baf`. Luna 6 High CC owns
+constructor replay and evidence reconciliation. Fresh Sol 6.1 High
+CDC independently checks consumer composition and all seven claims.
+The coordinator assembles the acceptance record. Keep fresh evidence
+under `artifacts/acceptance` and preserve the prior Project03 receipts.
+See the [assignment](cc-prompt.md). No push or downstream release.
 
 [Project03 promoted L1 and L2](../../project03-language-evolution/arc13-local-parametric-construction/artifacts/promotion-receipt.md)
 for S01 and local S02 construction, with the temporary 96 KiB budget.
@@ -75,6 +103,12 @@ output. Pair the first delivered construction and matching examples with
 Book Chapters 10 and 14, including a failed inference and a foreign write.
 
 ## Version history
+
+- 2026-12-22 v0.9 — Accept all seven local criteria after independent re-entry.
+
+- 2026-12-22 v0.8 — Hold the first pass and commission bounded correction 01.
+
+- 2026-12-22 v0.7 — Open the cross-project acceptance review on the release pair.
 
 - 2026-12-19 v0.3 — Coordinate PA-03 and PA-06 with the local subject evidence work.
 
