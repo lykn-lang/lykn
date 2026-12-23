@@ -1,5 +1,9 @@
 # Parametric module interfaces
 
+2026-12-23. [LI-01 and M1 reader promotion](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
+passed at compiler `9829360d` and Book `4f85bf6`. M1 S03 is active.
+Producer and consumer acceptance remain open.
+
 | Row | Evidence required | State |
 | --- | --- | --- |
 | M1-01 | [Decision and entry review](slice01-interface-contract-and-entry/ledger.md) | [Accepted](slice01-interface-contract-and-entry/closing-report.md) |

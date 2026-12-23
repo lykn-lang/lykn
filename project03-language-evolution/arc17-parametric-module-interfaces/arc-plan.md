@@ -2,19 +2,36 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 status: active
-version: "0.3"
+version: "0.4"
 planned-release: null
 ---
 
 # Parametric module interfaces
 
+## December 23, 2026 · release integration and S03 assignment
+
+The Operator authorized a linear promotion of compiler `9829360d`
+to `release/0.6.x` and Book `4f85bf6` to `main`. Verify local builds,
+review independently, refresh remote heads, push those two branches
+and wait for exact-commit CI, Pages and rolling EPUB before S03.
+No registry, tag, planning push or new source promotion is assigned.
+
+Autonomous Mode continues through S03 only. The coordinator owns Git,
+integration and planning in `lang/.worktrees/planning`. Luna 6 High CC
+covers the native and Public compiler paths in distinct contexts to
+keep the implementations and tests separate. Sol 6.1 High CDC verifies
+independently with isolated products and counterexamples. Retain
+the five-pass correction limit and all failed evidence. Use private
+`codex/p03-a17-m1` in `lang/.worktrees/p03-a17-m1`. Keep the Book
+read-only after integration. Carry forward the 112 KiB base budget
+and opt-in browser decision. Consumer activation belongs to S04.
+
 ## Current work
 
 [LI-01 passed](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md).
-[S02](slice02-versioned-graph-readers/closing-report.md) passed privately
-at `9829360d` with Book `4f85bf6` as reference.
-[S03](slice03-producer-verification/slice-plan.md) has an entry experiment
-and an open producer verification assignment. S04 follows producer proof.
+[LI-01 and S02 were promoted](artifacts/reader-promotion.md) at
+`9829360d` and Book `4f85bf6`. [S03](slice03-producer-verification/slice-plan.md)
+is active. S04 follows producer proof.
 Use the [opt-in browser design](slice02-versioned-graph-readers/browser-entry.md)
 for v2 support. The ordinary browser compiler remains v1-compatible.
 

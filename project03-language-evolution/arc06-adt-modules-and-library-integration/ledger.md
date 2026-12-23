@@ -1,5 +1,9 @@
 # ADT modules and library integration ledger
 
+2026-12-23. [LI-01 and M1 reader promotion](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
+passed at compiler `9829360d` and Book `4f85bf6`. M1 S03 is active.
+Producer and consumer acceptance remain open.
+
 2026-12-22. [LI-01 accepted privately](slice01-imported-adt-interfaces/closing-report.md)
 at `3f20af81` with Book `4f85bf6`. Resume M1. No other LI gate moved.
 

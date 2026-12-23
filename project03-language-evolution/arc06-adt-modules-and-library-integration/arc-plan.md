@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc06-adt-modules-and-library-integration
 status: active
-version: "0.12"
+version: "0.13"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc05-binding-semantics-and-hygienic-emission, project07-core-library-research]
@@ -10,7 +10,7 @@ related: [arc04-qualified-adts, arc05-binding-semantics-and-hygienic-emission, p
 
 # ADT modules and library integration
 
-[LI-01 accepted](slice01-imported-adt-interfaces/closing-report.md). Resume private M1. No additional LI assignment.
+[LI-01 promoted](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md). No additional LI assignment.
 
 **Current authority · December 22, 2026.** The Operator explicitly opened
 [LI-01](slice01-imported-adt-interfaces/slice-plan.md) before resuming

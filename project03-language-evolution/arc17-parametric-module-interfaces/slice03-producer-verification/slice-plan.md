@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 slice: slice03-producer-verification
-status: planned
-version: "0.1"
+status: active
+version: "0.2"
 planned-release: null
 ---
 
@@ -15,6 +15,16 @@ and [entry probe](entry.md). Keep the private M1 branch and the
 The base browser hard ceiling stays 112 KiB. Commit after fetching and
 checking heads. Rebase or fast-forward only. Remain separate from
 Book publication, the release branch and Project11 acceptance.
+
+## Assignment · December 23, 2026
+
+The [arc assignment](../arc-plan.md) starts after [release CI](https://github.com/lykn-lang/lykn/actions/runs/51264505068)
+and [Book deployment](https://github.com/cnbbooks/lykn/actions/runs/51264510816)
+both passed at `9829360d` and `4f85bf6`. Dedicated private compiler
+branch `codex/p03-a17-m1`, planning worktree `lang/.worktrees/planning`,
+two Luna 6 High CC contexts and a separate Sol 6.1 High CDC. Keep
+the [initial instruction](cc-prompt.md) and reviewed inputs intact.
+The coordinator owns commits and the independent disposition.
 
 ## Order
 
