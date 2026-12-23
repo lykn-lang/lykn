@@ -283,9 +283,16 @@ fn check_parameters(parameters: &[Binder], name: &str) -> Result<(), InterfaceEr
             || !ids.insert(parameter.binder_id)
             || !names.insert(&parameter.name)
             || !nonempty(&parameter.name)
+            || parameter
+                .name
+                .chars()
+                .any(|c| c.is_whitespace() || c == '\u{feff}')
+            || parameter.name.contains([
+                ':', '.', '[', ']', '/', '(', ')', '{', '}', '"', '\'', ';', ',', '`',
+            ])
+            || !identifier(&emitted_identifier_key(&parameter.name))
             || parameter.name == "_"
             || parameter.name == name
-            || parameter.name.contains([':', '/', '.'])
             || crate::analysis::BuiltinDtsType::parse(&parameter.name).is_some()
         {
             return Err(invalid(format!(
@@ -620,22 +627,14 @@ impl InterfaceGraph {
                             check_physical(&mut physical, name, id)?;
                         }
                         if !legacy {
-                            let wrong = if owner.runtime_abi == "lykn.adt.v1" {
-                                "v2"
-                            } else {
-                                "v1"
-                            };
-                            for name in std::iter::once(&export.owner_token_export)
-                                .chain(export.case_exports.values())
-                            {
-                                let name = emitted_text_identifier_key(name);
-                                if name.starts_with(&format!("__lykn_adt_{wrong}_owner_"))
-                                    || name.starts_with(&format!("__lykn_adt_{wrong}_case_"))
-                                {
-                                    return Err(invalid(format!(
-                                        "module {id:?} has incompatible ABI export {name:?}"
-                                    )));
-                                }
+                            check_abi_name(
+                                &export.owner_token_export,
+                                &owner.runtime_abi,
+                                "owner",
+                                id,
+                            )?;
+                            for name in export.case_exports.values() {
+                                check_abi_name(name, &owner.runtime_abi, "case", id)?;
                             }
                         }
                         if !legacy && !self.owner_route(id, &export.owner_ref) {
@@ -1114,6 +1113,31 @@ fn substitute(ty: &Type, substitutions: &BTreeMap<BinderKey, Type>) -> Type {
     }
 }
 
+fn check_abi_name(name: &str, abi: &str, role: &str, module: &str) -> Result<(), InterfaceError> {
+    let physical = emitted_text_identifier_key(name);
+    if let Some(rest) = physical.strip_prefix("__lykn_adt_v")
+        && let Some((version, suffix)) = rest.split_once('_')
+        && !version.is_empty()
+        && version.bytes().all(|b| b.is_ascii_digit())
+    {
+        let observed_role = if suffix.starts_with("owner_") {
+            Some("owner")
+        } else if suffix.starts_with("case_") {
+            Some("case")
+        } else {
+            None
+        };
+        if let Some(observed_role) = observed_role
+            && (abi != format!("lykn.adt.v{version}") || role != observed_role)
+        {
+            return Err(invalid(format!(
+                "module {module:?} has incompatible ABI {role} export {name:?}"
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn check_physical(
     names: &mut BTreeSet<String>,
     name: &str,
@@ -1549,6 +1573,76 @@ mod tests {
     }
 
     #[test]
+    fn binder_names_follow_source_and_emitted_identifier_rules() {
+        for name in [
+            "bad name", "T[", "T]", "T(", "T)", "T{", "T}", "T\"", "T'", "T;", "T,", "T`", "1name",
+            "🐙", "T\nname",
+        ] {
+            for pointer in [
+                "/modules/2/typeDefinitions/0/parameters/0/name",
+                "/modules/2/callables/0/parameters/0/name",
+            ] {
+                let mut bad = fixture();
+                *bad.pointer_mut(pointer).unwrap() = json!(name);
+                assert!(read(bad).is_err(), "{pointer}: {name:?}");
+            }
+        }
+        for name in ["T", "some-type", "ready?", "value!", "Δ", "$T", "_T"] {
+            let mut valid = fixture();
+            valid["modules"][2]["typeDefinitions"][0]["parameters"][0]["name"] = json!(name);
+            valid["modules"][2]["callables"][0]["parameters"][0]["name"] = json!(name);
+            assert!(read(valid).is_ok(), "{name:?}");
+        }
+    }
+
+    #[test]
+    fn abi_names_respect_exact_version_and_role() {
+        for (pointer, name) in [
+            (
+                "/modules/1/exports/0/ownerTokenExport",
+                "__lykn_adt_v9_owner_Box",
+            ),
+            (
+                "/modules/1/exports/0/ownerTokenExport",
+                "__lykn_adt_v02_owner_Box",
+            ),
+            (
+                "/modules/1/exports/0/ownerTokenExport",
+                "__lykn_adt_v2_case_Box_Wrap",
+            ),
+            (
+                "/modules/1/exports/0/caseExports/Wrap",
+                "__lykn_adt_v2_owner_Box",
+            ),
+            (
+                "/modules/1/exports/0/caseExports/Wrap",
+                "__lykn_adt_v9_case_Box_Wrap",
+            ),
+            (
+                "/modules/1/exports/0/caseExports/Wrap",
+                "__lykn_adt_v02_case_Box_Wrap",
+            ),
+            (
+                "/modules/1/exports/0/ownerTokenExport",
+                "__lykn_adt_v\\u0039_owner_Box",
+            ),
+        ] {
+            let mut bad = fixture();
+            *bad.pointer_mut(pointer).unwrap() = json!(name);
+            assert!(read(bad).is_err(), "{pointer}: {name:?}");
+        }
+        for name in [
+            "customToken",
+            "__lykn_adt_v2_owner_Box",
+            "__lykn_adt_vX_owner_Box",
+        ] {
+            let mut valid = fixture();
+            valid["modules"][1]["exports"][0]["ownerTokenExport"] = json!(name);
+            assert!(read(valid).is_ok(), "{name:?}");
+        }
+    }
+
+    #[test]
     fn validated_v1_lifts_without_callable_or_parameter_evidence() {
         let v1 = json!({
             "schema":"lykn.type-interfaces","version":1,"runtimeAbi":"lykn.adt.v1","currentModuleId":"pkg",
@@ -1568,6 +1662,10 @@ mod tests {
             graph.instantiate_owner(&key, &[]).unwrap().cases[0].fields[0].1,
             Type::Owner(key, vec![])
         );
+        let mut legacy_names = v1.clone();
+        legacy_names["modules"][0]["exports"][0]["ownerTokenExport"] =
+            json!("__lykn_adt_v2_case_A_A");
+        assert!(read(legacy_names).is_ok());
         let mut bad = v1;
         bad["modules"][0]["typeDefinitions"][0]["cases"][0]["fields"][0]["type"] = builtin("void");
         assert!(read(bad).is_err());
