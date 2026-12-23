@@ -3,7 +3,7 @@
 2026-12-23. [LI-01 and M1 reader promotion](arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
 passed at compiler `9829360d` and Book `4f85bf6`.
 [M1 S03 producer verification](arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed all six hosted jobs](arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`.
-Project11 received M1 as evidence for PG-03 and PG-06. Arc05 retains overall review. [M2](arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. Default activation remains separate.
+Project11 received M1 as evidence for PG-03 and PG-06. Arc05 retains overall review. [M2](arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. [Both M3 hosted checks passed](arc19-module-compatibility/promotion.md). [Immutable default activation](arc20-immutable-adt-default/arc-plan.md) is active.
 
 2026-12-23. [M1 readers](arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
 [S03](arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
