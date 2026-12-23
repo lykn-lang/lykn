@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 status: active
-version: "0.4"
+version: "0.5"
 planned-release: null
 ---
 
@@ -30,8 +30,8 @@ and opt-in browser decision. Consumer activation belongs to S04.
 
 [LI-01 passed](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md).
 [LI-01 and S02 were promoted](artifacts/reader-promotion.md) at
-`9829360d` and Book `4f85bf6`. [S03](slice03-producer-verification/slice-plan.md)
-is active. S04 follows producer proof.
+`9829360d` and Book `4f85bf6`. [S03](slice03-producer-verification/closing-report.md)
+passed privately at `86eccc36`. S04 is next for imported consumers.
 Use the [opt-in browser design](slice02-versioned-graph-readers/browser-entry.md)
 for v2 support. The ordinary browser compiler remains v1-compatible.
 

@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 slice: slice03-producer-verification
-status: active
-version: "0.2"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 

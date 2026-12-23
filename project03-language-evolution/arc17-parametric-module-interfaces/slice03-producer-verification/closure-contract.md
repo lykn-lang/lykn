@@ -42,6 +42,18 @@ units, ungrounded cycles, executable producers and unsupported paths.
 No computed exports or global installation search. Preserve direct
 producer diagnostics. Provide the module and failing input for errors.
 
+## Supported edge subset
+
+For this private trial accept relative ./ and ../ literals ending in
+.js or .mjs before an optional query or fragment. Reject backslashes,
+control characters, and empty named import lists. The host supplies
+the actual target rather than a compiler guess. Validate the source's
+edge set and every referenced export even for unused named imports.
+A grounded cyclic import graph is valid when the requested binding
+chain has one definition. Reject loops without a defining owner.
+Normalize emitted export names only across the boundary. An alias
+inside the source unit still needs exact spelling.
+
 ## Replay
 
 Under the lead scratch directory, use routing/bill.lykn and

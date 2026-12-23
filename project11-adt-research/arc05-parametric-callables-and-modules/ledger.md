@@ -1,8 +1,9 @@
 # Arc05 parametric callable and module ledger
 
 2026-12-23. [LI-01 and M1 reader promotion](../../project03-language-evolution/arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
-passed at compiler `9829360d` and Book `4f85bf6`. M1 S03 is active.
-Producer and consumer acceptance remain open.
+passed at compiler `9829360d` and Book `4f85bf6`.
+[M1 S03 producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) passed privately at `86eccc36`.
+S04 consumer work and Project11 reception remain open.
 
 2026-12-23. [M1 readers](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
 [S03](../../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
