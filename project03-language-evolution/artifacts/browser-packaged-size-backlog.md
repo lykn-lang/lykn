@@ -15,6 +15,13 @@ passed with 549 bytes of headroom.
 measured 100,530 gzip bytes and left 10,062 bytes of headroom. Use this
 measurement for the queued investigation into a longer-term cap.
 
+**Arc14 review, 2026-12-22.** The [pinned compiler check](../arc14-applied-adt-matching/cdc-verification.md)
+measured 104,049 gzip bytes under the same temporary 108 KiB cap.
+Track the [unused frozen owner](../arc14-applied-adt-matching/artifacts/acceptance/cost/README.md)
+separately in consumer tests. Selecting the otherwise unused owner
+retained 751 extra minified bytes. Keep consumer size and compiler
+gzip measurements separate.
+
 First, test one static boundary for the private inspection methods
 that esbuild retains in the browser. Keep the live graph and identity
 probes. If that is insufficient, re-audit shared nominal and export

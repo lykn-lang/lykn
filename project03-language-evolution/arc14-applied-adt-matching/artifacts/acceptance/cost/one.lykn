@@ -1,0 +1,6 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) a (Option:Some 42))
+(bind (:Option :number) b (Option:Some 23))
+(bind (:Option :number) c Option:None)
+(bind (:Option :number) d Option:None)
+(console:log a b c d)

@@ -1,0 +1,5 @@
+(type (Option T) (Some :T value) None)
+(bind (:Option :number) reading (Option:Some 0))
+(console:log (match reading
+  ((Option:Some grams) (do (bind :string wrong grams) wrong))
+  (Option:None "none")))

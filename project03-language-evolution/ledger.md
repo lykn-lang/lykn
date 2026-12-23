@@ -1,5 +1,13 @@
 # project03-language-evolution ledger
 
+2026-12-22. [Arc14 review](arc14-applied-adt-matching/acceptance-review.md)
+holds PA-03 typed fields and PA-04 parity. Slice 03 reached compiler
+`5b895dcd` and [published Book](arc14-applied-adt-matching/artifacts/acceptance/publication.md)
+`9c769baf`. A typed binding in a selected arm's `do` prefix still
+fails at runtime on Public and browser routes. Preserve the three
+slice receipts and repeat the [failed gates](arc14-applied-adt-matching/artifacts/acceptance/repair.md)
+before L3 handoff.
+
 2026-12-22. [Arc14 Slice 02 promotion](arc14-applied-adt-matching/slice02-nested-evidence-guards/artifacts/promotion-receipt.md)
 delivers nested applied coverage and guard fallthrough at compiler
 `36da0b14` and Book `92919b4`. Hosted compiler CI, the Book deployment

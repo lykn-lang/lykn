@@ -8,8 +8,11 @@ each implementation slice separately on the then-current release.
 delivered L0a and L0b on `release/0.6.x` at `ee48ef22`.
 [The paired L1/L2 promotion](../arc13-local-parametric-construction/artifacts/promotion-receipt.md)
 delivered local declarations and construction at `c11e41bf`, with the
-temporary 96 KiB browser cap. Scope and verify L3 separately. Arc04,
-Arc06 and Arc10 retain their acceptance.
+temporary 96 KiB browser cap. Arc04, Arc06 and Arc10 retain their acceptance.
+
+**2026-12-22.** [L3 review](../arc14-applied-adt-matching/acceptance-review.md)
+holds PA-03 and full PA-04 parity on a typed prefix in a selected arm.
+The compiler and Book are integrated. Keep L3-dependent acceptance open.
 
 ## Start with the two ways an old compiler can mislead us
 

@@ -1,0 +1,2 @@
+(type (Option T) (Some :T value) None)
+(console:log "control")

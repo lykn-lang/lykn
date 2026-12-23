@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 ---
 
@@ -30,7 +30,27 @@ starting with the producer boundaries and paired Book lessons.
 The [accepted Slice 03 close](slice03-producer-boundaries/closing-report.md)
 records the integrated compiler at `5b895dcd`, paired Book candidate
 `9c769baf` and [retention decision](slice03-producer-boundaries/artifacts/closure/README.md).
-Book promotion and arc acceptance remain separate.
+
+## Book promotion and arc acceptance assignment
+
+On December 22 the Operator authorized the three-commit Book
+fast-forward to `9c769baf`, validation, push and deployment checks,
+then the Arc14 acceptance review in Autonomous Mode. Coordinator owns
+Book main, hosted verification, assembly and Project03 roll-up.
+OpenAI Luna 6 High CC checks Book examples and runs fresh end-to-end
+composition. Separate OpenAI Sol 6.1 High CDC checks the Book range
+and independently gates the three-slice result against the six ledger
+rows. Keep evidence under `artifacts/acceptance/`. Compiler
+`release/0.6.x` is pinned to `5b895dcd`. No Python. Author helpers
+only in Lykn. Keep planning local and stop at the arc boundary.
+
+The [Book deployment](artifacts/acceptance/publication.md) passed.
+The [acceptance review](acceptance-review.md) holds L3 on a missed
+typed binding in Public and browser compilation. The
+[repair brief](artifacts/acceptance/repair.md) preserves the re-entry
+conditions. All three slice receipts remain intact.
+
+## Capability
 
 Make it possible to open a proved local `(:Result :number :string)` with
 ordinary qualified patterns. In the `Result:Ok` arm, a reading of zero
@@ -195,3 +215,5 @@ and inspect the rendered lesson and its links in the in-app browser.
   Both repairs landed on the release branch. Retain the named controls
   with their sources and oracles because the original Slice 02 matrix
   was unavailable. The slice sequence and proof contract are unchanged.
+- 1.6 · 2026-12-22. Verified Book deployment. Held arc acceptance on
+  typed bindings before the final expression of `do` in selected arms.

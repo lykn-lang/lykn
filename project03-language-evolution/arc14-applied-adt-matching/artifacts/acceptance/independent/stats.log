@@ -1,0 +1,15 @@
+build 110 expected 110 oracle matches 106 admitted 59 rejected 51 successful runs 44 throws 4
+dist 110 expected 110 oracle matches 106 admitted 59 rejected 51 successful runs 44 throws 4
+direct-prefix 10 admitted 4 rejected 6 runs 4
+direct-tail 10 admitted 0 rejected 10 runs 0
+direct-safe 10 admitted 10 rejected 0 runs 8
+classic composed ordinary compile 0 run 0 stdout "0 g\nlater\nauthentic fallback\n"
+classic composed frozen compile 0 run 0 stdout "0 g\nlater\nauthentic fallback\n"
+classic wrong-selected-sink ordinary compile 0 run 1 stdout ""
+classic wrong-selected-sink frozen compile 0 run 1 stdout ""
+classic direct-prefix ordinary compile 0 run 1 stdout ""
+classic direct-prefix frozen compile 0 run 1 stdout ""
+classic direct-tail ordinary compile 1 run - stdout -
+classic direct-tail frozen compile 1 run - stdout -
+classic direct-safe ordinary compile 0 run 0 stdout "0\n"
+classic direct-safe frozen compile 0 run 0 stdout "0\n"
