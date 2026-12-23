@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc19-module-compatibility
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
@@ -45,5 +45,7 @@ the approved 112 KiB gate. Preserve human and project decisions.
    [the ledger](ledger.md) after independent review and recorded limits.
 
 ## Version history
+
+- 2026-12-23 v1.0. [Private acceptance](closing-report.md) and current limits.
 
 - 2026-12-23 v0.1. Apply the pre-release clarification to M3.

@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc19-module-compatibility
 slice: slice01-package-selection-and-composition
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 

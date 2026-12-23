@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.56"
+version: "1.57"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -15,7 +15,7 @@ passed both hosted gates. [M1 design](../project03-language-evolution/arc17-para
 passed. [LI-01](../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
 and M1 S02 [passed hosted checks](../project03-language-evolution/arc17-parametric-module-interfaces/artifacts/reader-promotion.md).
 [S03 producer verification](../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed CI](../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../project03-language-evolution/arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`. AD-08 stays open.
-[M2](../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../project03-language-evolution/arc19-module-compatibility/arc-plan.md) tests one rebuilt pre-release graph.
+[M2](../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../project03-language-evolution/arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. Default activation remains separate.
 
 2026-12-22. [Local higher-order calls](arc05-parametric-callables-and-modules/ledger.md)
 passed privately. AD-08 remains open for module evidence and composition.
@@ -364,6 +364,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-23 v1.57 — Record the private M3 rehearsal and separate default activation.
 
 - 2026-12-23 v1.56 — Promote M2 and narrow M3 to the current pre-release graph.
 

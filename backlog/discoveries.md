@@ -2894,3 +2894,38 @@ Using both qualified cases hides the problem.
 - **Kind / status** · bug, routed to [Arc04 correction 01](../project11-adt-research/arc04-local-parametric-adts/artifacts/acceptance/candidate.md).
   Task commit `7afe1df8` removes the inactive generic forms. Keep release
   integration separate. Free JS identifiers still require real bindings.
+
+### `D-2612-UIMP` — an unused static import retains the receipt owner
+
+- **Where** · Lykn `6f2774dd`, generated shop and receipt in the
+  [current graph measurement](../project03-language-evolution/arc19-module-compatibility/slice02-costs-and-teaching/slice-plan.md).
+- **How found** · probe on 2026-12-23. With Deno 2.9.6 a minified
+  log-only entry was 24 bytes. An unused static import of sell produced
+  808 bytes with the frozen receipt, retaining producer initialization.
+- **Guess** · small for one example, relevant for micro deployments.
+- **Kind / status** · gap, open for tree-shaking review. Compare an
+  omitted import and an unused import with required initialization
+  effects before considering any purity annotation.
+
+### `D-2612-FRST` — workspace builds cannot select the frozen trial
+
+- **Where** · Lykn `6f2774dd`, `lykn build` and the filesystem
+  companion staging path, [M3 trial](../project03-language-evolution/arc19-module-compatibility/slice01-package-selection-and-composition/slice-plan.md).
+- **How found** · dogfooding. The explicit single-owner producer option
+  works in compile mode. The workspace build rejects that option. A
+  manually staged frozen Role works through the filesystem macros.
+- **Guess** · high before activation. A successful manual trial says
+  nothing about a normal clean build selecting the same policy.
+- **Kind / status** · gap, held-for-design. Integrate the chosen
+  default across normal build and package paths. Test real workspaces
+  and regenerated artifacts. No legacy distribution required.
+
+### `D-2612-OIMP` — a wrong imported owner exposes internal names
+
+- **Where** · Lykn `6f2774dd`, Public and browser module entries in
+  [M3](../project03-language-evolution/arc19-module-compatibility/slice01-package-selection-and-composition/slice-plan.md).
+- **How found** · probe. Assigning Receipt to the separately imported
+  Other fails with `expected '$importedOwner1', found '$importedOwner0'`.
+- **Guess** · low for correctness, confusing for callers.
+- **Kind / status** · polish, open. Use the actual local names and
+  import paths in the diagnostic while retaining owner identity.

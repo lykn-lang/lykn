@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: active
-version: "0.14"
+version: "0.15"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
@@ -12,7 +12,7 @@ related: [project03-language-evolution, project07-core-library-research]
 
 [Local component promoted](ledger.md). The v1 prerequisite passed. M1
 has [accepted readers](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md).
-[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) [passed CI](../../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md). [M2](../../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../../project03-language-evolution/arc19-module-compatibility/arc-plan.md) tests one rebuilt pre-release graph. PG-03 and PG-06 retain M3 obligations.
+[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) [passed CI](../../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md). [M2](../../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../../project03-language-evolution/arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. Default activation remains separate. Review PG-03/04/06 together and retain the PG-07 fallback finding.
 
 ## Prior assignments
 
@@ -77,7 +77,7 @@ fields. Work with Project03 Arc06 LI-01 on a versioned extension for scoped
 parameter identities, applications, generic function and callback signatures,
 substitution, and the origin of result evidence. Evaluate retaining runtime
 ABI `lykn.adt.v1` independently. Freeze the reader/writer compatibility
-matrix before implementation. Include legacy producers, unsupported versions,
+matrix before implementation. Include current v1 and v2 inputs, unsupported versions,
 unbound parameters, wrong arity, stale graphs and aliases through a barrel.
 An unsupported interface must never silently supply a trusted type.
 
@@ -94,6 +94,8 @@ Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
 boundary. Cover the first callable change when S01 ships.
 
 ## Version history
+
+- 2026-12-23 v0.15 — Record the private M3 rehearsal and separate default activation.
 
 - 2026-12-23 v0.14 — Promote M2 and narrow M3 to the current pre-release graph.
 
