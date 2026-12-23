@@ -199,6 +199,32 @@ struct CallableSignature {
     returns: Option<TypeTerm>,
 }
 
+#[derive(Clone)]
+struct FlowFacts {
+    facts: std::collections::HashMap<String, TypeTerm>,
+    unproved: std::collections::HashSet<String>,
+    trusted: std::collections::HashSet<String>,
+    selected: std::collections::HashSet<String>,
+    stale: std::collections::HashSet<String>,
+    sources: std::collections::HashMap<String, (String, Vec<usize>)>,
+    invalidations: std::collections::HashSet<(String, Vec<usize>)>,
+}
+
+impl FlowFacts {
+    fn intersect(&mut self, other: &Self) {
+        self.facts
+            .retain(|name, term| other.facts.get(name) == Some(term));
+        self.unproved.extend(other.unproved.iter().cloned());
+        self.trusted.retain(|name| other.trusted.contains(name));
+        self.selected.retain(|name| other.selected.contains(name));
+        self.stale.extend(other.stale.iter().cloned());
+        self.sources
+            .retain(|name, source| other.sources.get(name) == Some(source));
+        self.invalidations
+            .extend(other.invalidations.iter().cloned());
+    }
+}
+
 fn captured_payload_names(forms: &[SurfaceForm]) -> std::collections::HashSet<String> {
     let mut definitions = std::collections::HashMap::<String, usize>::new();
     let mut captures = std::collections::HashSet::new();
@@ -545,6 +571,31 @@ fn collect_surface_deferred_calls(
 }
 
 impl Checker<'_> {
+    fn flow_facts(&self) -> FlowFacts {
+        FlowFacts {
+            facts: self.facts.clone(),
+            unproved: self.unproved_formals.clone(),
+            trusted: self.trusted_formal_names.clone(),
+            selected: self.selected_arm_bindings.clone(),
+            stale: self.stale_selected_arm_bindings.clone(),
+            sources: self.nested_binding_sources.clone(),
+            invalidations: self.invalidated_nested_paths.clone(),
+        }
+    }
+
+    fn restore_flow_facts(&mut self, flow: FlowFacts) {
+        self.facts = flow.facts;
+        self.unproved_formals = flow.unproved;
+        self.trusted_formal_names = flow.trusted;
+        self.selected_arm_bindings = flow.selected;
+        self.stale_selected_arm_bindings = flow.stale;
+        self.nested_binding_sources = flow.sources;
+        self.invalidated_nested_paths = flow.invalidations;
+    }
+
+    fn checking_callable_flow(&self) -> bool {
+        self.inferring_callable_argument || self.current_generic.is_some()
+    }
     fn clear_invalidated_facts(&mut self) {
         let invalidated = self
             .nested_binding_sources
@@ -1331,6 +1382,67 @@ impl Checker<'_> {
                         self.check_expected_return(value, expected);
                     }
                     return;
+                }
+                if self.checking_callable_flow() {
+                    match values.first().and_then(SExpr::as_form_head) {
+                        Some("if" | "?") if values.len() >= 3 => {
+                            self.check_explicit_returns_ordered(&values[1], expected);
+                            if self.has_opaque_call(&values[1]) {
+                                self.clear_invalidated_facts_after(&values[1]);
+                            }
+                            let incoming = self.flow_facts();
+                            let mut exits = Vec::new();
+                            for branch in values.iter().skip(2).take(2) {
+                                self.restore_flow_facts(incoming.clone());
+                                self.check_explicit_returns_ordered(branch, expected);
+                                if normal_outcome(branch) {
+                                    if self.has_opaque_call(branch) {
+                                        self.clear_invalidated_facts_after(branch);
+                                    }
+                                    exits.push(self.flow_facts());
+                                }
+                            }
+                            if values.len() < 4 {
+                                exits.push(incoming);
+                            }
+                            self.finish_flow(exits);
+                            return;
+                        }
+                        Some("cond") => {
+                            let mut fallthrough = self.flow_facts();
+                            let mut exits = Vec::new();
+                            let mut complete = false;
+                            for clause in values.iter().skip(1).filter_map(SExpr::as_list) {
+                                if clause.len() < 2 {
+                                    continue;
+                                }
+                                self.restore_flow_facts(fallthrough.clone());
+                                if is_else_clause(&clause[0]) {
+                                    complete = true;
+                                } else {
+                                    self.check_explicit_returns_ordered(&clause[0], expected);
+                                    if self.has_opaque_call(&clause[0]) {
+                                        self.clear_invalidated_facts_after(&clause[0]);
+                                    }
+                                    fallthrough = self.flow_facts();
+                                    complete |= literal_boolean(&clause[0]) == Some(true);
+                                }
+                                self.check_explicit_returns_ordered(&clause[1], expected);
+                                if normal_outcome(&clause[1]) {
+                                    if self.has_opaque_call(&clause[1]) {
+                                        self.clear_invalidated_facts_after(&clause[1]);
+                                    }
+                                    exits.push(self.flow_facts());
+                                }
+                            }
+                            if !complete {
+                                exits.push(fallthrough);
+                            }
+                            self.finish_flow(exits);
+                            return;
+                        }
+                        _ => {}
+                    }
                 }
                 if values.first().and_then(SExpr::as_form_head) == Some("do") {
                     for child in values.iter().skip(1) {
@@ -3206,12 +3318,35 @@ impl Checker<'_> {
         span: Span,
     ) -> Option<TypeTerm> {
         let test = values.get(1)?;
-        if self.inferring_callable_argument && self.has_opaque_call(test) {
-            self.clear_invalidated_facts_after(test);
+        if self.checking_callable_flow() {
+            self.check_expr(test, None);
+            if self.has_opaque_call(test) {
+                self.clear_invalidated_facts_after(test);
+            }
+            let incoming = self.flow_facts();
+            let mut joined = None;
+            let mut exits = Vec::new();
+            let mut proved = true;
+            for branch in values.iter().skip(2).take(2) {
+                self.restore_flow_facts(incoming.clone());
+                proved &= self.infer_flow_branch(branch, expected, &mut joined, &mut exits);
+            }
+            let implicit = values.len() < 4;
+            if implicit {
+                exits.push(incoming);
+            }
+            self.finish_flow(exits);
+            if implicit && joined.is_some() {
+                self.diagnostics.push(diagnostic(
+                    "conditional has a normal path without a value for this typed bind".into(),
+                    span,
+                    Some("add an else branch with the same exact result type".into()),
+                ));
+                return None;
+            }
+            return if proved { joined } else { None };
         }
-        if !self.inferring_callable_argument
-            && let Some(selected) = literal_boolean(test)
-        {
+        if let Some(selected) = literal_boolean(test) {
             return if selected {
                 values
                     .get(2)
@@ -3256,8 +3391,7 @@ impl Checker<'_> {
             };
         }
         let branches = values.get(2..values.len().min(4))?;
-        if !self.inferring_callable_argument
-            && expected.is_none()
+        if expected.is_none()
             && !branches
                 .iter()
                 .any(|branch| self.contains_parametric_expression(branch))
@@ -3336,6 +3470,45 @@ impl Checker<'_> {
         expected: Option<&TypeTerm>,
         span: Span,
     ) -> Option<TypeTerm> {
+        if self.checking_callable_flow() {
+            let mut joined = None;
+            let mut exits = Vec::new();
+            let mut fallthrough = self.flow_facts();
+            let mut proved = true;
+            let mut complete = false;
+            for clause in values.iter().skip(1).filter_map(SExpr::as_list) {
+                if clause.len() < 2 {
+                    continue;
+                }
+                self.restore_flow_facts(fallthrough.clone());
+                if is_else_clause(&clause[0]) {
+                    complete = true;
+                } else {
+                    self.check_expr(&clause[0], None);
+                    if self.has_opaque_call(&clause[0]) {
+                        self.clear_invalidated_facts_after(&clause[0]);
+                    }
+                    // A failed guard still ran. Its effects reach later
+                    // guards and the else clause, but this body does not.
+                    fallthrough = self.flow_facts();
+                    complete |= literal_boolean(&clause[0]) == Some(true);
+                }
+                proved &= self.infer_flow_branch(&clause[1], expected, &mut joined, &mut exits);
+            }
+            if !complete {
+                exits.push(fallthrough);
+            }
+            self.finish_flow(exits);
+            if !complete && joined.is_some() {
+                self.diagnostics.push(diagnostic(
+                    "conditional has a normal path without a value for this typed bind".into(),
+                    span,
+                    Some("add an else branch with the same exact result type".into()),
+                ));
+                return None;
+            }
+            return if proved { joined } else { None };
+        }
         let mut branches = Vec::new();
         let mut has_else = false;
         let mut complete = false;
@@ -3347,13 +3520,11 @@ impl Checker<'_> {
                 has_else = true;
                 complete = true;
                 branches.push(&clause[1]);
-            } else if !self.inferring_callable_argument
-                && literal_boolean(&clause[0]) == Some(false)
-            {
+            } else if literal_boolean(&clause[0]) == Some(false) {
                 continue;
             } else {
                 branches.push(&clause[1]);
-                if !self.inferring_callable_argument && literal_boolean(&clause[0]) == Some(true) {
+                if literal_boolean(&clause[0]) == Some(true) {
                     complete = true;
                     break;
                 }
@@ -3377,6 +3548,53 @@ impl Checker<'_> {
             .map(|branch| (*branch).clone())
             .collect::<Vec<_>>();
         self.join_branches(&refs, expected, span, !complete && !has_else)
+    }
+
+    fn infer_flow_branch(
+        &mut self,
+        branch: &SExpr,
+        expected: Option<&TypeTerm>,
+        joined: &mut Option<TypeTerm>,
+        exits: &mut Vec<FlowFacts>,
+    ) -> bool {
+        if !normal_outcome(branch) {
+            self.check_expr(branch, None);
+            return true;
+        }
+        let term = self.infer_expr(branch, expected);
+        if self.has_opaque_call(branch) {
+            self.clear_invalidated_facts_after(branch);
+        }
+        exits.push(self.flow_facts());
+        let Some(term) = term else { return false };
+        if let Some(previous) = joined.as_ref() {
+            if let Some(merged) = merge_type_terms(previous, &term) {
+                *joined = Some(merged);
+            } else {
+                self.diagnostics.push(diagnostic(
+                    format!(
+                        "normal branches have incompatible types: {} and {}",
+                        self.term_name(previous),
+                        self.term_name(&term)
+                    ),
+                    branch.span(),
+                    Some("make all normal branches return the same exact type".into()),
+                ));
+                return false;
+            }
+        } else {
+            *joined = Some(term);
+        }
+        true
+    }
+
+    fn finish_flow(&mut self, exits: Vec<FlowFacts>) {
+        if let Some(flow) = exits.into_iter().reduce(|mut left, right| {
+            left.intersect(&right);
+            left
+        }) {
+            self.restore_flow_facts(flow);
+        }
     }
 
     fn join_branches(
@@ -4999,6 +5217,52 @@ mod tests {
             analyze(&format!(
                 "{RESULT_HELPERS} {source} (bind (:Result :number :string) out (map-result r (fn (:number n) {expression})))"
             )).expect_err("unproved arithmetic cannot establish a numeric callback result");
+        }
+    }
+
+    #[test]
+    fn higher_order_cond_guards_invalidate_fallthrough_and_selected_bodies() {
+        let setup = r#"
+            (type (Parcel T) (Wrap :T item))
+            (func (apply A B) :args (:A start (:function (:A) :B) callback)
+              :returns :B :body (callback start))
+            (bind (:Parcel :number) packet (Parcel:Wrap 8))
+        "#;
+        for callback in [
+            "(cond ((do (set! current:item \"changed\") true) (match current ((Parcel:Wrap n) n))) (:else 0))",
+            "(cond ((do (set! current:item \"changed\") false) 0) (:else (match current ((Parcel:Wrap n) n))))",
+            "(cond ((do (set! current:item \"changed\") false) 0) ((> 2 1) (match current ((Parcel:Wrap n) n))) (:else 0))",
+            "(if (do (set! current:item \"changed\") true) (match current ((Parcel:Wrap n) n)) 0)",
+        ] {
+            analyze(&format!(
+                "{setup} (bind :number stale (apply packet (fn ((:Parcel :number) current) {callback})))"
+            )).expect_err("a guard can mutate the matched input");
+        }
+        for callback in [
+            "(if (> 2 1) (do (set! current:item \"changed\") 0) (match current ((Parcel:Wrap n) n)))",
+            "(cond ((> 2 1) (do (set! current:item \"changed\") 0)) (:else (match current ((Parcel:Wrap n) n))))",
+            "(do (bind :number snapshot (match current ((Parcel:Wrap n) n))) (set! current:item \"changed\") snapshot)",
+        ] {
+            analyze(&format!(
+                "{setup} (bind :number safe (apply packet (fn ((:Parcel :number) current) {callback})))"
+            )).expect("sibling paths and primitive snapshots remain valid");
+        }
+    }
+
+    #[test]
+    fn higher_order_rigid_guards_invalidate_abstract_values() {
+        for body in [
+            "(if (change) held held)",
+            "(cond ((change) held) (:else held))",
+            "(if (change) (return held) (throw \"stop\"))",
+            "(cond ((change) (return held)) (:else (throw \"stop\")))",
+        ] {
+            analyze(&format!(
+                "(func (unsafe A) :args (:A held (:function () :boolean) change) :returns :A :body {body})"
+            )).expect_err("opaque guards can mutate a captured alias of A");
+            analyze(&format!(
+                "(func safe :args (:number held (:function () :boolean) change) :returns :number :body {body})"
+            )).expect("a numeric snapshot survives an opaque guard");
         }
     }
 
