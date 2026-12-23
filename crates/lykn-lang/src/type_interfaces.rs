@@ -7,6 +7,11 @@ use thiserror::Error;
 
 use crate::codegen::names::{emitted_identifier_key, emitted_text_identifier_key};
 
+// The versioned reader is kept internal until compiler activation can bind
+// producer evidence to the actual build in a later slice.
+#[allow(dead_code)]
+pub(crate) mod versioned;
+
 /// An original declaration in a logical module instance.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
