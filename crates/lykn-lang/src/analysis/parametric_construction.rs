@@ -2411,6 +2411,35 @@ impl Checker<'_> {
         }
     }
 
+    fn callback_conflict_diagnostic(
+        &self,
+        name: &str,
+        slot: usize,
+        substitutions: &[Option<TypeTerm>],
+        origins: &[Option<(String, Span)>],
+        argument: (usize, Span),
+        actual: &TypeTerm,
+    ) -> Option<Diagnostic> {
+        let (origin, origin_span) = origins.get(slot)?.as_ref()?;
+        let previous = substitutions.get(slot)?.as_ref()?;
+        let parameter = self.generic_functions.get(name)?.get(slot)?;
+        let (index, span) = argument;
+        Some(diagnostic(
+            format!(
+                "type parameter `{parameter}` of `{name}` has conflicting types: {origin} at {}:{} is {}, argument {} at {}:{} is {}",
+                origin_span.start.line,
+                origin_span.start.column,
+                self.term_name(previous),
+                index + 1,
+                span.start.line,
+                span.start.column,
+                self.term_name(actual)
+            ),
+            span,
+            None,
+        ))
+    }
+
     fn infer_generic_call(
         &mut self,
         name: &str,
@@ -2517,6 +2546,73 @@ impl Checker<'_> {
                         index + 1, actual.span().start.line, actual.span().start.column, self.term_name(known)),
                     actual.span(), None));
                 return None;
+            }
+            // Check explicitly annotated callback inputs and simple results
+            // against the original parameter relationships before substituting
+            // them away, so conflicts retain both sources of evidence.
+            if let TypeTerm::Function { arguments, result } = formal
+                && let Some(SurfaceForm::Fn { params, body, .. }) =
+                    crate::classifier::classify_nested_statement(actual)
+            {
+                let generic = self.current_generic.clone();
+                let parameters = generic
+                    .as_ref()
+                    .and_then(|owner| self.generic_functions.get(owner))
+                    .cloned()
+                    .unwrap_or_default();
+                let mut inputs = Vec::new();
+                for (shape, formal_input) in params.iter().zip(arguments) {
+                    let crate::ast::surface::ParamShape::Simple(parameter) = shape else {
+                        continue;
+                    };
+                    let input = if let Some(owner) = generic.as_deref() {
+                        self.resolve_callable_annotation(&parameter.type_ann, owner, &parameters)
+                    } else {
+                        self.resolve_annotation(&parameter.type_ann)
+                    };
+                    if let Some(input) = input {
+                        if let Some(slot) =
+                            callable_conflict(formal_input, &input, name, &substitutions)
+                            && let Some(error) = self.callback_conflict_diagnostic(
+                                name,
+                                slot,
+                                &substitutions,
+                                &origins,
+                                (index, parameter.type_ann.span),
+                                &input,
+                            )
+                        {
+                            self.diagnostics.push(error);
+                            return None;
+                        }
+                        inputs.push((parameter.name.clone(), input));
+                    }
+                }
+                if body.len() == 1
+                    && let Some(last) = body.last()
+                {
+                    let output = self.literal_type(last).map(TypeTerm::Builtin).or_else(|| {
+                        let binding = last.as_atom()?;
+                        inputs
+                            .iter()
+                            .find(|(name, _)| name == binding)
+                            .map(|(_, term)| term.clone())
+                    });
+                    if let Some(output) = output
+                        && let Some(slot) = callable_conflict(result, &output, name, &substitutions)
+                        && let Some(error) = self.callback_conflict_diagnostic(
+                            name,
+                            slot,
+                            &substitutions,
+                            &origins,
+                            (index, last.span()),
+                            &output,
+                        )
+                    {
+                        self.diagnostics.push(error);
+                        return None;
+                    }
+                }
             }
             let before = self.diagnostics.len();
             let previous = self.inferring_callable_argument;
@@ -2890,6 +2986,21 @@ impl Checker<'_> {
         if let Some(SurfaceForm::Fn { params, body, .. }) =
             crate::classifier::classify_nested_statement(expr)
         {
+            // Ordinary untyped bindings retain the legacy callable behavior.
+            // Infer a checked signature only at a typed callback boundary.
+            if !matches!(expected, Some(TypeTerm::Function { .. }))
+                && !self.inferring_callable_argument
+            {
+                return None;
+            }
+            if matches!(
+                expected,
+                Some(TypeTerm::Builtin(
+                    BuiltinDtsType::Function | BuiltinDtsType::Any
+                ))
+            ) {
+                return None;
+            }
             return self.infer_inline_function(&params, &body, expected, None, expr.span());
         }
         if self.is_generic_value(expr) || self.is_generic_call(expr) {
@@ -3046,17 +3157,16 @@ impl Checker<'_> {
                     expr.span(),
                 )
             }
-            Some("+" | "-" | "*" | "/" | "%" | "**")
-                if self.inferring_callable_argument || self.current_generic.is_some() =>
+            Some("+" | "-")
+                if (self.inferring_callable_argument || self.current_generic.is_some())
+                    && values.len() == 3
+                    && matches!(&values[2], SExpr::Number { value, .. } if value.is_finite()) =>
             {
+                // Adding or subtracting a finite literal from a proven
+                // number cannot introduce NaN. Other arithmetic needs its
+                // own proof, such as a nonzero divisor.
                 let number = TypeTerm::Builtin(BuiltinDtsType::Number);
-                if values.len() < 2 {
-                    return None;
-                }
-                let mut proved = true;
-                for value in values.iter().skip(1) {
-                    proved &= self.infer_expr(value, Some(&number)).is_some();
-                }
+                let proved = self.infer_expr(&values[1], Some(&number)).is_some();
                 proved
                     .then(|| self.check_expected(number, expected, expr.span()))
                     .flatten()
@@ -4842,6 +4952,54 @@ mod tests {
         let wrong_body =
             RESULT_HELPERS.replace("(Result:Err (convert problem))", "(Result:Err problem)");
         analyze(&wrong_body).expect_err("rigid error conversion cannot be omitted");
+    }
+
+    #[test]
+    fn higher_order_callback_conflicts_report_slot_and_origins() {
+        for (source, slot, first, second) in [
+            (
+                "(bind (:Result :number :string) r (Result:Err \"bad\")) (bind (:Result :string :string) out (map-result r (fn (:string x) x)))",
+                "A",
+                ":number",
+                ":string",
+            ),
+            (
+                "(bind (:Result :number :number) r (Result:Ok 1)) (map-error r (fn (:boolean x) \"bad\"))",
+                "E",
+                ":number",
+                ":boolean",
+            ),
+            (
+                "(bind (:Result :number :string) r (Result:Ok 1)) (bind :string out (fold-result r (fn (:number x) \"ok\") (fn (:string e) 42)))",
+                "R",
+                ":string",
+                ":number",
+            ),
+        ] {
+            let error = analyze(&format!("{RESULT_HELPERS} {source}"))
+                .expect_err("callback conflict")
+                .to_string();
+            assert!(
+                error.contains(&format!("type parameter `{slot}`"))
+                    && error.contains("argument")
+                    && error.contains(first)
+                    && error.contains(second),
+                "{error}"
+            );
+        }
+    }
+
+    #[test]
+    fn higher_order_callback_arithmetic_requires_non_nan_evidence() {
+        let source = "(bind (:Result :number :string) r (Result:Ok 1))";
+        analyze(&format!(
+            "{RESULT_HELPERS} {source} (bind (:Result :number :string) out (map-result r (fn (:number n) (+ n 1))))"
+        )).expect("adding a finite literal to a proven number");
+        for expression in ["(/ 0 0)", "(* 0 (/ 1 0))", "(+ (/ 0 0) 1)"] {
+            analyze(&format!(
+                "{RESULT_HELPERS} {source} (bind (:Result :number :string) out (map-result r (fn (:number n) {expression})))"
+            )).expect_err("unproved arithmetic cannot establish a numeric callback result");
+        }
     }
 
     #[test]

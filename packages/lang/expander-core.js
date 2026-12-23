@@ -4150,7 +4150,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (threaded) return inferExpression(threaded, expected, env, allowPartial);
     const direct = inferConstructor(node, expected, env, allowPartial);
     if (direct) return direct;
-    const monomorphic = inferMonomorphicSubject(node, env);
+    const monomorphic = checkingCallback ? inferMonomorphicSubject(node, env) : null;
     if (monomorphic) {
       if (expected && !sameFact(monomorphic, expected)) {
         parametricError("construction", "monomorphic constructor does not match the expected type");
@@ -4178,19 +4178,19 @@ function checkParametricConstruction(forms, parametricTypes) {
         inputs.push(input);
         local.set(name.value, input);
       }
-      if (expected && (!Array.isArray(expected.inputs) || expected.inputs.length !== inputs.length ||
-          inputs.some((input, index) => !sameFact(input, expected.inputs[index])))) {
-        parametricError("application", "callback input does not match its function type");
+      if (expected && !Array.isArray(expected.inputs)) {
+        parametricError("application", "callback requires a function type");
       }
       let result;
       checkingCallback++;
       try {
-        result = inferExpression(node.values[2], expected?.result ?? null, local, true);
+        const resultContext = expected?.result?.args ? expected.result : null;
+        result = inferExpression(node.values[2], resultContext, local, true);
       } finally {
         checkingCallback--;
       }
       if (result === abruptFact) return { inputs, result: expected?.result ?? null };
-      if (!result || result === abruptFact || expected && !sameFact(result, expected.result)) {
+      if (!result || result === abruptFact) {
         parametricError("application", "callback result has no matching type");
       }
       return { inputs, result };
@@ -4208,9 +4208,10 @@ function checkParametricConstruction(forms, parametricTypes) {
       return localCallable.result;
     }
     if (headNode.binding !== "ref" && !env.has(head) && !shadowedNames.has(head) && !declaredNames.has(head)) {
-      if (["+", "-", "*", "/", "%"].includes(head)) {
+      if (checkingCallback && ["+", "-"].includes(head)) {
         const args = node.values.slice(1);
-        if (args.length < 2 || args.some((arg) => inferExpression(arg, null, env, true) !== "number")) {
+        if (args.length !== 2 || args[1]?.type !== "number" || !Number.isFinite(Number(args[1].value)) ||
+            inferExpression(args[0], null, env, true) !== "number") {
           return null;
         }
         return "number";
@@ -4272,11 +4273,11 @@ function checkParametricConstruction(forms, parametricTypes) {
     }
     if ((head === "if" || head === "?") && node.values.length >= 4) {
       const condition = node.values[1];
-      if (rigidFunction) {
+      if (rigidFunction || checkingCallback) {
         inferExpression(condition, null, env, true);
         invalidateAfterArgument(condition, env, null, true);
       }
-      if (!rigidFunction && condition?.type === "atom" && ["true", "false"].includes(condition.value)) {
+      if (!rigidFunction && !checkingCallback && condition?.type === "atom" && ["true", "false"].includes(condition.value)) {
         return inferExpression(node.values[condition.value === "true" ? 2 : 3], expected, env, allowPartial, callbackPosition);
       }
       const captured = expected?.owner && guardedReconstructionPayload(node, expected);
@@ -4306,7 +4307,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           exhaustive = true;
           break;
         }
-        if (!rigidFunction && test?.type === "atom" && ["true", "false"].includes(test.value)) {
+        if (!rigidFunction && !checkingCallback && test?.type === "atom" && ["true", "false"].includes(test.value)) {
           if (test.value === "true") {
             branches.push(inferExpression(result, expected, copyFactEnv(conditionEnv), true, callbackPosition));
             exhaustive = true;
@@ -4314,7 +4315,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           }
           continue;
         }
-        if (rigidFunction) {
+        if (rigidFunction || checkingCallback) {
           inferExpression(test, null, conditionEnv, true);
           invalidateAfterArgument(test, conditionEnv, null, true);
         }
@@ -4343,9 +4344,16 @@ function checkParametricConstruction(forms, parametricTypes) {
         }
         if (isLocalBind(form, localEnv)) {
           for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
-            const { nameNode, valueNode: initializer, typeKw } = binding;
-            const fact = checkTypedArmBinding(typeKw, initializer, localEnv, true) ??
+            const { nameNode, valueNode: initializer, typeKw, applied } = binding;
+            const fact = applied ? inferExpression(initializer, applied, localEnv, true) :
+              checkTypedArmBinding(typeKw, initializer, localEnv, true) ??
               inferExpression(initializer, null, localEnv, true);
+            if (applied) {
+              if (!sameFact(fact, applied) || !isCompleteFact(fact)) {
+                parametricError("construction", "nested typed bind has no matching constructor instance");
+              }
+              loweredAnnotations.add(form.values[1]);
+            }
             const sourceUnproved = initializer?.type === "atom" &&
               unprovedBindings.get(localEnv)?.has(initializer.value);
             const payload = isArmPayload(initializer, localEnv);
@@ -5293,6 +5301,33 @@ function checkParametricConstruction(forms, parametricTypes) {
     const threaded = expandCheckedThread(node, env);
     if (threaded) {
       checkValueTree(threaded, env);
+      return;
+    }
+    if (isLocalDo(node, env)) {
+      const local = copyFactEnv(env);
+      for (const form of node.values.slice(1)) {
+        if (isLocalBind(form, local)) {
+          for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
+            const { nameNode, valueNode, applied } = binding;
+            const fact = inferExpression(valueNode, applied ?? null, local, true);
+            if (applied) {
+              if (!sameFact(fact, applied) || !isCompleteFact(fact)) {
+                parametricError("construction", "nested typed bind has no matching constructor instance");
+              }
+              loweredAnnotations.add(form.values[1]);
+            } else {
+              checkValueTree(valueNode, local);
+            }
+            invalidateAfterArgument(valueNode, local, null, true);
+            for (const site of bindingNamesInPattern(nameNode)) {
+              local.set(site.name, nameNode?.type === "atom" ? fact : null);
+            }
+          }
+        } else {
+          checkValueTree(form, local);
+          invalidateAfterArgument(form, local, null, true);
+        }
+      }
       return;
     }
     if (formName === "let" && node.values[1]?.type === "list" && !env.has("let")) {
