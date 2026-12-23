@@ -76,6 +76,7 @@ pub(super) fn check(
         current_generic: None,
         inferring_callable_argument: false,
         expected_origin: None,
+        callback_result_origin: None,
         primitive_signatures: std::collections::HashMap::new(),
         unvalidated_call_targets: std::collections::HashSet::new(),
         captured_payload_names: captured_payload_names(forms),
@@ -187,6 +188,7 @@ struct Checker<'a> {
     current_generic: Option<String>,
     inferring_callable_argument: bool,
     expected_origin: Option<Span>,
+    callback_result_origin: Option<CallbackResultOrigin>,
     primitive_signatures: std::collections::HashMap<String, Vec<TypeTerm>>,
     unvalidated_call_targets: std::collections::HashSet<String>,
     captured_payload_names: std::collections::HashSet<String>,
@@ -197,6 +199,13 @@ struct Checker<'a> {
 struct CallableSignature {
     arguments: Vec<Option<TypeTerm>>,
     returns: Option<TypeTerm>,
+}
+
+#[derive(Clone)]
+struct CallbackResultOrigin {
+    argument: usize,
+    spans: Vec<Span>,
+    slots: Vec<(String, TypeTerm, String, Span)>,
 }
 
 #[derive(Clone)]
@@ -2552,6 +2561,94 @@ impl Checker<'_> {
         ))
     }
 
+    fn callback_result_origin(
+        &self,
+        name: &str,
+        result: &TypeTerm,
+        substitutions: &[Option<TypeTerm>],
+        origins: &[Option<(String, Span)>],
+        argument: usize,
+        body: &[SExpr],
+    ) -> Option<CallbackResultOrigin> {
+        let slots = self
+            .generic_functions
+            .get(name)?
+            .iter()
+            .enumerate()
+            .filter_map(|(slot, parameter)| {
+                let rigid = TypeTerm::CallableParameter {
+                    owner: name.to_owned(),
+                    slot,
+                };
+                if !term_contains(result, &rigid) {
+                    return None;
+                }
+                let term = substitutions.get(slot)?.as_ref()?.clone();
+                let (origin, span) = origins.get(slot)?.as_ref()?;
+                Some((parameter.clone(), term, origin.clone(), *span))
+            })
+            .collect::<Vec<_>>();
+        if slots.is_empty() {
+            return None;
+        }
+        let mut spans = Vec::new();
+        if let Some(last) = body.last() {
+            self.callback_result_spans(last, &mut spans);
+        }
+        Some(CallbackResultOrigin {
+            argument,
+            spans,
+            slots,
+        })
+    }
+
+    // Only result positions can explain a callback result conflict. Do not
+    // attach these origins to errors in arguments of arbitrary operations.
+    fn callback_result_spans(&self, expression: &SExpr, spans: &mut Vec<Span>) {
+        spans.push(expression.span());
+        let Some(values) = expression.as_list() else {
+            return;
+        };
+        if self.is_generic_call(expression) {
+            for field in values.iter().skip(1) {
+                self.callback_result_spans(field, spans);
+            }
+            return;
+        }
+        match values.first().and_then(SExpr::as_form_head) {
+            Some("do" | "return") => {
+                if let Some(last) = values.last() {
+                    self.callback_result_spans(last, spans);
+                }
+            }
+            Some("if" | "?") => {
+                for branch in values.iter().skip(2).take(2) {
+                    self.callback_result_spans(branch, spans);
+                }
+            }
+            Some("cond") => {
+                for branch in values
+                    .iter()
+                    .skip(1)
+                    .filter_map(SExpr::as_list)
+                    .filter_map(|clause| clause.get(1))
+                {
+                    self.callback_result_spans(branch, spans);
+                }
+            }
+            Some("match") => {
+                if let Some(SurfaceForm::Match { clauses, .. }) =
+                    crate::classifier::classify_nested_statement(expression)
+                {
+                    for branch in clauses.iter().filter_map(|clause| clause.body.last()) {
+                        self.callback_result_spans(branch, spans);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn infer_generic_call(
         &mut self,
         name: &str,
@@ -2737,13 +2834,25 @@ impl Checker<'_> {
                 if let Some(SurfaceForm::Fn { params, body, .. }) =
                     crate::classifier::classify_nested_statement(actual)
                 {
-                    self.infer_inline_function(
+                    let origin = self.callback_result_origin(
+                        name,
+                        result,
+                        &substitutions,
+                        &origins,
+                        index,
+                        &body,
+                    );
+                    let previous_origin =
+                        std::mem::replace(&mut self.callback_result_origin, origin);
+                    let inferred = self.infer_inline_function(
                         &params,
                         &body,
                         context.as_ref(),
                         callback_result.as_ref(),
                         actual.span(),
-                    )
+                    );
+                    self.callback_result_origin = previous_origin;
+                    inferred
                 } else if let Some(callback_name) = actual
                     .as_atom()
                     .filter(|_| actual.name_res() == NameRes::BindingRef)
@@ -4221,6 +4330,31 @@ impl Checker<'_> {
         } else {
             "constructor payload type"
         };
+        let origin_note = self.callback_result_origin.as_ref().and_then(|context| {
+            if !context.spans.contains(&span) {
+                return None;
+            }
+            let notes = context
+                .slots
+                .iter()
+                .filter(|(_, term, _, _)| term_contains(expected, term))
+                .map(|(slot, term, origin, origin_span)| {
+                    format!(
+                        "`{slot}` is {} from {origin} at {}:{}",
+                        self.term_name(term),
+                        origin_span.start.line,
+                        origin_span.start.column
+                    )
+                })
+                .collect::<Vec<_>>();
+            (!notes.is_empty()).then(|| {
+                format!(
+                    "callback argument {} result depends on {}",
+                    context.argument + 1,
+                    notes.join("; ")
+                )
+            })
+        });
         self.diagnostics.push(diagnostic(
             format!(
                 "{label} {} does not match expected {}",
@@ -4228,7 +4362,7 @@ impl Checker<'_> {
                 self.term_name(expected)
             ),
             span,
-            None,
+            origin_note,
         ));
         None
     }
@@ -5205,6 +5339,45 @@ mod tests {
                 "{error}"
             );
         }
+    }
+
+    #[test]
+    fn higher_order_computed_callback_results_report_origins() {
+        for source in [
+            "(func (via A B) :args (:A x (:function (:A) :B) f) :returns :B :body (f x)) (bind :string out (via 4 (fn (:number n) (+ n 1))))",
+            "(func (via A B) :args ((:function (:A) :B) f :A x) :returns :B :body (f x)) (bind :string out (via (fn (:number n) (+ n 1)) 4))",
+            "(func (via A B) :args (:A x (:function (:A) :B) f) :returns :B :body (f x)) (bind :number out (via 4 (fn (:number n) (String n))))",
+        ] {
+            let error = analyze(source)
+                .expect_err("computed callback result conflicts")
+                .to_string();
+            assert!(
+                error.contains("callback argument")
+                    && error.contains("`B`")
+                    && error.contains("result context")
+                    && error.contains(":number")
+                    && error.contains(":string"),
+                "{error}"
+            );
+        }
+        let unrelated = analyze(
+            "(func (via A B) :args (:A x (:function (:A) :B) f) :returns :B :body (f x)) (bind :number out (via 4 (fn (:number n) (+ \"bad\" 1))))"
+        ).expect_err("invalid arithmetic operand").to_string();
+        assert!(
+            !unrelated.contains("callback argument 2 result depends"),
+            "{unrelated}"
+        );
+        let nested = analyze(&format!(
+            "{RESULT_HELPERS} (bind (:Result :number :string) r (Result:Ok 1)) (and-then-result r (fn (:number n) (Result:Err 9)))"
+        )).expect_err("callback cannot change the error slot").to_string();
+        assert!(
+            nested.contains("callback argument 2 result depends")
+                && nested.contains("`E`")
+                && nested.contains("argument 1")
+                && nested.contains(":string")
+                && nested.contains(":number"),
+            "{nested}"
+        );
     }
 
     #[test]
