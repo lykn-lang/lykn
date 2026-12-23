@@ -805,3 +805,128 @@ Deno.test("a shadowed match call keeps ordinary function semantics", async () =>
       ((Option:Some amount) (bind :string text amount))
       (Option:None "empty"))`, "typed bind ':string' found 'number'");
 });
+
+Deno.test("selected typed bindings are checked in do prefixes and tails", async () => {
+  const direct = `${optionType}
+    (bind (:Option :number) reading (Option:Some 0))
+    (console:log (match reading
+      ((Option:Some grams) BODY)
+      (Option:None "none")))`;
+  const composed = `${resultType} ${optionType}
+    (bind (:Result (:Option :number) :string) reading (Result:Ok (Option:Some 0)))
+    (console:log (match reading
+      ((Result:Ok (Option:Some grams)) BODY)
+      ((Result:Ok Option:None) "none")
+      ((Result:Err error) error)))`;
+  const profiles = [
+    { strict: true },
+    { strict: true, adtProducerProfile: "frozen-outer-v2", adtProducerOwner: "Option" },
+  ];
+  for (const compile of [lykn, compileLykn]) {
+    for (const options of profiles) {
+      for (const source of [direct, composed]) {
+        for (const body of [
+          "(bind :string wrong grams)",
+          "(do (bind :string wrong grams) wrong)",
+          "(do (bind alias grams) (bind :string wrong alias) wrong)",
+          "(do (bind :number good grams :string wrong good) wrong)",
+          "(do (do (bind :string wrong grams) wrong) 0)",
+          '(do (do (bind :string wrong grams) (throw (new Error "stop"))) 0)',
+        ]) {
+          assertThrows(() => compile(source.replace("BODY", body), options), Error,
+            "typed bind ':string' found 'number'");
+        }
+        for (const body of [
+          "(do (bind :number good grams) good)",
+          "(do (bind alias grams) (bind :number good alias) good)",
+          '(do (bind grams "shadow") (bind :string good grams) good)',
+          "(do (do (bind :number good grams) good))",
+          "(do (bind :number good grams :number alias good) alias)",
+        ]) {
+          const expected = body.includes("shadow") ? "shadow\n" : "0\n";
+          assertEquals(await execute(compile, source.replace("BODY", body), options), expected);
+        }
+      }
+    }
+  }
+});
+
+Deno.test("selected do prefixes preserve effects and abrupt completion", async () => {
+  const source = `${optionType}
+    (bind (:Option :number) reading (Option:Some 0))
+    (console:log (match reading
+      ((Option:Some grams) (do PREFIX (bind :number good grams) good))
+      (Option:None -1)))`;
+  const profiles = [
+    { strict: true },
+    { strict: true, adtProducerProfile: "frozen-outer-v2", adtProducerOwner: "Option" },
+  ];
+  for (const compile of [lykn, compileLykn]) {
+    for (const options of profiles) {
+      assertEquals(await execute(compile, source.replace("PREFIX", '(console:log "before")'), options),
+        "before\n0\n");
+      await assertRejects(() => execute(compile,
+        source.replace("PREFIX", '(throw (new Error "stop"))'), options), Error, "stop");
+      const shadowed = `${optionType}
+        (bind (:Option :number) reading (Option:Some 0))
+        (console:log (match reading
+          ((Option:Some grams)
+            (do (bind bind (fn (:any annotation :any name :any value) value))
+                (bind :string grams grams)
+                grams))
+          (Option:None -1)))`;
+      assertEquals(await execute(compile, shadowed, options), "0\n");
+    }
+  }
+});
+
+Deno.test("nested do bindings do not escape their scope", async () => {
+  const source = `(type (Pair T) (Both :T left :string right))
+    (bind (:Pair :number) reading (Pair:Both 0 "shadow"))
+    (console:log (match reading
+      ((Pair:Both grams reason) (do (do (bind grams reason) grams)
+        (bind :number good grams) good))
+      (_ "none")))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const options of [
+      { strict: true },
+      { strict: true, adtProducerProfile: "frozen-outer-v2", adtProducerOwner: "Pair" },
+    ]) {
+      assertEquals(await execute(compile, source, options), "0\n");
+      assertThrows(() => compile(source.replace(":number good grams", ":string good grams"), options),
+        Error, "typed bind ':string' found 'number'");
+    }
+  }
+});
+
+Deno.test("host writes before reconstruction retain conservative invalidation", async () => {
+  const source = `(type Choice Good Bad) ${optionType} ${resultType}
+    (func show-grams :args (:number grams) :returns :string :body (template grams " g"))
+    (bind host (obj :grams 0))
+    (bind captured host:grams)
+    (bind (:Option :number) reading
+      (if (and (= (js:typeof captured) "number") (= captured captured))
+        (Option:Some captured) Option:None))
+    EARLY
+    (bind choice Choice:Good)
+    (bind (:Result (:Option :number) :string) reply
+      (match choice (Choice:Good (Result:Ok reading))
+        (Choice:Bad (Result:Err "unavailable"))))
+    (console:log (match reply
+      ((Result:Ok (Option:Some grams)) (do (bind :number good grams) (show-grams good)))
+      ((Result:Ok Option:None) "none")
+      ((Result:Err reason) reason)))
+    LATE`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const options of [
+      { strict: true },
+      { strict: true, adtProducerProfile: "frozen-outer-v2", adtProducerOwner: "Option" },
+      { strict: true, adtProducerProfile: "frozen-outer-v2", adtProducerOwner: "Result" },
+    ]) {
+      const write = '(set! host:grams "later")';
+      assertThrows(() => compile(source.replace("EARLY", write).replace("LATE", ""), options), Error);
+      assertEquals(await execute(compile,
+        source.replace("EARLY", "").replace("LATE", write), options), "0 g\n");
+    }
+  }
+});
