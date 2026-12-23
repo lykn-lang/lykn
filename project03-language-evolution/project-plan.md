@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.111"
+version: "1.112"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -10,10 +10,10 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 
 # Language evolution
 
-[Arc14 acceptance is held](arc14-applied-adt-matching/acceptance-review.md).
-The three L3 slices reached `release/0.6.x` at `5b895dcd` and Book main
-at `9c769baf`. Public and browser compilation still miss a selected
-payload type mismatch before the last expression in `do`.
+[Arc14 delivered L3 privately](arc14-applied-adt-matching/closing-report.md).
+The three slices reached `release/0.6.x` at `5b895dcd` and Book main at
+`9c769baf`. The verified task tip `64b8b2e8` adds selected-field checks
+inside `do` and synchronizes the embedded compiler. Promotion is pending.
 
 [L1 and L2 shipped together](arc13-local-parametric-construction/artifacts/promotion-receipt.md)
 on `release/0.6.x` at compiler `c11e41bf` and Book `60da4c0`.
@@ -22,7 +22,8 @@ The [packaged-size follow-up](artifacts/browser-packaged-size-backlog.md) is que
 
 [Arc12](arc12-lexical-type-parameters/closing-report.md) establishes PA-01.
 [Arc13](arc13-local-parametric-construction/closing-report.md) establishes
-the local construction scope of PA-02 and PA-05. Applied matching is open.
+the local construction scope of PA-02 and PA-05. Arc14 covers local
+applied matching within the recorded proof limits.
 
 ## Parametric types · accepted intake · 2026-12-20
 
@@ -1387,6 +1388,7 @@ implementation definition of done is not established by this migration.
 
 ## Version history
 
+- 2026-12-22 v1.112 — Record private L3 acceptance and pending promotion.
 - 2026-12-22 v1.111 — Record L3 Book publication and the Arc14 acceptance hold.
 - 2026-12-21 v1.110 — Record joint L1/L2 promotion and the verified Book deployment.
 - 2026-12-21 v1.109 — Record the verified L2 compiler and Book, stage replay, and browser headroom.

@@ -10,9 +10,10 @@ delivered L0a and L0b on `release/0.6.x` at `ee48ef22`.
 delivered local declarations and construction at `c11e41bf`, with the
 temporary 96 KiB browser cap. Arc04, Arc06 and Arc10 retain their acceptance.
 
-**2026-12-22.** [L3 review](../arc14-applied-adt-matching/acceptance-review.md)
-holds PA-03 and full PA-04 parity on a typed prefix in a selected arm.
-The compiler and Book are integrated. Keep L3-dependent acceptance open.
+**2026-12-22.** [Private L3 acceptance](../arc14-applied-adt-matching/closing-report.md)
+at `64b8b2e8` clears the [initial hold](../arc14-applied-adt-matching/acceptance-review.md).
+The published Book remains at `9c769baf`. Use the verified task pin for
+local composition until the corrections reach the release branch.
 
 ## Start with the two ways an old compiler can mislead us
 

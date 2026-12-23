@@ -22,6 +22,10 @@ separately in consumer tests. Selecting the otherwise unused owner
 retained 751 extra minified bytes. Keep consumer size and compiler
 gzip measurements separate.
 
+**Arc14 private close, 2026-12-22.** The [corrected compiler](../arc14-applied-adt-matching/artifacts/typed-prefix/README.md)
+measured 104,375 gzip bytes, 326 above the first arc review. The approved
+temporary 108 KiB cap leaves 6,217 bytes. No threshold change.
+
 First, test one static boundary for the private inspection methods
 that esbuild retains in the browser. Keep the live graph and identity
 probes. If that is insufficient, re-audit shared nominal and export

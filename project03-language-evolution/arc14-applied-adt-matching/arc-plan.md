@@ -1,12 +1,17 @@
 ---
 project: project03-language-evolution
 arc: arc14-applied-adt-matching
-status: active
-version: "1.6"
+status: closed
+version: "1.8"
 planned-release: null
 ---
 
 # L3 · matching on applied ADTs
+
+**Private close · December 22, 2026.** [Arc14 delivered L3](closing-report.md)
+at compiler `64b8b2e8` and published Book `9c769baf`. The two acceptance
+corrections remain on the task branch pending release integration.
+The following records preserve the order of decisions and the initial hold.
 
 Operator approved the scope and F1-first sequence on 2026-12-21.
 The [F1 producer handoff](../arc15-frozen-outer-adt-producers/slice03-applied-producers/artifacts/l3-handoff.md)
@@ -49,6 +54,17 @@ The [acceptance review](acceptance-review.md) holds L3 on a missed
 typed binding in Public and browser compilation. The
 [repair brief](artifacts/acceptance/repair.md) preserves the re-entry
 conditions. All three slice receipts remain intact.
+
+## Authorized re-entry · typed prefixes
+
+On December 22 the Operator approved the [repair](artifacts/acceptance/repair.md)
+and independent revalidation, followed by arc acceptance review if green.
+Autonomous Mode ends at Arc14. OpenAI Luna 6 High CC implements on
+`codex/p03-a14-do-prefix` at `.worktrees/p03-a14-do` from `5b895dcd`.
+OpenAI Sol 6.1 High CDC independently checks the exact candidate.
+The coordinator owns integration evidence, Book replay, the ledger and
+arc disposition. Keep local commits only and preserve the earlier hold.
+See [assignment](cc-prompt-iteration01.md).
 
 ## Capability
 
@@ -217,3 +233,6 @@ and inspect the rendered lesson and its links in the in-app browser.
   was unavailable. The slice sequence and proof contract are unchanged.
 - 1.6 · 2026-12-22. Verified Book deployment. Held arc acceptance on
   typed bindings before the final expression of `do` in selected arms.
+- 1.7 · 2026-12-22. Authorized the bounded PA-03 repair and PA-04 replay.
+- 1.8 · 2026-12-22. Closed the local proof envelope after the typed-prefix
+  and embedded compiler corrections. The previous publisher pins stand.

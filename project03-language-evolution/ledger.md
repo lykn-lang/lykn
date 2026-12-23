@@ -1,5 +1,12 @@
 # project03-language-evolution ledger
 
+2026-12-22. [Arc14 private close](arc14-applied-adt-matching/closing-report.md)
+accepts L3 at task compiler `64b8b2e8` and published Book `9c769baf`.
+[Independent re-entry](arc14-applied-adt-matching/cdc-verification.md)
+cleared the selected-field and composition holds. Release `5b895dcd`
+still needs the two local corrections. Project11 consumer acceptance
+and further compiler stages remain separate.
+
 2026-12-22. [Arc14 review](arc14-applied-adt-matching/acceptance-review.md)
 holds PA-03 typed fields and PA-04 parity. Slice 03 reached compiler
 `5b895dcd` and [published Book](arc14-applied-adt-matching/artifacts/acceptance/publication.md)

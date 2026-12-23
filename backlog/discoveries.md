@@ -2858,3 +2858,22 @@ predates the match-result change, on both `36da0b14` and `5b895dcd`.
 - **Disposition** · test monomorphic conditional producers with and
   without a generic family in native, strict Public and browser before
   changing the applied construction checker.
+
+### `D-2612-BTAL` — a bare declaration ends an expression match arm
+
+In a match used as a call argument, end the selected arm with
+`(bind :number good grams)`. Native prints `undefined` and strict
+Public emits `return const good = grams;;`, which fails to parse.
+Both the monomorphic and generic versions reproduce on `5b895dcd`
+and `9c5e45cf`. The working value-producing form is
+`(do (bind :number good grams) good)`.
+
+- **How found** · Arc14 typed-prefix regression tests, December 22, 2026.
+- **Kind / status** · inherited expression lowering defect, open.
+- **Evidence** · [before and after](../project03-language-evolution/arc14-applied-adt-matching/artifacts/typed-prefix/first-pass.tar.gz)
+  under `before/` and `first/after/`. See `mono-tail.lykn`, `valid-tail.lykn`,
+  their emitted modules and `*-runtime.log`.
+- **Disposition** · settle the statement-only arm result across native,
+  Public and browser lowering. Test valid JS or a deliberate diagnostic,
+  including grouped declarations. Preserve the static error for an
+  incompatible selected payload regardless of binding position.

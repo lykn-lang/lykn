@@ -1,5 +1,22 @@
 # Arc14 · independent verification · December 22, 2026
 
+## Re-entry at 64b8b2e8
+
+**Private acceptance.** [Fresh independent verification](artifacts/typed-prefix/independent/README.md)
+supersedes the initial PA-03 and PA-04 hold. The reviewer ran 39 sources
+under both profiles with 390/390 checks on build and 390/390 on dist,
+plus 78/78 classic observations. Each stage includes 200 compile
+rejections, 38 successful check-only cases, 136 ordinary executions and
+16 expected abrupt completions. All 152 generated file pairs matched.
+
+The [coordinator's packet](artifacts/typed-prefix/README.md) retains
+the before/after grid, the cold-cache failure and correction, complete
+gates, size, ABI, Book and guide checks. The [closing report](closing-report.md)
+records the three delivered increments and [final ledger](ledger.md).
+Integration of the corrections is separate.
+
+## Initial review at 5b895dcd
+
 **Decision: hold L3.** The [independent review](artifacts/acceptance/independent/README.md)
 found a concrete missed static check. The [acceptance review](acceptance-review.md)
 maps all six claims. The scoped slice decisions are preserved in
