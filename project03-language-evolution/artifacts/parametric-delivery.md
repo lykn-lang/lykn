@@ -3,7 +3,7 @@
 2026-12-23. [LI-01 and M1 reader promotion](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
 passed at compiler `9829360d` and Book `4f85bf6`.
 [M1 S03 producer verification](../arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed all six hosted jobs](../arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](../arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`.
-Project11 received M1 as evidence for PG-03 and PG-06. Both rows remain open for the wider compatibility rehearsal. [M2](../arc18-imported-helper-evidence/closing-report.md) passed privately on compiler `6f2774dd` and Book `d305b49`. PG-07 retains the M3 compatibility rehearsal.
+Project11 received M1 as evidence for PG-03 and PG-06. Both rows remain open for the current graph rehearsal. [M2](../arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../arc19-module-compatibility/arc-plan.md) tests one rebuilt pre-release graph.
 
 2026-12-23. [M1 readers](../arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
 [S03](../arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
@@ -73,16 +73,17 @@ on applicable paths without treating them as already delivered.
 | [Arc06 LI-01](../arc06-adt-modules-and-library-integration/ledger.md) | Arc04 owner/export contracts and the actual accepted naming inputs | Independently implement and verify the original exact v1 graph with real loaders and factories. Chapter 16 follows a renamed case through a barrel. Can proceed beside local work. |
 | M1 · v2 interface | LI-01, L3, C2 for complete signatures | PG-03/06. Validate exact mixed graphs, binder scope, substitution, identity and real output provenance without running modules. Reject stale, unsupported or inconsistent required inputs. Chapter 16 compares two installations and one re-export. |
 | M2 · helper proof | M1 and C2 | PG-07. Bind every normal exit to the actual producing function and mode. Prove family separately from instantiation and field facts. Compare direct, verified and declaration-only producers in Chapters 10, 14 and 16. |
-| M3 · compatibility rehearsal | F1, M1, M2 | PG-03/04/06/07. Run staged old/new clients, raw JS, strict TS, package selection and measured release gates. Chapter 14 migrates a writer, Chapter 16 explains the version diagnostic, Chapter 33 describes measured build consequences. |
+| M3 · current graph rehearsal | F1, M1, M2 | PG-03/04/06/07. Rebuild current consumers together. Compare writable and frozen output, direct and transitive stale inputs, actual JS, strict TS, real library use and costs. Teach the current contract in Chapters 14, 16 and 33. |
 
-M3 must demonstrate rejection before evaluation on unsupported managed
-paths, including transitive dependencies. If historical installers cannot
-enforce this, isolate publication by a separately selected incompatible
-package line and prove the actual supported installation paths. Hold
-activation if the protection cannot be demonstrated. Explicit release
-selection, migration window, distribution and rollback are later decisions.
-Roll back the producer and its dependent graph together. Never relabel a
-cached artifact. Retain LI-02–06 separately.
+**December 23 clarification.** The Operator identified no deployed
+consumer base requiring backward compatibility. Rebuild all in-progress
+libraries together before 0.6.0. No 0.5 support target, historical
+installer work, dual distribution or migration window. The original
+compatibility proposal remains in the history at b66fa336. Keep real
+current-graph checks for incorrect or stale required inputs before
+evaluation, including transitive edges. Never relabel cached outputs.
+Rebuild dependencies and consumers as a unit. Default activation and
+distribution remain separate. Retain LI-02–06 separately.
 
 ## Library and language consumers
 
@@ -111,7 +112,7 @@ actual runtime behavior. Record unavailable modes explicitly. Require
 reader, formatter, macro, kernel, browser, embedded and package regression
 checks where affected. Preserve no-Node builds. Compare one and many
 instantiations, allocation and throughput, emitted bytes, used and unused
-bundles, effects and the existing 90 KiB browser gate on actual candidates.
+bundles, effects and the current 112 KiB browser gate on actual candidates.
 No cost claims from manual freezing. Run the applicable real project checks,
 inspect HTML and EPUB, execute runnable examples, check failing examples
 against real diagnostics and review guide 00 and guides 03–06, 10, 15–16

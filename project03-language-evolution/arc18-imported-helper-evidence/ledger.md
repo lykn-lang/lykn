@@ -1,5 +1,7 @@
 # M2 composition
 
+[Promoted](promotion.md) after private acceptance on December 23, 2026.
+
 | Row | Evidence required | State |
 | --- | --- | --- |
 | MH-01 | Every admitted normal exit and call premise proved on actual current builds. Untrusted annotations and stale products grant nothing | [Accepted privately](closing-report.md) |

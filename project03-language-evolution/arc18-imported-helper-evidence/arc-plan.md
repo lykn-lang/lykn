@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc18-imported-helper-evidence
 status: complete
-version: "1.0"
+version: "1.1"
 planned-release: null
 ---
 
@@ -14,6 +14,8 @@ imported helper. Establish its owner, then separately establish its
 arguments and usable field facts. Preserve the distinction from a
 declaration-only foreign value. See the [delivery contract](../artifacts/parametric-delivery.md)
 and [Project11 closure rules](../../project11-adt-research/artifacts/exhaustiveness-contract.md).
+
+[Subsequent authorized promotion](promotion.md) passed compiler CI and Book deployment.
 
 ## Assignment
 
@@ -44,6 +46,8 @@ new ABI or standard library work. Retain the ordinary 112 KiB hard cap.
 [Composition ledger](ledger.md) · [Private acceptance](closing-report.md)
 
 ## Version history
+
+- 2026-12-23 v1.1. Record promotion following separate authorization.
 
 - 2026-12-23 v1.0. Accept the private pair after independent review and replay.
 
