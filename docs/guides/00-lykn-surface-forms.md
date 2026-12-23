@@ -101,9 +101,22 @@ Type annotation with runtime enforcement (DD-24):
 (bind :number age 42)
 ```
 
-For literal values, the type is verified at compile time (no runtime
-cost). Type-incompatible literals are compile errors. For non-literal
-initializers, a runtime type check is emitted:
+Literal values are verified at compile time with no runtime cost.
+Type-incompatible literals are compile errors. A selected ADT field with
+a known type can also be checked at compile time, including inside `do`.
+Here `grams` is a number. Changing `(bind :number amount grams)` to
+`(bind :string amount grams)` is rejected at the use of `grams`.
+
+```lykn
+(type (Reading T) (Measured :T grams) Missing)
+(bind (:Reading :number) reading (Reading:Measured 0))
+(match reading
+  ((Reading:Measured grams) (do (bind :number amount grams) amount))
+  (Reading:Missing 0))
+```
+
+For non-literal initializers whose types are unknown, a runtime type check
+is emitted:
 
 ```lykn
 (bind :number result (compute-something))

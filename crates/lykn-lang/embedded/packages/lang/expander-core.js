@@ -3805,6 +3805,29 @@ function checkParametricConstruction(forms, parametricTypes) {
     return false;
   }
 
+  function isLocalBind(node, env) {
+    const head = node?.type === "list" ? node.values[0] : null;
+    return head?.type === "atom" && head.value === "bind" && head.binding !== "ref" &&
+      !env.has("bind") && !shadowedNames.has("bind") && !macroEnv.has("bind");
+  }
+
+  function isLocalDo(node, env) {
+    const head = node?.type === "list" ? node.values[0] : null;
+    return head?.type === "atom" && head.value === "do" && head.binding !== "ref" &&
+      !env.has("do") && !shadowedNames.has("do") && !macroEnv.has("do");
+  }
+
+  function checkTypedArmBinding(annotation, initializer, env, allowPartial) {
+    if (annotation?.type !== "keyword" ||
+        !["number", "string", "boolean"].includes(annotation.value) ||
+        !isArmPayload(initializer, env)) return null;
+    const actual = inferExpression(initializer, null, env, allowPartial);
+    if (actual !== annotation.value) {
+      parametricError("construction", `typed bind ':${annotation.value}' found '${actual ?? "unknown"}'`);
+    }
+    return actual;
+  }
+
   function inferExpression(node, expected = null, env = valueFacts, allowPartial = false) {
     if (expected === "any") {
       expected = null;
@@ -3855,16 +3878,9 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (head === "match" && headNode.binding !== "ref" && !shadowedNames.has("match") && !env.has("match")) {
       return inferAppliedMatch(node, expected, env, allowPartial);
     }
-    if (head === "bind" && node.values[1]?.type === "keyword" &&
-        ["number", "string", "boolean"].includes(node.values[1].value)) {
-      const initializer = node.values[3];
-      if (isArmPayload(initializer, env)) {
-        const actual = inferExpression(initializer, null, env, allowPartial);
-        if (actual !== node.values[1].value) {
-          parametricError("construction", `typed bind ':${node.values[1].value}' found '${actual ?? "unknown"}'`);
-        }
-        return actual;
-      }
+    if (isLocalBind(node, env)) {
+      const checked = checkTypedArmBinding(node.values[1], node.values[3], env, allowPartial);
+      if (checked !== null) return checked;
     }
     if ((head === "if" || head === "?") && node.values.length >= 4) {
       const condition = node.values[1];
@@ -3912,25 +3928,31 @@ function checkParametricConstruction(forms, parametricTypes) {
       if (normalBranches.some((fact) => fact === null)) parametricError("construction", "normal cond branches do not agree on one constructor instance");
       return mergeBranchFacts(normalBranches);
     }
-    if (head === "do" && node.values[0].binding !== "ref" &&
-        !shadowedNames.has("do") && !env.has("do")) {
+    if (isLocalDo(node, env)) {
       const localEnv = copyFactEnv(env);
       const payloadNames = new Set(armPayloadNames.get(env) ?? []);
       armPayloadNames.set(localEnv, payloadNames);
       for (const form of node.values.slice(1, -1)) {
+        if (isLocalDo(form, localEnv)) inferExpression(form, null, localEnv, true);
         if (isAbruptPrefix(form, localEnv)) return abruptFact;
-        if (form?.type === "list" && form.values[0]?.value === "bind" &&
-            form.values[1]?.type === "atom" && form.values.length === 3) {
-          const initializer = form.values[2];
-          const fact = inferExpression(initializer, null, localEnv, true);
-          localEnv.set(form.values[1].value, fact);
-          const sourceUnproved = initializer?.type === "atom" &&
-            unprovedBindings.get(localEnv)?.has(initializer.value);
-          markUnprovedBinding(localEnv, form.values[1].value, !fact && sourceUnproved);
-          if (isArmPayload(initializer, localEnv)) payloadNames.add(form.values[1].value);
-          invalidateAfterArgument(initializer, localEnv, env);
+        if (isLocalBind(form, localEnv)) {
+          for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
+            const { nameNode, valueNode: initializer, typeKw } = binding;
+            const fact = checkTypedArmBinding(typeKw, initializer, localEnv, true) ??
+              inferExpression(initializer, null, localEnv, true);
+            const sourceUnproved = initializer?.type === "atom" &&
+              unprovedBindings.get(localEnv)?.has(initializer.value);
+            const payload = isArmPayload(initializer, localEnv);
+            invalidateAfterArgument(initializer, localEnv, env, true);
+            for (const site of bindingNamesInPattern(nameNode)) {
+              localEnv.set(site.name, nameNode?.type === "atom" ? fact : null);
+              markUnprovedBinding(localEnv, site.name, nameNode?.type === "atom" && !fact && sourceUnproved);
+              if (payload && nameNode?.type === "atom") payloadNames.add(site.name);
+              else payloadNames.delete(site.name);
+            }
+          }
         } else {
-          invalidateAfterArgument(form, localEnv, env);
+          invalidateAfterArgument(form, localEnv, env, true);
         }
       }
       return inferExpression(node.values.at(-1), expected, localEnv, allowPartial);
@@ -4125,7 +4147,8 @@ function checkParametricConstruction(forms, parametricTypes) {
       : classifySurfaceForm("bind", normalized);
     if (classified.type === "Bind") {
       const typed = classified.args[0]?.type === "keyword";
-      return [{ nameNode: classified.args[typed ? 1 : 0], valueNode: classified.args[typed ? 2 : 1], applied: applied.get(classified.args[typed ? 1 : 0]) }];
+      return [{ nameNode: classified.args[typed ? 1 : 0], valueNode: classified.args[typed ? 2 : 1],
+        typeKw: typed ? classified.args[0] : null, applied: applied.get(classified.args[typed ? 1 : 0]) }];
     }
     return classified.bindings.map((binding) => ({ ...binding, applied: applied.get(binding.nameNode) }));
   }
@@ -4237,6 +4260,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       const bodies = clause.values.slice(bodyStart);
       let exits = false;
       for (const body of bodies.slice(0, -1)) {
+        if (isLocalDo(body, armEnv)) inferExpression(body, null, armEnv, true);
         if (isAbruptPrefix(body, armEnv)) {
           exits = true;
           break;
@@ -4393,7 +4417,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       memo.set(fact, next);
       return next;
     };
-    for (const facts of new Set([env, extraEnv, valueFacts])) {
+    for (const facts of factEnvironments(env, extraEnv)) {
       if (!(facts instanceof Map)) continue;
       for (const [name, fact] of facts) {
         const next = replace(fact);
@@ -4515,11 +4539,36 @@ function checkParametricConstruction(forms, parametricTypes) {
     return node.values.slice(1).some(hasMutation);
   }
 
+  function factEnvironments(env, extraEnv) {
+    return new Set([env, ...(Array.isArray(extraEnv) ? extraEnv : [extraEnv]), valueFacts]);
+  }
+
   function invalidateAfterArgument(node, env = valueFacts, extraEnv = null, preservePayloads = false) {
     if (node?.type !== "list" || node.values.length === 0) return;
     const head = node.values[0];
     if (head?.value === "quote" || head?.value === "quasiquote") return;
-    if (preservePayloads && head?.value === "bind" && node.values[1]?.type === "atom" && node.values[2]?.type === "atom") {
+    if (preservePayloads && isLocalDo(node, env)) {
+      const local = copyFactEnv(env);
+      armPayloadNames.set(local, new Set(armPayloadNames.get(env) ?? []));
+      const outer = [env, ...(Array.isArray(extraEnv) ? extraEnv : [extraEnv])];
+      for (const form of node.values.slice(1)) {
+        if (isLocalBind(form, local)) {
+          for (const { nameNode, valueNode } of classifyLocalBindings("bind", form.values.slice(1))) {
+            const fact = valueNode?.type === "atom" ? local.get(valueNode.value) ?? null : null;
+            const payload = isArmPayload(valueNode, local);
+            invalidateAfterArgument(valueNode, local, outer, true);
+            for (const site of bindingNamesInPattern(nameNode)) {
+              local.set(site.name, nameNode?.type === "atom" ? fact : null);
+              if (payload && nameNode?.type === "atom") armPayloadNames.get(local).add(site.name);
+              else armPayloadNames.get(local).delete(site.name);
+            }
+          }
+        } else invalidateAfterArgument(form, local, outer, true);
+      }
+      return;
+    }
+    if (preservePayloads && isLocalBind(node, env) && node.values[1]?.type === "atom" &&
+        node.values[2]?.type === "atom") {
       const source = node.values[2].value;
       if (env.has(source)) {
         env.set(node.values[1].value, env.get(source));
@@ -4573,7 +4622,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           if (fields?.size) factFieldDeps.set(next, fields);
           return next;
         };
-        for (const facts of new Set([env, extraEnv, valueFacts])) {
+        for (const facts of factEnvironments(env, extraEnv)) {
           if (!(facts instanceof Map)) continue;
           for (const [name, fact] of facts) {
             const next = degrade(fact);

@@ -70,9 +70,14 @@ Use this three-way check when writing or refactoring bindings:
    result outside the local group.
 
 Each initializer runs once from left to right. A later pair can use earlier
-pairs, but a binding is not visible in its own initializer. Typed entries are
-supported in grouped `bind` and `let`; single `bind` also supports typed and
-destructured declarations.
+pairs. Avoid reading a `bind` name in its own initializer when it shadows
+an outer name. The lexical declaration can raise a ReferenceError before
+initialization. Typed entries are supported in grouped `bind` and `let`;
+single `bind` also supports typed and destructured declarations.
+
+The [selected-field example](00-lykn-surface-forms.md) shows how a
+conflicting typed `bind` is rejected inside `do`. Use a distinct local
+name for the checked value. Unknown values can require a runtime type check.
 
 ```lykn
 (import "@lykn/consl" consl)
