@@ -15,7 +15,10 @@ earlier failures, the coordinator's observations and reviewer corrections.
   patches, product checksums, full logs, interpreted diagnostics and
   differential results. Earlier labels are historical.
 - [Independent replay](artifacts/independent.tar.gz), SHA-256
-  `af1e9e3515e2de2d380a367ea0b21cac44885bfd1874d3c9000a73062554dd02`. Read `verification.md`, `checkpoints.md` and `REPLAY.md` inside.
+  `67ca04011aa8dba41a364e7386113ced40f7ff8e1de3798bf3d45e2f9901b762`. Read `verification.md`, `checkpoints.md` and `REPLAY.md` inside.
+  The reviewer extracted the classic bundle, driver and lessons into
+  a separate scratch path. All nine passed again. The separate
+  `archive-portability.json` receipt adds no new acceptance cases.
 - The final `make check` passed including 1,445 library and 297
   CLI tests, 1,913 JS/Lykn tests with 121 steps, and 499 documentation
   tests. Normal execution used Deno 2.9.6. Fresh dist and classic
