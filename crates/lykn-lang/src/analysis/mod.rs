@@ -7,6 +7,8 @@ mod match_subject;
 mod parametric_construction;
 pub mod pattern;
 pub mod prelude;
+#[allow(dead_code)]
+mod producer_verification;
 pub mod scope;
 mod type_names;
 pub mod type_registry;
@@ -323,7 +325,7 @@ impl std::error::Error for AnalysisFailure {}
 /// let _ = emitter::emit(&forms, &registry, false);
 /// ```
 pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, false, None, false, None)
+    analyze_inner(forms, false, None, false, InterfaceMode::Ordinary)
 }
 
 /// Analyze forms classified from a strict `.lykn` Source unit.
@@ -338,7 +340,7 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
 /// Returns all analysis diagnostics, including unknown qualified cases,
 /// zero-field case calls, and fixed-arity mismatches.
 pub fn analyze_strict_source(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, None, false, None)
+    analyze_inner(forms, true, None, false, InterfaceMode::Ordinary)
 }
 
 /// Analyze strict Source against an explicit, validated v1 interface graph.
@@ -346,7 +348,7 @@ pub fn analyze_strict_source_with_interfaces(
     forms: Vec<SurfaceForm>,
     graph: &crate::type_interfaces::TypeGraph,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, None, false, Some(graph))
+    analyze_inner(forms, true, None, false, InterfaceMode::V1(graph))
 }
 
 /// Analyze strict Source with one exact private owner selected for
@@ -360,7 +362,13 @@ pub fn analyze_strict_source_with_frozen_outer(
     forms: Vec<SurfaceForm>,
     owner_name: &str,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, Some(owner_name), false, None)
+    analyze_inner(
+        forms,
+        true,
+        Some(owner_name),
+        false,
+        InterfaceMode::Ordinary,
+    )
 }
 
 /// Analyze an explicitly exported monomorphic owner for the isolated F1.2
@@ -369,7 +377,23 @@ pub fn analyze_strict_source_with_exported_frozen_outer(
     forms: Vec<SurfaceForm>,
     owner_name: &str,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
-    analyze_inner(forms, true, Some(owner_name), true, None)
+    analyze_inner(forms, true, Some(owner_name), true, InterfaceMode::Ordinary)
+}
+
+#[derive(Clone, Copy)]
+enum InterfaceMode<'a> {
+    Ordinary,
+    V1(&'a crate::type_interfaces::TypeGraph),
+    Producer,
+}
+
+impl<'a> InterfaceMode<'a> {
+    fn graph(self) -> Option<&'a crate::type_interfaces::TypeGraph> {
+        match self {
+            Self::V1(graph) => Some(graph),
+            Self::Ordinary | Self::Producer => None,
+        }
+    }
 }
 
 fn analyze_inner(
@@ -377,14 +401,15 @@ fn analyze_inner(
     strict_source: bool,
     frozen_outer_owner: Option<&str>,
     allow_frozen_outer_export: bool,
-    graph: Option<&crate::type_interfaces::TypeGraph>,
+    mode: InterfaceMode<'_>,
 ) -> Result<AnalyzedUnit, AnalysisFailure> {
+    let graph = mode.graph();
     let mut collected = collect_analysis_inputs_with_graph(
         &forms,
         strict_source,
         frozen_outer_owner,
         allow_frozen_outer_export,
-        graph,
+        mode,
     );
     let (observations, profile_diagnostics) = frozen_outer_owner
         .and_then(|owner_name| {
@@ -520,7 +545,7 @@ fn collect_analysis_inputs(
         strict_source,
         frozen_outer_owner,
         allow_frozen_outer_export,
-        None,
+        InterfaceMode::Ordinary,
     )
 }
 
@@ -529,8 +554,9 @@ fn collect_analysis_inputs_with_graph(
     strict_source: bool,
     frozen_outer_owner: Option<&str>,
     allow_frozen_outer_export: bool,
-    graph: Option<&crate::type_interfaces::TypeGraph>,
+    mode: InterfaceMode<'_>,
 ) -> CollectedAnalysisInputs {
+    let graph = mode.graph();
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
     let mut local_types = LocalTypes::default();
@@ -567,6 +593,8 @@ fn collect_analysis_inputs_with_graph(
     if let Some(graph) = graph {
         diagnostics.extend(local_types.install_graph(graph, forms));
         diagnostics.extend(local_types.install_imports(graph, forms));
+    }
+    if !matches!(mode, InterfaceMode::Ordinary) {
         for ordinal in 0..forms.len() {
             if let Some(owner) = local_types.owner_at(ordinal) {
                 local_types.activate_private_owner(&owner, forms);

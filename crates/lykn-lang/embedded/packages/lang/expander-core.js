@@ -5757,7 +5757,7 @@ function checkParametricConstruction(forms, parametricTypes) {
  * @param {*[]} forms - Forms after Pass 1 (macros removed)
  * @returns {*[]} Fully expanded forms
  */
-function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null, producerSelection = null, typeGraph = null) {
+function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null, producerSelection = null, typeGraph = null, producerBuild = false) {
   if (qualifiedCallValidation) validateImportRoutes(forms, typeGraph);
   const result = [];
   const compilerPrivateAtomsAtStart = compilerPrivateAtomCount;
@@ -5769,6 +5769,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, 
     selectedProducerForm: producerSelection?.declarationForm ?? null,
     selectedProducerProfile: producerSelection?.profile ?? null,
     typeGraph,
+    producerBuild,
   });
   if (qualifiedCallValidation) typeContext.prepareImportedTypes(forms, generatedNames);
   typeContext.parametricTypes = parametricTypes;
@@ -5960,7 +5961,7 @@ function markRawKernelLetRoles(form, kernelDialect, strict, forInitializer = fal
  *   processImports - Host-specific Pass 0 implementation
  * @returns {*[]} Expanded forms ready for the compiler
  */
-function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
+function expandWithMacroImportsPrepared(forms, context = {}, processImports, producerBuild = false) {
   // Ensure the surface macros are registered (idempotent). Key on a name the
   // registration actually installs: since DD-37 moved `bind` (and the rest) to
   // the classifier, `registerSurfaceMacros` only registers the `js:*` interop
@@ -5978,7 +5979,10 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   const ownedForms = admitSourceSyntax(cloneOccurrenceSyntax(forms)).map((form) =>
     markRawKernelLetRoles(form, kernelDialect, strict),
   );
-  const generatedNames = createGeneratedNameAllocator(gensym);
+  let producerNameIndex = 0;
+  const generatedNames = createGeneratedNameAllocator(producerBuild
+    ? (prefix) => ({ type: "atom", value: `${prefix}__gensym${producerNameIndex++}` })
+    : gensym);
   reserveOwnedGeneratedNames(generatedNames, ownedForms);
   validateReservedNames(ownedForms);
   const afterPass0 = processImports(ownedForms, { filePath, compilationStack });
@@ -6003,6 +6007,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
     selectedProducer,
     context.typeGraph ?? (Object.hasOwn(context, "typeInterfaces")
       ? validateTypeInterfaces(context.typeInterfaces, context.moduleId) : null),
+    producerBuild,
   );
   let expanded = prepared.result;
   expanded = stageOrdinaryFormals(expanded, generatedNames);
@@ -6034,6 +6039,23 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
 /** Internal per-invocation inspection boundary; omitted from package exports. */
 export function prepareExpansionUnit(forms, context = {}, processImports) {
   return expandWithMacroImportsPrepared(forms, context, processImports);
+}
+
+/** Internal entry for the source-restricted producer builder. */
+export function prepareProducerExpansion(forms, context, collect) {
+  const previous = [...macroEnv];
+  const previousTypeof = builtinTypeofMacro;
+  const previousCounter = gensymCounter;
+  macroEnv.clear();
+  try {
+    registerBuiltins();
+    return expandWithMacroImportsPrepared(forms, context, (items) => items, collect);
+  } finally {
+    macroEnv.clear();
+    for (const [name, macro] of previous) macroEnv.set(name, macro);
+    builtinTypeofMacro = previousTypeof;
+    gensymCounter = previousCounter;
+  }
 }
 
 export function expandWithMacroImports(forms, context = {}, processImports) {

@@ -46,6 +46,7 @@ export function createSurfaceTypeContext({
   selectedProducerForm = null,
   selectedProducerProfile = null,
   typeGraph = null,
+  producerBuild = false,
 } = {}) {
   const ownerFacts = new WeakMap();
   const caseFacts = new WeakMap();
@@ -1529,6 +1530,9 @@ export function createSurfaceTypeContext({
     activateQualifiedDeclarations(forms) {
       if (!sealed) throw new TypeError("surface type context is not sealed");
       const active = new Set();
+      if (producerBuild) {
+        for (const owners of declarationsByName.values()) for (const owner of owners) active.add(owner);
+      }
       // A supplied v1 graph describes nominal owners even when their namespace
       // remains private and no qualified expression activates them in Source.
       for (const definition of typeGraph?.currentDefinitions() ?? []) {
@@ -1581,7 +1585,7 @@ export function createSurfaceTypeContext({
         if (!selectedProducerOwner || !moduleOwners.has(selectedProducerOwner)) {
           throw new Error("selected ADT producer owner was not emitted as a top-level local type");
         }
-        if (exportedOwners.has(selectedProducerOwner)) {
+        if (exportedOwners.has(selectedProducerOwner) && !producerBuild) {
           const ownerName = ownerFacts.get(selectedProducerOwner)?.rawName ?? "<unknown>";
           throw new Error(`frozen ADT producer owner '${ownerName}' cannot be publicly type-exported`);
         }
@@ -1693,6 +1697,24 @@ export function createSurfaceTypeContext({
           activeOwnerTokens.set(owner, activeResult.ownerToken);
           const ownerFact = ownerFacts.get(owner);
           const replacementForms = [...activeResult.forms];
+          if (producerBuild) {
+            const handles = [...ownerFact.casesByRawName.values()];
+            const api = publicTypeExportOwners.has(owner) ? publicApiNames(owner, ownerFact) : null;
+            producerBuild({
+              name: ownerFact.rawName, frozen: owner === selectedProducerOwner,
+              abi: api && { namespaceExport: emittedName(ownerFact.rawName),
+                ownerTokenExport: emittedName(api[0]),
+                caseExports: Object.fromEntries(handles.map((handle, index) =>
+                  [caseFacts.get(handle).rawName, emittedName(api[index + 1])])) },
+              cases: handles.map((handle) => {
+                const item = caseFacts.get(handle);
+                return { name: item.rawName, fields: item.fields.map((name, index) => ({
+                  name, keyword: caseFieldTypes.get(item)[index],
+                  owner: ownerFacts.get(caseFieldOwners.get(item)[index])?.rawName,
+                })) };
+              }),
+            });
+          }
           if (publicTypeExportOwners.has(owner)) {
             const apiNames = publicApiNames(owner, ownerFact);
             replacementForms.push(markKernel({
