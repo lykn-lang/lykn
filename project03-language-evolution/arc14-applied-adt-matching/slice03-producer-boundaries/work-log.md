@@ -438,3 +438,14 @@ control. The reviewed diff matches `5b895dcd`. The full gate, 66
 committed citation checks by document and the pinned browser budget
 passed. Release and remote refs remain unchanged. Review the teaching
 example and settle the missing historical packet before slice close.
+
+## Compiler integration · 18:08–18:17
+
+After refreshing GitHub, the coordinator fast-forwarded the clean
+release checkout ten commits from `36da0b14` to `5b895dcd`. Full
+checks, the pinned browser budget, CC composition and publishing,
+and independent CDC review passed. The [integration record](artifacts/compiler-integration/README.md)
+retains the first sandbox failures and successful retries. A second
+fetch confirmed the base before the release-only push. All six jobs
+passed at the pushed SHA, and the remote tip still matched after CI.
+The teaching review and historical packet disposition remain open.

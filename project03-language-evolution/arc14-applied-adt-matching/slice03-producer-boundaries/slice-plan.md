@@ -75,3 +75,24 @@ their own authorization. Start with the producer boundary checks.
   independent validation, then typed match results only after green.
   OpenAI Luna 6 High CC implements. OpenAI Sol 6.1 High CDC independently
   reviews. The coordinating session owns gate decisions and local commits.
+
+### Compiler integration after iteration 10
+
+The Operator authorized a linear refresh, release fast-forward to the
+verified candidate, validation, GitHub push if green and exact-commit
+CI monitoring. Autonomous Mode, collaboration-framework 3.2.0. The
+initial fetch matched local `release/0.6.x` at `36da0b14`. The clean
+compiler task tip `5b895dcd` is ten commits ahead without merges.
+Planning started clean at `bbaa0996`.
+
+The coordinator owns the release checkout `lang/.worktrees/0.6.x`,
+full check, pinned size, planning records and publication decision.
+OpenAI Luna 6 High CC owns a fresh behavioral replay and publishing
+tests in the task checkout. OpenAI Sol 6.1 High CDC independently
+reviews the range and validates the integrated revision in a detached
+checkout. Use AGENTS, the [accepted evidence](artifacts/typed-match/README.md)
+and the [prior repair](artifacts/cross-arm/README.md). No Python
+execution is permitted. Use Lykn for authored helpers and validators,
+with shell limited to direct CLI invocation and file lifecycle.
+No source edits, Book or planning push, package publication or slice
+closure in this integration.
