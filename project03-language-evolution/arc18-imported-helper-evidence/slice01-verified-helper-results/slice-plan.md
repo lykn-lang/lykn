@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc18-imported-helper-evidence
 slice: slice01-verified-helper-results
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
@@ -23,3 +23,7 @@ Use the smallest supported grammar that demonstrates both outcomes,
 a nontrivial branch and a parametric call. Independent tests cover
 changed code, erased checks, wrong calls, owner changes and ambient
 shadowing. S02 retains the integrated lesson and release checks.
+
+See the [Public corrections](cc-prompt-iteration01.md), [native graph
+context](cc-prompt-iteration02.md), [scope and projection](cc-prompt-iteration03.md)
+and [evidence index](closing-report.md).

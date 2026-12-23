@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc18-imported-helper-evidence
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
@@ -36,13 +36,15 @@ new ABI or standard library work. Retain the ordinary 112 KiB hard cap.
    to [local callable checking](../arc16-local-parametric-callables/closing-report.md).
    Implement one shared, decidable class of source-backed helpers on
    both paths. Require real staged use and rejection controls.
-2. S02 composes the real package, runtime, JS and declaration controls
+2. [S02](slice02-composition-and-teaching/slice-plan.md) composes the real package, runtime, JS and declaration controls
    with a surface example, guides and Book chapters 10, 14 and 16.
    Verify full gates and receive [PG-07](../../project11-adt-research/arc05-parametric-callables-and-modules/ledger.md)
    evidence. M3 retains the wider migration rehearsal.
 
-[Composition ledger](ledger.md)
+[Composition ledger](ledger.md) · [Private acceptance](closing-report.md)
 
 ## Version history
+
+- 2026-12-23 v1.0. Accept the private pair after independent review and replay.
 
 - 2026-12-23 v0.1. Open after both M1 hosted checks.

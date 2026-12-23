@@ -3,7 +3,7 @@
 2026-12-23. [LI-01 and M1 reader promotion](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
 passed at compiler `9829360d` and Book `4f85bf6`.
 [M1 S03 producer verification](../arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed all six hosted jobs](../arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](../arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`.
-Project11 received M1 as evidence for PG-03 and PG-06. Both rows remain open for the wider compatibility rehearsal. [M2](../arc18-imported-helper-evidence/arc-plan.md) is active for PG-07.
+Project11 received M1 as evidence for PG-03 and PG-06. Both rows remain open for the wider compatibility rehearsal. [M2](../arc18-imported-helper-evidence/closing-report.md) passed privately on compiler `6f2774dd` and Book `d305b49`. PG-07 retains the M3 compatibility rehearsal.
 
 2026-12-23. [M1 readers](../arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
 [S03](../arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
@@ -96,7 +96,7 @@ Chapter 16 and guide 05. Package implementation is a separate assignment.
 **R2 · propagation.** After RP-01, a bounded local experiment may compare
 a concrete Result to explicit matching independently of generic modules.
 Project03 owns the control-flow implementation for RP-02/06. Imported
-delivery waits for M2, M3 and real optional owners under RP-03/04.
+delivery still needs the M3 rehearsal and real optional owners under RP-03/04.
 Chapter 10 tracks one evaluation and lexical completion. Pair cleanup
 with §9.5 and rejection with §17.4. Revisit Chapter 21 only for a
 generator-specific decision. RP-05/08 retain the [file comparison](../../project11-adt-research/arc06-option-result-and-propagation/arc-plan.md#reference-application),

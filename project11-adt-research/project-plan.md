@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.54"
+version: "1.55"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -15,7 +15,7 @@ passed both hosted gates. [M1 design](../project03-language-evolution/arc17-para
 passed. [LI-01](../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
 and M1 S02 [passed hosted checks](../project03-language-evolution/arc17-parametric-module-interfaces/artifacts/reader-promotion.md).
 [S03 producer verification](../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed CI](../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../project03-language-evolution/arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`. AD-08 stays open.
-[M2](../project03-language-evolution/arc18-imported-helper-evidence/arc-plan.md) is active for PG-07.
+[M2](../project03-language-evolution/arc18-imported-helper-evidence/closing-report.md) passed privately on compiler `6f2774dd` and Book `d305b49`. PG-07 retains the M3 compatibility rehearsal.
 
 2026-12-22. [Local higher-order calls](arc05-parametric-callables-and-modules/ledger.md)
 passed privately. AD-08 remains open for module evidence and composition.
@@ -364,6 +364,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-23 v1.55 — Record the verified imported helper subset and retain the M3 package comparison.
 
 - 2026-12-23 v1.50 — Promote the import graph and versioned readers, then open producer verification.
 - 2026-12-23 v1.49 — Record private M1 reader acceptance and the opt-in browser decision.
