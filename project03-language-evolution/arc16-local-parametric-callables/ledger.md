@@ -2,6 +2,6 @@
 
 | Criterion | Status | Evidence needed |
 | --- | --- | --- |
-| C1 · PG-01 and definition part of PG-05 | Accepted privately | [Slice 01](slice01-rank-one-definitions/ledger.md) at `4c124abf` with Book `9472482` |
-| C2 · PG-02, callback part of PG-05 and local PG-04 | Queued | Direct and threaded transformations with incompatible and skipped alternatives, effects and independent review |
+| C1 · PG-01 and definition part of PG-05 | [Promoted](artifacts/promotion-receipt.md) | [Slice 01](slice01-rank-one-definitions/ledger.md) at `4c124abf` with Book `9472482` |
+| C2 · PG-02, callback part of PG-05 and local PG-04 | [Active](slice02-higher-order-calls/ledger.md) | Direct and threaded transformations with incompatible and skipped alternatives, effects and independent review |
 | Composition | Open | Both slices, retained controls and no unsupported import or library claims |

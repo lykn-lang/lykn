@@ -1,5 +1,7 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-22. [Promotion](../../project03-language-evolution/arc16-local-parametric-callables/artifacts/promotion-receipt.md) delivers PG-01. [C2](../../project03-language-evolution/arc16-local-parametric-callables/slice02-higher-order-calls/ledger.md) receives PG-02 and outstanding local PG-04/05 checks.
+
 2026-12-22. [Arc04 accepted privately](../arc04-local-parametric-adts/closing-report.md).
 [C1 evidence](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/ledger.md)
 passes for PG-01 and the local definition portion of PG-05 at private

@@ -1,5 +1,8 @@
 # project03-language-evolution ledger
 
+2026-12-22. [C1 promoted](arc16-local-parametric-callables/artifacts/promotion-receipt.md).
+Both workflows passed. [C2](arc16-local-parametric-callables/slice02-higher-order-calls/ledger.md) is open.
+
 2026-12-22. [Correction 01](../project11-adt-research/arc04-local-parametric-adts/artifacts/acceptance/candidate.md)
 at `7afe1df8` clears the Project11 local gate privately.
 [C1](arc16-local-parametric-callables/slice01-rank-one-definitions/ledger.md)

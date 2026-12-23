@@ -2,31 +2,41 @@
 project: project03-language-evolution
 arc: arc16-local-parametric-callables
 status: active
-version: "0.2"
+version: "0.3"
 planned-release: null
 ---
 
 # Local parametric callables
 
-[C1 accepted privately](slice01-rank-one-definitions/closing-report.md)
-at `4c124abf` and Book `9472482`. C2 remains queued.
+**2026-12-22 · integration assignment.** After [private C1 acceptance](slice01-rank-one-definitions/closing-report.md)
+the Operator authorized fast-forwarding, validating and pushing exactly
+`release/0.6.x` at `4c124abf` and Book `main` at `9472482`. This includes
+the compiler CI workflow and Book Pages and rolling EPUB publication.
+Keep planning local. Use the existing release worktree and Book main.
+The coordinator checks clean ancestry and serializes release validation,
+publishing tests and final staging. Luna 6 High CC replays the lesson
+and boundary examples. Independent Sol 6.1 High CDC checks the integrated
+products and Book. Use separate scratch and the private records below.
+Gate C2 entry on exact-SHA green CI for both. C2 is authorized privately
+through Arc16 in Autonomous Mode with the same model settings. No C2
+promotion, new release tag, module work or budget change.
 
 The Operator authorized C1 planning and implementation after
 [Project11 Arc04 acceptance](../../project11-adt-research/arc04-local-parametric-adts/closing-report.md).
-Use Autonomous Mode through C1 only. Follow the
+That initial assignment ended at C1. Follow the
 [accepted callable decision](../../project11-adt-research/arc03-parametric-type-contract/slice03-callable-relationships-and-gradual-boundaries/artifacts/callable-decision.md)
 and the [delivery sequence](../artifacts/parametric-delivery.md).
 
 | Slice | Outcome | Entry |
 | --- | --- | --- |
 | [S01 · C1](slice01-rank-one-definitions/slice-plan.md) | Prove local rank-one named definitions independently of calls. Instantiate direct calls afresh and constrain a stored value to one instance. | Private compiler `7afe1df8`, Book `9c769baf` |
-| S02 · C2 | Transform results, sequence and fold, including skipped callbacks, effect order, explicit conversion and real macro expansion. | Accepted C1 and separate authorization |
+| [S02 · C2](slice02-higher-order-calls/slice-plan.md) | Transform results, sequence and fold, including skipped callbacks, effect order, explicit conversion and real macro expansion. | [Green integration](artifacts/promotion-receipt.md) and Operator authorization |
 
 Project11 Arc05 receives the [evidence](ledger.md). M1–3, imports,
 libraries, propagation and changed runtime defaults remain separate.
-No release update, push, deployment, budget change or external action.
+The C2 assignment remains private.
 
-## Assignment · December 22, 2026
+## Original C1 assignment · December 22, 2026
 
 Use `lang/.worktrees/p03-a16-c1` on `codex/p03-a16-c1` and paired
 `.worktrees/p03-a16-c1-book` on `codex/p03-a16-c1-book`. Plans and
