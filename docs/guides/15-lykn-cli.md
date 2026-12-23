@@ -269,6 +269,17 @@ The consumer calls the forwarded helper and matches both receipt cases.
 An ordinary foreign import remains available for interoperation. Its
 declaration cannot establish a verified result application.
 
+A stale producer diagnostic can refer to a transitive dependency. Check
+both the emitted JavaScript and its declaration. Rebuild from the defining
+module through each helper and forwarding module before compiling the
+consumer again. Keep the manifest, assertion settings and installed paths
+together. Directly running an older emitted JS file skips this check.
+
+For an exported generic owner such as `Receipt`, use the source-backed
+manifest above. The single-owner `--adt-producer-out-dir` experiment
+targets monomorphic exports. A v2 type interface can describe writable
+or frozen cases. Select the producer explicitly.
+
 ### Select a module compiler from a host
 
 Import `buildModules` and `compile` from `@lykn/lang/modules` or
