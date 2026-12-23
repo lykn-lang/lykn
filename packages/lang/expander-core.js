@@ -3424,7 +3424,18 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
 }
 
 function validateParametricTypeModule(forms, producerSelection = null) {
-  if (!forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
+  const genericFunctionForms = new Set();
+  const functionBindings = new Set();
+  for (const form of forms) {
+    const head = form?.type === "list" ? form.values[0] : null;
+    if (head?.type === "atom" && head.value === "func" && head.binding !== "ref" &&
+        !functionBindings.has("func") && form.values[1]?.type === "list") {
+      genericFunctionForms.add(form);
+    }
+    for (const site of enclosingDeclarationSites(form, functionBindings)) functionBindings.add(site.name);
+  }
+  const hasFunctions = genericFunctionForms.size > 0;
+  if (!hasFunctions && !forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
       form.values[0].value === "type" && form.values[1]?.type === "list")) return null;
   const bindings = new Set();
   const declarations = [];
@@ -3435,7 +3446,7 @@ function validateParametricTypeModule(forms, producerSelection = null) {
       for (const site of enclosingDeclarationSites(form, bindings)) bindings.add(site.name);
     }
   }
-  if (!declarations.some((form) => form.values[1]?.type === "list")) return null;
+  if (!hasFunctions && !declarations.some((form) => form.values[1]?.type === "list")) return null;
   // Construction is checked against the declaration graph below.  Keep the
   // rest of the source module available to the ordinary expansion pipeline;
   // L1 deliberately had no value consumers, while L2 adds a bounded set.
@@ -3545,6 +3556,7 @@ function validateParametricTypeModule(forms, producerSelection = null) {
   }
   return {
     genericForms,
+    genericFunctionForms,
     owners,
     loweredForms: new WeakMap(),
     selectedProducerOwnerName: producerSelection?.profile === "frozen-outer-v2"
@@ -3730,6 +3742,129 @@ function checkParametricConstruction(forms, parametricTypes) {
     valueFacts.clear();
   }
   const callableSignatures = new Map();
+  const genericFunctions = new Map();
+  const genericDeclarations = new Map();
+  const instanceFunctions = new Map();
+  const genericEdges = new Map();
+  let rigidFunction = null;
+  for (const form of forms) {
+    if (!parametricTypes.genericFunctionForms.has(form)) continue;
+    const head = form.values[1].values;
+    const name = parametricName(head[0], "head");
+    if (head.length < 2 || genericFunctions.has(name)) parametricError("head", `invalid callable head '${name}'`);
+    const signature = { name, slots: new Map(), params: [] };
+    for (const binder of head.slice(1)) {
+      const parameter = parametricName(binder, "head");
+      if (isBuiltinTypeName(parameter) || parameter === name || signature.slots.has(parameter)) {
+        parametricError("head", `invalid callable binder '${parameter}'`);
+      }
+      signature.slots.set(parameter, { owner: signature, index: signature.slots.size, name: parameter });
+    }
+    const clauses = parseKeywordClauses(form.values.slice(2));
+    const args = clauses.get("args")?.[0];
+    const result = clauses.get("returns")?.[0];
+    const body = clauses.get("body") ?? [];
+    const keys = [form.values[2], form.values[4], form.values[6]];
+    if (form.values.length !== 8 || keys.some((key) => key?.type !== "keyword") ||
+        new Set(keys.map((key) => key.value)).size !== 3 ||
+        clauses.size !== 3 || clauses.get("args")?.length !== 1 ||
+        clauses.get("returns")?.length !== 1 || args?.type !== "list" ||
+        !result || body.length !== 1) parametricError("head", `complete fixed signature required for '${name}'`);
+    const lowered = [];
+    const names = new Set();
+    for (let index = 0; index < args.values.length; index += 2) {
+      const type = args.values[index];
+      const value = args.values[index + 1];
+      if (value?.type !== "atom" || names.has(value.value) || value.value.startsWith("...")) {
+        parametricError("head", `simple positional parameters required for '${name}'`);
+      }
+      names.add(value.value);
+      const expected = parseType(type, signature);
+      signature.params.push({ name: value.value, expected });
+      lowered.push(type?.type === "keyword" && typeof expected === "string"
+        ? type : { type: "keyword", value: "any" }, value);
+    }
+    signature.returnType = parseType(result, signature);
+    const mentions = (type, slot) => type === slot || type?.args?.some((arg) => mentions(arg, slot));
+    for (const slot of signature.slots.values()) {
+      if (!mentions(signature.returnType, slot) && !signature.params.some((param) => mentions(param.expected, slot))) {
+        parametricError("head", `unobservable callable binder '${slot.name}'`);
+      }
+    }
+    signature.body = body[0];
+    signature.pure = body[0]?.type === "atom" &&
+      (names.has(body[0].value) || Boolean(primitiveFact(body[0]))) || Boolean(primitiveFact(body[0]));
+    signature.returnParameter = signature.params.findIndex((parameter) =>
+      body[0]?.type === "atom" && parameter.name === body[0].value);
+    const values = [...form.values];
+    values[1] = head[0];
+    for (let index = 2; index < values.length - 1; index++) {
+      if (values[index]?.value === "args") values[index + 1] = { ...args, values: lowered };
+      if (values[index]?.value === "returns" && typeof signature.returnType !== "string") {
+        values[index + 1] = { type: "keyword", value: "any" };
+      }
+    }
+    genericFunctions.set(name, signature);
+    genericDeclarations.set(form, { ...form, values });
+  }
+
+  function instantiateCall(signature, args, expected, env) {
+    if (args.length !== signature.params.length) {
+      parametricError("application", `direct call to '${signature.name}' expects ${signature.params.length} argument(s), got ${args.length}`);
+    }
+    const subst = new Map();
+    const origins = new Map();
+    function describeType(fact) {
+      if (typeof fact === "string") return `:${fact}`;
+      if (Number.isInteger(fact?.index)) return `:${fact.name}`;
+      if (fact?.owner && Array.isArray(fact.args)) {
+        return `(:${fact.owner.name} ${fact.args.map(describeType).join(" ")})`;
+      }
+      return fact?.name ? `:${fact.name}` : "unknown";
+    }
+    function constrain(pattern, actual, origin) {
+      if (actual == null || actual === abruptFact) return;
+      if (pattern?.owner === signature && Number.isInteger(pattern.index)) {
+        const previous = subst.get(pattern);
+        if (previous !== undefined && !sameFact(previous, actual)) {
+          parametricError("application", `conflicting evidence for '${pattern.name}' in '${signature.name}': ${origins.get(pattern)} (${describeType(previous)}) and ${origin} (${describeType(actual)})`);
+        }
+        subst.set(pattern, actual);
+        if (!origins.has(pattern)) origins.set(pattern, origin);
+      } else if (pattern?.owner && Array.isArray(pattern.args) && actual?.owner === pattern.owner) {
+        pattern.args.forEach((item, index) => constrain(item, actual.args[index], origin));
+      } else if (!sameFact(pattern, actual)) {
+        parametricError("application", `incompatible type in call to '${signature.name}'`);
+      }
+    }
+    if (expected) constrain(signature.returnType, expected, "expected result");
+    const actuals = args.map((arg, index) => {
+      const pattern = signature.params[index].expected;
+      const context = substituteField(pattern, subst);
+      const knownAtom = primitiveFact(arg) || arg?.type === "atom" && env.has(arg.value);
+      const actual = inferExpression(arg, knownAtom ? null : context, env, true);
+      if (!actual || actual === abruptFact) {
+        parametricError("application", `argument ${index + 1} to '${signature.name}' has no proved type`);
+      }
+      constrain(pattern, actual, `argument ${index + 1}`);
+      invalidateAfterArgument(arg, env);
+      return actual;
+    });
+    for (const slot of signature.slots.values()) {
+      if (!subst.has(slot)) parametricError("application", `cannot infer '${slot.name}' in '${signature.name}'; add a typed bind when the result determines it`);
+      if (signature === rigidFunction && subst.get(slot) !== slot) {
+        parametricError("application", `recursive call to '${signature.name}' changes '${slot.name}'`);
+      }
+    }
+    signature.params.forEach((parameter, index) => {
+      const context = substituteField(parameter.expected, subst);
+      const actual = actuals[index]?.owner && Array.isArray(actuals[index].args)
+        ? inferExpression(args[index], context, env, true) : actuals[index];
+      if (!sameFact(context, actual)) parametricError("application", `argument ${index + 1} to '${signature.name}' has incompatible type`);
+    });
+    return signature.returnParameter >= 0
+      ? actuals[signature.returnParameter] : substituteField(signature.returnType, subst);
+  }
   const primitiveConsumers = new Map();
   const armPayloadNames = new WeakMap();
   const unprovedBindings = new WeakMap();
@@ -3836,6 +3971,9 @@ function checkParametricConstruction(forms, parametricTypes) {
     const literal = primitiveFact(node);
     if (literal) return literal;
     if (node?.type === "atom") {
+      if (genericFunctions.has(node.value) && !env.has(node.value) && !shadowedNames.has(node.value)) {
+        parametricError("application", `generic callable '${node.value}' requires an exact function type`);
+      }
       const direct = inferConstructor(node, expected, env, allowPartial);
       if (direct) return direct;
       const fact = env.get(node.value) ?? null;
@@ -3850,7 +3988,20 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (direct) return direct;
     const headNode = node.values[0];
     const head = headNode?.type === "atom" ? headNode.value : null;
-    const signature = head && callableSignatures.get(head);
+    const instance = head && (env.get(head)?.callable ?? (!env.has(head) && instanceFunctions.get(head)));
+    if (instance && headNode.binding !== "ref") {
+      return instantiateCall(instance, node.values.slice(1), expected, env);
+    }
+    const generic = head && !env.has(head) && !shadowedNames.has(head) && genericFunctions.get(head);
+    if (generic && headNode.binding !== "ref") {
+      if (rigidFunction && rigidFunction !== generic) {
+        const edges = genericEdges.get(rigidFunction) ?? new Set();
+        edges.add(generic);
+        genericEdges.set(rigidFunction, edges);
+      }
+      return instantiateCall(generic, node.values.slice(1), expected, env);
+    }
+    const signature = head && !env.has(head) && callableSignatures.get(head);
     if (signature && !shadowedNames.has(head)) {
       checkDirectAppliedCall(head, signature, node.values.slice(1), env, {
         category: "application",
@@ -3858,7 +4009,7 @@ function checkParametricConstruction(forms, parametricTypes) {
       });
       return null;
     }
-    const primitiveConsumer = head && primitiveConsumers.get(head);
+    const primitiveConsumer = head && !env.has(head) && primitiveConsumers.get(head);
     if (primitiveConsumer) {
       const argumentsList = node.values.slice(1);
       if (argumentsList.length !== primitiveConsumer.params.length) {
@@ -3884,7 +4035,7 @@ function checkParametricConstruction(forms, parametricTypes) {
     }
     if ((head === "if" || head === "?") && node.values.length >= 4) {
       const condition = node.values[1];
-      if (condition?.type === "atom" && ["true", "false"].includes(condition.value)) {
+      if (!rigidFunction && condition?.type === "atom" && ["true", "false"].includes(condition.value)) {
         return inferExpression(node.values[condition.value === "true" ? 2 : 3], expected, env, allowPartial);
       }
       const captured = expected?.owner && guardedReconstructionPayload(node, expected);
@@ -3912,7 +4063,7 @@ function checkParametricConstruction(forms, parametricTypes) {
           exhaustive = true;
           break;
         }
-        if (test?.type === "atom" && ["true", "false"].includes(test.value)) {
+        if (!rigidFunction && test?.type === "atom" && ["true", "false"].includes(test.value)) {
           if (test.value === "true") {
             branches.push(inferExpression(result, expected, env, true));
             exhaustive = true;
@@ -3934,7 +4085,15 @@ function checkParametricConstruction(forms, parametricTypes) {
       armPayloadNames.set(localEnv, payloadNames);
       for (const form of node.values.slice(1, -1)) {
         if (isLocalDo(form, localEnv)) inferExpression(form, null, localEnv, true);
-        if (isAbruptPrefix(form, localEnv)) return abruptFact;
+        if (isAbruptPrefix(form, localEnv)) {
+          if (rigidFunction && form?.values?.[0]?.value === "return") {
+            const actual = inferExpression(form.values[1], rigidFunction.returnType, localEnv);
+            if (actual !== abruptFact && !sameFact(actual, rigidFunction.returnType)) {
+              parametricError("construction", `return of '${rigidFunction.name}' does not prove its rigid result`);
+            }
+          }
+          return abruptFact;
+        }
         if (isLocalBind(form, localEnv)) {
           for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
             const { nameNode, valueNode: initializer, typeKw } = binding;
@@ -4480,6 +4639,10 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (node?.type !== "list" || node.values.length === 0) return false;
     const head = node.values[0];
     if (head?.type === "atom" && (head.value === "quote" || head.value === "quasiquote")) return false;
+    if (head?.type === "atom" && head.binding !== "ref" && !env?.has(head.value) &&
+        !shadowedNames.has(head.value) && genericFunctions.get(head.value)?.pure) {
+      return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
+    }
     if (head?.type === "atom" && head.value === "match" && head.binding !== "ref" &&
         !shadowedNames.has("match") && !env?.has("match")) {
       const subject = node.values[1];
@@ -4839,6 +5002,10 @@ function checkParametricConstruction(forms, parametricTypes) {
 
   function checkValueTree(node, env = valueFacts) {
     if (node?.type === "atom") {
+      if ((genericFunctions.has(node.value) && !shadowedNames.has(node.value) ||
+          instanceFunctions.has(node.value)) && !env.has(node.value)) {
+        parametricError("application", `callable '${node.value}' cannot escape without an exact function type`);
+      }
       if (owners.get(node.value)?.generic) {
         parametricError("construction", `bare generic owner '${node.value}' has no value instance`);
       }
@@ -4858,10 +5025,31 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (node?.type !== "list") return;
     const formName = node.values[0]?.type === "atom" ? node.values[0].value : null;
     if (formName === "quote" || formName === "quasiquote" || formName === "exports") return;
+    if (formName === "let" && node.values[1]?.type === "list" && !env.has("let")) {
+      const local = copyFactEnv(env);
+      for (const { nameNode, valueNode } of classifyLocalBindings("let", node.values[1].values)) {
+        const source = valueNode?.type === "atom" &&
+          (local.get(valueNode.value)?.callable ?? (!local.has(valueNode.value) && instanceFunctions.get(valueNode.value)));
+        if (!source) checkValueTree(valueNode, local);
+        const fact = source ? { callable: source } : inferExpression(valueNode, null, local, true);
+        for (const site of bindingNamesInPattern(nameNode)) local.set(site.name, nameNode?.type === "atom" ? fact : null);
+      }
+      for (const body of node.values.slice(2)) checkValueTree(body, local);
+      return;
+    }
+    if (env.get(formName)?.callable) {
+      inferExpression(node, null, env);
+      return;
+    }
+    if ((genericFunctions.has(formName) && !shadowedNames.has(formName) ||
+        instanceFunctions.has(formName)) && !env.has(formName)) {
+      inferExpression(node, null, env);
+      return;
+    }
     if (formName && macroEnv.has(formName) && !shadowedNames.has(formName)) {
       parametricError("construction", "macro calls in modules with generic owners are not supported in L2");
     }
-    const signature = formName && callableSignatures.get(formName);
+    const signature = formName && !env.has(formName) && callableSignatures.get(formName);
     if (signature && !shadowedNames.has(formName)) {
       checkDirectAppliedCall(formName, signature, node.values.slice(1), env);
       return;
@@ -4875,6 +5063,28 @@ function checkParametricConstruction(forms, parametricTypes) {
     if (constructed?.owner) {
       requireComplete(constructed);
       return;
+    }
+    if (genericFunctions.size && (formName === "func" || formName === "fn")) {
+      const clauses = formName === "func" ? parseKeywordClauses(node.values.slice(2)) : null;
+      const args = formName === "func"
+        ? clauses.get("args")?.[0] : node.values[1];
+      if (args?.type === "list") {
+        const local = new Map([...env].map(([name, fact]) => [name, fact?.callable ? fact : null]));
+        for (let index = 0; index < args.values.length; index++) {
+          const type = args.values[index];
+          let fact = null;
+          if (type?.type === "keyword" || type?.type === "list" && type.values[0]?.type === "keyword") {
+            if (type.type === "keyword" && builtinFacts.has(type.value) && type.value !== "void" ||
+                type.type === "list" && owners.get(type.values[0].value)?.generic) fact = parseType(type);
+            index++;
+          }
+          for (const site of bindingNamesInPattern(args.values[index])) local.set(site.name, fact);
+        }
+        const bodies = formName === "func" ? parseKeywordClauses(node.values.slice(2)).get("body") ?? []
+          : node.values.slice(2);
+        for (const body of bodies) checkValueTree(body, local);
+        return;
+      }
     }
     const nestedEnv = ["func", "genfunc", "function", "function*", "=>", "let"].includes(formName)
       ? new Map()
@@ -4918,7 +5128,83 @@ function checkParametricConstruction(forms, parametricTypes) {
     });
   }
 
+  for (const signature of genericFunctions.values()) {
+    rigidFunction = signature;
+    const localNames = new Set(signature.params.map((parameter) => parameter.name));
+    const verifyForms = (node, tailPosition = true) => {
+      if (node?.type !== "list" || !node.values.length) return;
+      const [head, ...tail] = node.values;
+      const name = head?.value;
+      if (localNames.has(name)) {
+        parametricError("construction", `shadowed operation '${name}' in '${signature.name}'`);
+      }
+      if (name === "throw" || name === "quote") return;
+      if (name === "return" && !tailPosition) {
+        parametricError("construction", `nested early return in '${signature.name}' is unsupported`);
+      }
+      if (name === "do") {
+        const savedNames = new Set(localNames);
+        tail.forEach((child, index) => {
+          verifyForms(child, child?.values?.[0]?.value === "return" || tailPosition && index === tail.length - 1);
+          if (child?.values?.[0]?.value === "bind") {
+            for (const binding of classifyLocalBindings("bind", child.values.slice(1))) {
+              for (const site of bindingNamesInPattern(binding.nameNode)) localNames.add(site.name);
+            }
+          }
+        });
+        localNames.clear();
+        for (const name of savedNames) localNames.add(name);
+        return;
+      }
+      if (name === "cond") {
+        for (const clause of tail) {
+          for (const [index, part] of (clause.values ?? []).entries()) verifyForms(part, tailPosition && index > 0);
+        }
+        return;
+      }
+      if (name === "match") {
+        verifyForms(tail[0], false);
+        for (const clause of tail.slice(1)) {
+          for (const part of clause.values?.slice(1) ?? []) verifyForms(part, tailPosition);
+        }
+        return;
+      }
+      const parts = directMemberCallParts(head);
+      if (!["if", "?", "do", "block", "bind", "return", "+", "-", "*", "/", "%", "=", "!=", "<", ">", "<=", ">="].includes(name) &&
+          !genericFunctions.has(name) && !(parts && owners.get(parts.base)?.generic)) {
+        parametricError("construction", `unsupported operation '${name}' in '${signature.name}'`);
+      }
+      if (genericFunctions.has(name) && !tailPosition) {
+        parametricError("construction", `non-tail generic call in '${signature.name}' is unsupported`);
+      }
+      tail.forEach((child, index) => verifyForms(child, tailPosition && (
+        ((name === "if" || name === "?") && index > 0) || name === "return" ||
+        genericFunctions.has(name) || Boolean(parts && owners.get(parts.base)?.generic)
+      )));
+    };
+    verifyForms(signature.body);
+    const env = new Map(signature.params.map(({ name, expected }) => [name, expected]));
+    const result = inferExpression(signature.body, signature.returnType, env);
+    if (result !== abruptFact && !sameFact(result, signature.returnType)) {
+      parametricError("construction", `body of '${signature.name}' does not prove its rigid result`);
+    }
+    if (hasMutation(signature.body)) {
+      parametricError("construction", `body of '${signature.name}' crosses a mutable operation`);
+    }
+    rigidFunction = null;
+  }
+  const visitedFunctions = new Set();
+  const visitFunction = (signature, path = new Set()) => {
+    if (path.has(signature)) parametricError("application", "mutually recursive generic functions are unsupported");
+    if (visitedFunctions.has(signature)) return;
+    const next = new Set(path).add(signature);
+    for (const target of genericEdges.get(signature) ?? []) visitFunction(target, next);
+    visitedFunctions.add(signature);
+  };
+  for (const signature of genericFunctions.values()) visitFunction(signature);
+
   const output = forms.map((form) => {
+    if (genericDeclarations.has(form)) return genericDeclarations.get(form);
     if (parametricTypes.genericForms.has(form)) return lowerParametricTypeDeclaration(form, parametricTypes);
     const callable = parseAppliedFunction(form);
     if (callable) {
@@ -4973,10 +5259,41 @@ function checkParametricConstruction(forms, parametricTypes) {
     }
     const values = [...form.values];
     const annotation = values[1];
+    if (values.length === 3 && values[1]?.type === "atom" && values[2]?.type === "atom" &&
+        instanceFunctions.has(values[2].value)) {
+      const source = instanceFunctions.get(values[2].value);
+      instanceFunctions.set(values[1].value, { ...source, name: values[1].value });
+      shadowedNames.add(values[1].value);
+      valueFacts.delete(values[1].value);
+      return form;
+    }
+    if (annotation?.type === "list" && annotation.values[0]?.value === "function" &&
+        values[2]?.type === "atom" && values[3]?.type === "atom" &&
+        genericFunctions.has(values[3].value) && !shadowedNames.has(values[3].value)) {
+      const input = annotation.values[1];
+      if (annotation.values.length !== 3 || input?.type !== "list") {
+        parametricError("application", "exact function type requires positional inputs and one result");
+      }
+      const params = input.values.map((type) => ({ expected: parseType(type) }));
+      const returnType = parseType(annotation.values[2]);
+      const facts = new Map(params.map((param, index) => [`__type_arg_${index}`, param.expected]));
+      const args = params.map((_, index) => ({ type: "atom", value: `__type_arg_${index}` }));
+      instantiateCall(genericFunctions.get(values[3].value), args, returnType, facts);
+      instanceFunctions.set(values[2].value, {
+        name: values[2].value, slots: new Map(), params, returnType,
+      });
+      values[1] = { type: "keyword", value: "function" };
+      shadowedNames.add(values[2].value);
+      return { ...form, values };
+    }
     let expected = null;
     let primitiveExpected = null;
+    const matchSubject = values[3]?.values?.[0]?.value === "match" ? values[3].values[1] : null;
+    const trackedMatch = matchSubject?.type === "atom" &&
+      (valueFacts.get(matchSubject.value)?.owner?.generic || lostValueNames.has(matchSubject.value));
     if (annotation?.type === "keyword" && ["number", "string", "boolean"].includes(annotation.value) &&
-        isArmPayload(values[3], valueFacts)) {
+        (trackedMatch || isArmPayload(values[3], valueFacts) || genericFunctions.has(values[3]?.values?.[0]?.value) ||
+          instanceFunctions.has(values[3]?.values?.[0]?.value))) {
       primitiveExpected = annotation.value;
     }
     if (annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
@@ -5018,17 +5335,26 @@ function checkParametricConstruction(forms, parametricTypes) {
     const opaqueInitializer = monomorphicFact ? false : guardedReconstruction
       ? hasOpaqueCall(initializer.values[2]) || hasOpaqueCall(initializer.values[3])
       : hasOpaqueCall(initializer);
-    if (opaqueInitializer) clearValueFacts();
+    if (opaqueInitializer) {
+      const directGeneric = genericFunctions.has(initializer?.values?.[0]?.value);
+      const primitiveBindings = directGeneric
+        ? [...valueFacts].filter(([, fact]) => ["number", "string", "boolean"].includes(fact))
+        : [];
+      clearValueFacts();
+      for (const [name, fact] of primitiveBindings) valueFacts.set(name, fact);
+    }
     for (let index = 2; index < values.length; index++) {
       if (index === initializerIndex && valueFact) continue;
       checkValueTree(values[index]);
     }
+    if (annotation?.type === "keyword" && annotation.value === "any") valueFact = "any";
     const nameIndex = values[1]?.type === "keyword" ||
         (values[1]?.type === "list" && values[1].values[0]?.type === "keyword")
       ? 2
       : 1;
     const nameNode = values[nameIndex];
     for (const binding of bindingNamesInPattern(nameNode)) {
+      instanceFunctions.delete(binding.name);
       const sourceName = initializer?.type === "atom" ? initializer.value : null;
       const isLostAlias = binding.name === nameNode?.value && !valueFact &&
         sourceName && lostValueNames.has(sourceName);
@@ -5060,6 +5386,9 @@ function checkParametricConstruction(forms, parametricTypes) {
     )) parametricError("cannot be exported", "generic owner exports are not supported in L2");
     if (entries.some((entry) => entry?.type === "atom" && callableSignatures.has(entry.value))) {
       parametricError("construction", "applied callables cannot be exported in L2");
+    }
+    if (entries.some((entry) => entry?.type === "atom" && genericFunctions.has(entry.value))) {
+      parametricError("application", "generic callables cannot be exported");
     }
   }
 

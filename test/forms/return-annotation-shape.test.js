@@ -34,11 +34,11 @@ Deno.test("list-shaped return annotations fail across Public compiler routes", (
 
 Deno.test("a declaration needs a name even when nested or exported", () => {
   const invalid = [
-    "(func (f A) :args () :returns :number :body 1)",
     "(func outer :args () :body (func (f A) :args () :body 1) 42)",
     "(export (genfunc (values A) :args () :yields :number :body (yield 1)))",
   ];
   for (const compile of [lykn, browserCompileLykn]) {
+    assertRejected(compile, "(func (f A) :args () :returns :number :body 1)", "unobservable callable binder 'A'");
     for (const source of invalid) {
       assertRejected(compile, source, "first argument must be a function name");
     }

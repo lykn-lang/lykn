@@ -36,7 +36,7 @@ pub(super) fn reserve_form_names(form: &SurfaceForm, names: &mut EmitterGensym) 
             }
             exprs(body, names);
         }
-        Func { name, clauses, .. } => {
+        Func { name, clauses, .. } | GenericFunc { name, clauses, .. } => {
             text(name, names);
             for c in clauses {
                 params(&c.args, names);

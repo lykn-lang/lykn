@@ -316,6 +316,24 @@ illustrates this boundary.
 `func` defines named functions with optional typed parameters, return
 type checks, and pre/post contracts.
 
+For a local, fixed-arity generic function, list the type parameters
+after the function name in the head. Use each parameter as a type in
+the signature. Each direct call gets its own instance.
+
+```lykn
+(func (identity A)
+  :args (:A value)
+  :returns :A
+  :body value)
+(console:log (identity 42) (identity "tea"))
+```
+
+Give this form a complete `:args` and `:returns` signature.
+Supply value arguments only. An expected result can fill a missing
+type argument. If there is still a hole, use a typed binding at the
+call. For a single stored instance see
+[functions and closures](06-functions-closures.md#preserve-a-type-across-a-call).
+
 **Zero-arg shorthand** — last expression is implicit return:
 
 ```lykn

@@ -52,7 +52,8 @@ pub fn classify_with_options(
             Ok(sf)
                 if !opts.strict
                     && !opts.kernel_only
-                    && matches!(&sf, SurfaceForm::Type { parameters, .. } if !parameters.is_empty()) =>
+                    && (matches!(&sf, SurfaceForm::Type { parameters, .. } if !parameters.is_empty())
+                        || matches!(&sf, SurfaceForm::GenericFunc { .. })) =>
             {
                 errors.push(forms::legacy_generic_head_diagnostic(form));
             }

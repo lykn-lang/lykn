@@ -329,6 +329,14 @@ pub enum SurfaceForm {
         clauses: Vec<FuncClause>,
         span: Span,
     },
+    /// An explicitly quantified local function. Parameters are erased on output.
+    GenericFunc {
+        name: String,
+        name_span: Span,
+        parameters: Vec<TypeParameter>,
+        clauses: Vec<FuncClause>,
+        span: Span,
+    },
     Match {
         target: SExpr,
         clauses: Vec<MatchClause>,

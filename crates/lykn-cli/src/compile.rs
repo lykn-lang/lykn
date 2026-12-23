@@ -1335,10 +1335,6 @@ mod tests {
     fn non_atom_source_function_names_keep_located_classifier_errors() {
         let path = Path::new("surface.lykn");
         for (source, location) in [
-            (
-                "(func (f A) :args () :returns :number :body 1)",
-                "1:7: error:",
-            ),
             ("(func :args () :returns :number :body 1)", "1:7: error:"),
             (
                 "(genfunc (f A) :args () :yields :number :body 1)",
@@ -1370,12 +1366,29 @@ mod tests {
     }
 
     #[test]
+    fn malformed_parametric_function_head_has_located_error() {
+        let path = Path::new("surface.lykn");
+        let source = "(func (f) :args () :returns :number :body 1)";
+        for error in [
+            compile_source(source, Some(path), false, false).expect_err("empty binder head"),
+            check_strict(source, path).expect_err("empty binder head"),
+        ] {
+            let message = error.to_string();
+            assert!(message.starts_with("1:7: error:"), "{message}");
+            assert!(
+                message.contains("expected at least one parameter"),
+                "{message}"
+            );
+        }
+    }
+
+    #[test]
     fn check_rejects_nested_named_function_header_errors_only_in_code() {
         let path = Path::new("surface.lykn");
         let invalid = [
             (
                 "(func outer :args () :body (func (f A) :args () :body 1) 42)",
-                "first argument must be a function name",
+                "parametric functions are supported only as direct local top-level definitions",
             ),
             (
                 "(func outer :args () :body (func f :args () :returns (:Reading :number) :body 1) 42)",
@@ -1399,7 +1412,7 @@ mod tests {
             ),
             (
                 "(class C () (run () (func (f A) :args () :body 1) (return 42)))",
-                "first argument must be a function name",
+                "parametric functions are supported only as direct local top-level definitions",
             ),
             (
                 "(class C () (run () (fn (x) x) (return 42)))",
@@ -1420,9 +1433,9 @@ mod tests {
             Ok(()) => panic!("nested invalid head with ADT unexpectedly passed"),
         };
         assert!(
-            error
-                .to_string()
-                .contains("first argument must be a function name"),
+            error.to_string().contains(
+                "parametric functions are supported only as direct local top-level definitions"
+            ),
             "{error}"
         );
 
@@ -1441,6 +1454,26 @@ mod tests {
                 check_strict(source, path).is_ok(),
                 "data form rejected: {source}"
             );
+        }
+    }
+
+    #[test]
+    fn unused_callable_type_parameter_is_rejected_in_all_modes() {
+        let path = Path::new("surface.lykn");
+        let source = "(func (f A) :args () :returns :number :body 1)";
+        for error in [
+            check_strict(source, path).expect_err("unused type parameter in check"),
+            compile_source(source, Some(path), false, false)
+                .expect_err("unused type parameter in checked output"),
+            compile_source(source, Some(path), true, false)
+                .expect_err("unused type parameter in stripped output"),
+        ] {
+            let message = error.to_string();
+            assert!(
+                message.contains("type parameter `A` does not occur in the signature of `f`"),
+                "{message}"
+            );
+            assert!(!message.contains("panicked"), "{message}");
         }
     }
 

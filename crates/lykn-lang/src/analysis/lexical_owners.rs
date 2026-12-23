@@ -1057,6 +1057,16 @@ impl LexicalOwners {
             match classification {
                 Ok(classified) => {
                     if self.capture_qualified_calls
+                        && matches!(&classified, SurfaceForm::GenericFunc { .. })
+                    {
+                        self.nested_function_diagnostics.push(Diagnostic {
+                            severity: Severity::Error,
+                            message: "parametric functions are supported only as direct local top-level definitions".into(),
+                            span: expression.span(),
+                            suggestion: None,
+                        });
+                    }
+                    if self.capture_qualified_calls
                         && let SurfaceForm::Func { clauses, .. } = &classified
                         && let Some(span) = clauses.iter().find_map(|clause| {
                             clause
@@ -1148,6 +1158,7 @@ impl LexicalOwners {
     ) {
         match form {
             SurfaceForm::Func { .. }
+            | SurfaceForm::GenericFunc { .. }
             | SurfaceForm::Genfunc { .. }
             | SurfaceForm::Fn { .. }
             | SurfaceForm::Genfn { .. }
@@ -2093,6 +2104,7 @@ impl LexicalOwners {
     ) -> bool {
         match form {
             SurfaceForm::Func { .. }
+            | SurfaceForm::GenericFunc { .. }
             | SurfaceForm::Genfunc { .. }
             | SurfaceForm::Fn { .. }
             | SurfaceForm::Genfn { .. }
@@ -2172,6 +2184,7 @@ impl LexicalOwners {
         if matches!(
             form,
             SurfaceForm::Func { .. }
+                | SurfaceForm::GenericFunc { .. }
                 | SurfaceForm::Genfunc { .. }
                 | SurfaceForm::Fn { .. }
                 | SurfaceForm::Genfn { .. }
@@ -2352,7 +2365,7 @@ impl LexicalOwners {
         }
         self.capture_header(locator, function, &header_scope);
         match function {
-            SurfaceForm::Func { clauses, .. } => {
+            SurfaceForm::Func { clauses, .. } | SurfaceForm::GenericFunc { clauses, .. } => {
                 for (clause_index, clause) in clauses.iter().enumerate() {
                     self.observe_classified_clause(
                         ClassifiedClause {
@@ -2611,6 +2624,7 @@ fn function_payload(form: &SurfaceForm) -> Option<&SurfaceForm> {
     match form {
         SurfaceForm::Export { inner, .. } => function_payload(inner),
         SurfaceForm::Func { .. }
+        | SurfaceForm::GenericFunc { .. }
         | SurfaceForm::Genfunc { .. }
         | SurfaceForm::Fn { .. }
         | SurfaceForm::Genfn { .. }
@@ -2621,7 +2635,9 @@ fn function_payload(form: &SurfaceForm) -> Option<&SurfaceForm> {
 
 fn function_name(function: &SurfaceForm) -> Option<&str> {
     match function {
-        SurfaceForm::Func { name, .. } | SurfaceForm::Genfunc { name, .. } => Some(name),
+        SurfaceForm::Func { name, .. }
+        | SurfaceForm::GenericFunc { name, .. }
+        | SurfaceForm::Genfunc { name, .. } => Some(name),
         _ => None,
     }
 }
@@ -2631,7 +2647,7 @@ fn collect_header_annotations<'a>(
     annotations: &mut Vec<&'a TypeAnnotation>,
 ) {
     match function {
-        SurfaceForm::Func { clauses, .. } => {
+        SurfaceForm::Func { clauses, .. } | SurfaceForm::GenericFunc { clauses, .. } => {
             for clause in clauses {
                 collect_clause_annotations(
                     &clause.args,
@@ -2780,6 +2796,9 @@ fn collect_visible_bindings(
             }
         }
         SurfaceForm::Func {
+            name, name_span, ..
+        }
+        | SurfaceForm::GenericFunc {
             name, name_span, ..
         }
         | SurfaceForm::Genfunc {

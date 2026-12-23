@@ -574,7 +574,10 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
                 if values.first().and_then(SExpr::as_form_head) != Some("func") {
                     return None;
                 }
-                let name = values.get(1)?.as_atom()?;
+                let head = values.get(1)?;
+                let name = head
+                    .as_atom()
+                    .or_else(|| head.as_list()?.first()?.as_atom())?;
                 let has_applied_boundary = values.windows(2).any(|pair| {
                     let relevant_key = matches!(
                         &pair[0],
@@ -592,7 +595,7 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
                                 })
                         })
                 });
-                has_applied_boundary.then_some(name)
+                (has_applied_boundary || head.as_list().is_some()).then_some(name)
             })
             .collect::<HashSet<_>>();
         for form in forms {
@@ -619,7 +622,10 @@ pub(crate) fn parametric_declaration_diagnostics(forms: &[SExpr]) -> Vec<Diagnos
             if values.first().and_then(SExpr::as_form_head) == Some("func")
                 && values
                     .get(1)
-                    .and_then(SExpr::as_atom)
+                    .and_then(|head| {
+                        head.as_atom()
+                            .or_else(|| head.as_list()?.first()?.as_atom())
+                    })
                     .is_some_and(|name| applied_local_functions.contains(name))
             {
                 continue;
@@ -2952,6 +2958,32 @@ fn parse_type_reference(expr: &SExpr) -> Result<TypeReference, Diagnostic> {
                     head.span(),
                 ));
             };
+            if value == "function"
+                && values.len() == 3
+                && let Some(arguments) = values[1].as_list()
+            {
+                let inputs = arguments
+                    .iter()
+                    .map(parse_type_reference)
+                    .collect::<Result<Vec<_>, _>>()?;
+                let output = parse_type_reference(&values[2])?;
+                return Ok(TypeReference {
+                    name: value.clone(),
+                    name_span: *name_span,
+                    span: *span,
+                    is_application: true,
+                    arguments: vec![
+                        TypeReference {
+                            name: String::new(),
+                            name_span: values[1].span(),
+                            span: values[1].span(),
+                            is_application: true,
+                            arguments: inputs,
+                        },
+                        output,
+                    ],
+                });
+            }
             let arguments = values[1..]
                 .iter()
                 .map(parse_type_reference)
@@ -2998,13 +3030,46 @@ fn classify_func<'tree>(
     if args.is_empty() {
         return Err(err(FUNC_REQUIRES_NAME, span));
     }
+    let mut parameters = Vec::new();
     let name = match args[0].atom_parts() {
         Some((value, nspan)) => (value.to_string(), nspan),
+        None if args[0].as_list().is_some() => {
+            let head = args[0].as_list().expect("checked list");
+            let Some((name, name_span)) = head.first().and_then(SExpr::atom_parts) else {
+                return Err(err(
+                    "parametric function head: expected a function name",
+                    args[0].span(),
+                ));
+            };
+            if head.len() < 2 {
+                return Err(err(
+                    "parametric function head: expected at least one parameter",
+                    args[0].span(),
+                ));
+            }
+            for parameter in &head[1..] {
+                let Some((name, span)) = parameter.atom_parts() else {
+                    return Err(err(
+                        "parametric function head: parameters must be unqualified atoms",
+                        parameter.span(),
+                    ));
+                };
+                parameters.push(TypeParameter {
+                    name: name.to_owned(),
+                    span,
+                });
+            }
+            (name.to_owned(), name_span)
+        }
         None => {
             return Err(err(FUNC_NAME_MUST_BE_ATOM, args[0].span()));
         }
     };
-    record_binding(capture, &args[0], BindingKind::Bind);
+    if let Some(head) = args[0].as_list() {
+        record_binding(capture, &head[0], BindingKind::Bind);
+    } else {
+        record_binding(capture, &args[0], BindingKind::Bind);
+    }
 
     let rest = &args[1..];
     if rest.is_empty() {
@@ -3031,6 +3096,15 @@ fn classify_func<'tree>(
                 parameter_span,
             ));
         }
+        if !parameters.is_empty() {
+            return Ok(SurfaceForm::GenericFunc {
+                name: name.0,
+                name_span: name.1,
+                parameters,
+                clauses,
+                span,
+            });
+        }
         return Ok(SurfaceForm::Func {
             name: name.0,
             name_span: name.1,
@@ -3044,6 +3118,15 @@ fn classify_func<'tree>(
         && is_func_clause_key(value)
     {
         let clause = parse_func_clause_from_args(rest, span, capture, true)?;
+        if !parameters.is_empty() {
+            return Ok(SurfaceForm::GenericFunc {
+                name: name.0,
+                name_span: name.1,
+                parameters,
+                clauses: vec![clause],
+                span,
+            });
+        }
         return Ok(SurfaceForm::Func {
             name: name.0,
             name_span: name.1,
@@ -3061,6 +3144,15 @@ fn classify_func<'tree>(
         body: rest.to_vec(),
         span,
     };
+    if !parameters.is_empty() {
+        return Ok(SurfaceForm::GenericFunc {
+            name: name.0,
+            name_span: name.1,
+            parameters,
+            clauses: vec![clause],
+            span,
+        });
+    }
     Ok(SurfaceForm::Func {
         name: name.0,
         name_span: name.1,

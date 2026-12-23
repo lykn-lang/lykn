@@ -1577,7 +1577,7 @@ mod tests {
     #[test]
     fn malformed_source_function_names_do_not_reach_the_native_binder() {
         for source in [
-            "(func (f A) :args () :returns :number :body 1)",
+            "(func (f) :args () :returns :number :body 1)",
             "(func :args () :returns :number :body 1)",
             "(genfunc (f A) :args () :yields :number :body 1)",
             "(genfunc :args () :yields :number :body 1)",
@@ -1588,6 +1588,17 @@ mod tests {
                 "malformed function header introduced a binding: {source}"
             );
         }
+    }
+
+    #[test]
+    fn explicit_parametric_function_binds_only_its_value_name() {
+        assert_eq!(
+            sites("(func (f A) :args (:A value) :returns :A :body value)")
+                .into_iter()
+                .map(|(name, _)| name)
+                .collect::<Vec<_>>(),
+            vec!["f", "value"]
+        );
     }
 
     #[test]

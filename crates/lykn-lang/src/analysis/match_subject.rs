@@ -1087,7 +1087,8 @@ fn visit_surface(
             }
             path.pop();
         }
-        SurfaceForm::Func { name, clauses, .. } => {
+        SurfaceForm::Func { name, clauses, .. }
+        | SurfaceForm::GenericFunc { name, clauses, .. } => {
             let mut function_scope = scope.callable_scope();
             function_scope.shadow(name.clone());
             for (index, clause) in clauses.iter().enumerate() {

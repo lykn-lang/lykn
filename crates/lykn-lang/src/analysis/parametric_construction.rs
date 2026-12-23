@@ -28,6 +28,14 @@ enum TypeTerm {
         owner: DeclarationId,
         slot: usize,
     },
+    CallableParameter {
+        owner: String,
+        slot: usize,
+    },
+    Function {
+        arguments: Vec<TypeTerm>,
+        result: Box<TypeTerm>,
+    },
     Application {
         owner: DeclarationId,
         arguments: Vec<TypeTerm>,
@@ -63,6 +71,11 @@ pub(super) fn check(
         runtime_assertion_matches: Vec::new(),
         checking_callable: false,
         signatures: std::collections::HashMap::new(),
+        generic_functions: std::collections::HashMap::new(),
+        function_slots: std::collections::HashMap::new(),
+        current_generic: None,
+        inferring_callable_argument: false,
+        expected_origin: None,
         primitive_signatures: std::collections::HashMap::new(),
         unvalidated_call_targets: std::collections::HashSet::new(),
         captured_payload_names: captured_payload_names(forms),
@@ -134,6 +147,7 @@ pub(super) fn check(
         }
     }
     checker.check_callable_bodies();
+    checker.check_stored_function_uses();
     checker.diagnostics
 }
 
@@ -155,6 +169,11 @@ struct Checker<'a> {
     runtime_assertion_matches: Vec<Span>,
     checking_callable: bool,
     signatures: std::collections::HashMap<String, CallableSignature>,
+    generic_functions: std::collections::HashMap<String, Vec<String>>,
+    function_slots: std::collections::HashMap<String, TypeTerm>,
+    current_generic: Option<String>,
+    inferring_callable_argument: bool,
+    expected_origin: Option<Span>,
     primitive_signatures: std::collections::HashMap<String, Vec<TypeTerm>>,
     unvalidated_call_targets: std::collections::HashSet<String>,
     captured_payload_names: std::collections::HashSet<String>,
@@ -546,7 +565,11 @@ impl Checker<'_> {
         let frozen = self
             .facts
             .iter()
-            .filter(|(_, term)| self.is_frozen_owner_instance(term))
+            .filter(|(_, term)| {
+                self.is_frozen_owner_instance(term)
+                    || is_stable_scalar(term)
+                    || matches!(term, TypeTerm::Function { .. })
+            })
             .map(|(name, term)| (name.clone(), term.clone()))
             .collect();
         self.facts = frozen;
@@ -711,6 +734,112 @@ impl Checker<'_> {
     }
 
     fn collect_callable_signatures(&mut self) {
+        for form in self.forms {
+            if let SurfaceForm::Export { inner, span, .. } | SurfaceForm::Async { inner, span, .. } =
+                form
+                && matches!(inner.as_ref(), SurfaceForm::GenericFunc { .. })
+            {
+                self.diagnostics.push(diagnostic(
+                    "parametric functions must be direct local top-level definitions".into(),
+                    *span,
+                    None,
+                ));
+            }
+        }
+        let generic_forms = self
+            .forms
+            .iter()
+            .filter_map(|form| match form {
+                SurfaceForm::GenericFunc {
+                    name,
+                    parameters,
+                    clauses,
+                    span,
+                    ..
+                } => Some((name.clone(), parameters.clone(), clauses.clone(), *span)),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        for (name, parameters, clauses, span) in generic_forms {
+            let mut names = std::collections::HashSet::new();
+            let mut valid = true;
+            for parameter in &parameters {
+                if parameter.name == "_"
+                    || parameter.name == name
+                    || parameter.name.contains([':', '/', '.'])
+                    || BuiltinDtsType::parse(&parameter.name).is_some()
+                    || !names.insert(parameter.name.clone())
+                {
+                    self.diagnostics.push(diagnostic(
+                        format!("invalid callable type parameter `{}`", parameter.name),
+                        parameter.span,
+                        None,
+                    ));
+                    valid = false;
+                }
+            }
+            if BuiltinDtsType::parse(&name).is_some() || name.contains([':', '/', '.'])
+                || clauses.len() != 1 || clauses[0].returns.is_none()
+                || !clauses[0].args.iter().all(|shape| matches!(shape,
+                    crate::ast::surface::ParamShape::Simple(p) if !p.is_rest && p.default_value.is_none()))
+                || self.forms.iter().any(|form| match form {
+                    SurfaceForm::Bind { name: binding, .. } => binding_definition_name(binding) == Some(name.as_str()),
+                    SurfaceForm::BindGroup { bindings, .. } => bindings.iter().any(|binding| binding_definition_name(&binding.name) == Some(name.as_str())),
+                    _ => false,
+                })
+                || self.forms.iter().filter(|form| matches!(form,
+                    SurfaceForm::Func { name: other, .. } | SurfaceForm::GenericFunc { name: other, .. } if other == &name)).count() != 1
+            {
+                self.diagnostics.push(diagnostic(format!("parametric function `{name}` requires a unique local fixed positional definition with a complete signature"), span, None));
+                valid = false;
+            }
+            if !valid {
+                continue;
+            }
+            let parameter_names = parameters
+                .iter()
+                .map(|p| p.name.clone())
+                .collect::<Vec<_>>();
+            let clause = &clauses[0];
+            let arguments = clause
+                .args
+                .iter()
+                .map(|shape| match shape {
+                    crate::ast::surface::ParamShape::Simple(p) => {
+                        self.resolve_callable_annotation(&p.type_ann, &name, &parameter_names)
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            let returns = clause
+                .returns
+                .as_ref()
+                .and_then(|ann| self.resolve_callable_annotation(ann, &name, &parameter_names));
+            if returns.is_none() || arguments.iter().any(Option::is_none) {
+                self.diagnostics.push(diagnostic(format!("parametric function `{name}` needs fully resolved argument and result types"), span, None));
+                continue;
+            }
+            for (slot, parameter) in parameter_names.iter().enumerate() {
+                let rigid = TypeTerm::CallableParameter {
+                    owner: name.clone(),
+                    slot,
+                };
+                if !arguments
+                    .iter()
+                    .flatten()
+                    .chain(returns.iter())
+                    .any(|term| term_contains(term, &rigid))
+                {
+                    self.diagnostics.push(diagnostic(format!("type parameter `{parameter}` does not occur in the signature of `{name}`"), span, None));
+                    valid = false;
+                }
+            }
+            if valid {
+                self.generic_functions.insert(name.clone(), parameter_names);
+                self.signatures
+                    .insert(name, CallableSignature { arguments, returns });
+            }
+        }
         let mut candidates = Vec::new();
         for form in self.forms {
             if let SurfaceForm::Func {
@@ -851,6 +980,72 @@ impl Checker<'_> {
         }
     }
 
+    fn resolve_callable_annotation(
+        &mut self,
+        ann: &TypeAnnotation,
+        owner: &str,
+        parameters: &[String],
+    ) -> Option<TypeTerm> {
+        if let Some(reference) = ann.application.as_deref() {
+            return self.resolve_callable_reference(reference, owner, parameters);
+        }
+        if let Some(slot) = parameters.iter().position(|p| p == &ann.name) {
+            return Some(TypeTerm::CallableParameter {
+                owner: owner.to_owned(),
+                slot,
+            });
+        }
+        self.resolve_annotation(ann)
+    }
+
+    fn resolve_callable_reference(
+        &mut self,
+        reference: &TypeReference,
+        owner: &str,
+        parameters: &[String],
+    ) -> Option<TypeTerm> {
+        if !reference.is_application
+            && let Some(slot) = parameters.iter().position(|p| p == &reference.name)
+        {
+            return Some(TypeTerm::CallableParameter {
+                owner: owner.to_owned(),
+                slot,
+            });
+        }
+        if reference.name == "function"
+            && reference.is_application
+            && reference.arguments.len() == 2
+        {
+            let arguments = reference.arguments[0]
+                .arguments
+                .iter()
+                .map(|arg| self.resolve_callable_reference(arg, owner, parameters))
+                .collect::<Option<Vec<_>>>()?;
+            let result =
+                self.resolve_callable_reference(&reference.arguments[1], owner, parameters)?;
+            return Some(TypeTerm::Function {
+                arguments,
+                result: Box::new(result),
+            });
+        }
+        if reference.is_application {
+            let generic = self.generic_owner_named(&reference.name)?.clone();
+            if generic.parameter_names.len() != reference.arguments.len() {
+                return None;
+            }
+            let arguments = reference
+                .arguments
+                .iter()
+                .map(|arg| self.resolve_callable_reference(arg, owner, parameters))
+                .collect::<Option<Vec<_>>>()?;
+            return Some(TypeTerm::Application {
+                owner: generic.owner.declaration,
+                arguments,
+            });
+        }
+        self.resolve_type_reference(reference)
+    }
+
     fn collect_unvalidated_ordinary_call_targets(&mut self) {
         for form in self.forms {
             collect_surface_deferred_calls(
@@ -867,6 +1062,7 @@ impl Checker<'_> {
             .iter()
             .filter_map(|form| match form {
                 SurfaceForm::Func { name, clauses, .. }
+                | SurfaceForm::GenericFunc { name, clauses, .. }
                     if self.signatures.contains_key(name) && clauses.len() == 1 =>
                 {
                     Some((name.clone(), clauses[0].clone()))
@@ -874,7 +1070,67 @@ impl Checker<'_> {
                 _ => None,
             })
             .collect::<Vec<_>>();
+        let mut reported_cycles = std::collections::HashSet::new();
         for (name, clause) in functions {
+            if self.generic_functions.contains_key(&name)
+                && self.generic_functions.keys().any(|other| {
+                    other != &name
+                        && generic_reaches(
+                            self.forms,
+                            &self.generic_functions,
+                            &name,
+                            other,
+                            &mut std::collections::HashSet::new(),
+                        )
+                        && generic_reaches(
+                            self.forms,
+                            &self.generic_functions,
+                            other,
+                            &name,
+                            &mut std::collections::HashSet::new(),
+                        )
+                })
+            {
+                if !reported_cycles.contains(&name) {
+                    let members = self
+                        .generic_functions
+                        .keys()
+                        .filter(|other| {
+                            *other == &name
+                                || (generic_reaches(
+                                    self.forms,
+                                    &self.generic_functions,
+                                    &name,
+                                    other,
+                                    &mut std::collections::HashSet::new(),
+                                ) && generic_reaches(
+                                    self.forms,
+                                    &self.generic_functions,
+                                    other,
+                                    &name,
+                                    &mut std::collections::HashSet::new(),
+                                ))
+                        })
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    let mut members = members;
+                    members.sort();
+                    self.diagnostics.push(diagnostic(
+                        format!(
+                            "mutually recursive parametric functions are unsupported: {}",
+                            members.join(", ")
+                        ),
+                        clause.body.first().map_or(clause.span, SExpr::span),
+                        None,
+                    ));
+                    reported_cycles.extend(members);
+                }
+                continue;
+            }
+            self.current_generic = self
+                .generic_functions
+                .contains_key(&name)
+                .then(|| name.clone());
             let signature = self
                 .signatures
                 .get(&name)
@@ -918,7 +1174,94 @@ impl Checker<'_> {
             }
             self.facts.clear();
             self.checking_callable = false;
+            self.current_generic = None;
         }
+    }
+
+    fn check_stored_function_uses(&mut self) {
+        fn visit(checker: &mut Checker<'_>, expr: &SExpr) {
+            if let Some(values) = expr.as_list() {
+                if matches!(
+                    values.first().and_then(SExpr::as_form_head),
+                    Some("quote" | "quasiquote" | "syntax-quote")
+                ) {
+                    return;
+                }
+                if values.first().and_then(SExpr::as_form_head) == Some("do") {
+                    let incoming = checker.facts.clone();
+                    for child in &values[1..] {
+                        visit(checker, child);
+                        if let Some(SurfaceForm::Bind { name, .. }) =
+                            crate::classifier::classify_nested_statement(child)
+                            && let Some(name) = name.as_atom()
+                        {
+                            checker
+                                .facts
+                                .insert(name.to_owned(), TypeTerm::Builtin(BuiltinDtsType::Any));
+                        }
+                    }
+                    checker.facts = incoming;
+                    return;
+                }
+                if let Some(SurfaceForm::Let { bindings, body, .. }) =
+                    crate::classifier::classify_nested_statement(expr)
+                {
+                    let incoming = checker.facts.clone();
+                    for binding in bindings {
+                        visit(checker, &binding.value);
+                        if let Some(name) = binding.name.as_atom() {
+                            checker
+                                .facts
+                                .insert(name.to_owned(), TypeTerm::Builtin(BuiltinDtsType::Any));
+                        }
+                    }
+                    for child in body {
+                        visit(checker, &child);
+                    }
+                    checker.facts = incoming;
+                    return;
+                }
+                if values.first().is_some_and(|head| {
+                    head.name_res() == NameRes::BindingRef
+                        && head.as_atom().is_some_and(|name| {
+                            matches!(checker.facts.get(name), Some(TypeTerm::Function { .. }))
+                                || (!checker.facts.contains_key(name)
+                                    && checker.generic_functions.contains_key(name))
+                        })
+                }) {
+                    checker.check_direct_call(&values[0], &values[1..], expr.span());
+                    return;
+                }
+                for child in values {
+                    visit(checker, child);
+                }
+            }
+        }
+        let functions = self
+            .forms
+            .iter()
+            .filter_map(|form| match form {
+                SurfaceForm::Func { clauses, .. } => Some(clauses.clone()),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        self.facts = self.function_slots.clone();
+        for clauses in functions {
+            for clause in clauses {
+                self.facts = self.function_slots.clone();
+                for parameter in clause.args.iter().flat_map(|shape| shape.typed_params()) {
+                    self.facts.remove(&parameter.name);
+                    let term = self
+                        .resolve_annotation(&parameter.type_ann)
+                        .unwrap_or(TypeTerm::Builtin(BuiltinDtsType::Any));
+                    self.facts.insert(parameter.name.clone(), term);
+                }
+                for expression in &clause.body {
+                    visit(self, expression);
+                }
+            }
+        }
+        self.facts.clear();
     }
 
     fn check_explicit_returns_ordered(&mut self, expression: &SExpr, expected: &TypeTerm) {
@@ -998,7 +1341,7 @@ impl Checker<'_> {
                         expressions.push(&binding.value);
                     }
                 }
-                SurfaceForm::Func { clauses, .. } => {
+                SurfaceForm::Func { clauses, .. } | SurfaceForm::GenericFunc { clauses, .. } => {
                     for clause in clauses {
                         for shape in &clause.args {
                             for parameter in shape.typed_params() {
@@ -1098,6 +1441,8 @@ impl Checker<'_> {
         let expected = annotation.and_then(|ann| self.resolve_annotation(ann));
         // A plain alias may retain the frozen outer slots without claiming
         // that the entire value still satisfies its original application.
+        let previous_origin = self.expected_origin;
+        self.expected_origin = annotation.map(|ann| ann.span);
         let actual = if expected.is_none()
             && self.binding_has_stale_referents(value)
             && value
@@ -1112,6 +1457,7 @@ impl Checker<'_> {
         } else {
             self.infer_expr(value, expected.as_ref())
         };
+        self.expected_origin = previous_origin;
         if self.diagnostics.len() == diagnostic_count
             && let (Some(expected), None) = (expected.as_ref(), actual.as_ref())
             && (is_parametric_term(expected) || self.contains_observed_qualified_match(value))
@@ -1148,6 +1494,9 @@ impl Checker<'_> {
             self.nested_binding_sources.remove(&name);
         }
         if let Some(actual) = actual.filter(|term| self.is_complete(term)) {
+            if !self.checking_callable && matches!(actual, TypeTerm::Function { .. }) {
+                self.function_slots.insert(name.clone(), actual.clone());
+            }
             if value.as_atom() != Some(name.as_str()) {
                 self.remember_nested_initializer_sources(&name, value, &actual);
             }
@@ -1306,6 +1655,21 @@ impl Checker<'_> {
     }
 
     fn resolve_type_reference(&mut self, reference: &TypeReference) -> Option<TypeTerm> {
+        if reference.name == "function"
+            && reference.is_application
+            && reference.arguments.len() == 2
+        {
+            let arguments = reference.arguments[0]
+                .arguments
+                .iter()
+                .map(|arg| self.resolve_type_reference(arg))
+                .collect::<Option<Vec<_>>>()?;
+            let result = self.resolve_type_reference(&reference.arguments[1])?;
+            return Some(TypeTerm::Function {
+                arguments,
+                result: Box::new(result),
+            });
+        }
         if !reference.is_application {
             if let Some(builtin) = BuiltinDtsType::parse(&reference.name) {
                 if matches!(builtin, BuiltinDtsType::Void | BuiltinDtsType::Promise) {
@@ -1793,6 +2157,192 @@ impl Checker<'_> {
         })
     }
 
+    fn infer_generic_call(
+        &mut self,
+        name: &str,
+        actuals: &[SExpr],
+        expected: Option<&TypeTerm>,
+        span: Span,
+    ) -> Option<TypeTerm> {
+        if let Some(current) = self.current_generic.as_deref()
+            && current != name
+            && generic_reaches(
+                self.forms,
+                &self.generic_functions,
+                name,
+                current,
+                &mut std::collections::HashSet::new(),
+            )
+        {
+            self.diagnostics.push(diagnostic(format!("mutually recursive parametric functions `{current}` and `{name}` are unsupported"), span, None));
+            return None;
+        }
+        let signature = self.signatures.get(name)?.clone();
+        if signature.arguments.len() != actuals.len() {
+            self.diagnostics.push(diagnostic(
+                format!(
+                    "parametric function `{name}` expects {} arguments, got {}",
+                    signature.arguments.len(),
+                    actuals.len()
+                ),
+                span,
+                None,
+            ));
+            return None;
+        }
+        let mut substitutions = vec![None; self.generic_functions.get(name)?.len()];
+        let mut origins: Vec<Option<(String, Span)>> = vec![None; substitutions.len()];
+        let result = signature.returns?;
+        if let Some(expected) = expected
+            && !unify_callable(&result, expected, name, &mut substitutions)
+        {
+            self.diagnostics.push(diagnostic(
+                format!("result of `{name}` conflicts with its expected type"),
+                span,
+                None,
+            ));
+            return None;
+        }
+        for (slot, value) in substitutions.iter().enumerate() {
+            if value.is_some() {
+                origins[slot] = Some((
+                    "result context".into(),
+                    self.expected_origin.unwrap_or(span),
+                ));
+            }
+        }
+        let mut pending = Vec::new();
+        let mut earlier_mutable = Vec::new();
+        for (index, (actual, formal)) in actuals.iter().zip(&signature.arguments).enumerate() {
+            if self.has_opaque_call(actual) {
+                for previous in &earlier_mutable {
+                    self.diagnostics.push(diagnostic(
+                        format!("argument to `{name}` may be mutated by a later argument before function entry"),
+                        *previous,
+                        None,
+                    ));
+                }
+            }
+            let formal = formal.as_ref()?;
+            let context = substitute_callable(formal, name, &substitutions);
+            // Simple values already have evidence. Compare their resolved types
+            // before passing context into the ordinary expression checker.
+            let known = self
+                .literal_type(actual)
+                .map(TypeTerm::Builtin)
+                .or_else(|| {
+                    actual
+                        .as_atom()
+                        .and_then(|binding| self.facts.get(binding))
+                        .cloned()
+                });
+            if let Some(known) = known.as_ref()
+                && context != Some(TypeTerm::Builtin(BuiltinDtsType::Any))
+                && let Some(slot) = callable_conflict(formal, known, name, &substitutions)
+                && let Some((origin, origin_span)) = origins.get(slot).and_then(Option::as_ref)
+            {
+                let parameter = &self.generic_functions[name][slot];
+                self.diagnostics.push(diagnostic(
+                    format!("type parameter `{parameter}` of `{name}` has conflicting types: {origin} at {}:{} is {}, argument {} at {}:{} is {}",
+                        origin_span.start.line, origin_span.start.column,
+                        self.term_name(substitutions[slot].as_ref()?),
+                        index + 1, actual.span().start.line, actual.span().start.column, self.term_name(known)),
+                    actual.span(), None));
+                return None;
+            }
+            let before = self.diagnostics.len();
+            let previous = self.inferring_callable_argument;
+            self.inferring_callable_argument = true;
+            let actual_type = self.infer_expr(actual, context.as_ref());
+            self.inferring_callable_argument = previous;
+            match actual_type {
+                Some(actual_type) if self.is_complete(&actual_type) => {
+                    if !is_stable_scalar(&actual_type)
+                        && !self.is_stable_frozen_primitive_instance(&actual_type)
+                    {
+                        earlier_mutable.push(actual.span());
+                    }
+                    if !unify_callable(formal, &actual_type, name, &mut substitutions) {
+                        self.diagnostics.push(diagnostic(
+                            format!(
+                                "argument {} to `{name}` conflicts with the inferred type",
+                                index + 1
+                            ),
+                            actual.span(),
+                            None,
+                        ));
+                    }
+                    for (slot, value) in substitutions.iter().enumerate() {
+                        if value.is_some() && origins[slot].is_none() {
+                            origins[slot] =
+                                Some((format!("argument {}", index + 1), actual.span()));
+                        }
+                    }
+                }
+                _ if self.diagnostics.len() == before => pending.push(index),
+                _ => {}
+            }
+        }
+        if self.current_generic.as_deref() == Some(name)
+            && substitutions.iter().enumerate().any(|(slot, value)| {
+                value.as_ref()
+                    != Some(&TypeTerm::CallableParameter {
+                        owner: name.to_owned(),
+                        slot,
+                    })
+            })
+        {
+            self.diagnostics.push(diagnostic(
+                format!("recursive call to `{name}` must retain the same type instance"),
+                span,
+                None,
+            ));
+            return None;
+        }
+        for index in pending {
+            if let Some(context) =
+                substitute_callable(signature.arguments[index].as_ref()?, name, &substitutions)
+            {
+                let before = self.diagnostics.len();
+                if self.infer_expr(&actuals[index], Some(&context)).is_none()
+                    && self.diagnostics.len() == before
+                {
+                    self.diagnostics.push(diagnostic(
+                        format!(
+                            "argument {} to `{name}` has no checked type evidence",
+                            index + 1
+                        ),
+                        actuals[index].span(),
+                        None,
+                    ));
+                }
+            } else {
+                self.diagnostics.push(diagnostic(
+                    format!(
+                        "argument {} to `{name}` has no checked type evidence",
+                        index + 1
+                    ),
+                    actuals[index].span(),
+                    None,
+                ));
+            }
+        }
+        let Some(result) = substitute_callable(&result, name, &substitutions) else {
+            let slot = substitutions.iter().position(Option::is_none)?;
+            let parameter = &self.generic_functions[name][slot];
+            self.diagnostics.push(diagnostic(
+                format!("cannot infer type parameter `{parameter}` of `{name}` at this call"),
+                span,
+                Some(
+                    "supply a typed bind for the result when its type determines this parameter"
+                        .into(),
+                ),
+            ));
+            return None;
+        };
+        Some(result)
+    }
+
     fn check_direct_call(&mut self, head: &SExpr, actuals: &[SExpr], span: Span) {
         let Some(name) = head
             .as_atom()
@@ -1803,6 +2353,37 @@ impl Checker<'_> {
             }
             return;
         };
+        if self.generic_functions.contains_key(name) {
+            self.infer_generic_call(name, actuals, None, span);
+            return;
+        }
+        if let Some(TypeTerm::Function { arguments, .. }) = self.facts.get(name).cloned() {
+            if arguments.len() != actuals.len() {
+                self.diagnostics.push(diagnostic(
+                    format!(
+                        "function slot `{name}` expects {} arguments, got {}",
+                        arguments.len(),
+                        actuals.len()
+                    ),
+                    span,
+                    None,
+                ));
+                return;
+            }
+            for (actual, expected) in actuals.iter().zip(arguments) {
+                let before = self.diagnostics.len();
+                if self.infer_expr(actual, Some(&expected)).is_none()
+                    && self.diagnostics.len() == before
+                {
+                    self.diagnostics.push(diagnostic(
+                        format!("argument to `{name}` has no checked type evidence"),
+                        actual.span(),
+                        None,
+                    ));
+                }
+            }
+            return;
+        }
         let Some(signature) = self.signatures.get(name).cloned() else {
             if let Some(arguments) = self.primitive_signatures.get(name).cloned() {
                 for (argument, expected) in actuals.iter().zip(arguments) {
@@ -1922,6 +2503,25 @@ impl Checker<'_> {
         if let Some(values) = expr.as_list()
             && let Some(head) = values.first()
             && head.name_res() == NameRes::BindingRef
+            && let Some(name) = head.as_atom()
+            && self.generic_functions.contains_key(name)
+        {
+            return self.infer_generic_call(name, &values[1..], expected, expr.span());
+        }
+        if let Some(values) = expr.as_list()
+            && let Some(head) = values.first()
+            && head.name_res() == NameRes::BindingRef
+            && let Some(TypeTerm::Function { result, .. }) = head
+                .as_atom()
+                .and_then(|name| self.facts.get(name))
+                .cloned()
+        {
+            self.check_direct_call(head, &values[1..], expr.span());
+            return self.check_expected(*result, expected, expr.span());
+        }
+        if let Some(values) = expr.as_list()
+            && let Some(head) = values.first()
+            && head.name_res() == NameRes::BindingRef
             && (self
                 .signatures
                 .contains_key(head.as_atom().unwrap_or_default())
@@ -1984,6 +2584,38 @@ impl Checker<'_> {
                 }
                 return self.check_expected(term, expected, expr.span());
             }
+            if self.generic_functions.contains_key(name) && expr.name_res() == NameRes::BindingRef {
+                let signature = self.signatures.get(name)?.clone();
+                let Some(TypeTerm::Function { arguments, result }) = expected else {
+                    self.diagnostics.push(diagnostic(format!("parametric function `{name}` cannot escape without an exact function type"), expr.span(), None));
+                    return None;
+                };
+                let mut substitutions = vec![None; self.generic_functions[name].len()];
+                let actual_args = signature
+                    .arguments
+                    .iter()
+                    .cloned()
+                    .collect::<Option<Vec<_>>>()?;
+                let actual_result = signature.returns?;
+                if actual_args.len() != arguments.len()
+                    || !actual_args
+                        .iter()
+                        .zip(arguments)
+                        .all(|(a, b)| unify_callable(a, b, name, &mut substitutions))
+                    || !unify_callable(&actual_result, result, name, &mut substitutions)
+                    || substitutions.iter().any(Option::is_none)
+                {
+                    self.diagnostics.push(diagnostic(
+                        format!(
+                            "parametric function `{name}` does not match the exact function slot"
+                        ),
+                        expr.span(),
+                        None,
+                    ));
+                    return None;
+                }
+                return expected.cloned();
+            }
             if let Some(owner) = self.generic_owner_for_value_name(name) {
                 self.diagnostics.push(diagnostic(
                     format!(
@@ -2036,6 +2668,9 @@ impl Checker<'_> {
         span: Span,
     ) -> Option<TypeTerm> {
         let test = values.get(1)?;
+        if self.inferring_callable_argument && self.has_opaque_call(test) {
+            self.clear_invalidated_facts_after(test);
+        }
         if let Some(selected) = literal_boolean(test) {
             return if selected {
                 values
@@ -2081,7 +2716,8 @@ impl Checker<'_> {
             };
         }
         let branches = values.get(2..values.len().min(4))?;
-        if expected.is_none()
+        if !self.inferring_callable_argument
+            && expected.is_none()
             && !branches
                 .iter()
                 .any(|branch| self.contains_parametric_expression(branch))
@@ -2807,9 +3443,18 @@ impl Checker<'_> {
         if expected == &TypeTerm::Builtin(BuiltinDtsType::Any) || expected == &actual {
             return Some(expected.clone());
         }
+        let label = if self.current_generic.is_some()
+            || self.inferring_callable_argument
+            || contains_callable_parameter(&actual)
+            || contains_callable_parameter(expected)
+        {
+            "value type"
+        } else {
+            "constructor payload type"
+        };
         self.diagnostics.push(diagnostic(
             format!(
-                "constructor payload type {} does not match expected {}",
+                "{label} {} does not match expected {}",
                 self.term_name(&actual),
                 self.term_name(expected)
             ),
@@ -2874,7 +3519,12 @@ impl Checker<'_> {
             TypeTerm::Application { arguments, .. } => {
                 arguments.iter().all(|argument| self.is_complete(argument))
             }
-            TypeTerm::Builtin(_) | TypeTerm::Nominal(_) => true,
+            TypeTerm::Function { arguments, result } => {
+                arguments.iter().all(|t| self.is_complete(t)) && self.is_complete(result)
+            }
+            TypeTerm::Builtin(_) | TypeTerm::Nominal(_) | TypeTerm::CallableParameter { .. } => {
+                true
+            }
         }
     }
 
@@ -3037,6 +3687,23 @@ impl Checker<'_> {
                 .unwrap_or("<nominal>")
                 .to_owned(),
             TypeTerm::Parameter { slot, .. } => format!("<parameter {slot}>"),
+            TypeTerm::CallableParameter { owner, slot } => self
+                .generic_functions
+                .get(owner)
+                .and_then(|names| names.get(*slot))
+                .map_or_else(
+                    || format!("<{owner} parameter {slot}>"),
+                    |name| format!("type parameter {name} of {owner}"),
+                ),
+            TypeTerm::Function { arguments, result } => format!(
+                "function ({}) -> {}",
+                arguments
+                    .iter()
+                    .map(|t| self.term_name(t))
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                self.term_name(result)
+            ),
             TypeTerm::Application { owner, arguments } => {
                 let name = self
                     .generic_owner_by_id(owner)
@@ -3093,6 +3760,246 @@ fn diagnostic(message: String, span: Span, suggestion: Option<String>) -> Diagno
         message,
         span,
         suggestion,
+    }
+}
+
+fn term_contains(term: &TypeTerm, needle: &TypeTerm) -> bool {
+    if term == needle {
+        return true;
+    }
+    match term {
+        TypeTerm::Application { arguments, .. } => {
+            arguments.iter().any(|t| term_contains(t, needle))
+        }
+        TypeTerm::Function { arguments, result } => {
+            arguments.iter().any(|t| term_contains(t, needle)) || term_contains(result, needle)
+        }
+        _ => false,
+    }
+}
+
+fn contains_callable_parameter(term: &TypeTerm) -> bool {
+    match term {
+        TypeTerm::CallableParameter { .. } => true,
+        TypeTerm::Application { arguments, .. } => {
+            arguments.iter().any(contains_callable_parameter)
+        }
+        TypeTerm::Function { arguments, result } => {
+            arguments.iter().any(contains_callable_parameter) || contains_callable_parameter(result)
+        }
+        TypeTerm::PartialApplication { arguments, .. } => {
+            arguments.iter().flatten().any(contains_callable_parameter)
+        }
+        _ => false,
+    }
+}
+
+fn callable_conflict(
+    formal: &TypeTerm,
+    actual: &TypeTerm,
+    owner: &str,
+    slots: &[Option<TypeTerm>],
+) -> Option<usize> {
+    match (formal, actual) {
+        (
+            TypeTerm::CallableParameter {
+                owner: parameter_owner,
+                slot,
+            },
+            _,
+        ) if parameter_owner == owner
+            && slots
+                .get(*slot)?
+                .as_ref()
+                .is_some_and(|previous| previous != actual) =>
+        {
+            Some(*slot)
+        }
+        (
+            TypeTerm::Application {
+                owner: a,
+                arguments: aa,
+            },
+            TypeTerm::Application {
+                owner: b,
+                arguments: ba,
+            },
+        ) if a == b => aa
+            .iter()
+            .zip(ba)
+            .find_map(|(a, b)| callable_conflict(a, b, owner, slots)),
+        (
+            TypeTerm::Function {
+                arguments: aa,
+                result: ar,
+            },
+            TypeTerm::Function {
+                arguments: ba,
+                result: br,
+            },
+        ) => aa
+            .iter()
+            .zip(ba)
+            .find_map(|(a, b)| callable_conflict(a, b, owner, slots))
+            .or_else(|| callable_conflict(ar, br, owner, slots)),
+        _ => None,
+    }
+}
+
+fn generic_reaches(
+    forms: &[SurfaceForm],
+    functions: &std::collections::HashMap<String, Vec<String>>,
+    from: &str,
+    target: &str,
+    seen: &mut std::collections::HashSet<String>,
+) -> bool {
+    fn calls(
+        expr: &SExpr,
+        functions: &std::collections::HashMap<String, Vec<String>>,
+        found: &mut Vec<String>,
+    ) {
+        if let Some(values) = expr.as_list() {
+            if matches!(
+                values.first().and_then(SExpr::as_form_head),
+                Some("quote" | "quasiquote" | "syntax-quote")
+            ) {
+                return;
+            }
+            if let Some(name) = values
+                .first()
+                .filter(|head| head.name_res() != NameRes::BindingDef)
+                .and_then(SExpr::as_atom)
+                && functions.contains_key(name)
+            {
+                found.push(name.to_owned());
+            }
+            for child in values {
+                calls(child, functions, found);
+            }
+        }
+    }
+    if !seen.insert(from.to_owned()) {
+        return false;
+    }
+    let mut found = Vec::new();
+    for form in forms {
+        if let SurfaceForm::GenericFunc { name, clauses, .. } = form
+            && name == from
+        {
+            for clause in clauses {
+                let mut local = Vec::new();
+                for expr in &clause.body {
+                    calls(expr, functions, &mut local);
+                }
+                found.extend(local.into_iter().filter(|candidate| {
+                    !clause
+                        .args
+                        .iter()
+                        .flat_map(|shape| shape.typed_params())
+                        .any(|p| &p.name == candidate)
+                        && !clause
+                            .body
+                            .iter()
+                            .any(|expr| expression_defines_name(expr, candidate))
+                }));
+            }
+        }
+    }
+    found
+        .iter()
+        .any(|name| name == target || generic_reaches(forms, functions, name, target, seen))
+}
+
+fn unify_callable(
+    formal: &TypeTerm,
+    actual: &TypeTerm,
+    owner: &str,
+    slots: &mut [Option<TypeTerm>],
+) -> bool {
+    match (formal, actual) {
+        (
+            TypeTerm::CallableParameter {
+                owner: parameter_owner,
+                slot,
+            },
+            _,
+        ) if parameter_owner == owner => {
+            let Some(value) = slots.get_mut(*slot) else {
+                return false;
+            };
+            if let Some(previous) = value {
+                previous == actual
+            } else {
+                *value = Some(actual.clone());
+                true
+            }
+        }
+        (
+            TypeTerm::Application {
+                owner: a,
+                arguments: aa,
+            },
+            TypeTerm::Application {
+                owner: b,
+                arguments: ba,
+            },
+        ) => {
+            a == b
+                && aa.len() == ba.len()
+                && aa
+                    .iter()
+                    .zip(ba)
+                    .all(|(a, b)| unify_callable(a, b, owner, slots))
+        }
+        (
+            TypeTerm::Function {
+                arguments: aa,
+                result: ar,
+            },
+            TypeTerm::Function {
+                arguments: ba,
+                result: br,
+            },
+        ) => {
+            aa.len() == ba.len()
+                && aa
+                    .iter()
+                    .zip(ba)
+                    .all(|(a, b)| unify_callable(a, b, owner, slots))
+                && unify_callable(ar, br, owner, slots)
+        }
+        _ => formal == actual,
+    }
+}
+
+fn substitute_callable(
+    term: &TypeTerm,
+    owner: &str,
+    slots: &[Option<TypeTerm>],
+) -> Option<TypeTerm> {
+    match term {
+        TypeTerm::CallableParameter {
+            owner: parameter_owner,
+            slot,
+        } if parameter_owner == owner => slots.get(*slot)?.clone(),
+        TypeTerm::Application {
+            owner: id,
+            arguments,
+        } => Some(TypeTerm::Application {
+            owner: id.clone(),
+            arguments: arguments
+                .iter()
+                .map(|t| substitute_callable(t, owner, slots))
+                .collect::<Option<Vec<_>>>()?,
+        }),
+        TypeTerm::Function { arguments, result } => Some(TypeTerm::Function {
+            arguments: arguments
+                .iter()
+                .map(|t| substitute_callable(t, owner, slots))
+                .collect::<Option<Vec<_>>>()?,
+            result: Box::new(substitute_callable(result, owner, slots)?),
+        }),
+        _ => Some(term.clone()),
     }
 }
 
@@ -3204,7 +4111,11 @@ fn normal_outcome(expression: &SExpr) -> bool {
 fn is_parametric_term(term: &TypeTerm) -> bool {
     match term {
         TypeTerm::Application { .. } | TypeTerm::PartialApplication { .. } => true,
-        TypeTerm::Builtin(_) | TypeTerm::Nominal(_) | TypeTerm::Parameter { .. } => false,
+        TypeTerm::Builtin(_)
+        | TypeTerm::Nominal(_)
+        | TypeTerm::Parameter { .. }
+        | TypeTerm::CallableParameter { .. }
+        | TypeTerm::Function { .. } => false,
     }
 }
 
@@ -3234,7 +4145,13 @@ fn contains_dynamic_any(term: &TypeTerm) -> bool {
         TypeTerm::PartialApplication { arguments, .. } => {
             arguments.iter().flatten().any(contains_dynamic_any)
         }
-        TypeTerm::Builtin(_) | TypeTerm::Nominal(_) | TypeTerm::Parameter { .. } => false,
+        TypeTerm::Function { arguments, result } => {
+            arguments.iter().any(contains_dynamic_any) || contains_dynamic_any(result)
+        }
+        TypeTerm::Builtin(_)
+        | TypeTerm::Nominal(_)
+        | TypeTerm::Parameter { .. }
+        | TypeTerm::CallableParameter { .. } => false,
     }
 }
 
@@ -3342,6 +4259,132 @@ mod tests {
         )
         .expect("test source classifies");
         super::super::analyze_strict_source(forms)
+    }
+
+    #[test]
+    fn rank_one_definitions_and_fresh_calls() {
+        let identity = "(func (identity A) :args (:A value) :returns :A :body value)";
+        let unit = analyze(&format!(
+            "{identity} (bind :number n (identity 1)) (bind :string s (identity \"x\"))"
+        ))
+        .expect("identity admits independent instances");
+        let kernel = crate::emitter::emit(&unit, false).expect("generic function emits");
+        let js = crate::codegen::emit_module_js(&kernel).expect("JS emits");
+        assert!(js.contains("identity"));
+        assert!(!js.contains("instanceof A"));
+        assert!(analyze("(func (identity A) :args (:A value) :returns :A :body 1)").is_err());
+        assert!(analyze(&format!("{identity} (bind leaked identity)")).is_err());
+        assert!(
+            analyze(&format!(
+                "{identity} (bind (:function (:number) :number) copy identity) (copy 1)"
+            ))
+            .is_ok()
+        );
+        assert!(
+            analyze(&format!(
+                "{identity} (bind (:function (:number) :number) copy identity) (copy \"x\")"
+            ))
+            .is_err()
+        );
+        assert!(analyze(&format!(
+            "{identity} (bind (:function (:number) :number) copy identity) (bind alias copy) (func bad :args () :returns :number :body (alias \"x\"))"
+        )).is_err());
+    }
+
+    #[test]
+    fn rank_one_context_and_repeated_parameters() {
+        let option = "(type (Option T) (Some :T value) None)";
+        let empty = "(func (empty A) :args () :returns (:Option :A) :body Option:None)";
+        analyze(&format!(
+            "{option} {empty} (bind (:Option :number) ready (empty))"
+        ))
+        .expect("context supplies empty instance");
+        assert!(analyze(&format!("{option} {empty} (bind missing (empty))")).is_err());
+        let same = "(func (same A) :args (:A x :A y) :returns :A :body x)";
+        assert!(analyze(&format!("{same} (same 1 2)")).is_ok());
+        assert!(analyze(&format!("{same} (same 1 \"x\")")).is_err());
+    }
+
+    #[test]
+    fn rank_one_scopes_and_argument_effects() {
+        let identity = "(func (identity A) :args (:A value) :returns :A :body value)";
+        analyze(&format!(
+            "{identity} (console:log (identity (if (do (console:log \"once\") true) 17 18)))"
+        ))
+        .expect("effectful condition with scalar result");
+        let fixed = format!("{identity} (bind (:function (:number) :number) fixed identity)");
+        analyze(&format!("{fixed} (func use :args () :returns :string :body (let (fixed (fn (:string x) x)) (fixed \"tea\")))")).expect("let shadows outer slot");
+        assert!(
+            analyze(&format!(
+                "{identity} (func use :args () :returns :number :body (identity 1 2))"
+            ))
+            .is_err()
+        );
+        assert!(
+            analyze(
+                "(type (Option T) (Some :T value) None)
+            (func (first A B) :args (:A x :B y) :returns :A :body x)
+            (bind (:Option :number) box (Option:Some 17))
+            (bind (:Option :number) wrong (first box (do (set! box:value \"bad\") 1)))"
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn constructor_and_callable_mismatch_diagnostic_wording() {
+        let old = analyze("(type (Option T) (Some :T value) None) (bind (:Option :number) bad (Option:Some \"x\"))")
+            .expect_err("incompatible constructor payload");
+        assert!(
+            old.to_string()
+                .contains("constructor payload type :string does not match expected :number"),
+            "{old}"
+        );
+        let callable = analyze("(func (bad A) :args (:A x) :returns :A :body 1)")
+            .expect_err("rigid callable parameter");
+        assert!(
+            callable
+                .to_string()
+                .contains("value type :number does not match expected type parameter A of bad"),
+            "{callable}"
+        );
+    }
+
+    #[test]
+    fn rank_one_relationship_diagnostic_origins() {
+        let repeated =
+            analyze("(func (choose A) :args (:A x :A y) :returns :A :body x) (choose 17 \"tea\")")
+                .expect_err("repeated parameter conflict")
+                .to_string();
+        assert!(
+            repeated.contains("type parameter `A` of `choose`")
+                && repeated.contains("argument 1 at")
+                && repeated.contains(":number")
+                && repeated.contains("argument 2 at")
+                && repeated.contains(":string"),
+            "{repeated}"
+        );
+        let result = analyze("(func (identity A) :args (:A value) :returns :A :body value) (bind :string wrong (identity 17))").expect_err("result context conflict").to_string();
+        assert!(
+            result.contains("type parameter `A` of `identity`")
+                && result.contains("result context at")
+                && result.contains(":string")
+                && result.contains("argument 1 at")
+                && result.contains(":number"),
+            "{result}"
+        );
+        let missing = analyze("(type (Option T) (Some :T value) None) (func (empty A) :args () :returns (:Option :A) :body Option:None) (bind waiting (empty))").expect_err("missing type evidence").to_string();
+        assert!(
+            missing.contains("cannot infer type parameter `A` of `empty`")
+                && missing.contains("typed bind"),
+            "{missing}"
+        );
+        let mutual = analyze("(func (first A) :args (:A x) :returns :A :body (second x)) (func (second B) :args (:B x) :returns :B :body (first x))").expect_err("mutual recursion").to_string();
+        assert!(
+            mutual.contains("mutually recursive parametric functions")
+                && mutual.contains("first, second"),
+            "{mutual}"
+        );
     }
 
     fn analyze_with_frozen_owner(

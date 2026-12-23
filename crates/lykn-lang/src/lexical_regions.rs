@@ -176,8 +176,18 @@ pub(crate) fn source_function_regions(form: &SExpr, generator: bool) -> Option<F
     if values.first().and_then(SExpr::as_atom) != Some(if generator { "genfunc" } else { "func" }) {
         return None;
     }
-    values.get(1)?.as_atom()?;
-    let name_path = Some(OccurrencePath(vec![1]));
+    let name = values.get(1)?;
+    let name_path = if name.as_atom().is_some() {
+        Some(OccurrencePath(vec![1]))
+    } else if !generator
+        && name
+            .as_list()
+            .is_some_and(|head| head.len() > 1 && head.iter().all(|item| item.as_atom().is_some()))
+    {
+        Some(OccurrencePath(vec![1, 0]))
+    } else {
+        return None;
+    };
     let rest = values.get(2..)?;
     if rest.is_empty() {
         return None;
@@ -622,7 +632,7 @@ mod tests {
     #[test]
     fn source_function_regions_require_an_atom_name_slot() {
         for source in [
-            "(func (f A) :args () :body 1)",
+            "(func (f) :args () :body 1)",
             "(func :args () :body 1)",
             "(genfunc (f A) :args () :body 1)",
             "(genfunc :args () :body 1)",
@@ -636,6 +646,7 @@ mod tests {
 
         for source in [
             "(func named :args () :body 1)",
+            "(func (f A) :args () :body 1)",
             "(genfunc named :args () :body 1)",
         ] {
             let forms = reader::read(source).expect("function fixture parses");

@@ -588,6 +588,33 @@ fn emit_form_inner(
             span,
             ..
         } => emit_func(name, *name_span, clauses, *span, ctx, registry),
+        SurfaceForm::GenericFunc {
+            name,
+            name_span,
+            parameters,
+            clauses,
+            span,
+        } => {
+            // Type parameters have no runtime predicate. Keep concrete checks.
+            let mut erased = clauses.clone();
+            for clause in &mut erased {
+                for shape in &mut clause.args {
+                    if let crate::ast::surface::ParamShape::Simple(parameter) = shape
+                        && parameter.type_ann.application.is_none()
+                        && parameters.iter().any(|p| p.name == parameter.type_ann.name)
+                    {
+                        parameter.type_ann.name = "any".into();
+                    }
+                }
+                if let Some(annotation) = &mut clause.returns
+                    && annotation.application.is_none()
+                    && parameters.iter().any(|p| p.name == annotation.name)
+                {
+                    annotation.name = "any".into();
+                }
+            }
+            emit_func(name, *name_span, &erased, *span, ctx, registry)
+        }
         SurfaceForm::Genfunc {
             name,
             name_span,

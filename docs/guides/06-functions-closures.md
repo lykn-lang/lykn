@@ -18,9 +18,10 @@ output, lykn/surface syntax throughout.
 **Summary**: Use `func` for named, module-level functions. `func`
 provides type annotations, contracts, and multi-clause dispatch.
 
-Put the bare function name after `func`. Write `(func parse-config
-:args (:string raw) …)`. A list such as `(parse-config raw)` belongs
-at a call site. Used as the name in a definition, it is a compile error.
+For an ordinary function put the bare name after `func`. Write
+`(func parse-config :args (:string raw) …)`. The call is
+`(parse-config raw)`. Putting that list in the definition would
+declare a type parameter called `raw`. Value parameters go in `:args`.
 
 ```lykn
 ;; Good — named function with types
@@ -46,10 +47,34 @@ at a call site. Used as the name in a definition, it is a compile error.
   #a(key (val:trim)))
 ```
 
-**Rationale**: `func` is the primary function form in lykn. It emits
-`function` declarations, provides runtime type checking on parameters
-and return values, supports `:pre`/`:post` contracts, and supports
-multi-clause dispatch for overloading.
+### Preserve a type across a call
+
+Use a local named generic function when two positions must have the
+same type and callers can choose that type independently.
+
+```lykn
+(func (identity A) :args (:A value) :returns :A :body value)
+(bind :number grams (identity 42))
+(bind :string label (identity "tea"))
+(bind (:function (:number) :number) copy-weight identity)
+(console:log (copy-weight grams) label)
+```
+
+The type variable belongs to this definition. The compiler checks the
+body before considering calls. Returning a constant `42` would violate
+the promise for a string even if no caller ever passed a string.
+Repeated `:any` annotations don't express this relationship.
+
+Call the generic name directly to choose a fresh instance. When storing
+it, supply one complete function type as above. Calling `copy-weight`
+with a string is an error. An untyped `(bind saved identity)` can't
+defer the choice to a later use.
+
+An ordinary `func` supports runtime checks on concrete parameter and
+return types, `:pre`/`:post` contracts and multi-clause dispatch.
+For the generic form use a single synchronous top-level definition
+with fixed positional parameters and an explicit result. Keep it
+local to the module. Type parameters are erased during compilation.
 
 For exported `func` declarations included in native CLI TypeScript output,
 compiler-chosen labels describe `_` and anonymous destructured parameter slots.
