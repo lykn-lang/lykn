@@ -2881,6 +2881,38 @@ fn write_package_json(
     write_text(&dist_dir.join("package.json"), &format!("{json}\n"))
 }
 
+// A relocated directory alias wins over Deno workspace lookup. Restore
+// declared subpaths when the alias covers the package's own output root.
+// An explicit mapping (even a more specific prefix) still wins.
+fn preserve_package_entries(
+    imports: &mut IndexMap<String, String>,
+    package: &WorkspacePackage,
+    exports: &PublicExports,
+) {
+    let prefix = format!("{}/", package.config.name);
+    let directory = format!("./{}/", package.short_name);
+    if imports.get(&prefix) != Some(&directory) {
+        return;
+    }
+    for (key, output) in &exports.targets {
+        let Some(suffix) = key.strip_prefix("./") else {
+            continue;
+        };
+        let target = output.to_string_lossy().replace('\\', "/");
+        if target == suffix {
+            continue;
+        }
+        let name = format!("{prefix}{suffix}");
+        if !imports.keys().any(|alias| {
+            alias.len() > prefix.len() && alias.ends_with('/') && name.starts_with(alias)
+        }) {
+            imports
+                .entry(name)
+                .or_insert_with(|| format!("{directory}{target}"));
+        }
+    }
+}
+
 /// Generate the top-level `target/lykn/dist/project.json` workspace config.
 fn write_dist_project_json(
     project_root: &Path,
@@ -2984,12 +3016,14 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
 pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     let project_config = config::read_project_config(&project_root.join("project.json"))?;
     let packages = workspace_packages(project_root, &project_config)?;
+    let mut public_entries = Vec::new();
     for package in &packages {
         if package.config.lykn.kind != PackageKind::MacroModule
             && package.config.lykn.plugin.is_none()
         {
             let nested = nested_workspace_members(package, &packages)?;
-            ordinary_public_exports(&package.source, &package.config, &nested)?;
+            let exports = ordinary_public_exports(&package.source, &package.config, &nested)?;
+            public_entries.push((package, exports));
         }
     }
     let staged_imports = if packages
@@ -3001,11 +3035,11 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
         None
     };
     let runtime_imports = if staged_imports.is_none() {
-        Some(staged_runtime_imports(
-            project_root,
-            &project_config.imports,
-            &packages,
-        )?)
+        let mut imports = staged_runtime_imports(project_root, &project_config.imports, &packages)?;
+        for (package, exports) in public_entries {
+            preserve_package_entries(&mut imports, package, &exports);
+        }
+        Some(imports)
     } else {
         None
     };
@@ -3386,6 +3420,50 @@ mod tests {
         let parsed: serde_json::Value = serde_json::from_str(&content).unwrap();
         let workspace = parsed["workspace"].as_array().unwrap();
         assert_eq!(workspace.len(), 2);
+    }
+
+    #[test]
+    fn dist_preserves_public_subpaths_hidden_by_a_directory_alias() {
+        let tmp = setup_test_project();
+        let root = tmp.path();
+        fs::write(
+            root.join("project.json"),
+            r#"{
+                "workspace": ["./packages/lang"],
+                "imports": {
+                    "widgets/": "./packages/lang/",
+                    "@lykn/widgets/explicit": "./packages/lang/mod.js",
+                    "@lykn/widgets/local/": "./packages/lang/"
+                }
+            }"#,
+        )
+        .unwrap();
+        fs::write(
+            root.join("packages/lang/deno.json"),
+            r#"{
+                "name": "@lykn/widgets", "version": "0.5.0",
+                "exports": {
+                    ".": "./mod.js", "./tools": "./helpers.js",
+                    "./explicit": "./helpers.js", "./local/x": "./helpers.js",
+                    "./helpers.js": "./helpers.js"
+                }
+            }"#,
+        )
+        .unwrap();
+        fs::write(
+            root.join("packages/lang/helpers.js"),
+            "export const value = 1;",
+        )
+        .unwrap();
+        build_dist(root).unwrap();
+        let bytes = fs::read(root.join("target/lykn/dist/project.json")).unwrap();
+        let manifest: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        let imports = &manifest["imports"];
+        assert_eq!(imports["@lykn/widgets/tools"], "./widgets/helpers.js");
+        assert_eq!(imports["@lykn/widgets/explicit"], "./widgets/mod.js");
+        assert!(imports.get("@lykn/widgets/local/x").is_none());
+        assert!(imports.get("@lykn/widgets/helpers.js").is_none());
+        assert!(imports.get("@lykn/widgets").is_none());
     }
 
     #[test]
