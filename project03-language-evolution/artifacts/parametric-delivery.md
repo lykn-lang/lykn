@@ -1,5 +1,9 @@
 # Receiving the parametric type contract
 
+2026-12-23. [M1 readers](../arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
+[S03](../arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
+consumer lowering and Project11 reception remain open.
+
 2026-12-22. [C2 promotion](../arc16-local-parametric-callables/artifacts/c2-promotion.md) passed.
 [M1 entry and design](../arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
 passed. [LI-01](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)

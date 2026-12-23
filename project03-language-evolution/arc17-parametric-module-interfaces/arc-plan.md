@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 status: active
-version: "0.2"
+version: "0.3"
 planned-release: null
 ---
 
@@ -11,10 +11,12 @@ planned-release: null
 ## Current work
 
 [LI-01 passed](../arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md).
-The M1 worktree fast-forwarded privately to `3f20af81` with Book
-`4f85bf6` as reference. [S02](slice02-versioned-graph-readers/slice-plan.md)
-is active. Preserve the 112 KiB compiler budget. The same implementation
-and review roles continue. S03 and S04 remain subsequent M1 scopes.
+[S02](slice02-versioned-graph-readers/closing-report.md) passed privately
+at `9829360d` with Book `4f85bf6` as reference.
+[S03](slice03-producer-verification/slice-plan.md) has an entry experiment
+and an open producer verification assignment. S04 follows producer proof.
+Use the [opt-in browser design](slice02-versioned-graph-readers/browser-entry.md)
+for v2 support. The ordinary browser compiler remains v1-compatible.
 
 ## Assignment · December 22, 2026
 

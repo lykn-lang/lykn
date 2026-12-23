@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-23. [M1 readers](arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
+[S03](arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
+consumer lowering and Project11 reception remain open.
+
 2026-12-22. [LI-01](arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md)
 passed privately. [M1 S02](arc17-parametric-module-interfaces/slice02-versioned-graph-readers/ledger.md)
 is active at `3f20af81` with Book `4f85bf6` as reference.

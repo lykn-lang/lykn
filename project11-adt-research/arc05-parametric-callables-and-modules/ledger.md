@@ -1,5 +1,9 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-23. [M1 readers](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed privately at `9829360d`.
+[S03](../../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) has entry evidence. Producer verification,
+consumer lowering and Project11 reception remain open.
+
 2026-12-22. [LI-01](../../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/closing-report.md)
 passed privately. [M1 S02](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/ledger.md)
 is active at `3f20af81` with Book `4f85bf6` as reference. AD-08 stays open.

@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.48"
+version: "1.49"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -13,7 +13,8 @@ related: [project03-language-evolution, project07-core-library-research, project
 2026-12-22. [C2](../project03-language-evolution/arc16-local-parametric-callables/artifacts/c2-promotion.md)
 passed both hosted gates. [M1 design](../project03-language-evolution/arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
 passed. [LI-01](../project03-language-evolution/arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
-passed privately. [M1 S02](../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/ledger.md) is active. AD-08 stays open.
+passed privately. [M1 S02](../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md) passed at `9829360d`.
+[S03 producer verification](../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/slice-plan.md) is next. AD-08 stays open.
 
 2026-12-22. [Local higher-order calls](arc05-parametric-callables-and-modules/ledger.md)
 passed privately. AD-08 remains open for module evidence and composition.
@@ -363,6 +364,7 @@ is preserved in the audit. Implementation remains on hold.
 
 ## Version history
 
+- 2026-12-23 v1.49 — Record private M1 reader acceptance and the opt-in browser decision.
 - 2026-12-22 v1.48 — Receive the accepted v1 reader and keep generic module work open.
 - 2026-12-22 v1.47 — Receive C2 promotion and M1 entry review.
 - 2026-12-22 v1.46 — Receive C2 local evidence and preserve module gates.

@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc17-parametric-module-interfaces
 slice: slice02-versioned-graph-readers
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
@@ -32,3 +32,16 @@ Source rules for binder names, positional applications, regular
 recursion and return-only void. Compare the [ledger](ledger.md) to
 actual mixed graphs and same-spelling declarations, with private fields
 and callable value exports. See [CC prompt](cc-prompt.md).
+
+## Reader clarifications before testing
+
+* Text accepts integer JSON tokens in the range 0 through
+  9,007,199,254,740,991. Use digits with no sign, fraction or exponent
+  for versions and binder IDs. Checking after floating-point conversion
+  alone would lose evidence of rounding or alternate spellings. A JS
+  data object can only prove safe integral values, excluding negative
+  zero, and cannot attest to the original JSON or duplicate keys.
+* Respect arbitrary explicit physical names at an import boundary.
+  A recognized generated owner or case prefix must agree with the
+  original ABI. A versioned prefix alone cannot establish origin.
+  Actual emitted names and producer behavior remain S03 obligations.
