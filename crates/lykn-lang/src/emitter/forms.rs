@@ -4142,13 +4142,16 @@ fn emit_type(
 
     for ctor in constructors {
         if ctor.fields.is_empty() {
-            // Zero-field: (const Name (object (tag "Name")))
+            // Zero-field cases are shared, frozen singletons.
             forms.push(list(vec![
                 atom("const"),
                 atom(&ctor.name),
                 list(vec![
-                    atom("object"),
-                    list(vec![atom("tag"), str_lit(&ctor.name)]),
+                    SExpr::host_reference_atom(HostReference::ObjectFreeze, Span::default()),
+                    list(vec![
+                        atom("object"),
+                        list(vec![atom("tag"), str_lit(&ctor.name)]),
+                    ]),
                 ]),
             ]));
         } else {
@@ -4178,7 +4181,13 @@ fn emit_type(
             for field in &ctor.fields {
                 obj_fields.push(list(vec![atom(&field.name), atom(&field.name)]));
             }
-            body_items.push(list(vec![atom("return"), list(obj_fields)]));
+            body_items.push(list(vec![
+                atom("return"),
+                list(vec![
+                    SExpr::host_reference_atom(HostReference::ObjectFreeze, Span::default()),
+                    list(obj_fields),
+                ]),
+            ]));
 
             forms.push(list(body_items));
         }
@@ -9484,6 +9493,7 @@ mod tests {
 
     #[test]
     fn test_emit_type_zero_fields() {
+        use super::emit_form_raw_checked as emit_form;
         let form = SurfaceForm::Type {
             name: "Color".into(),
             name_span: s(),
@@ -9539,6 +9549,7 @@ mod tests {
 
     #[test]
     fn test_emit_type_multiple_constructors_no_block_wrapper() {
+        use super::emit_form_raw_checked as emit_form;
         let form = SurfaceForm::Type {
             name: "Color".into(),
             name_span: s(),
@@ -12713,6 +12724,7 @@ mod tests {
 
     #[test]
     fn test_emit_type_with_fields_strip_assertions() {
+        use super::emit_form_raw_checked as emit_form;
         let form = SurfaceForm::Type {
             name: "Pair".into(),
             name_span: s(),

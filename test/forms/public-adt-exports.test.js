@@ -48,16 +48,16 @@ Deno.test("strict Source type exports publish the namespace, token and exact cas
   for (const compile of [lykn, compileLykn]) {
     const producer = await importModule(publicSource, compile);
     assertEquals(Object.keys(producer.Outcome), ["Accepted", "Rejected"]);
-    assertStrictEquals(producer.__lykn_adt_v1_case_Outcome_Accepted, producer.Outcome.Accepted);
-    assertStrictEquals(producer.__lykn_adt_v1_case_Outcome_Rejected, producer.Outcome.Rejected);
+    assertStrictEquals(producer.__lykn_adt_v2_case_Outcome_Accepted, producer.Outcome.Accepted);
+    assertStrictEquals(producer.__lykn_adt_v2_case_Outcome_Rejected, producer.Outcome.Rejected);
     const accepted = producer.Outcome.Accepted(7);
     const brandKey = Symbol.for("lykn.adt.owner.v1");
-    assertStrictEquals(accepted[brandKey], producer.__lykn_adt_v1_owner_Outcome);
+    assertStrictEquals(accepted[brandKey], producer.__lykn_adt_v2_owner_Outcome);
     assertEquals(Object.getOwnPropertyDescriptor(producer.Outcome, "Accepted").writable, false);
     assertEquals(Object.getOwnPropertyDescriptor(accepted, "tag").writable, false);
-    assertEquals(Object.getOwnPropertyDescriptor(accepted, "count").writable, true);
-    accepted.count = 9;
-    assertEquals(accepted.count, 9);
+    assertEquals(Object.getOwnPropertyDescriptor(accepted, "count").writable, false);
+    assertEquals(Reflect.set(accepted, "count", 9), false);
+    assertEquals(accepted.count, 7);
     assertEquals(Object.isFrozen(producer.Outcome.Rejected), true);
   }
 });
@@ -66,8 +66,8 @@ Deno.test("explicit type export keeps owner and case polarity when names coincid
   const producer = await importModule(`(type Box (Box :number value))
 (exports (type Box))`);
   assertStrictEquals(typeof producer.Box.Box, "function");
-  assertStrictEquals(producer.__lykn_adt_v1_case_Box_Box, producer.Box.Box);
-  assertStrictEquals(producer.Box.Box(3)[Symbol.for("lykn.adt.owner.v1")], producer.__lykn_adt_v1_owner_Box);
+  assertStrictEquals(producer.__lykn_adt_v2_case_Box_Box, producer.Box.Box);
+  assertStrictEquals(producer.Box.Box(3)[Symbol.for("lykn.adt.owner.v1")], producer.__lykn_adt_v2_owner_Box);
 });
 
 Deno.test("macro-produced top-level type requests resolve the actual owner once", async () => {
@@ -76,7 +76,7 @@ Deno.test("macro-produced top-level type requests resolve the actual owner once"
 (publish-type Result)
 (type Result (Ready :number value) Empty)`);
   assertEquals(Object.keys(producer.Result), ["Ready", "Empty"]);
-  assertStrictEquals(producer.__lykn_adt_v1_case_Result_Ready, producer.Result.Ready);
+  assertStrictEquals(producer.__lykn_adt_v2_case_Result_Ready, producer.Result.Ready);
   assertStrictEquals(typeof producer.Result.Ready(6).value, "number");
 });
 
@@ -89,10 +89,10 @@ Deno.test("public cases preserve owner identity across equal shapes and get shad
   const second = producer.Second.Same(1);
   const brandKey = Symbol.for("lykn.adt.owner.v1");
   assertNotEquals(first[brandKey], second[brandKey]);
-  assertStrictEquals(first[brandKey], producer.__lykn_adt_v1_owner_First);
-  assertStrictEquals(second[brandKey], producer.__lykn_adt_v1_owner_Second);
-  assertStrictEquals(producer.__lykn_adt_v1_case_First_Same, producer.First.Same);
-  assertStrictEquals(producer.__lykn_adt_v1_case_Second_Same, producer.Second.Same);
+  assertStrictEquals(first[brandKey], producer.__lykn_adt_v2_owner_First);
+  assertStrictEquals(second[brandKey], producer.__lykn_adt_v2_owner_Second);
+  assertStrictEquals(producer.__lykn_adt_v2_case_First_Same, producer.First.Same);
+  assertStrictEquals(producer.__lykn_adt_v2_case_Second_Same, producer.Second.Same);
 });
 
 Deno.test("explicit exports reject unresolved, imported, duplicate and nested owners", () => {
@@ -112,9 +112,9 @@ Deno.test("explicit exports reject duplicate public namespace and escaped ABI na
   assertThrows(() => lykn(`(type Outcome (Made :number value))
 (exports Outcome (type Outcome))`), "conflicts with public namespace export 'Outcome'");
   assertThrows(() => lykn(`(type Outcome (Made :number value))
-(bind \\u005f_lykn_adt_v1_owner_Outcome 1)
-(exports \\u005f_lykn_adt_v1_owner_Outcome (type Outcome))`),
-  "conflicts with emitted name '__lykn_adt_v1_owner_Outcome'");
+(bind \\u005f_lykn_adt_v2_owner_Outcome 1)
+(exports \\u005f_lykn_adt_v2_owner_Outcome (type Outcome))`),
+  "conflicts with emitted name '__lykn_adt_v2_owner_Outcome'");
 });
 
 Deno.test("explicit type exports reject decoded namespace and ABI collisions", () => {

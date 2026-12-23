@@ -135,21 +135,34 @@ with `kind` properties and JSDoc `@typedef`. The constructor validates
 fields. Qualified patterns check the local owner and declared case; the
 visible `tag` field alone does not establish family membership.
 
-The private frozen-outer producer trial selects one direct local
-owner at compile time. For example, `lykn compile reading.lykn
---adt-producer-profile frozen-outer-v2 --adt-producer-owner Reading`
-emits the trial JavaScript on stdout. Keep it in a scratch output.
-The selected constructor freezes its case before returning it, in both
-checked and stripped builds. The compiler rejects a direct outer write
-it can trace to that producer. A field can still refer to a mutable
-object. Ordinary producer builds retain writable payload slots.
+Constructors freeze each case before returning it. The tag and fields
+are fixed in checked and stripped builds, including bare constructors.
+The compiler rejects a direct field write it can trace to a local case.
+A JavaScript caller using `Reflect.set` on a frozen field gets `false`.
+Construct a replacement to update a value.
 
-For a local generic owner such as `(type (Option T) (Some :T value) None)`,
-the same trial freezes cases across all applications of that owner.
-Type arguments still guide construction in Source. After erasure,
-applications share one namespace and one empty case per evaluated
-declaration. A frozen outer case can hold a reference to a writable
-case from a different owner.
+```lykn
+(type Reading (Sample :object measurement) Missing)
+(bind scale (obj :grams 17))
+(bind original (Reading:Sample scale))
+(bind updated (Reading:Sample (obj :grams 23)))
+(set! scale:grams 19)
+(console:log original:measurement:grams updated:measurement:grams)
+```
+
+This prints `19 23`. Freezing the case preserves the reference to
+`scale`. An alias can still change the ordinary object that it names.
+Do not infer deep immutability or trust a foreign value from its tag.
+
+A local generic owner such as `(type (Option T) (Some :T value) None)`
+uses the same rule for every application. Type arguments guide source
+checking. At runtime all applications share one namespace and one
+empty case per evaluated declaration.
+
+Use a source manifest for newly built imports. See the module examples
+in guide 15. The explicit v1 interface route below describes producers
+with v1 companion exports. Never attach a v1 description to ordinary
+frozen output.
 
 For an ordinary v1 ADT used in another module, export the whole owner
 with `(exports (type Reading))`. With a verified import graph,
@@ -210,12 +223,12 @@ Prefer a qualified pattern when you need the payload's type. In the
 no such field, and a primitive annotation on that lookup can rely on
 a runtime assertion that disappears under `--strip-assertions`.
 
-To try a monomorphic owner across a module boundary, declare
-`(exports (type Reading))` and add
-`--adt-producer-out-dir PATH` to the same native compile command. Choose
-a fresh directory under an existing scratch parent. The private package
-contains JavaScript and a TypeScript declaration whose case fields are
-readonly. A case's nested references still follow their own types.
+For an isolated monomorphic package, declare `(exports (type Reading))`.
+Use `lykn compile reading.lykn --adt-producer-profile frozen-outer-v2
+--adt-producer-owner Reading --adt-producer-out-dir PATH` with a fresh
+directory under an existing scratch parent. The explicit selector is
+for the single-owner experiment. Ordinary `lykn compile` already
+produces frozen cases and readonly case fields in declarations.
 
 **See also**: `01-core-idioms.md` ID-30, `02-api-design.md` ID-11
 

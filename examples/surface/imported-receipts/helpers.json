@@ -3,19 +3,16 @@
     {
       "source": "receipt.lykn",
       "output": "receipt.js",
-      "profile": { "kind": "frozen-outer", "owner": "Receipt" },
       "assertions": "checked"
     },
     {
       "source": "helper.lykn",
       "output": "helper.js",
-      "profile": { "kind": "mutable" },
       "assertions": "checked"
     },
     {
       "source": "shop.lykn",
       "output": "shop.js",
-      "profile": { "kind": "mutable" },
       "assertions": "checked"
     }
   ]

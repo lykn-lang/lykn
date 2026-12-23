@@ -193,7 +193,7 @@ pub(super) fn build(
     imports: &[NamedImport],
     graph: &InterfaceGraph,
 ) -> Result<HelperBuild, String> {
-    if unit.options.profile != Profile::Mutable {
+    if !matches!(unit.options.profile, Profile::Mutable | Profile::Default) {
         return Err("helper cannot select an owner".into());
     }
     for import in imports {

@@ -1338,28 +1338,9 @@ function buildBuiltinOrStructuralTypeCheck(paramNode, typeKw, funcName, label, s
   const typeName = typeKw.value;
   if (typeName === "any") return null;
 
-  const paramName = sourceName;
-  const hasPunct = (s) => /[^a-zA-Z0-9_-]/.test(s);
-  const jsFuncName = toJsIdentifier(funcName);
-  const dispFunc = jsFuncName !== funcName && hasPunct(funcName)
-    ? `${jsFuncName} (${funcName})`
-    : jsFuncName;
-  const jsParamName = toJsIdentifier(paramName);
-  const dispParam = jsParamName !== paramName && hasPunct(paramName)
-    ? `${jsParamName} (${paramName})`
-    : jsParamName;
-  const msgText = label === "return"
-    ? `${dispFunc}: return value expected ${typeName}, got `
-    : label
-    ? `${dispFunc}: ${label} '${dispParam}' expected ${typeName}, got `
-    : `${dispFunc} '${dispParam}': expected ${typeName}, got `;
-  const msg = { type: "string", value: msgText };
   const typeofParam = array(sym("typeof"), paramNode);
-  const errorMsg = array(sym("+"), msg, typeofParam);
-  const throwStmt = array(
-    sym("throw"),
-    array(sym("new"), hostReference("TypeError"), errorMsg),
-  );
+  const throwStmt = array(sym("throw"),
+    annotationError(paramNode, typeName, funcName, label, sourceName));
 
   let check;
   switch (typeName) {
@@ -1371,21 +1352,13 @@ function buildBuiltinOrStructuralTypeCheck(paramNode, typeKw, funcName, label, s
       );
       break;
     case "string":
-      check = array(sym("!=="), typeofParam, {
-        type: "string",
-        value: "string",
-      });
-      break;
     case "boolean":
-      check = array(sym("!=="), typeofParam, {
-        type: "string",
-        value: "boolean",
-      });
-      break;
     case "function":
+    case "symbol":
+    case "bigint":
       check = array(sym("!=="), typeofParam, {
         type: "string",
-        value: "function",
+        value: typeName,
       });
       break;
     case "object":
@@ -1411,18 +1384,6 @@ function buildBuiltinOrStructuralTypeCheck(paramNode, typeKw, funcName, label, s
           ),
         ),
       );
-      break;
-    case "symbol":
-      check = array(sym("!=="), typeofParam, {
-        type: "string",
-        value: "symbol",
-      });
-      break;
-    case "bigint":
-      check = array(sym("!=="), typeofParam, {
-        type: "string",
-        value: "bigint",
-      });
       break;
     default:
       // User-defined type — check for tagged object

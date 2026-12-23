@@ -3210,67 +3210,49 @@ function validateProducerSelection(forms, profile, ownerName) {
 
 function rejectKnownFrozenOuterWrites(forms, selection) {
   if (!selection) return;
-  const { ownerName, declarationForm } = selection;
-  const trackedShadowNames = new Set([ownerName, "js:typeof", "typeof"]);
-  const cases = new Set(declarationForm.values.slice(2).map((entry) =>
-    entry?.type === "atom" ? entry.value : entry?.values?.[0]?.value
-  ).filter((name) => typeof name === "string"));
+  const { ownerName, declarationForm, ordinary = false } = selection;
+  // Bare and qualified uses share an arity. A singleton is read, never called.
+  const arities = new Map();
+  for (const entry of declarationForm.values.slice(2)) {
+    if (entry.type === "atom") arities.set(entry.value, -1);
+    else if (entry.type === "list") arities.set(entry.values[0]?.value, (entry.values.length - 1) / 2);
+  }
   const valueFacts = new Map();
   const initialOwnerShadows = new Set();
 
-  const selectedValue = () => ({ owner: declarationForm });
-  const isSelectedValue = (fact) => fact?.owner === declarationForm;
   const copyFacts = (facts) => new Map(facts);
   const copyShadows = (shadows) => new Set(shadows);
   const bindNames = (pattern, fact, facts, shadows) => {
     for (const { name } of bindingNamesInPattern(pattern)) {
       facts.set(name, pattern?.type === "atom" && pattern.value === name ? fact : null);
-      if (trackedShadowNames.has(name)) shadows.add(name);
+      shadows.add(name);
     }
   };
   const directOwnerValue = (node, facts, shadows) => {
-    if (node?.type === "atom") {
-      const parts = directMemberCallParts(node);
-      if (parts?.base === ownerName && !shadows.has(ownerName) && cases.has(parts.property)) {
-        const entry = declarationForm.values.slice(2).find((value) =>
-          (value?.type === "atom" ? value.value : value?.values?.[0]?.value) === parts.property
-        );
-        if (entry?.type === "atom") return selectedValue();
-        return null;
-      }
-      return facts.get(node.value) ?? null;
-    }
-    if (node?.type !== "list" || node.values.length === 0) return null;
-    const head = node.values[0];
+    const call = node?.type === "list";
+    const head = call ? node.values[0] : node;
+    if (head?.type !== "atom") return null;
     const parts = directMemberCallParts(head);
-    if (parts?.base === ownerName && !shadows.has(ownerName) && cases.has(parts.property)) {
-      const entry = declarationForm.values.slice(2).find((value) =>
-        (value?.type === "atom" ? value.value : value?.values?.[0]?.value) === parts.property
-      );
-      return entry?.type === "list" && node.values.length - 1 === (entry.values.length - 1) / 2
-        ? selectedValue()
-        : null;
-    }
-    const form = head?.type === "atom" ? head.value : null;
+    const name = parts?.base === ownerName && !shadows.has(ownerName)
+      ? parts.property
+      : ordinary && !shadows.has(head.value) ? head.value : null;
+    if (arities.get(name) === (call ? node.values.length - 1 : -1)) return declarationForm;
+    if (!call) return facts.get(head.value) ?? null;
+    const form = head.value;
     if ((form === "if" || form === "?") && node.values.length >= 4) {
       const left = directOwnerValue(node.values[2], facts, shadows);
       const right = directOwnerValue(node.values[3], facts, shadows);
-      return isSelectedValue(left) && isSelectedValue(right) ? left : null;
+      return left === right ? left : null;
     }
     if (form === "do") return directOwnerValue(node.values.at(-1), facts, shadows);
     return null;
   };
-  const rejectWrite = (target, facts) => {
+  const rejectWrite = (target, facts, operation) => {
     if (target?.type !== "atom") return;
     const path = target.value.split(":");
-    if (path.length === 2 && isSelectedValue(facts.get(path[0]))) {
-      throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
-    }
-  };
-  const rejectMutationTarget = (target, facts) => {
-    if (target?.type !== "atom") return;
-    if (isSelectedValue(facts.get(target.value)) ||
-        isSelectedValue(facts.get(target.value.split(":", 1)[0]))) {
+    const receiver = operation === "set-symbol!" ? target.value
+      : operation.endsWith("swap!") || path.length === 2 ? path[0] : null;
+    if (facts.get(receiver) === declarationForm) {
       throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
     }
   };
@@ -3292,13 +3274,13 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       if (current?.type === "keyword" && params.values[index + 1]?.type === "atom") {
         const name = params.values[index + 1].value;
         facts.delete(name);
-        if (trackedShadowNames.has(name)) shadows.add(name);
+        shadows.add(name);
         index += 2;
         continue;
       }
       for (const { name } of bindingNamesInPattern(current, "param")) {
         facts.delete(name);
-        if (trackedShadowNames.has(name)) shadows.add(name);
+        shadows.add(name);
       }
       index++;
     }
@@ -3312,38 +3294,15 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       bindPairs(node.values, 1, facts, shadows, visit);
       return;
     }
-    if (form === "set!" || form === "set" || form === "delete") {
-      rejectWrite(node.values[1], facts);
-      for (const child of node.values.slice(2)) visit(child, facts, shadows);
+    if (["set!", "set", "delete", "swap!", "set-symbol!"].includes(form)) {
+      rejectWrite(node.values[1], facts, form);
+      for (const child of node.values.slice(form === "set-symbol!" ? 1 : 2)) visit(child, facts, shadows);
       return;
     }
-    if (form === "multi-set!") {
-      const clauses = node.values[1]?.type === "list" ? node.values[1].values : [];
-      for (const clause of clauses) {
+    if (form === "multi-set!" || form === "multi-swap!") {
+      for (const clause of node.values[1]?.values ?? []) {
         if (clause?.type !== "list") continue;
-        rejectWrite(clause.values[0], facts);
-        for (const child of clause.values.slice(1)) visit(child, facts, shadows);
-      }
-      return;
-    }
-    if (form === "set-symbol!") {
-      const target = node.values[1];
-      if (target?.type === "atom" && isSelectedValue(facts.get(target.value))) {
-        throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
-      }
-      for (const child of node.values.slice(1)) visit(child, facts, shadows);
-      return;
-    }
-    if (form === "swap!") {
-      rejectMutationTarget(node.values[1], facts);
-      for (const child of node.values.slice(2)) visit(child, facts, shadows);
-      return;
-    }
-    if (form === "multi-swap!") {
-      const clauses = node.values[1]?.type === "list" ? node.values[1].values : [];
-      for (const clause of clauses) {
-        if (clause?.type !== "list") continue;
-        rejectMutationTarget(clause.values[0], facts);
+        rejectWrite(clause.values[0], facts, form);
         for (const child of clause.values.slice(1)) visit(child, facts, shadows);
       }
       return;
@@ -3356,7 +3315,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       return;
     }
     if (form === "func" || form === "genfunc") {
-      if (["js:typeof", "typeof"].includes(node.values[1]?.value)) shadows.add(node.values[1].value);
+      shadows.add(node.values[1]?.value);
       const clauses = parseKeywordClauses(node.values.slice(2));
       const localFacts = copyFacts(facts);
       const localShadows = copyShadows(shadows);
@@ -3418,7 +3377,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       for (const child of node.values.slice(1)) visit(child, localFacts, localShadows);
       return;
     }
-    if (form && head?.binding !== "ref" && macroEnv.has(form) && !isBuiltinTypeofCall(node, shadows)) {
+    if (!ordinary && form && head?.binding !== "ref" && macroEnv.has(form) && !isBuiltinTypeofCall(node, shadows)) {
       throw new Error(`frozen ADT producer '${ownerName}' does not support macro calls in selected modules`);
     }
     for (const child of node.values.slice(1)) visit(child, facts, shadows);
@@ -6012,6 +5971,19 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
   if (parametricTypes && imported?.localHelpers) parametricTypes.localHelpers = true;
   const afterPass1 = pass1RegisterMacros(afterPass0);
   rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
+  if (strict && !kernelDialect && !producerSelection && !producerBuild) {
+    const bindings = new Set();
+    for (const form of afterPass1) {
+      if (directTypeForm(form, bindings)) {
+        const name = form.values[1];
+        const ownerName = name?.type === "list" ? name.values[0]?.value : name?.value;
+        if (ownerName && !context.typeGraph?.currentDefinitions().some((definition) => definition.name === ownerName)) {
+          rejectKnownFrozenOuterWrites(afterPass1, { ownerName, declarationForm: form, ordinary: true });
+        }
+      }
+      for (const site of enclosingDeclarationSites(form, bindings)) bindings.add(site.name);
+    }
+  }
   const constructionChecked = checkParametricConstruction(afterPass1, parametricTypes, producerBuild);
   producerBuild?.prepare?.(parametricTypes);
   const selectedProducer = producerSelection && parametricTypes?.loweredForms.get(producerSelection.declarationForm)

@@ -457,13 +457,14 @@ enum InterfaceMode<'a> {
         Option<&'a HashSet<(u32, u32)>>,
     ),
     Producer,
+    ProducerFrozen,
 }
 
 impl<'a> InterfaceMode<'a> {
     fn graph(self) -> Option<&'a crate::type_interfaces::TypeGraph> {
         match self {
             Self::V1(graph) | Self::Resolved(graph, ..) => Some(graph),
-            Self::Ordinary | Self::Producer => None,
+            Self::Ordinary | Self::Producer | Self::ProducerFrozen => None,
         }
     }
 }
@@ -500,7 +501,7 @@ fn analyze_inner(
                 ))
             })
         })
-        .unwrap_or_else(|| (match_subject::observe_forms(&forms, &collected), Vec::new()));
+        .unwrap_or_else(|| match_subject::observe_forms_with_frozen_locals(&forms, &collected));
     collected.diagnostics.extend(profile_diagnostics);
     if strict_source {
         collected.diagnostics.extend(parametric_construction::check(
@@ -602,7 +603,10 @@ fn analyze_inner(
         public_type_names,
         lexical_owners: collected.lexical_owners.finish(),
         diagnostics: collected.diagnostics,
-        producer_unit: matches!(mode, InterfaceMode::Producer),
+        producer_unit: matches!(
+            mode,
+            InterfaceMode::Producer | InterfaceMode::ProducerFrozen
+        ),
     })
 }
 
@@ -689,7 +693,10 @@ fn collect_analysis_inputs_with_graph(
         diagnostics.extend(local_types::resolve_generic_types(
             forms,
             &mut local_types,
-            matches!(mode, InterfaceMode::Producer),
+            matches!(
+                mode,
+                InterfaceMode::Producer | InterfaceMode::ProducerFrozen
+            ),
         ));
     }
     if let InterfaceMode::Resolved(_, graph, _) = mode {
@@ -718,6 +725,12 @@ fn collect_analysis_inputs_with_graph(
             &local_types,
             &lexical_owners,
         ));
+    }
+    if matches!(mode, InterfaceMode::ProducerFrozen)
+        || (frozen_outer_owner.is_none()
+            && matches!(mode, InterfaceMode::Ordinary | InterfaceMode::Resolved(..)))
+    {
+        local_types.freeze_local_cases();
     }
     diagnostics.extend(resolve_public_type_exports(
         forms,
@@ -760,7 +773,10 @@ fn collect_analysis_inputs_with_graph(
             &mut local_types,
             &lexical_owners,
             allow_frozen_outer_export,
-            matches!(mode, InterfaceMode::Producer),
+            matches!(
+                mode,
+                InterfaceMode::Producer | InterfaceMode::ProducerFrozen
+            ),
         ));
     }
 
@@ -1247,7 +1263,9 @@ fn resolve_public_type_exports(
         let Some(span) = selected_spans.get(owner_name).copied() else {
             continue;
         };
-        let version = if frozen_outer_v2_owner == Some(owner_name.as_str()) {
+        let version = if local_types.is_frozen_outer_at(*ordinal)
+            || frozen_outer_v2_owner == Some(owner_name.as_str())
+        {
             "v2"
         } else {
             "v1"
@@ -3203,7 +3221,7 @@ mod tests {
         );
 
         let abi_collision = analyze_strict_source_text(
-            "(type Outcome (Accepted))\n(bind __lykn_adt_v1_case_Outcome_Accepted 1)\n(exports (type Outcome))",
+            "(type Outcome (Accepted))\n(bind __lykn_adt_v2_case_Outcome_Accepted 1)\n(exports (type Outcome))",
         )
         .expect_err("compiler ABI cannot collide with a source root binding");
         assert!(
@@ -3213,7 +3231,7 @@ mod tests {
         );
 
         let escaped_abi_collision = analyze_strict_source_text(
-            r"(type Outcome (Accepted)) (bind \u005f_lykn_adt_v1_owner_Outcome 1) (exports (type Outcome))",
+            r"(type Outcome (Accepted)) (bind \u005f_lykn_adt_v2_owner_Outcome 1) (exports (type Outcome))",
         )
         .expect_err("unicode-escaped source identifiers collide by emitted identity");
         assert!(

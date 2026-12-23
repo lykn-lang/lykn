@@ -8,9 +8,27 @@ const prefix = `
   (func (apply A B) :args (:A value (:function (:A) :B) callback) :returns :B :body (callback value))
   (bind (:Parcel :number) packet (Parcel:Wrap 8))`;
 
+// Keep the mutable producer control so a direct-write diagnostic cannot hide
+// a failure to track the earlier argument across the later effect.
+function writableParcel(compiler) {
+  return (source) => compiler(`(type Control Ready)\n${source}`, {
+    adtProducerProfile: "frozen-outer-v2",
+    adtProducerOwner: "Control",
+  });
+}
+
+Deno.test("ordinary Parcel rejects the later write at its source", () => {
+  for (const compile of [lykn, compileLykn]) {
+    assertThrows(() => compile(`${prefix}
+      (bind (:Parcel :number) stale
+        (apply packet (do (set! packet:item 0) (fn ((:Parcel :number) current) current))))`),
+      Error, "forbids direct writes");
+  }
+});
+
 Deno.test("later argument effects invalidate earlier values through expression wrappers", () => {
   const callback = `(fn ((:Parcel :number) current) current)`;
-  for (const compile of [lykn, compileLykn]) {
+  for (const compile of [lykn, compileLykn].map(writableParcel)) {
     for (const earlier of [
       "packet", "(do packet)", "(if true packet packet)",
       "(cond (true packet) (:else packet))", "(identity packet)",
@@ -32,7 +50,7 @@ Deno.test("later argument effects invalidate earlier values through expression w
 });
 
 Deno.test("pure callback creation and primitive snapshots preserve earlier values", () => {
-  for (const compile of [lykn, compileLykn]) {
+  for (const compile of [lykn, compileLykn].map(writableParcel)) {
     const pure = `${prefix}
       (bind (:Parcel :number) result
         (apply (Parcel:Wrap 9) (fn ((:Parcel :number) current) (do (set! current:item 10) (Parcel:Wrap 10)))))

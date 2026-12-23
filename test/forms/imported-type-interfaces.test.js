@@ -31,6 +31,12 @@ function fixture() {
 function equal(actual, expected) {
   if (actual !== expected) throw new Error(`expected ${expected}, got ${actual}`);
 }
+function legacyProducerGraph() {
+  const graph = fixture();
+  graph.currentModuleId = "pkg/label";
+  graph.modules = [graph.modules[0]];
+  return graph;
+}
 function rejects(action, message) {
   try { action(); } catch (error) {
     if (!String(error).includes(message)) throw error;
@@ -233,7 +239,7 @@ Deno.test("real renamed ESM preserves token, guards and qualified patterns", asy
     for (const [index, compile] of [lykn, compileLykn].entries()) {
     const root = `${directory}/${index}`;
     await Deno.mkdir(root);
-    await Deno.writeTextFile(`${root}/label.js`, compile(producer));
+    await Deno.writeTextFile(`${root}/label.js`, compile(producer, { typeInterfaces: legacyProducerGraph() }));
     await Deno.writeTextFile(`${root}/barrel.js`, compile(barrel, { typeInterfaces: barrelGraph }));
     const source = index === 0 ? consumer : consumer.replace("(import ", "(kernel:import ");
     await Deno.writeTextFile(`${root}/main.js`, compile(source, { typeInterfaces: fixture() }));
@@ -272,7 +278,7 @@ Deno.test("generated ABI imports preserve authored ESM evaluation order", async 
       await Deno.writeTextFile(`${root}/effect.js`, compile('(globalThis:__li01Order:push "effect")'));
       await Deno.writeTextFile(`${root}/label.js`, compile(`
         (globalThis:__li01Order:push "label")
-        (type Label MissingField (Text :string value)) (exports (type Label))`));
+        (type Label MissingField (Text :string value)) (exports (type Label))`, { typeInterfaces: legacyProducerGraph() }));
       await Deno.writeTextFile(`${root}/barrel.js`, compile(`
         (import "./label.js" ((alias Label Renamed))) (exports Renamed)
         (globalThis:__li01Order:push "barrel")`, { typeInterfaces: barrel }));

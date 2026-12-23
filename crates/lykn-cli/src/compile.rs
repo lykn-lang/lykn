@@ -2280,6 +2280,40 @@ mod tests {
     }
 
     #[test]
+    fn default_freezes_flat_and_qualified_cases_with_lexical_aliases() {
+        let path = Path::new("immutable-default.lykn");
+        for source in [
+            "(type Reading (Recorded :number measurement)) (bind value (Recorded 1)) (bind alias value) (set! alias:measurement 2)",
+            "(type Reading (Recorded :number measurement)) (bind value (Reading:Recorded 1)) (bind alias value) (set! alias:measurement 2)",
+            "(type Reading (Recorded :number measurement)) (bind alias Reading) (set! alias:Recorded 2)",
+            "(type Reading (Recorded :number measurement) Missing) (set! Reading:Missing:tag \"Other\")",
+            "(type Reading (Recorded :number measurement) Missing) (bind empty Reading:Missing) (set! empty:tag \"Other\")",
+            "(type Reading (Recorded :number measurement) Missing) (set! Missing:tag \"Other\")",
+            "(type Reading (Recorded :number measurement)) (set-symbol! (Recorded 1) \"measurement\" 2)",
+            "(type Reading (Recorded :number measurement)) (set-symbol! (Reading:Recorded 1) \"measurement\" 2)",
+        ] {
+            let error = check_strict(source, path).expect_err("known outer write is rejected");
+            assert!(
+                error.to_string().contains("forbids writes"),
+                "{source}: {error}"
+            );
+        }
+        let source =
+            "(type Reading (Recorded :object data) Missing) (bind value (Recorded (object (x 1))))";
+        for stripped in [false, true] {
+            let js = compile_source(source, Some(path), stripped, true).unwrap();
+            assert!(js.contains("ObjectFreeze"), "{js}");
+        }
+        let shadowed = "(type Reading (Recorded :number measurement)) (bind value (Recorded 1)) (func change :args (:object value) :returns :void :body (set! value:measurement 2))";
+        check_strict(shadowed, path).expect("shadowed foreign value remains writable");
+        check_strict(
+            "(type Reading (Recorded :object data)) (bind value (Recorded (object (x 1)))) (set! value:data:x 2)",
+            path,
+        )
+        .expect("nested foreign objects remain writable");
+    }
+
+    #[test]
     fn frozen_outer_profile_emits_freeze_only_for_the_selected_owner() {
         let path = Path::new("frozen-outer.lykn");
         let source = "(type Reading (Recorded :number measurement))";
@@ -2295,7 +2329,7 @@ mod tests {
 
         let default = compile_source(source, Some(path), false, true)
             .expect("the unprofiled route remains available");
-        assert!(!default.contains("Object.freeze(instance)"), "{default}");
+        assert!(default.contains("ObjectFreeze0"), "{default}");
     }
 
     #[test]
@@ -2333,11 +2367,15 @@ mod tests {
             );
         }
 
-        let default = compile_source(source, Some(path), false, true)
-            .expect("the default route remains available");
+        let error = compile_source(source, Some(path), false, true)
+            .expect_err("the default freezes both local owners");
+        assert!(error.to_string().contains("forbids writes"), "{error}");
+        let without_write = source.replace("(set! mutable:value 2)", "");
+        let default = compile_source(&without_write, Some(path), false, true)
+            .expect("the default route compiles without the write");
         assert!(
-            !default.contains("ObjectFreeze0(adt_instance"),
-            "fielded generic values remain writable on the default route: {default}"
+            default.contains("ObjectFreeze0"),
+            "fielded generic values are frozen on the default route: {default}"
         );
 
         let generic_export = concat!(

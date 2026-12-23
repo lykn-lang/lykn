@@ -26,8 +26,12 @@ pub enum Assertions {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Profile {
+    /// Freeze every locally declared case.
+    Default,
     Mutable,
-    FrozenOuter { owner: String },
+    FrozenOuter {
+        owner: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,7 +124,7 @@ impl ProducerCompiler {
             }
         }
         let frozen = match &options.profile {
-            Profile::Mutable => None,
+            Profile::Default | Profile::Mutable => None,
             Profile::FrozenOuter { owner } => Some(owner.as_str()),
         };
         let unit = analyze_inner(
@@ -128,7 +132,11 @@ impl ProducerCompiler {
             true,
             frozen,
             frozen.is_some(),
-            InterfaceMode::Producer,
+            if options.profile == Profile::Default {
+                InterfaceMode::ProducerFrozen
+            } else {
+                InterfaceMode::Producer
+            },
         )
         .map_err(|e| e.to_string())?;
         if let Some(owner) = frozen
@@ -433,6 +441,40 @@ mod tests {
             module_id: "pkg/reading?one#part".into(),
             profile,
             assertions,
+        }
+    }
+
+    #[test]
+    fn default_freezes_every_local_owner() {
+        let compiler = ProducerCompiler::new();
+        for assertions in [Assertions::Checked, Assertions::Stripped] {
+            let opts = options(Profile::Default, assertions);
+            let build = compiler.build(SOURCE, &opts).unwrap();
+            let graph = InterfaceGraph::from_json(build.wire()).unwrap();
+            for name in ["Metadata", "Reading", "Partner"] {
+                let owner = OwnerRef {
+                    module_id: opts.module_id.clone(),
+                    declaration_id: name.into(),
+                };
+                assert_eq!(graph.owner(&owner).unwrap().runtime_abi, "lykn.adt.v2");
+            }
+            assert!(build.declaration().contains("readonly [\"data\"]: object"));
+            assert!(
+                build
+                    .declaration()
+                    .contains("__lykn_adt_v2_case_Partner_Made")
+            );
+            assert!(build.javascript().contains("Object.freeze"));
+            compiler
+                .verify(
+                    &build,
+                    SOURCE,
+                    &opts,
+                    build.wire(),
+                    build.javascript(),
+                    build.declaration(),
+                )
+                .unwrap();
         }
     }
 

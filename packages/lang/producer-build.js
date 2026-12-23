@@ -33,12 +33,13 @@ function optionsFor(input) {
   if (typeof o.moduleId !== "string" || !o.moduleId.trim()) fail("moduleId is required");
   const assertions = Object.hasOwn(o, "assertions") ? o.assertions : "checked";
   if (assertions !== "checked") fail("only checked assertions are supported by the JS compiler");
-  const profile = Object.hasOwn(o, "profile") ? o.profile : "lykn.adt.v1";
+  const profile = Object.hasOwn(o, "profile") ? o.profile : "lykn.adt.v2";
   if (profile !== "lykn.adt.v1" && profile !== "lykn.adt.v2") fail("unsupported profile");
-  if (profile === "lykn.adt.v2" ? typeof o.owner !== "string" || !o.owner : Object.hasOwn(o, "owner")) {
+  if (profile === "lykn.adt.v2" && Object.hasOwn(o, "profile") ? typeof o.owner !== "string" || !o.owner : Object.hasOwn(o, "owner")) {
     fail("v2 requires an owner and v1 forbids one");
   }
-  return Object.freeze({ moduleId: o.moduleId, assertions, profile, ...(o.owner ? { owner: o.owner } : {}) });
+  return Object.freeze({ moduleId: o.moduleId, assertions,
+    ...(Object.hasOwn(o, "profile") ? { profile } : {}), ...(o.owner ? { owner: o.owner } : {}) });
 }
 
 // Admit only direct type declarations and explicit type exports.
@@ -95,8 +96,8 @@ function admit(forms, options) {
     } else fail("unsupported field type");
   }
   for (const [type, slots] of fields) checkType(type, slots);
-  if (options.profile === "lykn.adt.v2" && !owners.has(options.owner)) fail("unknown selected owner");
-  if (options.profile === "lykn.adt.v2" && !exported.has(options.owner)) fail("selected owner must be explicitly exported");
+  if (options.owner && !owners.has(options.owner)) fail("unknown selected owner");
+  if (options.owner && !exported.has(options.owner)) fail("selected owner must be explicitly exported");
 }
 
 function freezeData(value) {
@@ -256,7 +257,7 @@ function parseClosureUnit(unit) {
     if (edges.size) fail("unrepresented import edges");
     return { kind: "producer" };
   }
-  if (unit.options.profile !== "lykn.adt.v1") fail("a forwarding unit cannot select a producer owner");
+  if (unit.options.owner) fail("a forwarding unit cannot select a producer owner");
   const bindings = new Map();
   const functions = new Map();
   const imports = [];
@@ -501,10 +502,12 @@ export function createProducerCompiler() {
       const options = optionsFor(input);
       const forms = read(source);
       admit(forms, options);
-      const selection = options.profile === "lykn.adt.v2"
+      const selection = options.owner
         ? { adtProducerProfile: "frozen-outer-v2", adtProducerOwner: options.owner } : {};
       const owners = [];
-      const collect = Object.assign((owner) => owners.push(owner), { prepare: preserveApplicationGuards });
+      const collect = Object.assign((owner) => owners.push(owner), {
+        prepare: preserveApplicationGuards, frozenDefault: !options.profile,
+      });
       const unit = prepareProducerExpansion(forms, { strict: true, ...selection }, collect);
       const javascript = compile(unit.result);
       const typeInterfaces = interfaceFor(options.moduleId, owners, unit.typeContext.parametricTypes);

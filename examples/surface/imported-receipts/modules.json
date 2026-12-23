@@ -3,13 +3,11 @@
     {
       "source": "receipt.lykn",
       "output": "receipt.js",
-      "profile": { "kind": "frozen-outer", "owner": "Receipt" },
       "assertions": "checked"
     },
     {
       "source": "billing.lykn",
       "output": "billing.js",
-      "profile": { "kind": "mutable" },
       "assertions": "checked"
     }
   ]

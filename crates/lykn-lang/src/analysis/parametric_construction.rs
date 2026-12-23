@@ -1385,6 +1385,9 @@ impl Checker<'_> {
             self.helper_results.clear();
             self.unproved_formals.clear();
             self.trusted_formal_names.clear();
+            // Referent paths are lexical to this callable. Reused formal
+            // names in a different function cannot inherit its effects.
+            let outer_invalidations = std::mem::take(&mut self.invalidated_nested_paths);
             self.checking_callable = true;
             for (index, (shape, expected)) in
                 clause.args.iter().zip(&signature.arguments).enumerate()
@@ -1424,6 +1427,7 @@ impl Checker<'_> {
                 }
             }
             self.facts.clear();
+            self.invalidated_nested_paths = outer_invalidations;
             self.checking_callable = false;
             self.current_generic = None;
         }
@@ -5827,6 +5831,7 @@ mod tests {
 
     #[test]
     fn higher_order_cond_guards_invalidate_fallthrough_and_selected_bodies() {
+        let analyze = analyze_mutable;
         let setup = r#"
             (type (Parcel T) (Wrap :T item))
             (func (apply A B) :args (:A start (:function (:A) :B) callback)
@@ -6132,6 +6137,17 @@ mod tests {
         super::super::analyze_strict_source_with_frozen_outer(forms, owner)
     }
 
+    // The named profile freezes only its selected owner. Use this route for
+    // the tests that specifically exercise writable producer invalidation.
+    fn analyze_mutable(
+        source: &str,
+    ) -> Result<super::super::AnalyzedUnit, super::super::AnalysisFailure> {
+        analyze_with_frozen_owner(
+            &format!("{source} (type MutableControlMarker MarkerCase)"),
+            "MutableControlMarker",
+        )
+    }
+
     const OPTION: &str = "(type (Option T) (Some :T value) None)\n";
     const RESULT: &str = "(type (Result T E) (Ok :T value) (Err :E error))\n";
 
@@ -6152,6 +6168,7 @@ mod tests {
 
     #[test]
     fn test_match_effects_reach_fallthrough_and_outer_aliases() {
+        let analyze = analyze_mutable;
         let prelude = "(type (Option T) (Some :T value) None)\n\
             (type (Crate T) (Packed (:Option :T) child))\n\
             (func change-child :args (:any child) :returns :boolean :body\n\
@@ -6379,6 +6396,7 @@ mod tests {
 
     #[test]
     fn test_callable_contexts_reject_wrong_payloads_and_do_not_infer_call_results() {
+        let analyze = analyze_mutable;
         for source in [
             "(type (Option T) (Some :T value) None)\n\
              (func wrong :args () :returns (:Option :number) :body (Option:Some \"wrong\"))",
@@ -6559,6 +6577,7 @@ mod tests {
 
     #[test]
     fn test_contextual_match_result_rejects_unproved_and_stale_arms() {
+        let analyze = analyze_mutable;
         let prelude = "(type Choice (Good :number value) Bad)\n\
             (type (Option T) (Some :T value) None)\n\
             (type (Other T) (Some :T value) None)\n\
@@ -6644,6 +6663,7 @@ mod tests {
 
     #[test]
     fn test_applied_match_does_not_project_from_unproved_formal_or_after_write() {
+        let analyze = analyze_mutable;
         let formal = analyze(
             "(type (Result T E) (Ok :T value) (Err :E error))\n\
              (func read :args ((:Result :number :string) result) :returns :number :body\n\
@@ -6714,6 +6734,7 @@ mod tests {
 
     #[test]
     fn test_checked_direct_call_admits_applied_formal_match_tail_and_explicit_return() {
+        let analyze = analyze_mutable;
         for body in [
             "(match result\n\
                ((Result:Ok value) (* value 2))\n\
@@ -7026,6 +7047,7 @@ mod tests {
 
     #[test]
     fn test_nested_guard_effects_preserve_copied_scalars_and_invalidate_references() {
+        let analyze = analyze_mutable;
         let pure_guard = "(type (Option T) (Some :T value) None)\n\
              (type (Result T E) (Ok :T value) (Err :E error))\n\
              (func show-grams :args (:number grams) :returns :string :body (template grams \" g\"))\n\
@@ -7277,6 +7299,7 @@ mod tests {
 
     #[test]
     fn test_frozen_wrapper_does_not_stabilize_mutable_child() {
+        let analyze = analyze_mutable;
         let prelude = "(type (Option T) (Some :T value) None)\n\
             (type (Crate T) (Packed (:Option :T) child :T count))\n\
             (func change-child :args (:any child) :returns :boolean :body\n\
@@ -7360,6 +7383,7 @@ mod tests {
 
     #[test]
     fn test_failed_guard_invalidates_other_bindings_before_later_arms() {
+        let analyze = analyze_mutable;
         let prelude = "(type (Option T) (Some :T value) None)\n\
             (type (Crate T) (Packed (:Option :T) child))\n\
             (func change-child :args (:any child) :returns :boolean :body\n\
@@ -7410,6 +7434,7 @@ mod tests {
 
     #[test]
     fn test_frozen_wrapper_case_specific_scalar_survives_reference_at_same_position() {
+        let analyze = analyze_mutable;
         let source = "(type (Option T) (Some :T value) None)\n\
             (type (Crate T) (Packed (:Option :T) child) (Count :T count))\n\
             (func change-count :args (:any box) :returns :boolean :body\n\
@@ -7550,6 +7575,7 @@ mod tests {
 
     #[test]
     fn test_existing_instance_cannot_widen_or_survive_opaque_initializer() {
+        let analyze = analyze_mutable;
         for source in [
             "(type (Option T) (Some :T value) None)\n\
              (bind source (Option:Some 42))\n\
@@ -7566,6 +7592,7 @@ mod tests {
 
     #[test]
     fn test_opaque_expression_is_a_conservative_binding_fact_barrier() {
+        let analyze = analyze_mutable;
         let failure = analyze(
             "(type (Option T) (Some :T value) None)\n\
              (bind (:Option :number) original (Option:Some 1))\n\

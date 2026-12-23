@@ -372,7 +372,7 @@ Deno.test("unproved ordinary wrapper aliases cannot supply applied child argumen
     for (const source of [fresh, sequential, local, grouped, typedLocal]) {
       freshOutputs.push(await runCompiled(compile, declarations + source));
     }
-    if (pureOutput !== "7\n" || dynamicOutput !== "changed\n" || freshOutputs.some((output) => output !== "23\n")) {
+    if (pureOutput !== "7\n" || dynamicOutput !== "7\n" || freshOutputs.some((output) => output !== "23\n")) {
       throw new Error(`unexpected outputs ${JSON.stringify([pureOutput, dynamicOutput, ...freshOutputs])}`);
     }
   }

@@ -67,6 +67,38 @@ Deno.test("frozen outer profile freezes selected local fielded cases only", asyn
   }
 });
 
+Deno.test("ordinary cases freeze shallowly across bare, qualified and exported constructors", async () => {
+  const source = `(type First (One :object payload) Empty)
+    (type Second (One :object payload) Empty)
+    (exports (type First) (type Second))
+    (bind payload (obj :value 1))
+    (bind first (First:One payload) second (Second:One payload))
+    (console:log (Object:is-frozen first) (Object:is-frozen First:Empty)
+      (= (First:One payload) first)
+      (= (get first (Symbol:for "lykn.adt.owner.v1")) (get second (Symbol:for "lykn.adt.owner.v1"))))
+    (console:log (Reflect:set first "payload" null) (Reflect:set first "tag" "Other")
+      (Reflect:set payload "value" 2) first:payload:value)`;
+  const bare = `(type Reading (Value :object amount) Missing)
+    (bind payload (obj :inner 1) reading (Value payload) alias reading)
+    (console:log (Object:is-frozen reading) (Object:is-frozen Missing)
+      (Reflect:set reading "amount" null) (Reflect:set payload "inner" 2) alias:amount:inner)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "true true false false\nfalse false true 2\n");
+    assertEquals(await execute(compile, bare), "true true false true 2\n");
+    for (const constructor of ["(Reading:Value (obj))", "(Value (obj))"]) {
+      resetMacros();
+      assertThrows(() => compile(`(type Reading (Value :object amount) Missing)
+        (bind reading ${constructor} alias reading) (set! alias:amount null)`),
+        Error, "forbids direct writes");
+    }
+    resetMacros();
+    compile(`(type Reading (Value :object amount) Missing)
+      (bind reading (Value (obj)))
+      (let (reading (obj :amount 1)) (set! reading:amount 2))
+      (set! reading:amount:inner 2)`);
+  }
+});
+
 Deno.test("selected owner activates the nominal route without changing the default", () => {
   const source = `${READING}
     (bind reading (Reading:Value 23))`;

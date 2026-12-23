@@ -108,7 +108,7 @@ Deno.test("callback mutation cannot preserve an aliased payload fact", () => {
     (bind :number wrong (match box ((Box:Boxed n) n)))
     wrong`;
   for (const compile of [lykn, compileLykn]) {
-    assertThrows(() => compile(program), Error, "parametric type");
+    assertThrows(() => compile(program), Error, "forbids direct writes");
   }
 });
 

@@ -25,15 +25,23 @@ struct Manifest {
 struct Entry {
     source: String,
     output: String,
-    profile: SelectedProfile,
+    #[serde(default, deserialize_with = "present_profile")]
+    profile: Option<SelectedProfile>,
     assertions: AssertionMode,
 }
 
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 enum SelectedProfile {
-    Mutable,
+    Mutable {},
     FrozenOuter { owner: String },
+}
+
+fn present_profile<'de, D>(deserializer: D) -> Result<Option<SelectedProfile>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    SelectedProfile::deserialize(deserializer).map(Some)
 }
 
 #[derive(Deserialize)]
@@ -144,8 +152,9 @@ fn manifest(file: &Path) -> Result<BTreeMap<String, Module>, CompileError> {
             return Err(invalid("producer output must be .js or .mjs"));
         }
         let profile = match entry.profile {
-            SelectedProfile::Mutable => Profile::Mutable,
-            SelectedProfile::FrozenOuter { owner } => Profile::FrozenOuter { owner },
+            None => Profile::Default,
+            Some(SelectedProfile::Mutable {}) => Profile::Mutable,
+            Some(SelectedProfile::FrozenOuter { owner }) => Profile::FrozenOuter { owner },
         };
         let assertions = match entry.assertions {
             AssertionMode::Checked => Assertions::Checked,
@@ -424,4 +433,41 @@ pub(crate) fn analyze(
     }
     analysis::analyze_resolved_consumer(&compiler, source, entry.as_str(), &edges, &builds)
         .map_err(invalid)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Entry;
+
+    #[test]
+    fn omitted_profile_is_distinct_from_invalid_or_explicit_profiles() {
+        let base = r#"{"source":"source.lykn","output":"source.js","assertions":"checked"}"#;
+        assert!(
+            serde_json::from_str::<Entry>(base)
+                .unwrap()
+                .profile
+                .is_none()
+        );
+        for profile in [
+            r#"null"#,
+            r#"{}"#,
+            r#"{"kind":"unknown"}"#,
+            r#"{"kind":"mutable","owner":"Reading"}"#,
+            r#"{"kind":"frozen-outer"}"#,
+        ] {
+            let input = format!(
+                r#"{{"source":"source.lykn","output":"source.js","assertions":"checked","profile":{profile}}}"#
+            );
+            assert!(serde_json::from_str::<Entry>(&input).is_err(), "{input}");
+        }
+        for profile in [
+            r#"{"kind":"mutable"}"#,
+            r#"{"kind":"frozen-outer","owner":"Reading"}"#,
+        ] {
+            let input = format!(
+                r#"{{"source":"source.lykn","output":"source.js","assertions":"checked","profile":{profile}}}"#
+            );
+            assert!(serde_json::from_str::<Entry>(&input).is_ok(), "{input}");
+        }
+    }
 }

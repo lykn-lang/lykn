@@ -328,14 +328,14 @@ fn emit_type_dts_with<'a>(
         .iter()
         .enumerate()
         .map(|(constructor_index, c)| {
-            let mut parts = vec![format!("tag: \"{}\"", c.name)];
+            let mut parts = vec![format!("readonly tag: \"{}\"", c.name)];
             for (field_index, field) in c.fields.iter().enumerate() {
                 let ts_type = field_type_to_ts(
                     &field.type_ann,
                     captured_field(constructor_index, field_index),
                 );
                 let field_name = to_js_identifier(&field.name);
-                parts.push(format!("{field_name}: {ts_type}"));
+                parts.push(format!("readonly {field_name}: {ts_type}"));
             }
             format!("{{ {} }}", parts.join("; "))
         })
@@ -1361,7 +1361,7 @@ mod tests {
     }
 
     #[test]
-    fn active_private_owners_have_nominal_mutable_payloads_without_exports() {
+    fn active_private_owners_have_nominal_readonly_payloads_without_exports() {
         let source = r#"
           (type Metadata (Code :string code))
           (type Label (Stamped :Metadata metadata))
@@ -1384,13 +1384,13 @@ mod tests {
             declarations
                 .contains("declare const __lykn_adt_v1_private_owner_Metadata: unique symbol;")
         );
-        assert!(declarations.contains("type Metadata = { readonly tag: \"Code\"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_private_owner_Metadata; [\"code\"]: string };"));
+        assert!(declarations.contains("type Metadata = { readonly tag: \"Code\"; readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_private_owner_Metadata; readonly [\"code\"]: string };"));
         assert!(declarations.contains("[\"metadata\"]: Metadata"));
         assert!(
             !declarations.contains("export declare const __lykn_adt_v1_private_owner_Metadata")
         );
         assert!(!declarations.contains("export type Metadata"));
-        assert!(!declarations.contains("readonly [\"code\"]"));
+        assert!(declarations.contains("readonly [\"code\"]"));
         assert_eq!(
             declarations
                 .matches("declare const __lykn_adt_v1_brand:")
@@ -1402,7 +1402,7 @@ mod tests {
         let flat_dts = emit_dts_module(&flat, "flat.lykn").0;
         assert_eq!(
             flat_dts,
-            "type Metadata = { tag: \"Code\"; code: string };\n"
+            "type Metadata = { readonly tag: \"Code\"; readonly code: string };\n"
         );
     }
 
@@ -1944,7 +1944,7 @@ mod tests {
             },
         ];
         let result = emit_type_dts("Option", &constructors, true, &reg());
-        assert!(result.contains("tag: \"Some\"; value: unknown"));
+        assert!(result.contains("readonly tag: \"Some\"; readonly value: unknown"));
         assert!(result.contains("tag: \"None\""));
         assert!(result.starts_with("export type Option ="));
     }

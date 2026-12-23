@@ -11,11 +11,12 @@
     (_ "guard-fallback")))
 
 (bind reads (array))
-(bind getter-subject (T:E "getter-text" 29))
-(Object:defineProperty getter-subject "b"
-  (obj :get (fn () (reads:push "b") 29)))
-(Object:defineProperty getter-subject "a"
-  (obj :get (fn () (reads:push "a") "getter-text")))
+;; Observe projection order without redefining a frozen case's own fields.
+(bind getter-subject
+  (new Proxy (T:E "getter-text" 29)
+    (obj :get (fn (:any target :any key :any receiver)
+      (if (or (= key "a") (= key "b")) (reads:push key))
+      (Reflect:get target key receiver)))))
 
 (bind issue-result (f (T:E "x" 41)))
 (bind inspected (inspect getter-subject))

@@ -198,14 +198,10 @@ v1 JSON graph for it. Each module lists its exact static imports, ADT
 definitions and exported names. The graph associates a name in a
 forwarding module with the original declaration and records the
 JavaScript namespace, owner token and case exports at that boundary.
-See Chapter 16, “Match through a renamed import”, for the complete files.
-
-```sh
-lykn compile outcome.lykn -o outcome.js
-lykn compile replies.lykn --type-interfaces replies.json -o replies.js
-lykn check display.lykn --type-interfaces display.json
-lykn compile display.lykn --type-interfaces display.json -o display.js
-```
+This explicit route describes the v1 ABI. Use it only with matching
+v1 producers. The default compiler now emits frozen v2 case exports.
+Use the source manifest below for new projects. Chapter 16 shows a
+renamed import through that route.
 
 Use relative `.js` or `.mjs` imports. Resolve them beside the output,
 or beside the entry source for `check` and stdout. Keep each producer's
@@ -230,11 +226,17 @@ lykn compile display.lykn --resolved-modules modules.json -o display.js
 deno run --no-config display.js
 ```
 
-This experimental route uses a build description instead of a hand-edited
-type graph. Each entry in `modules` selects a strict Lykn source, output
-URL relative to the manifest, `checked` or `stripped` assertions, and a
-profile. Use `{"kind":"mutable"}` for the ordinary profile or
-`{"kind":"frozen-outer","owner":"Receipt"}` for one defining owner.
+Each manifest entry supplies a strict Lykn source, output URL relative
+to the manifest, and `checked` or `stripped` assertions. Omit `profile`
+to freeze all locally declared cases. The same rule applies to
+`lykn build`, standalone compilation and ordinary calls from a host.
+The compiler constructs a new case for each fielded constructor call.
+Every zero-field case has a single value per evaluated declaration.
+
+For controlled comparisons the manifest still accepts
+`{"kind":"mutable"}` or `{"kind":"frozen-outer","owner":"Receipt"}`
+for an explicitly selected owner. Rebuild the whole graph after a
+representation change.
 A forwarding unit reexports the original namespace and companion bindings.
 Use direct type declarations with explicit type exports, a restricted
 verified helper, or a separate forwarding module of named imports and
@@ -278,7 +280,7 @@ together. Directly running an older emitted JS file skips this check.
 For an exported generic owner such as `Receipt`, use the source-backed
 manifest above. The single-owner `--adt-producer-out-dir` experiment
 targets monomorphic exports. A v2 type interface can describe writable
-or frozen cases. Select the producer explicitly.
+or frozen cases. Omitting the profile chooses frozen cases.
 
 ### Select a module compiler from a host
 
@@ -290,7 +292,8 @@ and `run`. Use the module entry explicitly for v2.
 
 The host resolves the actual graph and supplies inert data. A producer
 unit has `moduleId`, `source`, `options` and `imports`. Repeat the same
-ID in `options.moduleId`. For a frozen owner, add
+ID in `options.moduleId`. Omit both `profile` and `owner` to use the
+frozen default throughout. A single-owner trial supplies both
 `profile: "lykn.adt.v2"` and `owner: "Receipt"`. Each import carries its
 literal `specifier` and resolved `targetModuleId`. Preserve queries,
 fragments and installation identity.

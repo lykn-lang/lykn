@@ -1593,7 +1593,7 @@ export function createSurfaceTypeContext({
       }
       const publicApiNames = (owner, ownerFact) => {
         const normalizedOwner = toJsIdentifier(ownerFact.rawName);
-        const version = owner === selectedProducerOwner ? "v2" : "v1";
+        const version = this.isFrozenProducerOwner(owner) ? "v2" : "v1";
         return [
           `__lykn_adt_${version}_owner_${normalizedOwner}`,
           ...[...(ownerFact?.casesByRawName.values() ?? [])].map((handle) =>
@@ -1701,7 +1701,7 @@ export function createSurfaceTypeContext({
             const handles = [...ownerFact.casesByRawName.values()];
             const api = publicTypeExportOwners.has(owner) ? publicApiNames(owner, ownerFact) : null;
             producerBuild({
-              name: ownerFact.rawName, frozen: owner === selectedProducerOwner,
+              name: ownerFact.rawName, frozen: this.isFrozenProducerOwner(owner),
               abi: api && { namespaceExport: emittedName(ownerFact.rawName),
                 ownerTokenExport: emittedName(api[0]),
                 caseExports: Object.fromEntries(handles.map((handle, index) =>
@@ -1784,8 +1784,13 @@ export function createSurfaceTypeContext({
     },
 
     isFrozenProducerOwner(owner) {
-      return selectedProducerProfile === "frozen-outer-v2" && owner === selectedProducerOwner;
+      if (!producerBuild && typeGraph?.currentDefinitions().some((definition) =>
+        definition.name === ownerFacts.get(owner)?.rawName)) return false;
+      if (selectedProducerProfile) return owner === selectedProducerOwner;
+      return !producerBuild || producerBuild.frozenDefault;
     },
+
+    freezeFlatCases: !selectedProducerProfile,
 
     /** Look up the current flat-admission case handle by exact spelling. */
     lookupCase(rawName) {

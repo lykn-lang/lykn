@@ -583,7 +583,7 @@ mod tests {
     }
 
     #[test]
-    fn explicit_type_export_selects_exact_owner_and_emits_v1_aliases() {
+    fn explicit_type_export_selects_exact_owner_and_emits_v2_aliases() {
         let unit = strict_unit("(exports (type Box))\n(type Box (Box :number value) Empty)");
         let checked = emit(&unit, false).expect("checked kernel emits");
         let stripped = emit(&unit, true).expect("stripped kernel emits");
@@ -591,9 +591,9 @@ mod tests {
         let stripped_js = crate::codegen::emit_module_js(&stripped).expect("stripped JS emits");
         for output in [&checked_js, &stripped_js] {
             assert!(output.contains("export {Box"), "{output}");
-            assert!(output.contains("__lykn_adt_v1_owner_Box"), "{output}");
-            assert!(output.contains("__lykn_adt_v1_case_Box_Box"), "{output}");
-            assert!(output.contains("__lykn_adt_v1_case_Box_Empty"), "{output}");
+            assert!(output.contains("__lykn_adt_v2_owner_Box"), "{output}");
+            assert!(output.contains("__lykn_adt_v2_case_Box_Box"), "{output}");
+            assert!(output.contains("__lykn_adt_v2_case_Box_Empty"), "{output}");
         }
         let declarations = crate::emitter::dts::emit_dts_module(&unit, "box.lykn").0;
         assert!(declarations.contains("export type Box ="), "{declarations}");
@@ -602,7 +602,7 @@ mod tests {
             "{declarations}"
         );
         assert!(
-            declarations.contains("readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Box"),
+            declarations.contains("readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v2_owner_Box"),
             "{declarations}"
         );
         assert!(
@@ -610,7 +610,7 @@ mod tests {
             "{declarations}"
         );
         assert!(
-            declarations.contains("export declare const __lykn_adt_v1_case_Box_Empty:"),
+            declarations.contains("export declare const __lykn_adt_v2_case_Box_Empty:"),
             "{declarations}"
         );
         assert!(
@@ -639,12 +639,12 @@ mod tests {
         );
         assert!(
             declarations
-                .contains("readonly [__lykn_adt_v1_brand_1]: typeof __lykn_adt_v1_owner_Readonly"),
+                .contains("readonly [__lykn_adt_v1_brand_1]: typeof __lykn_adt_v2_owner_Readonly"),
             "{declarations}"
         );
         assert!(
             declarations
-                .contains("readonly [__lykn_adt_v1_brand_1]: typeof __lykn_adt_v1_owner_Partner"),
+                .contains("readonly [__lykn_adt_v1_brand_1]: typeof __lykn_adt_v2_owner_Partner"),
             "{declarations}"
         );
         assert!(
@@ -668,11 +668,11 @@ mod tests {
         );
         assert!(
             declarations
-                .contains(r#"readonly ["\\u0041"]: typeof __lykn_adt_v1_case_Outcome_\u0041"#),
+                .contains(r#"readonly ["\\u0041"]: typeof __lykn_adt_v2_case_Outcome_\u0041"#),
             "{declarations}"
         );
         assert!(
-            declarations.contains("__lykn_adt_v1_owner_Outcome"),
+            declarations.contains("__lykn_adt_v2_owner_Outcome"),
             "{declarations}"
         );
     }
@@ -685,15 +685,15 @@ mod tests {
         );
         let declarations = crate::emitter::dts::emit_dts_module(&unit, "capture.lykn").0;
         assert!(
-            declarations.contains("type __lykn_adt_v1_variant_Capture_Made = {"),
+            declarations.contains("type __lykn_adt_v2_variant_Capture_Made = {"),
             "{declarations}"
         );
         assert!(
             declarations
-                .contains("readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v1_owner_Capture"),
+                .contains("readonly [__lykn_adt_v1_brand]: typeof __lykn_adt_v2_owner_Capture"),
             "{declarations}"
         );
-        assert!(declarations.contains("__lykn_adt_v1_brand: number, __lykn_adt_v1_owner_Capture: number): __lykn_adt_v1_variant_Capture_Made"), "{declarations}");
+        assert!(declarations.contains("__lykn_adt_v1_brand: number, __lykn_adt_v1_owner_Capture: number): __lykn_adt_v2_variant_Capture_Made"), "{declarations}");
     }
 
     #[test]

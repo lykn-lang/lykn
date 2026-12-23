@@ -244,7 +244,7 @@ impl ProducerCompiler {
                     }
                 }
                 SourceKind::Forward { specifiers, .. } | SourceKind::Helper { specifiers, .. } => {
-                    if !matches!(unit.options.profile, Profile::Mutable) {
+                    if !matches!(unit.options.profile, Profile::Mutable | Profile::Default) {
                         return Err(format!(
                             "module {id:?}: forwarding unit cannot select an owner"
                         ));

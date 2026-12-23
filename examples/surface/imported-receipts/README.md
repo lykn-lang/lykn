@@ -15,7 +15,8 @@ deno run --no-config display.js
 The last command prints `paid`. Replace `(:Bill :string)` with
 `(:Bill :number)` in display.lykn and check again. The assignment fails
 because a rename preserves both the original owner and its argument.
-The producer's frozen outer case remains frozen through the barrel.
+Both manifests omit the producer profile. The defining module freezes
+the outer case by default, and forwarding preserves that same value.
 
 ## Call a verified helper
 

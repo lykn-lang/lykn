@@ -78,8 +78,10 @@ pub(super) struct ProducerScope {
     shadowed: HashSet<String>,
     namespace_aliases: std::collections::HashMap<String, OwnerRef>,
     frozen_instance_bindings: std::collections::HashMap<String, OwnerRef>,
-    frozen_profile_owner: Option<OwnerRef>,
-    frozen_profile_owner_name: Option<String>,
+    frozen_owners: HashMap<String, OwnerRef>,
+    frozen_flat_cases: HashMap<String, (OwnerRef, bool)>,
+    frozen_singletons: HashSet<(OwnerRef, String)>,
+    frozen_constructors: HashSet<(OwnerRef, String)>,
     frozen_profile_diagnostics: Rc<RefCell<Vec<crate::diagnostics::Diagnostic>>>,
     explicit_any_formals: HashSet<String>,
     producer_bindings: std::collections::HashMap<String, ProducerBindingId>,
@@ -235,46 +237,118 @@ fn observe_frozen_outer_write(
     span: crate::reader::source_loc::Span,
     direct_property_write: bool,
 ) {
-    let Some(owner) = scope.frozen_profile_owner.as_ref() else {
+    if direct_property_write && let Some(head) = target.as_list().and_then(|values| values.first())
+    {
+        let owner = head
+            .as_atom()
+            .and_then(|name| {
+                if scope.shadowed.contains(name) {
+                    return None;
+                }
+                scope.frozen_flat_cases.get(name).map(|(owner, _)| owner)
+            })
+            .or_else(|| {
+                let (root, case) = crate::codegen::names::direct_member_call_parts(head)?;
+                let owner = scope.namespace_aliases.get(root).or_else(|| {
+                    (!scope.shadowed.contains(root))
+                        .then(|| scope.frozen_owners.get(root))
+                        .flatten()
+                })?;
+                scope
+                    .frozen_constructors
+                    .contains(&(owner.clone(), case.to_owned()))
+                    .then_some(owner)
+            });
+        if let Some(owner) = owner {
+            let name = scope
+                .frozen_owners
+                .iter()
+                .find_map(|(name, candidate)| (candidate == owner).then_some(name.as_str()))
+                .unwrap_or("selected owner");
+            let diagnostic = crate::diagnostics::Diagnostic {
+                severity: crate::diagnostics::Severity::Error,
+                message: format!("frozen-outer-v2 forbids writes to a `{name}` constructor value"),
+                span,
+                suggestion: Some(
+                    "construct a new value instead of mutating the frozen producer".into(),
+                ),
+            };
+            let mut diagnostics = scope.frozen_profile_diagnostics.borrow_mut();
+            if !diagnostics.contains(&diagnostic) {
+                diagnostics.push(diagnostic);
+            }
+        }
         return;
-    };
+    }
     let Some(target_name) = target.as_atom() else {
         return;
     };
     let parts = target_name.split(':').collect::<Vec<_>>();
-    let (root, direct_member) = if direct_property_write {
-        (target_name, true)
-    } else if parts.len() == 2 {
-        (parts[0], true)
-    } else {
-        return;
+    let namespace = |root: &str| {
+        scope.namespace_aliases.get(root).or_else(|| {
+            (!scope.shadowed.contains(root))
+                .then(|| scope.frozen_owners.get(root))
+                .flatten()
+        })
     };
-    if !direct_member {
+    let singleton_receiver = if (direct_property_write && parts.len() == 2)
+        || (!direct_property_write && parts.len() == 3)
+    {
+        namespace(parts[0]).filter(|owner| {
+            scope
+                .frozen_singletons
+                .contains(&((*owner).clone(), parts[1].to_owned()))
+        })
+    } else {
+        None
+    };
+    if !((direct_property_write && parts.len() == 1)
+        || (!direct_property_write && parts.len() == 2)
+        || singleton_receiver.is_some())
+    {
         return;
     }
-    let namespace_receiver = scope
-        .frozen_profile_owner_name
-        .as_deref()
-        .is_some_and(|owner_name| owner_name == root && !scope.shadowed.contains(root))
-        || scope
-            .namespace_aliases
-            .get(root)
-            .is_some_and(|alias_owner| alias_owner == owner);
+    let root = parts[0];
+    let namespace_receiver = if singleton_receiver.is_none() {
+        namespace(root)
+    } else {
+        None
+    };
     let instance_receiver = scope
         .frozen_instance_bindings
         .get(root)
-        .is_some_and(|instance_owner| instance_owner == owner)
-        || scope.producer_fact(root).is_some_and(|fact| {
-            fact.cases.iter().any(|producer_case| {
-                producer_case.case.owner == *owner && producer_case.is_instance
+        .cloned()
+        .or_else(|| {
+            (!scope.shadowed.contains(root))
+                .then(|| scope.frozen_flat_cases.get(root))
+                .flatten()
+                .filter(|(_, singleton)| *singleton)
+                .map(|(owner, _)| owner.clone())
+        })
+        .or_else(|| {
+            scope.producer_fact(root).and_then(|fact| {
+                fact.cases
+                    .iter()
+                    .find(|case| {
+                        case.is_instance
+                            && scope
+                                .frozen_owners
+                                .values()
+                                .any(|owner| *owner == case.case.owner)
+                    })
+                    .map(|case| case.case.owner.clone())
             })
         });
-    if namespace_receiver || instance_receiver {
+    if let Some(owner) = namespace_receiver
+        .or(singleton_receiver)
+        .or(instance_receiver.as_ref())
+    {
         let owner_name = scope
-            .frozen_profile_owner_name
-            .as_deref()
+            .frozen_owners
+            .iter()
+            .find_map(|(name, candidate)| (candidate == owner).then_some(name.as_str()))
             .unwrap_or("selected owner");
-        let message = if namespace_receiver {
+        let message = if namespace_receiver.is_some() {
             format!("frozen-outer-v2 forbids writes to the selected `{owner_name}` owner namespace")
         } else {
             format!("frozen-outer-v2 forbids writes to a `{owner_name}` constructor value")
@@ -660,11 +734,19 @@ pub(super) fn observe_match(
 /// Walk the same classified roots and raw executable regions used by the
 /// native compiler. Paths are structural occurrence identities; spans are
 /// retained only as source locations and may be shared by macro expansions.
+#[cfg(test)]
 pub(super) fn observe_forms(
     forms: &[SurfaceForm],
     collected: &CollectedAnalysisInputs,
 ) -> Vec<MatchObservation> {
     observe_forms_inner(forms, collected, None).0
+}
+
+pub(super) fn observe_forms_with_frozen_locals(
+    forms: &[SurfaceForm],
+    collected: &CollectedAnalysisInputs,
+) -> (Vec<MatchObservation>, Vec<crate::diagnostics::Diagnostic>) {
+    observe_forms_inner(forms, collected, None)
 }
 
 pub(super) fn observe_forms_with_frozen_owner(
@@ -802,9 +884,51 @@ fn observe_forms_inner(
 ) -> (Vec<MatchObservation>, Vec<crate::diagnostics::Diagnostic>) {
     let mut observations = Vec::new();
     let mut module_scope = ProducerScope::default();
+    for ordinal in 0..forms.len() {
+        if collected.local_types.is_frozen_outer_at(ordinal)
+            && let (Some(owner), Some(declaration)) = (
+                collected.local_types.owner_at(ordinal),
+                collected.local_types.declaration_at_forms(forms, ordinal),
+            )
+        {
+            module_scope
+                .frozen_owners
+                .insert(declaration.name.to_owned(), owner);
+        }
+    }
+    for ordinal in 0..forms.len() {
+        if !collected.local_types.is_frozen_outer_at(ordinal) {
+            continue;
+        }
+        if let Some(declaration) = collected.local_types.declaration_at_forms(forms, ordinal) {
+            for constructor in declaration.constructors {
+                if let Some(owner) = collected.local_types.owner_at(ordinal) {
+                    module_scope
+                        .frozen_constructors
+                        .insert((owner, constructor.name.clone()));
+                }
+                if constructor.fields.is_empty()
+                    && let Some(owner) = collected.local_types.owner_at(ordinal)
+                {
+                    module_scope
+                        .frozen_singletons
+                        .insert((owner, constructor.name.clone()));
+                }
+                if let Some(case) = collected.registry.local_case(&constructor.name)
+                    && collected.local_types.owner_source_ordinal(&case.owner) == Some(ordinal)
+                {
+                    module_scope.frozen_flat_cases.insert(
+                        constructor.name.clone(),
+                        (case.owner.clone(), constructor.fields.is_empty()),
+                    );
+                }
+            }
+        }
+    }
     if let Some((owner, owner_name)) = frozen_owner {
-        module_scope.frozen_profile_owner = Some(owner.clone());
-        module_scope.frozen_profile_owner_name = Some(owner_name.to_owned());
+        module_scope
+            .frozen_owners
+            .insert(owner_name.to_owned(), owner.clone());
     }
     for form in forms {
         shadow_surface_declaration(form, &mut module_scope);
@@ -3147,24 +3271,35 @@ fn introduce_value_binding(
         if scope.shadowed.contains(source_name) {
             return None;
         }
-        scope
-            .frozen_profile_owner_name
-            .as_deref()
-            .filter(|owner_name| *owner_name == source_name)
-            .and_then(|_| scope.frozen_profile_owner.clone())
+        scope.frozen_owners.get(source_name).cloned()
     });
     let frozen_instance_alias = value
         .as_atom()
         .and_then(|source_name| scope.frozen_instance_bindings.get(source_name).cloned())
         .or_else(|| {
-            let owner = scope.frozen_profile_owner.as_ref()?;
+            let (name, is_singleton) = if let Some(name) = value.as_atom() {
+                (name, true)
+            } else {
+                (value.as_list()?.first()?.as_atom()?, false)
+            };
+            if scope.shadowed.contains(name) {
+                return None;
+            }
+            let (owner, singleton) = scope.frozen_flat_cases.get(name)?;
+            (*singleton == is_singleton).then(|| owner.clone())
+        })
+        .or_else(|| {
             candidate.as_ref().and_then(|fact| {
                 fact.cases
                     .iter()
-                    .any(|producer_case| {
-                        producer_case.case.owner == *owner && producer_case.is_instance
+                    .find(|case| {
+                        (case.is_instance || case.singleton)
+                            && scope
+                                .frozen_owners
+                                .values()
+                                .any(|owner| *owner == case.case.owner)
                     })
-                    .then(|| owner.clone())
+                    .map(|case| case.case.owner.clone())
             })
         });
     let captured_forward = scope

@@ -1962,6 +1962,8 @@ export function emitTypeMacro(args, {
   const forms = [];
   const caseFacts = [];
   const fieldChecksByConstructor = new Map();
+  const freezeCase = (value) => typeContext.freezeFlatCases
+    ? array(hostReference("ObjectFreeze"), value) : value;
 
   for (const ctor of constructors) {
     if (ctor.type === "atom") {
@@ -1972,10 +1974,10 @@ export function emitTypeMacro(args, {
         array(
           sym("const"),
           ctor,
-          array(
+          freezeCase(array(
             sym("object"),
             array(sym("tag"), { type: "string", value: ctorName }),
-          ),
+          )),
         ),
       );
     } else if (isArray(ctor) && ctor.values.length >= 1) {
@@ -1997,7 +1999,7 @@ export function emitTypeMacro(args, {
 
       if (fields.length === 0) {
         forms.push(array(sym("const"), sym(ctorName),
-          array(sym("object"), array(sym("tag"), { type: "string", value: ctorName }))));
+          freezeCase(array(sym("object"), array(sym("tag"), { type: "string", value: ctorName })))));
         continue;
       }
 
@@ -2025,7 +2027,7 @@ export function emitTypeMacro(args, {
           sym(ctorName),
           array(...paramNames),
           ...typeChecks,
-          array(sym("return"), array(sym("object"), ...objPairs)),
+          array(sym("return"), freezeCase(array(sym("object"), ...objPairs))),
         ),
       );
     }
@@ -2033,7 +2035,7 @@ export function emitTypeMacro(args, {
 
   const owner = typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts, ownerScope);
   const activeOutput = () => emitNominalNamespace(typeName, constructors, generatedNames,
-    fieldChecksByConstructor, typeContext?.isFrozenProducerOwner?.(owner) ?? false);
+    fieldChecksByConstructor, typeContext.isFrozenProducerOwner(owner));
   typeContext.recordEmission?.(owner, forms, activeOutput);
   if (forms.length === 1) return forms[0];
   return forms;

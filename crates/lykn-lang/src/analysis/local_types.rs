@@ -903,6 +903,16 @@ impl LocalTypes {
             .is_some_and(|id| self.frozen_outer_declarations.contains(id))
     }
 
+    /// Mark local declarations without changing their flat or qualified identity.
+    pub(super) fn freeze_local_cases(&mut self) {
+        self.frozen_outer_declarations.extend(
+            self.by_ordinal
+                .iter()
+                .filter(|(ordinal, _)| !self.external_forms.contains_key(ordinal))
+                .map(|(_, id)| id.clone()),
+        );
+    }
+
     pub(super) fn mark_public_export(&mut self, owner: &OwnerRef) -> bool {
         if !Arc::ptr_eq(&self.unit, &owner.unit)
             || self

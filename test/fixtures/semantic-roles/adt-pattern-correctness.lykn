@@ -81,12 +81,13 @@
 (bind when-let-string-literal (when-let ("ready" "ready") "string"))
 
 (bind reads (array))
-(bind nested-getter (InnerValue:InnerNumber 7))
-(Object:defineProperty nested-getter "value"
-  (obj :get (fn () (reads:push "inner.value") 7)))
-(bind outer-getter (Option:Some nested-getter))
-(Object:defineProperty outer-getter "value"
-  (obj :get (fn () (reads:push "outer.value") nested-getter)))
+(func observe-value :args (:any subject :string label) :returns :any :body
+  (new Proxy subject
+    (obj :get (fn (:any target :any key :any receiver)
+      (if (= key "value") (reads:push label))
+      (Reflect:get target key receiver)))))
+(bind nested-getter (observe-value (InnerValue:InnerNumber 7) "inner.value"))
+(bind outer-getter (observe-value (Option:Some nested-getter) "outer.value"))
 (bind getter-match
   (match outer-getter
     ((Option:Some (InnerValue:InnerNumber value)) value)
@@ -100,9 +101,7 @@
 (bind invalid-inner (obj :tag "Other"))
 (Object:defineProperty invalid-inner "value"
   (obj :get (fn () (reads:push "invalid.inner.value") 7)))
-(bind wrong-inner-getter (Option:Some invalid-inner))
-(Object:defineProperty wrong-inner-getter "value"
-  (obj :get (fn () (reads:push "wrong.inner.value") invalid-inner)))
+(bind wrong-inner-getter (observe-value (Option:Some invalid-inner) "wrong.inner.value"))
 (bind wrong-inner-getter-match
   (match wrong-inner-getter
     ((Option:Some (InnerValue:InnerNumber 7)) "wrong")

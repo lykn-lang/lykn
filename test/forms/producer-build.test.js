@@ -19,7 +19,7 @@ Deno.test("producer receipts bind actual products and the issuing instance", () 
   const compiler = createProducerCompiler();
   const product = compiler.build(source, options);
   assert(compiler.verify(product.receipt, expected(product)));
-  assert(readTypeInterfaces(product.typeInterfaces).owner({ moduleId: "reading", declarationId: "Reading" }).runtimeAbi === "lykn.adt.v1");
+  assert(readTypeInterfaces(product.typeInterfaces).owner({ moduleId: "reading", declarationId: "Reading" }).runtimeAbi === "lykn.adt.v2");
   rejects(() => createProducerCompiler().verify(product.receipt, expected(product)), "foreign");
   rejects(() => compiler.verify({}, expected(product)), "foreign");
   rejects(() => compiler.verify(product.receipt, { ...expected(product), source: source + " " }), "source mismatch");
@@ -35,7 +35,7 @@ Deno.test("producer receipts bind actual products and the issuing instance", () 
 Deno.test("private producer builds emit actual mutable and frozen bindings", async () => {
   const compiler = createProducerCompiler();
   for (const version of [1, 2]) {
-    const config = version === 1 ? options : { ...options, profile: "lykn.adt.v2", owner: "Reading" };
+    const config = version === 1 ? { ...options, profile: "lykn.adt.v1" } : { ...options, profile: "lykn.adt.v2", owner: "Reading" };
     const product = compiler.build(source, config);
     assert(compiler.verify(product.receipt, expected(product, source, config)));
     const module = await import("data:text/javascript," + encodeURIComponent(product.javascript));
@@ -55,6 +55,13 @@ Deno.test("private producer builds emit actual mutable and frozen bindings", asy
       assert(product.typeInterfaces.modules[0].typeDefinitions[1].runtimeAbi === "lykn.adt.v1");
     }
   }
+  const product = compiler.build(source, options);
+  const module = await import("data:text/javascript," + encodeURIComponent(product.javascript));
+  for (const value of [module.Reading.Recorded({ count: 1 }), module.Partner.Made]) {
+    assert(Object.isFrozen(value));
+    assert(!Reflect.set(value, "extra", true));
+  }
+  assert(product.typeInterfaces.modules[0].typeDefinitions.every((owner) => owner.runtimeAbi === "lykn.adt.v2"));
 });
 
 Deno.test("private field owners are nominal and stay private", async () => {

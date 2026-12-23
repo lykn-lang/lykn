@@ -74,7 +74,7 @@ const macroWrongOwnerSource = `(type First (Item :number value) Stopped)
 
 const familyAndEffectsSource = `(type Choice (Alpha :string value) (Beta :string value) (Gamma :string value))
 (bind chosen (Choice:Alpha "before") alias chosen)
-(set! alias:value "after")
+(console:log (Reflect:set alias "value" "after"))
 (console:log (match chosen
   ((Choice:Alpha value) value)
   ((Choice:Beta value) value)
@@ -129,7 +129,7 @@ Deno.test("Public and browser keep macro-produced ADT provenance local to the re
   }
 });
 
-Deno.test("Public requires every sibling across writes and joins, while payload writes preserve owner", async () => {
+Deno.test("Public checks every sibling across joins and protects the payload through an alias", async () => {
   const incompleteFamily = `(type Choice (Alpha :number value) (Beta :number value) (Gamma :number value))
 (bind chosen (Choice:Alpha 1))
 (console:log (match chosen ((Choice:Alpha value) value)))`;
@@ -144,7 +144,12 @@ Deno.test("Public requires every sibling across writes and joins, while payload 
     assertThrowsWith(() => compiler(incompleteFamily), ["Beta", "Gamma"]);
     assertThrowsWith(() => compiler(incompleteJoin), ["Beta", "Gamma"]);
     assertThrows(() => compiler(guardedCase), "Alpha");
-    assertEquals(await execute(compiler, familyAndEffectsSource), "after\nleft\n");
+    const directWrite = familyAndEffectsSource.replace(
+      '(console:log (Reflect:set alias "value" "after"))',
+      '(set! alias:value "after")',
+    );
+    assertThrows(() => compiler(directWrite), "forbids direct writes");
+    assertEquals(await execute(compiler, familyAndEffectsSource), "false\nbefore\nleft\n");
     assertEquals(await execute(compiler, effectGuardSource), "1\n");
   }
 });

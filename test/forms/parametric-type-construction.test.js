@@ -229,7 +229,7 @@ Deno.test("guarded reconstruction accounts for fallback effects and redirected h
     ${reconstruct.replace("(if ", `(${head} `).replace("FALLBACK", "Option:None")}`);
   for (const compile of [lykn, compileLykn]) {
     assertEquals(await execute(compile, preservedRead), "9\n");
-    assertEquals(await execute(compile, effectObserved), "None changed\n");
+    assertEquals(await execute(compile, effectObserved), "None 9\n");
     assertThrows(() => compile(staleRead), Error, "argument 1 to 'read-number'");
   }
   try {
@@ -704,7 +704,7 @@ Deno.test("nested field origins invalidate only the referenced values", async ()
     for (const options of [undefined, frozenCrate]) {
       assertThrows(() => compile(named, options), Error, "expects 'Option'");
       assertThrows(() => compile(direct, options), Error, "expects 'Option'");
-      assertThrows(() => compile(sourceWrite, options), Error, "expects 'Option'");
+      assertThrows(() => compile(sourceWrite, options), Error, options ? "expects 'Option'" : "forbids direct writes");
       assertThrows(() => compile(objectAssign, options), Error, "expects 'Option'");
       assertThrows(() => compile(projected, options), Error, "expects 'Option'");
       assertThrows(() => compile(branch, options), Error, "expects 'Option'");
@@ -714,7 +714,11 @@ Deno.test("nested field origins invalidate only the referenced values", async ()
       assertThrows(() => compile(opaqueGuard, options), Error, "expects 'Option'");
       assertThrows(() => compile(shadowedReflect, options), Error, "argument 1 to 'read-number'");
       assertStringIncludes(compile(shadowedReflectDynamic, options), "const Reflect = {");
-      assertEquals(await execute(compile, shadowedReflectDynamic, options), "changed\n");
+      if (options) {
+        assertEquals(await execute(compile, shadowedReflectDynamic, options), "changed\n");
+      } else {
+        await assertRejects(() => execute(compile, shadowedReflectDynamic, options), Error, "read only property");
+      }
       assertEquals(await execute(compile, captured, options), "7\n");
     }
     for (const options of [undefined, frozenPair]) {
