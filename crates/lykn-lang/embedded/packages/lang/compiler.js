@@ -205,7 +205,7 @@ function templateConcat(args) {
     } else {
       quasis.push(makeTemplateElement(currentSegment, false));
       currentSegment = '';
-      expressions.push(compileExpr(args[i], 'expression'));
+      expressions.push(compileValue(args[i]));
     }
   }
 
@@ -310,7 +310,7 @@ function templateIcu(args) {
     if (i + 1 >= args.length) {
       throw new Error(`template: keyword :${key} has no value`);
     }
-    kwargs.set(key, compileExpr(args[i + 1], 'expression'));
+    kwargs.set(key, compileValue(args[i + 1]));
   }
 
   // Validate: every slot must have a kwarg
@@ -558,7 +558,7 @@ function makeVarDecl(kind, args) {
     declarations: [{
       type: 'VariableDeclarator',
       id: compilePattern(args[0]),
-      init: args[1] ? compileExpr(args[1], 'expression') : null,
+      init: args[1] ? compileValue(args[1]) : null,
     }],
   };
 }
@@ -603,12 +603,23 @@ function makeForOf(isAwait, args) {
         init: null,
       }],
     },
-    right: compileExpr(args[1], 'expression'),
-    body: {
-      type: 'BlockStatement',
-      body: args.slice(2).map(e => toStatement(compileExpr(e))),
-    },
+    right: compileValue(args[1]),
+    body: compileBlock(args.slice(2)),
     await: isAwait,
+  };
+}
+
+function compileDeclaration(args, generator) {
+  const params = args[1].values.map(compileParam);
+  const id = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
+  tagWriterOrigin(id, args[0], 'binding');
+  return {
+    type: 'FunctionDeclaration',
+    id,
+    params,
+    body: compileBlock(args.slice(2)),
+    async: false,
+    generator,
   };
 }
 
@@ -626,8 +637,8 @@ const macros = {
     }
     return {
       type: 'MemberExpression',
-      object: compileExpr(args[0], 'expression'),
-      property: compileExpr(args[1], 'expression'),
+      object: compileValue(args[0]),
+      property: compileValue(args[1]),
       computed: true,
     };
   },
@@ -637,7 +648,7 @@ const macros = {
     if (args.length < 2) {
       throw new Error('. requires at least 2 arguments: (. object method ...)');
     }
-    const obj = compileExpr(args[0], 'expression');
+    const obj = compileValue(args[0]);
     const methodName = args[1].type === 'atom' ? toJsIdentifier(args[1].value)
                      : args[1].type === 'string' ? args[1].value
                      : (() => { throw new Error('. method name must be an atom or string'); })();
@@ -680,10 +691,7 @@ const macros = {
     return {
       type: 'ArrowFunctionExpression',
       params,
-      body: {
-        type: 'BlockStatement',
-        body: bodyExprs.map(e => toStatement(compileExpr(e))),
-      },
+      body: compileBlock(bodyExprs),
       expression: false,
       async: false,
     };
@@ -699,10 +707,7 @@ const macros = {
       type: 'FunctionExpression',
       id: null,
       params,
-      body: {
-        type: 'BlockStatement',
-        body: bodyExprs.map(e => toStatement(compileExpr(e))),
-      },
+      body: compileBlock(bodyExprs),
       async: false,
     };
   },
@@ -711,7 +716,7 @@ const macros = {
   'return'(args) {
     return {
       type: 'ReturnStatement',
-      argument: args[0] ? compileExpr(args[0], 'expression') : null,
+      argument: args[0] ? compileValue(args[0]) : null,
     };
   },
 
@@ -722,9 +727,9 @@ const macros = {
       if (!args[2]) {
         throw new Error('if in expression position requires an else branch — add an else branch, or restructure as a statement');
       }
-      const test = compileExpr(args[0], 'expression');
-      const consequent = compileExpr(args[1], 'expression');
-      const alternate = compileExpr(args[2], 'expression');
+      const test = compileValue(args[0]);
+      const consequent = compileValue(args[1]);
+      const alternate = compileValue(args[2]);
       // Both branches pure expressions → ternary
       if (isExpressionNode(consequent) && isExpressionNode(alternate)) {
         return { type: 'ConditionalExpression', test, consequent, alternate };
@@ -736,7 +741,7 @@ const macros = {
     // Statement arms stay in lexical blocks, preserving direct control targets.
     return {
       type: 'IfStatement',
-      test: compileExpr(args[0], 'expression'),
+      test: compileValue(args[0]),
       consequent: compileIfBranch(args[1]),
       alternate: args[2] ? compileIfBranch(args[2]) : null,
     };
@@ -744,10 +749,7 @@ const macros = {
 
   // Block: (block stmt1 stmt2 ...)
   'block'(args) {
-    return {
-      type: 'BlockStatement',
-      body: args.map(e => toStatement(compileExpr(e))),
-    };
+    return compileBlock(args);
   },
 
   // Do block: (do stmt1 stmt2 ... final) — DD-50 Rule 4
@@ -758,8 +760,8 @@ const macros = {
         : { type: 'EmptyStatement' };
     }
     if (position === 'expression') {
-      const stmts = args.slice(0, -1).map(e => toStatement(compileExpr(e)));
-      const value = compileExpr(args[args.length - 1], 'expression');
+      const stmts = args.slice(0, -1).map(compileStatement);
+      const value = compileValue(args[args.length - 1]);
       const isAsync = [...stmts, value].some(containsCurrentAwaitNode);
       const isStatement = value.type.endsWith('Statement') || value.type.endsWith('Declaration');
       const tail = isAsync ? boxCurrentScopeReturns(value) : value;
@@ -792,10 +794,7 @@ const macros = {
       return isAsync ? unboxAwaitedValue({ type: 'AwaitExpression', argument: call }) : call;
     }
     // Statement position: plain block
-    return {
-      type: 'BlockStatement',
-      body: args.map(e => toStatement(compileExpr(e))),
-    };
+    return compileBlock(args);
   },
 
   // Assignment: (= x 5) or (= (object a b) obj)
@@ -814,8 +813,8 @@ const macros = {
     return {
       type: 'AssignmentExpression',
       operator: '=',
-      left: isPattern ? compilePattern(leftNode) : compileExpr(leftNode, 'expression'),
-      right: compileExpr(args[1], 'expression'),
+      left: isPattern ? compilePattern(leftNode) : compileValue(leftNode),
+      right: compileValue(args[1]),
     };
   },
 
@@ -832,8 +831,8 @@ const macros = {
     return {
       type: 'AssignmentExpression',
       operator: '=',
-      left: compileExpr(args[0], 'expression'),
-      right: compileExpr(args[1], 'expression'),
+      left: compileValue(args[0]),
+      right: compileValue(args[1]),
     };
   },
 
@@ -841,8 +840,8 @@ const macros = {
   'new'(args) {
     return {
       type: 'NewExpression',
-      callee: compileExpr(args[0], 'expression'),
-      arguments: args.slice(1).map(arg => compileExpr(arg, 'expression')),
+      callee: compileValue(args[0]),
+      arguments: args.slice(1).map(compileValue),
     };
   },
 
@@ -852,7 +851,7 @@ const macros = {
       type: 'ArrayExpression',
       elements: args.map((arg) => role === CATCH_BINDING
         ? compileExprWithRole(arg, 'expression', CATCH_BINDING)
-        : compileExpr(arg, 'expression')),
+        : compileValue(arg)),
     };
   },
 
@@ -867,21 +866,7 @@ const macros = {
     if (args[1].type !== 'list') {
       throw new Error('function params must be a list: (function name (params) body...)');
     }
-    const params = args[1].values.map(compileParam);
-    const bodyExprs = args.slice(2);
-    const id = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
-    tagWriterOrigin(id, args[0], 'binding');
-    return {
-      type: 'FunctionDeclaration',
-      id,
-      params,
-      body: {
-        type: 'BlockStatement',
-        body: bodyExprs.map(e => toStatement(compileExpr(e))),
-      },
-      async: false,
-      generator: false,
-    };
+    return compileDeclaration(args, false);
   },
 
   // Generator function: (function* name (params) body...) or (function* (params) body...)
@@ -894,21 +879,7 @@ const macros = {
       if (args.length < 3 || args[1].type !== 'list') {
         throw new Error('function* requires a name, params list, and body: (function* name (params) body...)');
       }
-      const params = args[1].values.map(compileParam);
-      const bodyExprs = args.slice(2);
-      const id = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
-      tagWriterOrigin(id, args[0], 'binding');
-      return {
-        type: 'FunctionDeclaration',
-        id,
-        params,
-        body: {
-          type: 'BlockStatement',
-          body: bodyExprs.map(e => toStatement(compileExpr(e))),
-        },
-        async: false,
-        generator: true,
-      };
+      return compileDeclaration(args, true);
     }
     // Anonymous: (function* (params) body...) or (function* "" (params) body...)
     const paramIdx = args[0].type === 'list' ? 0 : 1;
@@ -921,10 +892,7 @@ const macros = {
       type: 'FunctionExpression',
       id: null,
       params,
-      body: {
-        type: 'BlockStatement',
-        body: bodyExprs.map(e => toStatement(compileExpr(e))),
-      },
+      body: compileBlock(bodyExprs),
       async: false,
       generator: true,
     };
@@ -945,7 +913,7 @@ const macros = {
         `async can only wrap function, function*, lambda, or =>: got ${head.type === 'atom' ? head.value : head.type}`
       );
     }
-    const compiled = compileExpr(child, 'expression');
+    const compiled = compileValue(child);
     compiled.async = true;
     return compiled;
   },
@@ -957,7 +925,7 @@ const macros = {
     }
     return {
       type: 'AwaitExpression',
-      argument: compileExpr(args[0], 'expression'),
+      argument: compileValue(args[0]),
     };
   },
 
@@ -965,7 +933,7 @@ const macros = {
   'yield'(args) {
     return {
       type: 'YieldExpression',
-      argument: args.length > 0 ? compileExpr(args[0], 'expression') : null,
+      argument: args.length > 0 ? compileValue(args[0]) : null,
       delegate: false,
     };
   },
@@ -977,7 +945,7 @@ const macros = {
     }
     return {
       type: 'YieldExpression',
-      argument: compileExpr(args[0], 'expression'),
+      argument: compileValue(args[0]),
       delegate: true,
     };
   },
@@ -1053,7 +1021,7 @@ const macros = {
       }
       return {
         type: 'ExportDefaultDeclaration',
-        declaration: compileExpr(args[1], 'expression'),
+        declaration: compileValue(args[1]),
       };
     }
 
@@ -1093,7 +1061,7 @@ const macros = {
 
     // Case 5: (export (const/let/var/function ...)) → export declaration
     if (args.length === 1) {
-      const decl = compileExpr(args[0], 'expression');
+      const decl = compileValue(args[0]);
       return {
         type: 'ExportNamedDeclaration',
         declaration: decl,
@@ -1112,7 +1080,7 @@ const macros = {
     }
     return {
       type: 'ImportExpression',
-      source: compileExpr(args[0], 'expression'),
+      source: compileValue(args[0]),
     };
   },
 
@@ -1123,7 +1091,7 @@ const macros = {
     }
     return {
       type: 'ThrowStatement',
-      argument: compileExpr(args[0], 'expression'),
+      argument: compileValue(args[0]),
     };
   },
 
@@ -1142,10 +1110,7 @@ const macros = {
     const lastArg = args[args.length - 1];
     if (lastArg.type === 'list' && lastArg.values.length > 0 &&
         lastArg.values[0].type === 'atom' && lastArg.values[0].value === 'finally') {
-      finalizer = {
-        type: 'BlockStatement',
-        body: lastArg.values.slice(1).map(e => toStatement(compileExpr(e))),
-      };
+      finalizer = compileBlock(lastArg.values.slice(1));
       bodyEnd--;
     }
 
@@ -1161,10 +1126,7 @@ const macros = {
           param: catchParam
             ? compileExprWithRole(catchParam, 'expression', CATCH_BINDING)
             : compileExpr(catchParam),
-          body: {
-            type: 'BlockStatement',
-            body: catchArg.values.slice(2).map(e => toStatement(compileExpr(e))),
-          },
+          body: compileBlock(catchArg.values.slice(2)),
         };
         bodyEnd--;
       }
@@ -1176,10 +1138,7 @@ const macros = {
 
     return {
       type: 'TryStatement',
-      block: {
-        type: 'BlockStatement',
-        body: args.slice(0, bodyEnd).map(e => toStatement(compileExpr(e))),
-      },
+      block: compileBlock(args.slice(0, bodyEnd)),
       handler,
       finalizer,
     };
@@ -1192,11 +1151,8 @@ const macros = {
     }
     return {
       type: 'WhileStatement',
-      test: compileExpr(args[0], 'expression'),
-      body: {
-        type: 'BlockStatement',
-        body: args.slice(1).map(e => toStatement(compileExpr(e))),
-      },
+      test: compileValue(args[0]),
+      body: compileBlock(args.slice(1)),
     };
   },
 
@@ -1207,11 +1163,8 @@ const macros = {
     }
     return {
       type: 'DoWhileStatement',
-      test: compileExpr(args[0], 'expression'),
-      body: {
-        type: 'BlockStatement',
-        body: args.slice(1).map(e => toStatement(compileExpr(e))),
-      },
+      test: compileValue(args[0]),
+      body: compileBlock(args.slice(1)),
     };
   },
 
@@ -1222,22 +1175,19 @@ const macros = {
     }
     const init = args[0].type === 'list' && args[0].values.length === 0
       ? null
-      : compileExpr(args[0], 'expression');
+      : compileValue(args[0]);
     const test = args[1].type === 'list' && args[1].values.length === 0
       ? null
-      : compileExpr(args[1], 'expression');
+      : compileValue(args[1]);
     const update = args[2].type === 'list' && args[2].values.length === 0
       ? null
-      : compileExpr(args[2], 'expression');
+      : compileValue(args[2]);
     return {
       type: 'ForStatement',
       init,
       test,
       update,
-      body: {
-        type: 'BlockStatement',
-        body: args.slice(3).map(e => toStatement(compileExpr(e))),
-      },
+      body: compileBlock(args.slice(3)),
     };
   },
 
@@ -1263,11 +1213,8 @@ const macros = {
           init: null,
         }],
       },
-      right: compileExpr(args[1], 'expression'),
-      body: {
-        type: 'BlockStatement',
-        body: args.slice(2).map(e => toStatement(compileExpr(e))),
-      },
+      right: compileValue(args[1]),
+      body: compileBlock(args.slice(2)),
     };
   },
 
@@ -1300,7 +1247,7 @@ const macros = {
     if (args.length < 2) {
       throw new Error('switch requires a discriminant and at least one case');
     }
-    const discriminant = compileExpr(args[0], 'expression');
+    const discriminant = compileValue(args[0]);
     const cases = args.slice(1).map(caseNode => {
       if (caseNode.type !== 'list' || caseNode.values.length === 0) {
         throw new Error('switch: each case must be a list (test body...)');
@@ -1308,9 +1255,9 @@ const macros = {
       const headNode = caseNode.values[0];
       // A6-exempt: structural — `switch` clause grammar (`default`), not a head.
       const isDefault = headNode.type === 'atom' && headNode.value === 'default';
-      const test = isDefault ? null : compileExpr(headNode, 'expression');
+      const test = isDefault ? null : compileValue(headNode);
       const consequent = caseNode.values.slice(1)
-        .map(e => toStatement(compileExpr(e)));
+        .map(compileStatement);
       return {
         type: 'SwitchCase',
         test,
@@ -1331,9 +1278,9 @@ const macros = {
     }
     return {
       type: 'ConditionalExpression',
-      test: compileExpr(args[0], 'expression'),
-      consequent: compileExpr(args[1], 'expression'),
-      alternate: compileExpr(args[2], 'expression'),
+      test: compileValue(args[0]),
+      consequent: compileValue(args[1]),
+      alternate: compileValue(args[2]),
     };
   },
 
@@ -1345,7 +1292,7 @@ const macros = {
     return {
       type: 'UpdateExpression',
       operator: '++',
-      argument: compileExpr(args[0], 'expression'),
+      argument: compileValue(args[0]),
       prefix: true,
     };
   },
@@ -1358,7 +1305,7 @@ const macros = {
     return {
       type: 'UpdateExpression',
       operator: '--',
-      argument: compileExpr(args[0], 'expression'),
+      argument: compileValue(args[0]),
       prefix: true,
     };
   },
@@ -1479,8 +1426,8 @@ const macros = {
         args[1].values[0].type !== 'atom' || args[1].values[0].value !== 'template') {
       throw new Error('tag: second argument must be a (template ...) form');
     }
-    const tag = compileExpr(args[0], 'expression');
-    const quasi = compileExpr(args[1], 'expression');
+    const tag = compileValue(args[0]);
+    const quasi = compileValue(args[1]);
     return {
       type: 'TaggedTemplateExpression',
       tag,
@@ -1497,7 +1444,7 @@ const macros = {
       type: 'SpreadElement',
       argument: role === CATCH_BINDING
         ? compileExprWithRole(args[0], 'expression', CATCH_BINDING)
-        : compileExpr(args[0], 'expression'),
+        : compileValue(args[0]),
     };
   },
 
@@ -1510,8 +1457,8 @@ const macros = {
       type: 'AssignmentPattern',
       left: role === CATCH_BINDING
         ? compilePattern(args[0], CATCH_BINDING)
-        : compileExpr(args[0], 'expression'),
-      right: compileExpr(args[1], 'expression'),
+        : compileValue(args[0]),
+      right: compileValue(args[1]),
     };
   },
 
@@ -1529,7 +1476,7 @@ const macros = {
     const name = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
     tagWriterOrigin(name, args[0], 'binding');
     const superClass = args[1].values.length > 0
-      ? compileExpr(args[1].values[0], 'expression')
+      ? compileValue(args[1].values[0])
       : null;
     return {
       type: 'ClassDeclaration',
@@ -1551,7 +1498,7 @@ const macros = {
       throw new Error('class-expr superclass must be a list');
     }
     const superClass = args[0].values.length > 0
-      ? compileExpr(args[0].values[0], 'expression')
+      ? compileValue(args[0].values[0])
       : null;
     return {
       type: 'ClassExpression',
@@ -1573,7 +1520,7 @@ const macros = {
       type: 'RestElement',
       argument: role === CATCH_BINDING
         ? compilePattern(args[0], CATCH_BINDING)
-        : compileExpr(args[0], 'expression'),
+        : compileValue(args[0]),
     };
   },
 
@@ -1614,7 +1561,7 @@ const macros = {
             type: 'SpreadElement',
             argument: catchBinding
               ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
-              : compileExpr(child.values[1], 'expression'),
+              : compileValue(child.values[1]),
           });
           continue;
         }
@@ -1631,10 +1578,10 @@ const macros = {
             }
             properties.push({
               type: 'Property',
-              key: compileExpr(innerList.values[1], 'expression'),
+              key: compileValue(innerList.values[1]),
               value: catchBinding
                 ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
-                : compileExpr(child.values[1], 'expression'),
+                : compileValue(child.values[1]),
               kind: 'init',
               computed: true,
               shorthand: false,
@@ -1659,14 +1606,14 @@ const macros = {
         const keyNode = child.values[0];
         const key = keyNode.type === 'atom'
           ? { type: 'Identifier', name: toJsIdentifier(keyNode.value) }
-          : compileExpr(keyNode, 'expression');
+          : compileValue(keyNode);
         if (keyNode.type === 'atom') tagWriterOrigin(key, keyNode, 'data');
         properties.push({
           type: 'Property',
           key,
           value: catchBinding
             ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
-            : compileExpr(child.values[1], 'expression'),
+            : compileValue(child.values[1]),
           kind: 'init',
           computed: false,
           shorthand: false,
@@ -1705,12 +1652,12 @@ for (const op of binaryOps) {
     let result = {
       type,
       operator: op,
-      left: compileExpr(args[0], 'expression'),
-      right: compileExpr(args[1], 'expression'),
+      left: compileValue(args[0]),
+      right: compileValue(args[1]),
     };
     // Support n-ary: (+ a b c) => a + b + c
     for (let i = 2; i < args.length; i++) {
-      result = { type, operator: op, left: result, right: compileExpr(args[i], 'expression') };
+      result = { type, operator: op, left: result, right: compileValue(args[i]) };
     }
     return result;
   };
@@ -1722,7 +1669,7 @@ for (const op of ['!', '~', 'typeof', 'void', 'delete']) {
     type: 'UnaryExpression',
     operator: op,
     prefix: true,
-    argument: compileExpr(args[0], 'expression'),
+    argument: compileValue(args[0]),
   });
 }
 
@@ -1741,8 +1688,8 @@ for (const op of compoundAssignOps) {
     return {
       type: 'AssignmentExpression',
       operator: op,
-      left: compileExpr(args[0], 'expression'),
-      right: compileExpr(args[1], 'expression'),
+      left: compileValue(args[0]),
+      right: compileValue(args[1]),
     };
   };
 }
@@ -1874,6 +1821,18 @@ function unboxAwaitedValue(awaitedBox) {
 }
 
 // Ensure a node is wrapped as a statement
+function compileValue(node) {
+  return compileExpr(node, 'expression');
+}
+
+function compileStatement(node) {
+  return toStatement(compileExpr(node));
+}
+
+function compileBlock(forms) {
+  return { type: 'BlockStatement', body: forms.map(compileStatement) };
+}
+
 function toStatement(node) {
   if (!node) return { type: 'EmptyStatement' };
   if (node.type.endsWith('Statement') || node.type.endsWith('Declaration')) {
@@ -1993,8 +1952,8 @@ function compileExprCoreWithRole(node, position, role) {
       // Otherwise it's a function call
       return {
         type: 'CallExpression',
-        callee: compileExpr(head, 'expression'),
-        arguments: rest.map(a => compileExpr(a, 'expression')),
+        callee: compileValue(head),
+        arguments: rest.map(compileValue),
         optional: false,
       };
     }
@@ -2063,7 +2022,7 @@ function compilePatternCore(node, role = null) {
           return {
             type: 'AssignmentPattern',
             left: compilePattern(rest[0], role),
-            right: compileExpr(rest[1], 'expression'),
+            right: compileValue(rest[1]),
           };
 
         case 'rest':
@@ -2160,7 +2119,7 @@ function compileObjectPattern(children, role = null) {
           value: {
             type: 'AssignmentPattern',
             left,
-            right: compileExpr(child.values[2], 'expression'),
+            right: compileValue(child.values[2]),
           },
           kind: 'init',
           computed: false,
@@ -2184,7 +2143,7 @@ function compileObjectPattern(children, role = null) {
           valueNode = {
             type: 'AssignmentPattern',
             left: valueNode,
-            right: compileExpr(child.values[3], 'expression'),
+            right: compileValue(child.values[3]),
           };
         }
 
@@ -2220,7 +2179,7 @@ function isComputedPatternKey(node) {
 
 function compilePatternKey(node) {
   if (isComputedPatternKey(node)) {
-    return compileExpr(node.values[1], 'expression');
+    return compileValue(node.values[1]);
   }
   if (node?.type === 'atom') {
     const output = { type: 'Identifier', name: toJsIdentifier(node.value) };
@@ -2228,7 +2187,7 @@ function compilePatternKey(node) {
     return output;
   }
   if (node?.type === 'string' || node?.type === 'number' || node?.type === 'keyword') {
-    return compileExpr(node, 'expression');
+    return compileValue(node);
   }
   throw new Error('object pattern alias key must be an atom or literal');
 }
@@ -2281,7 +2240,7 @@ function compileArrayPattern(children, role = null) {
         elements.push({
           type: 'AssignmentPattern',
           left: compilePattern(child.values[1], role),
-          right: compileExpr(child.values[2], 'expression'),
+          right: compileValue(child.values[2]),
         });
         continue;
       }
@@ -2351,7 +2310,7 @@ function compileClassMember(node, isStatic) {
     const fieldName = node.values[1].value;
     const key = toClassKey(fieldName);
     tagWriterOrigin(key, node.values[1], 'data');
-    const value = node.values.length === 3 ? compileExpr(node.values[2], 'expression') : null;
+    const value = node.values.length === 3 ? compileValue(node.values[2]) : null;
     return {
       type: 'PropertyDefinition',
       key,
@@ -2412,10 +2371,7 @@ function compileMethodDef(node, kind, isStatic) {
       type: 'FunctionExpression',
       id: null,
       params,
-      body: {
-        type: 'BlockStatement',
-        body: bodyExprs.map(e => toStatement(compileExpr(e))),
-      },
+      body: compileBlock(bodyExprs),
       async: false,
       generator: false,
     },
@@ -2431,7 +2387,7 @@ export function compile(exprs) {
   validateProtectedHost(exprs, { toJsIdentifier, formHead });
   const program = {
     type: 'Program',
-    body: exprs.map(e => toStatement(compileExpr(e))),
+    body: exprs.map(compileStatement),
     sourceType: 'module',
   };
   return generate(finalizeHostInvocations(program, exprs), { indent: '  ' });

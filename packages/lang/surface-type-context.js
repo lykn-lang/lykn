@@ -125,6 +125,7 @@ export function createSurfaceTypeContext({
     ownerFacts.set(owner, Object.freeze({
       rawName: definition.name, declarationOccurrence: null, casesByRawName, imported: true,
       generic: Boolean(definition.parameters?.length),
+      frozenOuter: definition.producerProfile?.capabilities.includes("outer-case-frozen") === true,
     }));
     importedOwners.set(key, owner);
     for (const variant of definition.cases) {
@@ -334,7 +335,7 @@ export function createSurfaceTypeContext({
   const recordExposure = (value, scope, occurrence) => {
     for (const token of sourceTokensFor(value, scope)) {
       const effects = invalidatedOrigins.get(token) ?? [];
-      effects.push({ order: flowOrder, occurrence });
+      effects.push({ order: flowOrder, occurrence, exposure: true });
       invalidatedOrigins.set(token, effects);
     }
   };
@@ -1294,32 +1295,30 @@ export function createSurfaceTypeContext({
 
       for (const [matchOccurrence, witness] of matchWitnesses) {
         const rootRows = rootRowsFor(matchOccurrence);
-        const genericRow = rootRows.find((row) => ownerFacts.get(row.ownerResolution)?.generic);
-        if (opaque && !genericRow) continue;
+        const generic = rootRows.some((row) => ownerFacts.get(row.ownerResolution)?.generic);
+        if (opaque && !generic) continue;
         const origin = opaque ? null : originFor(witness.subject, witness.scope);
-        const requireFallback = () => {
-          if (!witness.compiledClauses?.some((clause) => clause.catchall && !clause.guarded)) {
+        const ownerFact = origin && ownerFacts.get(origin.owner);
+        // Sharing a frozen case cannot change its discriminant. The applied
+        // checker tracks mutable payloads independently.
+        const frozen = generic && ownerFact && (ownerFact.imported
+          ? ownerFact.frozenOuter : this.isFrozenProducerOwner(origin.owner));
+        const clauses = witness.compiledClauses ?? [];
+        const fallback = clauses.some((clause) => clause.catchall && !clause.guarded);
+        if (!origin || [...invalidatedOrigins].some(([target, effects]) => effects.some((effect) =>
+          !(frozen && effect.exposure) && effect.order < witness.order &&
+          !mutuallyExclusive(effect.occurrence, witness.subject) &&
+          [...origin.sources].some((source) => reaches(source, target, effect.occurrence))
+        ))) {
+          if (generic && !fallback && (origin || !this.parametricTypes?.isProvedMatchSubject(witness.subject))) {
             throw new Error("non-exhaustive match: open subject requires an unguarded catch-all");
           }
-        };
-        if (!origin) {
-          if (genericRow && !this.parametricTypes?.isProvedMatchSubject(witness.subject)) requireFallback();
           continue;
         }
-        if ([...invalidatedOrigins].some(([target, effects]) => effects.some((effect) =>
-          effect.order < witness.order && !mutuallyExclusive(effect.occurrence, witness.subject) &&
-            [...origin.sources].some((source) => reaches(source, target, effect.occurrence))
-        ))) {
-          if (genericRow) requireFallback();
-          continue;
-        }
-        const ownerFact = ownerFacts.get(origin.owner);
         if (!ownerFact) continue;
         const cases = new Set();
-        let fallback = false;
         let suppressCoverage = false;
         let wrongOwner = null;
-        const clauses = witness.compiledClauses ?? [];
         for (const clause of clauses) {
           if (clause.nestedObservation) suppressCoverage = true;
           if (clause.suppressesCoverage) suppressCoverage = true;
@@ -1332,10 +1331,7 @@ export function createSurfaceTypeContext({
             )) suppressCoverage = true;
           }
           const pattern = clause.pattern;
-          if (clause.catchall) {
-            if (!clause.guarded) fallback = true;
-            continue;
-          }
+          if (clause.catchall) continue;
           const row = clause.request
             ? requestFacts.get(clause.request)
             : rootRows.find((candidate) => candidate.metadata.occurrence === pattern);

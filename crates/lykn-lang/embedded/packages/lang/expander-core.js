@@ -1476,33 +1476,24 @@ function finalizeCompilerPrivateAtoms(forms) {
   forms.forEach(rename);
 }
 
-function emitSurfaceMatchStatement(args, env) {
-  return emitMatchStatementMacro(args, {
+function emitSurfaceMatch(node, env, use) {
+  const statement = use === "Statement" || use === "DirectStatement";
+  const result = emitMatchStatementMacro([node.expr, ...node.clauses], {
     env,
     extendEnv,
     typeContext: env.typeContext,
     qualifiedPatternsEnabled: env.qualifiedCallValidation,
     semanticScope: env.ownerScope,
     expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
-    expandBody: (forms, scope) => expandChildrenSeq(forms, scope, "Statement"),
+    expandHeader: use === "Statement" ? undefined : expandDirectValuePlan,
+    expandBody: (forms, scope) => statement
+      ? expandChildrenSeq(forms, scope, use)
+      : expandResultClause(forms, scope, use),
     reserveNames: emittedNames,
     generatedNames: env.generatedNames,
   });
-}
-
-function emitSurfaceMatchDirect(args, env) {
-  return emitMatchStatementMacro(args, {
-    env,
-    extendEnv,
-    typeContext: env.typeContext,
-    qualifiedPatternsEnabled: env.qualifiedCallValidation,
-    semanticScope: env.ownerScope,
-    expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
-    expandHeader: (form, scope) => expandDirectValuePlan(form, scope),
-    expandBody: (forms, scope) => expandChildrenSeq(forms, scope, "DirectStatement"),
-    reserveNames: emittedNames,
-    generatedNames: env.generatedNames,
-  });
+  if (!statement) directResultBlocks.add(result);
+  return result;
 }
 
 function directBlock(statements) {
@@ -1549,22 +1540,7 @@ function expandResultClause(forms, env, use) {
   return [...prefix, ...directResultStatements(tail, use)];
 }
 
-function emitSurfaceMatchResult(args, env, use) {
-  const result = emitMatchStatementMacro(args, {
-    env,
-    extendEnv,
-    typeContext: env.typeContext,
-    qualifiedPatternsEnabled: env.qualifiedCallValidation,
-    semanticScope: env.ownerScope,
-    expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
-    expandHeader: (form, scope) => expandDirectValuePlan(form, scope),
-    expandBody: (forms, scope) => expandResultClause(forms, scope, use),
-    reserveNames: emittedNames,
-    generatedNames: env.generatedNames,
-  });
-  directResultBlocks.add(result);
-  return result;
-}
+
 
 function isDirectResultRegion(result) {
   return Array.isArray(result) || directResultBlocks.has(result) ||
@@ -2638,17 +2614,9 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
           use,
         );
       }
-      if (astNode.type === "Match" && use === "Statement") {
-        return emitSurfaceMatchStatement([astNode.expr, ...astNode.clauses], env);
-      }
-      if (astNode.type === "Match" && use === "DirectStatement") {
-        return emitSurfaceMatchDirect([astNode.expr, ...astNode.clauses], env);
-      }
-      if (astNode.type === "Match" && use === "ReturnOperand") {
-        return emitSurfaceMatchResult([astNode.expr, ...astNode.clauses], env, use);
-      }
-      if (astNode.type === "Match" && isAssignResultUse(use)) {
-        return emitSurfaceMatchResult([astNode.expr, ...astNode.clauses], env, use);
+      if (astNode.type === "Match" && (use === "Statement" || use === "DirectStatement" ||
+          use === "ReturnOperand" || isAssignResultUse(use))) {
+        return emitSurfaceMatch(astNode, env, use);
       }
       if (astNode.type === "Bind" && use === "DirectStatement" && simpleDirectBind(astNode.args)) {
         return expandDirectBind(astNode.args, env);
@@ -3787,8 +3755,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     signature.body = body[0];
     signature.imported = importedCallables?.includes(form);
+    // Imported signatures come only from the restricted constructor helper verifier.
     signature.pure = signature.imported || body[0]?.type === "atom" &&
-      (names.has(body[0].value) || Boolean(primitiveFact(body[0]))) || Boolean(primitiveFact(body[0]));
+      names.has(body[0].value) || Boolean(primitiveFact(body[0]));
     const tail = body[0]?.values?.[0]?.value === "do" &&
       !body[0].values.slice(1, -1).some((part) => part?.values?.[0]?.value === "bind")
       ? body[0].values.at(-1) : body[0];
@@ -5528,15 +5497,13 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       const signature = { params: callable.params, returnType: callable.returnType };
       callableSignatures.set(callable.name, signature);
+      const bodyEnv = new Map(callable.params.map(({ name, expected }) => [name, expected]));
       if (!callable.returnType) {
-        const bodyEnv = new Map(callable.params.map((parameter) => [parameter.name, parameter.expected]));
         for (const body of callable.body) checkValueTree(body, bodyEnv);
-      }
-      if (callable.returnType) {
+      } else {
         if (callable.body.length !== 1) {
           parametricError("construction", `applied return for '${callable.name}' requires one expression body in C3`);
         }
-        const bodyEnv = new Map(callable.params.map((parameter) => [parameter.name, parameter.expected]));
         const result = inferExpression(callable.body[0], callable.returnType, bodyEnv);
         const unprovedPrimitiveResult = typeof callable.returnType === "string" && result === null;
         const safeFrozenTargets = frozenWriteTargets(callable.body, callable.params);

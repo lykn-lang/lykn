@@ -142,16 +142,23 @@ function deferredExitSpec(funcName, body, returnsType, postClause, generatedName
  * @returns {object|null} typed AST node, or null for fallthrough
  */
 export function classifySurfaceForm(head, args) {
+  function exact(count, usage) {
+    if (args.length !== count) {
+      throw new Error(`${head} requires exactly ${count} argument${count === 1 ? "" : "s"}: (${head} ${usage})`);
+    }
+  }
+  function atLeast(count, usage) {
+    if (args.length < count) {
+      const example = usage ? `: (${head} ${usage})` : "";
+      throw new Error(`${head} requires at least ${count} arguments${example}`);
+    }
+  }
   switch (head) {
     case "not":
-      if (args.length !== 1) {
-        throw new Error("not requires exactly 1 argument: (not x)");
-      }
+      exact(1, "x");
       return Not(args[0]);
     case "swap!":
-      if (args.length < 2) {
-        throw new Error("swap! requires at least 2 arguments: (swap! cell fn)");
-      }
+      atLeast(2, "cell fn");
       if (args[0].type !== "atom") {
         throw new Error("swap!: first argument must be a symbol");
       }
@@ -183,21 +190,13 @@ export function classifySurfaceForm(head, args) {
       return MultiSwap(clauses);
     }
     case "reset!":
-      if (args.length !== 2) {
-        throw new Error(
-          "reset! requires exactly 2 arguments: (reset! cell value)",
-        );
-      }
+      exact(2, "cell value");
       if (args[0].type !== "atom") {
         throw new Error("reset!: first argument must be a symbol");
       }
       return Reset(args[0], args[1]);
     case "set!":
-      if (args.length !== 2) {
-        throw new Error(
-          "set! requires exactly 2 arguments: (set! target:prop value)",
-        );
-      }
+      exact(2, "target:prop value");
       if (args[0].type !== "atom" || !args[0].value.includes(":")) {
         throw new Error(
           "set! requires a property path (e.g., obj:prop), not a bare binding. Use (bind x val) for new bindings, (reset! cell val) for cells.",
@@ -205,25 +204,13 @@ export function classifySurfaceForm(head, args) {
       }
       return SetProp(args[0], args[1]);
     case "set-symbol!":
-      if (args.length !== 3) {
-        throw new Error(
-          "set-symbol! requires exactly 3 arguments: (set-symbol! obj key value)",
-        );
-      }
+      exact(3, "obj key value");
       return SetSymbol(args[0], args[1], args[2]);
     case "conj":
-      if (args.length !== 2) {
-        throw new Error(
-          "conj requires exactly 2 arguments: (conj array value)",
-        );
-      }
+      exact(2, "array value");
       return Conj(args[0], args[1]);
     case "assoc": {
-      if (args.length < 3) {
-        throw new Error(
-          "assoc requires at least 3 arguments: (assoc obj :key value)",
-        );
-      }
+      atLeast(3, "obj :key value");
       const pairs = [];
       for (let i = 1; i < args.length; i += 2) {
         if (args[i].type !== "keyword") {
@@ -241,11 +228,7 @@ export function classifySurfaceForm(head, args) {
       return Assoc(args[0], pairs);
     }
     case "dissoc": {
-      if (args.length < 2) {
-        throw new Error(
-          "dissoc requires at least 2 arguments: (dissoc obj :key)",
-        );
-      }
+      atLeast(2, "obj :key");
       const keys = [];
       for (let i = 1; i < args.length; i++) {
         if (args[i].type !== "keyword") {
@@ -260,26 +243,16 @@ export function classifySurfaceForm(head, args) {
       return Dissoc(args[0], keys);
     }
     case "->":
-      if (args.length < 2) {
-        throw new Error("-> requires at least 2 arguments: (-> value step...)");
-      }
+      atLeast(2, "value step...");
       return Thread("first", args[0], args.slice(1));
     case "->>":
-      if (args.length < 2) {
-        throw new Error(
-          "->> requires at least 2 arguments: (->> value step...)",
-        );
-      }
+      atLeast(2, "value step...");
       return Thread("last", args[0], args.slice(1));
     case "some->":
-      if (args.length < 2) {
-        throw new Error("some-> requires at least 2 arguments");
-      }
+      atLeast(2);
       return SomeThread("first", args[0], args.slice(1));
     case "some->>":
-      if (args.length < 2) {
-        throw new Error("some->> requires at least 2 arguments");
-      }
+      atLeast(2);
       return SomeThread("last", args[0], args.slice(1));
     case "if-let": {
       if (args.length < 2 || args.length > 3) {
@@ -294,11 +267,7 @@ export function classifySurfaceForm(head, args) {
       return IfLet(bp, args[1], args.length === 3 ? args[2] : null);
     }
     case "when-let": {
-      if (args.length < 2) {
-        throw new Error(
-          "when-let requires at least 2 arguments: (when-let (binding expr) body...)",
-        );
-      }
+      atLeast(2, "(binding expr) body...");
       const bp = args[0];
       if (!bp || bp.type !== "list" || bp.values.length !== 2) {
         throw new Error("when-let: first argument must be (pattern expr)");
@@ -318,19 +287,13 @@ export function classifySurfaceForm(head, args) {
       return Fn(args[0], args.slice(1));
     }
     case "and":
-      if (args.length < 2) {
-        throw new Error("and requires at least 2 arguments: (and a b)");
-      }
+      atLeast(2, "a b");
       return And(args);
     case "or":
-      if (args.length < 2) {
-        throw new Error("or requires at least 2 arguments: (or a b)");
-      }
+      atLeast(2, "a b");
       return Or(args);
     case "express":
-      if (args.length !== 1) {
-        throw new Error("express requires exactly 1 argument: (express cell)");
-      }
+      exact(1, "cell");
       if (args[0].type !== "atom") {
         throw new Error("express: argument must be a symbol");
       }
@@ -353,16 +316,10 @@ export function classifySurfaceForm(head, args) {
       return Obj(pairs);
     }
     case "cell":
-      if (args.length !== 1) {
-        throw new Error("cell requires exactly 1 argument: (cell value)");
-      }
+      exact(1, "value");
       return Cell(args[0]);
     case "bind":
-      if (args.length < 2) {
-        throw new Error(
-          "bind requires at least 2 arguments: (bind name value)",
-        );
-      }
+      atLeast(2, "name value");
       if (args.length === 2) return Bind(args);
       if (args.length === 3) {
         if (args[0].type !== "keyword") {
@@ -401,14 +358,10 @@ export function classifySurfaceForm(head, args) {
     case "cond":
       return Cond(parseCond(args));
     case "=":
-      if (args.length < 2) {
-        throw new Error("= requires at least 2 arguments: (= a b)");
-      }
+      atLeast(2, "a b");
       return Eq(args);
     case "!=":
-      if (args.length !== 2) {
-        throw new Error("!= requires exactly 2 arguments: (!= a b)");
-      }
+      exact(2, "a b");
       return Neq(args[0], args[1]);
     case "func":
       if (args.length < 2) {

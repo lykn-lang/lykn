@@ -29,20 +29,40 @@ Deno.test("generic patterns require a real fallback for foreign and copied value
   }
 });
 
-Deno.test("foreign generic shape reaches the explicit fallback", async () => {
-  const directory = new URL("../../target/pg07/public/runtime/", import.meta.url);
-  await Deno.mkdir(directory, { recursive: true });
-  await Deno.copyFile(new URL("../fixtures/pg07-foreign.js", import.meta.url), new URL("foreign.js", directory));
-  const source = `${prefix} (console:log (match (receive) ${arms} (_ 7)))`;
-  for (const [index, compile] of [lykn, compileLykn].entries()) {
-    const file = new URL(`consumer-${index}.mjs`, directory);
-    await Deno.writeTextFile(file, compile(source));
-    const result = await new Deno.Command(Deno.execPath(), {
-      args: ["run", "--no-config", "--cached-only", file.pathname], stdout: "piped", stderr: "piped",
-    }).output();
-    if (result.code !== 0 || new TextDecoder().decode(result.stdout).trim() !== "7") {
-      throw new Error(new TextDecoder().decode(result.stderr));
+Deno.test("a frozen generic owner survives exposure through a call, alias or attempted write", () => {
+  const declaration = `${prefix} (bind (:Receipt :number) held (Receipt:Issued 42))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const effect of ['(receive held)', '(bind alias held) (receive alias)', '(Reflect:set held "tag" "Pending")']) {
+      const start = `${declaration} ${effect}`;
+      compile(`${start} (console:log (match held ${arms}))`);
+      try {
+        compile(`${start} (console:log (match held ((Receipt:Issued _) 1)))`);
+      } catch (error) {
+        if (!String(error).includes("Pending")) throw error;
+        continue;
+      }
+      throw new Error("missing variant was accepted");
     }
+  }
+});
+
+Deno.test("foreign generic shape reaches the explicit fallback", async () => {
+  const directory = await Deno.makeTempDir();
+  try {
+    await Deno.copyFile(new URL("../fixtures/pg07-foreign.js", import.meta.url), `${directory}/foreign.js`);
+    const source = `${prefix} (console:log (match (receive) ${arms} (_ 7)))`;
+    for (const [index, compile] of [lykn, compileLykn].entries()) {
+      const file = `${directory}/consumer-${index}.mjs`;
+      await Deno.writeTextFile(file, compile(source));
+      const result = await new Deno.Command(Deno.execPath(), {
+        args: ["run", "--no-config", "--cached-only", file], stdout: "piped", stderr: "piped",
+      }).output();
+      if (result.code !== 0 || new TextDecoder().decode(result.stdout).trim() !== "7") {
+        throw new Error(new TextDecoder().decode(result.stderr));
+      }
+    }
+  } finally {
+    await Deno.remove(directory, { recursive: true });
   }
 });
 

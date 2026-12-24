@@ -53,227 +53,95 @@ export function parseDestructuredParam(listNode) {
 }
 
 export function parseObjectDestructure(values, _parentNode) {
-	const fields = [];
-	let i = 0;
-	while (i < values.length) {
-		const cur = values[i];
-		// Check for deferred features in type position
-		if (isArray(cur)) {
-			const headVal = cur.values[0];
-			const headName = headVal?.type === "atom" ? headVal.value : "";
-			if (headName === "default") {
-				if (cur.values.length !== 4) {
-					throw new Error(
-						"default in destructured params requires 3 arguments: (default :type name value)",
-					);
-				}
-				const defTypeKw = cur.values[1];
-				const defName = cur.values[2];
-				const defValue = cur.values[3];
-				if (!isKeyword(defTypeKw)) {
-					throw new Error("default: first argument must be a type keyword");
-				}
-				if (defName.type !== "atom") {
-					throw new Error("default: second argument must be a parameter name");
-				}
-				fields.push({ typeKw: defTypeKw, name: defName, defaultValue: defValue });
-				i += 1;
-				continue;
-			}
-			if (headName === "alias") {
-				// (alias :type alias-name (object/array ...))
-				if (cur.values.length < 4) {
-					throw new Error(
-						"alias in destructured params requires: (alias :type name (object/array ...))",
-					);
-				}
-				const aliasTypeKw = cur.values[1];
-				const aliasName = cur.values[2];
-				const innerPattern = cur.values[3];
-				if (!isKeyword(aliasTypeKw)) {
-					throw new Error("alias: first argument must be a type keyword");
-				}
-				if (aliasName.type !== "atom") {
-					throw new Error("alias: second argument must be a name");
-				}
-				if (!isArray(innerPattern)) {
-					throw new Error(
-						"alias: third argument must be a destructuring pattern (object/array ...)",
-					);
-				}
-				const nestedParam = parseDestructuredParam(innerPattern);
-				fields.push({
-					nested: true,
-					alias: aliasName,
-					typeKw: aliasTypeKw,
-					pattern: nestedParam,
-				});
-				i += 1;
-				continue;
-			}
-			if (headName === "object" || headName === "array") {
-				throw new Error(
-					"nested pattern in object destructuring must use alias to specify the property name: (alias :type name (object/array ...))",
-				);
-			}
-			throw new Error(
-				`expected type keyword at position ${i} in destructuring pattern`,
-			);
-		}
-		if (!isKeyword(cur)) {
-			if (cur.type === "atom") {
-				throw new Error(
-					`field '${cur.value}' missing type annotation (use :any to opt out)`,
-				);
-			}
-			throw new Error(
-				`expected type keyword at position ${i} in destructuring pattern`,
-			);
-		}
-		if (i + 1 >= values.length) {
-			throw new Error(
-				`type keyword :${cur.value} has no field name in destructuring pattern`,
-			);
-		}
-		const nameNode = values[i + 1];
-		if (isArray(nameNode)) {
-			throw new Error("field name must be an atom");
-		}
-		if (nameNode.type !== "atom") {
-			throw new Error("field name must be an atom");
-		}
-		fields.push({ typeKw: cur, name: nameNode });
-		i += 2;
-	}
-	return { destructured: true, kind: "object", fields };
+	return parseFields(values, "object");
 }
 
 export function parseArrayDestructure(values, _parentNode) {
+	return parseFields(values, "array");
+}
+
+// Both patterns admit typed fields, defaults and aliases. Only positional
+// patterns admit skips, unaliased children and a trailing rest element.
+function parseFields(values, kind) {
+	const positional = kind === "array";
 	const fields = [];
 	let rest = null;
-	let i = 0;
-	while (i < values.length) {
+	for (let i = 0; i < values.length; i++) {
 		const cur = values[i];
-		// Skip element: _
-		if (cur.type === "atom" && cur.value === "_") {
+		if (positional && cur.type === "atom" && cur.value === "_") {
 			fields.push({ skip: true, name: cur });
-			i += 1;
 			continue;
 		}
-		// Rest element: (rest :type name)
 		if (isArray(cur)) {
-			const headVal = cur.values[0];
-			const headName = headVal?.type === "atom" ? headVal.value : "";
-			if (headName === "rest") {
+			const [head, typeKw, name, child] = cur.values;
+			const form = head?.type === "atom" ? head.value : "";
+			if (form === "rest" && positional) {
 				if (cur.values.length !== 3) {
 					throw new Error("rest element must be (rest :type name)");
 				}
 				if (i + 1 !== values.length) {
-					throw new Error(
-						"rest element must be last in array destructuring",
-					);
+					throw new Error("rest element must be last in array destructuring");
 				}
-				if (!isKeyword(cur.values[1])) {
+				if (!isKeyword(typeKw) || name.type !== "atom") {
 					throw new Error("rest element must be (rest :type name)");
 				}
-				if (cur.values[2].type !== "atom") {
-					throw new Error("rest element must be (rest :type name)");
-				}
-				rest = { typeKw: cur.values[1], name: cur.values[2] };
-				i += 1;
+				rest = { typeKw, name };
 				continue;
 			}
-			if (headName === "default") {
-				if (cur.values.length !== 4) {
-					throw new Error(
-						"default in destructured params requires 3 arguments: (default :type name value)",
-					);
+			if (form === "default" || form === "alias") {
+				if (form === "default" && cur.values.length !== 4) {
+					throw new Error("default in destructured params requires 3 arguments: (default :type name value)");
 				}
-				const defTypeKw = cur.values[1];
-				const defName = cur.values[2];
-				const defValue = cur.values[3];
-				if (!isKeyword(defTypeKw)) {
-					throw new Error("default: first argument must be a type keyword");
-				}
-				if (defName.type !== "atom") {
-					throw new Error("default: second argument must be a parameter name");
-				}
-				fields.push({ typeKw: defTypeKw, name: defName, defaultValue: defValue });
-				i += 1;
-				continue;
-			}
-			if (headName === "object" || headName === "array") {
-				// Positional nested pattern — no alias needed in array context
-				const nestedParam = parseDestructuredParam(cur);
-				fields.push({
-					nested: true,
-					alias: null,
-					typeKw: null,
-					pattern: nestedParam,
-				});
-				i += 1;
-				continue;
-			}
-			if (headName === "alias") {
 				if (cur.values.length < 4) {
-					throw new Error(
-						"alias in destructured params requires: (alias :type name (object/array ...))",
-					);
+					throw new Error("alias in destructured params requires: (alias :type name (object/array ...))");
 				}
-				const aliasTypeKw = cur.values[1];
-				const aliasName = cur.values[2];
-				const innerPattern = cur.values[3];
-				if (!isKeyword(aliasTypeKw)) {
-					throw new Error("alias: first argument must be a type keyword");
+				if (!isKeyword(typeKw)) {
+					throw new Error(`${form}: first argument must be a type keyword`);
 				}
-				if (aliasName.type !== "atom") {
-					throw new Error("alias: second argument must be a name");
+				if (name.type !== "atom") {
+					throw new Error(form === "default"
+						? "default: second argument must be a parameter name"
+						: "alias: second argument must be a name");
 				}
-				if (!isArray(innerPattern)) {
-					throw new Error(
-						"alias: third argument must be a destructuring pattern (object/array ...)",
-					);
+				if (form === "default") {
+					fields.push({ typeKw, name, defaultValue: child });
+				} else {
+					if (!isArray(child)) {
+						throw new Error("alias: third argument must be a destructuring pattern (object/array ...)");
+					}
+					fields.push({ nested: true, alias: name, typeKw, pattern: parseDestructuredParam(child) });
 				}
-				const nestedParam = parseDestructuredParam(innerPattern);
-				fields.push({
-					nested: true,
-					alias: aliasName,
-					typeKw: aliasTypeKw,
-					pattern: nestedParam,
-				});
-				i += 1;
 				continue;
 			}
-			throw new Error(
-				`unexpected list in array destructuring at position ${i}`,
-			);
-		}
-		// Typed element: :type name
-		if (isKeyword(cur)) {
-			if (i + 1 >= values.length) {
-				throw new Error(
-					`type keyword :${cur.value} has no element name`,
-				);
+			if (form === "object" || form === "array") {
+				if (!positional) {
+					throw new Error("nested pattern in object destructuring must use alias to specify the property name: (alias :type name (object/array ...))");
+				}
+				fields.push({ nested: true, alias: null, typeKw: null, pattern: parseDestructuredParam(cur) });
+				continue;
 			}
-			const nameNode = values[i + 1];
-			if (nameNode.type !== "atom") {
-				throw new Error("element name must be an atom");
+			if (positional) throw new Error(`unexpected list in array destructuring at position ${i}`);
+		}
+		if (!isKeyword(cur)) {
+			if (cur.type === "atom") {
+				throw new Error(`field '${cur.value}' missing type annotation (use :any to opt out)`);
 			}
-			fields.push({ typeKw: cur, name: nameNode });
-			i += 2;
-			continue;
+			throw new Error(positional
+				? `expected type keyword, _, or (rest ...) at position ${i} in array destructuring`
+				: `expected type keyword at position ${i} in destructuring pattern`);
 		}
-		// Bare name without type keyword
-		if (cur.type === "atom") {
-			throw new Error(
-				`field '${cur.value}' missing type annotation (use :any to opt out)`,
-			);
+		if (i + 1 >= values.length) {
+			throw new Error(positional
+				? `type keyword :${cur.value} has no element name`
+				: `type keyword :${cur.value} has no field name in destructuring pattern`);
 		}
-		throw new Error(
-			`expected type keyword, _, or (rest ...) at position ${i} in array destructuring`,
-		);
+		const name = values[++i];
+		if (name.type !== "atom") {
+			throw new Error(positional ? "element name must be an atom" : "field name must be an atom");
+		}
+		fields.push({ typeKw: cur, name });
 	}
-	return { destructured: true, kind: "array", fields, rest };
+	return positional ? { destructured: true, kind, fields, rest } : { destructured: true, kind, fields };
 }
 
 
