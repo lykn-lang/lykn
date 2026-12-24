@@ -120,17 +120,109 @@ Rust, `andThen` in Elm, `flatMap` in Scala or Swift, or monadic bind.
 Lykn already uses `bind` to introduce a name. Introduce the terminology
 after readers have seen why a second wrapper changes the answer.
 
+## 5. How do we get a single answer out of an Option?
+
+The settings screen needs a line of text even when the user never
+configured retries. Start with the `attempts` value from step 4.
+
+```lisp
+(match attempts
+  ((Option:Some n) (template "Attempt limit of " n))
+  (Option:None "Using system defaults"))
+```
+
+Turn each arm into a function. Which one needs an argument? Why?
+
+```lisp
+(option:fold attempts
+  (fn (:number n) (template "Attempt limit of " n))
+  (fn () "Using system defaults"))
+```
+
+Some carries a number. None carries nothing, so its handler takes no
+arguments. Both handlers return text. Exactly one runs. With zero
+retries, the screen says “Attempt limit of 1”. With no retry count, it
+says “Using system defaults”.
+
+Now name those two functions and read the complete pipeline aloud.
+
+```lisp
+(bind description
+  (-> config
+      (get-network)
+      (option:and-then get-retries)
+      (option:map inc)
+      (option:fold describe-attempts describe-defaults)))
+```
+
+## 6. What are we folding?
+
+Put the type definition beside the proposed library implementation.
+
+```lisp
+(type (Option A) (Some :A value) None)
+
+(func (fold A B)
+  :args ((:Option :A) opt
+         (:function (:A) :B) on-some
+         (:function () :B) on-none)
+  :returns :B
+  :body
+  (match opt
+    ((Option:Some value) (on-some value))
+    (Option:None (on-none))))
+```
+
+Imagine replacing each constructor with a function that tells us what
+that case means on the settings screen. Each function takes exactly
+the fields its constructor held. Both produce an answer of type B.
+
+This is the **catamorphism** for Option. The shape of the data tells us
+the shape of its fold. Readers who know a list fold may be looking for
+the recursive step. Option has no recursive field, so a single case
+selection finishes the job. For a tree, each recursive child would first
+be folded into an answer for the parent to use.
+
+## 7. Can we recover map and and-then from fold?
+
+Ask readers to choose an answer type B for the fold. What if that answer
+is itself an Option? Use these sketches inside the generic helpers from
+the earlier lessons, where A is the input payload type.
+
+```lisp
+;; map — transform produces a plain value
+(option:fold opt
+  (fn (:A value) (Option:Some (transform value)))
+  (fn () Option:None))
+
+;; and-then — next already produces the desired Option
+(option:fold opt
+  next
+  (fn () Option:None))
+```
+
+Trace `(Option:Some 0)` and `Option:None` through map with `inc`.
+For and-then, let `next` be `get-retries` and return to the empty
+network section in step 3. If we wrap the answer from `next` in
+Some again, what happens when `next` returns None? We recover exactly
+the `Some(None)` that the connection manager wanted to collapse.
+
+These equations explain the API. The implementation can still use
+direct matches. Later, ask readers to derive `result:fold` from Ok and
+Err. Unlike None, Err carries a payload, so its handler takes an argument.
+
 ## Next lesson
 
-The UI always needs text, even when the count is absent. Begin with an
-explicit match returning a string, then introduce `option:fold`. Give the
-Some handler one argument and the None handler zero. Later revisit the
-same example with Result when the caller needs a reason for failure.
+The connection manager needs a numeric retry count. Compare a cheap
+default supplied to `option:unwrap-or` with a fallback computed inside
+the None handler of `option:fold`. Have readers predict which calls run
+when the configured count is zero.
 
 ## Review notes
 
 Duncan endorsed the presence/nullish distinction, constructor and match
 syntax, value-first threading, type/module casing and `and-then` in the
-walkthrough. The [remaining decisions](contract.md) stay open. Before
+walkthrough. He also requested the fold examples and the catamorphism
+discussion for the Book. The [remaining decisions](contract.md) stay open. Before
 publication, replace the sketches with runnable, checked package examples
 and verify all four inputs, including skipped callbacks.
