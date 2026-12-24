@@ -74,3 +74,23 @@ signatures are covered by LS-04. Six ordinary-body differences remain. LS-06
 retains teaching/observable example, Guide 06 ID-12, skill and Book review.
 Parent S02/arc ledgers and any next assignment remain lead-owned; no further
 product edits are authorized by this checkpoint.
+
+## Active LS-05 assignment
+
+Release CI 51542455111 passed all six jobs on exact 0c440763; Operator/lead
+authorize [LS-05](cc-prompt-ls05.md) on clean callbacks with the same roles.
+CDC's source-backed scope readback was agreed before CC edits. Address the four
+known-result and two skipped-host-argument observations through existing checker
+paths: slot-derived ordinary return contradictions, bounded scalar normal-tail
+let proof, and side-effect-neutral structural use checks in host operands.
+Unknown/non-slot/opaque returns and broad Any remain distinct. Preserve literal
+branch result inference, scope/effect restoration and no new role authority.
+
+NE-C05 typed explicit-return emission is a separate legacy control; no emitter
+work. Unproved nested arithmetic remains rejected. Factories/S03 and LS-06
+teaching are excluded. Product scope starts at native parametric checker and
+JS expander/mirror plus direct tests. Temporary cap stays 122,880; first
+meaningful JS measurement and exact source/gates are required. Lead owns Git,
+full gates and broad replay; CDC verifies independently. Preserve all failures
+in the existing slice, with CC record artifacts/cc-ls05.md. Any wider prerequisite
+returns to lead before affected edits.
