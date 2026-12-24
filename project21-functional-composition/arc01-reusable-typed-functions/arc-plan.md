@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: unassigned
 ---
 
@@ -67,11 +67,16 @@ S02 patch and example. Callback release integration is separate.
      brought the compiler to 114,686 gzip bytes at 6f6a68bb. The
      independently verified refactor closes S02a on the task branch.
    * [S02b](slice02b-local-stored-signatures/slice-plan.md), local
-     signatures and ordinary results. First repair native
-     pattern shadowing uncovered in the [new controls](artifacts/s02-local-binding-controls.md).
+     signatures and ordinary results. The [native scope repair](artifacts/s02b-native-lexical.md)
+     at 4d6dcb27 resolves the pattern shadows in the
+     [new controls](artifacts/s02-local-binding-controls.md).
+     Keep the [first candidate](artifacts/s02b-native-shadow.md) and
+     [trust correction](artifacts/s02b-native-trust.md) as rejected
+     checkpoints. Their passing suites missed scope and effect regressions.
      Preserve the 112 KiB cap and measure any browser change early.
-     Carry ST-04 forward
-     intact. Exercise an exact callback inside an ordinary function,
+     Carry ST-04 forward intact under the
+     [remaining boundaries](artifacts/s02b-boundaries.md).
+     Exercise an exact callback inside an ordinary function,
      positive and negative calls, skipped branches and incompatible
      ordinary returns. Preserve lexical scope and distinguish a finite
      literal from an arbitrary number parameter. Check size again.
