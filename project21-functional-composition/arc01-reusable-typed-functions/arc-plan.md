@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: unassigned
 ---
 
@@ -62,6 +62,11 @@ on the same task branch. Release integration is separate.
      positive and negative calls, skipped branches and incompatible
      ordinary returns. Preserve lexical scope and distinguish a finite
      literal from an arbitrary number parameter. Check size again.
+   * [S02c](slice02c-compiler-freshness/slice-plan.md) is independent
+     tooling work following D-2612-EMCF. Start at release c69dbae3 in
+     lang/.worktrees/p21-compiler-freshness on codex/p21-compiler-freshness.
+     Keep both compiler copies current and isolate different builds
+     sharing one cache. Verify separately for prompt release integration.
 3. S03 returned closures. Start with a captured concrete adder. Require
    correct argument and result evidence for the returned function, then a
    fixed generic capture. Test wrong captures and aliases. Reuse existing

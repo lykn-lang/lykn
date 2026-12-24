@@ -3068,3 +3068,14 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Kind / status** · bug, open. Project21 RF-02 owns the local case.
   Keep broad guards and exact stored evidence distinct. Test diagnostics
   at the binding, alias and call. Preserve existing generic specialization.
+
+### D-2612-EMCF — stale compiler after a same-version rebuild
+
+- **What** · The CLI can embed a stale source mirror and can then reuse
+  a stale extracted compiler even after the mirror is corrected.
+- **Where** · At c69dbae3, crates/lykn-lang/src/expander/embedded.rs
+  keys the cache by version and tests config and lock bytes.
+- **How found** · probe. [Two-build reproduction](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/embedded-compiler-freshness.md).
+- **Guess** · high. Macro behavior can depend on which CLI ran first.
+- **Kind / status** · systemic, routed to Project21 Arc01 S02c, independent
+  of the callback change. Preserve standalone Cargo packaging.
