@@ -3,7 +3,7 @@ project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice02-stored-function-signatures
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # Precise stored function signatures
@@ -23,7 +23,8 @@ The lead owns architecture, Git, full gates, integrated replay and arc records.
 Source is `/Users/oubiwann/lab/lykn/lang/.worktrees/p21-a01-callbacks`, branch
 `codex/p21-a01-callbacks`, clean source `f388e1494be9c30079b9d1a3f6e1eda2deccc0ed`.
 Planning remains the dedicated `planning` worktree. Book main `34fc767` is
-read-only. Current assignment is `cc-prompt.md`; CC `/root/fp_cdc/fp_cc` is
+read-only. Current assignment is `cc-prompt-iteration01.md`, continuing the preserved
+`cc-prompt.md`; CC `/root/fp_cdc/fp_cc` is
 reactivated, retaining approved model/settings and prior common intake.
 
 CDC owns this slice's planning only. CC owns the narrow source paths in the
@@ -90,3 +91,40 @@ RF-02 and any prerequisite to the lead. No S03 advancement without reactivation.
 | Date | Assignment | Status | Next owner |
 | --- | --- | --- | --- |
 | 2026-12-23 | `cc-prompt.md` | Initial S02 assignment prepared on `f388e149` | CC |
+| 2026-12-23 | `cc-prompt.md` | Original `/root/fp_cdc/fp_cc` reactivated; readback complete, test-first Public failure captured | CC |
+| 2026-12-23 | Early size gate | Functional Public near variant 114,734 bytes, 46 over cap; Public implementation frozen, no source commit/release. Lead independently confirmed and seeks Duncan's size-policy decision. | Lead/Operator |
+| 2026-12-23 | Native continuation | Lead explicitly directs native missing-evidence and immutable finite-literal capture work, reassignment/shadowing tests and test hardening while Public is held. | CC, independently verified by CDC when stable |
+| 2026-12-23 | `cc-prompt-iteration01.md` | Duncan keeps112KiB and approves focused size-refactor route if full candidate needs it. Lead lifts Public authoring hold: finish functional S02, measure and freeze; no over-budget promotion. | CC, then lead for refactor scope |
+
+## Preserved early cost hold and current authorization
+
+The accepted S01 current-source baseline is 114,627 bytes. The measurement
+script's 27,906-byte fixed DD-37 reference is a different historical baseline;
+there is no discrepancy and neither reference nor metric was changed. Initial
+functional Public cost was 114,873 (lead). Subsequent narrow variants measured
+114,758 and 114,726 (CC), 114,743 for a hasTypeForm variant (lead), and 114,734
+for the final scoped consolidation (CC, independently confirmed by lead).
+All over-cap attempts remain failures, not acceptance. Existing astring
+conditional-order warnings remain visible.
+
+The early hold stopped Public expansion pending an Operator decision; native
+work continued independently. Duncan then explicitly chose **“Keep 112 KiB and
+open a focused compiler-size refactor if the full candidate needs it
+(recommended)”**. The lead lifted the authoring hold and directed the preserved
+continuation prompt: finish the full functional S02 candidate, measure, then
+freeze. The hard cap still blocks acceptance/promotion. The lead owns any
+focused refactor scope; no continued byte-chasing, cap change, silent scope
+reduction or over-budget source commit/release is authorized.
+
+The lead's [frozen Public near-variant evidence](../artifacts/s02-early.md)
+identifies the staged expander digest, patch/replay packet and 23 passing product
+tests. Its two staged JS routes match 58/60 top-level observations and 2/12
+local/ordinary-body observations; the other positions and three aside inputs
+remain explicitly unaccepted. Native was still the S01 binary for that replay.
+
+## Version history
+
+- 2026-12-23 v1.1 — Record Duncan's unchanged-cap/focused-refactor decision and
+  lead's authorization to finish functional S02 before the next size gate.
+  Preserve the early hold and all cost attempts; issue continuation01 without
+  resetting correction budget or extending compiler/module authority.

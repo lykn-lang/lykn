@@ -1,0 +1,18 @@
+;; Find exact repeated runs of JS lines, ignoring indentation.
+;; This suggests review sites only. Gzip deltas require the pinned build.
+(bind by-text (new Map))
+(for-of name Deno:args
+  (bind lines (-> (Deno:readTextFileSync name) (:split "\n") (:map (fn (:string line) (line:trim)))))
+  (for-of i (lines:keys)
+    (if (<= (+ i 6) lines:length)
+      (do
+        (bind part (-> lines (:slice i (+ i 6)) (:join "\n")))
+        (if (and (> part:length 164) (not (part:includes "//")) (not (part:includes " *")))
+          (do
+            (if (not (by-text:has part)) (by-text:set part #a()))
+            (-> (by-text:get part) (:push (+ name "@" (+ i 1))))))))))
+(for-of item by-text
+  (bind part (get item 0))
+  (bind sites (get item 1))
+  (if (> sites:length 1)
+    (console:log (sites:join " ") (part:slice 0 23) part:length)))
