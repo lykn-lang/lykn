@@ -203,6 +203,24 @@ Deno.test("selected v2 export claims reject source binding collisions", () => {
     (exports (type Reading))`, "conflicts with emitted name '__lykn_adt_v2_owner_Reading'");
 });
 
+Deno.test("known cases reject update operators while equality and nested writes stay legal", async () => {
+  for (const operation of ["delete", "kernel:delete", "++", "--", "+=", "kernel:=", "kernel:>>=", "??="]) {
+    const operand = ["delete", "kernel:delete", "++", "--"].includes(operation) ? "" : " 1";
+    assertProfileError(`${READING} (bind item (Reading:Value 2)) (${operation} item:amount${operand})`,
+      "forbids direct writes", {});
+  }
+  assertProfileError(`${READING} (bind item Missing) (reset! item 2)`, "forbids direct writes", {});
+  const source = `(type Box (Item :object payload))
+    (bind item (Item (cell 1)))
+    (reset! item:payload 2)
+    (swap! item:payload (fn (:number n) (+ 1 n)))
+    (++ item:payload:value)
+    (console:log (= item:payload:value 4))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals(await execute(compile, source), "true\n");
+  }
+});
+
 Deno.test("known direct outer writes through actual local aliases are rejected", () => {
   assertProfileError(`${READING}
     (bind reading (Reading:Value 23))

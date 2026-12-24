@@ -3222,8 +3222,6 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   const valueFacts = new Map([[ownerName, ownerName]]);
   const initialOwnerShadows = new Set();
 
-  const copyFacts = (facts) => new Map(facts);
-  const copyShadows = (shadows) => new Set(shadows);
   const bindNames = (pattern, fact, facts, shadows) => {
     for (const { name } of bindingNamesInPattern(pattern)) {
       facts.set(name, pattern?.type === "atom" && pattern.value === name ? fact : null);
@@ -3251,11 +3249,11 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   };
   const rejectWrite = (target, facts, shadows, operation) => {
     let receiver = target;
-    if (operation !== "set-symbol!") {
+    if (operation !== "set-symbol!" && operation !== "reset!" && !operation.endsWith("swap!")) {
       if (target?.type !== "atom") return;
       const index = target.value.lastIndexOf(":");
-      if (index >= 0) receiver = sym(target.value.slice(0, index));
-      else if (!operation.endsWith("swap!")) return;
+      if (index < 0) return;
+      receiver = sym(target.value.slice(0, index));
     }
     if (directOwnerValue(receiver, facts, shadows)) {
       throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
@@ -3274,20 +3272,11 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   };
   const shadowParameters = (params, facts, shadows) => {
     if (params?.type !== "list") return;
-    for (let index = 0; index < params.values.length;) {
-      const current = params.values[index];
-      if (current?.type === "keyword" && params.values[index + 1]?.type === "atom") {
-        const name = params.values[index + 1].value;
-        facts.delete(name);
-        shadows.add(name);
-        index += 2;
-        continue;
-      }
-      for (const { name } of bindingNamesInPattern(current, "param")) {
+    for (const param of params.values) {
+      for (const { name } of bindingNamesInPattern(param, "param")) {
         facts.delete(name);
         shadows.add(name);
       }
-      index++;
     }
   };
   const visit = (node, facts, shadows) => {
@@ -3299,7 +3288,10 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       bindPairs(node.values, 1, facts, shadows, visit);
       return;
     }
-    if (["set!", "set", "delete", "swap!", "set-symbol!"].includes(form)) {
+    const operator = form?.replace(/^kernel:/, "");
+    if (["set!", "set", "reset!", "swap!", "set-symbol!", "kernel:="].includes(form) ||
+        ["delete", "++", "--", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", ">>>=",
+          "&=", "|=", "^=", "&&=", "||=", "??="].includes(operator)) {
       rejectWrite(node.values[1], facts, shadows, form);
       for (const child of node.values.slice(form === "set-symbol!" ? 1 : 2)) visit(child, facts, shadows);
       return;
@@ -3312,52 +3304,46 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       }
       return;
     }
-    if (form === "let" && node.values[1]?.type === "list") {
-      const localFacts = copyFacts(facts);
-      const localShadows = copyShadows(shadows);
-      bindPairs(node.values[1].values, 0, localFacts, localShadows, visit);
-      for (const body of node.values.slice(2)) visit(body, localFacts, localShadows);
-      return;
-    }
-    if (form === "func" || form === "genfunc") {
-      shadows.add(node.values[1]?.value);
-      const clauses = parseKeywordClauses(node.values.slice(2));
-      const localFacts = copyFacts(facts);
-      const localShadows = copyShadows(shadows);
-      for (const params of clauses.get("args") ?? []) {
-        shadowParameters(params, localFacts, localShadows);
+    if (["let", "func", "genfunc", "fn", "genfn", "lambda", "block", "do"].includes(form)) {
+      const named = form === "func" || form === "genfunc";
+      if (named) shadows.add(node.values[1]?.value);
+      const localFacts = new Map(facts);
+      const localShadows = new Set(shadows);
+      let body = node.values.slice(2);
+      if (named) {
+        const clauses = parseKeywordClauses(body);
+        for (const params of clauses.get("args") ?? []) shadowParameters(params, localFacts, localShadows);
+        body = clauses.get("body") ?? [];
+      } else if (form === "let" && node.values[1]?.type === "list") {
+        bindPairs(node.values[1].values, 0, localFacts, localShadows, visit);
+      } else if (form === "block" || form === "do") {
+        body = node.values.slice(1);
+      } else {
+        shadowParameters(node.values[1], localFacts, localShadows);
       }
-      for (const body of clauses.get("body") ?? []) visit(body, localFacts, localShadows);
-      return;
-    }
-    if (form === "fn" || form === "genfn" || form === "lambda") {
-      const localFacts = copyFacts(facts);
-      const localShadows = copyShadows(shadows);
-      const params = node.values[1];
-      shadowParameters(params, localFacts, localShadows);
-      for (const body of node.values.slice(2)) visit(body, localFacts, localShadows);
+      for (const child of body) visit(child, localFacts, localShadows);
       return;
     }
     if (form === "if" || form === "?") {
       visit(node.values[1], facts, shadows);
-      for (const branch of node.values.slice(2)) visit(branch, copyFacts(facts), copyShadows(shadows));
+      for (const branch of node.values.slice(2)) visit(branch, new Map(facts), new Set(shadows));
       return;
     }
     if (form === "cond") {
       for (const clause of node.values.slice(1)) {
         if (clause?.type === "list") {
-          for (const part of clause.values.slice(0, 1)) visit(part, facts, shadows);
-          for (const part of clause.values.slice(1)) visit(part, copyFacts(facts), copyShadows(shadows));
+          visit(clause.values[0], facts, shadows);
+          for (const part of clause.values.slice(1)) visit(part, new Map(facts), new Set(shadows));
         }
       }
       return;
     }
     if (form === "match") {
-      if (node.values[1]) visit(node.values[1], facts, shadows);
+      visit(node.values[1], facts, shadows);
       for (const clause of node.values.slice(2)) {
         if (clause?.type !== "list" || clause.values.length === 0) continue;
-        const localFacts = copyFacts(facts);
-        const localShadows = copyShadows(shadows);
+        const localFacts = new Map(facts);
+        const localShadows = new Set(shadows);
         bindNames(clause.values[0], null, localFacts, localShadows);
         for (const child of clause.values.slice(1)) visit(child, localFacts, localShadows);
       }
@@ -3366,22 +3352,17 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
     if (form === "try") {
       for (const clause of node.values.slice(1)) {
         if (clause?.type === "list" && clause.values[0]?.value === "catch") {
-          const localFacts = copyFacts(facts);
-          const localShadows = copyShadows(shadows);
+          const localFacts = new Map(facts);
+          const localShadows = new Set(shadows);
           if (clause.values[1]) bindNames(clause.values[1], null, localFacts, localShadows);
           for (const child of clause.values.slice(2)) visit(child, localFacts, localShadows);
         } else {
-          visit(clause, copyFacts(facts), copyShadows(shadows));
+          visit(clause, new Map(facts), new Set(shadows));
         }
       }
       return;
     }
-    if (form === "block" || form === "do") {
-      const localFacts = copyFacts(facts);
-      const localShadows = copyShadows(shadows);
-      for (const child of node.values.slice(1)) visit(child, localFacts, localShadows);
-      return;
-    }
+
     if (!ordinary && form && head?.binding !== "ref" && macroEnv.has(form) && !isBuiltinTypeofCall(node, shadows)) {
       throw new Error(`frozen ADT producer '${ownerName}' does not support macro calls in selected modules`);
     }

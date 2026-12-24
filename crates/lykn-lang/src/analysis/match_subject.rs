@@ -1317,7 +1317,9 @@ fn visit_surface(
             extra_args,
             span,
         } => {
-            observe_frozen_outer_write(target, scope, *span, false);
+            // swap! writes the target's :value slot, including for a bare
+            // binding. A property target instead writes its nested :value.
+            observe_frozen_outer_write(target, scope, *span, true);
             path.push(1);
             visit_expr(
                 target,
@@ -1386,7 +1388,7 @@ fn visit_surface(
         }
         SurfaceForm::MultiSwap { clauses, span } => {
             for (index, (target, func, extra)) in clauses.iter().enumerate() {
-                observe_frozen_outer_write(target, scope, *span, false);
+                observe_frozen_outer_write(target, scope, *span, true);
                 for (offset, expr) in [target, func].into_iter().enumerate() {
                     path.extend([index, offset]);
                     visit_expr(
@@ -1434,6 +1436,9 @@ fn visit_surface(
         } => {
             if let SurfaceForm::Set { span, .. } = form {
                 observe_frozen_outer_write(target, scope, *span, false);
+            }
+            if let SurfaceForm::Reset { span, .. } = form {
+                observe_frozen_outer_write(target, scope, *span, true);
             }
             path.push(1);
             visit_expr(
@@ -1803,6 +1808,9 @@ fn visit_surface(
             );
         }
         SurfaceForm::FunctionCall { head, args, .. } => {
+            if let Some(target) = args.first() {
+                observe_write_operator(head, target, scope, head.span());
+            }
             if matches!(
                 head.as_form_head(),
                 Some(
@@ -3068,12 +3076,27 @@ fn observe_assignment(expression: &SExpr, scope: &mut ProducerScope) {
     let Some(values) = expression.as_list() else {
         return;
     };
-    let Some(operator) = values.first().and_then(SExpr::as_form_head) else {
+    let (Some(head), Some(target)) = (values.first(), values.get(1)) else {
         return;
     };
+    observe_write_operator(head, target, scope, expression.span());
+}
+
+fn observe_write_operator(
+    head: &SExpr,
+    target: &SExpr,
+    scope: &mut ProducerScope,
+    span: crate::reader::source_loc::Span,
+) {
+    let Some(raw_operator) = head.as_form_head() else {
+        return;
+    };
+    let operator = raw_operator.strip_prefix("kernel:").unwrap_or(raw_operator);
     if !matches!(
         operator,
-        "++" | "--"
+        "delete"
+            | "++"
+            | "--"
             | "+="
             | "-="
             | "*="
@@ -3089,12 +3112,11 @@ fn observe_assignment(expression: &SExpr, scope: &mut ProducerScope) {
             | "&&="
             | "||="
             | "??="
-    ) {
+    ) && !(operator == "=" && (head.is_kernel_escape() || raw_operator == "kernel:="))
+    {
         return;
     }
-    let Some(target) = values.get(1) else {
-        return;
-    };
+    observe_frozen_outer_write(target, scope, span, false);
     invalidate_assignment_target(target, scope);
 }
 

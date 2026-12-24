@@ -2291,6 +2291,12 @@ mod tests {
             "(type Reading (Recorded :number measurement) Missing) (set! Missing:tag \"Other\")",
             "(type Reading (Recorded :number measurement)) (set-symbol! (Recorded 1) \"measurement\" 2)",
             "(type Reading (Recorded :number measurement)) (set-symbol! (Reading:Recorded 1) \"measurement\" 2)",
+            "(type Box Empty) (bind item Empty) (delete item:tag)",
+            "(type Box Empty) (bind item Box:Empty) (kernel:delete item:tag)",
+            "(type Box (Item :number value)) (bind item (Item 1)) (+= item:value 2)",
+            "(type Box (Item :number value)) (bind item (Box:Item 1)) (++ item:value)",
+            "(type Box (Item :number value)) (bind item (Box:Item 1)) (kernel:= item:value 2)",
+            "(type Box (Item :number value)) (bind item (Item 1)) (bind nested (fn () (delete item:value)))",
         ] {
             let error = check_strict(source, path).expect_err("known outer write is rejected");
             assert!(
@@ -2311,6 +2317,44 @@ mod tests {
             path,
         )
         .expect("nested foreign objects remain writable");
+        check_strict(
+            "(type Box (Item :object value)) (bind item (Item (object (inner 1)))) (delete item:value:inner)",
+            path,
+        )
+        .expect("deleting a nested foreign slot remains available");
+        check_strict(
+            "(type Box Empty) (bind item Empty) (func change :args (:object item) :returns :void :body (delete item:tag))",
+            path,
+        )
+        .expect("a shadowed receiver remains foreign");
+    }
+
+    #[test]
+    fn cell_writes_reject_frozen_receivers_and_preserve_nested_cells() {
+        let path = Path::new("immutable-cell-targets.lykn");
+        for receiver in ["(Item (obj))", "(Box:Item (obj))", "Empty", "Box:Empty"] {
+            for operation in [
+                "(swap! item (fn (:any previous) previous))",
+                "(multi-swap! ((item (fn (:any previous) previous))))",
+                "(reset! item 2)",
+            ] {
+                let source = format!(
+                    "(type Box (Item :object data) Empty) (bind item {receiver}) {operation}"
+                );
+                let error = check_strict(&source, path).expect_err("frozen value is not a cell");
+                assert!(
+                    error.to_string().contains("forbids writes"),
+                    "{source}: {error}"
+                );
+            }
+        }
+        for source in [
+            "(bind cell-value (cell 1)) (swap! cell-value (fn (:number previous) previous)) (reset! cell-value 2)",
+            "(type Box (Item :object data)) (bind item (Box:Item (obj :value 1))) (swap! item:data (fn (:any previous) previous))",
+            "(type Box Empty) (bind item Empty) (func change :args (:object item) :returns :void :body (swap! item (fn (:any previous) previous)))",
+        ] {
+            check_strict(source, path).expect("ordinary and nested cells remain writable");
+        }
     }
 
     #[test]

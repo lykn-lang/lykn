@@ -12,7 +12,8 @@
 (test
   "type: zero-field constructor"
   (bind result (compile "(type Unit Empty)"))
-  (includes result "const Empty = {\n  tag: \"Empty\"\n}"))
+  (includes result "const lyknIntrinsicObjectFreeze0 = Object.freeze;")
+  (includes result "const Empty = lyknIntrinsicObjectFreeze0({\n  tag: \"Empty\"\n});"))
 
 (test
   "type: Option with Some and None"
