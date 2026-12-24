@@ -85,6 +85,17 @@ Deno.test("ordinary cases freeze shallowly across bare, qualified and exported c
   for (const compile of [lykn, compileLykn]) {
     assertEquals(await execute(compile, source), "true true false false\nfalse false true 2\n");
     assertEquals(await execute(compile, bare), "true true false true 2\n");
+    for (const write of [
+      '(set! Missing:tag "changed")',
+      '(set! Reading:Missing:tag "changed")',
+      '(bind alias Reading) (set! alias:Value 2)',
+      '(set-symbol! (Value (obj)) "amount" 2)',
+      '(set-symbol! (Reading:Value (obj)) "amount" 2)',
+    ]) {
+      resetMacros();
+      assertThrows(() => compile(`(type Reading (Value :object amount) Missing) ${write}`),
+        Error, "forbids direct writes");
+    }
     for (const constructor of ["(Reading:Value (obj))", "(Value (obj))"]) {
       resetMacros();
       assertThrows(() => compile(`(type Reading (Value :object amount) Missing)

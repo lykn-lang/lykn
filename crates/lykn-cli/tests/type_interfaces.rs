@@ -69,7 +69,19 @@ fn setup(dir: &Path, stripped: bool) {
     barrel["currentModuleId"] = json!("app/barrel");
     fs::write(dir.join("barrel.json"), barrel.to_string()).unwrap();
     fs::write(dir.join("graph.json"), graph().to_string()).unwrap();
-    let mut args = vec!["compile", "label.lykn", "-o", "label.js"];
+    // The explicit v1 graph requires an actual v1 producer, including at the root.
+    let mut label = barrel;
+    label["modules"].as_array_mut().unwrap().pop();
+    label["currentModuleId"] = json!("pkg/label");
+    fs::write(dir.join("label.json"), label.to_string()).unwrap();
+    let mut args = vec![
+        "compile",
+        "label.lykn",
+        "--type-interfaces",
+        "label.json",
+        "-o",
+        "label.js",
+    ];
     if stripped {
         args.push("--strip-assertions");
     }

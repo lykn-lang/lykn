@@ -1140,42 +1140,54 @@ fn call_argument_effects_follow_evaluation_order_and_keep_fresh_origins() {
 }
 
 #[test]
-fn payload_writes_preserve_owner_proof_but_not_payload_type() {
+fn a_case_alias_cannot_replace_the_payload_in_either_mode() {
     let source = r#"(type Reading (Value :number amount) Missing)
-(func display :args (:number n) :returns :string :body (template "value " n))
 (bind original (Reading:Value 23) alias original)
-(set! alias:amount "changed")
+(set! alias:amount "changed")"#;
+    let dynamic = r#"(type Reading (Value :number amount) Missing)
+(bind original (Reading:Value 23) alias original)
+(console:log (Reflect:set alias "amount" "changed"))
+(console:log (match original
+  ((Reading:Value n) n)
+  (Reading:Missing 0)))"#;
+    for stripped in [false, true] {
+        let (checked, compiled) = check_and_compile_named_match(source, stripped);
+        for output in [checked, compiled] {
+            assert!(!output.status.success());
+            let diagnostic = String::from_utf8_lossy(&output.stderr);
+            assert!(diagnostic.contains("forbids writes"), "{diagnostic}");
+        }
+        let run = compile_and_run_named_match(dynamic, stripped);
+        assert!(run.status.success(), "{run:?}");
+        assert_eq!(run.stdout, b"false\n23\n");
+    }
+}
+
+#[test]
+fn shared_payload_objects_still_need_validation_after_an_external_write() {
+    let source = r#"(type Reading (Value :object data) Missing)
+(func display :args (:number n) :returns :string :body (template "value " n))
+(bind sample (obj :amount 23) original (Reading:Value sample))
+(set! sample:amount "changed")
 (try
   (console:log (match original
-    ((Reading:Value n) (display n))
+    ((Reading:Value data) (display data:amount))
     (Reading:Missing "empty")))
   (catch problem (console:log problem:message)))
 (console:log (match original
-  ((Reading:Value n) (if (= (typeof n) "number") (display n) "invalid amount"))
+  ((Reading:Value data) (if (= (typeof data:amount) "number") (display data:amount) "invalid amount"))
   (Reading:Missing "empty")))"#;
-    let (checked, compiled) = check_and_compile_named_match(source, false);
-    assert!(
-        checked.status.success(),
-        "{}",
-        String::from_utf8_lossy(&checked.stderr)
-    );
-    assert!(
-        compiled.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compiled.stderr)
-    );
-    let checked_runtime = compile_and_run_named_match(source, false);
-    assert!(checked_runtime.status.success());
-    assert_eq!(
-        String::from_utf8_lossy(&checked_runtime.stdout),
-        "display: arg 'n' expected number, got string\ninvalid amount\n"
-    );
-    let stripped_runtime = compile_and_run_named_match(source, true);
-    assert!(stripped_runtime.status.success());
-    assert_eq!(
-        String::from_utf8_lossy(&stripped_runtime.stdout),
-        "value changed\ninvalid amount\n"
-    );
+    for (stripped, expected) in [
+        (
+            false,
+            "display: arg 'n' expected number, got string\ninvalid amount\n",
+        ),
+        (true, "value changed\ninvalid amount\n"),
+    ] {
+        let run = compile_and_run_named_match(source, stripped);
+        assert!(run.status.success(), "{run:?}");
+        assert_eq!(run.stdout, expected.as_bytes());
+    }
 }
 
 #[test]
@@ -1212,11 +1224,15 @@ fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
     let js = fs::read_to_string(&output).unwrap();
     let dts = fs::read_to_string(output.with_extension("d.ts")).unwrap();
     eprintln!("NATIVE_INLINE_EXPORT js={js:?} dts={dts:?}");
-    assert!(js.contains("export const Accepted = { tag: \"Accepted\" };"));
-    assert!(js.contains("export const Rejected = { tag: \"Rejected\" };"));
+    assert!(
+        js.contains("export const Accepted = lyknIntrinsicObjectFreeze0({ tag: \"Accepted\" });")
+    );
+    assert!(
+        js.contains("export const Rejected = lyknIntrinsicObjectFreeze0({ tag: \"Rejected\" });")
+    );
     assert!(dts.contains("export type Outcome ="));
-    assert!(dts.contains("| { tag: \"Accepted\" }"));
-    assert!(dts.contains("| { tag: \"Rejected\" }"));
+    assert!(dts.contains("| { readonly tag: \"Accepted\" }"));
+    assert!(dts.contains("| { readonly tag: \"Rejected\" }"));
     assert!(dts.contains("export const Accepted: Outcome;"));
     assert!(dts.contains("export const Rejected: Outcome;"));
 
@@ -1385,8 +1401,12 @@ fn workspace_dist_compiles_an_inline_exported_type_package() {
     assert_eq!(built.len(), 1);
     let staged = temp.path().join("target/lykn/dist/native-types/mod.js");
     let js = fs::read_to_string(staged).unwrap();
-    assert!(js.contains("export const Success = { tag: \"Success\" };"));
-    assert!(js.contains("export const Failure = { tag: \"Failure\" };"));
+    assert!(
+        js.contains("export const Success = lyknIntrinsicObjectFreeze0({ tag: \"Success\" });")
+    );
+    assert!(
+        js.contains("export const Failure = lyknIntrinsicObjectFreeze0({ tag: \"Failure\" });")
+    );
     let dts =
         fs::read_to_string(temp.path().join("target/lykn/dist/native-types/mod.d.ts")).unwrap();
     let build_dts =
@@ -1396,8 +1416,8 @@ fn workspace_dist_compiles_an_inline_exported_type_package() {
         dts,
         concat!(
             "export type Response =\n",
-            "  | { tag: \"Success\" }\n",
-            "  | { tag: \"Failure\" };\n",
+            "  | { readonly tag: \"Success\" }\n",
+            "  | { readonly tag: \"Failure\" };\n",
             "export const Success: Response;\n",
             "export const Failure: Response;\n",
         )

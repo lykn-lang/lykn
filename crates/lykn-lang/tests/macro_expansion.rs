@@ -365,11 +365,11 @@ fn expanded_macro_can_request_an_exact_public_local_type() {
     let javascript =
         lykn_lang::codegen::emit_module_js(&kernel).expect("expanded public type JavaScript emits");
     assert!(
-        javascript.contains("__lykn_adt_v1_owner_Outcome"),
+        javascript.contains("__lykn_adt_v2_owner_Outcome"),
         "{javascript}"
     );
     assert!(
-        javascript.contains("__lykn_adt_v1_case_Outcome_Accepted"),
+        javascript.contains("__lykn_adt_v2_case_Outcome_Accepted"),
         "{javascript}"
     );
 }

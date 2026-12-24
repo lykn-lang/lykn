@@ -123,7 +123,7 @@ fn match_clause_validation_preserves_context_and_runtime_behavior() {
     );
     assert_eq!(
         generated_dts,
-        b"type Choice =\n  | { tag: \"Box\"; ready: boolean }\n  | { tag: \"Other\" };\n",
+        b"type Choice =\n  | { readonly tag: \"Box\"; readonly ready: boolean }\n  | { readonly tag: \"Other\" };\n",
         "unexpected declaration bytes"
     );
     assert!(

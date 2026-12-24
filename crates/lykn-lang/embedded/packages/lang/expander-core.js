@@ -3215,9 +3215,11 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   const arities = new Map();
   for (const entry of declarationForm.values.slice(2)) {
     if (entry.type === "atom") arities.set(entry.value, -1);
-    else if (entry.type === "list") arities.set(entry.values[0]?.value, (entry.values.length - 1) / 2);
+    else if (entry.type === "list") arities.set(entry.values[0]?.value,
+      entry.values.length === 1 ? -1 : (entry.values.length - 1) / 2);
   }
-  const valueFacts = new Map();
+  // Distinguish a namespace alias from an instance that contains a mutable field.
+  const valueFacts = new Map([[ownerName, ownerName]]);
   const initialOwnerShadows = new Set();
 
   const copyFacts = (facts) => new Map(facts);
@@ -3233,7 +3235,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
     const head = call ? node.values[0] : node;
     if (head?.type !== "atom") return null;
     const parts = directMemberCallParts(head);
-    const name = parts?.base === ownerName && !shadows.has(ownerName)
+    const name = parts && facts.get(parts.base) === ownerName
       ? parts.property
       : ordinary && !shadows.has(head.value) ? head.value : null;
     if (arities.get(name) === (call ? node.values.length - 1 : -1)) return declarationForm;
@@ -3247,12 +3249,15 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
     if (form === "do") return directOwnerValue(node.values.at(-1), facts, shadows);
     return null;
   };
-  const rejectWrite = (target, facts, operation) => {
-    if (target?.type !== "atom") return;
-    const path = target.value.split(":");
-    const receiver = operation === "set-symbol!" ? target.value
-      : operation.endsWith("swap!") || path.length === 2 ? path[0] : null;
-    if (facts.get(receiver) === declarationForm) {
+  const rejectWrite = (target, facts, shadows, operation) => {
+    let receiver = target;
+    if (operation !== "set-symbol!") {
+      if (target?.type !== "atom") return;
+      const index = target.value.lastIndexOf(":");
+      if (index >= 0) receiver = sym(target.value.slice(0, index));
+      else if (!operation.endsWith("swap!")) return;
+    }
+    if (directOwnerValue(receiver, facts, shadows)) {
       throw new Error(`frozen ADT producer '${ownerName}' forbids direct writes to known local case values`);
     }
   };
@@ -3295,14 +3300,14 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
       return;
     }
     if (["set!", "set", "delete", "swap!", "set-symbol!"].includes(form)) {
-      rejectWrite(node.values[1], facts, form);
+      rejectWrite(node.values[1], facts, shadows, form);
       for (const child of node.values.slice(form === "set-symbol!" ? 1 : 2)) visit(child, facts, shadows);
       return;
     }
     if (form === "multi-set!" || form === "multi-swap!") {
       for (const clause of node.values[1]?.values ?? []) {
         if (clause?.type !== "list") continue;
-        rejectWrite(clause.values[0], facts, form);
+        rejectWrite(clause.values[0], facts, shadows, form);
         for (const child of clause.values.slice(1)) visit(child, facts, shadows);
       }
       return;
