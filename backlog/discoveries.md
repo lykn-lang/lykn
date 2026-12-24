@@ -2140,6 +2140,11 @@ coordinated repair and replay. No implementation or closure yet.
 in planning c91c6afc. Preserve all three earlier reports and the shipped
 fold. Track branch verification separately from release integration.
 
+2026-12-23 · D-2612-AROB verified fixed on codex/p21-a01-callbacks
+at f388e149. [S01 evidence](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s01-integration.md)
+replays all three earlier shapes and the shipped fold. Release integration
+remains pending.
+
 ## Full-stack intake — 2026-12-16
 
 From Mycelium Project07, planning commit `c578864`. Native lang baseline:

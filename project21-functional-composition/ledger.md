@@ -1,13 +1,13 @@
 # Project21 acceptance ledger
 
 [Plan](project-plan.md) · [Design](artifacts/design.md) · [Existing observations](artifacts/inventory.md).
-All rows are open. The preflight includes known failures. Keep the pinned
+FP-01 verified on the task branch. The preflight includes known failures. Keep the pinned
 results, compare against current behavior and require independent reproduction
 of the accepted outcome at close.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| FP-01 | Callback bodies preserve their values | A one-field object returns its property, two-field objects parse and retain both fields, and the shipped collection fold gives the same complete output on each supported route, including native stripped. Include zero-argument and explicit block controls. | correctness-grade | Arc01, D-2612-AROB | open | — | Link the single compiler repair owner and exact pin. |
+| FP-01 | Callback bodies preserve their values | A one-field object returns its property, two-field objects parse and retain both fields, and the shipped collection fold gives the same complete output on each supported route, including native stripped. Include zero-argument and explicit block controls. | correctness-grade | Arc01, D-2612-AROB | done | [S01](arc01-reusable-typed-functions/slice01-callback-expression-bodies/closing-report.md) · [lead](arc01-reusable-typed-functions/artifacts/s01-integration.md) | f388e149 on the task branch. Integration separate. |
 | FP-02 | Returned and stored functions preserve a fixed signature | Replay precise adder, typed binding with and without generic neighbours, typed factory use, generic capture and stored identity. Require 42 where applicable. Reject bad arguments, incorrect return, unresolved escape and unwanted re-generalization at the correct site. | correctness-grade | Arc01, C1/C2 | open | — | A broad callable guard alone is insufficient. |
 | FP-03 | Reusable composition and partial application are predictable | Build stages once, call twice on distinct inputs. Check 10 vs 8, changed intermediate type, captured cell vs snapshot, shadowing, thrown identity, stage and callback counts. Negative controls for invalid joins, receiver loss and added arguments. Preserve all four thread forms and discard rules. | correctness-grade | Arc01, user questions 1 and 2 | open | — | Decide helper or explicit closure from real source. |
 | FP-04 | Option and Result compose without losing failure context | Compare explicit match, ordinary composition and a specialized candidate. Preserve zero and None. Skip all later calls after a failure. An earlier Err is never relabelled. Preserve cause and domain payload. Test the constructor callback, −1 and 12/10, mismatched E, wrong owner and explicit conversion. | correctness-grade | Arc02, user question 3 | open | — | Distinguish local, generic and imported evidence. |

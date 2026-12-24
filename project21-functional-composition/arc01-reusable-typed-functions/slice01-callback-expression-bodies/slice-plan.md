@@ -2,8 +2,8 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice01-callback-expression-bodies
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # Callback expression bodies
@@ -33,6 +33,16 @@ language changes still return to the lead and Project03.
   Mode; `cdc-verification.md` records independent review. Maximum five corrective
   iterations before escalation; changing contexts does not reset the budget.
 - Initial assignment: `cc-prompt.md`. No implementation findings accepted yet.
+
+Current checkpoint: source committed by the lead as
+`f388e1494be9c30079b9d1a3f6e1eda2deccc0ed`, clean, with the four named source
+paths. CC returned proposed-done; CDC independently reproduced focused tests,
+contexts and the shipped consumer and reviewed the full committed diff. The
+lead's first full gate and committed citation gate passed; its explicit stable
+full rerun on the named SHA also passed (2,447 Rust tests, 1,969 suite tests
+with 121 steps, 501 documentation tests). All five S01 rows are closed. See `cdc-verification.md` and
+`closing-report.md` for the current close cutoff, preserving the opening state
+above as provenance.
 
 ## Scope and engineering route
 
@@ -101,3 +111,13 @@ Stop at S01 verified handoff. Do not open S02 until the lead reactivates CDC.
 | Date | Assignment | State | Owner |
 | --- | --- | --- | --- |
 | 2026-12-23 | `cc-prompt.md` | Prepared for explicit Luna 6 High dispatch | CDC |
+| 2026-12-23 | `cc-prompt.md` | Dispatched directly to `/root/fp_cdc/fp_cc`; intake/readback coherent; no model substitution | CDC |
+| 2026-12-23 | Initial in-flight feedback | Test fixture/formatting corrections preserved in contributor records; no post-acceptance corrective iteration | CC, reviewed by CDC/lead |
+| 2026-12-23 | CC proposed-done | Four source paths frozen, committed by lead as `f388e149`; independent focused review passed, exact-SHA full gate pending | Lead |
+| 2026-12-23 | Final S01 acceptance | Exact-SHA full gate green, 5/5 rows closed; no source or Book integration performed, no next slice opened | CDC, with lead gate evidence |
+
+## Version history
+
+- 2026-12-23 v1.1 — Close S01 after independent focused review and the lead's
+  final exact-SHA gates. Retain opening state, failed attempts and in-flight
+  correction chronology; hold S02 for lead reactivation.
