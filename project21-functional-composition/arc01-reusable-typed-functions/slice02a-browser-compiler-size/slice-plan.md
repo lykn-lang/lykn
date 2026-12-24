@@ -81,7 +81,20 @@ Close only with all ledger rows met, independent proof and retrospective.
 
 ## Assignment history
 
+Current approved increment is [continuation 02](cc-prompt-iteration02.md), after
+the architecture hold at 115,023 gzip bytes. Lead rebased onto the accepted
+freshness repair; S01 is now `27b34b68`, with preserved callback changes.
+Full callback revalidation passed 2,450 Rust tests, 1,972 suite tests with 121
+steps, 501 docs and unchanged 380 observations. Only two experiments are now
+authorized: bare/full context construction, then producer serialization in the
+full wrapper. Product scope is expander-core.js, surface-type-context.js, their
+tracked mirrors and direct tests. Other structural experiments stay held.
+Private prepared APIs and collect(serializedOwner) remain unchanged. Use the
+accepted explicit refresh command and full-tree parity before builds.
+
 | Date | Assignment | State | Owner |
 | --- | --- | --- | --- |
 | 2026-12-23 | cc-prompt.md | Prepared from frozen functional input; lead full-gate green authorizes dispatch | CC |
 | 2026-12-23 | Readability pass | Lead-requested spacing and receipt links only; issued scope and obligations unchanged | CDC |
+| 2026-12-23 | [Continuation 01](cc-prompt-iteration01.md) | Lead authorizes equivalent existing-predicate reuse and focused additional deduplication after the 349-byte blocker | CC |
+| Lead rebased green gate | [Continuation 02](cc-prompt-iteration02.md) | Two context-boundary experiments authorized on `27b34b68`; 115,023 gzip / 335 over, full gate and 380 observations reconciled | CC |
