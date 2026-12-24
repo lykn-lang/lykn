@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: unassigned
 ---
 
@@ -24,8 +24,13 @@ the implementer's own run as independent. The lead reviews handoffs and
 checks composition before closure. Preserve human readability review.
 Escalate unresolved language, API, release and scope choices to Duncan.
 Duncan subsequently authorized the S02c release fast-forward, push and
-callback rebase. All other integration, deployment, registry publication
-and Arc02 transition remain separate.
+callback rebase. Duncan then authorized a fast-forward of release/0.6.x
+from 9c69bcb9 to 4d6dcb27, release validation, a GitHub push of that
+branch and a wait for green CI at the exact commit. Only after that
+gate resume S02b for exact local function signatures on the existing
+task branch with the same assignments. Keep the 112 KiB browser cap.
+Further integration, deployment, registry publication and Arc02
+transition remain separate.
 
 Planning is lang/.worktrees/planning on planning. Initial dedicated
 source is lang/.worktrees/p21-a01-callbacks on codex/p21-a01-callbacks
@@ -41,7 +46,10 @@ on codex/p21-a01-callbacks f388e149, planning 7b2ba643.
 [S02](slice02-stored-function-signatures/slice-plan.md) is active
 on the same task branch. After the S02c fast-forward to 9c69bcb9, S01
 rebased to 27b34b68 with an equal range-diff and identical in-progress
-S02 patch and example. Callback release integration is separate.
+S02 patch and example. The second integration covers this rebased S01,
+the S02a checkpoint and the first native S02b increment only.
+The [release record](artifacts/release-4d6dcb27.md) confirms the push
+and all six CI jobs at 4d6dcb27. Resume LS-04 from this exact tip.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
