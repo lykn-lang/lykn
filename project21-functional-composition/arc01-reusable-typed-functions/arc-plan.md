@@ -44,6 +44,8 @@ Record changes of worktree and source pin in the next slice.
    independently of unrelated declarations and stripping. Keep unrelated
    ordinary broad functions intact. Distinguish contextual typing from
    evidence actually established. No automatic generalization.
+   [D-2612-FSIG and controls](artifacts/stored-signatures.md) distinguish
+   unsafe narrowing from a factory with a proved signature.
 3. S03 returned closures. Start with a captured concrete adder. Require
    correct argument and result evidence for the returned function, then a
    fixed generic capture. Test wrong captures and aliases. Reuse existing

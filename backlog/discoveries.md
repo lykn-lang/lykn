@@ -2136,6 +2136,10 @@ expected values on native checked and Public/browser checked under Deno.
 [FP-01](../project21-functional-composition/ledger.md) requires a single
 coordinated repair and replay. No implementation or closure yet.
 
+2026-12-23 · Routed to [Project21 Arc01 S01](../project21-functional-composition/arc01-reusable-typed-functions/slice01-callback-expression-bodies/ledger.md)
+in planning c91c6afc. Preserve all three earlier reports and the shipped
+fold. Track branch verification separately from release integration.
+
 ## Full-stack intake — 2026-12-16
 
 From Mycelium Project07, planning commit `c578864`. Native lang baseline:
@@ -3047,3 +3051,15 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · high. Valid-looking code fails after successful compilation.
 - **Kind / status** · bug, open. Project03 R2. Distinguish value tails
   from already completed paths before constructing return checks.
+
+### D-2612-FSIG — callable guard cannot prove a stored signature
+
+- **Where** · c69dbae3, [Project21 stored function probes](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/stored-signatures.md).
+  See incorrect-broad.lykn and host-existing.lykn alongside broad-valid.lykn.
+- **How found** · probe. Both native modes accept a string-producing
+  function as number-to-number and print a string. Public and browser
+  reject the binding form even for a valid lambda.
+- **Guess** · high. A precise promise can fail silently in checked code.
+- **Kind / status** · bug, open. Project21 RF-02 owns the local case.
+  Keep broad guards and exact stored evidence distinct. Test diagnostics
+  at the binding, alias and call. Preserve existing generic specialization.
