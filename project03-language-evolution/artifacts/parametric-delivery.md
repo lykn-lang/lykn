@@ -1,5 +1,11 @@
 # Receiving the parametric type contract
 
+2026-12-23. [Project11 Arc05](../../project11-adt-research/arc05-parametric-callables-and-modules/closing-report.md)
+accepted the Project03 generic match repair privately on compiler `c69dbae3` and Book `34fc767`.
+Both require promotion. PG-07 separates fallback diagnostics on unproved
+inputs from verified owner coverage and payload freshness. R1 and R2
+remain separate.
+
 2026-12-23. [LI-01 and M1 reader promotion](../arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
 passed at compiler `9829360d` and Book `4f85bf6`.
 [M1 S03 producer verification](../arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed all six hosted jobs](../arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](../arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`.

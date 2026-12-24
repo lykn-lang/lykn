@@ -2977,3 +2977,19 @@ Using both qualified cases hides the problem.
   changing lesson links. Confirm with a reader after repair.
 - **Kind / status** · navigation defect, open. Keep a cross-chapter
   check against actual packaged XHTML alongside HTML links.
+
+### `D-2612-TEXP` — native try initializer emits invalid JavaScript
+
+- **Where** · compiler `438fdc2a` and private `c69dbae3`, Project11
+  [Arc05 reader trial](../project11-adt-research/arc05-parametric-callables-and-modules/artifacts/acceptance/README.md).
+- **How found** · binding `(try (fs:read-file :path path :mode :sync)
+  (catch err null))` as raw produced `const raw = try {`. Compilation
+  succeeded. Deno rejected the emitted program at line 176. The
+  correction packet has lead/try-initializer.lykn and the separate
+  compiler and Deno results under lead/try-initializer.
+- **Next check** · reconcile with D-2607-F6PA and the control-flow
+  contract before propagation work. Cover both an explicit diagnostic
+  in unsupported positions and correct JS in admitted positions.
+  The working trial uses explicit returns inside ordinary functions.
+- **Kind / status** · code generation, open. This is ordinary `try`
+  in a binding initializer. The proposed `try!` has separate semantics.

@@ -1,5 +1,12 @@
 # Project11 verification ledger
 
+2026-12-23. [Arc05](arc05-parametric-callables-and-modules/closing-report.md) closed privately at
+compiler `c69dbae3` and Book `34fc767`. All seven criteria and AD-08
+passed. The earlier promoted pair still lacks the open generic fallback
+correction. Integrate that pair of corrections before the next release.
+[Arc06](arc06-option-result-and-propagation/arc-plan.md) owns the
+optional Result API and propagation design. AD-09 remains open.
+
 2026-12-23. [LI-01 and M1 reader promotion](../project03-language-evolution/arc17-parametric-module-interfaces/artifacts/reader-promotion.md)
 passed at compiler `9829360d` and Book `4f85bf6`.
 [M1 S03 producer verification](../project03-language-evolution/arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed all six hosted jobs](../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](../project03-language-evolution/arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`.
@@ -190,5 +197,5 @@ This receiving-owner evidence does not close the project's broader rows.
 | AD-05 | Every implementation slice pairs its change with a readable, accurate Lykn Book update | Name sections and reader outcomes in the slice plan. Verify examples and diagnostics on applicable pinned routes, read the rendered passages in context, and record the paired language and Book revisions. See [Lykn Book delivery](project-plan.md#lykn-book-delivery). | First bounded pair accepted in Project03 S23 (source115eb9a4, Book28643306); applies to every future delivery. Broader implementation and edition/human acceptance remain held/open. |
 | AD-06 | Parametric type contract is settled and scoped | [Arc03 ledger](arc03-parametric-type-contract/ledger.md) covers language decisions, independently reviewed implementation handoffs and Book scope | [Design accepted](arc03-parametric-type-contract/closing-report.md) |
 | AD-07 | Local parametric ADTs compose in Lykn | [Arc04 ledger](arc04-local-parametric-adts/ledger.md); accepted native/public declarations, instances, constructor/pattern, type-boundary and delivery evidence | [Accepted privately](arc04-local-parametric-adts/closing-report.md) |
-| AD-08 | Generic callables and imported parameterized interfaces compose | [Arc05 ledger](arc05-parametric-callables-and-modules/ledger.md); typed callbacks and actual native/public/module/JS/TS consumer proofs | Open |
+| AD-08 | Generic callables and imported parameterized interfaces compose | [Arc05 ledger](arc05-parametric-callables-and-modules/ledger.md); typed callbacks and actual native/public/module/JS/TS consumer proofs | [Accepted privately](arc05-parametric-callables-and-modules/closing-report.md) |
 | AD-09 | Optional Option/Result and structured error propagation compose in a consumer | [Arc06 ledger](arc06-option-result-and-propagation/ledger.md); accepted local and imported propagation, typed library relationships, file/decoder evidence and human source review | Open |

@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.130"
+version: "1.131"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,12 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 ---
 
 # Language evolution
+
+2026-12-23. [Project11 Arc05](../project11-adt-research/arc05-parametric-callables-and-modules/closing-report.md)
+accepted the Project03 generic match repair privately on compiler `c69dbae3` and Book `34fc767`.
+Both require promotion. PG-07 separates fallback diagnostics on unproved
+inputs from verified owner coverage and payload freshness. R1 and R2
+remain separate.
 
 [C2 promotion](arc16-local-parametric-callables/artifacts/c2-promotion.md) passed.
 [M1 entry and design](arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
@@ -1400,6 +1406,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-23 v1.131 — Record the accepted private generic fallback repair.
 
 - 2026-12-23 v1.130 — Promote the immutable ADT default and open the integrated Arc05 review.
 

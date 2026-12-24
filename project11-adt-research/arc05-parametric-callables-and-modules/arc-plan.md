@@ -1,8 +1,8 @@
 ---
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
-status: active
-version: "0.17"
+status: closed
+version: "0.18"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
@@ -10,9 +10,14 @@ related: [project03-language-evolution, project07-core-library-research]
 
 # Parametric callables and module interfaces
 
+**Closed privately.** [All seven criteria](closing-report.md) pass at
+compiler `c69dbae3` and Book `34fc767`. Release integration is pending.
+
+## Prior intake
+
 [Local component promoted](ledger.md). The v1 prerequisite passed. M1
 has [accepted readers](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md).
-[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) [passed CI](../../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md). [M2](../../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../../project03-language-evolution/arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. [Immutable default activation](../../project03-language-evolution/arc20-immutable-adt-default/promotion.md) passed hosted checks at compiler `438fdc2a` and Book `d805d824` after all seven packages were rebuilt. Review PG-03/04/06 together and retain the PG-07 fallback finding.
+[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) [passed CI](../../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md). [M2](../../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../../project03-language-evolution/arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. [Immutable default activation](../../project03-language-evolution/arc20-immutable-adt-default/promotion.md) passed hosted checks at compiler `438fdc2a` and Book `d805d824` after all seven packages were rebuilt. The review below retained the PG-07 finding until both corrections passed.
 
 ## Acceptance assignment · 2026-12-23
 
@@ -110,6 +115,8 @@ Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
 boundary. Cover the first callable change when S01 ships.
 
 ## Version history
+
+- 2026-12-23 v0.18 — Accept PG-01–07 and AD-08 on the private correction pair.
 
 - 2026-12-23 v0.17 — Open the integrated Arc05 acceptance review after both hosted checks passed.
 

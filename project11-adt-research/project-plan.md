@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.59"
+version: "1.60"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -9,6 +9,13 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-23. [Arc05](arc05-parametric-callables-and-modules/closing-report.md) closed privately at
+compiler `c69dbae3` and Book `34fc767`. All seven criteria and AD-08
+passed. The earlier promoted pair still lacks the open generic fallback
+correction. Integrate that pair of corrections before the next release.
+[Arc06](arc06-option-result-and-propagation/arc-plan.md) owns the
+optional Result API and propagation design. AD-09 remains open.
 
 2026-12-23. [C2](../project03-language-evolution/arc16-local-parametric-callables/artifacts/c2-promotion.md)
 passed both hosted gates. [M1 design](../project03-language-evolution/arc17-parametric-module-interfaces/slice01-interface-contract-and-entry/closing-report.md)
@@ -364,6 +371,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-23 v1.60 — Close Arc05 privately and record the AD-08 verdict.
 
 - 2026-12-23 v1.59 — Promote the immutable ADT default and open the integrated Arc05 review.
 
