@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: unassigned
 ---
 
@@ -51,6 +51,17 @@ on the same task branch. Release integration is separate.
    evidence actually established. No automatic generalization.
    [D-2612-FSIG and controls](artifacts/stored-signatures.md) distinguish
    unsafe narrowing from a factory with a proved signature.
+   Keep two checkpoints separate before accepting S02.
+   * S02a, browser compiler size. Duncan retained 112 KiB. The top-level
+     candidate alone exceeds this by 409 gzip bytes. Use the
+     [focused refactor protocol](artifacts/size-options.md), retaining the
+     exact functional input and comparing emissions and diagnostics.
+     Include verbatim embedded copies in compiler delivery.
+   * S02b, local signatures and ordinary results. Carry ST-04 forward
+     intact. Exercise an exact callback inside an ordinary function,
+     positive and negative calls, skipped branches and incompatible
+     ordinary returns. Preserve lexical scope and distinguish a finite
+     literal from an arbitrary number parameter. Check size again.
 3. S03 returned closures. Start with a captured concrete adder. Require
    correct argument and result evidence for the returned function, then a
    fixed generic capture. Test wrong captures and aliases. Reuse existing
