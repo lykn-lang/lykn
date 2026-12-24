@@ -760,7 +760,12 @@ pub(crate) fn single_binding_index(values: &[SExpr]) -> Option<usize> {
     let head = values.first().and_then(SExpr::as_form_head)?;
     match head {
         "bind" if values.len() == 3 => Some(1),
-        "bind" if values.len() == 4 && values[1].is_keyword() => Some(2),
+        "bind"
+            if values.len() == 4
+                && crate::binding::source_binding_slots(&values[1..]) == [(1, 2)] =>
+        {
+            Some(2)
+        }
         "const" | "var" | "kernel:const" | "kernel:let" | "kernel:var" if values.len() >= 3 => {
             Some(1)
         }
@@ -786,54 +791,40 @@ pub(crate) fn grouped_bind_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>>
         return None;
     }
 
-    let mut slots = Vec::new();
-    let mut i = 1;
-    while i < values.len() {
-        if matches!(values.get(i), Some(SExpr::Keyword { .. })) {
-            if i + 2 >= values.len() {
-                return None;
-            }
-            slots.push(BindGroupSlot {
-                name_index: i + 1,
-                value_index: i + 2,
-            });
-            i += 3;
-        } else {
-            if i + 1 >= values.len() {
-                return None;
-            }
-            slots.push(BindGroupSlot {
-                name_index: i,
-                value_index: i + 1,
-            });
-            i += 2;
-        }
+    let slots = crate::binding::source_binding_slots(&values[1..]);
+    if slots.len() < 2
+        || slots
+            .last()
+            .is_none_or(|(_, value)| value + 2 != values.len())
+    {
+        return None;
     }
-
-    (slots.len() >= 2).then_some(slots)
+    Some(
+        slots
+            .into_iter()
+            .map(|(name, value)| BindGroupSlot {
+                name_index: name + 1,
+                value_index: value + 1,
+            })
+            .collect(),
+    )
 }
 
 fn scoped_let_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>> {
     let items = values.get(1)?.as_list()?;
-    let mut slots = Vec::new();
-    let mut index = 0;
-    while index < items.len() {
-        let name_index = if matches!(items.get(index), Some(SExpr::Keyword { .. })) {
-            index + 1
-        } else {
-            index
-        };
-        let value_index = name_index + 1;
-        if value_index >= items.len() {
-            return None;
-        }
-        slots.push(BindGroupSlot {
-            name_index,
-            value_index,
-        });
-        index = value_index + 1;
+    let slots = crate::binding::source_binding_slots(items);
+    if slots.last().map_or(0, |(_, value)| value + 1) != items.len() {
+        return None;
     }
-    Some(slots)
+    Some(
+        slots
+            .into_iter()
+            .map(|(name_index, value_index)| BindGroupSlot {
+                name_index,
+                value_index,
+            })
+            .collect(),
+    )
 }
 
 fn resolve_scoped_let(
@@ -2061,6 +2052,38 @@ mod tests {
         let (name, res) = last_head("(bind a 1 b a)\n(b 987)");
         assert_eq!(name, "b");
         assert_eq!(res, NameRes::BindingRef);
+    }
+
+    #[test]
+    fn exact_function_slots_preserve_definition_and_reference_roles() {
+        for form in [
+            "(bind (:function (:number) :number) step identity other step) (step 42)",
+            "(bind other identity (:function (:number) :number) step other) (step 42)",
+            "(let ((:function (:number) :number) step identity other step) (step 42))",
+            "(let (other identity (:function (:number) :number) step other) (step 42))",
+        ] {
+            let resolved = tags(&format!("(bind identity 1) {form}"));
+            let roles = |name: &str| {
+                resolved
+                    .iter()
+                    .filter(|(n, _)| n == name)
+                    .map(|(_, role)| *role)
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(
+                roles("identity"),
+                [NameRes::BindingDef, NameRes::BindingRef],
+                "{form}"
+            );
+            for name in ["step", "other"] {
+                let roles = roles(name);
+                assert_eq!(roles.first(), Some(&NameRes::BindingDef), "{form}: {name}");
+                assert!(
+                    roles[1..].iter().all(|role| *role == NameRes::BindingRef),
+                    "{form}: {name}"
+                );
+            }
+        }
     }
 
     // ── Scope exit / nesting / labels ───────────────────────────────────────

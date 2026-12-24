@@ -1543,8 +1543,117 @@ impl Checker<'_> {
     }
 
     fn check_stored_function_uses(&mut self) {
+        fn visit_local_binding(
+            checker: &mut Checker<'_>,
+            name: &SExpr,
+            value: &SExpr,
+            annotation: Option<&TypeAnnotation>,
+        ) {
+            let exact =
+                annotation.is_some_and(|ann| ann.name == "function" && ann.application.is_some());
+            let alias = value
+                .as_atom()
+                .and_then(|name| checker.facts.get(name))
+                .is_some_and(|term| matches!(term, TypeTerm::Function { .. }));
+            if exact
+                || alias
+                || matches!(value, SExpr::Number { .. })
+                || checker.contains_imported_call(value)
+                || annotation.is_some_and(|ann| {
+                    ann.application.is_some() && checker.mentions_imported_call(value)
+                })
+            {
+                // A local binding must not enter the module-level function catalog.
+                let checking = checker.checking_callable;
+                checker.checking_callable = true;
+                checker.check_initializer(name, value, annotation);
+                checker.checking_callable = checking;
+            } else {
+                visit(checker, value);
+                let known = value
+                    .as_atom()
+                    .and_then(|source| checker.facts.get(source))
+                    .cloned()
+                    .or_else(|| checker.literal_type(value).map(TypeTerm::Builtin));
+                let unproved = checker.contains_unproved_source(value)
+                    || known.is_none()
+                    || known == Some(TypeTerm::Builtin(BuiltinDtsType::Any));
+                for site in crate::binding::binding_names_in_pattern(
+                    name,
+                    crate::binding::BindingKind::Bind,
+                ) {
+                    let single = name.as_atom() == Some(site.name.as_str());
+                    let fact = if single && !checker.imported_names.is_empty() {
+                        known.clone()
+                    } else {
+                        None
+                    };
+                    checker.facts.insert(
+                        site.name.clone(),
+                        fact.unwrap_or(TypeTerm::Builtin(BuiltinDtsType::Any)),
+                    );
+                    checker.finite_number_bindings.remove(&site.name);
+                    checker.helper_results.remove(&site.name);
+                    checker.unproved_formals.remove(&site.name);
+                    checker.trusted_formal_names.remove(&site.name);
+                    checker.selected_arm_bindings.remove(&site.name);
+                    checker.stale_selected_arm_bindings.remove(&site.name);
+                    checker.nested_binding_sources.remove(&site.name);
+                    if single && checker.mentions_imported_call(value) {
+                        checker.helper_results.insert(site.name.clone());
+                    }
+                    if single && !checker.imported_names.is_empty() && unproved {
+                        checker.unproved_formals.insert(site.name);
+                    }
+                }
+            }
+        }
         fn visit(checker: &mut Checker<'_>, expr: &SExpr) {
             match crate::classifier::classify_nested_statement(expr) {
+                Some(SurfaceForm::Fn { params, body, .. }) => {
+                    // A closure captures outer facts, but its parameters shadow them.
+                    // Checking the body does not execute its effects in the caller.
+                    let incoming = checker.flow_facts();
+                    for parameter in params.iter().flat_map(|shape| shape.typed_params()) {
+                        let term = checker
+                            .resolve_annotation(&parameter.type_ann)
+                            .unwrap_or(TypeTerm::Builtin(BuiltinDtsType::Any));
+                        let name = &parameter.name;
+                        checker.facts.insert(name.clone(), term);
+                        checker.finite_number_bindings.remove(name);
+                        checker.helper_results.remove(name);
+                        checker.unproved_formals.remove(name);
+                        checker.trusted_formal_names.remove(name);
+                        checker.selected_arm_bindings.remove(name);
+                        checker.stale_selected_arm_bindings.remove(name);
+                        checker.nested_binding_sources.remove(name);
+                    }
+                    for child in body {
+                        visit(checker, &child);
+                    }
+                    checker.restore_flow_facts(incoming);
+                    return;
+                }
+                Some(SurfaceForm::Bind {
+                    name,
+                    value,
+                    type_ann,
+                    ..
+                }) => {
+                    visit_local_binding(checker, &name, &value, type_ann.as_ref());
+                    return;
+                }
+                Some(SurfaceForm::BindGroup { bindings, .. }) => {
+                    for binding in bindings {
+                        visit_local_binding(
+                            checker,
+                            &binding.name,
+                            &binding.value,
+                            binding.type_ann.as_ref(),
+                        );
+                    }
+                    return;
+                }
                 Some(SurfaceForm::ThreadFirst { initial, steps, .. }) => {
                     visit(
                         checker,
@@ -1559,52 +1668,37 @@ impl Checker<'_> {
                     );
                     return;
                 }
+                Some(SurfaceForm::Let { bindings, body, .. }) => {
+                    let incoming = checker.flow_facts();
+                    for binding in bindings {
+                        visit_local_binding(
+                            checker,
+                            &binding.name,
+                            &binding.value,
+                            binding.type_ann.as_ref(),
+                        );
+                    }
+                    for child in body {
+                        visit(checker, &child);
+                    }
+                    checker.restore_let_scope(incoming, checker.has_opaque_call(expr));
+                    return;
+                }
+                Some(SurfaceForm::Match {
+                    target,
+                    clauses,
+                    span,
+                }) if checker.has_generic_pattern(&clauses)
+                    || target
+                        .as_atom()
+                        .is_some_and(|name| checker.helper_results.contains(name)) =>
+                {
+                    checker.infer_match(&target, &clauses, span, None);
+                    return;
+                }
                 _ => {}
             }
             if let Some(values) = expr.as_list() {
-                if !checker.imported_names.is_empty()
-                    && let Some(SurfaceForm::Bind {
-                        name,
-                        value,
-                        type_ann,
-                        ..
-                    }) = crate::classifier::classify_nested_statement(expr)
-                {
-                    if checker.contains_imported_call(&value)
-                        || (type_ann
-                            .as_ref()
-                            .is_some_and(|ann| ann.application.is_some())
-                            && checker.mentions_imported_call(&value))
-                    {
-                        checker.check_initializer(&name, &value, type_ann.as_ref());
-                    } else {
-                        visit(checker, &value);
-                        if let Some(name) = name.as_atom() {
-                            let known = checker
-                                .literal_type(&value)
-                                .map(TypeTerm::Builtin)
-                                .or_else(|| {
-                                    value.as_atom().and_then(|n| checker.facts.get(n)).cloned()
-                                });
-                            let unproved = checker.contains_unproved_source(&value)
-                                || known.is_none()
-                                || known == Some(TypeTerm::Builtin(BuiltinDtsType::Any));
-                            checker.facts.remove(name);
-                            checker.helper_results.remove(name);
-                            if checker.mentions_imported_call(&value) {
-                                checker.helper_results.insert(name.to_owned());
-                            }
-                            checker.unproved_formals.remove(name);
-                            if unproved {
-                                checker.unproved_formals.insert(name.to_owned());
-                            } else if let Some(known) = known {
-                                checker.facts.insert(name.to_owned(), known);
-                                checker.finite_number_bindings.remove(name);
-                            }
-                        }
-                    }
-                    return;
-                }
                 if matches!(
                     values.first().and_then(SExpr::as_form_head),
                     Some("quote" | "quasiquote" | "syntax-quote")
@@ -1612,64 +1706,11 @@ impl Checker<'_> {
                     return;
                 }
                 if values.first().and_then(SExpr::as_form_head) == Some("do") {
-                    let incoming = checker.facts.clone();
-                    let helper_results = checker.helper_results.clone();
-                    let unproved = checker.unproved_formals.clone();
-                    let trusted = checker.trusted_formal_names.clone();
+                    let incoming = checker.flow_facts();
                     for child in &values[1..] {
                         visit(checker, child);
-                        if checker.imported_names.is_empty()
-                            && let Some(SurfaceForm::Bind { name, .. }) =
-                                crate::classifier::classify_nested_statement(child)
-                            && let Some(name) = name.as_atom()
-                        {
-                            checker
-                                .facts
-                                .insert(name.to_owned(), TypeTerm::Builtin(BuiltinDtsType::Any));
-                        }
                     }
-                    checker.facts = incoming;
-                    checker.helper_results = helper_results;
-                    checker.unproved_formals = unproved;
-                    checker.trusted_formal_names = trusted;
-                    return;
-                }
-                if let Some(SurfaceForm::Let { bindings, body, .. }) =
-                    crate::classifier::classify_nested_statement(expr)
-                {
-                    let incoming = checker.facts.clone();
-                    let helper_results = checker.helper_results.clone();
-                    let unproved = checker.unproved_formals.clone();
-                    let trusted = checker.trusted_formal_names.clone();
-                    for binding in bindings {
-                        visit(checker, &binding.value);
-                        if let Some(name) = binding.name.as_atom() {
-                            checker.helper_results.remove(name);
-                            checker
-                                .facts
-                                .insert(name.to_owned(), TypeTerm::Builtin(BuiltinDtsType::Any));
-                        }
-                    }
-                    for child in body {
-                        visit(checker, &child);
-                    }
-                    checker.facts = incoming;
-                    checker.helper_results = helper_results;
-                    checker.unproved_formals = unproved;
-                    checker.trusted_formal_names = trusted;
-                    return;
-                }
-                if let Some(SurfaceForm::Match {
-                    target,
-                    clauses,
-                    span,
-                }) = crate::classifier::classify_nested_statement(expr)
-                    && (checker.has_generic_pattern(&clauses)
-                        || target
-                            .as_atom()
-                            .is_some_and(|name| checker.helper_results.contains(name)))
-                {
-                    checker.infer_match(&target, &clauses, span, None);
+                    checker.restore_let_scope(incoming, checker.has_opaque_call(expr));
                     return;
                 }
                 if values.first().is_some_and(|head| {
@@ -3695,7 +3736,11 @@ impl Checker<'_> {
             }
             return;
         };
-        if self.generic_functions.contains_key(name) && self.checked_callable_reference(head) {
+        if head.name_res() == NameRes::BindingRef
+            && !self.facts.contains_key(name)
+            && self.generic_functions.contains_key(name)
+            && self.checked_callable_reference(head)
+        {
             self.infer_generic_call(name, actuals, None, span);
             return;
         }
@@ -3883,6 +3928,7 @@ impl Checker<'_> {
             && let Some(head) = values.first()
             && head.name_res() == NameRes::BindingRef
             && let Some(name) = head.as_atom()
+            && !self.facts.contains_key(name)
             && self.generic_functions.contains_key(name)
             && self.checked_callable_reference(head)
         {
@@ -8029,6 +8075,90 @@ mod tests {
                 "{failure}"
             );
         }
+    }
+
+    #[test]
+    fn test_local_stored_signature_rejects_wrong_argument() {
+        let source = "(func answer :args () :body \
+            (bind (:function (:number) :number) step (fn (:number n) (+ n 2))) \
+            (bind again step) (again \"tea\"))";
+        let failure = analyze(source).expect_err("the local alias requires a number");
+        assert!(
+            failure
+                .to_string()
+                .contains(":string does not match expected :number"),
+            "{failure}"
+        );
+    }
+
+    #[test]
+    fn test_local_stored_closure_parameter_masks_outer_signature() {
+        analyze(
+            "(func answer :args () :body \
+            (bind (:function (:number) :number) step (fn (:number n) (+ n 2))) \
+            (bind run (fn (:function step) (step \"tea\"))) \
+            (run (fn (:string text) text)))",
+        )
+        .expect("the closure parameter shadows the numeric callable");
+        let failure = analyze(
+            "(func answer :args () :body \
+            (bind (:function (:number) :number) step (fn (:number n) (+ n 2))) \
+            (bind run (fn () (step \"tea\"))) 42)",
+        )
+        .expect_err("an unused closure still checks its captured exact callable");
+        assert!(
+            failure
+                .to_string()
+                .contains(":string does not match expected :number"),
+            "{failure}"
+        );
+    }
+
+    #[test]
+    fn test_local_stored_group_and_let_signatures() {
+        for binding in [
+            "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)) next-step step) (next-step \"tea\")",
+            "(let ((:function (:number) :number) step (fn (:number n) (+ n 2))) (step \"tea\"))",
+        ] {
+            let source = format!("(func answer :args () :body {binding})");
+            let failure = analyze(&source).expect_err("the local callable requires a number");
+            assert!(
+                failure
+                    .to_string()
+                    .contains(":string does not match expected :number"),
+                "{failure}"
+            );
+        }
+        analyze("(func answer :args () :body (bind x 2 (:function (:number) :number) step (fn (:number n) (+ n x))) (step 40))")
+            .expect("the grouped initializer sees the preceding literal");
+    }
+
+    #[test]
+    fn test_local_stored_let_generic_specialization() {
+        let prefix = "(func (identity A) :args (:A value) :returns :A :body value) ";
+        let body = "(func compute :args () :body (let ((:function (:number) :number) step identity) (step VALUE)))";
+        analyze(&format!("{prefix}{}", body.replace("VALUE", "42")))
+            .expect("the exact let specializes the named generic");
+        let failure = analyze(&format!("{prefix}{}", body.replace("VALUE", "\"tea\"")))
+            .expect_err("the specialized callable requires a number");
+        assert!(
+            failure
+                .to_string()
+                .contains(":string does not match expected :number"),
+            "{failure}"
+        );
+        let shadow = format!(
+            "{prefix}(func compute :args () :body (bind identity 2) \
+            (let ((:function (:number) :number) step identity) (step 42)))"
+        );
+        let failure = analyze(&shadow).expect_err("a shadowed generic cannot be specialized");
+        assert!(
+            failure
+                .to_string()
+                .contains("no checked construction evidence")
+                || failure.to_string().contains("does not match"),
+            "{failure}"
+        );
     }
 
     #[test]

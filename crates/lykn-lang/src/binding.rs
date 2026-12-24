@@ -455,6 +455,27 @@ fn walk(form: &SExpr, out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
     let _ = raw;
 }
 
+/// Decompose source binding pairs without treating a type application as a pattern.
+pub(crate) fn source_binding_slots(items: &[SExpr]) -> Vec<(usize, usize)> {
+    let mut slots = Vec::new();
+    let mut index = 0;
+    while index < items.len() {
+        let typed = items[index].is_keyword()
+            || items[index]
+                .as_list()
+                .and_then(|list| list.first())
+                .is_some_and(SExpr::is_keyword);
+        let name_index = index + usize::from(typed);
+        let value_index = name_index + 1;
+        if value_index >= items.len() {
+            break;
+        }
+        slots.push((name_index, value_index));
+        index = value_index + 1;
+    }
+    slots
+}
+
 fn walk_let_operands(args: &[SExpr], out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
     let Some(items) = args.first().and_then(SExpr::as_list) else {
         for body in args.iter().skip(1) {
@@ -463,14 +484,7 @@ fn walk_let_operands(args: &[SExpr], out: &mut Vec<BindingSite>, scope: &mut Vec
         return;
     };
     let mark = scope.len();
-    let mut index = 0;
-    while index < items.len() {
-        let name_index = if matches!(items.get(index), Some(SExpr::Keyword { .. })) {
-            index + 1
-        } else {
-            index
-        };
-        let value_index = name_index + 1;
+    for (name_index, value_index) in source_binding_slots(items) {
         let (Some(pattern), Some(value)) = (items.get(name_index), items.get(value_index)) else {
             break;
         };
@@ -484,7 +498,6 @@ fn walk_let_operands(args: &[SExpr], out: &mut Vec<BindingSite>, scope: &mut Vec
                 .filter(|site| site.kind.shadows_values())
                 .map(|site| site.name),
         );
-        index = value_index + 1;
     }
     walk_sequence(args.get(1..).unwrap_or_default(), out, scope);
     scope.truncate(mark);
@@ -713,13 +726,7 @@ fn walk_bind_operands(args: &[SExpr], out: &mut Vec<BindingSite>, scope: &mut Ve
     if args.len() < 4 {
         return;
     }
-    let mut i = 0;
-    while i < args.len() {
-        let pattern_index = i + usize::from(matches!(args.get(i), Some(SExpr::Keyword { .. })));
-        let value_index = pattern_index + 1;
-        if value_index >= args.len() {
-            break;
-        }
+    for (pattern_index, value_index) in source_binding_slots(args) {
         walk_pattern_defaults(
             &args[pattern_index],
             out,
@@ -732,7 +739,6 @@ fn walk_bind_operands(args: &[SExpr], out: &mut Vec<BindingSite>, scope: &mut Ve
                 .into_iter()
                 .map(|site| site.name),
         );
-        i = value_index + 1;
     }
     scope.truncate(mark);
 }
@@ -986,26 +992,13 @@ fn bind_names(args: &[SExpr]) -> Vec<BindingOccurrence<'_>> {
             &mut out,
         ),
         len if len >= 4 => {
-            let mut i = 0;
-            while i < args.len() {
-                let (name_index, next) = if matches!(args.get(i), Some(SExpr::Keyword { .. })) {
-                    if i + 2 >= args.len() {
-                        return out;
-                    }
-                    (i + 1, i + 3)
-                } else {
-                    if i + 1 >= args.len() {
-                        return out;
-                    }
-                    (i, i + 2)
-                };
+            for (name_index, _) in source_binding_slots(args) {
                 pattern_occurrences(
                     &args[name_index],
                     BindingKind::Bind,
                     PatternGrammar::BindingPattern,
                     &mut out,
                 );
-                i = next;
             }
         }
         _ => {}
@@ -1036,19 +1029,11 @@ fn let_names(args: &[SExpr]) -> Vec<BindingOccurrence<'_>> {
         return Vec::new();
     };
     let mut out = Vec::new();
-    let mut index = 0;
-    while index < items.len() {
-        let name_index = if matches!(items.get(index), Some(SExpr::Keyword { .. })) {
-            index + 1
-        } else {
-            index
-        };
-        let value_index = name_index + 1;
+    for (name_index, _) in source_binding_slots(items) {
         let Some(pattern) = items.get(name_index) else {
             break;
         };
         out.extend(binding_occurrences_in_pattern(pattern, BindingKind::Bind));
-        index = value_index + 1;
     }
     out
 }
@@ -1343,6 +1328,18 @@ mod tests {
         assert_eq!(
             names("(bind :string email raw role \"user\")"),
             vec!["email", "role"]
+        );
+    }
+
+    #[test]
+    fn exact_function_annotations_do_not_bind_their_type_slots() {
+        assert_eq!(
+            names("(bind first 1 (:function (:number) :number) step f last 2)"),
+            vec!["first", "step", "last"]
+        );
+        assert_eq!(
+            names("(let (first 1 (:function (:number) :number) step f last 2) (step first))"),
+            vec!["first", "step", "last"]
         );
     }
 

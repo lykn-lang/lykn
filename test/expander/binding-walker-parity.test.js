@@ -19,8 +19,22 @@
 
 import { assert, assertEquals } from "https://deno.land/std/assert/mod.ts";
 import { lykn } from "lang/mod.js";
+import { read } from "../../packages/lang/reader.js";
+import { bindingsIntroduced, hasExecutableExactFunctionBind, walkBindings } from "../../packages/lang/binding.js";
 
 const LYKN_BIN = Deno.env.get("LYKN_BIN") || "./bin/lykn";
+
+Deno.test("exact function annotations preserve binding slots and executable scope", () => {
+  const group = read("(bind x 1 (:function (:number) :number) step f y 2)");
+  assertEquals(bindingsIntroduced(group[0]).map((site) => site.name), ["x", "step", "y"]);
+  const scoped = read("(let (x 1 (:function (:number) :number) step f y 2) (step x))");
+  assertEquals(walkBindings(scoped).map((site) => site.name), ["x", "step", "y"]);
+  assert(hasExecutableExactFunctionBind(group));
+  assert(hasExecutableExactFunctionBind(scoped));
+  assert(!hasExecutableExactFunctionBind(read("'(bind (:function (:number) :number) step f)")));
+  assert(!hasExecutableExactFunctionBind(read("(bind bind f) (bind (:function (:number) :number) step f)")));
+  assert(!hasExecutableExactFunctionBind(read("(bind (function x) step f)")));
+});
 
 /** Compile on the JS backend; return true if it threw (rejected). */
 function jsRejects(src) {

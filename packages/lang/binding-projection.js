@@ -565,18 +565,29 @@ export function projectWriterBindings(
     return result;
   }
 
-  function declareCatchPattern(node, path, region) {
+  function catchProperty(node, path, region, declarations) {
+    if (node.computed) {
+      if (!declarations) walk(node.key, [...path, "key"], region);
+    } else if (declarations) {
+      recordData(node.key, [...path, "key"], region);
+    }
+    catchPattern(node.value, [...path, "value"], region, declarations);
+  }
+
+  function catchPattern(node, path, region, declarations) {
     if (!node || typeof node !== "object") return;
     if (node.type === "Identifier") {
-      for (const origin of originsAt(path)) {
-        if (origin.role === "data" || LABEL_ROLES.has(origin.role)) continue;
-        addBinding(normalizedExact(origin.spelling), region, region, origin, "declaration", "catch");
+      if (declarations) {
+        for (const origin of originsAt(path)) {
+          if (origin.role === "data" || LABEL_ROLES.has(origin.role)) continue;
+          addBinding(normalizedExact(origin.spelling), region, region, origin, "declaration", "catch");
+        }
       }
       return;
     }
     if (node.type === "ArrayExpression" || node.type === "ArrayPattern") {
       node.elements.forEach((element, index) => {
-        if (element) declareCatchPattern(element, [...path, "elements", index], region);
+        if (element) catchPattern(element, [...path, "elements", index], region, declarations);
       });
       return;
     }
@@ -584,66 +595,34 @@ export function projectWriterBindings(
       node.properties.forEach((property, index) => {
         const propertyPath = [...path, "properties", index];
         if (property.type === "SpreadElement" || property.type === "RestElement") {
-          declareCatchPattern(property.argument, [...propertyPath, "argument"], region);
+          catchPattern(property.argument, [...propertyPath, "argument"], region, declarations);
         } else {
-          if (!property.computed) recordData(property.key, [...propertyPath, "key"], region);
-          declareCatchPattern(property.value, [...propertyPath, "value"], region);
+          catchProperty(property, propertyPath, region, declarations);
         }
       });
       return;
     }
     if (node.type === "Property") {
-      if (!node.computed) recordData(node.key, [...path, "key"], region);
-      declareCatchPattern(node.value, [...path, "value"], region);
+      catchProperty(node, path, region, declarations);
       return;
     }
-    if (node.type === "AssignmentPattern") {
-      declareCatchPattern(node.left, [...path, "left"], region);
-      return;
-    }
-    if (node.type === "AssignmentExpression" && node.operator === "=") {
-      declareCatchPattern(node.left, [...path, "left"], region);
+    if (node.type === "AssignmentPattern" ||
+        (node.type === "AssignmentExpression" && node.operator === "=")) {
+      catchPattern(node.left, [...path, "left"], region, declarations);
+      if (!declarations) walk(node.right, [...path, "right"], region);
       return;
     }
     if (node.type === "SpreadElement" || node.type === "RestElement") {
-      declareCatchPattern(node.argument, [...path, "argument"], region);
+      catchPattern(node.argument, [...path, "argument"], region, declarations);
       return;
     }
-    walk(node, path, region);
-  }
-
-  function visitCatchPatternExpressions(node, path, region) {
-    if (!node || typeof node !== "object") return;
-    if (node.type === "AssignmentPattern") {
-      visitCatchPatternExpressions(node.left, [...path, "left"], region);
-      walk(node.right, [...path, "right"], region);
-    } else if (node.type === "AssignmentExpression" && node.operator === "=") {
-      visitCatchPatternExpressions(node.left, [...path, "left"], region);
-      walk(node.right, [...path, "right"], region);
-    } else if (node.type === "ArrayExpression" || node.type === "ArrayPattern") {
-      node.elements.forEach((element, index) => visitCatchPatternExpressions(element, [...path, "elements", index], region));
-    } else if (node.type === "ObjectExpression" || node.type === "ObjectPattern") {
-      node.properties.forEach((property, index) => {
-        const propertyPath = [...path, "properties", index];
-        if (property.type === "SpreadElement" || property.type === "RestElement") {
-          visitCatchPatternExpressions(property.argument, [...propertyPath, "argument"], region);
-        } else {
-          if (property.computed) walk(property.key, [...propertyPath, "key"], region);
-          visitCatchPatternExpressions(property.value, [...propertyPath, "value"], region);
-        }
-      });
-    } else if (node.type === "Property") {
-      if (node.computed) walk(node.key, [...path, "key"], region);
-      visitCatchPatternExpressions(node.value, [...path, "value"], region);
-    } else if (node.type === "SpreadElement" || node.type === "RestElement") {
-      visitCatchPatternExpressions(node.argument, [...path, "argument"], region);
-    }
+    if (declarations) walk(node, path, region);
   }
 
   function visitCatch(node, path, outer) {
     const catchRegion = makeRegion("catch-parameters", path, outer, { callable: outer.callable, varEnvironment: outer.varEnvironment });
-    if (node.param) declareCatchPattern(node.param, [...path, "param"], catchRegion);
-    if (node.param) visitCatchPatternExpressions(node.param, [...path, "param"], catchRegion);
+    if (node.param) catchPattern(node.param, [...path, "param"], catchRegion, true);
+    if (node.param) catchPattern(node.param, [...path, "param"], catchRegion, false);
     const bodyRegion = makeRegion("catch-body", [...path, "body"], catchRegion, { callable: outer.callable, varEnvironment: outer.varEnvironment });
     walkStatements(node.body.body, [...path, "body", "body"], bodyRegion);
     const simpleCatch = node.param?.type === "Identifier";
@@ -806,8 +785,8 @@ export function projectWriterBindings(
   walk(rootAst, [], moduleRegion);
   collectCatchVarWrites();
 
-  // The visitor above records labels in emitted order, but a callable boundary
-  // resets their lookup stack. Resolve labels from their AST containment chain.
+  // Lexical uses are resolved during the walk. Normalize other label uses
+  // before computing duplicate declarations.
   resolveLabels();
   resolveValues();
   buildConstraints();
@@ -837,29 +816,17 @@ export function projectWriterBindings(
   };
 
   function resolveLabels() {
-    const declarations = labels.filter((label) => label.role === "label-declaration");
     for (const use of labels.filter((label) => label.role === "label-use")) {
       if (use.bindingId) continue;
-      let best = null;
-      for (const declaration of declarations) {
-        if (declaration.callable !== use.callable || declaration.name !== use.name) continue;
-        if (!pathContains(declaration.astPath, use.astPath)) continue;
-        if (!best || declaration.astPath.length > best.astPath.length) best = declaration;
-      }
-      use.bindingId = best?.id ?? null;
-      use.physical = best?.physical ?? use.emittedName;
-      use.foreign = !best;
-    }
-    for (const declaration of declarations) {
-      const duplicates = declarations.filter((other) => other !== declaration && other.name === declaration.name && other.callable === declaration.callable && pathsOverlap(other, declaration));
-      declaration.duplicateExact = duplicates.length > 0;
+      use.bindingId = null;
+      use.physical = use.emittedName;
+      use.foreign = true;
     }
   }
 
   function resolveValues() {
     for (const item of occurrences) {
-      if (!VALUE_ROLES.has(item.role) && item.role !== "value" && item.role !== "write") continue;
-      if (item.role === "keyword" || item.role === "opaque" || item.role === "data") continue;
+      if (!VALUE_ROLES.has(item.role)) continue;
       const binding = lookup(item.exactName, item.region);
       item.bindingId = binding?.id ?? null;
       item.foreign = !binding;
@@ -1082,8 +1049,12 @@ export function projectWriterBindings(
     // components do not necessarily sort in statement order (for example,
     // ESTree's `body` key sorts before `label`).
     const declarations = labels.filter((label) => label.role === "label-declaration");
-    const assigned = new Set();
     for (const label of declarations) {
+      label.duplicateExact = declarations.some((other) =>
+        other !== label && other.name === label.name && other.callable === label.callable && pathsOverlap(other, label)
+      );
+    }
+    for (const [index, label] of declarations.entries()) {
       let physical = toJsIdentifier(label.name);
       if (!label.duplicateExact) {
         let suffix = 0;
@@ -1092,25 +1063,16 @@ export function projectWriterBindings(
           use.callable === label.callable && pathContains(label.ownerPath, use.astPath) &&
           intersects(emittedIdentifierKeys(candidate), emittedIdentifierKeys(use.emittedName))
         );
-        const blockedByAssigned = (candidate) => declarations.some((other) =>
-          other !== label && assigned.has(other.id) && other.name !== label.name &&
+        const blockedByDeclaration = (candidate) => declarations.some((other, otherIndex) =>
+          other !== label && (otherIndex < index || suffix > 0) && other.name !== label.name &&
           labelScopesOverlap(label, other) &&
           intersects(emittedIdentifierKeys(candidate), emittedIdentifierKeys(other.physical))
         );
-        const blockedByPreferred = (candidate) => declarations.some((other) =>
-          other !== label && !assigned.has(other.id) && other.name !== label.name &&
-          labelScopesOverlap(label, other) &&
-          intersects(emittedIdentifierKeys(candidate), emittedIdentifierKeys(toJsIdentifier(other.name)))
-        );
-        while (blockedByForeign(physical) || blockedByAssigned(physical)) {
+        while (blockedByForeign(physical) || blockedByDeclaration(physical)) {
           physical = `${toJsIdentifier(label.name)}__lykn${suffix++}`;
-          while (blockedByForeign(physical) || blockedByAssigned(physical) || blockedByPreferred(physical)) {
-            physical = `${toJsIdentifier(label.name)}__lykn${suffix++}`;
-          }
         }
       }
       label.physical = physical;
-      assigned.add(label.id);
     }
     for (const use of labels.filter((label) => label.role === "label-use")) {
       const target = declarations.find((declaration) => declaration.id === use.bindingId);

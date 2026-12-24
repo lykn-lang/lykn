@@ -4,6 +4,37 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 
 const identity = "(func (identity A) :args (:A value) :returns :A :body value)";
 
+Deno.test("ordinary local exact callbacks retain their signatures", () => {
+  const wrap = (body) => `(func answer :args () :body ${body}) (answer)`;
+  for (const compile of [lykn, compileLykn]) {
+    const binding = `(bind offset 2)
+      (bind (:function (:number) :number) step (fn (:number n) (+ n offset)))
+      (bind again step)`;
+    assertEquals((0, eval)(compile(wrap(`${binding} (again 40)`))), 42);
+    assertThrows(() => compile(wrap(`${binding} (again "tea")`)), Error, "callback");
+    assertThrows(() => compile(wrap(`${binding} (again)`)), Error, "callback");
+  }
+});
+
+Deno.test("local exact callbacks respect grouped and scoped evidence", () => {
+  for (const compile of [lykn, compileLykn]) {
+    const generic = `${identity} (func answer :args () :body
+      (let ((:function (:number) :number) step identity) (step 42))) (answer)`;
+    assertEquals((0, eval)(compile(generic)), 42);
+    assertThrows(() => compile(`(func answer :args () :body
+      (bind :any offset 2)
+      (bind (:function (:number) :number) step (fn (:number n) (+ n offset)))
+      (step 40)) (answer)`), Error, "callback result");
+    assertThrows(() => compile(`(func answer :args () :body
+      (bind (:function (:number) :number) step
+        (fn (:number n) (do (bind :any offset 2) (+ n offset))))
+      (step 40)) (answer)`), Error, "callback result");
+    assertThrows(() => compile(`(func answer :args () :body
+      (bind (:function (:number) :number) step (fn (:number n) (+ n 2)) again step)
+      (again "tea")) (answer)`), Error, "callback");
+  }
+});
+
 Deno.test("ordinary exact stored callbacks check their result evidence", () => {
   const accepted = `
     (bind by-two 2)

@@ -33,6 +33,7 @@ import {
   extendBindingEnv,
   enclosingDeclarationSites,
   validateReservedNames,
+  hasExecutableExactFunctionBind,
   bindingsIntroduced,
   bindingNamesInPattern,
   kernelParameterNames,
@@ -3350,15 +3351,9 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
 function validateParametricTypeModule(forms, producerSelection = null, producerBuild = false, imported = null, privateSetup = null) {
   const genericFunctionForms = new Set();
   const functionBindings = new Set();
-  let hasExactFunctionBind = false;
+  const hasExactFunctionBind = hasExecutableExactFunctionBind(forms);
   for (const form of forms) {
     const head = form?.type === "list" ? form.values[0] : null;
-    const annotation = form?.values?.[1];
-    if (head?.type === "atom" && head.value === "bind" && head.binding !== "ref" &&
-        !functionBindings.has("bind") && annotation?.type === "list" &&
-        annotation.values[0]?.type === "keyword" && annotation.values[0].value === "function") {
-      hasExactFunctionBind = true;
-    }
     if (head?.type === "atom" && head.value === "func" && head.binding !== "ref" &&
         !functionBindings.has("func") && form.values[1]?.type === "list") {
       genericFunctionForms.add(form);
@@ -3696,7 +3691,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     valueFacts.clear();
   }
   const callableSignatures = new Map();
-  const loweredAnnotations = new WeakSet();
+  const loweredAnnotations = new WeakMap();
   const declaredNames = new Set();
   for (const form of forms) {
     const head = form?.values?.[0]?.value;
@@ -3980,7 +3975,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (!sameFact(actual, expected) || !isCompleteFact(actual)) {
       parametricError("construction", "nested typed bind has no matching constructor instance");
     }
-    loweredAnnotations.add(annotation);
+    loweredAnnotations.set(annotation, "any");
   }
   const capturedPropertyReads = new Set();
   let guardedReconstructionTarget = null;
@@ -4158,7 +4153,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           parametricError("application", "simple typed callback parameters required");
         }
         const input = parseType(type, rigidFunction);
-        if (isArray(type)) loweredAnnotations.add(type);
+        if (isArray(type)) loweredAnnotations.set(type, "any");
         inputs.push(input);
         local.set(name.value, input);
         markBinding(finiteNumberBindings, local, name.value, false);
@@ -4341,7 +4336,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         if (isLocalBind(form, localEnv)) {
           for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
             const { nameNode, valueNode: initializer, typeKw, applied } = binding;
-            const fact = applied ? inferExpression(initializer, applied, localEnv, true) :
+            const fact = binding.exact ? inferLocalExact(binding, localEnv) :
+              applied ? inferExpression(initializer, applied, localEnv, true) :
               checkTypedArmBinding(typeKw, initializer, localEnv, true) ??
               inferExpression(initializer, null, localEnv, true);
             if (applied) {
@@ -4351,7 +4347,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
               unprovedBindings.get(localEnv)?.has(initializer.value);
             const payload = isArmPayload(initializer, localEnv);
             invalidateAfterArgument(initializer, localEnv, env, true);
-            for (const site of installLocalFact(localEnv, nameNode, fact, initializer)) {
+            for (const site of installLocalFact(localEnv, nameNode, fact, typeKw?.value === "any" ? null : initializer)) {
               markBinding(unprovedBindings, localEnv, site.name, isSymbol(nameNode) && !fact && sourceUnproved);
               if (payload && isSymbol(nameNode)) payloadNames.add(site.name);
               else payloadNames.delete(site.name);
@@ -4366,8 +4362,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     if (head === "let" && isArray(node.values[1]) && !env.has("let")) {
       const localEnv = copyFactEnv(env);
-      for (const { nameNode, valueNode, typeKw } of classifyLocalBindings("let", node.values[1].values)) {
-        const fact = inferExpression(valueNode, null, localEnv, true);
+      for (const binding of classifyLocalBindings("let", node.values[1].values)) {
+        const { nameNode, valueNode, typeKw } = binding;
+        const fact = binding.exact ? inferLocalExact(binding, localEnv) : inferExpression(valueNode, null, localEnv, true);
         installLocalFact(localEnv, nameNode, fact, typeKw?.value === "any" ? null : valueNode);
       }
       for (const body of node.values.slice(2, -1)) checkValueTree(body, localEnv);
@@ -4548,16 +4545,17 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
 
   function classifyLocalBindings(head, items) {
     const normalized = [...items];
-    const applied = new Map();
+    const annotations = new Map();
     for (let index = 0; index < items.length;) {
       const annotation = items[index];
-      const isApplied = annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
-        owners.get(annotation.values[0].value)?.generic;
-      if (isApplied) {
-        normalized[index] = { type: "keyword", value: "any" };
-        applied.set(items[index + 1], parseType(annotation));
+      const owner = annotation?.type === "list" && annotation.values[0]?.type === "keyword"
+        ? annotation.values[0].value : null;
+      const kind = owner === "function" ? "exact" : owners.get(owner)?.generic ? "applied" : null;
+      if (kind) {
+        normalized[index] = { type: "keyword", value: kind === "exact" ? "function" : "any" };
+        annotations.set(items[index + 1], { annotation, [kind]: parseType(annotation) });
       }
-      const typed = isApplied || annotation?.type === "keyword";
+      const typed = kind || annotation?.type === "keyword";
       index += typed ? 3 : 2;
     }
     const classified = head === "let"
@@ -4566,9 +4564,26 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (classified.type === "Bind") {
       const typed = classified.args[0]?.type === "keyword";
       return [{ nameNode: classified.args[typed ? 1 : 0], valueNode: classified.args[typed ? 2 : 1],
-        typeKw: typed ? classified.args[0] : null, applied: applied.get(classified.args[typed ? 1 : 0]) }];
+        typeKw: typed ? classified.args[0] : null, ...annotations.get(classified.args[typed ? 1 : 0]) }];
     }
-    return classified.bindings.map((binding) => ({ ...binding, applied: applied.get(binding.nameNode) }));
+    return classified.bindings.map((binding) => ({ ...binding, ...annotations.get(binding.nameNode) }));
+  }
+
+  function inferLocalExact(binding, env) {
+    checkExactFunction(binding.valueNode, binding.exact, env);
+    loweredAnnotations.set(binding.annotation, "function");
+    return binding.exact;
+  }
+
+  function checkExactFunction(initializer, expected, env) {
+    if (isSymbol(initializer) && genericFunctions.has(initializer.value) &&
+        !env.has(initializer.value) && !shadowedNames.has(initializer.value)) {
+      const facts = new Map(expected.inputs.map((type, index) => [`__type_arg_${index}`, type]));
+      const args = expected.inputs.map((_, index) => ({ type: "atom", value: `__type_arg_${index}` }));
+      instantiateCall(genericFunctions.get(initializer.value), args, expected.result, facts);
+    } else if (!sameFact(inferExpression(initializer, expected, env, true, true), expected)) {
+      parametricError("construction", "typed function bind has no matching signature");
+    }
   }
 
   function applyUnprovedBinding({ nameNode, valueNode, applied }, env) {
@@ -5315,15 +5330,15 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       for (const form of node.values.slice(1)) {
         if (isLocalBind(form, local)) {
           for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
-            const { nameNode, valueNode, applied } = binding;
-            const fact = inferExpression(valueNode, applied ?? null, local, true);
+            const { nameNode, valueNode, typeKw, applied } = binding;
+            const fact = binding.exact ? inferLocalExact(binding, local) : inferExpression(valueNode, applied ?? null, local, true);
             if (applied) {
               checkTypedBinding(fact, applied, form.values[1]);
-            } else {
+            } else if (!binding.exact) {
               checkValueTree(valueNode, local);
             }
             invalidateAfterArgument(valueNode, local, null, true);
-            installLocalFact(local, nameNode, fact, valueNode);
+            installLocalFact(local, nameNode, fact, typeKw?.value === "any" ? null : valueNode);
           }
         } else {
           checkValueTree(form, local);
@@ -5334,12 +5349,14 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     if (formName === "let" && node.values[1]?.type === "list" && !env.has("let")) {
       const local = copyFactEnv(env);
-      for (const { nameNode, valueNode } of classifyLocalBindings("let", node.values[1].values)) {
+      for (const binding of classifyLocalBindings("let", node.values[1].values)) {
+        const { nameNode, valueNode, typeKw } = binding;
         const source = valueNode?.type === "atom" &&
           (local.get(valueNode.value)?.callable ?? (!local.has(valueNode.value) && instanceFunctions.get(valueNode.value)));
-        if (!source) checkValueTree(valueNode, local);
-        const fact = source ? { callable: source } : inferExpression(valueNode, null, local, true);
-        installLocalFact(local, nameNode, fact, valueNode);
+        if (!source && !binding.exact) checkValueTree(valueNode, local);
+        const fact = binding.exact ? inferLocalExact(binding, local) :
+          source ? { callable: source } : inferExpression(valueNode, null, local, true);
+        installLocalFact(local, nameNode, fact, typeKw?.value === "any" ? null : valueNode);
       }
       for (const body of node.values.slice(2)) checkValueTree(body, local);
       return;
@@ -5376,7 +5393,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const args = formName === "func"
         ? clauses.get("args")?.[0] : node.values[1];
       if (args?.type === "list") {
-        const local = new Map([...env].map(([name, fact]) => [name, fact?.callable ? fact : null]));
+        const local = new Map([...env].map(([name, fact]) => [name, fact?.callable || fact?.inputs ? fact : null]));
         for (let index = 0; index < args.values.length; index++) {
           const type = args.values[index];
           let fact = null;
@@ -5389,7 +5406,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         }
         const bodies = formName === "func" ? parseKeywordClauses(node.values.slice(2)).get("body") ?? []
           : node.values.slice(2);
-        for (const body of bodies) checkValueTree(body, local);
+        checkValueTree({ type: "list", values: [{ type: "atom", value: "do" }, ...bodies] }, local);
         return;
       }
     }
@@ -5602,17 +5619,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const expected = parseType(annotation);
       const initializer = values[3];
       const params = expected.inputs.map((type) => ({ expected: type }));
-      if (initializer?.type === "atom" && genericFunctions.has(initializer.value) &&
-          !shadowedNames.has(initializer.value)) {
-        const facts = new Map(params.map((param, index) => [`__type_arg_${index}`, param.expected]));
-        const args = params.map((_, index) => ({ type: "atom", value: `__type_arg_${index}` }));
-        instantiateCall(genericFunctions.get(initializer.value), args, expected.result, facts);
-      } else {
-        const actual = inferExpression(initializer, expected, valueFacts, true, true);
-        if (!actual || !sameFact(actual, expected)) {
-          parametricError("construction", "typed function bind has no matching signature");
-        }
-      }
+      checkExactFunction(initializer, expected, valueFacts);
       if (!(initializer?.type === "list" && initializer.values[0]?.value === "fn") && hasOpaqueCall(initializer)) {
         clearValueFacts();
       }
@@ -5745,7 +5752,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   }
 
   function lowerCheckedAnnotations(node) {
-    if (loweredAnnotations.has(node)) return { type: "keyword", value: "any" };
+    if (loweredAnnotations.has(node)) return { type: "keyword", value: loweredAnnotations.get(node) };
     if (node?.type !== "list") return node;
     const values = node.values.map(lowerCheckedAnnotations);
     return values.some((value, index) => value !== node.values[index]) ? { ...node, values } : node;

@@ -47,6 +47,36 @@ export function walkBindings(forms, { bindings = new Set() } = {}) {
   return out;
 }
 
+// Compiler-private observation of executable surface binding annotations.
+const exactBindObservation = Symbol();
+export function hasExecutableExactFunctionBind(forms) {
+  const out = [];
+  out[exactBindObservation] = { found: false };
+  walkSequence(forms, out, new Set());
+  return out[exactBindObservation].found;
+}
+
+function bindingSlots(items, out = null, singleBind = false) {
+  const slots = [];
+  for (let index = 0; index < items.length;) {
+    const annotation = items[index];
+    const exact = annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
+      annotation.values[0].value === "function";
+    const typed = annotation?.type === "keyword" || exact ||
+      out?.[exactBindObservation] && annotation?.type === "list" && annotation.values[0]?.type === "keyword" ||
+      singleBind && items.length === 3;
+    const nameIndex = index + Number(typed);
+    const valueIndex = nameIndex + 1;
+    if (valueIndex >= items.length) break;
+    if (exact && out?.[exactBindObservation]) {
+      out[exactBindObservation].found = true;
+    }
+    slots.push({ nameIndex, valueIndex });
+    index = valueIndex + 1;
+  }
+  return slots;
+}
+
 function extendNames(inScope, names) {
   if (names.length === 0) return inScope;
   const next = new Set(inScope);
@@ -62,7 +92,8 @@ function walkSequenceReturning(forms, out, inScope) {
   let current = new Set(inScope);
   for (const form of forms) {
     walk(form, out, current);
-    current = extendNames(current, enclosingDeclarationSites(form, current).map((site) => site.name));
+    const sites = enclosingDeclarationSites(form, current);
+    current = extendNames(current, sites.map((site) => site.name));
   }
   return current;
 }
@@ -256,21 +287,13 @@ function walk(form, out, inScope) {
   );
 }
 
-function scopedLetSlots(form) {
+function scopedLetSlots(form, out = null) {
   const items = form?.values?.[1]?.type === "list" ? form.values[1].values : [];
-  const slots = [];
-  for (let index = 0; index < items.length;) {
-    const nameIndex = items[index]?.type === "keyword" ? index + 1 : index;
-    const valueIndex = nameIndex + 1;
-    if (valueIndex >= items.length) break;
-    slots.push({ nameIndex, valueIndex });
-    index = valueIndex + 1;
-  }
-  return { items, slots };
+  return { items, slots: bindingSlots(items, out) };
 }
 
 function walkScopedLet(form, out, inScope) {
-  const { items, slots } = scopedLetSlots(form);
+  const { items, slots } = scopedLetSlots(form, out);
   let scope = new Set(inScope);
   for (const { nameIndex, valueIndex } of slots) {
     walk(items[valueIndex], out, scope);
@@ -284,22 +307,10 @@ function walkScopedLet(form, out, inScope) {
 
 function walkBindOperands(args, out, inScope) {
   const current = new Set(inScope);
-  if (args.length === 2 || args.length === 3) {
-    const patternIndex = args.length === 2 ? 0 : 1;
-    walkPatternDefaults(args[patternIndex], out, current, PatternGrammar.BINDING_PATTERN);
-    walk(args[patternIndex + 1], out, current);
-    return;
-  }
-  if (args.length < 4) return;
-  for (let i = 0; i < args.length;) {
-    let patternIndex = i;
-    if (args[i]?.type === "keyword") patternIndex++;
-    const valueIndex = patternIndex + 1;
-    if (valueIndex >= args.length) return;
-    walkPatternDefaults(args[patternIndex], out, current, PatternGrammar.BINDING_PATTERN);
+  for (const { nameIndex, valueIndex } of bindingSlots(args, out, true)) {
+    walkPatternDefaults(args[nameIndex], out, current, PatternGrammar.BINDING_PATTERN);
     walk(args[valueIndex], out, current);
-    for (const site of patternNames(args[patternIndex], "bind", PatternGrammar.BINDING_PATTERN)) current.add(site.name);
-    i = valueIndex + 1;
+    for (const site of patternNames(args[nameIndex], "bind", PatternGrammar.BINDING_PATTERN)) current.add(site.name);
   }
 }
 
@@ -622,23 +633,8 @@ export function bindingsIntroduced(form) {
 /** (bind name value) / (bind :type name value) / grouped bind pairs. */
 function bindNames(args) {
   const out = [];
-  if (args.length === 2) return patternNames(args[0], "bind", PatternGrammar.BINDING_PATTERN);
-  if (args.length === 3) return patternNames(args[1], "bind", PatternGrammar.BINDING_PATTERN);
-  if (args.length < 4) return [];
-
-  let i = 0;
-  while (i < args.length) {
-    let slot;
-    if (args[i]?.type === "keyword") {
-      if (i + 2 >= args.length) return out;
-      slot = args[i + 1];
-      i += 3;
-    } else {
-      if (i + 1 >= args.length) return out;
-      slot = args[i];
-      i += 2;
-    }
-    out.push(...patternNames(slot, "bind", PatternGrammar.BINDING_PATTERN));
+  for (const { nameIndex } of bindingSlots(args, null, true)) {
+    out.push(...patternNames(args[nameIndex], "bind", PatternGrammar.BINDING_PATTERN));
   }
   return out;
 }
