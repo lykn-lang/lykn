@@ -792,6 +792,94 @@ impl Checker<'_> {
         self.invalidated_nested_paths = flow.invalidations;
     }
 
+    /// Restore only lexical names hidden at a do boundary.
+    /// Keep invalidations from the executed body and never revive mutable
+    /// evidence across an opaque call.
+    fn restore_lexical_shadow(&mut self, name: &str, before: &FlowFacts) {
+        fn restore_map<T: Clone>(
+            current: &mut std::collections::HashMap<String, T>,
+            previous: &std::collections::HashMap<String, T>,
+            name: &str,
+        ) {
+            current.remove(name);
+            if let Some(value) = previous.get(name) {
+                current.insert(name.to_owned(), value.clone());
+            }
+        }
+        fn restore_set(
+            current: &mut std::collections::HashSet<String>,
+            previous: &std::collections::HashSet<String>,
+            name: &str,
+        ) {
+            current.remove(name);
+            if previous.contains(name) {
+                current.insert(name.to_owned());
+            }
+        }
+        restore_map(&mut self.facts, &before.facts, name);
+        restore_set(
+            &mut self.finite_number_bindings,
+            &before.finite_number_bindings,
+            name,
+        );
+        restore_set(&mut self.helper_results, &before.helper_results, name);
+        restore_set(&mut self.unproved_formals, &before.unproved, name);
+        restore_set(&mut self.trusted_formal_names, &before.trusted, name);
+        restore_set(&mut self.selected_arm_bindings, &before.selected, name);
+        restore_set(&mut self.stale_selected_arm_bindings, &before.stale, name);
+        restore_map(&mut self.nested_binding_sources, &before.sources, name);
+    }
+
+    fn do_binding_scope(&self, values: &[SExpr]) -> Option<(FlowFacts, Vec<String>, bool)> {
+        let mut shadows = Vec::new();
+        for child in values.iter().skip(1) {
+            let patterns = match crate::classifier::classify_nested_statement(child) {
+                Some(SurfaceForm::Bind { name, .. }) => vec![name],
+                Some(SurfaceForm::BindGroup { bindings, .. }) => {
+                    bindings.into_iter().map(|binding| binding.name).collect()
+                }
+                _ => continue,
+            };
+            for pattern in patterns {
+                shadows.extend(
+                    crate::binding::binding_names_in_pattern(
+                        &pattern,
+                        crate::binding::BindingKind::Bind,
+                    )
+                    .into_iter()
+                    .map(|site| site.name),
+                );
+            }
+        }
+        if shadows.is_empty() {
+            return None;
+        }
+        let effectful = values
+            .iter()
+            .skip(1)
+            .any(|child| self.has_opaque_call(child));
+        Some((self.flow_facts(), shadows, effectful))
+    }
+
+    fn restore_do_binding_scope(&mut self, scope: Option<(FlowFacts, Vec<String>, bool)>) {
+        if let Some((mut before, shadows, effectful)) = scope {
+            if effectful {
+                // Apply the same invalidation rules to the hidden outer values.
+                // Keep paths invalidated in either the outer or executed scope.
+                let after = self.flow_facts();
+                self.restore_flow_facts(before);
+                self.clear_invalidated_facts();
+                before = self.flow_facts();
+                let invalidations = std::mem::take(&mut before.invalidations);
+                self.restore_flow_facts(after);
+                self.invalidated_nested_paths.extend(invalidations);
+            }
+            for name in shadows {
+                self.restore_lexical_shadow(&name, &before);
+            }
+        }
+    }
+
     fn checking_callable_flow(&self) -> bool {
         self.inferring_callable_argument || self.current_generic.is_some()
     }
@@ -1527,6 +1615,7 @@ impl Checker<'_> {
                     let incoming = checker.facts.clone();
                     let helper_results = checker.helper_results.clone();
                     let unproved = checker.unproved_formals.clone();
+                    let trusted = checker.trusted_formal_names.clone();
                     for child in &values[1..] {
                         visit(checker, child);
                         if checker.imported_names.is_empty()
@@ -1542,6 +1631,7 @@ impl Checker<'_> {
                     checker.facts = incoming;
                     checker.helper_results = helper_results;
                     checker.unproved_formals = unproved;
+                    checker.trusted_formal_names = trusted;
                     return;
                 }
                 if let Some(SurfaceForm::Let { bindings, body, .. }) =
@@ -1550,6 +1640,7 @@ impl Checker<'_> {
                     let incoming = checker.facts.clone();
                     let helper_results = checker.helper_results.clone();
                     let unproved = checker.unproved_formals.clone();
+                    let trusted = checker.trusted_formal_names.clone();
                     for binding in bindings {
                         visit(checker, &binding.value);
                         if let Some(name) = binding.name.as_atom() {
@@ -1565,6 +1656,7 @@ impl Checker<'_> {
                     checker.facts = incoming;
                     checker.helper_results = helper_results;
                     checker.unproved_formals = unproved;
+                    checker.trusted_formal_names = trusted;
                     return;
                 }
                 if let Some(SurfaceForm::Match {
@@ -1635,23 +1727,9 @@ impl Checker<'_> {
     /// Inspect explicit exits in evaluation order, then restore the incoming
     /// facts for the normal-result pass. The two passes describe one execution.
     fn check_explicit_returns_without_effects(&mut self, expression: &SExpr, expected: &TypeTerm) {
-        let facts = self.facts.clone();
-        let finite_number_bindings = self.finite_number_bindings.clone();
-        let helper_results = self.helper_results.clone();
-        let unproved = self.unproved_formals.clone();
-        let selected = self.selected_arm_bindings.clone();
-        let stale = self.stale_selected_arm_bindings.clone();
-        let sources = self.nested_binding_sources.clone();
-        let invalidations = self.invalidated_nested_paths.clone();
+        let incoming = self.flow_facts();
         self.check_explicit_returns_ordered(expression, expected);
-        self.facts = facts;
-        self.finite_number_bindings = finite_number_bindings;
-        self.helper_results = helper_results;
-        self.unproved_formals = unproved;
-        self.selected_arm_bindings = selected;
-        self.stale_selected_arm_bindings = stale;
-        self.nested_binding_sources = sources;
-        self.invalidated_nested_paths = invalidations;
+        self.restore_flow_facts(incoming);
     }
 
     fn check_explicit_returns_ordered(&mut self, expression: &SExpr, expected: &TypeTerm) {
@@ -1731,10 +1809,14 @@ impl Checker<'_> {
                     }
                 }
                 if values.first().and_then(SExpr::as_form_head) == Some("do") {
+                    let scope = self.do_binding_scope(values);
                     for child in values.iter().skip(1) {
-                        if crate::classifier::classify_nested_statement(child)
-                            .is_some_and(|form| matches!(form, SurfaceForm::Bind { .. }))
-                        {
+                        if crate::classifier::classify_nested_statement(child).is_some_and(|form| {
+                            matches!(
+                                form,
+                                SurfaceForm::Bind { .. } | SurfaceForm::BindGroup { .. }
+                            )
+                        }) {
                             self.check_expr(child, None);
                         }
                         self.check_explicit_returns_ordered(child, expected);
@@ -1742,6 +1824,31 @@ impl Checker<'_> {
                             self.clear_invalidated_facts_after(child);
                         }
                     }
+                    self.restore_do_binding_scope(scope);
+                    return;
+                }
+                if let Some(SurfaceForm::Let { bindings, body, .. }) =
+                    crate::classifier::classify_nested_statement(expression)
+                {
+                    let incoming = self.flow_facts();
+                    let mut effectful = false;
+                    for binding in bindings {
+                        self.check_explicit_returns_ordered(&binding.value, expected);
+                        self.check_initializer(
+                            &binding.name,
+                            &binding.value,
+                            binding.type_ann.as_ref(),
+                        );
+                        effectful |= self.has_opaque_call(&binding.value);
+                    }
+                    for child in body {
+                        self.check_explicit_returns_ordered(&child, expected);
+                        if self.has_opaque_call(&child) {
+                            self.clear_invalidated_facts_after(&child);
+                            effectful = true;
+                        }
+                    }
+                    self.restore_let_scope(incoming, effectful);
                     return;
                 }
                 for child in values {
@@ -1969,7 +2076,28 @@ impl Checker<'_> {
         }
         let name = match name.as_atom().filter(|name| *name != "_") {
             Some(name) => name.to_string(),
-            None => return,
+            None => {
+                if self.has_opaque_call(value) && !self.is_effect_free_guarded_reconstruction(value)
+                {
+                    self.clear_invalidated_facts_after(value);
+                }
+                // The initializer was checked in the incoming scope. A pattern
+                // shadows each actual site, but proves no component type here.
+                for site in crate::binding::binding_names_in_pattern(
+                    name,
+                    crate::binding::BindingKind::Bind,
+                ) {
+                    self.facts.remove(&site.name);
+                    self.finite_number_bindings.remove(&site.name);
+                    self.helper_results.remove(&site.name);
+                    self.unproved_formals.remove(&site.name);
+                    self.trusted_formal_names.remove(&site.name);
+                    self.selected_arm_bindings.remove(&site.name);
+                    self.stale_selected_arm_bindings.remove(&site.name);
+                    self.nested_binding_sources.remove(&site.name);
+                }
+                return;
+            }
         };
         self.finite_number_bindings.remove(&name);
         self.helper_results.remove(&name);
@@ -2027,14 +2155,20 @@ impl Checker<'_> {
         }
     }
 
+    fn restore_let_scope(&mut self, incoming: FlowFacts, effectful: bool) {
+        // Restore lexical evidence while keeping invalidations from execution.
+        let invalidations = std::mem::take(&mut self.invalidated_nested_paths);
+        self.restore_flow_facts(incoming);
+        self.invalidated_nested_paths = invalidations;
+        if effectful {
+            self.clear_invalidated_facts();
+            self.selected_arm_bindings.clear();
+            self.stale_selected_arm_bindings.clear();
+        }
+    }
+
     fn infer_let(&mut self, bindings: &[crate::ast::surface::BindBinding], body: &[SExpr]) {
-        let facts = self.facts.clone();
-        let finite_number_bindings = self.finite_number_bindings.clone();
-        let helper_results = self.helper_results.clone();
-        let selected = self.selected_arm_bindings.clone();
-        let stale = self.stale_selected_arm_bindings.clone();
-        let sources = self.nested_binding_sources.clone();
-        let unproved = self.unproved_formals.clone();
+        let incoming = self.flow_facts();
         let mut effectful = false;
         for binding in bindings {
             self.check_initializer(&binding.name, &binding.value, binding.type_ann.as_ref());
@@ -2047,18 +2181,7 @@ impl Checker<'_> {
                 effectful = true;
             }
         }
-        self.facts = facts;
-        self.finite_number_bindings = finite_number_bindings;
-        self.helper_results = helper_results;
-        self.selected_arm_bindings = selected;
-        self.stale_selected_arm_bindings = stale;
-        self.nested_binding_sources = sources;
-        self.unproved_formals = unproved;
-        if effectful {
-            self.clear_invalidated_facts();
-            self.selected_arm_bindings.clear();
-            self.stale_selected_arm_bindings.clear();
-        }
+        self.restore_let_scope(incoming, effectful);
     }
 
     fn remember_nested_initializer_sources(
@@ -2263,6 +2386,7 @@ impl Checker<'_> {
         let mut incoming = self.facts.clone();
         let mut incoming_finite = self.finite_number_bindings.clone();
         let helper_results = self.helper_results.clone();
+        let trusted = self.trusted_formal_names.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
         let sources = self.nested_binding_sources.clone();
@@ -2271,6 +2395,7 @@ impl Checker<'_> {
             self.facts = incoming.clone();
             self.finite_number_bindings = incoming_finite.clone();
             self.helper_results = helper_results.clone();
+            self.trusted_formal_names = trusted.clone();
             self.selected_arm_bindings = selected.clone();
             self.stale_selected_arm_bindings = stale.clone();
             self.nested_binding_sources = sources.clone();
@@ -2280,6 +2405,7 @@ impl Checker<'_> {
                 self.facts.remove(&name);
                 self.finite_number_bindings.remove(&name);
                 self.helper_results.remove(&name);
+                self.trusted_formal_names.remove(&name);
                 self.selected_arm_bindings.remove(&name);
                 self.stale_selected_arm_bindings.remove(&name);
                 self.nested_binding_sources.remove(&name);
@@ -2304,6 +2430,7 @@ impl Checker<'_> {
         self.facts = incoming;
         self.finite_number_bindings = incoming_finite;
         self.helper_results = helper_results;
+        self.trusted_formal_names = trusted;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
         self.nested_binding_sources = sources;
@@ -2318,12 +2445,14 @@ impl Checker<'_> {
         let facts = self.facts.clone();
         let finite_number_bindings = self.finite_number_bindings.clone();
         let helper_results = self.helper_results.clone();
+        let trusted = self.trusted_formal_names.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
         for clause in clauses {
             self.facts = facts.clone();
             self.finite_number_bindings = finite_number_bindings.clone();
             self.helper_results = helper_results.clone();
+            self.trusted_formal_names = trusted.clone();
             self.selected_arm_bindings = selected.clone();
             self.stale_selected_arm_bindings = stale.clone();
             let mut names = Vec::new();
@@ -2332,6 +2461,7 @@ impl Checker<'_> {
                 self.facts.remove(&name);
                 self.finite_number_bindings.remove(&name);
                 self.helper_results.remove(&name);
+                self.trusted_formal_names.remove(&name);
                 self.selected_arm_bindings.insert(name.clone());
                 self.helper_results.insert(name.clone());
                 self.stale_selected_arm_bindings.insert(name);
@@ -2346,6 +2476,7 @@ impl Checker<'_> {
         self.facts = facts;
         self.finite_number_bindings = finite_number_bindings;
         self.helper_results = helper_results;
+        self.trusted_formal_names = trusted;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
     }
@@ -2624,6 +2755,7 @@ impl Checker<'_> {
         let mut saved_facts = self.facts.clone();
         let mut saved_finite_number_bindings = self.finite_number_bindings.clone();
         let saved_helper_results = self.helper_results.clone();
+        let saved_trusted = self.trusted_formal_names.clone();
         let saved_selected_arm_bindings = self.selected_arm_bindings.clone();
         let saved_stale_selected_arm_bindings = self.stale_selected_arm_bindings.clone();
         let saved_nested_binding_sources = self.nested_binding_sources.clone();
@@ -2654,6 +2786,7 @@ impl Checker<'_> {
                 self.facts = saved_facts.clone();
                 self.finite_number_bindings = saved_finite_number_bindings.clone();
                 self.helper_results = saved_helper_results.clone();
+                self.trusted_formal_names = saved_trusted.clone();
                 self.selected_arm_bindings = saved_selected_arm_bindings.clone();
                 self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
                 self.nested_binding_sources = saved_nested_binding_sources.clone();
@@ -2683,6 +2816,7 @@ impl Checker<'_> {
             self.facts = saved_facts.clone();
             self.finite_number_bindings = saved_finite_number_bindings.clone();
             self.helper_results = saved_helper_results.clone();
+            self.trusted_formal_names = saved_trusted.clone();
             self.selected_arm_bindings = saved_selected_arm_bindings.clone();
             self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
             self.nested_binding_sources = saved_nested_binding_sources.clone();
@@ -2695,6 +2829,7 @@ impl Checker<'_> {
             for name in names {
                 self.facts.remove(&name);
                 self.helper_results.remove(&name);
+                self.trusted_formal_names.remove(&name);
                 self.selected_arm_bindings.remove(&name);
                 self.stale_selected_arm_bindings.remove(&name);
                 self.nested_binding_sources.remove(&name);
@@ -2793,6 +2928,7 @@ impl Checker<'_> {
         self.facts = saved_facts;
         self.finite_number_bindings = saved_finite_number_bindings;
         self.helper_results = saved_helper_results;
+        self.trusted_formal_names = saved_trusted;
         self.selected_arm_bindings = saved_selected_arm_bindings;
         self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings;
         self.nested_binding_sources = saved_nested_binding_sources;
@@ -3951,15 +4087,18 @@ impl Checker<'_> {
             Some("cond") => self.infer_cond(values, expected, expr.span()),
             Some("match") => None,
             Some("do") => {
+                let scope = self.do_binding_scope(values);
                 for expression in values.iter().skip(1).take(values.len().saturating_sub(2)) {
                     self.check_expr(expression, None);
                     if self.has_opaque_call(expression) {
                         self.clear_invalidated_facts_after(expression);
                     }
                 }
-                values
+                let result = values
                     .last()
-                    .and_then(|result| self.infer_expr(result, expected))
+                    .and_then(|result| self.infer_expr(result, expected));
+                self.restore_do_binding_scope(scope);
+                result
             }
             Some("throw" | "return") => None,
             _ => {
@@ -7844,6 +7983,218 @@ mod tests {
             failure
                 .to_string()
                 .contains("cannot establish the payload type")
+        );
+    }
+
+    #[test]
+    fn test_ordered_return_rejects_grouped_pattern_shadow() {
+        for body in [
+            "(do (bind k 3 (array by) (array \"tea\")) (return (+ n by)))",
+            "(let ((array by) (array \"tea\")) (return (+ n by)))",
+        ] {
+            let source = format!(
+                "(bind by 2) (bind (:function (:number) :number) step (fn (:number n) {body}))"
+            );
+            let failure =
+                analyze_mutable(&source).expect_err("pattern shadow cannot prove numeric return");
+            assert!(
+                failure
+                    .to_string()
+                    .contains("checked construction evidence"),
+                "{body}: {failure}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_ordered_return_restores_outer_group_siblings() {
+        for inner in ["(bind (array k) (array 3) by VALUE)", "(bind k 3 by VALUE)"] {
+            let positive = inner.replace("VALUE", "\"tea\"");
+            let source = format!(
+                "(bind by 2) (bind (:function (:number) :number) step \
+                 (fn (:number n) (do (do {positive} by) (return (+ n by)))))"
+            );
+            analyze_mutable(&source).unwrap_or_else(|failure| panic!("{source}: {failure}"));
+
+            let negative = inner.replace("VALUE", "2");
+            let source = format!(
+                "(bind by \"tea\") (bind (:function (:number) :number) step \
+                 (fn (:number n) (do (do {negative} by) (return (+ n by)))))"
+            );
+            let failure = analyze_mutable(&source).expect_err("the outer binding is not numeric");
+            assert!(
+                failure
+                    .to_string()
+                    .contains("checked construction evidence"),
+                "{failure}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_frozen_shadow_scope_does_not_restore_mutable_child() {
+        let prelude = r#"
+            (type (Option T) (Some :T value) None)
+            (type (Crate T) (Packed (:Option :T) child :T count))
+            (func change-child :args (:any child) :returns :boolean :body
+              (Reflect:set child "value" "changed") false)
+            (func read-number :args (:number n) :returns :number :body n)
+            (bind (:Option :number) original (Option:Some 7))
+            (bind (:Crate :number) outer (Crate:Packed original 11))
+        "#;
+        let child = format!(
+            "{prelude} (console:log (do (do (bind (array outer) (array \"tea\")) (change-child original)) \
+            (match outer ((Crate:Packed (Option:Some later) _) (read-number later)) (_ 0))))"
+        );
+        let failure = analyze_with_frozen_owner(&child, "Crate")
+            .expect_err("a frozen outer cannot restore a mutated child");
+        assert!(
+            failure
+                .to_string()
+                .contains("selected match value has no checked evidence"),
+            "{failure}"
+        );
+        for tail in [
+            "(console:log (do (do (bind (array outer) (array \"tea\")) (change-child original)) \
+             (match outer ((Crate:Packed _ later) (read-number later)) (_ 0))))",
+            "(console:log (do (do (bind (array outer) (array \"tea\")) outer) \
+             (match outer ((Crate:Packed (Option:Some later) _) (read-number later)) (_ 0))))",
+        ] {
+            let source = format!("{prelude} {tail}");
+            analyze_with_frozen_owner(&source, "Crate")
+                .unwrap_or_else(|failure| panic!("{tail}: {failure}"));
+        }
+    }
+
+    #[test]
+    fn test_frozen_formal_survives_shadow_and_opaque_effect() {
+        let prelude = "(type (Parcel T) (Wrap :T item))\n\
+            (func (apply A B) :args (:A start (:function (:A) :B) callback)\n\
+              :returns :B :body (callback start))\n\
+            (bind (:Parcel :number) packet (Parcel:Wrap 8))\n";
+        for body in [
+            "(do (do (bind (array current) (array \"tea\")) (console:log \"effect\")) (match current ((Parcel:Wrap n) n)))",
+            "(do (do (bind (array current) (array \"tea\")) (console:log \"effect\")) (return (match current ((Parcel:Wrap n) n))))",
+            "(do (let ((array current) (array \"tea\")) (console:log \"effect\")) (match current ((Parcel:Wrap n) n)))",
+            "(do (do (bind (array other) (array \"tea\")) (console:log \"effect\")) (match current ((Parcel:Wrap n) n)))",
+        ] {
+            let source = format!(
+                "{prelude} (bind :number answer (apply packet (fn ((:Parcel :number) current) {body})))"
+            );
+            analyze_with_frozen_owner(&source, "Parcel")
+                .unwrap_or_else(|failure| panic!("{body}: {failure}"));
+        }
+    }
+
+    #[test]
+    fn test_mutable_formal_trust_restored_after_pattern_scopes() {
+        let prelude = "(type (Parcel T) (Wrap :T item))\n\
+            (func (apply A B) :args (:A start (:function (:A) :B) callback)\n\
+              :returns :B :body (callback start))\n\
+            (bind (:Parcel :number) packet (Parcel:Wrap 8))\n";
+        for body in [
+            "(do (do (bind (array current) (array \"tea\")) current) (match current ((Parcel:Wrap n) n)))",
+            "(do (let ((object (alias :value current)) (obj :value \"tea\")) current) (match current ((Parcel:Wrap n) n)))",
+            "(do (do (bind (array current) (array \"tea\")) current) (return (match current ((Parcel:Wrap n) n))))",
+            "(do (do (bind (array other) (array \"tea\")) other) (match current ((Parcel:Wrap n) n)))",
+        ] {
+            let source = format!(
+                "{prelude} (bind :number answer (apply packet (fn ((:Parcel :number) current) {body})))"
+            );
+            analyze_mutable(&source).unwrap_or_else(|failure| panic!("{body}: {failure}"));
+        }
+    }
+
+    #[test]
+    fn test_pattern_scope_does_not_restore_mutated_formal_payload() {
+        let prelude = "(type (Parcel T) (Wrap :T item))\n\
+            (func (apply A B) :args (:A start (:function (:A) :B) callback)\n\
+              :returns :B :body (callback start))\n\
+            (func mutate :args (:any value) :returns :boolean :body\n\
+              (Reflect:set value \"item\" \"tea\") false)\n\
+            (bind (:Parcel :number) packet (Parcel:Wrap 8))\n";
+        for scope in [
+            "(do (bind (array current) (array \"tea\")) (mutate packet))",
+            "(let ((object (alias :value current)) (obj :value \"tea\")) (mutate packet))",
+            "(do (bind _ (mutate packet)) 0)",
+        ] {
+            let source = format!(
+                "{prelude} (bind :number answer (apply packet (fn ((:Parcel :number) current) \
+                 (do {scope} (match current ((Parcel:Wrap n) n))))))"
+            );
+            let failure =
+                analyze_mutable(&source).expect_err("opaque mutation invalidates payload proof");
+            assert!(
+                failure
+                    .to_string()
+                    .contains("checked construction evidence")
+                    || failure.to_string().contains("unproved generic subject"),
+                "{scope}: {failure}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_callback_pattern_bindings_shadow_finite_captures() {
+        for binding in [
+            "(bind (array by) (array \"tea\"))",
+            "(bind (object (alias :value by)) (obj :value \"tea\"))",
+            "(bind (object (alias :items (array by))) (obj :items (array \"tea\")))",
+            "(bind (array _ (rest by)) (array 2 \"tea\"))",
+            "(bind (array by) (array \"tea\") k 3)",
+            "(bind k 3 (array by) (array \"tea\"))",
+        ] {
+            let source = format!(
+                "(bind by 2) (bind (:function (:number) :number) step \
+                 (fn (:number n) (do {binding} (+ n by))))"
+            );
+            let failure = analyze(&source).expect_err(&source).to_string();
+            assert!(
+                failure.contains("no checked construction evidence"),
+                "{source}: {failure}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_callback_pattern_bindings_preserve_outer_and_incoming_facts() {
+        for body in [
+            "(do (bind (array _ other) (array \"tea\" 3)) (+ n by))",
+            "(do (bind (object (alias :by other)) (obj :by \"tea\")) (+ n by))",
+            "(do (bind (array by) (array by)) n)",
+            "(do (do (bind (array by) (array \"tea\")) by) (+ n by))",
+            "(do (do (bind (array by) (array \"tea\")) (console:log \"effect\")) (+ n by))",
+        ] {
+            let source = format!(
+                "(bind by 2) (bind (:function (:number) :number) step (fn (:number n) {body}))"
+            );
+            analyze(&source).unwrap_or_else(|failure| panic!("{source}: {failure}"));
+        }
+    }
+
+    #[test]
+    fn test_pattern_shadow_does_not_revive_mutated_selected_payload() {
+        let source = r#"
+            (type (Option T) (Some :T value) None)
+            (type (Crate T) (Packed (:Option :T) child))
+            (func mutate :args (:any child) :returns :boolean :body
+              (Reflect:set child "value" "changed") false)
+            (func read-child :args ((:Option :number) item) :returns :number :body
+              (match item ((Option:Some value) value) (Option:None 0)))
+            (bind (:Option :number) original (Option:Some 7))
+            (bind (:Crate :number) outer (Crate:Packed original))
+            (console:log (match outer
+              ((Crate:Packed child)
+                (do (do (bind (array child) (array "tea")) (mutate original))
+                    (read-child child)))
+              (_ 0)))
+        "#;
+        let failure = analyze(source).expect_err("the selected child was mutated");
+        assert!(
+            failure
+                .to_string()
+                .contains("checked construction evidence"),
+            "{failure}"
         );
     }
 
