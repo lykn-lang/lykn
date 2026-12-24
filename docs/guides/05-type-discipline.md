@@ -258,6 +258,13 @@ can invalidate earlier payload evidence. See
 variants. A direct `:any` parameter also accepts values outside that
 type, so its source match needs an unguarded fallback.
 
+For generic constructor patterns, first ask what proves the subject's
+family. A checked helper can supply that evidence. A matching JSON tag
+or a foreign return declaration cannot. When the family is unknown,
+include an unguarded catch-all even if you list every variant. See
+`examples/surface/open-receipt.lykn`. Check the payload separately
+before passing it to a typed consumer.
+
 ```lykn
 (import "@lykn/consl" consl)
 (type Shape
@@ -875,6 +882,8 @@ variants and values outside them are handled.
 **Summary**: A fresh, proved local ADT match checks its declared cases.
 A match that directly targets a simple `:any` formal can receive values
 outside its listed constructors, so provide an unguarded source fallback.
+The same requirement applies when matching an unproved subject against
+generic constructors (ID-04). A guarded wildcard can still fall through.
 
 ---
 

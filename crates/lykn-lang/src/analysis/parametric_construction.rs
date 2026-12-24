@@ -20,6 +20,9 @@ use super::{
     type_names::BuiltinDtsType,
 };
 
+const UNPROVED_GENERIC_FALLBACK: &str =
+    "non-exhaustive match: an unproved generic subject requires an unguarded fallback";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum TypeTerm {
     Builtin(BuiltinDtsType),
@@ -111,7 +114,15 @@ pub(super) fn check(
                     );
                 }
             }
-            SurfaceForm::Let { bindings, body, .. } if !checker.imported_names.is_empty() => {
+            SurfaceForm::Let { bindings, body, .. }
+                if !checker.imported_names.is_empty()
+                    || bindings
+                        .iter()
+                        .any(|binding| checker.contains_generic_match(&binding.value))
+                    || body
+                        .iter()
+                        .any(|expression| checker.contains_generic_match(expression)) =>
+            {
                 checker.infer_let(bindings, body);
             }
             SurfaceForm::Let { .. } => {
@@ -148,7 +159,7 @@ pub(super) fn check(
                 span,
             } => {
                 checker.infer_match(target, clauses, *span, None);
-                checker.facts.clear();
+                checker.clear_invalidated_facts();
             }
             SurfaceForm::ThreadFirst { initial, steps, .. }
             | SurfaceForm::ThreadLast { initial, steps, .. } => {
@@ -1550,9 +1561,10 @@ impl Checker<'_> {
                     clauses,
                     span,
                 }) = crate::classifier::classify_nested_statement(expr)
-                    && target
-                        .as_atom()
-                        .is_some_and(|name| checker.helper_results.contains(name))
+                    && (checker.has_generic_pattern(&clauses)
+                        || target
+                            .as_atom()
+                            .is_some_and(|name| checker.helper_results.contains(name)))
                 {
                     checker.infer_match(&target, &clauses, span, None);
                     return;
@@ -1738,7 +1750,7 @@ impl Checker<'_> {
             .is_some();
         self.runtime_assertion_matches
             .retain(|span| *span != expression.span());
-        if actual.is_none() && !runtime_asserted_match && self.diagnostics.len() == diagnostic_count
+        if actual.is_none() && !runtime_asserted_match && self.only_fallback_since(diagnostic_count)
         {
             self.diagnostics.push(diagnostic(
                 format!(
@@ -1917,7 +1929,7 @@ impl Checker<'_> {
             self.infer_expr(value, expected.as_ref())
         };
         self.expected_origin = previous_origin;
-        if self.diagnostics.len() == diagnostic_count
+        if self.only_fallback_since(diagnostic_count)
             && let (Some(expected), None) = (expected.as_ref(), actual.as_ref())
             && (is_parametric_term(expected) || self.contains_observed_qualified_match(value))
         {
@@ -2298,6 +2310,77 @@ impl Checker<'_> {
         self.stale_selected_arm_bindings = stale;
     }
 
+    fn has_generic_pattern(&self, clauses: &[MatchClause]) -> bool {
+        clauses.iter().any(|clause| {
+            let Pattern::QualifiedConstructor {
+                occurrence: Some(occurrence),
+                ..
+            } = &clause.pattern
+            else {
+                return false;
+            };
+            self.lexical_owners
+                .qualified_pattern_case(*occurrence)
+                .is_some_and(|case| self.generic_owner_for(&case.owner).is_some())
+        })
+    }
+
+    fn only_fallback_since(&self, count: usize) -> bool {
+        self.diagnostics[count..]
+            .iter()
+            .all(|diagnostic| diagnostic.message == UNPROVED_GENERIC_FALLBACK)
+    }
+
+    fn contains_generic_match(&self, expression: &SExpr) -> bool {
+        if let Some(SurfaceForm::Match { clauses, .. }) =
+            crate::classifier::classify_nested_statement(expression)
+            && self.has_generic_pattern(&clauses)
+        {
+            return true;
+        }
+        match expression {
+            SExpr::List { values, .. } => {
+                if matches!(
+                    values.first().and_then(SExpr::as_form_head),
+                    Some("quote" | "quasiquote" | "syntax-quote")
+                ) {
+                    return false;
+                }
+                values
+                    .iter()
+                    .any(|value| self.contains_generic_match(value))
+            }
+            SExpr::Cons { car, cdr, .. } => {
+                self.contains_generic_match(car) || self.contains_generic_match(cdr)
+            }
+            _ => false,
+        }
+    }
+
+    /// Generic patterns identify the policy to check, never the subject's
+    /// owner. The caller must first consult the independent owner proof.
+    fn require_unproved_generic_fallback(
+        &mut self,
+        clauses: &[MatchClause],
+        span: Span,
+        explicit_any: bool,
+    ) {
+        let has_fallback = clauses.iter().any(|clause| {
+            clause.guard.is_none()
+                && matches!(
+                    clause.pattern,
+                    Pattern::Wildcard(_) | Pattern::Binding { .. }
+                )
+        });
+        if self.has_generic_pattern(clauses) && !has_fallback && !explicit_any {
+            self.diagnostics.push(diagnostic(
+                UNPROVED_GENERIC_FALLBACK.into(),
+                span,
+                Some("add an unguarded wildcard `_` or binding clause".into()),
+            ));
+        }
+    }
+
     fn infer_match(
         &mut self,
         target: &SExpr,
@@ -2312,11 +2395,15 @@ impl Checker<'_> {
                 _ => None,
             })
             .collect::<Vec<_>>();
-        let observed = self.observations.iter().find(|observation| {
+        let matching_observation = self.observations.iter().find(|observation| {
             occurrence_ids.iter().any(Option::is_some)
                 && observation.pattern_occurrences == occurrence_ids
-                && matches!(observation.proof, SubjectProof::Proven { .. })
         });
+        // The explicit :any formal already has its own source diagnostic.
+        let explicit_any = matching_observation
+            .is_some_and(|observation| observation.explicit_any_diagnostic.is_some());
+        let observed = matching_observation
+            .filter(|observation| matches!(observation.proof, SubjectProof::Proven { .. }));
         // Matching can use the frozen outer identity even when a referenced
         // child is stale. Projection below checks each selected field.
         let subject_term = if self.binding_has_stale_referents(target) {
@@ -2348,6 +2435,11 @@ impl Checker<'_> {
             &subject_term,
             Some(TypeTerm::Application { .. } | TypeTerm::Nominal(_))
         ) {
+            // Owner membership can survive loss of payload evidence. In that
+            // case the independent observation already checks coverage.
+            if observed.is_none() {
+                self.require_unproved_generic_fallback(clauses, span, explicit_any);
+            }
             if target
                 .as_atom()
                 .is_some_and(|name| self.helper_results.contains(name))
@@ -2437,6 +2529,7 @@ impl Checker<'_> {
             .or(applied_observation.as_ref())
             .or(formal_observation.as_ref());
         let Some(observation) = observation else {
+            self.require_unproved_generic_fallback(clauses, span, explicit_any);
             self.check_unproved_match_arms(clauses);
             return None;
         };
@@ -5677,6 +5770,75 @@ mod tests {
         super::super::analyze_strict_source(forms)
     }
 
+    #[test]
+    fn open_generic_matches_require_an_unguarded_fallback() {
+        let prelude = r#"
+          (import "./foreign.js" (issue))
+          (type (Receipt T) (Issued :T value) Pending)
+          (bind value (issue true "foreign"))
+          (bind alias value)
+          (bind copied (obj :tag "Issued" :value "foreign"))
+        "#;
+        for subject in ["(issue true \"foreign\")", "value", "alias", "copied"] {
+            for clauses in [
+                "((Receipt:Issued text) text)",
+                "((Receipt:Issued text) text) (Receipt:Pending \"pending\")",
+                "((Receipt:Issued text) text) (Receipt:Pending \"pending\") (_ :when false \"fallback\")",
+            ] {
+                let source = format!("{prelude} (console:log (match {subject} {clauses}))");
+                let failure = analyze(&source).expect_err(&source);
+                assert!(
+                    failure
+                        .to_string()
+                        .contains("unproved generic subject requires an unguarded fallback"),
+                    "{source}: {failure}"
+                );
+            }
+            for fallback in ["(_ \"fallback\")", "(remaining \"fallback\")"] {
+                let source = format!(
+                    "{prelude} (console:log (match {subject} ((Receipt:Issued text) text) (Receipt:Pending \"pending\") {fallback}))"
+                );
+                analyze(&source).unwrap_or_else(|failure| panic!("{source}: {failure}"));
+            }
+        }
+        let shadow = format!(
+            "{prelude} (let (issue (fn (:boolean ready :string text) text)) (match (issue true \"x\") ((Receipt:Issued text) text) (Receipt:Pending \"pending\")))"
+        );
+        let failure = analyze(&shadow).expect_err("shadowed helper has no owner proof");
+        assert!(
+            failure.to_string().contains("unguarded fallback"),
+            "{failure}"
+        );
+
+        for expression in [
+            "(console:log (match (JSON:parse \"{}\") ((Receipt:Issued _) \"issued\") (Receipt:Pending \"pending\")))",
+            "(let (response (JSON:parse \"{}\")) (console:log (match response ((Receipt:Issued _) \"issued\") (Receipt:Pending \"pending\"))))",
+            "(func read :args (:any response) :body (console:log (match response ((Receipt:Issued _) \"issued\") (Receipt:Pending \"pending\"))))",
+        ] {
+            let source = format!("(type (Receipt T) (Issued :T value) Pending) {expression}");
+            let failure = analyze(&source).expect_err(&source);
+            assert!(
+                failure.to_string().contains("unguarded fallback"),
+                "{source}: {failure}"
+            );
+        }
+
+        let explicit_any = analyze(
+            r#"
+          (type (Receipt T) (Issued :T value) Pending)
+          (func read :args (:any value) :body
+            (match value ((Receipt:Issued text) text) (Receipt:Pending "pending")))
+        "#,
+        )
+        .expect_err("explicit any retains its diagnostic");
+        let message = explicit_any.to_string();
+        assert!(
+            message.contains("explicit :any subject requires an unguarded fallback"),
+            "{message}"
+        );
+        assert!(!message.contains("unproved generic subject"), "{message}");
+    }
+
     const RESULT_HELPERS: &str = r#"
         (type (Result T E) (Ok :T value) (Err :E error))
         (func (map-error A E F)
@@ -7150,6 +7312,23 @@ mod tests {
                 || failure.to_string().contains("no checked evidence"),
             "{failure}"
         );
+    }
+
+    #[test]
+    fn frozen_owner_coverage_survives_nested_payload_loss() {
+        let source = r#"
+          (type (Box T) (Packed :T value) Empty)
+          (type (Receipt T) (Issued :T value) Pending)
+          (bind (:Box :number) child (Box:Packed 7))
+          (bind (:Receipt (:Box :number)) receipt (Receipt:Issued child))
+          (Reflect:set child "value" "changed")
+          (console:log (match receipt ((Receipt:Issued _) "issued")))
+        "#;
+        let failure = analyze_with_frozen_owner(source, "Receipt")
+            .expect_err("the frozen outer owner still requires its complete family");
+        let message = failure.to_string();
+        assert!(message.contains("missing 'Pending'"), "{message}");
+        assert!(!message.contains(super::UNPROVED_GENERIC_FALLBACK), "{message}");
     }
 
     #[test]

@@ -1,0 +1,8 @@
+(type (Receipt T) (Issued :T value) Pending)
+
+(let (response (JSON:parse "{\"tag\":\"Issued\",\"value\":42}"))
+  (console:log
+    (match response
+      ((Receipt:Issued _) "issued")
+      (Receipt:Pending "pending")
+      (_ "foreign"))))

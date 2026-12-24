@@ -124,6 +124,7 @@ export function createSurfaceTypeContext({
     const casesByRawName = new Map();
     ownerFacts.set(owner, Object.freeze({
       rawName: definition.name, declarationOccurrence: null, casesByRawName, imported: true,
+      generic: Boolean(definition.parameters?.length),
     }));
     importedOwners.set(key, owner);
     for (const variant of definition.cases) {
@@ -1057,7 +1058,6 @@ export function createSurfaceTypeContext({
     validateMatchCoverage() {
       if (!sealed) throw new TypeError("surface type context is not sealed");
       const singletonReads = new Map();
-      if (opaque) return;
       for (const { name, scope, frame } of deferredReads) {
         if (frame.abrupt) continue;
         let found;
@@ -1293,15 +1293,28 @@ export function createSurfaceTypeContext({
       };
 
       for (const [matchOccurrence, witness] of matchWitnesses) {
-        const origin = originFor(witness.subject, witness.scope);
-        if (!origin) continue;
+        const rootRows = rootRowsFor(matchOccurrence);
+        const genericRow = rootRows.find((row) => ownerFacts.get(row.ownerResolution)?.generic);
+        if (opaque && !genericRow) continue;
+        const origin = opaque ? null : originFor(witness.subject, witness.scope);
+        const requireFallback = () => {
+          if (!witness.compiledClauses?.some((clause) => clause.catchall && !clause.guarded)) {
+            throw new Error("non-exhaustive match: open subject requires an unguarded catch-all");
+          }
+        };
+        if (!origin) {
+          if (genericRow && !this.parametricTypes?.isProvedMatchSubject(witness.subject)) requireFallback();
+          continue;
+        }
         if ([...invalidatedOrigins].some(([target, effects]) => effects.some((effect) =>
           effect.order < witness.order && !mutuallyExclusive(effect.occurrence, witness.subject) &&
             [...origin.sources].some((source) => reaches(source, target, effect.occurrence))
-        ))) continue;
+        ))) {
+          if (genericRow) requireFallback();
+          continue;
+        }
         const ownerFact = ownerFacts.get(origin.owner);
         if (!ownerFact) continue;
-        const rootRows = rootRowsFor(matchOccurrence);
         const cases = new Set();
         let fallback = false;
         let suppressCoverage = false;
@@ -1471,10 +1484,14 @@ export function createSurfaceTypeContext({
       requireOpen();
       const owner = Object.freeze(Object.create(null));
       const casesByRawName = new Map();
+      const parametricOwner = this.parametricTypes?.owners.get(typeName);
+      const generic = Boolean(parametricOwner?.generic && (parametricOwner.form === declarationOccurrence ||
+        this.parametricTypes.loweredForms.get(parametricOwner.form) === declarationOccurrence));
       const fact = Object.freeze({
         rawName: typeName,
         declarationOccurrence,
         casesByRawName,
+        generic,
       });
       ownerFacts.set(owner, fact);
       if (declarationOccurrence === selectedProducerForm) selectedProducerOwner = owner;

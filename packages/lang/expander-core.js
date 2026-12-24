@@ -3518,6 +3518,8 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
     importedForms,
     owners,
     loweredForms: new WeakMap(),
+    provedMatchSubjects: new WeakSet(),
+    isProvedMatchSubject(node) { return this.provedMatchSubjects.has(sourceCaptureOccurrence(node)); },
     selectedProducerOwnerName: producerSelection?.profile === "frozen-outer-v2"
       ? producerSelection.ownerName
       : null,
@@ -3785,7 +3787,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     signature.body = body[0];
     signature.imported = importedCallables?.includes(form);
-    signature.pure = body[0]?.type === "atom" &&
+    signature.pure = signature.imported || body[0]?.type === "atom" &&
       (names.has(body[0].value) || Boolean(primitiveFact(body[0]))) || Boolean(primitiveFact(body[0]));
     const tail = body[0]?.values?.[0]?.value === "do" &&
       !body[0].values.slice(1, -1).some((part) => part?.values?.[0]?.value === "bind")
@@ -4612,6 +4614,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (node.values.length < 3) return null;
     const initialSubject = inferExpression(node.values[1], null, env, true) ??
       inferMonomorphicSubject(node.values[1], env);
+    if (initialSubject?.owner?.generic && Array.isArray(initialSubject.args)) {
+      parametricTypes.provedMatchSubjects.add(sourceCaptureOccurrence(node.values[1]));
+    }
     if (initialSubject?.owner?.generic === false && !isCompleteFact(initialSubject)) return null;
     if (!initialSubject?.owner || !Array.isArray(initialSubject.args)) {
       const subjectName = node.values[1]?.type === "atom" ? node.values[1].value : null;
@@ -4640,6 +4645,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const results = [];
     const coverage = [];
+    const rootOwners = new Set(node.values.slice(2).map((clause) =>
+      matchPatternInfo(clause?.values?.[0])?.owner).filter(Boolean));
+    if (rootOwners.size > 1) parametricError("match", "mixed constructor types in match");
     let skipCoverage = false;
     const fallthroughEnv = copyFactEnv(env);
     const subjectKey = Symbol("match subject");
@@ -5520,6 +5528,10 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       const signature = { params: callable.params, returnType: callable.returnType };
       callableSignatures.set(callable.name, signature);
+      if (!callable.returnType) {
+        const bodyEnv = new Map(callable.params.map((parameter) => [parameter.name, parameter.expected]));
+        for (const body of callable.body) checkValueTree(body, bodyEnv);
+      }
       if (callable.returnType) {
         if (callable.body.length !== 1) {
           parametricError("construction", `applied return for '${callable.name}' requires one expression body in C3`);
