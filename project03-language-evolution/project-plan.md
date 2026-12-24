@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.128"
+version: "1.129"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -15,7 +15,7 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 passed. [LI-01](arc06-adt-modules-and-library-integration/slice01-imported-adt-interfaces/ledger.md)
 and M1 S02 [passed hosted checks](arc17-parametric-module-interfaces/artifacts/reader-promotion.md).
 [S03 producer verification](arc17-parametric-module-interfaces/slice03-producer-verification/closing-report.md) [passed CI](arc17-parametric-module-interfaces/producer-promotion.md) at `86eccc36`. [S04](arc17-parametric-module-interfaces/slice04-imported-consumers/closing-report.md) [passed hosted checks](arc17-parametric-module-interfaces/consumer-promotion.md) on compiler `c73f176c` and Book `e95e09c`.
-[M2](arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. [Both M3 hosted checks passed](arc19-module-compatibility/promotion.md). [Immutable default activation](arc20-immutable-adt-default/arc-plan.md) is active.
+[M2](arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. [Both M3 hosted checks passed](arc19-module-compatibility/promotion.md). [Immutable default activation](arc20-immutable-adt-default/closing-report.md) passed privately with all seven packages rebuilt.
 
 [C1 passed private review](arc16-local-parametric-callables/slice01-rank-one-definitions/closing-report.md)
 on compiler `4c124abf` above the [local ADT repair](../project11-adt-research/arc04-local-parametric-adts/closing-report.md)
@@ -1400,6 +1400,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-23 v1.129 — Record M3 promotion, immutable constructors and the private library rebuild.
 
 - 2026-12-23 v1.128 — Record the private M3 rehearsal and separate default activation.
 

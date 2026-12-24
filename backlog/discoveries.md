@@ -2120,6 +2120,14 @@ CDC and arbiter reproduced this independently. Keep the original
 zero-argument observation and the new typed example distinct. The
 diagnosis and repair remain open outside the ADT work.
 
+2026-12-23 · [Arc20](../project03-language-evolution/arc20-immutable-adt-default/slice01-construction-and-imports/closing-report.md)
+adds a silent single-property case. Both native `9640eba2` and
+`438fdc2a` compile `(fn (:any value) (obj :value value))` to
+`value => { value: value }`. This parses as a labelled statement and
+returns undefined. See lead/shadow.lykn, shadow-m3.js, shadow-m3.log
+and shadow.js in the rebuild packet. Include runtime return values
+alongside syntax checks when repairing this.
+
 ## Full-stack intake — 2026-12-16
 
 From Mycelium Project07, planning commit `c578864`. Native lang baseline:
@@ -2919,6 +2927,7 @@ Using both qualified cases hides the problem.
 - **Kind / status** · gap, held-for-design. Integrate the chosen
   default across normal build and package paths. Test real workspaces
   and regenerated artifacts. No legacy distribution required.
+- **2026-12-23** · [Arc20 rebuild](../project03-language-evolution/arc20-immutable-adt-default/slice02-rebuild-and-teaching/closing-report.md) resolved ordinary workspace selection privately at `438fdc2a`. No trial flag is required for the normal build. Release integration remains separate.
 
 ### `D-2612-OIMP` — a wrong imported owner exposes internal names
 
@@ -2929,3 +2938,29 @@ Using both qualified cases hides the problem.
 - **Guess** · low for correctness, confusing for callers.
 - **Kind / status** · polish, open. Use the actual local names and
   import paths in the diagnostic while retaining owner identity.
+
+### `D-2612-MIXB` — mixed constructor spellings lose a bare binding
+
+- **Where** · Public JS, reproduced at `9640eba2` during
+  [Arc20 review](../project03-language-evolution/arc20-immutable-adt-default/slice01-construction-and-imports/closing-report.md).
+- **How found** · compiling and executing
+  `(type Box (Item :number value) Empty) (bind bare (Item 4) qualified (Box:Item 4)) (exports bare qualified)`
+  raised `ReferenceError: Item is not defined`. Reproduce with the
+  compiler packet's cdc/baseline-mixed.lykn against the M3 source.
+- **Guess** · the qualified use selects a namespace while the bare use
+  still asks JavaScript for a local constructor. Verify the language rule
+  and enforce a coherent binding or a clear source diagnostic.
+- **Kind / status** · compiler defect, open. Check both backends and
+  singleton spellings. Retain the default outer freeze.
+
+### `D-2612-UAWT` — bindings used in nested calls reported as unused
+
+- **Where** · native `9640eba2` and `438fdc2a`, during the
+  [distribution smoke test](../project03-language-evolution/arc20-immutable-adt-default/slice02-rebuild-and-teaching/closing-report.md).
+- **How found** · both compilers warn that browser, lang and source
+  are unused in lead/dist-smoke.lykn. Both emit identical JS that
+  uses all three. Execution of both compiler entry points succeeds.
+- **Guess** · inspect nested calls inside await when reducing the
+  witness. The precise cause has not been isolated.
+- **Kind / status** · diagnostic defect, open. Retain negative controls
+  for genuinely unused names.

@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc20-immutable-adt-default
 slice: slice02-rebuild-and-teaching
-status: planned
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 

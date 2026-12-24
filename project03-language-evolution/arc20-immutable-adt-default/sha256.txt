@@ -1,0 +1,2 @@
+1648496af62b4a060002611c18df8ead0e449ca7bafcb88a1348be7a9bed4c10  slice01-construction-and-imports/artifacts/compiler.tar.gz
+90d5748822320f69fb842033fb580924b6886cbfe416d122b5261a224755921b  slice02-rebuild-and-teaching/artifacts/rebuild.tar.gz

@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc20-immutable-adt-default
-status: active
-version: "0.1"
+status: complete
+version: "1.0"
 planned-release: null
 ---
 
