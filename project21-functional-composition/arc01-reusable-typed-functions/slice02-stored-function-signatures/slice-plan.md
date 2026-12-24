@@ -3,10 +3,16 @@ project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice02-stored-function-signatures
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Precise stored function signatures
+
+The [temporary budget decision](../artifacts/ls04-amended.md) now governs
+ST-06. Duncan approved 120 KiB after the last focused size trial missed
+the previous 112 KiB cap by 46 bytes. Earlier measurements and decisions
+below describe their original checkpoints. Keep the hard gate and review
+the budget at Arc01 close or before any additional increase.
 
 Make a precise ordinary stored lambda usable on native/Public/browser, with
 checked input/result evidence that survives stripping. Prioritize the common
@@ -123,6 +129,8 @@ local/ordinary-body observations; the other positions and three aside inputs
 remain explicitly unaccepted. Native was still the S01 binary for that replay.
 
 ## Version history
+
+- 2026-12-24 v1.2 — Record the amended temporary size limit after S02d.
 
 - 2026-12-23 v1.1 — Record Duncan's unchanged-cap/focused-refactor decision and
   lead's authorization to finish functional S02 before the next size gate.

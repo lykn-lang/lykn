@@ -1,6 +1,8 @@
 # LS-04 independent review and evidence
 
-Status active; not accepted. Start is clean 4d6dcb27 on callbacks after release
+Current LS-04 status: accepted at 0c440763 after S02d and the explicit temporary
+120 KiB amendment. S02b LS-05/06 remain open. Earlier observations below retain
+their original proposed/held status. Start was clean 4d6dcb27 after release
 integration and all six hosted CI jobs green on that exact SHA (run 51529414370).
 Same Sol 6.1 High CDC and Luna 6 High CC. The [assignment](../cc-prompt-ls04.md)
 and plan were written before CC resumed. LS-01 through LS-03 remain met;
@@ -125,3 +127,62 @@ slot repair and role/shadow tests, preserving both superseded proposals.
 S02d is prepared separately for focused size sharing. It is not issued and no
 size edits may begin before the final functional source/binary receipt and
 coordinated start. LS-04 remains open; no candidate native acceptance is claimed.
+
+## Final functional disposition
+
+The canonical correction is functionally verified. Frozen native hashes are
+14804a03 checker, f3177705 binding and 15b7da4e resolver. Shared
+source_binding_slots now supplies actual positions to binder and resolver,
+retains completeness/minimum checks and initializer order, and introduces no
+BindingDef/Unresolved callable-dispatch allowance. CC passed 79 parametric,
+42 resolver and 42 binding tests with role/layout assertions.
+
+CDC confirmed source hashes and fresh CLI SHA-256
+`5c936c319b0daa1e20959606960f7568d270989af6f87b12d2f0149ca7e08119`.
+Its Lykn observer/check-all passed **120/120 four-route assertions**: 15 local
+families, with/without generic neighbour, native checked/stripped and staged
+Public/browser. Grouped finite capture and generic-let alias give 42; skipped
+bad let alias rejects. Eight precise ordinary-formal observations remain
+separate. Positive outputs actually executed; negative assertions require the
+intended input/arity/signature/finite diagnostics. The initial check-all helper
+used an unsupported method receiver expression; binding the receiver repaired
+it before the counted run. An empty dependent JS run was not evidence.
+
+CDC also passed **67/67** callable/projection JS tests and replayed **62/62**
+prior native pattern/trust/effect/frozen-shell assertions on that CLI. JSON/logs
+remain in target/p21-cdc/s02b-ls04 and target/p21-cdc/s02d. Populations overlap.
+The [lead receipt](../../artifacts/ls04-functional.md) preserves nine hashes,
+patch fdcb5e5c, a 920-entry packet, 464 local outcomes, 548 prior comparisons
+and 16 private controls. Pinned size is 843,202 / 389,119 / 114,941, exit 2,
+253 over cap. Lead authorized S02d after independent functional green; its
+[assignment](../../slice02d-local-signature-size/cc-prompt.md) is now issued.
+Full delivery/cap and LS-04/05/06 remain open; this is functional proof, not
+task-branch acceptance.
+
+## Committed acceptance
+
+LS-04 is met at 0c440763d76f9b30ee3fcd09e886cb8749bd74fb after policy commit
+33587bde. Duncan explicitly approved temporary 120 KiB (122,880); the original
+112 KiB failure remains. CDC separately verified policy-only 114,734 and
+verbatim-classifier restoration 114,735, both exit 0 under the amended cap.
+Classifier equals 4d6dcb27; no further compiler trial was retained.
+
+Final independent checks in CDC's own source export with CLI 4a1a3638 passed
+120 asserted four-route outcomes, 182 focused tests/24 steps and macro S01 2/2.
+Fresh-cache 47-file extraction matched source; raw/embedded/staged identities
+matched. The 30 full label and 48 catch snapshots were identical. Shared bin,
+staging and source were undisturbed. Populations overlap prior checks.
+
+The [lead final receipt](../../artifacts/ls04-amended.md) records full 2,465 Rust /
+70 groups (none ignored/filtered), 1,976 suite/121 steps, 501 docs, 1,060 records,
+464 local conditions, 16 private controls, 48/30 snapshots, 375 label-order
+comparisons, archive replay and 66 committed citation documents. CDC independently
+confirmed the clean committed diff matches its tested source patch exactly:
+15b5238e8bfb3c1dd773eae3de2e5b4fcfd0dfebd0eb45a84606f805d2a7de06.
+
+[S02d](../../slice02d-local-signature-size/closing-report.md) is closed; its
+[CDC packet](../../slice02d-local-signature-size/artifacts/cdc-final-replay.tar.gz)
+preserves the independent helper sources, outputs, failures and policy gates.
+The remaining six ordinary-body differences belong to LS-05; teaching/Guide/
+skill/Book obligations remain LS-06. Parent S02/arc acceptance and release
+integration are separate. No new source assignment follows from LS-04 acceptance.

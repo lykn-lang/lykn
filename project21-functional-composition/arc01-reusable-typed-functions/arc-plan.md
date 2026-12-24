@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: unassigned
 ---
 
@@ -28,7 +28,11 @@ callback rebase. Duncan then authorized a fast-forward of release/0.6.x
 from 9c69bcb9 to 4d6dcb27, release validation, a GitHub push of that
 branch and a wait for green CI at the exact commit. Only after that
 gate resume S02b for exact local function signatures on the existing
-task branch with the same assignments. Keep the 112 KiB browser cap.
+task branch with the same assignments. The initial 112 KiB browser cap
+was in force for all five S02d iterations. After the last measurement
+of 114,734 gzip bytes, Duncan declined a separate inspector split and
+authorized a temporary increase to 120 KiB (122,880 bytes). Apply that
+policy to the current task branch and preserve the original failure.
 Further integration, deployment, registry publication and Arc02
 transition remain separate.
 
@@ -49,7 +53,13 @@ rebased to 27b34b68 with an equal range-diff and identical in-progress
 S02 patch and example. The second integration covers this rebased S01,
 the S02a checkpoint and the first native S02b increment only.
 The [release record](artifacts/release-4d6dcb27.md) confirms the push
-and all six CI jobs at 4d6dcb27. Resume LS-04 from this exact tip.
+and all six CI jobs at 4d6dcb27. LS-04 resumed from that tip. The
+[local checkpoint](artifacts/ls04-amended.md) at 0c440763 includes
+the temporary budget adjustment at 33587bde. Both commits remain
+on codex/p21-a01-callbacks pending separate release integration.
+Next review LS-05 and the six outstanding ordinary-body observations,
+then complete LS-06. The two native skipped module calls need a
+use check that preserves literal branch result inference.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
@@ -81,7 +91,7 @@ and all six CI jobs at 4d6dcb27. Resume LS-04 from this exact tip.
      Keep the [first candidate](artifacts/s02b-native-shadow.md) and
      [trust correction](artifacts/s02b-native-trust.md) as rejected
      checkpoints. Their passing suites missed scope and effect regressions.
-     Preserve the 112 KiB cap and measure any browser change early.
+     Use the current DD-37 hard cap and measure any browser change early.
      Carry ST-04 forward intact under the
      [remaining boundaries](artifacts/s02b-boundaries.md).
      Exercise an exact callback inside an ordinary function,
@@ -102,6 +112,8 @@ and all six CI jobs at 4d6dcb27. Resume LS-04 from this exact tip.
      Freeze the corrected functional input and verify it independently
      before optimizing. Compare diagnostics and emitted programs against
      this input and keep the [refactor protocol](artifacts/size-options.md).
+     The original 112 KiB criterion failed. Record the policy amendment
+     separately, with no change to the comparator or historical source.
      Recheck composition, embedded delivery, real browser entry, and the
      full suite. Neither a small build nor correct local behavior alone
      suffices. Return the verified result to S02b. Leave broader result
@@ -129,6 +141,8 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-24 v1.10 — Apply Duncan's temporary 120 KiB DD-37 decision after S02d.
 
 - 2026-12-24 v1.9 — Open S02d for the local-signature compiler cost.
 
