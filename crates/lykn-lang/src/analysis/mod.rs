@@ -554,6 +554,16 @@ fn analyze_inner(
                         &collected.lexical_owners,
                         &forms,
                     ));
+            } else if matches!(form, SurfaceForm::Match { .. }) {
+                collected
+                    .diagnostics
+                    .extend(match_check::check_match_with_local_types(
+                        form,
+                        &collected.registry,
+                        &collected.local_types,
+                        &collected.lexical_owners,
+                        &forms,
+                    ));
             } else {
                 collected.diagnostics.extend(form.check(
                     &collected.registry,
@@ -1466,13 +1476,10 @@ impl Analyze for SurfaceForm {
     fn check(
         &self,
         registry: &TypeRegistry,
-        local_types: &LocalTypes,
-        forms: &[SurfaceForm],
+        _local_types: &LocalTypes,
+        _forms: &[SurfaceForm],
     ) -> Vec<Diagnostic> {
         match self {
-            SurfaceForm::Match { .. } => {
-                match_check::check_match_with_local_types(self, registry, local_types, forms)
-            }
             SurfaceForm::Func { clauses, .. } if clauses.len() > 1 => {
                 func_check::check_func_overlap(self, registry)
             }

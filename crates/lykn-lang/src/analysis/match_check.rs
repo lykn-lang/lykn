@@ -15,7 +15,7 @@ use super::type_registry::TypeRegistry;
 
 /// Check a `Match` form for exhaustiveness and unreachable clauses.
 pub fn check_match(form: &SurfaceForm, registry: &TypeRegistry) -> Vec<Diagnostic> {
-    check_match_with_owner_lookup(form, registry, |_| None)
+    check_match_with_owner_lookup(form, registry, |_| None, false)
 }
 
 /// Check only the source fallback contract for a directly eligible `:any`
@@ -44,13 +44,45 @@ pub(super) fn check_match_with_local_types(
     form: &SurfaceForm,
     registry: &TypeRegistry,
     local_types: &LocalTypes,
+    owners: &LexicalOwners,
     forms: &[SurfaceForm],
 ) -> Vec<Diagnostic> {
-    check_match_with_owner_lookup(form, registry, |name| {
-        let case = registry.local_case(name)?;
-        local_types
-            .case_owner_name(case, forms)
-            .map(|_| &case.owner)
+    let open_generic = match form {
+        SurfaceForm::Match { clauses, .. } => {
+            has_open_generic_pattern(clauses, local_types, owners)
+        }
+        _ => false,
+    };
+    check_match_with_owner_lookup(
+        form,
+        registry,
+        |name| {
+            let case = registry.local_case(name)?;
+            local_types
+                .case_owner_name(case, forms)
+                .map(|_| &case.owner)
+        },
+        open_generic,
+    )
+}
+
+fn has_open_generic_pattern(
+    clauses: &[MatchClause],
+    local_types: &LocalTypes,
+    owners: &LexicalOwners,
+) -> bool {
+    clauses.iter().any(|clause| {
+        let Pattern::QualifiedConstructor {
+            occurrence: Some(id),
+            ..
+        } = &clause.pattern
+        else {
+            return false;
+        };
+        owners
+            .qualified_pattern_case(*id)
+            .and_then(|case| local_types.owner_source_ordinal(&case.owner))
+            .is_some_and(|ordinal| local_types.is_generic_at(ordinal))
     })
 }
 
@@ -58,6 +90,7 @@ fn check_match_with_owner_lookup<'a>(
     form: &SurfaceForm,
     registry: &TypeRegistry,
     local_owner: impl Fn(&str) -> Option<&'a OwnerRef>,
+    open_generic: bool,
 ) -> Vec<Diagnostic> {
     let (_target, clauses, span) = match form {
         SurfaceForm::Match {
@@ -90,14 +123,18 @@ fn check_match_with_owner_lookup<'a>(
 
     // Build matrix for exhaustiveness (exclude guarded clauses since
     // guards can fail at runtime)
-    let exhaust_matrix: Vec<Vec<DeconPattern>> = decon_patterns
-        .iter()
-        .filter(|(_, guarded)| !guarded)
-        .map(|(p, _)| vec![p.clone()])
-        .collect();
+    let exhaust_matrix: Vec<Vec<DeconPattern>> = if open_generic {
+        Vec::new()
+    } else {
+        decon_patterns
+            .iter()
+            .filter(|(_, guarded)| !guarded)
+            .map(|(p, _)| vec![p.clone()])
+            .collect()
+    };
 
     // Check exhaustiveness
-    if !maranget::is_exhaustive(&exhaust_matrix, 1, registry) {
+    if !open_generic && !maranget::is_exhaustive(&exhaust_matrix, 1, registry) {
         let uncovered = maranget::find_uncovered(&exhaust_matrix, 1, registry);
         if uncovered.is_empty() {
             // Generic non-exhaustive message when we cannot determine
@@ -121,7 +158,12 @@ fn check_match_with_owner_lookup<'a>(
         }
     }
 
-    diagnostics.extend(check_reachability(clauses, &decon_patterns, registry));
+    diagnostics.extend(check_reachability(
+        clauses,
+        &decon_patterns,
+        registry,
+        open_generic,
+    ));
 
     diagnostics
 }
@@ -206,7 +248,12 @@ pub(super) fn check_proved_match(
         });
     }
 
-    diagnostics.extend(check_reachability(clauses, &decon_patterns, registry));
+    diagnostics.extend(check_reachability(
+        clauses,
+        &decon_patterns,
+        registry,
+        false,
+    ));
 
     diagnostics
 }
@@ -236,13 +283,18 @@ pub(super) fn check_interface_match(
             Err(error) => return vec![error],
         }
     }
-    let matrix = patterns
-        .iter()
-        .filter(|(_, guarded)| !guarded)
-        .map(|(pattern, _)| vec![pattern.clone()])
-        .collect::<Vec<_>>();
+    let open_generic = has_open_generic_pattern(clauses, local_types, owners);
+    let matrix = if open_generic {
+        Vec::new()
+    } else {
+        patterns
+            .iter()
+            .filter(|(_, guarded)| !guarded)
+            .map(|(pattern, _)| vec![pattern.clone()])
+            .collect::<Vec<_>>()
+    };
     let mut diagnostics = Vec::new();
-    if !maranget::is_exhaustive(&matrix, 1, &registry) {
+    if !open_generic && !maranget::is_exhaustive(&matrix, 1, &registry) {
         diagnostics.push(Diagnostic {
             severity: Severity::Error,
             message: "non-exhaustive match: not all cases are covered".into(),
@@ -250,7 +302,12 @@ pub(super) fn check_interface_match(
             suggestion: Some("add a wildcard `_` clause or cover all variants".into()),
         });
     }
-    diagnostics.extend(check_reachability(clauses, &patterns, &registry));
+    diagnostics.extend(check_reachability(
+        clauses,
+        &patterns,
+        &registry,
+        open_generic,
+    ));
     diagnostics
 }
 
@@ -346,12 +403,19 @@ fn check_reachability(
     clauses: &[MatchClause],
     decon_patterns: &[(DeconPattern, bool)],
     registry: &TypeRegistry,
+    open_generic: bool,
 ) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let mut prior_matrix: Vec<Vec<DeconPattern>> = Vec::new();
     for (index, (pattern, guarded)) in decon_patterns.iter().enumerate() {
         let row = vec![pattern.clone()];
-        if !maranget::is_useful(&prior_matrix, &row, registry) {
+        let catchall = matches!(pattern, DeconPattern::Wildcard);
+        let prior_catchall = prior_matrix
+            .iter()
+            .any(|row| matches!(row.as_slice(), [DeconPattern::Wildcard]));
+        if !maranget::is_useful(&prior_matrix, &row, registry)
+            && !(open_generic && catchall && !prior_catchall)
+        {
             diagnostics.push(Diagnostic {
                 severity: Severity::Warning,
                 message: "unreachable match clause".into(),
@@ -525,6 +589,22 @@ mod tests {
         crate::analysis::analyze(forms)
     }
 
+    fn analyze_strict_source(
+        source: &str,
+    ) -> Result<crate::analysis::AnalyzedUnit, crate::analysis::AnalysisFailure> {
+        let parsed = crate::reader::read(source).expect("fixture parses");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify_with_options(
+            &resolved,
+            crate::classifier::ClassifierOptions {
+                strict: true,
+                kernel_only: false,
+            },
+        )
+        .expect("fixture classifies");
+        crate::analysis::analyze_strict_source(forms)
+    }
+
     #[test]
     fn native_flat_case_matches_use_admitted_unit_cases_and_prelude_cases() {
         let local = analyze_source(
@@ -570,6 +650,72 @@ mod tests {
             failure
                 .to_string()
                 .contains("mixed constructor types in match: expected 'First', found 'Second'")
+        );
+    }
+
+    #[test]
+    fn open_generic_fallback_reachability_does_not_assume_owner_membership() {
+        let open = analyze_strict_source(
+            "(import \"./foreign.js\" (receive))\n\
+             (type (Receipt T) (Issued :T value) Pending)\n\
+             (match (receive)\n\
+               ((Receipt:Issued value) \"issued\")\n\
+               (Receipt:Pending \"pending\")\n\
+               (_ \"foreign\"))",
+        )
+        .expect("the unguarded fallback is required for an open subject");
+        assert!(
+            !open.diagnostics().iter().any(|diagnostic| {
+                diagnostic.severity == Severity::Warning
+                    && diagnostic.message == "unreachable match clause"
+            }),
+            "{:#?}",
+            open.diagnostics()
+        );
+
+        let redundant = analyze_strict_source(
+            "(import \"./foreign.js\" (receive))\n\
+             (type (Receipt T) (Issued :T value) Pending)\n\
+             (match (receive)\n\
+               ((Receipt:Issued value) \"issued\")\n\
+               ((Receipt:Issued value) \"duplicate\")\n\
+               (Receipt:Pending \"pending\")\n\
+               (_ \"foreign\")\n\
+               (Receipt:Pending \"after fallback\"))",
+        )
+        .expect("the open subject retains its fallback");
+        assert_eq!(
+            redundant
+                .diagnostics()
+                .iter()
+                .filter(|diagnostic| {
+                    diagnostic.severity == Severity::Warning
+                        && diagnostic.message == "unreachable match clause"
+                })
+                .count(),
+            2,
+            "duplicate constructor before and constructor after fallback remain diagnosable"
+        );
+
+        let closed = analyze_strict_source(
+            "(type (Receipt T) (Issued :T value) Pending)\n\
+             (bind held (Receipt:Issued 7))\n\
+             (match held\n\
+               ((Receipt:Issued value) \"issued\")\n\
+               (Receipt:Pending \"pending\")\n\
+               (_ \"redundant\"))",
+        )
+        .expect("a proved closed subject keeps ordinary coverage diagnostics");
+        assert_eq!(
+            closed
+                .diagnostics()
+                .iter()
+                .filter(|diagnostic| {
+                    diagnostic.severity == Severity::Warning
+                        && diagnostic.message == "unreachable match clause"
+                })
+                .count(),
+            1
         );
     }
 

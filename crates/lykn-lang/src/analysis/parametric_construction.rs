@@ -7328,7 +7328,10 @@ mod tests {
             .expect_err("the frozen outer owner still requires its complete family");
         let message = failure.to_string();
         assert!(message.contains("missing 'Pending'"), "{message}");
-        assert!(!message.contains(super::UNPROVED_GENERIC_FALLBACK), "{message}");
+        assert!(
+            !message.contains(super::UNPROVED_GENERIC_FALLBACK),
+            "{message}"
+        );
     }
 
     #[test]
