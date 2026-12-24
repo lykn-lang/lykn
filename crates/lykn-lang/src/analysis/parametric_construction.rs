@@ -75,6 +75,7 @@ pub(super) fn check(
         invalidated_nested_paths: std::collections::HashSet::new(),
         runtime_assertion_matches: Vec::new(),
         checking_callable: false,
+        checking_stored_host_operands: false,
         signatures: std::collections::HashMap::new(),
         generic_functions: std::collections::HashMap::new(),
         function_slots: std::collections::HashMap::new(),
@@ -124,7 +125,7 @@ pub(super) fn check(
                         .iter()
                         .any(|expression| checker.contains_generic_match(expression)) =>
             {
-                checker.infer_let(bindings, body);
+                let _ = checker.infer_let(bindings, body, None);
             }
             SurfaceForm::Let { .. } => {
                 // Local construction is intentionally a later checkpoint.
@@ -144,7 +145,6 @@ pub(super) fn check(
                 checker.facts.clear();
             }
             SurfaceForm::FunctionCall { head, args, span } => {
-                checker.check_direct_call(head, args, *span);
                 let mut values = Vec::with_capacity(args.len() + 1);
                 values.push(head.clone());
                 values.extend(args.iter().cloned());
@@ -152,6 +152,9 @@ pub(super) fn check(
                     values,
                     span: *span,
                 };
+                checker.checking_stored_host_operands = true;
+                checker.check_direct_call(head, args, *span);
+                checker.checking_stored_host_operands = false;
                 checker.clear_invalidated_facts_after(&expression);
             }
             SurfaceForm::Match {
@@ -184,7 +187,7 @@ pub(super) fn check(
         }
     }
     checker.check_callable_bodies();
-    checker.check_stored_function_uses();
+    checker.check_stored_function_uses(None);
     checker.diagnostics
 }
 
@@ -211,6 +214,7 @@ struct Checker<'a> {
     invalidated_nested_paths: std::collections::HashSet<(String, Vec<usize>)>,
     runtime_assertion_matches: Vec<Span>,
     checking_callable: bool,
+    checking_stored_host_operands: bool,
     signatures: std::collections::HashMap<String, CallableSignature>,
     generic_functions: std::collections::HashMap<String, Vec<String>>,
     function_slots: std::collections::HashMap<String, TypeTerm>,
@@ -1542,7 +1546,7 @@ impl Checker<'_> {
         }
     }
 
-    fn check_stored_function_uses(&mut self) {
+    fn check_stored_function_uses(&mut self, expression: Option<&SExpr>) {
         fn visit_local_binding(
             checker: &mut Checker<'_>,
             name: &SExpr,
@@ -1569,7 +1573,7 @@ impl Checker<'_> {
                 checker.check_initializer(name, value, annotation);
                 checker.checking_callable = checking;
             } else {
-                visit(checker, value);
+                visit(checker, value, None, false);
                 let known = value
                     .as_atom()
                     .and_then(|source| checker.facts.get(source))
@@ -1608,9 +1612,13 @@ impl Checker<'_> {
                 }
             }
         }
-        fn visit(checker: &mut Checker<'_>, expr: &SExpr) {
+        fn visit(checker: &mut Checker<'_>, expr: &SExpr, expected: Option<&TypeTerm>, tail: bool) {
             match crate::classifier::classify_nested_statement(expr) {
-                Some(SurfaceForm::Fn { params, body, .. }) => {
+                Some(
+                    SurfaceForm::Fn { params, body, .. }
+                    | SurfaceForm::Lambda { params, body, .. }
+                    | SurfaceForm::Genfn { params, body, .. },
+                ) => {
                     // A closure captures outer facts, but its parameters shadow them.
                     // Checking the body does not execute its effects in the caller.
                     let incoming = checker.flow_facts();
@@ -1629,9 +1637,47 @@ impl Checker<'_> {
                         checker.nested_binding_sources.remove(name);
                     }
                     for child in body {
-                        visit(checker, &child);
+                        visit(checker, &child, None, false);
                     }
                     checker.restore_flow_facts(incoming);
+                    return;
+                }
+                Some(
+                    SurfaceForm::Func { clauses, .. } | SurfaceForm::GenericFunc { clauses, .. },
+                ) => {
+                    for clause in clauses {
+                        let incoming = checker.flow_facts();
+                        for parameter in clause.args.iter().flat_map(|shape| shape.typed_params()) {
+                            let term = checker
+                                .resolve_annotation(&parameter.type_ann)
+                                .unwrap_or(TypeTerm::Builtin(BuiltinDtsType::Any));
+                            let name = &parameter.name;
+                            checker.facts.insert(name.clone(), term);
+                            checker.finite_number_bindings.remove(name);
+                            checker.helper_results.remove(name);
+                            checker.unproved_formals.remove(name);
+                            checker.trusted_formal_names.remove(name);
+                            checker.selected_arm_bindings.remove(name);
+                            checker.stale_selected_arm_bindings.remove(name);
+                            checker.nested_binding_sources.remove(name);
+                        }
+                        let expected = clause
+                            .returns
+                            .as_ref()
+                            .and_then(|annotation| checker.resolve_annotation(annotation))
+                            .filter(is_stable_scalar);
+                        let mut reachable = true;
+                        for (index, child) in clause.body.iter().enumerate() {
+                            visit(
+                                checker,
+                                child,
+                                if reachable { expected.as_ref() } else { None },
+                                reachable && index + 1 == clause.body.len(),
+                            );
+                            reachable &= has_normal_tail(child);
+                        }
+                        checker.restore_flow_facts(incoming);
+                    }
                     return;
                 }
                 Some(SurfaceForm::Bind {
@@ -1658,6 +1704,8 @@ impl Checker<'_> {
                     visit(
                         checker,
                         &crate::ast::surface::thread_application(&initial, &steps, true),
+                        expected,
+                        tail,
                     );
                     return;
                 }
@@ -1665,6 +1713,8 @@ impl Checker<'_> {
                     visit(
                         checker,
                         &crate::ast::surface::thread_application(&initial, &steps, false),
+                        expected,
+                        tail,
                     );
                     return;
                 }
@@ -1678,8 +1728,16 @@ impl Checker<'_> {
                             binding.type_ann.as_ref(),
                         );
                     }
-                    for child in body {
-                        visit(checker, &child);
+                    let mut reachable = true;
+                    let last = body.len().saturating_sub(1);
+                    for (index, child) in body.iter().enumerate() {
+                        visit(
+                            checker,
+                            child,
+                            if reachable { expected } else { None },
+                            tail && reachable && index == last,
+                        );
+                        reachable &= has_normal_tail(child);
                     }
                     checker.restore_let_scope(incoming, checker.has_opaque_call(expr));
                     return;
@@ -1705,10 +1763,41 @@ impl Checker<'_> {
                 ) {
                     return;
                 }
-                if values.first().and_then(SExpr::as_form_head) == Some("do") {
+                let head = values.first().and_then(SExpr::as_form_head);
+                if is_return_expression(expr) {
+                    if let Some(value) = values.get(1) {
+                        visit(checker, value, expected, true);
+                    }
+                    return;
+                }
+                if matches!(head, Some("if" | "?")) {
+                    if let Some(test) = values.get(1) {
+                        visit(checker, test, expected, false);
+                    }
+                    let selected = values.get(1).and_then(literal_boolean);
+                    for (index, child) in values.iter().enumerate().skip(2).take(2) {
+                        let active =
+                            selected.is_none_or(|value| index == if value { 2 } else { 3 });
+                        visit(
+                            checker,
+                            child,
+                            if active { expected } else { None },
+                            tail && active,
+                        );
+                    }
+                    return;
+                }
+                if head == Some("do") {
                     let incoming = checker.flow_facts();
-                    for child in &values[1..] {
-                        visit(checker, child);
+                    let mut reachable = true;
+                    for (index, child) in values.iter().enumerate().skip(1) {
+                        visit(
+                            checker,
+                            child,
+                            if reachable { expected } else { None },
+                            tail && reachable && index + 1 == values.len(),
+                        );
+                        reachable &= has_normal_tail(child);
                     }
                     checker.restore_let_scope(incoming, checker.has_opaque_call(expr));
                     return;
@@ -1721,13 +1810,44 @@ impl Checker<'_> {
                                     && checker.generic_functions.contains_key(name))
                         })
                 }) {
+                    let result = values[0]
+                        .as_atom()
+                        .and_then(|name| checker.facts.get(name))
+                        .and_then(|term| {
+                            if let TypeTerm::Function { result, .. } = term {
+                                Some((**result).clone())
+                            } else {
+                                None
+                            }
+                        });
                     checker.check_direct_call(&values[0], &values[1..], expr.span());
+                    if tail
+                        && let (Some(result), Some(expected)) = (result, expected)
+                        && !matches!(result, TypeTerm::Builtin(BuiltinDtsType::Any))
+                        && result != *expected
+                    {
+                        checker.diagnostics.push(diagnostic(
+                            format!(
+                                "stored function result {} does not match expected {}",
+                                checker.term_name(&result),
+                                checker.term_name(expected)
+                            ),
+                            expr.span(),
+                            None,
+                        ));
+                    }
                     return;
                 }
                 for child in values {
-                    visit(checker, child);
+                    visit(checker, child, expected, false);
                 }
             }
+        }
+        if let Some(expression) = expression {
+            let incoming = self.flow_facts();
+            visit(self, expression, None, false);
+            self.restore_flow_facts(incoming);
+            return;
         }
         let functions = self
             .forms
@@ -1756,8 +1876,20 @@ impl Checker<'_> {
                         self.unproved_formals.insert(parameter.name.clone());
                     }
                 }
-                for expression in &clause.body {
-                    visit(self, expression);
+                let expected = clause
+                    .returns
+                    .as_ref()
+                    .and_then(|annotation| self.resolve_annotation(annotation))
+                    .filter(is_stable_scalar);
+                let mut reachable = true;
+                for (index, expression) in clause.body.iter().enumerate() {
+                    visit(
+                        self,
+                        expression,
+                        if reachable { expected.as_ref() } else { None },
+                        reachable && index + 1 == clause.body.len(),
+                    );
+                    reachable &= has_normal_tail(expression);
                 }
             }
         }
@@ -2208,21 +2340,37 @@ impl Checker<'_> {
         }
     }
 
-    fn infer_let(&mut self, bindings: &[crate::ast::surface::BindBinding], body: &[SExpr]) {
+    fn infer_let(
+        &mut self,
+        bindings: &[crate::ast::surface::BindBinding],
+        body: &[SExpr],
+        expected: Option<&TypeTerm>,
+    ) -> Option<TypeTerm> {
         let incoming = self.flow_facts();
         let mut effectful = false;
+        let mut reachable = true;
+        let mut result = None;
         for binding in bindings {
             self.check_initializer(&binding.name, &binding.value, binding.type_ann.as_ref());
             effectful |= self.has_opaque_call(&binding.value);
         }
-        for expression in body {
-            self.check_expr(expression, None);
+        for (index, expression) in body.iter().enumerate() {
+            if (self.checking_callable_flow() || expected.is_some_and(is_stable_scalar))
+                && reachable
+                && index + 1 == body.len()
+            {
+                result = self.infer_expr(expression, None).filter(is_stable_scalar);
+            } else {
+                self.check_expr(expression, None);
+            }
+            reachable &= has_normal_tail(expression);
             if self.has_opaque_call(expression) {
                 self.clear_invalidated_facts_after(expression);
                 effectful = true;
             }
         }
         self.restore_let_scope(incoming, effectful);
+        result.and_then(|term| self.check_expected(term, expected, body.last()?.span()))
     }
 
     fn remember_nested_initializer_sources(
@@ -3996,10 +4144,7 @@ impl Checker<'_> {
         if let Some(SurfaceForm::Let { bindings, body, .. }) =
             crate::classifier::classify_nested_statement(expr)
         {
-            self.infer_let(&bindings, &body);
-            // Scoped bindings permit checking uses inside the region without
-            // establishing new construction evidence for the whole let.
-            return None;
+            return self.infer_let(&bindings, &body, expected);
         }
         if let Some(term) = self.literal_type(expr).map(TypeTerm::Builtin) {
             return self.check_expected(term, expected, expr.span());
@@ -4202,6 +4347,30 @@ impl Checker<'_> {
             return if proved { joined } else { None };
         }
         if let Some(selected) = literal_boolean(test) {
+            if self.checking_stored_host_operands {
+                let skipped = if selected { 3 } else { 2 };
+                if let Some(branch) = values.get(skipped) {
+                    // Check uses in the unselected arm without treating its
+                    // value or effects as part of ordinary execution.
+                    let incoming = self.flow_facts();
+                    let result = if selected {
+                        values
+                            .get(2)
+                            .and_then(|value| self.infer_expr(value, expected))
+                    } else {
+                        None
+                    };
+                    let outgoing = self.flow_facts();
+                    self.restore_flow_facts(incoming);
+                    self.checking_stored_host_operands = false;
+                    self.check_stored_function_uses(Some(branch));
+                    self.checking_stored_host_operands = true;
+                    self.restore_flow_facts(outgoing);
+                    if selected {
+                        return result;
+                    }
+                }
+            }
             return if selected {
                 values
                     .get(2)
@@ -5830,6 +5999,26 @@ fn pattern_bindings(pattern: &Pattern, names: &mut Vec<String>) {
     }
 }
 
+// Ordinary result tails include the implicit else path.
+fn has_normal_tail(expression: &SExpr) -> bool {
+    let Some(values) = expression.as_list() else {
+        return true;
+    };
+    match values.first().and_then(SExpr::as_form_head) {
+        Some("return" | "throw") => false,
+        Some("do") => values.iter().skip(1).all(has_normal_tail),
+        Some("let") => values.iter().skip(2).all(has_normal_tail),
+        Some("if" | "?") => match values.get(1).and_then(literal_boolean) {
+            Some(true) => values.get(2).is_none_or(has_normal_tail),
+            Some(false) => values.get(3).is_none_or(has_normal_tail),
+            None => values
+                .get(3)
+                .is_none_or(|_| values.iter().skip(2).take(2).any(has_normal_tail)),
+        },
+        _ => normal_outcome(expression),
+    }
+}
+
 fn normal_outcome(expression: &SExpr) -> bool {
     let Some(values) = expression.as_list() else {
         return true;
@@ -6011,6 +6200,89 @@ mod tests {
         )
         .expect("test source classifies");
         super::super::analyze_strict_source(forms)
+    }
+
+    #[test]
+    fn test_stored_slot_ordinary_return_contradiction() {
+        let error = analyze(
+            "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))\n\
+             (func answer :args () :returns :string :body (step 40))",
+        )
+        .expect_err("a proved number slot cannot supply a string return")
+        .to_string();
+        assert!(
+            error.contains("stored function result :number does not match expected :string"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn test_stored_slot_skipped_host_operand() {
+        let error = analyze(
+            "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))\n\
+             (console:log (? true 42 (step \"tea\")))",
+        )
+        .expect_err("skipped host operands still check stored-slot arguments")
+        .to_string();
+        assert!(error.contains("does not match expected :number"), "{error}");
+    }
+
+    #[test]
+    fn test_stored_slot_flow_and_aliases() {
+        let slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+        let erased_result = "(bind (:function (:any) :any) pass (fn (:any x) x)) \
+            (func answer :args () :returns :string :body (pass \"safe\"))";
+        assert!(analyze(erased_result).is_ok(), "{erased_result}");
+        let lexical = format!("{slot} (bind x 40) (console:log (let (y x) (step y)))");
+        assert!(analyze(&lexical).is_ok(), "{lexical}");
+        for body in [
+            "(bind saved step) (bind (:function (:number) :number) again saved) (again 40)",
+            "(let (saved step) (do (bind (:function (:number) :number) again saved) (again 40)))",
+            "(let (n 40) 0 (step n))",
+        ] {
+            let source = format!("{slot} (func answer :args () :returns :number :body {body})");
+            assert!(analyze(&source).is_ok(), "{source}");
+        }
+        for body in [
+            "(if true (return \"42\")) (step 40)",
+            "(if done (return \"x\") (return \"42\")) (step 40)",
+            "(if true \"safe\" (step 40))",
+        ] {
+            let source =
+                format!("{slot} (func answer :args (:boolean done) :returns :string :body {body})");
+            assert!(analyze(&source).is_ok(), "{source}");
+        }
+        let source = format!(
+            "{slot} (func answer :args (:boolean done) :returns :string :body (if done (return \"x\")) (step 40))"
+        );
+        let error = analyze(&source)
+            .expect_err("implicit fallthrough reaches the slot")
+            .to_string();
+        assert!(error.contains("does not match expected :string"), "{error}");
+        for call in [
+            "(step \"tea\")",
+            "(console:log (step \"tea\"))",
+            "(console:log (? true (step \"tea\") 42))",
+        ] {
+            let source = format!("{slot} {call}");
+            let error = analyze(&source)
+                .expect_err("invalid slot argument")
+                .to_string();
+            assert_eq!(
+                error.matches("does not match expected :number").count(),
+                1,
+                "{source}: {error}"
+            );
+        }
+        let source =
+            "(bind (:function (:number) :number) plus (fn (:number n) (let (:any k 2) (+ n k))))";
+        let error = analyze(source)
+            .expect_err("erased let is not finite proof")
+            .to_string();
+        assert!(
+            error.contains("does not match expected :number") || error.contains("evidence"),
+            "{error}"
+        );
     }
 
     #[test]

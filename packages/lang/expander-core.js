@@ -3961,7 +3961,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (present) names.add(name);
     else names?.delete(name);
   }
-  function installLocalFact(env, nameNode, fact, initializer) {
+  function installLocalFact(env, nameNode, fact, initializer, binding) {
+    if (!binding?.exact && ["any", "function"].includes(binding?.typeKw?.value) &&
+        (fact?.callable || Array.isArray(fact?.inputs))) fact = null;
     const single = isSymbol(nameNode);
     const finite = fact === "number" && initializer?.type === "number" && Number.isFinite(Number(initializer.value));
     const sites = bindingNamesInPattern(nameNode);
@@ -4020,15 +4022,30 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
   }
 
-  function isAbruptPrefix(node, env) {
+  function isAbruptPrefix(node, env, ordinary = false) {
     const head = node?.type === "list" ? node.values[0] : null;
     if (head?.type !== "atom" || head.binding === "ref" || env.has(head.value) ||
         shadowedNames.has(head.value) || macroEnv.has(head.value)) return false;
     if (["throw", "return"].includes(head.value)) return true;
+    if (ordinary && ["if", "?"].includes(head.value)) {
+      const test = node.values[1];
+      if (isSymbol(test) && ["true", "false"].includes(test.value)) {
+        return isAbruptPrefix(node.values[test.value === "true" ? 2 : 3], env, true);
+      }
+      return node.values.length > 3 && isAbruptPrefix(node.values[2], env, true) &&
+        isAbruptPrefix(node.values[3], env, true);
+    }
+    if (ordinary && head.value === "let" && isArray(node.values[1])) {
+      const local = copyFactEnv(env);
+      for (const binding of classifyLocalBindings("let", node.values[1].values)) {
+        for (const site of bindingNamesInPattern(binding.nameNode)) local.set(site.name, null);
+      }
+      return node.values.slice(2).some((form) => isAbruptPrefix(form, local, true));
+    }
     if (head.value !== "do") return false;
     const local = copyFactEnv(env);
     for (const form of node.values.slice(1)) {
-      if (isAbruptPrefix(form, local)) return true;
+      if (isAbruptPrefix(form, local, ordinary)) return true;
       if (form?.type === "list" && form.values[0]?.value === "bind" &&
           form.values[0].binding !== "ref" && !local.has("bind") && !shadowedNames.has("bind")) {
         for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
@@ -4110,6 +4127,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const literal = primitiveFact(node);
     if (literal) return literal;
     if (isSymbol(node)) {
+      const local = callbackPosition && env.get(node.value)?.callable;
+      if (local) return { inputs: local.params.map((param) => param.expected), result: local.returnType };
       const fixed = callbackPosition && !env.has(node.value) && instanceFunctions.get(node.value);
       if (fixed) return { inputs: fixed.params.map((param) => param.expected), result: fixed.returnType };
       if (genericFunctions.has(node.value) && !env.has(node.value) && !shadowedNames.has(node.value)) {
@@ -4336,10 +4355,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         if (isLocalBind(form, localEnv)) {
           for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
             const { nameNode, valueNode: initializer, typeKw, applied } = binding;
+            const alias = !binding.exact && !applied && localStoredAlias(initializer, localEnv);
             const fact = binding.exact ? inferLocalExact(binding, localEnv) :
-              applied ? inferExpression(initializer, applied, localEnv, true) :
+              alias || (applied ? inferExpression(initializer, applied, localEnv, true) :
               checkTypedArmBinding(typeKw, initializer, localEnv, true) ??
-              inferExpression(initializer, null, localEnv, true);
+              inferExpression(initializer, null, localEnv, true));
             if (applied) {
               checkTypedBinding(fact, applied, form.values[1]);
             }
@@ -4347,7 +4367,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
               unprovedBindings.get(localEnv)?.has(initializer.value);
             const payload = isArmPayload(initializer, localEnv);
             invalidateAfterArgument(initializer, localEnv, env, true);
-            for (const site of installLocalFact(localEnv, nameNode, fact, typeKw?.value === "any" ? null : initializer)) {
+            for (const site of installLocalFact(localEnv, nameNode, fact, typeKw?.value === "any" ? null : initializer, binding)) {
               markBinding(unprovedBindings, localEnv, site.name, isSymbol(nameNode) && !fact && sourceUnproved);
               if (payload && isSymbol(nameNode)) payloadNames.add(site.name);
               else payloadNames.delete(site.name);
@@ -4364,8 +4384,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const localEnv = copyFactEnv(env);
       for (const binding of classifyLocalBindings("let", node.values[1].values)) {
         const { nameNode, valueNode, typeKw } = binding;
-        const fact = binding.exact ? inferLocalExact(binding, localEnv) : inferExpression(valueNode, null, localEnv, true);
-        installLocalFact(localEnv, nameNode, fact, typeKw?.value === "any" ? null : valueNode);
+        const fact = binding.exact ? inferLocalExact(binding, localEnv) :
+          localStoredAlias(valueNode, localEnv) || inferExpression(valueNode, null, localEnv, true);
+        installLocalFact(localEnv, nameNode, fact, typeKw?.value === "any" ? null : valueNode, binding);
       }
       for (const body of node.values.slice(2, -1)) checkValueTree(body, localEnv);
       return inferExpression(node.values.at(-1), expected, localEnv, allowPartial, callbackPosition);
@@ -5287,7 +5308,15 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     return fact;
   }
 
-  function checkValueTree(node, env = valueFacts) {
+  function localStoredAlias(node, env) {
+    if (!isSymbol(node)) return null;
+    const fact = env.get(node.value);
+    if (fact?.callable || Array.isArray(fact?.inputs)) return fact;
+    const callable = !env.has(node.value) && instanceFunctions.get(node.value);
+    return callable ? { callable } : null;
+  }
+
+  function checkValueTree(node, env = valueFacts, returnType = null, tail = false) {
     if (node?.type === "atom") {
       if ((genericFunctions.has(node.value) && !shadowedNames.has(node.value) ||
           instanceFunctions.has(node.value)) && !env.has(node.value)) {
@@ -5322,27 +5351,47 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const threaded = expandCheckedThread(node, env);
     if (threaded) {
-      checkValueTree(threaded, env);
+      checkValueTree(threaded, env, returnType, tail);
+      return;
+    }
+    if (formName === "return" && node.values[0]?.binding !== "ref" && !env.has("return")) {
+      checkValueTree(node.values[1], env, returnType, true);
+      return;
+    }
+    if ((formName === "if" || formName === "?") && node.values[0]?.binding !== "ref" &&
+        !env.has(formName) && !shadowedNames.has(formName)) {
+      const condition = node.values[1];
+      const selected = isSymbol(condition) && ["true", "false"].includes(condition.value)
+        ? condition.value === "true" ? 2 : 3 : null;
+      checkValueTree(condition, env, returnType);
+      for (let index = 2; index < node.values.length; index++) {
+        const active = selected === null || index === selected;
+        checkValueTree(node.values[index], copyFactEnv(env), active ? returnType : null, tail && active);
+      }
       return;
     }
     if (isLocalDo(node, env)) {
       const local = copyFactEnv(env);
-      for (const form of node.values.slice(1)) {
+      let reachable = true;
+      for (const [index, form] of node.values.slice(1).entries()) {
         if (isLocalBind(form, local)) {
           for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
             const { nameNode, valueNode, typeKw, applied } = binding;
-            const fact = binding.exact ? inferLocalExact(binding, local) : inferExpression(valueNode, applied ?? null, local, true);
+            const alias = !binding.exact && !applied && localStoredAlias(valueNode, local);
+            const fact = binding.exact ? inferLocalExact(binding, local) :
+              alias || inferExpression(valueNode, applied ?? null, local, true);
             if (applied) {
               checkTypedBinding(fact, applied, form.values[1]);
-            } else if (!binding.exact) {
+            } else if (!binding.exact && !alias) {
               checkValueTree(valueNode, local);
             }
             invalidateAfterArgument(valueNode, local, null, true);
-            installLocalFact(local, nameNode, fact, typeKw?.value === "any" ? null : valueNode);
+            installLocalFact(local, nameNode, fact, typeKw?.value === "any" ? null : valueNode, binding);
           }
         } else {
-          checkValueTree(form, local);
+          checkValueTree(form, local, reachable ? returnType : null, reachable && index === node.values.length - 2 && tail);
           invalidateAfterArgument(form, local, null, true);
+          if (isAbruptPrefix(form, local, true)) reachable = false;
         }
       }
       return;
@@ -5351,18 +5400,27 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const local = copyFactEnv(env);
       for (const binding of classifyLocalBindings("let", node.values[1].values)) {
         const { nameNode, valueNode, typeKw } = binding;
-        const source = valueNode?.type === "atom" &&
-          (local.get(valueNode.value)?.callable ?? (!local.has(valueNode.value) && instanceFunctions.get(valueNode.value)));
+        const source = localStoredAlias(valueNode, local);
         if (!source && !binding.exact) checkValueTree(valueNode, local);
         const fact = binding.exact ? inferLocalExact(binding, local) :
-          source ? { callable: source } : inferExpression(valueNode, null, local, true);
-        installLocalFact(local, nameNode, fact, typeKw?.value === "any" ? null : valueNode);
+          source || inferExpression(valueNode, null, local, true);
+        installLocalFact(local, nameNode, fact, typeKw?.value === "any" ? null : valueNode, binding);
       }
-      for (const body of node.values.slice(2)) checkValueTree(body, local);
+      let reachable = true;
+      for (const [index, body] of node.values.slice(2).entries()) {
+        checkValueTree(body, local, reachable ? returnType : null, reachable && index === node.values.length - 3 && tail);
+        if (isAbruptPrefix(body, local, true)) reachable = false;
+        invalidateAfterArgument(body, local, null, true);
+      }
       return;
     }
-    if (env.get(formName)?.callable) {
-      inferExpression(node, null, env);
+    const slotCall = env.get(formName)?.callable || Array.isArray(env.get(formName)?.inputs) ||
+      instanceFunctions.has(formName) && !env.has(formName);
+    if (slotCall && node.values[0]?.binding !== "ref") {
+      const result = inferExpression(node, null, env);
+      if (tail && returnType && result && result !== "any" && !sameFact(result, returnType)) {
+        parametricError("application", `stored function result '${result}' does not match ordinary return '${returnType}'`);
+      }
       return;
     }
     if ((genericFunctions.has(formName) && !shadowedNames.has(formName) ||
@@ -5406,7 +5464,10 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         }
         const bodies = formName === "func" ? parseKeywordClauses(node.values.slice(2)).get("body") ?? []
           : node.values.slice(2);
-        checkValueTree({ type: "list", values: [{ type: "atom", value: "do" }, ...bodies] }, local);
+        const declaredReturn = clauses?.get("returns")?.[0];
+        const resultType = declaredReturn?.type === "keyword" &&
+          ["number", "string", "boolean"].includes(declaredReturn.value) ? declaredReturn.value : null;
+        checkValueTree({ type: "list", values: [{ type: "atom", value: "do" }, ...bodies] }, local, resultType, true);
         return;
       }
     }

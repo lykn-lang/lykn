@@ -4,6 +4,59 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 
 const identity = "(func (identity A) :args (:A value) :returns :A :body value)";
 
+Deno.test("ordinary returns compare only proved stored slot results", () => {
+  const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+  for (const compile of [lykn, compileLykn]) {
+    assertThrows(() => compile(`${slot}
+      (func answer :args () :returns :string :body (step 40))`), Error, "return");
+    assertThrows(() => compile(`${slot}
+      (console:log (? true 42 (step "tea")))`), Error, "incompatible");
+    assertEquals((0, eval)(compile(`${slot}
+      (func answer :args () :returns :number :body (let (n 40) (step n)))
+      (answer)`)), 42);
+    assertEquals((0, eval)(compile(`${slot}
+      (func answer :args () :returns :string :body (? true "safe" (step 40)))
+      (answer)`)), "safe");
+  }
+});
+
+Deno.test("stored result flow respects aliases, reachability and erasure", () => {
+  const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(`
+      (bind (:function (:any) :any) pass (fn (:any x) x))
+      (func answer :args (:any item) :returns :string :body (pass item)) (answer "safe")`)), "safe");
+    for (const body of [
+      "(bind saved step) (bind (:function (:number) :number) again saved) (again 40)",
+      "(let (saved step) (do (bind (:function (:number) :number) again saved) (again 40)))",
+      "(let (n 40) 0 (step n))",
+    ]) {
+      assertEquals((0, eval)(compile(`${slot}
+        (func answer :args () :returns :number :body ${body}) (answer)`)), 42);
+    }
+    for (const body of [
+      '(bind :any saved step) (bind (:function (:number) :number) again saved) (again 40)',
+      '(let (:function saved step) (do (bind (:function (:number) :number) again saved) (again 40)))',
+    ]) {
+      assertThrows(() => compile(`${slot} (func answer :args () :body ${body})`), Error);
+    }
+    for (const body of [
+      '(if true (return "42")) (step 40)',
+      '(if done (return "x") (return "42")) (step 40)',
+      '(let (k 1) (return "42")) (step 40)',
+      '(func inner :args () :returns :number :body (return (step 40)) 0) "42"',
+    ]) {
+      assertEquals((0, eval)(compile(`${slot}
+        (func answer :args (:boolean done) :returns :string :body ${body}) (answer false)`)), "42");
+    }
+    assertThrows(() => compile(`${slot}
+      (func answer :args (:boolean done) :returns :string :body (if done (return "x")) (step 40))`),
+    Error, "return");
+    assertThrows(() => compile(`${slot}
+      (console:log (? true 42 (array (step "tea"))))`), Error, "incompatible");
+  }
+});
+
 Deno.test("ordinary local exact callbacks retain their signatures", () => {
   const wrap = (body) => `(func answer :args () :body ${body}) (answer)`;
   for (const compile of [lykn, compileLykn]) {
