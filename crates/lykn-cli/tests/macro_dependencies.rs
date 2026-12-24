@@ -129,9 +129,56 @@ fn write_xdg(root: &Path) -> PathBuf {
 }
 
 fn owned_embedded_root(xdg: &Path) -> PathBuf {
-    xdg.join("lykn")
-        .join("embedded")
-        .join(format!("{}-compiler-split", env!("CARGO_PKG_VERSION")))
+    let parent = xdg.join("lykn/embedded");
+    let entries: Vec<_> = fs::read_dir(&parent)
+        .expect("read owned cache")
+        .map(|entry| entry.expect("read owned cache entry").path())
+        .filter(|path| {
+            path.file_name()
+                .and_then(OsStr::to_str)
+                .and_then(|name| name.strip_prefix(&format!("{}-", env!("CARGO_PKG_VERSION"))))
+                .is_some_and(|digest| {
+                    digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit())
+                })
+        })
+        .collect();
+    assert_eq!(
+        entries.len(),
+        1,
+        "owned cache must have exactly one compiler"
+    );
+    let name = entries[0].file_name().unwrap().to_str().unwrap();
+    let digest = name
+        .strip_prefix(&format!("{}-", env!("CARGO_PKG_VERSION")))
+        .expect("versioned compiler cache");
+    assert!(digest.len() == 64 && digest.bytes().all(|byte| byte.is_ascii_hexdigit()));
+    entries.into_iter().next().unwrap()
+}
+
+fn payload_tree(root: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    fn visit(root: &Path, dir: &Path, files: &mut std::collections::BTreeMap<PathBuf, Vec<u8>>) {
+        for entry in fs::read_dir(dir).expect("read payload directory") {
+            let entry = entry.expect("read payload entry");
+            let path = entry.path();
+            let kind = entry.file_type().expect("read payload file type");
+            if kind.is_dir() {
+                visit(root, &path, files);
+            } else {
+                assert!(
+                    kind.is_file(),
+                    "unsupported payload entry {}",
+                    path.display()
+                );
+                files.insert(
+                    path.strip_prefix(root).unwrap().to_owned(),
+                    fs::read(path).unwrap(),
+                );
+            }
+        }
+    }
+    let mut files = std::collections::BTreeMap::new();
+    visit(root, root, &mut files);
+    files
 }
 
 fn compile_recorded(
@@ -1004,10 +1051,8 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
     let copied_cli = standalone.join("lykn");
     fs::copy(env!("CARGO_BIN_EXE_lykn"), &copied_cli).expect("copy built standalone CLI");
     let xdg = write_xdg(fixture.path());
-    let embedded_root = owned_embedded_root(&xdg);
-    let materialized_package = embedded_root.join("packages/lang");
     assert!(
-        !embedded_root.exists(),
+        !xdg.join("lykn/embedded").exists(),
         "M6 must start with a cold owned XDG cache"
     );
     assert!(
@@ -1052,46 +1097,33 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         generated.is_some(),
         "M6 standalone CLI omitted generated JavaScript"
     );
+    let embedded_root = owned_embedded_root(&xdg);
+    let materialized_package = embedded_root.join("packages/lang");
     assert!(
         materialized_package
             .join("compiler-private-atoms.js")
             .is_file()
     );
 
-    let package_names = [
-        "binding.js",
-        "binding-projection.js",
-        "classifier.js",
-        "compiler.js",
-        "compiler-private-atoms.js",
-        "expander-core.js",
-        "function-clauses.js",
-        "host-invocation.js",
-        "host-invocation-kernel.js",
-        "identifier.js",
-        "lexical-regions.js",
-        "protected-host.js",
-        "reserved-words.js",
-        "source-binding-transport.js",
-        "surface-helpers.js",
-        "surface.js",
-        "surface-type-context.js",
-        "writer-origin-projection.js",
-        "writer-origin-state.js",
-        "writer-registry.js",
-    ];
-    for name in package_names {
-        let canonical = repository.join("packages/lang").join(name);
-        let embedded = repository
-            .join("crates/lykn-lang/embedded/packages/lang")
-            .join(name);
-        let materialized = materialized_package.join(name);
-        let canonical_bytes = fs::read(&canonical).expect("read canonical compiler file");
-        let embedded_bytes = fs::read(&embedded).expect("read embedded compiler file");
-        let materialized_bytes = fs::read(&materialized).expect("read materialized compiler file");
-        assert_eq!(embedded_bytes, canonical_bytes, "embedded drift in {name}");
-        assert_eq!(
-            materialized_bytes, canonical_bytes,
+    let canonical = payload_tree(&repository.join("packages/lang"));
+    let embedded = payload_tree(&repository.join("crates/lykn-lang/embedded/packages/lang"));
+    let materialized = payload_tree(&materialized_package);
+    assert!(
+        canonical.keys().eq(embedded.keys()),
+        "embedded path set differs"
+    );
+    assert!(
+        canonical.keys().eq(materialized.keys()),
+        "materialized path set differs"
+    );
+    for (path, canonical_bytes) in &canonical {
+        let name = path.display();
+        assert!(
+            embedded.get(path) == Some(canonical_bytes),
+            "embedded drift in {name}"
+        );
+        assert!(
+            materialized.get(path) == Some(canonical_bytes),
             "materialized drift in {name}"
         );
         save_receipt(

@@ -42,6 +42,7 @@ help:
 	@echo ""
 	@echo "$(GREEN)Building:$(RESET)"
 	@echo "  $(YELLOW)make build$(RESET)            - Build all binaries ($(BINARIES))"
+	@echo "  $(YELLOW)make refresh-embedded-compiler$(RESET) - Copy packages/lang into the crate"
 	@echo "  $(YELLOW)make build-release$(RESET)    - Build optimized release binaries"
 	@echo "  $(YELLOW)make build-dist$(RESET)       - Stage packages into dist/ for publishing"
 	@echo "  $(YELLOW)make build MODE=release$(RESET) - Build with custom mode"
@@ -79,6 +80,13 @@ help:
 	@echo ""
 	@echo "$(CYAN)Current status:$(RESET) Branch: $(GIT_BRANCH) | Commit: $(GIT_COMMIT)"
 	@echo ""
+
+# Explicitly synchronize the crate payload after editing packages/lang.
+.PHONY: refresh-embedded-compiler
+refresh-embedded-compiler:
+	mkdir -p target/embedded-refresh
+	rustc --edition=2024 crates/lykn-lang/build_refresh.rs -o target/embedded-refresh/refresh
+	target/embedded-refresh/refresh
 
 # Info target
 .PHONY: info

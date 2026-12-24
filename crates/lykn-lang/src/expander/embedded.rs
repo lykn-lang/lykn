@@ -6,6 +6,7 @@
 //! XDG-cache location at runtime.
 
 use include_dir::{Dir, include_dir};
+use std::io;
 use std::path::{Path, PathBuf};
 
 // Keep this payload inside the crate so `cargo publish --dry-run` verifies the
@@ -13,6 +14,7 @@ use std::path::{Path, PathBuf};
 static PACKAGES_LANG: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/embedded/packages/lang");
 
 pub const EMBEDDED_VERSION: &str = env!("CARGO_PKG_VERSION");
+const EMBEDDED_DIGEST: &str = env!("LYKN_EMBEDDED_DIGEST");
 
 fn embedded_cache_dir() -> PathBuf {
     let cache_root = if let Ok(xdg) = std::env::var("XDG_CACHE_HOME") {
@@ -25,7 +27,7 @@ fn embedded_cache_dir() -> PathBuf {
     cache_root
         .join("lykn")
         .join("embedded")
-        .join(format!("{EMBEDDED_VERSION}-compiler-split"))
+        .join(format!("{EMBEDDED_VERSION}-{EMBEDDED_DIGEST}"))
 }
 
 fn cache_is_ready(root: &Path) -> bool {
@@ -37,17 +39,42 @@ fn cache_is_ready(root: &Path) -> bool {
         return false;
     }
 
-    let package_dir = root.join("packages").join("lang");
-    package_dir.is_dir()
-        && embedded_metadata_matches(&package_dir, "deno.json")
-        && embedded_metadata_matches(&package_dir, "deno.lock")
+    payload_files().iter().all(|file| {
+        let path = root.join("packages/lang").join(file.path());
+        std::fs::read(path).is_ok_and(|actual| actual == file.contents())
+    })
 }
 
-fn embedded_metadata_matches(package_dir: &Path, filename: &str) -> bool {
-    let Some(expected) = PACKAGES_LANG.get_file(filename).map(|file| file.contents()) else {
-        return false;
-    };
-    std::fs::read(package_dir.join(filename)).is_ok_and(|actual| actual == expected)
+fn payload_files() -> Vec<&'static include_dir::File<'static>> {
+    fn collect(dir: &'static Dir<'static>, files: &mut Vec<&'static include_dir::File<'static>>) {
+        files.extend(dir.files());
+        for child in dir.dirs() {
+            collect(child, files);
+        }
+    }
+    let mut files = Vec::new();
+    collect(&PACKAGES_LANG, &mut files);
+    files
+}
+
+fn checked_path(root: &Path, relative: &Path) -> io::Result<PathBuf> {
+    let mut path = root.to_owned();
+    for component in std::iter::once(None).chain(relative.components().map(Some)) {
+        if let Some(component) = component {
+            path.push(component);
+        }
+        match std::fs::symlink_metadata(&path) {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err(io::Error::other(format!(
+                    "cache symlink: {}",
+                    path.display()
+                )));
+            }
+            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
+    }
+    Ok(path)
 }
 
 pub fn materialize_packages() -> std::io::Result<PathBuf> {
@@ -57,6 +84,18 @@ pub fn materialize_packages() -> std::io::Result<PathBuf> {
 }
 
 fn materialize_packages_at(root: &Path) -> std::io::Result<()> {
+    // The configured cache home may itself be a system or user symlink.
+    // Check the Lykn-owned prefix beneath it before creating anything.
+    if let Some(embedded) = root
+        .parent()
+        .filter(|p| p.file_name().is_some_and(|n| n == "embedded"))
+        && let Some(lykn) = embedded
+            .parent()
+            .filter(|p| p.file_name().is_some_and(|n| n == "lykn"))
+    {
+        checked_path(lykn, Path::new("embedded"))?;
+    }
+    checked_path(root, Path::new(""))?;
     std::fs::create_dir_all(root)?;
     // Serialize cold extraction across threads and CLI processes sharing a cache.
     let lock = std::fs::File::options()
@@ -64,17 +103,30 @@ fn materialize_packages_at(root: &Path) -> std::io::Result<()> {
         .write(true)
         .create(true)
         .truncate(false)
-        .open(root.join(".materialize.lock"))?;
+        .open(checked_path(root, Path::new(".materialize.lock"))?)?;
     lock.lock()?;
+    let sentinel = checked_path(root, Path::new("_embedded/.lykn-version"))?;
+    let mut destinations = Vec::new();
+    for file in payload_files() {
+        let path = checked_path(root, &Path::new("packages/lang").join(file.path()))?;
+        destinations.push((path, file.contents()));
+    }
     if cache_is_ready(root) {
         return Ok(());
     }
 
-    let sentinel = root.join("_embedded").join(".lykn-version");
-    let pkg_dir = root.join("packages").join("lang");
-    let _ = std::fs::remove_dir_all(&pkg_dir);
-    std::fs::create_dir_all(&pkg_dir)?;
-    PACKAGES_LANG.extract(&pkg_dir)?;
+    // Invalidate completion before repairing files. Preserve unrelated files.
+    match std::fs::remove_file(&sentinel) {
+        Ok(()) => {}
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error),
+    }
+    for (path, expected) in destinations {
+        if !std::fs::read(&path).is_ok_and(|actual| actual == expected) {
+            std::fs::create_dir_all(path.parent().unwrap())?;
+            std::fs::write(path, expected)?;
+        }
+    }
     std::fs::create_dir_all(sentinel.parent().unwrap())?;
     std::fs::write(&sentinel, EMBEDDED_VERSION)?;
 
@@ -114,12 +166,36 @@ mod tests {
     }
 
     #[test]
+    fn matching_metadata_cannot_hide_missing_or_damaged_compiler() {
+        let cache = TempDir::new().unwrap();
+        materialize_packages_at(cache.path()).unwrap();
+        let compiler = cache.path().join("packages/lang/compiler.js");
+        std::fs::remove_file(&compiler).unwrap();
+        assert!(
+            !cache_is_ready(cache.path()),
+            "missing compiler must invalidate cache"
+        );
+        materialize_packages_at(cache.path()).unwrap();
+        let expected = PACKAGES_LANG.get_file("compiler.js").unwrap().contents();
+        assert_eq!(std::fs::read(&compiler).unwrap(), expected);
+        let mut damaged = expected.to_vec();
+        damaged[0] ^= 1;
+        std::fs::write(&compiler, damaged).unwrap();
+        assert!(
+            !cache_is_ready(cache.path()),
+            "damaged compiler must invalidate cache"
+        );
+        materialize_packages_at(cache.path()).unwrap();
+        assert_eq!(std::fs::read(compiler).unwrap(), expected);
+    }
+
+    #[test]
     fn cache_readiness_requires_both_owned_dependency_files() {
         for (state, config, lock, expected) in [
             ("neither", false, false, false),
             ("config-only", true, false, false),
             ("lock-only", false, true, false),
-            ("both", true, true, true),
+            ("both", true, true, false),
         ] {
             let cache = owned_cache(config, lock);
             assert_eq!(
@@ -159,7 +235,8 @@ mod tests {
 
     #[test]
     fn stale_metadata_is_rematerialized_without_removing_siblings() {
-        let cache = owned_cache(true, true);
+        let cache = TempDir::new().unwrap();
+        materialize_packages_at(cache.path()).unwrap();
         let package_dir = cache.path().join("packages/lang");
         let sentinel = cache.path().join("_embedded/.lykn-version");
         let sibling = cache.path().join("unrelated.txt");
@@ -178,10 +255,18 @@ mod tests {
 
     #[test]
     fn matching_metadata_is_a_current_cache_hit() {
-        let cache = owned_cache(true, true);
+        let cache = TempDir::new().unwrap();
+        materialize_packages_at(cache.path()).unwrap();
         assert!(cache_is_ready(cache.path()));
-        let package_dir = cache.path().join("packages/lang");
-        assert!(embedded_metadata_matches(&package_dir, "deno.json"));
-        assert!(embedded_metadata_matches(&package_dir, "deno.lock"));
+        let compiler = cache.path().join("packages/lang/compiler.js");
+        std::fs::File::open(&compiler)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH)
+            .unwrap();
+        materialize_packages_at(cache.path()).unwrap();
+        assert_eq!(
+            std::fs::metadata(compiler).unwrap().modified().unwrap(),
+            std::time::UNIX_EPOCH
+        );
     }
 }

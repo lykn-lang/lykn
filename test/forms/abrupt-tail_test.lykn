@@ -41,6 +41,17 @@
   (await (Deno:write-text-file browser-path (compile (browser-expand (read source)))))
   (is-equal (await (run-command "deno" #a("run" browser-path) (obj))) expected))
 
+(func embedded-package-dir
+  :args (:string cache)
+  :returns :string
+  :body
+  (bind directory (template cache "/lykn/embedded"))
+  (bind entries (Array:from (Deno:read-dir-sync directory)))
+  ;; Each test owns a fresh cache. Reject ambiguity instead of choosing a sibling.
+  (is-equal entries:length 1)
+  (template directory "/" (get (get entries 0) "name") "/packages/lang")
+)
+
 (test "abrupt result tails execute from a cold materialized compiler"
   (bind root (Deno:cwd))
   (bind directory (template root "/target/p12-a01/abrupt-embedded"))
@@ -53,7 +64,7 @@
   (await (Deno:write-text-file trigger "(macro identity-value (x) `,x) (identity-value 7)"))
   (await (run-command (template root "/bin/lykn")
     #a("compile" "--source-context-path" root trigger "-o" trigger-output) (obj :env env)))
-  (bind package-dir (template cache "/lykn/embedded/0.6.0-compiler-split/packages/lang"))
+  (bind package-dir (embedded-package-dir cache))
   (for-of name #a("classifier.js" "expander-core.js")
     (is-equal (await (Deno:read-text-file (template package-dir "/" name)))
       (await (Deno:read-text-file (template root "/packages/lang/" name)))))
@@ -107,7 +118,7 @@
   (await (run-command (template root "/bin/lykn")
     #a("compile" "--source-context-path" root trigger "-o" (template directory "/trigger.js"))
     (obj :env (Object:from-entries #a(#a("XDG_CACHE_HOME" cache))))))
-  (bind package-dir (template cache "/lykn/embedded/0.6.0-compiler-split/packages/lang"))
+  (bind package-dir (embedded-package-dir cache))
   (for-of name #a("classifier.js" "expander-core.js")
     (is-equal (await (Deno:read-text-file (template package-dir "/" name)))
       (await (Deno:read-text-file (template root "/packages/lang/" name)))))
@@ -200,7 +211,7 @@
   (await (run-command (template root "/bin/lykn")
     #a("compile" "--source-context-path" root trigger "-o" (template directory "/trigger.js"))
     (obj :env (Object:from-entries #a(#a("XDG_CACHE_HOME" cache))))))
-  (bind package-dir (template cache "/lykn/embedded/0.6.0-compiler-split/packages/lang"))
+  (bind package-dir (embedded-package-dir cache))
   (for-of name #a("classifier.js" "expander-core.js")
     (is-equal (await (Deno:read-text-file (template package-dir "/" name)))
       (await (Deno:read-text-file (template root "/packages/lang/" name)))))
