@@ -3079,3 +3079,5 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · high. Macro behavior can depend on which CLI ran first.
 - **Kind / status** · systemic, routed to Project21 Arc01 S02c, independent
   of the callback change. Preserve standalone Cargo packaging.
+- **Disposition** · CLOSED in [S02c](../project21-functional-composition/arc01-reusable-typed-functions/slice02c-compiler-freshness/closing-report.md).
+  Release 0.6.x fast-forwarded to 9c69bcb9, with the same tip confirmed on GitHub.

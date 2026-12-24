@@ -1,6 +1,6 @@
 # S02c · Keep the CLI compiler current across development builds
 
-Status active · Project21 Arc01 · 0.6.x candidate · D-2612-EMCF
+Status closed · Project21 Arc01 · 0.6.x candidate · D-2612-EMCF
 
 [Arc](../arc-plan.md) · [Reproduction](../artifacts/embedded-compiler-freshness.md)
 · [Acceptance](ledger.md) · [CC assignment](cc-prompt.md)
@@ -26,3 +26,9 @@ Lead owns Git, full checks, cross-build and archive verification.
 Sol 6.1 High CDC manages Luna 6 High CC and independently reviews.
 Retain first failures, exact evidence and retrospective in this slice.
 Any release integration has a separate fresh-tip gate.
+
+CDC closed all five rows on source commit
+`9c69bcb9c775ab3b31710f8b7b5aeb2d65682799` after independent focused review,
+lead full/citation gates and cross-build/package reconciliation. See
+[verification](cdc-verification.md) and [closing report](closing-report.md).
+Lead retains integration and publication ownership.

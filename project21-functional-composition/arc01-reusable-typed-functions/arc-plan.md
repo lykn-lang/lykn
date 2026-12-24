@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: unassigned
 ---
 
@@ -23,7 +23,9 @@ follow-ups, CDC verification and retrospective per slice. Never count
 the implementer's own run as independent. The lead reviews handoffs and
 checks composition before closure. Preserve human readability review.
 Escalate unresolved language, API, release and scope choices to Duncan.
-No merge, push, deployment, registry publication or Arc02 transition.
+Duncan subsequently authorized the S02c release fast-forward, push and
+callback rebase. All other integration, deployment, registry publication
+and Arc02 transition remain separate.
 
 Planning is lang/.worktrees/planning on planning. Initial dedicated
 source is lang/.worktrees/p21-a01-callbacks on codex/p21-a01-callbacks
@@ -37,7 +39,9 @@ Record changes of worktree and source pin in the next slice.
 [S01](slice01-callback-expression-bodies/closing-report.md) verified
 on codex/p21-a01-callbacks f388e149, planning 7b2ba643.
 [S02](slice02-stored-function-signatures/slice-plan.md) is active
-on the same task branch. Release integration is separate.
+on the same task branch. After the S02c fast-forward to 9c69bcb9, S01
+rebased to 27b34b68 with an equal range-diff and identical in-progress
+S02 patch and example. Callback release integration is separate.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
