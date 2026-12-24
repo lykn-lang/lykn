@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.8"
+version: "1.9"
 planned-release: unassigned
 ---
 
@@ -63,7 +63,7 @@ and all six CI jobs at 4d6dcb27. Resume LS-04 from this exact tip.
    evidence actually established. No automatic generalization.
    [D-2612-FSIG and controls](artifacts/stored-signatures.md) distinguish
    unsafe narrowing from a factory with a proved signature.
-   Keep two checkpoints separate before accepting S02.
+   Keep the following checkpoints separate before accepting S02.
    * S02a, browser compiler size. Duncan retained 112 KiB. The top-level
      candidate alone exceeds this by 409 gzip bytes. Use the
      [focused refactor protocol](artifacts/size-options.md), retaining the
@@ -93,6 +93,19 @@ and all six CI jobs at 4d6dcb27. Resume LS-04 from this exact tip.
      lang/.worktrees/p21-compiler-freshness on codex/p21-compiler-freshness.
      Keep both compiler copies current and isolate different builds
      sharing one cache. Verify separately for prompt release integration.
+   * [S02d](slice02d-local-signature-size/slice-plan.md) is a focused
+     size prerequisite for the LS-04 changes on the existing callback
+     branch. The first full JS candidate cost 114,941 gzip bytes, 253
+     over the unchanged DD-37 limit. Preserve the [release baseline](artifacts/ls04-baseline.md).
+     The [additional checks](artifacts/ls04-iterations.md) distinguish
+     real references from declaration positions in typed local groups.
+     Freeze the corrected functional input and verify it independently
+     before optimizing. Compare diagnostics and emitted programs against
+     this input and keep the [refactor protocol](artifacts/size-options.md).
+     Recheck composition, embedded delivery, real browser entry, and the
+     full suite. Neither a small build nor correct local behavior alone
+     suffices. Return the verified result to S02b. Leave broader result
+     inference, ordinary returns and teaching review there.
 3. S03 returned closures. Start with a captured concrete adder. Require
    correct argument and result evidence for the returned function, then a
    fixed generic capture. Test wrong captures and aliases. Reuse existing
@@ -116,6 +129,8 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-24 v1.9 — Open S02d for the local-signature compiler cost.
 
 - 2026-12-24 v1.6 — Close S02a at 6f6a68bb and open S02b with the new native controls.
 - 2026-12-23 v1.5 — Record the post-rebase S02a hold and preserve ST-04.
