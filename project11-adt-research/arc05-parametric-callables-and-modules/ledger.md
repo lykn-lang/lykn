@@ -1,5 +1,7 @@
 # Arc05 parametric callable and module ledger
 
+2026-12-23. [Promoted all seven rows](promotion.md) after both exact CI runs.
+
 2026-12-23. [Integrated review](cdc-verification.md) and [closure](closing-report.md)
 accept the complete scoped matrix privately on `c69dbae3` and `34fc767`.
 The first six rows also passed on the promoted pair. PG-07 needed
@@ -76,4 +78,4 @@ and any local proof leave separate generic delivery criteria open.
 | PG-04 | Generic callable and module evidence composes | Actual accepted source/compiler routes, checked/stripped and build gates, paired docs and independent pipeline comparison | correctness-grade | Operator, Project07 consumer needs | promoted | [Composed pipelines and teaching](cdc-verification.md) |
 | PG-05 | Definitions are valid for every admitted instantiation | Reject constant-return identity without callers and with only numeric callers. Accept identity at two types together. Reject an incompatible skipped callback. Repeat under stripping. | correctness-grade | PT-05, S01–02 | promoted | Skipped handlers pass in [C2](../../project03-language-evolution/arc16-local-parametric-callables/slice02-higher-order-calls/cdc-verification.md) with definitions in [C1](../../project03-language-evolution/arc16-local-parametric-callables/slice01-rank-one-definitions/cdc-verification.md) |
 | PG-06 | Module metadata evolves explicitly and independently of runtime ABI | Record v2 decision and current v1/v2 reader and producer results, malformed and stale inputs, substitution through reexports, and runtime token identity after a clean rebuild. | correctness-grade | LI-01, S03 | promoted | [Current graph, stale products and loader identity](cdc-verification.md) |
-| PG-07 | A closed imported helper result has evidence beyond its owner's existence | Name receiving owner. Compare direct constructor, verified helper and declaration-only JS at real staged boundaries. Check missing-case versus fallback diagnostics, different loader instances and stripped checks. | correctness-grade | Exhaustiveness contract, S03–04 | accepted privately | [Original failure, owner preservation and verified fallback correction](cdc-verification.md) |
+| PG-07 | A closed imported helper result has evidence beyond its owner's existence | Name receiving owner. Compare direct constructor, verified helper and declaration-only JS at real staged boundaries. Check missing-case versus fallback diagnostics, different loader instances and stripped checks. | correctness-grade | Exhaustiveness contract, S03–04 | promoted | [Original failure, owner preservation and verified fallback correction](cdc-verification.md) |

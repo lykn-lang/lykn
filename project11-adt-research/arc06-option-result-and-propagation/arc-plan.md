@@ -1,13 +1,22 @@
 ---
 project: project11-adt-research
 arc: arc06-option-result-and-propagation
-status: planned
-version: "0.2"
+status: active
+version: "0.3"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project15-named-options-and-filesystem]
 ---
 
 # Option, Result and structured propagation
+
+[Slice 01](slice01-local-result-design/slice-plan.md) starts from
+[Arc05 promotion](../arc05-parametric-callables-and-modules/promotion.md).
+Duncan authorized Autonomous Mode through S01 only. OpenAI Luna 6
+High CC owns the private local trial. OpenAI Sol 6.1 High CDC reviews
+independently. The coordinator owns integration, prelude reproduction,
+the contract and verification of the retained packet. No compiler,
+package or Book changes, external publication or S02 implementation.
+Keep the API, protocol and sequencing decisions with Duncan.
 
 Compose the optional Option and Result library surface with the accepted
 parametric type system and reliable Result propagation, using actual
@@ -124,6 +133,8 @@ it ships in Book Chapters 10, 13, 14 and 16 and the filesystem lesson,
 with runnable examples, a corrected diagnostic and rendered review.
 
 ## Version history
+
+- 2026-12-23 v0.3 — Open the private local trial after Arc05 promotion.
 
 - 2026-12-19 v0.2 — Specify lexical propagation tests, explicit conversion,
   prelude migration and the paired file and decoder application.

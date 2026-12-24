@@ -1,5 +1,9 @@
 # Arc06 Option, Result and propagation ledger
 
+2026-12-23. [S01](slice01-local-result-design/ledger.md) is open for
+RP-01 and the design/baseline portions of RP-06/07/08. No API
+approval or propagation implementation is implied.
+
 2026-12-20. [R1 and R2](../../project03-language-evolution/artifacts/parametric-delivery.md#library-and-language-consumers)
 receive prelude migration and propagation. Preserve optional package
 ownership and the unchanged file comparison separately.

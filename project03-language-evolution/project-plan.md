@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.131"
+version: "1.132"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,10 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 ---
 
 # Language evolution
+
+2026-12-23. [Project11 Arc05 integrated](../project11-adt-research/arc05-parametric-callables-and-modules/promotion.md)
+on compiler `c69dbae3` and Book `34fc767`. R1 and R2 remain held
+while Project11 prepares the local design controls.
 
 2026-12-23. [Project11 Arc05](../project11-adt-research/arc05-parametric-callables-and-modules/closing-report.md)
 accepted the Project03 generic match repair privately on compiler `c69dbae3` and Book `34fc767`.
@@ -1406,6 +1410,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-23 v1.132 — Record hosted generic fallback and Book integration.
 
 - 2026-12-23 v1.131 — Record the accepted private generic fallback repair.
 

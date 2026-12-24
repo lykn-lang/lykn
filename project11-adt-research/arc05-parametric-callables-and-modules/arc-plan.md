@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: closed
-version: "0.18"
+version: "0.19"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
@@ -10,8 +10,8 @@ related: [project03-language-evolution, project07-core-library-research]
 
 # Parametric callables and module interfaces
 
-**Closed privately.** [All seven criteria](closing-report.md) pass at
-compiler `c69dbae3` and Book `34fc767`. Release integration is pending.
+**Closed and [promoted](promotion.md).** [All seven criteria](closing-report.md) pass at
+compiler `c69dbae3` and Book `34fc767`. Both hosted checks passed.
 
 ## Prior intake
 
@@ -115,6 +115,8 @@ Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
 boundary. Cover the first callable change when S01 ships.
 
 ## Version history
+
+- 2026-12-23 v0.19 — Integrate the accepted pair and record deployment.
 
 - 2026-12-23 v0.18 — Accept PG-01–07 and AD-08 on the private correction pair.
 

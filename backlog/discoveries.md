@@ -2977,6 +2977,10 @@ Using both qualified cases hides the problem.
   changing lesson links. Confirm with a reader after repair.
 - **Kind / status** · navigation defect, open. Keep a cross-chapter
   check against actual packaged XHTML alongside HTML links.
+- **Arc05 update** · [Promotion](../project11-adt-research/arc05-parametric-callables-and-modules/promotion.md)
+  confirms a third affected target, `#a-verified-helper`. The prior
+  rolling EPUB and the Book `34fc767` local EPUB lack this ID. The
+  existing HTML anchor works.
 
 ### `D-2612-TEXP` — native try initializer emits invalid JavaScript
 

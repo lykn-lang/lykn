@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-23. [Arc05 integrated](arc05-parametric-callables-and-modules/promotion.md)
+on compiler `c69dbae3` and Book `34fc767`. Both GitHub runs passed.
+[Arc06 S01](arc06-option-result-and-propagation/slice01-local-result-design/slice-plan.md)
+is a private design trial. Hold dependent implementation for review.
+
 2026-12-23. [Arc05](arc05-parametric-callables-and-modules/closing-report.md) closed privately at
 compiler `c69dbae3` and Book `34fc767`. All seven criteria and AD-08
 passed. The earlier promoted pair still lacks the open generic fallback
@@ -197,5 +202,5 @@ This receiving-owner evidence does not close the project's broader rows.
 | AD-05 | Every implementation slice pairs its change with a readable, accurate Lykn Book update | Name sections and reader outcomes in the slice plan. Verify examples and diagnostics on applicable pinned routes, read the rendered passages in context, and record the paired language and Book revisions. See [Lykn Book delivery](project-plan.md#lykn-book-delivery). | First bounded pair accepted in Project03 S23 (source115eb9a4, Book28643306); applies to every future delivery. Broader implementation and edition/human acceptance remain held/open. |
 | AD-06 | Parametric type contract is settled and scoped | [Arc03 ledger](arc03-parametric-type-contract/ledger.md) covers language decisions, independently reviewed implementation handoffs and Book scope | [Design accepted](arc03-parametric-type-contract/closing-report.md) |
 | AD-07 | Local parametric ADTs compose in Lykn | [Arc04 ledger](arc04-local-parametric-adts/ledger.md); accepted native/public declarations, instances, constructor/pattern, type-boundary and delivery evidence | [Accepted privately](arc04-local-parametric-adts/closing-report.md) |
-| AD-08 | Generic callables and imported parameterized interfaces compose | [Arc05 ledger](arc05-parametric-callables-and-modules/ledger.md); typed callbacks and actual native/public/module/JS/TS consumer proofs | [Accepted privately](arc05-parametric-callables-and-modules/closing-report.md) |
+| AD-08 | Generic callables and imported parameterized interfaces compose | [Arc05 ledger](arc05-parametric-callables-and-modules/ledger.md); typed callbacks and actual native/public/module/JS/TS consumer proofs | [Promoted](arc05-parametric-callables-and-modules/promotion.md) |
 | AD-09 | Optional Option/Result and structured error propagation compose in a consumer | [Arc06 ledger](arc06-option-result-and-propagation/ledger.md); accepted local and imported propagation, typed library relationships, file/decoder evidence and human source review | Open |

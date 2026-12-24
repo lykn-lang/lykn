@@ -1,5 +1,9 @@
 # Receiving the parametric type contract
 
+2026-12-23. [Project11 Arc05 integrated](../../project11-adt-research/arc05-parametric-callables-and-modules/promotion.md)
+on compiler `c69dbae3` and Book `34fc767`. R1 and R2 remain held
+while Project11 prepares the local design controls.
+
 2026-12-23. [Project11 Arc05](../../project11-adt-research/arc05-parametric-callables-and-modules/closing-report.md)
 accepted the Project03 generic match repair privately on compiler `c69dbae3` and Book `34fc767`.
 Both require promotion. PG-07 separates fallback diagnostics on unproved

@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.60"
+version: "1.61"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -9,6 +9,11 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-23. [Arc05 integrated](arc05-parametric-callables-and-modules/promotion.md)
+on compiler `c69dbae3` and Book `34fc767`. Both GitHub runs passed.
+[Arc06 S01](arc06-option-result-and-propagation/slice01-local-result-design/slice-plan.md)
+is a private design trial. Hold dependent implementation for review.
 
 2026-12-23. [Arc05](arc05-parametric-callables-and-modules/closing-report.md) closed privately at
 compiler `c69dbae3` and Book `34fc767`. All seven criteria and AD-08
@@ -371,6 +376,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-23 v1.61 — Promote AD-08 and open Arc06 S01.
 
 - 2026-12-23 v1.60 — Close Arc05 privately and record the AD-08 verdict.
 
