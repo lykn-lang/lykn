@@ -2,11 +2,15 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice02a-browser-compiler-size
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # Fit the unchanged browser compiler cap
+
+Closed: five of five rows met on 6f6a68bb. Final gzip 114,686, unchanged cap
+114,688. See [report](closing-report.md) and [verification](cdc-verification.md).
+Authorization and held history below remain provenance. S02/ST-04 is open.
 
 Duncan retained 112 KiB and approved a focused size refactor when needed. The lead
 authorized this named follow-up after the full functional S02 gate went green.
@@ -100,6 +104,7 @@ accepted explicit refresh command and full-tree parity before builds.
 | Lead rebased green gate | [Continuation 02](cc-prompt-iteration02.md) | Two context-boundary experiments authorized on `27b34b68`; 115,023 gzip / 335 over, full gate and 380 observations reconciled | CC |
 | After two-step freeze | [Continuation 03](cc-prompt-iteration03.md) | Explicit final private initialization experiment on independently confirmed 114,824 gzip / 136 over; stop for review afterward | CC |
 | After final full-gate population failure | [Continuation 04](cc-prompt-iteration04.md) | Exact M6 109-case guard and JSDoc placement only; no additional size experiment | CC |
+| Duncan reactivation | [Assignment 05](cc-prompt-iteration05.md) | New bounded local-binding installer assignment; optional separate finite-literal reuse at three remaining sites if needed | CC |
 
 The two-step checkpoint passed focused verification but remains 136 bytes over
 cap. Lead then explicitly authorized continuation 03 as the current increment:
@@ -113,3 +118,20 @@ the explicit [BS row walk](cdc-verification.md) are preserved. Continuation 04
 authorizes only M6 population/JSDoc correction after the full-gate mismatch.
 Source is frozen for the corrected full rerun. The [adapter assessment](artifacts/private-adapter-assessment.md)
 is design only; no further product experiment is authorized.
+
+## Subsequent local-binding authorization
+
+Duncan explicitly authorized assignment 05 after the held checkpoint. Previous
+prompts, handoff and measurements remain historical evidence. Current source is
+the verified corrected 11-path patch on `27b34b68`, release `9c69bcb9`, planning
+`e1370d5f`; the corrected full gate and replay are recorded in
+[s02a-initialization](../artifacts/s02a-initialization.md).
+
+CC may share only installation of already inferred local facts/finite evidence
+in the four do/let loops. If insufficient, separately reuse the identical finite
+literal predicate at the three named remaining sites. Caller policies, effects,
+shadowing, aliases, any, unproved/payload provenance and diagnostics stay exact.
+No adapter or unrelated refactor. New execution/review records preserve the
+prior hold: [CC](artifacts/cc-local-bindings.md), [CDC](artifacts/cdc-local-bindings.md).
+Report a stable candidate even if over. S02b starts only after lead confirms
+under-cap and green gates; no S02b authoring is authorized yet.

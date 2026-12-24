@@ -1,10 +1,10 @@
-# CDC verification — held browser size refactor
+# CDC verification — accepted browser size refactor
 
-Verdict: reviewed, **held and not accepted**. The full candidate remains
-114,751 gzip bytes, 63 over the unchanged 114,688-byte cap. No S02a closure or
-promotion is claimed. Source is frozen in `lang/.worktrees/p21-a01-callbacks`,
-branch `codex/p21-a01-callbacks`, rebased S01 `27b34b68` plus preserved S02/S02a
-changes. Lead owns all Git and final full gates.
+Verdict: **S02a accepted, five of five rows met**, checkpoint
+`6f6a68bbaf6f1afc1339b3df6e4fed62846fc638`. Final gzip is 114,686 bytes,
+two below the unchanged cap. This does not accept S02 or authorize release.
+The [held review](artifacts/cdc-held-verification.md) preserves the prior deficit.
+Historical details below are superseded by the final receipt at the end.
 
 Sol 6.1 High CDC independently reviewed Luna 6 High CC under the issued prompts.
 CDC did not implement product code/tests. [CC history](artifacts/cc-execution.md)
@@ -63,7 +63,7 @@ M6 attempt mistakenly used size-only Deno 2.7.7 and failed during dependency
 preparation; ambient Deno 2.9.6 then passed 1/1, 13 filtered, unchanged config.
 CDC independently confirmed the selected 109-test population and zero failures.
 
-Final expander SHA-256 is
+Held-checkpoint expander SHA-256 was
 `835d4d88800b2b1642e8ae956a3214778a3769244e359eb220ff34e3aaf69b97`;
 surface context is `370a05c2…`, direct context test `dba50b8c…`, M6 guard
 `cfc16ed5…`. Lead confirms all 11 input hashes, rebuilt CLI `0e01614f…`,
@@ -73,7 +73,7 @@ minified/gzip buffers after the comment/count correction. Final full make check
 was running at CDC handoff. The [lead record](../artifacts/s02a-initialization.md) owns that final
 pin and integrated evidence.
 
-## Explicit BS row walk
+## Historical held-checkpoint row walk
 
 | Row | Independent disposition |
 | --- | --- |
@@ -86,3 +86,27 @@ pin and integrated evidence.
 No further product experiment is authorized. The adapter assessment is design
 only and promises no measured savings or future S02b headroom. S02's local /
 ordinary ST-04 prerequisite and visible teaching obligation remain separate.
+
+## Accepted local-installer checkpoint
+
+Final source `6f6a68bbaf6f1afc1339b3df6e4fed62846fc638` contains all 11 tested
+hashes. CDC independently measured 842,370 / 388,728 / 114,686, exit 0, and passed
+213 tests / 28 steps with zero failures in isolation. CC passed 212. Fresh CLI
+macro/extracted-byte checks passed. See [scoped review](artifacts/cdc-local-bindings-review.md).
+
+CDC read the [lead receipt](../artifacts/s02a-installation.md), confirmed clean
+source and exact commit scope. Full check passed 2,450 Rust / 70 groups, none
+ignored/filtered; 1,973 suite / 121 steps; 501 docs. Committed citations passed
+66 documents. Clean 509-entry replay verified all hashes, both trees, 144 oracle
+records and 444 zero-difference records, retaining explicit known gaps.
+
+| Row | Final disposition |
+| --- | --- |
+| BS-01 | Met: pinned 114,686 gzip, unchanged 114,688 cap. |
+| BS-02 | Met: source review, independent tests and 444 unchanged records. |
+| BS-03 | Met: classifier contracts reviewed/executed; discarded trials retained. |
+| BS-04 | Met: mirror/native/macro/full/citation/clean-replay gates reconciled. |
+| BS-05 | Met: review/history, row walk, closing report and retrospective. |
+
+S02a is closed. S02b is separately authorized; S02/ST-04, teaching/Guide/skill /
+Book and release obligations remain open. No future size reserve is assumed.

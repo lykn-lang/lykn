@@ -1,4 +1,9 @@
-# CDC retrospective — held S02a checkpoint
+# CDC retrospective — S02a
+
+Finalized on accepted 6f6a68bb. The bounded local installer saved 65 gzip bytes,
+reaching 114,686 without changing caller policy. Independent isolated checks,
+fresh macro extraction, exact hashes and full/replay gates confirmed it. The
+earlier held retrospective below is preserved. S02b has no assumed size reserve.
 
 This is a held checkpoint, not closure. Genuine boundaries removed inspection,
 producer serialization and v2-only initialization from ordinary bundle reachability

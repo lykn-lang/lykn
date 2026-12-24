@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: unassigned
 ---
 
@@ -62,9 +62,15 @@ S02 patch and example. Callback release integration is separate.
      exact functional input and comparing emissions and diagnostics.
      Include verbatim embedded copies in compiler delivery.
      The [private initialization checkpoint](artifacts/s02a-initialization.md)
-     saves 346 gzip bytes overall and remains 63 over. Keep S02a open.
-     Review the next structural change before extending this experiment.
-   * S02b, local signatures and ordinary results. Carry ST-04 forward
+     saved 346 gzip bytes overall but remained 63 over.
+     [Local binding consolidation](artifacts/s02a-installation.md)
+     brought the compiler to 114,686 gzip bytes at 6f6a68bb. The
+     independently verified refactor closes S02a on the task branch.
+   * [S02b](slice02b-local-stored-signatures/slice-plan.md), local
+     signatures and ordinary results. First repair native
+     pattern shadowing uncovered in the [new controls](artifacts/s02-local-binding-controls.md).
+     Preserve the 112 KiB cap and measure any browser change early.
+     Carry ST-04 forward
      intact. Exercise an exact callback inside an ordinary function,
      positive and negative calls, skipped branches and incompatible
      ordinary returns. Preserve lexical scope and distinguish a finite
@@ -98,6 +104,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-24 v1.6 — Close S02a at 6f6a68bb and open S02b with the new native controls.
 - 2026-12-23 v1.5 — Record the post-rebase S02a hold and preserve ST-04.
 - 2026-12-23 v1.1 — Close S01 and open S02. Distinguish a finite
   captured offset from an arbitrary number in the factory controls.
