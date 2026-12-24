@@ -42,12 +42,81 @@ export function isLexicalOwnerName(name) {
  * WeakMaps so a copied or foreign-shaped record cannot stand in for a handle.
  * @returns {object}
  */
-export function createSurfaceTypeContext({
+export function createSurfaceTypeContext(options) {
+  return createTypeContext(options, createFullServices);
+}
+
+/** Internal context for ordinary expansion, without prepared-unit inspection. */
+export function createBareSurfaceTypeContext(options) {
+  return createTypeContext(options);
+}
+
+function createFullServices({ request, requests, owner, caseFact, fieldTypes, fieldOwners, isSealed }) {
+  const inspection = {
+    inspectRequest(handle) {
+      const fact = request(handle);
+      if (!fact || !isSealed()) return null;
+      return fact.resolution ?? null;
+    },
+    inspectRequests() {
+      if (!isSealed()) return null;
+      return Object.freeze(requests().filter((handle) =>
+        request(handle).metadata.kind !== "annotation-check"
+      ).map((handle) => {
+        const fact = request(handle);
+        return Object.freeze({
+          handle,
+          rawName: fact.rawName,
+          kind: fact.metadata.kind ?? null,
+          occurrence: fact.metadata.occurrence ?? fact.metadata.declarationOccurrence ?? null,
+          patternNode: fact.metadata.patternNode ?? null,
+          slot: fact.metadata.slot ?? null,
+          clauseIndex: fact.metadata.clauseIndex ?? null,
+          callable: fact.metadata.callable ?? null,
+          caseName: fact.metadata.caseName ?? null,
+          ownerResolution: fact.ownerResolution ?? null,
+          caseResolution: fact.caseResolution ?? null,
+          argumentCount: fact.metadata.argumentCount ?? null,
+          hasSpread: fact.metadata.hasSpread ?? null,
+          resolution: fact.resolution ?? null,
+        });
+      }));
+    },
+    inspectOwnedCase(handle, rawName) {
+      if (!isSealed()) return null;
+      const selected = owner(handle)?.casesByRawName.get(rawName);
+      return selected ? caseFact(selected) ?? null : null;
+    },
+  };
+  return {
+    inspection,
+    serializeOwner(handle, api, frozen) {
+      const fact = owner(handle);
+      const handles = [...fact.casesByRawName.values()];
+      return {
+        name: fact.rawName, frozen,
+        abi: api && { namespaceExport: emittedName(fact.rawName),
+          ownerTokenExport: emittedName(api[0]),
+          caseExports: Object.fromEntries(handles.map((item, index) =>
+            [caseFact(item).rawName, emittedName(api[index + 1])])) },
+        cases: handles.map((handle) => {
+          const item = caseFact(handle);
+          return { name: item.rawName, fields: item.fields.map((name, index) => ({
+            name, keyword: fieldTypes(item)[index],
+            owner: owner(fieldOwners(item)[index])?.rawName,
+          })) };
+        }),
+      };
+    },
+  };
+}
+
+function createTypeContext({
   selectedProducerForm = null,
   selectedProducerProfile = null,
   typeGraph = null,
   producerBuild = false,
-} = {}) {
+} = {}, fullServices = null) {
   const ownerFacts = new WeakMap();
   const caseFacts = new WeakMap();
   const requestFacts = new WeakMap();
@@ -352,6 +421,16 @@ export function createSurfaceTypeContext({
     }));
     flatCases.set(rawName, handle);
   }
+
+  const services = fullServices?.({
+    request: (handle) => requestFacts.get(handle),
+    requests: () => requests,
+    owner: (handle) => ownerFacts.get(handle),
+    caseFact: (handle) => caseFacts.get(handle),
+    fieldTypes: (fact) => caseFieldTypes.get(fact),
+    fieldOwners: (fact) => caseFieldOwners.get(fact),
+    isSealed: () => sealed,
+  });
 
   return {
     rootScope,
@@ -901,44 +980,7 @@ export function createSurfaceTypeContext({
       return request;
     },
 
-    inspectRequest(handle) {
-      const fact = requestFacts.get(handle);
-      if (!fact || !sealed) return null;
-      return fact.resolution ?? null;
-    },
-
-    /** Private prepared-unit inspection: closed owner/case identities only. */
-    inspectRequests() {
-      if (!sealed) return null;
-      return Object.freeze(requests.filter((handle) =>
-        requestFacts.get(handle).metadata.kind !== "annotation-check"
-      ).map((handle) => {
-        const fact = requestFacts.get(handle);
-        return Object.freeze({
-          handle,
-          rawName: fact.rawName,
-          kind: fact.metadata.kind ?? null,
-          occurrence: fact.metadata.occurrence ?? fact.metadata.declarationOccurrence ?? null,
-          patternNode: fact.metadata.patternNode ?? null,
-          slot: fact.metadata.slot ?? null,
-          clauseIndex: fact.metadata.clauseIndex ?? null,
-          callable: fact.metadata.callable ?? null,
-          caseName: fact.metadata.caseName ?? null,
-          ownerResolution: fact.ownerResolution ?? null,
-          caseResolution: fact.caseResolution ?? null,
-          argumentCount: fact.metadata.argumentCount ?? null,
-          hasSpread: fact.metadata.hasSpread ?? null,
-          resolution: fact.resolution ?? null,
-        });
-      }));
-    },
-
-    /** Private prepared-unit inspection: an authentic owner's exact case. */
-    inspectOwnedCase(owner, rawName) {
-      if (!sealed) return null;
-      const handle = ownerFacts.get(owner)?.casesByRawName.get(rawName);
-      return handle ? caseFacts.get(handle) ?? null : null;
-    },
+    ...services?.inspection,
 
     seal() {
       if (sealed) return;
@@ -1711,22 +1753,8 @@ export function createSurfaceTypeContext({
           const ownerFact = ownerFacts.get(owner);
           const replacementForms = [...activeResult.forms];
           if (producerBuild) {
-            const handles = [...ownerFact.casesByRawName.values()];
             const api = publicTypeExportOwners.has(owner) ? publicApiNames(owner, ownerFact) : null;
-            producerBuild({
-              name: ownerFact.rawName, frozen: this.isFrozenProducerOwner(owner),
-              abi: api && { namespaceExport: emittedName(ownerFact.rawName),
-                ownerTokenExport: emittedName(api[0]),
-                caseExports: Object.fromEntries(handles.map((handle, index) =>
-                  [caseFacts.get(handle).rawName, emittedName(api[index + 1])])) },
-              cases: handles.map((handle) => {
-                const item = caseFacts.get(handle);
-                return { name: item.rawName, fields: item.fields.map((name, index) => ({
-                  name, keyword: caseFieldTypes.get(item)[index],
-                  owner: ownerFacts.get(caseFieldOwners.get(item)[index])?.rawName,
-                })) };
-              }),
-            });
+            producerBuild(services.serializeOwner(owner, api, this.isFrozenProducerOwner(owner)));
           }
           if (publicTypeExportOwners.has(owner)) {
             const apiNames = publicApiNames(owner, ownerFact);

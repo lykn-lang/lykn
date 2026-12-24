@@ -89,6 +89,7 @@ pub(super) fn check(
         imported_refs,
         imported_names: std::collections::HashSet::new(),
         helper_results: std::collections::HashSet::new(),
+        finite_number_bindings: std::collections::HashSet::new(),
     };
     if let Some(graph) = graph {
         checker.install_imported_callables(graph);
@@ -191,6 +192,7 @@ struct Checker<'a> {
     /// Bindings descended from a helper call, including unproved shadowed
     /// calls and invalidated results. Membership alone never supplies a type.
     helper_results: std::collections::HashSet<String>,
+    finite_number_bindings: std::collections::HashSet<String>,
     imported_refs: Option<&'a std::collections::HashSet<(u32, u32)>>,
     imported_names: std::collections::HashSet<String>,
     forms: &'a [SurfaceForm],
@@ -239,6 +241,7 @@ struct CallbackResultOrigin {
 struct FlowFacts {
     facts: std::collections::HashMap<String, TypeTerm>,
     helper_results: std::collections::HashSet<String>,
+    finite_number_bindings: std::collections::HashSet<String>,
     unproved: std::collections::HashSet<String>,
     trusted: std::collections::HashSet<String>,
     selected: std::collections::HashSet<String>,
@@ -251,6 +254,8 @@ impl FlowFacts {
     fn intersect(&mut self, other: &Self) {
         self.facts
             .retain(|name, term| other.facts.get(name) == Some(term));
+        self.finite_number_bindings
+            .retain(|name| other.finite_number_bindings.contains(name));
         self.unproved.extend(other.unproved.iter().cloned());
         self.helper_results
             .extend(other.helper_results.iter().cloned());
@@ -765,6 +770,7 @@ impl Checker<'_> {
         FlowFacts {
             facts: self.facts.clone(),
             helper_results: self.helper_results.clone(),
+            finite_number_bindings: self.finite_number_bindings.clone(),
             unproved: self.unproved_formals.clone(),
             trusted: self.trusted_formal_names.clone(),
             selected: self.selected_arm_bindings.clone(),
@@ -777,6 +783,7 @@ impl Checker<'_> {
     fn restore_flow_facts(&mut self, flow: FlowFacts) {
         self.facts = flow.facts;
         self.helper_results = flow.helper_results;
+        self.finite_number_bindings = flow.finite_number_bindings;
         self.unproved_formals = flow.unproved;
         self.trusted_formal_names = flow.trusted;
         self.selected_arm_bindings = flow.selected;
@@ -1393,6 +1400,7 @@ impl Checker<'_> {
                 .cloned()
                 .expect("collected signature");
             self.facts.clear();
+            self.finite_number_bindings.clear();
             self.helper_results.clear();
             self.unproved_formals.clear();
             self.trusted_formal_names.clear();
@@ -1407,6 +1415,7 @@ impl Checker<'_> {
                     (shape, expected)
                 {
                     self.facts.insert(parameter.name.clone(), expected.clone());
+                    self.finite_number_bindings.remove(&parameter.name);
                     // A local generic body is checked for every rigid instance.
                     // Its direct callers and instantiated callback uses are
                     // checked at their respective boundaries.
@@ -1438,6 +1447,7 @@ impl Checker<'_> {
                 }
             }
             self.facts.clear();
+            self.finite_number_bindings.clear();
             self.invalidated_nested_paths = outer_invalidations;
             self.checking_callable = false;
             self.current_generic = None;
@@ -1501,6 +1511,7 @@ impl Checker<'_> {
                                 checker.unproved_formals.insert(name.to_owned());
                             } else if let Some(known) = known {
                                 checker.facts.insert(name.to_owned(), known);
+                                checker.finite_number_bindings.remove(name);
                             }
                         }
                     }
@@ -1594,9 +1605,11 @@ impl Checker<'_> {
             })
             .collect::<Vec<_>>();
         self.facts = self.function_slots.clone();
+        self.finite_number_bindings.clear();
         for clauses in functions {
             for clause in clauses {
                 self.facts = self.function_slots.clone();
+                self.finite_number_bindings.clear();
                 self.helper_results.clear();
                 self.unproved_formals.clear();
                 for parameter in clause.args.iter().flat_map(|shape| shape.typed_params()) {
@@ -1605,6 +1618,7 @@ impl Checker<'_> {
                         .resolve_annotation(&parameter.type_ann)
                         .unwrap_or(TypeTerm::Builtin(BuiltinDtsType::Any));
                     self.facts.insert(parameter.name.clone(), term);
+                    self.finite_number_bindings.remove(&parameter.name);
                     if !self.imported_names.is_empty() {
                         self.unproved_formals.insert(parameter.name.clone());
                     }
@@ -1622,6 +1636,7 @@ impl Checker<'_> {
     /// facts for the normal-result pass. The two passes describe one execution.
     fn check_explicit_returns_without_effects(&mut self, expression: &SExpr, expected: &TypeTerm) {
         let facts = self.facts.clone();
+        let finite_number_bindings = self.finite_number_bindings.clone();
         let helper_results = self.helper_results.clone();
         let unproved = self.unproved_formals.clone();
         let selected = self.selected_arm_bindings.clone();
@@ -1630,6 +1645,7 @@ impl Checker<'_> {
         let invalidations = self.invalidated_nested_paths.clone();
         self.check_explicit_returns_ordered(expression, expected);
         self.facts = facts;
+        self.finite_number_bindings = finite_number_bindings;
         self.helper_results = helper_results;
         self.unproved_formals = unproved;
         self.selected_arm_bindings = selected;
@@ -1931,12 +1947,19 @@ impl Checker<'_> {
         self.expected_origin = previous_origin;
         if self.only_fallback_since(diagnostic_count)
             && let (Some(expected), None) = (expected.as_ref(), actual.as_ref())
-            && (is_parametric_term(expected) || self.contains_observed_qualified_match(value))
+            && (is_parametric_term(expected)
+                || matches!(expected, TypeTerm::Function { .. })
+                || self.contains_observed_qualified_match(value))
         {
+            let suggestion = if matches!(expected, TypeTerm::Function { .. }) {
+                "initialize the bind with a typed lambda or a local callable with checked exact signature"
+            } else {
+                "initialize the bind with a qualified constructor whose payloads can be checked here"
+            };
             self.diagnostics.push(diagnostic(
                 format!("typed bind expects {}, but its initializer has no checked construction evidence", self.term_name(expected)),
                 value.span(),
-                Some("initialize the bind with a qualified constructor whose payloads can be checked here".into()),
+                Some(suggestion.into()),
             ));
         }
         if let Some(actual) = actual.as_ref()
@@ -1948,6 +1971,7 @@ impl Checker<'_> {
             Some(name) => name.to_string(),
             None => return,
         };
+        self.finite_number_bindings.remove(&name);
         self.helper_results.remove(&name);
         if helper_source {
             self.helper_results.insert(name.clone());
@@ -1968,7 +1992,9 @@ impl Checker<'_> {
         if value.as_atom() != Some(name.as_str()) {
             self.nested_binding_sources.remove(&name);
         }
+        let finite_literal = matches!(value, SExpr::Number { value, .. } if value.is_finite());
         if let Some(actual) = actual.filter(|term| self.is_complete(term)) {
+            let is_finite_number = actual == TypeTerm::Builtin(BuiltinDtsType::Number);
             if !self.checking_callable && matches!(actual, TypeTerm::Function { .. }) {
                 self.function_slots.insert(name.clone(), actual.clone());
             }
@@ -1989,6 +2015,9 @@ impl Checker<'_> {
             }
             self.unproved_formals.remove(&name);
             self.facts.insert(name.clone(), actual);
+            if finite_literal && is_finite_number {
+                self.finite_number_bindings.insert(name.clone());
+            }
             if unproved_source && !self.imported_names.is_empty() {
                 self.unproved_formals.insert(name.clone());
             }
@@ -2000,6 +2029,7 @@ impl Checker<'_> {
 
     fn infer_let(&mut self, bindings: &[crate::ast::surface::BindBinding], body: &[SExpr]) {
         let facts = self.facts.clone();
+        let finite_number_bindings = self.finite_number_bindings.clone();
         let helper_results = self.helper_results.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
@@ -2018,6 +2048,7 @@ impl Checker<'_> {
             }
         }
         self.facts = facts;
+        self.finite_number_bindings = finite_number_bindings;
         self.helper_results = helper_results;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
@@ -2230,6 +2261,7 @@ impl Checker<'_> {
     /// shadow incoming bindings even when the subject cannot be proved.
     fn check_unproved_match_arms(&mut self, clauses: &[MatchClause]) {
         let mut incoming = self.facts.clone();
+        let mut incoming_finite = self.finite_number_bindings.clone();
         let helper_results = self.helper_results.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
@@ -2237,6 +2269,7 @@ impl Checker<'_> {
         let mut effectful = false;
         for clause in clauses {
             self.facts = incoming.clone();
+            self.finite_number_bindings = incoming_finite.clone();
             self.helper_results = helper_results.clone();
             self.selected_arm_bindings = selected.clone();
             self.stale_selected_arm_bindings = stale.clone();
@@ -2245,6 +2278,7 @@ impl Checker<'_> {
             pattern_bindings(&clause.pattern, &mut names);
             for name in names {
                 self.facts.remove(&name);
+                self.finite_number_bindings.remove(&name);
                 self.helper_results.remove(&name);
                 self.selected_arm_bindings.remove(&name);
                 self.stale_selected_arm_bindings.remove(&name);
@@ -2255,6 +2289,7 @@ impl Checker<'_> {
                 if self.has_opaque_call(guard) {
                     self.clear_invalidated_facts_after(guard);
                     incoming.retain(|name, term| self.facts.get(name) == Some(term));
+                    incoming_finite.retain(|name| self.finite_number_bindings.contains(name));
                     effectful = true;
                 }
             }
@@ -2267,6 +2302,7 @@ impl Checker<'_> {
             }
         }
         self.facts = incoming;
+        self.finite_number_bindings = incoming_finite;
         self.helper_results = helper_results;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
@@ -2280,11 +2316,13 @@ impl Checker<'_> {
 
     fn check_invalidated_helper_match_arms(&mut self, clauses: &[MatchClause]) {
         let facts = self.facts.clone();
+        let finite_number_bindings = self.finite_number_bindings.clone();
         let helper_results = self.helper_results.clone();
         let selected = self.selected_arm_bindings.clone();
         let stale = self.stale_selected_arm_bindings.clone();
         for clause in clauses {
             self.facts = facts.clone();
+            self.finite_number_bindings = finite_number_bindings.clone();
             self.helper_results = helper_results.clone();
             self.selected_arm_bindings = selected.clone();
             self.stale_selected_arm_bindings = stale.clone();
@@ -2292,6 +2330,7 @@ impl Checker<'_> {
             pattern_bindings(&clause.pattern, &mut names);
             for name in names {
                 self.facts.remove(&name);
+                self.finite_number_bindings.remove(&name);
                 self.helper_results.remove(&name);
                 self.selected_arm_bindings.insert(name.clone());
                 self.helper_results.insert(name.clone());
@@ -2305,6 +2344,7 @@ impl Checker<'_> {
             }
         }
         self.facts = facts;
+        self.finite_number_bindings = finite_number_bindings;
         self.helper_results = helper_results;
         self.selected_arm_bindings = selected;
         self.stale_selected_arm_bindings = stale;
@@ -2582,6 +2622,7 @@ impl Checker<'_> {
             return None;
         }
         let mut saved_facts = self.facts.clone();
+        let mut saved_finite_number_bindings = self.finite_number_bindings.clone();
         let saved_helper_results = self.helper_results.clone();
         let saved_selected_arm_bindings = self.selected_arm_bindings.clone();
         let saved_stale_selected_arm_bindings = self.stale_selected_arm_bindings.clone();
@@ -2611,6 +2652,7 @@ impl Checker<'_> {
             };
             if !admitted_pattern {
                 self.facts = saved_facts.clone();
+                self.finite_number_bindings = saved_finite_number_bindings.clone();
                 self.helper_results = saved_helper_results.clone();
                 self.selected_arm_bindings = saved_selected_arm_bindings.clone();
                 self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
@@ -2621,6 +2663,8 @@ impl Checker<'_> {
                     if self.has_opaque_call(guard) {
                         self.clear_invalidated_facts_after(guard);
                         saved_facts.retain(|name, term| self.facts.get(name) == Some(term));
+                        saved_finite_number_bindings
+                            .retain(|name| self.finite_number_bindings.contains(name));
                         incoming_invalidations = self.invalidated_nested_paths.clone();
                         invalidates_after_match = true;
                     }
@@ -2637,6 +2681,7 @@ impl Checker<'_> {
                 continue;
             }
             self.facts = saved_facts.clone();
+            self.finite_number_bindings = saved_finite_number_bindings.clone();
             self.helper_results = saved_helper_results.clone();
             self.selected_arm_bindings = saved_selected_arm_bindings.clone();
             self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings.clone();
@@ -2657,6 +2702,7 @@ impl Checker<'_> {
             if let Pattern::Binding { name, .. } = &clause.pattern {
                 if !stale_nested_path && !self.binding_has_stale_referents(target) {
                     self.facts.insert(name.clone(), applied_subject.clone());
+                    self.finite_number_bindings.remove(name);
                     self.nested_binding_sources
                         .insert(name.clone(), (source_key.clone(), source_base_path.clone()));
                 }
@@ -2704,6 +2750,8 @@ impl Checker<'_> {
                     // A failed guard can reach every later clause. Keep only
                     // the incoming bindings whose proofs survived its effect.
                     saved_facts.retain(|name, term| self.facts.get(name) == Some(term));
+                    saved_finite_number_bindings
+                        .retain(|name| self.finite_number_bindings.contains(name));
                     self.facts.extend(captured_scalars);
                     incoming_invalidations = self.invalidated_nested_paths.clone();
                     invalidates_after_match = true;
@@ -2743,6 +2791,7 @@ impl Checker<'_> {
         }
         self.invalidated_nested_paths = exit_invalidations;
         self.facts = saved_facts;
+        self.finite_number_bindings = saved_finite_number_bindings;
         self.helper_results = saved_helper_results;
         self.selected_arm_bindings = saved_selected_arm_bindings;
         self.stale_selected_arm_bindings = saved_stale_selected_arm_bindings;
@@ -2839,6 +2888,7 @@ impl Checker<'_> {
             names.push(parameter.name.clone());
         }
         let saved_facts = self.facts.clone();
+        let saved_finite_number_bindings = self.finite_number_bindings.clone();
         let saved_helper_results = self.helper_results.clone();
         let saved_unproved = self.unproved_formals.clone();
         let saved_trusted = self.trusted_formal_names.clone();
@@ -2853,6 +2903,7 @@ impl Checker<'_> {
         self.clear_facts_preserving_frozen();
         for (name, term) in names.iter().zip(&arguments) {
             self.facts.insert(name.clone(), term.clone());
+            self.finite_number_bindings.remove(name);
             self.helper_results.remove(name);
             self.unproved_formals.remove(name);
             self.trusted_formal_names.insert(name.clone());
@@ -2884,6 +2935,7 @@ impl Checker<'_> {
             }
         }
         self.facts = saved_facts;
+        self.finite_number_bindings = saved_finite_number_bindings;
         self.helper_results = saved_helper_results;
         self.unproved_formals = saved_unproved;
         self.trusted_formal_names = saved_trusted;
@@ -3880,7 +3932,11 @@ impl Checker<'_> {
             Some("+" | "-")
                 if (self.inferring_callable_argument || self.current_generic.is_some())
                     && values.len() == 3
-                    && matches!(&values[2], SExpr::Number { value, .. } if value.is_finite()) =>
+                    && (matches!(&values[2], SExpr::Number { value, .. } if value.is_finite())
+                        || values[2].as_atom().is_some_and(|name| {
+                            values[2].name_res() == NameRes::BindingRef
+                                && self.finite_number_bindings.contains(name)
+                        })) =>
             {
                 // Adding or subtracting a finite literal from a proven
                 // number cannot introduce NaN. Other arithmetic needs its
@@ -4788,11 +4844,13 @@ impl Checker<'_> {
                         && !contains_dynamic_any(&effective_field_type)
                     {
                         self.facts.insert(name.clone(), effective_field_type);
+                        self.finite_number_bindings.remove(name);
                         self.selected_arm_bindings.insert(name.clone());
                     } else if matches!(&effective_field_type, TypeTerm::Application { .. })
                         && self.is_complete(&effective_field_type)
                     {
                         self.facts.insert(name.clone(), effective_field_type);
+                        self.finite_number_bindings.remove(name);
                     }
                 }
                 Pattern::QualifiedConstructor { .. } => {
@@ -7787,5 +7845,115 @@ mod tests {
                 .to_string()
                 .contains("cannot establish the payload type")
         );
+    }
+
+    #[test]
+    fn test_exact_function_bind_requires_checked_initializer_evidence() {
+        analyze("(bind (:function (:number) :number) step (fn (:number n) n))")
+            .expect("a typed lambda proves the exact stored signature");
+
+        analyze(
+            "(bind by-two 2)\n\
+             (bind (:function (:number) :number) add-two (fn (:number n) (+ n by-two)))\n\
+             (bind (:function (:number) :string) describe\n\
+               (fn (:number n) (template (add-two n) \" g\")))\n\
+             (describe 40)",
+        )
+        .expect("a checked stored number function can feed a number-to-text callback");
+
+        let missing = analyze("(bind (:function (:number) :number) step (opaque-call))")
+            .expect_err("an opaque result cannot prove a stored signature")
+            .to_string();
+        assert!(
+            missing.contains("no checked construction evidence")
+                && missing.contains("typed lambda"),
+            "{missing}"
+        );
+
+        analyze("(bind (:function (:number) :number) step (fn (:number n) (if true n \"bad\")))")
+            .expect_err("the checked callback result rejects an incompatible branch");
+    }
+
+    #[test]
+    fn test_exact_callback_can_capture_only_its_finite_literal_offset() {
+        analyze(
+            "(bind offset 2)\n\
+             (bind (:function (:number) :number) step (fn (:number n) (+ n offset)))",
+        )
+        .expect("an immutable finite literal remains proof through callback capture");
+
+        analyze(
+            "(bind :number offset 2)\n\
+             (bind (:function (:number) :number) step (fn (:number n) (+ n offset)))",
+        )
+        .expect(":number with a direct finite literal retains exact initializer provenance");
+
+        analyze(
+            "(bind one 1 offset 2)\n\
+             (bind (:function (:number) :number) step (fn (:number n) (+ n offset)))",
+        )
+        .expect("each grouped direct literal keeps its own finite provenance");
+
+        analyze(
+            "(bind by-two 2)\n\
+             (bind box (obj :value 1))\n\
+             (Object:assign box (obj :value \"changed\"))\n\
+             (bind (:function (:number) :number) step (fn (:number n) (+ n by-two)))",
+        )
+        .expect("an unrelated property write does not mutate an immutable numeric binding");
+
+        analyze(
+            "(bind offset 2)\n\
+             (bind (:function (:number :number) :number) step\n\
+               (fn (:number n :number offset) (+ n offset)))",
+        )
+        .expect_err("a callback parameter shadow does not inherit the outer literal");
+
+        analyze(
+            "(bind offset 2)\n\
+             (bind (:function (:number) :number) step\n\
+               (fn (:number n) (do (bind local 2) (+ n local))))",
+        )
+        .expect("a nested direct literal establishes its local finite provenance");
+
+        analyze(
+            "(bind offset 2)\n\
+             (bind (:function (:number) :number) step\n\
+               (fn (:number n) (do (bind offset \"tea\") (+ n offset))))",
+        )
+        .expect_err("a same-spelled nested shadow replaces finite provenance");
+
+        analyze(
+            "(bind offset 2)\n\
+             (bind (:function (:number) :number) step\n\
+               (fn (:number n) (do (bind first 1 offset \"tea\") (+ n offset))))",
+        )
+        .expect_err("a grouped nested shadow replaces finite provenance");
+
+        analyze(
+            "(type (Box T) (Wrap :T value))\n\
+             (bind offset 2)\n\
+             (bind (:function (:number) :number) step\n\
+               (fn (:number n) (match (Box:Wrap \"tea\") ((Box:Wrap offset) (+ n offset)))))",
+        )
+        .expect_err("a match binding shadows the outer finite literal");
+
+        analyze(
+            "(bind :any erased 2)\n\
+             (bind (:function (:number) :number) step (fn (:number n) (+ n erased)))",
+        )
+        .expect_err("explicit any erasure does not retain literal provenance");
+
+        analyze(
+            "(bind text \"two\")\n\
+             (bind (:function (:number) :number) step (fn (:number n) (+ n text)))",
+        )
+        .expect_err("a captured string cannot prove finite numeric arithmetic");
+
+        analyze(
+            "(bind :number unknown (opaque-call))\n\
+             (bind (:function (:number) :number) step (fn (:number n) (+ n unknown)))",
+        )
+        .expect_err("an opaque numeric initializer cannot prove finite provenance");
     }
 }

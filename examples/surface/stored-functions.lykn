@@ -1,0 +1,9 @@
+;; Exact stored signatures keep ordinary callback arguments and results checked.
+(bind by-two 2)
+(bind (:function (:number) :number) add-two
+  (fn (:number value) (+ value by-two)))
+(bind add-two-again add-two)
+(bind (:function (:number) :string) describe
+  (fn (:number value) (template value " g")))
+
+(array (add-two 40) (add-two-again 40) (describe (add-two 40)))

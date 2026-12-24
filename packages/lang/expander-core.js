@@ -8,7 +8,7 @@
 import { compileExpr, formHead, lowerHostReferences, toJsIdentifier } from './compiler.js';
 import { generate } from 'astring';
 import { registerSurfaceMacros } from './surface.js';
-import { createSurfaceTypeContext, isBuiltinTypeName, isLexicalOwnerName } from './surface-type-context.js';
+import { createBareSurfaceTypeContext, createSurfaceTypeContext, isBuiltinTypeName, isLexicalOwnerName } from './surface-type-context.js';
 import { validateTypeInterfaces } from "./type-interfaces.js";
 import { validateImportRoutes } from "./type-interface-imports.js";
 import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBodyProtectsStatementExit, parseKeywordClauses, mayHaveTailTry } from './classifier.js';
@@ -2346,12 +2346,16 @@ function expandScopedLet(node, env, use) {
  * @returns {* | *[]} Expanded form(s)
  */
 export function prepareExprExpansionUnit(form, env = EMPTY_ENV) {
+  return expandExprPrepared(form, env, createSurfaceTypeContext);
+}
+
+function expandExprPrepared(form, env, createContext) {
   form = admitSourceSyntax(cloneOccurrenceSyntax(form));
   const generatedNames = createGeneratedNameAllocator(gensym);
   reserveOwnedGeneratedNames(generatedNames, form);
   validateReservedNames([form], { bindings: env });
   const privateCountAtStart = compilerPrivateAtomCount;
-  const expansionEnv = createExpansionEnvironment(env, createSurfaceTypeContext(), generatedNames);
+  const expansionEnv = createExpansionEnvironment(env, createContext(), generatedNames);
   let result = expandAt(form, expansionEnv, "Legacy");
   expansionEnv.typeContext.seal();
   if (compilerPrivateAtomCount !== privateCountAtStart) {
@@ -2375,7 +2379,7 @@ export function prepareExprExpansionUnit(form, env = EMPTY_ENV) {
 }
 
 export function expandExpr(form, env = EMPTY_ENV) {
-  return prepareExprExpansionUnit(form, env).result;
+  return expandExprPrepared(form, env, createBareSurfaceTypeContext).result;
 }
 
 function expandAt(form, env, use, computedMemberCallRequest = null,
@@ -3343,20 +3347,25 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   }
 }
 
-function validateParametricTypeModule(forms, producerSelection = null, producerBuild = false, imported = null) {
+function validateParametricTypeModule(forms, producerSelection = null, producerBuild = false, imported = null, privateSetup = null) {
   const genericFunctionForms = new Set();
   const functionBindings = new Set();
+  let hasExactFunctionBind = false;
   for (const form of forms) {
     const head = form?.type === "list" ? form.values[0] : null;
+    const annotation = form?.values?.[1];
+    if (head?.type === "atom" && head.value === "bind" && head.binding !== "ref" &&
+        !functionBindings.has("bind") && annotation?.type === "list" &&
+        annotation.values[0]?.type === "keyword" && annotation.values[0].value === "function") {
+      hasExactFunctionBind = true;
+    }
     if (head?.type === "atom" && head.value === "func" && head.binding !== "ref" &&
         !functionBindings.has("func") && form.values[1]?.type === "list") {
       genericFunctionForms.add(form);
     }
     for (const site of enclosingDeclarationSites(form, functionBindings)) functionBindings.add(site.name);
   }
-  const hasFunctions = genericFunctionForms.size > 0;
-  if (!imported && !hasFunctions && !forms.some((form) => form?.type === "list" && form.values[0]?.type === "atom" &&
-      form.values[0].value === "type" && form.values[1]?.type === "list")) return null;
+  const hasFunctions = genericFunctionForms.size > 0 || hasExactFunctionBind;
   const bindings = new Set();
   const declarations = [];
   for (const form of forms) {
@@ -3366,7 +3375,8 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
       for (const site of enclosingDeclarationSites(form, bindings)) bindings.add(site.name);
     }
   }
-  if (!imported && !hasFunctions && !declarations.some((form) => form.values[1]?.type === "list")) return null;
+  if (!imported && !hasFunctions &&
+      !declarations.some((form) => form.values[1]?.type === "list")) return null;
   const importedForms = new Set(imported?.forms ?? []);
   declarations.push(...importedForms);
   // Construction is checked against the declaration graph below.  Keep the
@@ -3400,10 +3410,7 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
     owners.set(name, owner);
     if (owner.generic && !importedForms.has(form)) genericForms.add(form);
   }
-  for (const [alias, name] of imported?.aliases ?? []) {
-    if (owners.has(alias)) parametricError("owner", `duplicate imported owner '${alias}'`);
-    owners.set(alias, owners.get(name));
-  }
+  privateSetup?.installAliases(owners);
 
   function fieldType(node, owner) {
     if (node?.type === "keyword") {
@@ -3680,6 +3687,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   const valueFacts = new Map();
   const lostValueNames = new Set();
   let checkingCallback = 0;
+  const finiteNumberBindings = new WeakMap();
   function clearValueFacts() {
     if (checkingCallback) return;
     for (const [name, fact] of valueFacts) {
@@ -3943,20 +3951,36 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   const unprovedBindings = new WeakMap();
   function copyFactEnv(env) {
     const copy = new Map(env);
-    const unproved = unprovedBindings.get(env);
-    if (unproved?.size) unprovedBindings.set(copy, new Set(unproved));
-    const payloads = armPayloadNames.get(env);
-    if (payloads?.size) armPayloadNames.set(copy, new Set(payloads));
+    for (const store of [finiteNumberBindings, unprovedBindings, armPayloadNames]) {
+      const names = store.get(env);
+      if (names?.size) store.set(copy, new Set(names));
+    }
     return copy;
   }
-  function markUnprovedBinding(env, name, unproved) {
-    let names = unprovedBindings.get(env);
-    if (!names && unproved) {
+  function markBinding(store, env, name, present) {
+    let names = store.get(env);
+    if (!names && present) {
       names = new Set();
-      unprovedBindings.set(env, names);
+      store.set(env, names);
     }
-    if (unproved) names.add(name);
+    if (present) names.add(name);
     else names?.delete(name);
+  }
+  function installLocalFact(env, nameNode, fact, initializer) {
+    const single = isSymbol(nameNode);
+    const finite = fact === "number" && initializer?.type === "number" && Number.isFinite(Number(initializer.value));
+    const sites = bindingNamesInPattern(nameNode);
+    for (const site of sites) {
+      env.set(site.name, single ? fact : null);
+      markBinding(finiteNumberBindings, env, site.name, site.name === nameNode?.value && finite);
+    }
+    return sites;
+  }
+  function checkTypedBinding(actual, expected, annotation) {
+    if (!sameFact(actual, expected) || !isCompleteFact(actual)) {
+      parametricError("construction", "nested typed bind has no matching constructor instance");
+    }
+    loweredAnnotations.add(annotation);
   }
   const capturedPropertyReads = new Set();
   let guardedReconstructionTarget = null;
@@ -4013,24 +4037,24 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (form?.type === "list" && form.values[0]?.value === "bind" &&
           form.values[0].binding !== "ref" && !local.has("bind") && !shadowedNames.has("bind")) {
         for (const binding of classifyLocalBindings("bind", form.values.slice(1))) {
-          for (const site of bindingNamesInPattern(binding.nameNode)) local.set(site.name, null);
+          for (const site of bindingNamesInPattern(binding.nameNode)) {
+            local.set(site.name, null);
+            markBinding(finiteNumberBindings, local, site.name, false);
+          }
         }
       }
     }
     return false;
   }
 
-  function isLocalBind(node, env) {
+  function isLocalHead(node, env, name) {
     const head = node?.type === "list" ? node.values[0] : null;
-    return head?.type === "atom" && head.value === "bind" && head.binding !== "ref" &&
-      !env.has("bind") && !shadowedNames.has("bind") && !macroEnv.has("bind");
+    return isSymbol(head) && head.value === name && head.binding !== "ref" &&
+      !env.has(name) && !shadowedNames.has(name) && !macroEnv.has(name);
   }
 
-  function isLocalDo(node, env) {
-    const head = node?.type === "list" ? node.values[0] : null;
-    return head?.type === "atom" && head.value === "do" && head.binding !== "ref" &&
-      !env.has("do") && !shadowedNames.has("do") && !macroEnv.has("do");
-  }
+  const isLocalBind = (node, env) => isLocalHead(node, env, "bind");
+  const isLocalDo = (node, env) => isLocalHead(node, env, "do");
 
   function checkTypedArmBinding(annotation, initializer, env, allowPartial) {
     if (annotation?.type !== "keyword" ||
@@ -4069,11 +4093,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   }
 
   function isPureCallbackExpression(node, shadowed) {
-    if (node?.type !== "list") {
-      return node?.type === "atom" && !directMemberCallParts(node) || Boolean(primitiveFact(node));
+    if (!isArray(node)) {
+      return isSymbol(node) && !directMemberCallParts(node) || Boolean(primitiveFact(node));
     }
     const head = node.values[0];
-    if (head?.type !== "atom" || head.binding === "ref" || declaredNames.has(head.value) ||
+    if (!isSymbol(head) || head.binding === "ref" || declaredNames.has(head.value) ||
         shadowed.has(head.value)) return false;
     const parts = directMemberCallParts(head);
     if (parts && shadowed.has(parts.base)) return false;
@@ -4090,7 +4114,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const literal = primitiveFact(node);
     if (literal) return literal;
-    if (node?.type === "atom") {
+    if (isSymbol(node)) {
       const fixed = callbackPosition && !env.has(node.value) && instanceFunctions.get(node.value);
       if (fixed) return { inputs: fixed.params.map((param) => param.expected), result: fixed.returnType };
       if (genericFunctions.has(node.value) && !env.has(node.value) && !shadowedNames.has(node.value)) {
@@ -4105,7 +4129,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       return fact;
     }
-    if (node?.type !== "list" || node.values.length === 0) return null;
+    if (!isArray(node) || node.values.length === 0) return null;
     const threaded = expandCheckedThread(node, env);
     if (threaded) return inferExpression(threaded, expected, env, allowPartial);
     const direct = inferConstructor(node, expected, env, allowPartial);
@@ -4118,11 +4142,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       return monomorphic;
     }
     const headNode = node.values[0];
-    const head = headNode?.type === "atom" ? headNode.value : null;
+    const head = isSymbol(headNode) ? headNode.value : null;
     if (head === "fn" && (callbackPosition || Array.isArray(expected?.inputs)) &&
         headNode.binding !== "ref" && !env.has(head) && !shadowedNames.has(head)) {
       const raw = node.values[1];
-      if (raw?.type !== "list" || node.values.length !== 3) {
+      if (!isArray(raw) || node.values.length !== 3) {
         parametricError("application", "fixed typed callback required");
       }
       const local = copyFactEnv(env);
@@ -4134,9 +4158,10 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           parametricError("application", "simple typed callback parameters required");
         }
         const input = parseType(type, rigidFunction);
-        if (type?.type === "list") loweredAnnotations.add(type);
+        if (isArray(type)) loweredAnnotations.add(type);
         inputs.push(input);
         local.set(name.value, input);
+        markBinding(finiteNumberBindings, local, name.value, false);
       }
       if (expected && !Array.isArray(expected.inputs)) {
         parametricError("application", "callback requires a function type");
@@ -4170,7 +4195,10 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (headNode.binding !== "ref" && !env.has(head) && !shadowedNames.has(head) && !declaredNames.has(head)) {
       if (checkingCallback && ["+", "-"].includes(head)) {
         const args = node.values.slice(1);
-        if (args.length !== 2 || args[1]?.type !== "number" || !Number.isFinite(Number(args[1].value)) ||
+        const finiteRight = args[1]?.type === "number" && Number.isFinite(Number(args[1].value)) ||
+          isSymbol(args[1]) &&
+            finiteNumberBindings.get(env)?.has(args[1].value);
+        if (args.length !== 2 || !finiteRight ||
             inferExpression(args[0], null, env, true) !== "number") {
           return null;
         }
@@ -4237,7 +4265,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         inferExpression(condition, null, env, true);
         invalidateAfterArgument(condition, env, null, true);
       }
-      if (!rigidFunction && !checkingCallback && condition?.type === "atom" && ["true", "false"].includes(condition.value)) {
+      if (!rigidFunction && !checkingCallback && isSymbol(condition) && ["true", "false"].includes(condition.value)) {
         return inferExpression(node.values[condition.value === "true" ? 2 : 3], expected, env, allowPartial, callbackPosition);
       }
       const captured = expected?.owner && guardedReconstructionPayload(node, expected);
@@ -4245,13 +4273,17 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (captured) {
         trueEnv = copyFactEnv(env);
         trueEnv.set(captured.value, "number");
-        markUnprovedBinding(trueEnv, captured.value, false);
+        markBinding(unprovedBindings, trueEnv, captured.value, false);
       }
       const branches = [inferExpression(node.values[2], expected, copyFactEnv(trueEnv), true, callbackPosition),
         inferExpression(node.values[3], expected, copyFactEnv(env), true, callbackPosition)]
         .filter((fact) => fact !== abruptFact);
       if (branches.length === 0) return abruptFact;
-      if (branches.some((fact) => fact === null)) parametricError("construction", "normal branches do not agree on one constructor instance");
+      if (branches.some((fact) => fact === null)) {
+        parametricError("construction", checkingCallback
+          ? "callback result has incompatible normal branches"
+          : "normal branches do not agree on one constructor instance");
+      }
       return mergeBranchFacts(branches);
     }
     if (head === "cond") {
@@ -4260,14 +4292,14 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const conditionEnv = copyFactEnv(env);
       let exhaustive = false;
       for (const clause of clauses) {
-        if (clause?.type !== "list" || clause.values.length < 2) return null;
+        if (!isArray(clause) || clause.values.length < 2) return null;
         const [test, result] = clause.values;
-        if (test?.type === "keyword" && test.value === "else") {
+        if (isKeyword(test) && test.value === "else") {
           branches.push(inferExpression(result, expected, copyFactEnv(conditionEnv), true, callbackPosition));
           exhaustive = true;
           break;
         }
-        if (!rigidFunction && !checkingCallback && test?.type === "atom" && ["true", "false"].includes(test.value)) {
+        if (!rigidFunction && !checkingCallback && isSymbol(test) && ["true", "false"].includes(test.value)) {
           if (test.value === "true") {
             branches.push(inferExpression(result, expected, copyFactEnv(conditionEnv), true, callbackPosition));
             exhaustive = true;
@@ -4284,7 +4316,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (!exhaustive) return null;
       const normalBranches = branches.filter((fact) => fact !== abruptFact);
       if (normalBranches.length === 0) return abruptFact;
-      if (normalBranches.some((fact) => fact === null)) parametricError("construction", "normal cond branches do not agree on one constructor instance");
+      if (normalBranches.some((fact) => fact === null)) {
+        parametricError("construction", checkingCallback
+          ? "callback result has incompatible normal branches"
+          : "normal cond branches do not agree on one constructor instance");
+      }
       return mergeBranchFacts(normalBranches);
     }
     if (isLocalDo(node, env)) {
@@ -4309,27 +4345,32 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
               checkTypedArmBinding(typeKw, initializer, localEnv, true) ??
               inferExpression(initializer, null, localEnv, true);
             if (applied) {
-              if (!sameFact(fact, applied) || !isCompleteFact(fact)) {
-                parametricError("construction", "nested typed bind has no matching constructor instance");
-              }
-              loweredAnnotations.add(form.values[1]);
+              checkTypedBinding(fact, applied, form.values[1]);
             }
-            const sourceUnproved = initializer?.type === "atom" &&
+            const sourceUnproved = isSymbol(initializer) &&
               unprovedBindings.get(localEnv)?.has(initializer.value);
             const payload = isArmPayload(initializer, localEnv);
             invalidateAfterArgument(initializer, localEnv, env, true);
-            for (const site of bindingNamesInPattern(nameNode)) {
-              localEnv.set(site.name, nameNode?.type === "atom" ? fact : null);
-              markUnprovedBinding(localEnv, site.name, nameNode?.type === "atom" && !fact && sourceUnproved);
-              if (payload && nameNode?.type === "atom") payloadNames.add(site.name);
+            for (const site of installLocalFact(localEnv, nameNode, fact, initializer)) {
+              markBinding(unprovedBindings, localEnv, site.name, isSymbol(nameNode) && !fact && sourceUnproved);
+              if (payload && isSymbol(nameNode)) payloadNames.add(site.name);
               else payloadNames.delete(site.name);
             }
           }
         } else {
-          if (rigidFunction && form?.type === "list") inferExpression(form, null, localEnv, true);
+          if (rigidFunction && isArray(form)) inferExpression(form, null, localEnv, true);
           invalidateAfterArgument(form, localEnv, null, true);
         }
       }
+      return inferExpression(node.values.at(-1), expected, localEnv, allowPartial, callbackPosition);
+    }
+    if (head === "let" && isArray(node.values[1]) && !env.has("let")) {
+      const localEnv = copyFactEnv(env);
+      for (const { nameNode, valueNode, typeKw } of classifyLocalBindings("let", node.values[1].values)) {
+        const fact = inferExpression(valueNode, null, localEnv, true);
+        installLocalFact(localEnv, nameNode, fact, typeKw?.value === "any" ? null : valueNode);
+      }
+      for (const body of node.values.slice(2, -1)) checkValueTree(body, localEnv);
       return inferExpression(node.values.at(-1), expected, localEnv, allowPartial, callbackPosition);
     }
     return null;
@@ -4404,7 +4445,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (isWildcardPattern(pattern)) {
       if (pattern.value !== "_") {
         env.set(pattern.value, fact === "any" ? null : fact);
-        markUnprovedBinding(env, pattern.value, false);
+        markBinding(finiteNumberBindings, env, pattern.value, false);
+        markBinding(unprovedBindings, env, pattern.value, false);
         payloadNames.add(pattern.value);
       }
       return false;
@@ -4455,7 +4497,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (isWildcardPattern(pattern)) {
       if (pattern.value !== "_") {
         env.set(pattern.value, null);
-        markUnprovedBinding(env, pattern.value, true);
+        markBinding(finiteNumberBindings, env, pattern.value, false);
+        markBinding(unprovedBindings, env, pattern.value, true);
       }
       return;
     }
@@ -4537,7 +4580,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     invalidateAfterArgument(valueNode, env, null, true);
     for (const site of bindingNamesInPattern(nameNode)) {
       env.set(site.name, nameNode?.type === "atom" ? fact : null);
-      markUnprovedBinding(env, site.name, nameNode?.type === "atom" && !fact && sourceUnproved);
+      markBinding(finiteNumberBindings, env, site.name, false);
+      markBinding(unprovedBindings, env, site.name, nameNode?.type === "atom" && !fact && sourceUnproved);
     }
   }
 
@@ -4946,6 +4990,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
             invalidateAfterArgument(valueNode, local, outer, true);
             for (const site of bindingNamesInPattern(nameNode)) {
               local.set(site.name, nameNode?.type === "atom" ? fact : null);
+              markBinding(finiteNumberBindings, local, site.name, false);
               if (payload && nameNode?.type === "atom") armPayloadNames.get(local).add(site.name);
               else armPayloadNames.get(local).delete(site.name);
             }
@@ -4959,6 +5004,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       const source = node.values[2].value;
       if (env.has(source)) {
         env.set(node.values[1].value, env.get(source));
+        markBinding(finiteNumberBindings, env, node.values[1].value, false);
         if (isArmPayload(node.values[2], env)) armPayloadNames.get(env)?.add(node.values[1].value);
       }
       return;
@@ -5256,10 +5302,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         owners.get(annotation.values[0]?.value)?.generic) {
       const expected = parseType(annotation);
       const actual = inferExpression(node.values[3], expected, env);
-      if (!actual || !sameFact(actual, expected) || !isCompleteFact(actual)) {
-        parametricError("construction", "nested typed bind has no matching constructor instance");
-      }
-      loweredAnnotations.add(annotation);
+      checkTypedBinding(actual, expected, annotation);
       return;
     }
     const threaded = expandCheckedThread(node, env);
@@ -5275,17 +5318,12 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
             const { nameNode, valueNode, applied } = binding;
             const fact = inferExpression(valueNode, applied ?? null, local, true);
             if (applied) {
-              if (!sameFact(fact, applied) || !isCompleteFact(fact)) {
-                parametricError("construction", "nested typed bind has no matching constructor instance");
-              }
-              loweredAnnotations.add(form.values[1]);
+              checkTypedBinding(fact, applied, form.values[1]);
             } else {
               checkValueTree(valueNode, local);
             }
             invalidateAfterArgument(valueNode, local, null, true);
-            for (const site of bindingNamesInPattern(nameNode)) {
-              local.set(site.name, nameNode?.type === "atom" ? fact : null);
-            }
+            installLocalFact(local, nameNode, fact, valueNode);
           }
         } else {
           checkValueTree(form, local);
@@ -5301,7 +5339,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
           (local.get(valueNode.value)?.callable ?? (!local.has(valueNode.value) && instanceFunctions.get(valueNode.value)));
         if (!source) checkValueTree(valueNode, local);
         const fact = source ? { callable: source } : inferExpression(valueNode, null, local, true);
-        for (const site of bindingNamesInPattern(nameNode)) local.set(site.name, nameNode?.type === "atom" ? fact : null);
+        installLocalFact(local, nameNode, fact, valueNode);
       }
       for (const body of node.values.slice(2)) checkValueTree(body, local);
       return;
@@ -5487,6 +5525,13 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   };
   for (const signature of genericFunctions.values()) visitFunction(signature);
 
+  function registerFixedFunction(name, signature) {
+    instanceFunctions.set(name, { ...signature, name });
+    shadowedNames.add(name);
+    valueFacts.delete(name);
+    markBinding(finiteNumberBindings, valueFacts, name, false);
+  }
+
   const output = forms.map((form) => {
     if (genericDeclarations.has(form)) return genericDeclarations.get(form);
     if (parametricTypes.genericForms.has(form)) return lowerParametricTypeDeclaration(form, parametricTypes);
@@ -5525,7 +5570,8 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       return callable.rewritten;
     }
-    if (form?.type !== "list" || form.values[0]?.value !== "bind") {
+    if (form?.type !== "list" || form.values[0]?.value !== "bind" ||
+        form.values[0]?.binding === "ref" || shadowedNames.has("bind")) {
       if (["set!", "set", "swap!", "update!"].includes(form?.values?.[0]?.value) &&
           form.values[1]?.type === "atom") {
         capturedPropertyReads.delete(form.values[1].value);
@@ -5547,28 +5593,37 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (values.length === 3 && values[1]?.type === "atom" && values[2]?.type === "atom" &&
         instanceFunctions.has(values[2].value)) {
       const source = instanceFunctions.get(values[2].value);
-      instanceFunctions.set(values[1].value, { ...source, name: values[1].value });
-      shadowedNames.add(values[1].value);
-      valueFacts.delete(values[1].value);
+      registerFixedFunction(values[1].value, source);
       return form;
     }
-    if (annotation?.type === "list" && annotation.values[0]?.value === "function" &&
-        values[2]?.type === "atom" && values[3]?.type === "atom" &&
-        genericFunctions.has(values[3].value) && !shadowedNames.has(values[3].value)) {
-      const input = annotation.values[1];
-      if (annotation.values.length !== 3 || input?.type !== "list") {
-        parametricError("application", "exact function type requires positional inputs and one result");
+    if (annotation?.type === "list" && annotation.values[0]?.type === "keyword" &&
+        annotation.values[0].value === "function" && values[2]?.type === "atom" &&
+        values.length === 4) {
+      const expected = parseType(annotation);
+      const initializer = values[3];
+      const params = expected.inputs.map((type) => ({ expected: type }));
+      if (initializer?.type === "atom" && genericFunctions.has(initializer.value) &&
+          !shadowedNames.has(initializer.value)) {
+        const facts = new Map(params.map((param, index) => [`__type_arg_${index}`, param.expected]));
+        const args = params.map((_, index) => ({ type: "atom", value: `__type_arg_${index}` }));
+        instantiateCall(genericFunctions.get(initializer.value), args, expected.result, facts);
+      } else {
+        const actual = inferExpression(initializer, expected, valueFacts, true, true);
+        if (!actual || !sameFact(actual, expected)) {
+          parametricError("construction", "typed function bind has no matching signature");
+        }
       }
-      const params = input.values.map((type) => ({ expected: parseType(type) }));
-      const returnType = parseType(annotation.values[2]);
-      const facts = new Map(params.map((param, index) => [`__type_arg_${index}`, param.expected]));
-      const args = params.map((_, index) => ({ type: "atom", value: `__type_arg_${index}` }));
-      instantiateCall(genericFunctions.get(values[3].value), args, returnType, facts);
-      instanceFunctions.set(values[2].value, {
-        name: values[2].value, slots: new Map(), params, returnType,
+      if (!(initializer?.type === "list" && initializer.values[0]?.value === "fn") && hasOpaqueCall(initializer)) {
+        clearValueFacts();
+      }
+      const name = values[2].value;
+      registerFixedFunction(name, {
+        slots: new Map(),
+        params,
+        returnType: expected.result,
       });
+      lostValueNames.delete(name);
       values[1] = { type: "keyword", value: "function" };
-      shadowedNames.add(values[2].value);
       return { ...form, values };
     }
     let expected = null;
@@ -5652,6 +5707,9 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       if (binding.name === nameNode?.value && (valueFact || monomorphicFact)) {
         valueFacts.set(binding.name, valueFact ?? monomorphicFact);
       } else valueFacts.delete(binding.name);
+      markBinding(finiteNumberBindings, valueFacts, binding.name,
+        binding.name === nameNode?.value && valueFact === "number" &&
+          initializer?.type === "number" && Number.isFinite(Number(initializer.value)));
       capturedPropertyReads.delete(binding.name);
       if (!expected && !macroEnv.has("bind") && binding.name === nameNode?.value &&
           isCapturedPropertyRead(initializer)) {
@@ -5659,6 +5717,13 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       }
       shadowedNames.add(binding.name);
       if (owners.get(binding.name)?.generic) shadowedOwners.add(binding.name);
+    }
+    for (const { nameNode: groupedName, valueNode, typeKw } of classifyLocalBindings("bind", values.slice(1))) {
+      const finite = typeKw?.value !== "any" && valueNode?.type === "number" &&
+        Number.isFinite(Number(valueNode.value));
+      for (const binding of bindingNamesInPattern(groupedName)) {
+        markBinding(finiteNumberBindings, valueFacts, binding.name, finite);
+      }
     }
     return { ...form, values };
   });
@@ -5693,7 +5758,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
  * @param {*[]} forms - Forms after Pass 1 (macros removed)
  * @returns {*[]} Fully expanded forms
  */
-function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, parametricTypes = null, producerSelection = null, typeGraph = null, producerBuild = false) {
+function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation, parametricTypes, producerSelection, typeGraph, producerBuild, createContext) {
   if (qualifiedCallValidation) validateImportRoutes(forms, typeGraph);
   const result = [];
   const compilerPrivateAtomsAtStart = compilerPrivateAtomCount;
@@ -5701,7 +5766,7 @@ function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false, 
   // scope for the following top-level forms (mirror of Rust's outermost
   // `resolve_seq`), so a later `(array 987)` after `(bind array 0)` resolves to
   // the binding.
-  const typeContext = createSurfaceTypeContext({
+  const typeContext = createContext({
     selectedProducerForm: producerSelection?.declarationForm ?? null,
     selectedProducerProfile: producerSelection?.profile ?? null,
     typeGraph,
@@ -5888,16 +5953,40 @@ function markRawKernelLetRoles(form, kernelDialect, strict, forInitializer = fal
   return updated;
 }
 
+// Private entries use a fresh name sequence and register imported metadata at
+// the same stages as ordinary validation. The closures stay inside this module.
+function createPrivateExpansionSetup(imported) {
+  return {
+    createNames() {
+      let index = 0;
+      return createGeneratedNameAllocator((prefix) => ({ type: "atom", value: `${prefix}__gensym${index++}` }));
+    },
+    installAliases(owners) {
+      for (const [alias, name] of imported?.aliases ?? []) {
+        if (owners.has(alias)) parametricError("owner", `duplicate imported owner '${alias}'`);
+        owners.set(alias, owners.get(name));
+      }
+    },
+    registerCallables(parametricTypes) {
+      if (parametricTypes && imported?.callables) {
+        parametricTypes.importedCallables = imported.callables;
+        for (const form of imported.callables) parametricTypes.genericFunctionForms.add(form);
+      }
+      if (parametricTypes && imported?.localHelpers) parametricTypes.localHelpers = true;
+    },
+  };
+}
+
 /**
  * Expand top-level forms through the shared passes, delegating Pass 0 to the
  * selected host adapter.
  * @param {*[]} forms - Array of reader AST nodes
- * @param {{ filePath?: string, compilationStack?: string[], strict?: boolean }} [context]
+ * @param {{ filePath?: string, compilationStack?: string[], strict?: boolean }} context
  * @param {(forms: *[] , context: { filePath: string | null, compilationStack: string[] }) => *[]}
  *   processImports - Host-specific Pass 0 implementation
- * @returns {*[]} Expanded forms ready for the compiler
+ * @returns {object} Prepared expansion and type context
  */
-function expandWithMacroImportsPrepared(forms, context = {}, processImports, producerBuild = false, imported = null) {
+function expandWithMacroImportsPrepared(forms, context, processImports, producerBuild, imported, createContext, privateSetup = null) {
   // Ensure the surface macros are registered (idempotent). Key on a name the
   // registration actually installs: since DD-37 moved `bind` (and the rest) to
   // the classifier, `registerSurfaceMacros` only registers the `js:*` interop
@@ -5915,10 +6004,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
   const ownedForms = admitSourceSyntax(cloneOccurrenceSyntax(forms)).map((form) =>
     markRawKernelLetRoles(form, kernelDialect, strict),
   );
-  let producerNameIndex = 0;
-  const generatedNames = createGeneratedNameAllocator(producerBuild || imported
-    ? (prefix) => ({ type: "atom", value: `${prefix}__gensym${producerNameIndex++}` })
-    : gensym);
+  const generatedNames = privateSetup ? privateSetup.createNames() : createGeneratedNameAllocator(gensym);
   reserveOwnedGeneratedNames(generatedNames, ownedForms);
   validateReservedNames(ownedForms);
   const afterPass0 = processImports(ownedForms, { filePath, compilationStack });
@@ -5927,13 +6013,9 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
     ? validateProducerSelection(afterPass0, context.adtProducerProfile, context.adtProducerOwner)
     : null;
   const parametricTypes = strict && !kernelDialect
-    ? validateParametricTypeModule(afterPass0, producerSelection, producerBuild, imported)
+    ? validateParametricTypeModule(afterPass0, producerSelection, producerBuild, imported, privateSetup)
     : null;
-  if (parametricTypes && imported?.callables) {
-    parametricTypes.importedCallables = imported.callables;
-    for (const form of imported.callables) parametricTypes.genericFunctionForms.add(form);
-  }
-  if (parametricTypes && imported?.localHelpers) parametricTypes.localHelpers = true;
+  privateSetup?.registerCallables(parametricTypes);
   const afterPass1 = pass1RegisterMacros(afterPass0);
   rejectKnownFrozenOuterWrites(afterPass1, producerSelection);
   if (strict && !kernelDialect && !producerSelection && !producerBuild) {
@@ -5963,6 +6045,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
     context.typeGraph ?? (Object.hasOwn(context, "typeInterfaces")
       ? validateTypeInterfaces(context.typeInterfaces, context.moduleId) : null),
     producerBuild,
+    createContext,
   );
   let expanded = prepared.result;
   expanded = stageOrdinaryFormals(expanded, generatedNames);
@@ -5993,18 +6076,20 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports, pro
 
 /** Internal per-invocation inspection boundary; omitted from package exports. */
 export function prepareExpansionUnit(forms, context = {}, processImports) {
-  return expandWithMacroImportsPrepared(forms, context, processImports);
+  return expandWithMacroImportsPrepared(forms, context, processImports, false, null, createSurfaceTypeContext);
 }
 
 /** Internal opt-in route for the source-backed modules compiler. */
 export function prepareImportedExpansion(forms, typeGraph, imported) {
   return isolatedExpansion(() =>
-    expandWithMacroImportsPrepared(forms, { strict: true, typeGraph }, (items) => items, false, imported));
+    expandWithMacroImportsPrepared(forms, { strict: true, typeGraph }, (items) => items, false, imported, createSurfaceTypeContext,
+      imported ? createPrivateExpansionSetup(imported) : null));
 }
 
 /** Internal entry for the source-restricted producer builder. */
 export function prepareProducerExpansion(forms, context, collect) {
-  return isolatedExpansion(() => expandWithMacroImportsPrepared(forms, context, (items) => items, collect));
+  return isolatedExpansion(() => expandWithMacroImportsPrepared(forms, context, (items) => items, collect, null, createSurfaceTypeContext,
+    collect ? createPrivateExpansionSetup(null) : null));
 }
 
 function isolatedExpansion(run) {
@@ -6025,5 +6110,5 @@ function isolatedExpansion(run) {
 }
 
 export function expandWithMacroImports(forms, context = {}, processImports) {
-  return prepareExpansionUnit(forms, context, processImports).result;
+  return expandWithMacroImportsPrepared(forms, context, processImports, false, null, createBareSurfaceTypeContext).result;
 }

@@ -1513,17 +1513,7 @@ function literalizeDiscardAliasKeys(pattern) {
   if (head?.type !== "atom") return pattern;
   const recurse = (target) => literalizeDiscardAliasKeys(target);
   if (head.value === "array") {
-    return { ...pattern, values: [head, ...parts.map((part) => {
-      if (part?.type !== "list" || part.values.length === 0) return part;
-      const childHead = part.values[0]?.type === "atom" ? part.values[0].value : "";
-      if (childHead === "default" && part.values[1]) {
-        return { ...part, values: [part.values[0], recurse(part.values[1]), ...part.values.slice(2)] };
-      }
-      if ((childHead === "rest" || childHead === "spread") && part.values[1]) {
-        return { ...part, values: [part.values[0], recurse(part.values[1]), ...part.values.slice(2)] };
-      }
-      return recurse(part);
-    })] };
+    return { ...pattern, values: [head, ...parts.map(recurse)] };
   }
   if (head.value === "object") {
     return { ...pattern, values: [head, ...parts.map((part) => {
@@ -1538,12 +1528,6 @@ function literalizeDiscardAliasKeys(pattern) {
           ? { ...key, type: "string", value: toJsIdentifier(key.value) }
           : key;
         return { ...part, values: [part.values[0], normalizedKey, recurse(part.values[2]), ...part.values.slice(3)] };
-      }
-      if (childHead === "default" && part.values[1]) {
-        return { ...part, values: [part.values[0], recurse(part.values[1]), ...part.values.slice(2)] };
-      }
-      if ((childHead === "rest" || childHead === "spread") && part.values[1]) {
-        return { ...part, values: [part.values[0], recurse(part.values[1]), ...part.values.slice(2)] };
       }
       return recurse(part);
     })] };

@@ -1231,8 +1231,8 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         String::from_utf8_lossy(&public_result.stderr)
     );
     assert!(
-        public_output.contains("ok | 108 passed (") && public_output.contains("| 0 failed"),
-        "M6 must execute the derived 108-case retained, IC-01, B2a, B2b2, B2-DISCARD-P, S03, S06, S09, and S11 materialized population (5 + 6 + 17 + 30 + 6 + 7 + 8 + 8 + 5 + 6 + 10), output: {public_output}"
+        public_output.contains("ok | 109 passed (") && public_output.contains("| 0 failed"),
+        "M6 must execute the derived 109-case retained, IC-01, B2a, B2b2, B2-DISCARD-P, S03, S06, S09, S11, and S02a materialized population (5 + 6 + 17 + 31 + 6 + 7 + 8 + 8 + 5 + 6 + 10, including the S02a private-entry test in surface-type-context), output: {public_output}"
     );
 
     let mut strict_boundaries = Command::new(&deno);

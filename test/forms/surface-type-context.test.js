@@ -7,7 +7,31 @@ import { createSurfaceTypeContext } from "lang/surface-type-context.js";
 import {
   prepareExpansionUnit,
   prepareExprExpansionUnit,
+  prepareImportedExpansion,
+  prepareProducerExpansion,
 } from "lang/expander-core.js";
+
+Deno.test("private expansion entries retain fallback names and full inspection", () => {
+  const source = `(console:log (some-> 1 (+ 2) (+ 3)))`;
+  const imported = prepareImportedExpansion(read(source), null, null);
+  const producer = prepareProducerExpansion(read(source), {}, false);
+  assertEquals(compile(imported.result), compile(producer.result));
+  for (const unit of [imported, producer]) {
+    assertEquals(typeof unit.typeContext.inspectRequest, "function");
+    assertEquals(typeof unit.typeContext.inspectOwnedCase, "function");
+    assertEquals(Object.isFrozen(unit.typeContext.inspectRequests()), true);
+    assertEquals(unit.typeContext.parametricTypes, null);
+  }
+  const emptyImports = prepareImportedExpansion(read(source), null, {});
+  assertEquals(Boolean(emptyImports.typeContext.parametricTypes), true);
+  assertThrows(
+    () => prepareImportedExpansion(read(`(type Name (Case))`), null, {
+      aliases: [["Name", "Name"]],
+    }),
+    Error,
+    "duplicate imported owner 'Name'",
+  );
+});
 
 const identitySource = `
   (console:log

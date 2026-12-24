@@ -4,6 +4,96 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 
 const identity = "(func (identity A) :args (:A value) :returns :A :body value)";
 
+Deno.test("ordinary exact stored callbacks check their result evidence", () => {
+  const accepted = `
+    (bind by-two 2)
+    (bind (:function (:number) :number) step
+      (fn (:number n) (+ n by-two)))
+    (bind again step)
+    (bind (:function (:number) :string) describe
+      (fn (:number n) (template n " g")))
+    (array (step 40) (again 40) (describe (step 40)))`;
+  const invalid = `
+    (bind (:function (:number) :number) step
+      (fn (:number n) (if true 42 "tea")))
+    (step 40)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(accepted)), [42, 42, "42 g"]);
+    assertThrows(() => compile(invalid), Error, "callback result");
+    assertThrows(() => compile(`
+      (bind (:function (:number) :number) step (fn (:string text) 42))
+    `), Error, "function");
+    assertThrows(() => compile(`
+      (bind (:function (:number) :number) step (fn (:number n) n))
+      (step "wrong")
+    `), Error, "incompatible type");
+    assertThrows(() => compile(`
+      (bind (:function (:number) :number) step (fn (:number n) n))
+      (step 1 2)
+    `), Error, "expects 1 argument");
+    assertThrows(() => compile(`
+      (bind (:function (:number) :number) step (Object:assign (obj :value 1)))
+    `), Error, "typed function bind");
+  }
+});
+
+Deno.test("finite callback capture follows local and grouped lexical bindings", () => {
+  const accepted = [
+    `(bind one 1 by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (+ n by)))
+     (step 40)`,
+    `(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (do (bind k 2) (+ n k))))
+     (step 40)`,
+    `(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (do (bind x "tea") (+ n by))))
+     (step 40)`,
+    `(bind by 2)
+     (bind box (obj :value 1))
+     (set! box:value 3)
+     (bind (:function (:number) :number) step (fn (:number n) (+ n by)))
+     (step 40)`,
+  ];
+  const rejected = [
+    [`(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (do (bind by "tea") (+ n by))))`, "callback result"],
+    [`(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (let (by "tea") (+ n by))))`, "callback result"],
+    [`(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (do (bind x 1 by "tea") (+ n by))))`, "callback result"],
+    [`(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (do (bind :string by "tea") (+ n by))))`, "callback result"],
+    [`(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (do (bind by n) (+ n by))))`, "callback result"],
+    [`(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) (do (bind by Infinity) (+ n by))))`, "callback result"],
+    [`(type (Box T) (Wrap :T value))
+     (bind by 2)
+     (bind (:function (:number) :number) step
+       (fn (:number n) (match (Box:Wrap "tea") ((Box:Wrap by) (+ n by)))))`, "callback result"],
+    [`(bind by 2)
+     (bind (:function (:number) :number) step (fn (:number n) n))
+     (bind by step)
+     (bind (:function (:number) :number) other (fn (:number n) (+ n by)))`, "callback result"],
+    [`(bind by 2)
+     (bind (:function (:number) :number) step
+       (fn (:number n) (? true (+ n by) (do (bind by "tea") (+ n by)))))`, "callback result"],
+    [`(bind by Infinity)
+     (bind (:function (:number) :number) step (fn (:number n) (+ n by)))`, "callback result"],
+  ];
+  for (const compile of [lykn, compileLykn]) {
+    for (const source of accepted) assertEquals((0, eval)(compile(source)), 42);
+    for (const [source, diagnostic] of rejected) assertThrows(() => compile(source), Error, diagnostic);
+  }
+});
+
+Deno.test("stored function surface lesson runs on both compiler routes", async () => {
+  const source = await Deno.readTextFile("examples/surface/stored-functions.lykn");
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(source)), [42, 42, "42 g"]);
+  }
+});
+
 Deno.test("rank-one named functions check rigid definitions and instantiate each call", () => {
   const source = `${identity}
     (array (identity 42) (identity "hello"))`;
