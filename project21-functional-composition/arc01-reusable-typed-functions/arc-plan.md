@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: unassigned
 ---
 
@@ -61,6 +61,9 @@ S02 patch and example. Callback release integration is separate.
      [focused refactor protocol](artifacts/size-options.md), retaining the
      exact functional input and comparing emissions and diagnostics.
      Include verbatim embedded copies in compiler delivery.
+     The [private initialization checkpoint](artifacts/s02a-initialization.md)
+     saves 346 gzip bytes overall and remains 63 over. Keep S02a open.
+     Review the next structural change before extending this experiment.
    * S02b, local signatures and ordinary results. Carry ST-04 forward
      intact. Exercise an exact callback inside an ordinary function,
      positive and negative calls, skipped branches and incompatible
@@ -95,6 +98,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-23 v1.5 — Record the post-rebase S02a hold and preserve ST-04.
 - 2026-12-23 v1.1 — Close S01 and open S02. Distinguish a finite
   captured offset from an arbitrary number in the factory controls.
 - 2026-12-23 v1.0 — Open S01 and order the remaining typed function work.

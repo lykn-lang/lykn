@@ -81,7 +81,7 @@ Close only with all ledger rows met, independent proof and retrospective.
 
 ## Assignment history
 
-Current approved increment is [continuation 02](cc-prompt-iteration02.md), after
+The lead authorized [continuation 02](cc-prompt-iteration02.md) after
 the architecture hold at 115,023 gzip bytes. Lead rebased onto the accepted
 freshness repair; S01 is now `27b34b68`, with preserved callback changes.
 Full callback revalidation passed 2,450 Rust tests, 1,972 suite tests with 121
@@ -98,3 +98,18 @@ accepted explicit refresh command and full-tree parity before builds.
 | 2026-12-23 | Readability pass | Lead-requested spacing and receipt links only; issued scope and obligations unchanged | CDC |
 | 2026-12-23 | [Continuation 01](cc-prompt-iteration01.md) | Lead authorizes equivalent existing-predicate reuse and focused additional deduplication after the 349-byte blocker | CC |
 | Lead rebased green gate | [Continuation 02](cc-prompt-iteration02.md) | Two context-boundary experiments authorized on `27b34b68`; 115,023 gzip / 335 over, full gate and 380 observations reconciled | CC |
+| After two-step freeze | [Continuation 03](cc-prompt-iteration03.md) | Explicit final private initialization experiment on independently confirmed 114,824 gzip / 136 over; stop for review afterward | CC |
+| After final full-gate population failure | [Continuation 04](cc-prompt-iteration04.md) | Exact M6 109-case guard and JSDoc placement only; no additional size experiment | CC |
+
+The two-step checkpoint passed focused verification but remains 136 bytes over
+cap. Lead then explicitly authorized continuation 03 as the current increment:
+only private v2/producer initialization separation, preserving normal v1,
+private APIs and all fallback/order behavior. No further experiment follows
+without a new decision. Original authorization history above remains provenance.
+
+Current disposition: [held handoff](held-handoff.md), not closure. The final
+private-init checkpoint is 114,751 gzip bytes, 63 over cap; independent tests and
+the explicit [BS row walk](cdc-verification.md) are preserved. Continuation 04
+authorizes only M6 population/JSDoc correction after the full-gate mismatch.
+Source is frozen for the corrected full rerun. The [adapter assessment](artifacts/private-adapter-assessment.md)
+is design only; no further product experiment is authorized.
