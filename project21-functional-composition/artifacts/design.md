@@ -116,7 +116,51 @@ returning a common kind of container can compose directly via
 [Kleisli composition](https://hackage.haskell.org/package/base/docs/Control-Monad.html#v:-62--61--62-).
 For Result the error parameter stays fixed after adaptation. There is
 no automatic conversion. The notation describes the relationship and
-does not propose an operator.
+initially served as notation. Duncan subsequently proposed trying
+the exact spelling. Keep it as a candidate alongside named helpers.
+
+### A runnable spelling experiment
+
+The difference is which arguments are already in hand. Threading has
+a value and some steps. Ordinary composition has two functions and
+still needs the value. `and-then` has a wrapped value and a function.
+Kleisli composition has two functions that each return a wrapped value.
+Haskell uses [`>>>`](https://downloads.haskell.org/ghc/9.12.4.20260713/docs/libraries/base-4.21.3.0/Control-Category.html)
+for left-to-right composition and
+[`>=>`](https://downloads.haskell.org/ghc/10.0.0.20260917/docs/libraries/base-4.23.0.0/Control-Monad.html)
+for left-to-right Kleisli composition.
+
+```lisp
+;; Proposed API, two ways to describe the same saved function
+(bind read-retries (>=> parse-integer validate-retries))
+(bind read-retries-explicit
+  (fn (:string raw)
+    (result:and-then (parse-integer raw) validate-retries)))
+```
+
+In [five runnable probes](composition-spellings.tar.gz) both symbolic
+names work as local prefix function names without reader changes. The
+ordinary closure returns 10 and 20. The optional case yields Some(42)
+and None. The result fixture returns the identical parse error without
+validating, validates 0 successfully, and reports a range error for 12.
+This is a three-input control with a stub parser. Both specialized
+helpers use broad function annotations. No shared dispatch, qualified
+export, infix syntax, generic guarantee or library approval follows.
+Try separate Result and Option implementations before considering a
+common abstraction. Compare a readable name and the symbol in context.
+
+I ran native checked and stripped, Public and browser on an export
+of c69dbae3 and the [S02 functional input](../arc01-reusable-typed-functions/artifacts/s02-functional.md).
+The 20 observation records and generated files matched byte for byte.
+The first offline attempt lacked the usual DENO_DIR under a fresh XDG
+root and stopped before compilation. Preserve the existing Deno cache.
+Archive SHA-256 `5ae79c2a9c0be3ec3eef2a251d38317dd8062ea88e4433d62e36d091284c6ccd`.
+Extract in a fresh tree after building the CLI and staging packages.
+Replay from the root with the generated observer and its Lykn source.
+
+```sh
+deno run --config project.json --cached-only --allow-read --allow-write=target/p21-lead/operator,target/p21-lead/probes,target/p21-lead/numbers,target/p21-lead/lifecycle --allow-run=deno,target/release/lykn target/p21-lead/native-observe.js operator
+```
 
 **Decision test.** Run a local Option lookup and a Result pipeline
 using explicit matching, closures plus ordinary composition, and the
