@@ -17,6 +17,12 @@ direction. Package names and the public API remain proposals. [Project07 package
 
 ## Recommended first surface
 
+**Arc06 walkthrough decision.** Duncan selected both `unwrap-or` and
+`unwrap-or-else` for the initial Option API. The names follow the Rust
+convention. The [Book outline](../arc06-option-result-and-propagation/slice01-local-result-design/artifacts/option-walkthrough.md)
+contrasts a value with a zero-argument fallback function. The Result
+callback shape remains a separate review question.
+
 Read function shapes below as API notation. The examples specify calls and
 semantics without selecting future generic syntax.
 
@@ -27,15 +33,17 @@ semantics without selecting future generic syntax.
 | Sequence | `and-then(option, f)` calls an Option-returning function on Some. | `and-then(result, f)` calls a Result-returning function on Ok. |
 | Eliminate | `fold(option, on-some, on-none)` calls one handler. The absence handler takes zero arguments. | `fold(result, on-ok, on-err)` calls one handler with its payload. |
 | Default | `unwrap-or(option, fallback)` selects the Some payload or the supplied value. | `unwrap-or(result, fallback)` selects the Ok payload or the supplied value. Use fold to recover with error context. |
+| Lazy default | `unwrap-or-else(option, fallback)` calls the zero-argument function once on None and skips it on Some. | Open for review. |
 | Adapt JS input | `from-nullish(value)` maps JS null and undefined to None. Every other input becomes Some. | Let the caller choose which expected failure to wrap in Err. |
 
 The functions are synchronous. `map`, `map-error` and `and-then` call the
 selected callback once. An unselected branch preserves its case and payload
 and skips the callback. `and-then` expects a value of the same container
 family and returns that container directly. Mapping wraps the callback result
-back into the selected case, including a nullish result. `fold` returns the selected callback's result directly. `unwrap-or`
-takes an eager value under ordinary argument evaluation, so use `fold` with
-a thunk when the fallback must be lazy. Callback exceptions propagate. The
+back into the selected case, including a nullish result. `fold` returns the
+selected callback's result directly. `unwrap-or` evaluates the fallback
+argument eagerly. For Option, `unwrap-or-else` takes a function returning
+the payload type. Only its invocation is deferred. Callback exceptions propagate. The
 optional packages leave promise chaining and exception conversion explicit.
 For the proposed public nominal API, a supplied value that violates the
 container contract, including an invalid `and-then` callback result, is
@@ -100,6 +108,10 @@ available, with absence, null and failure visible in the outcomes.
   fold, normal exception propagation and wrong-family return handling. Use
   branch/payload equality for identity and composition checks on pure
   callbacks.
+- For Option, verify that an eager fallback expression runs once on both
+  branches. Verify that the lazy callback runs once on None and never on
+  Some, including Some(0), Some(false) and Some(""). A throwing callback
+  must escape unchanged on None and remain uncalled on Some.
 - For a public candidate, verify native and public compiler behavior through
   real build/dist, fresh independent consumers, imported aliases and a
   re-export. Show that Option-only use keeps Result outside the resolved

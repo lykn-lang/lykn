@@ -211,12 +211,41 @@ These equations explain the API. The implementation can still use
 direct matches. Later, ask readers to derive `result:fold` from Ok and
 Err. Unlike None, Err carries a payload, so its handler takes an argument.
 
-## Next lesson
+## 8. When does the default run?
 
-The connection manager needs a numeric retry count. Compare a cheap
-default supplied to `option:unwrap-or` with a fallback computed inside
-the None handler of `option:fold`. Have readers predict which calls run
-when the configured count is zero.
+Our connection manager allows three retries when the setting is absent.
+Start with a fold that keeps the configured number. Then give that
+common operation a name.
+
+```lisp
+(option:fold retries (fn (:number n) n) (fn () 3))
+(option:unwrap-or retries 3)
+```
+
+With a literal, the timing is easy to overlook. Imagine a function that
+reads the system retry count from disk. If the user set zero retries,
+which of these lines touches the disk?
+
+```lisp
+(option:unwrap-or retries (load-system-retries))
+(option:unwrap-or-else retries load-system-retries)
+```
+
+The parentheses around `load-system-retries` make the difference. The
+first call passes a number, so the read happens before `unwrap-or` runs.
+The second passes a function. `unwrap-or-else` calls it only on None.
+With Some(0) both return zero if the read succeeds. If the read throws,
+only the second expression can still return the configured zero.
+
+Ask readers to recover the lazy version using the fold from step 7.
+
+```lisp
+(option:fold retries (fn (:number n) n) load-system-retries)
+```
+
+Both helpers belong in the initial Option API. For the next lesson,
+try `{"retries": -1}`. Should a supplied but invalid value silently
+select the default? Introduce Result to carry the reason for rejection.
 
 ## Review notes
 

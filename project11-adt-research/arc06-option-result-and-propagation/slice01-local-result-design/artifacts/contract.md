@@ -33,7 +33,8 @@ Neither imports the other. Keep explicit matching available permanently.
 | map-error | Transform Err once and rewrap. Leave success alone. Result only. |
 | and-then | Call once on presence or success and return the callback's same-family answer directly. Otherwise skip it. |
 | fold | Run one handler and return its answer. The absence handler takes no argument. |
-| unwrap-or | The fallback argument is evaluated eagerly. Use fold for lazy recovery. |
+| unwrap-or | The fallback argument is evaluated eagerly. |
+| unwrap-or-else | Approved for Option during the walkthrough. Invoke the zero-argument fallback only on None. The private trial used fold to exercise lazy recovery. The new helper still needs its own tests. |
 | from-nullish | Only Option translates null or undefined to None. Zero, false and empty text stay present. Explicit Some(null) and Some(undefined) stay present. |
 
 Synchronous helpers promise the case and payload on skipped branches.
