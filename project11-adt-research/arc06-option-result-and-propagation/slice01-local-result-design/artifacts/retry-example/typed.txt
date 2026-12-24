@@ -1,0 +1,9 @@
+20:57: error: cannot establish the payload type for Result.E from this constructor argument
+  suggestion: use a directly known value or supply a compatible complete typed bind
+22:59: error: cannot establish the payload type for Result.E from this constructor argument
+  suggestion: use a directly known value or supply a compatible complete typed bind
+23:66: error: argument 2 to `map-error` has no checked type evidence
+24:47: error: cannot infer type parameter `E` of `map-error` at this call
+  suggestion: supply a typed bind for the result when its type determines this parameter
+25:46: error: cannot infer type parameter `E` of `map-error` at this call
+  suggestion: supply a typed bind for the result when its type determines this parameter

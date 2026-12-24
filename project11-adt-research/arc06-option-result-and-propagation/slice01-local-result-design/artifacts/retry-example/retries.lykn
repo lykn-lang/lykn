@@ -1,0 +1,40 @@
+(type Result (Ok :number value) (Err :any error))
+
+(func map-error
+  :args (:Result result :function convert)
+  :returns :Result
+  :body
+  (match result
+    ((Result:Ok value) (Result:Ok value))
+    ((Result:Err problem) (Result:Err (convert problem)))))
+
+(type RetryError
+  (NegativeRetries :number value)
+  (ExcessiveRetries :number value :number maximum))
+
+(type ConfigError
+  (MissingField :string path)
+  (InvalidType :string path :string expected)
+  (InvalidRetries :RetryError reason))
+
+(func validate-retries
+  :args (:number n)
+  :returns :Result
+  :body
+  (if (< n 0)
+    (Result:Err (RetryError:NegativeRetries n))
+    (if (> n 10)
+      (Result:Err (RetryError:ExcessiveRetries n 10))
+      (Result:Ok n))))
+
+(func config-retries
+  :args (:number n)
+  :returns :Result
+  :body
+  (-> n
+      (validate-retries)
+      (map-error ConfigError:InvalidRetries)))
+
+(console:log (JSON:stringify (config-retries 0)))
+(console:log (JSON:stringify (config-retries -1)))
+(console:log (JSON:stringify (config-retries 12)))

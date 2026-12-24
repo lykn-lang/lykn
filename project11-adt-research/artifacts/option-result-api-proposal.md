@@ -60,6 +60,12 @@ constructor. Keep domain errors, including field paths, intact through Result
 sequencing. If successive operations have different error types, `map-error`
 can translate them into the caller's shared error type.
 
+**Arc06 walkthrough decision.** Duncan endorsed small, composable error
+ADTs. Keep the validator's error type local to its domain. At the caller
+boundary, use `map-error` to put the original error inside a case of the
+caller's error type. Preserve its structured fields until the caller
+chooses how to report it. See the [retry example and current compiler limits](../arc06-option-result-and-propagation/slice01-local-result-design/artifacts/option-walkthrough.md#9-who-owns-a-retry-error).
+
 The design borrows the small module-function style from Gleam, the total
 elimination pattern from OCaml, and the familiar Rust naming for sequencing
 and fallback. [Gleam Option](https://gleam-stdlib.hexdocs.pm/gleam/option.html) · [Gleam Result](https://gleam-stdlib.hexdocs.pm/gleam/result.html) · [OCaml Option](https://ocaml.org/manual/5.3/api/Option.html) · [Rust Result](https://doc.rust-lang.org/std/result/index.html)

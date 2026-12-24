@@ -1,0 +1,6 @@
+20:1: error: applied-signature function `validate-retries` is not a checked direct local callable
+  suggestion: keep it local and use direct calls without aliases, shadowing, or exports
+30:1: error: applied-signature function `config-retries` is not a checked direct local callable
+  suggestion: keep it local and use direct calls without aliases, shadowing, or exports
+36:8: error: cannot infer type parameter `A` of `map-error` at this call
+  suggestion: supply a typed bind for the result when its type determines this parameter

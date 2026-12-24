@@ -1,0 +1,30 @@
+(type (Result T E) (Ok :T value) (Err :E error))
+
+(func (map-error A E F)
+  :args ((:Result :A :E) result (:function (:E) :F) convert)
+  :returns (:Result :A :F)
+  :body
+  (match result
+    ((Result:Ok value) (Result:Ok value))
+    ((Result:Err problem) (Result:Err (convert problem)))))
+
+(type RetryError
+  (NegativeRetries :number value)
+  (ExcessiveRetries :number value :number maximum))
+
+(type ConfigError
+  (MissingField :string path)
+  (InvalidType :string path :string expected)
+  (InvalidRetries :RetryError reason))
+
+(bind :RetryError negative (RetryError:NegativeRetries -1))
+(bind :RetryError large (RetryError:ExcessiveRetries 12 10))
+(bind (:Result :number :RetryError) invalid (Result:Err negative))
+(bind (:Result :number :RetryError) valid (Result:Ok 0))
+(bind (:Result :number :RetryError) excessive (Result:Err large))
+(bind (:Result :number :ConfigError) rejected (map-error invalid (fn (:RetryError e) (ConfigError:InvalidRetries e))))
+(bind (:Result :number :ConfigError) accepted (map-error valid (fn (:RetryError e) (ConfigError:InvalidRetries e))))
+(bind (:Result :number :ConfigError) limited (map-error excessive (fn (:RetryError e) (ConfigError:InvalidRetries e))))
+(console:log (JSON:stringify accepted))
+(console:log (JSON:stringify rejected))
+(console:log (JSON:stringify limited))

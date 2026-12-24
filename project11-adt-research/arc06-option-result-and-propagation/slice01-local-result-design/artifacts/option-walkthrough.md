@@ -247,6 +247,80 @@ Both helpers belong in the initial Option API. For the next lesson,
 try `{"retries": -1}`. Should a supplied but invalid value silently
 select the default? Introduce Result to carry the reason for rejection.
 
+## 9. Who owns a retry error?
+
+Assume the decoder already checked that the field holds an integer.
+For this example only, the retry policy allows zero through ten.
+The same validator should work in a configuration reader and a CLI.
+Which of these types should it have to know about?
+
+```lisp
+(type RetryError
+  (NegativeRetries :number value)
+  (ExcessiveRetries :number value :number maximum))
+
+(type ConfigError
+  (MissingField :string path)
+  (InvalidType :string path :string expected)
+  (InvalidRetries :RetryError reason))
+```
+
+Keep the validator concerned with retry policy. Let the configuration
+reader supply the context. Show the proposed type transition first.
+
+```text
+validate-retries              Number → Result<Number, RetryError>
+ConfigError:InvalidRetries    RetryError → ConfigError
+after map-error               Result<Number, ConfigError>
+```
+
+Write the callback in full, then notice that the constructor already
+has exactly the shape we need.
+
+```lisp
+(result:map-error checked
+  (fn (:RetryError reason) (ConfigError:InvalidRetries reason)))
+
+(result:map-error checked ConfigError:InvalidRetries)
+```
+
+Read the proposed pipeline aloud.
+
+```lisp
+(-> n
+    (validate-retries)
+    (result:map-error ConfigError:InvalidRetries))
+```
+
+Zero stays Ok and skips the callback. For twelve, follow the value and
+maximum all the way to the reporting code.
+
+```lisp
+(Result:Err
+  (ConfigError:InvalidRetries
+    (RetryError:ExcessiveRetries 12 10)))
+```
+
+In step 3 we wanted to collapse two ways of saying “absent”. Here each
+layer answers a different question. Did the operation succeed? Which
+setting failed? What rule did it break? Keep all three answers until the
+application decides how to display them.
+
+### Author check before publication
+
+On release/0.6.x at c69dbae3, the [local control](retry-example/retries.lykn)
+uses a concrete Result with an open error slot and a local map-error.
+Native checked and stripped runs produced [identical output](retry-example/observed.txt)
+for 0, −1 and 12. This demonstrates constructor passing and payload
+preservation. It does not establish the proposed generic signature.
+
+The [generic pipeline](retry-example/original.lykn) failed native compilation
+with [callable and inference diagnostics](retry-example/original.txt).
+[Typed bindings](retry-example/typed.lykn) and a [lambda variant](retry-example/lambda.lykn)
+also failed with [payload and callback diagnostics](retry-example/typed.txt)
+and [related inference errors](retry-example/lambda.txt). Recheck against
+the real optional package before teaching the compact form as runnable.
+
 ## Review notes
 
 Duncan endorsed the presence/nullish distinction, constructor and match

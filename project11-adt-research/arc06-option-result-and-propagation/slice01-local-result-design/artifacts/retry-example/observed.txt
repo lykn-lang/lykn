@@ -1,0 +1,3 @@
+{"tag":"Ok","value":0}
+{"tag":"Err","error":{"tag":"InvalidRetries","reason":{"tag":"NegativeRetries","value":-1}}}
+{"tag":"Err","error":{"tag":"InvalidRetries","reason":{"tag":"ExcessiveRetries","value":12,"maximum":10}}}
