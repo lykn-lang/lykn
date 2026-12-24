@@ -321,11 +321,82 @@ also failed with [payload and callback diagnostics](retry-example/typed.txt)
 and [related inference errors](retry-example/lambda.txt). Recheck against
 the real optional package before teaching the compact form as runnable.
 
+## 10. Two ways to map a Result
+
+Return to the settings screen. It needs a label for a valid retry count.
+If validation failed, the configuration reader still needs the complete
+error. Give each job to a function.
+
+```lisp
+(func describe-retries
+  :args (:number n)
+  :returns :string
+  :body (template "Configured retries = " n))
+
+(-> checked
+    (result:map describe-retries)
+    (result:map-error ConfigError:InvalidRetries))
+```
+
+Here `checked` is the answer from `validate-retries`. Ask which function
+runs for zero, then for twelve. Trace the two paths before naming the
+pattern.
+
+| Input | Callback invoked | Output in abbreviated notation |
+| --- | --- | --- |
+| `Ok(0)` | `describe-retries` | `Ok("Configured retries = 0")` |
+| `Err(ExcessiveRetries(12, 10))` | `ConfigError:InvalidRetries` | `Err(InvalidRetries(ExcessiveRetries(12, 10)))` |
+
+**Both type parameters change, yet only one callback runs for any
+given value.** Draw both routes through the same square.
+
+```text
+Result<Number, RetryError>  ──── map ────▶  Result<String, RetryError>
+           │                                           │
+       map-error                                   map-error
+           │                                           │
+           ▼                                           ▼
+Result<Number, ConfigError> ──── map ────▶  Result<String, ConfigError>
+```
+
+Try swapping the two calls. An Ok travels through the error mapping
+untouched. An Err travels through the success mapping untouched. With
+pure, total callbacks, both routes yield the same case and payload.
+
+### Mathematical sidebar · A bifunctor
+
+For functions `f : A → B` and `g : E → F`, the two maps together give
+us a function `Result<A, E> → Result<B, F>`. This is the **bifunctor**
+structure of Result. The mathematical name for the combined operation
+is often `bimap`. We can express it with the two proposed helpers.
+
+Invite readers to check two laws in addition to the square. Mapping
+the identity function on each side preserves the value. Mapping twice
+on each side gives the same answer as first composing the functions
+on each side and then mapping once. Compare cases and payloads without
+assuming that a wrapper object is reused.
+
+**Connect back to fold.** Ask readers to rebuild the same transformation
+with `result:fold`. This time the common answer type is itself a Result.
+
+```lisp
+(result:fold checked
+  (fn (:number n) (Result:Ok (describe-retries n)))
+  (fn (:RetryError reason)
+    (Result:Err (ConfigError:InvalidRetries reason))))
+```
+
+For the next lesson, replace the label formatter with a function that
+can itself fail. What does `map` do to an answer already wrapped in
+Result? Which error type should the two stages agree on?
+
 ## Review notes
 
 Duncan endorsed the presence/nullish distinction, constructor and match
 syntax, value-first threading, type/module casing and `and-then` in the
 walkthrough. He also requested the fold examples and the catamorphism
-discussion for the Book. The [remaining decisions](contract.md) stay open. Before
+discussion for the Book. He endorsed passing the error constructor
+directly and requested the bifunctor sidebar. The term `bimap` is
+teaching vocabulary here. The [remaining decisions](contract.md) stay open. Before
 publication, replace the sketches with runnable, checked package examples
 and verify all four inputs, including skipped callbacks.
