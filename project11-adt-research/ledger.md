@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-23. [Arc06 S01 engineering review](arc06-option-result-and-propagation/slice01-local-result-design/cdc-verification.md)
+is complete. [The API and propagation decisions](arc06-option-result-and-propagation/slice01-local-result-design/artifacts/contract.md)
+remain with Duncan. Project03 receives the lexical return and prelude
+evidence. Keep AD-09 open and implementation held.
+
 2026-12-23. [Arc05 integrated](arc05-parametric-callables-and-modules/promotion.md)
 on compiler `c69dbae3` and Book `34fc767`. Both GitHub runs passed.
 [Arc06 S01](arc06-option-result-and-propagation/slice01-local-result-design/slice-plan.md)

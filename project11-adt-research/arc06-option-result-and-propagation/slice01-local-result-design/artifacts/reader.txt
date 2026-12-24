@@ -1,0 +1,30 @@
+zero=ok:1
+zero.stages=["read","json","shape","own-n","finite","validation","increment"]
+forty-one=ok:42
+forty-one.stages=["read","json","shape","own-n","finite","validation","increment"]
+missing=read:target/local-result/cc/fixtures/missing.json:NotFound:true
+missing.stages=["read"]
+denied=read:target/local-result/cc/fixtures/denied.json:NotCapable:true
+denied.stages=["read"]
+malformed=json:target/local-result/cc/fixtures/malformed.json:SyntaxError:true
+malformed.stages=["read","json"]
+array=shape:target/local-result/cc/fixtures/array.json:<record>:n must be a JSON record
+array.stages=["read","json","shape"]
+absent-n=shape:target/local-result/cc/fixtures/absent-n.json:n:field is absent
+absent-n.stages=["read","json","shape","own-n"]
+null-n=shape:target/local-result/cc/fixtures/null-n.json:n:explicit null
+null-n.stages=["read","json","shape","own-n"]
+wrong-n=shape:target/local-result/cc/fixtures/wrong-n.json:n:expected number
+wrong-n.stages=["read","json","shape","own-n"]
+infinite=validation:target/local-result/cc/fixtures/infinite.json:n:expected finite number
+infinite.stages=["read","json","shape","own-n","finite"]
+negative=validation:target/local-result/cc/fixtures/negative.json:n:must be non-negative
+negative.stages=["read","json","shape","own-n","finite","validation"]
+branch=7;effects=chosen
+eager=13;effects=fallback
+lazy=19;effects=
+callback-error-same=true
+nullish=fallback,fallback,false
+family=ok:3
+wrong-family-throws=true
+async-read=0

@@ -2997,3 +2997,45 @@ Using both qualified cases hides the problem.
   The working trial uses explicit returns inside ordinary functions.
 - **Kind / status** · code generation, open. This is ordinary `try`
   in a binding initializer. The proposed `try!` has separate semantics.
+
+2026-12-23 · [Arc06 S01](../project11-adt-research/arc06-option-result-and-propagation/slice01-local-result-design/cdc-verification.md)
+reproduced TEXP on c69dbae3 on native checked and stripped and Public
+and browser checked. All four emitted invalid JavaScript. The same
+trial reproduced D-2612-SOME separately. Both remain open.
+
+### D-2612-IIFE — match initializer captures source return
+
+- **Where** · c69dbae3, [S01 packet](../project11-adt-research/arc06-option-result-and-propagation/slice01-local-result-design/artifacts/README.md),
+  cdc/fixtures/initializer.lykn and statement.lykn.
+- **How found** · CDC review. When a value match is a binding initializer,
+  a return from its Err branch exits a generated function. All four
+  routes ran a downstream effect. Checked construction raised a TypeError.
+  Stripped native nested the failure inside success. A statement guard
+  returned the original Err and skipped the effect.
+- **Guess** · high. Side effects can run on a failed operation.
+- **Kind / status** · bug, open. Project03 R2. Preserve actual callback
+  boundaries and apply the source return through generated expressions.
+
+### D-2612-RETN — early returns bypass return and postcondition checks
+
+- **Where** · c69dbae3, same S01 packet, cdc/fixtures/contracts.lykn,
+  contracts-positive.lykn and return-type.lykn.
+- **How found** · CDC review. A checked function returning early accepted
+  a string under :number and a negative number under a positive postcondition.
+  A value tail ran the postcondition and rejected the negative control.
+- **Guess** · high. A checked interface can report false success.
+- **Kind / status** · systemic, open. Project03 R2. Verify all normal
+  exits exactly once after applicable cleanup and retain stripped effects.
+
+### D-2612-TAIL — explicit typed tail return emits invalid JavaScript
+
+- **Where** · c69dbae3, same S01 packet, lead/tail.lykn line 1 versus
+  lead/value.lykn, retained outputs in lead/tail.json.
+- **How found** · dogfooding and independent probes. All four routes
+  compiled a numeric function ending in (return 42). Native checked
+  and both checked JS routes emitted an assignment from return.
+  Native stripped emitted return return. Deno rejected all four.
+  A plain value tail printed 42 on each.
+- **Guess** · high. Valid-looking code fails after successful compilation.
+- **Kind / status** · bug, open. Project03 R2. Distinguish value tails
+  from already completed paths before constructing return checks.

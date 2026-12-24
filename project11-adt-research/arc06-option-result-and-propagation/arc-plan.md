@@ -2,12 +2,17 @@
 project: project11-adt-research
 arc: arc06-option-result-and-propagation
 status: active
-version: "0.3"
+version: "0.4"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project15-named-options-and-filesystem]
 ---
 
 # Option, Result and structured propagation
+
+2026-12-23. [S01 review](slice01-local-result-design/cdc-verification.md)
+is ready. [A/B/C](slice01-local-result-design/artifacts/contract.md)
+await Duncan. R2 must address actual source returns and checked exits
+before a propagation proof. No subsequent assignment is open.
 
 [Slice 01](slice01-local-result-design/slice-plan.md) starts from
 [Arc05 promotion](../arc05-parametric-callables-and-modules/promotion.md).
@@ -133,6 +138,8 @@ it ships in Book Chapters 10, 13, 14 and 16 and the filesystem lesson,
 with runnable examples, a corrected diagnostic and rendered review.
 
 ## Version history
+
+- 2026-12-23 v0.4 — Record S01 controls and hold for API and completion decisions.
 
 - 2026-12-23 v0.3 — Open the private local trial after Arc05 promotion.
 

@@ -1,0 +1,309 @@
+(import-macros
+  "../../fs/current/fs/mod.lykn"
+  ((alias read-file fs:read-file)))
+
+(type Result (Ok :any value) (Err :object problem))
+(type Maybe (Some :any value) (None))
+(type Problem
+  (ReadFailure :string path :any original :string kind)
+  (JsonFailure :string path :any original)
+  (ShapeFailure :string path :string field :string reason)
+  (ValidationFailure :string path :string field :string reason))
+
+(bind stage-events (cell #a()))
+
+(func mark-stage
+  :args (:string stage)
+  :returns :void
+  :body
+  (swap! stage-events (fn (:array stages) (conj stages stage))))
+
+(func read-result
+  :args (:string path)
+  :returns :Result
+  :body
+  (mark-stage "read")
+  (try
+    (Result:Ok (fs:read-file :mode :sync :path path))
+    (catch original
+      (if (or
+            (instanceof original Deno:errors:NotFound)
+            (instanceof original Deno:errors:NotCapable))
+        (Result:Err
+          (obj :problem
+            (Problem:ReadFailure path original original:name)))
+        (throw original)))))
+
+(func decode-result
+  :args (:string path :string raw)
+  :returns :Result
+  :body
+  (mark-stage "json")
+  (try
+    (Result:Ok (JSON:parse raw))
+    (catch original
+      (if (instanceof original SyntaxError)
+        (Result:Err
+          (obj :problem (Problem:JsonFailure path original)))
+        (throw original)))))
+
+(func validate-result
+  :args (:string path :any value)
+  :returns :Result
+  :body
+  (mark-stage "shape")
+  (if (or (= value null)
+          (!= (js:typeof value) "object")
+          (Array:is-array value))
+    (return
+      (Result:Err
+        (obj :problem
+          (Problem:ShapeFailure path "<record>" "n must be a JSON record"))))
+    (do
+      (mark-stage "own-n")
+      (if (not (Object:has-own value "n"))
+      (return
+        (Result:Err
+          (obj :problem (Problem:ShapeFailure path "n" "field is absent"))))
+      (if (= value:n null)
+        (return
+          (Result:Err
+            (obj :problem (Problem:ShapeFailure path "n" "explicit null"))))
+        (if (!= (js:typeof value:n) "number")
+          (return
+            (Result:Err
+              (obj :problem (Problem:ShapeFailure path "n" "expected number"))))
+          (do
+            (mark-stage "finite")
+            (if (not (Number:is-finite value:n))
+              (return
+                (Result:Err
+                  (obj :problem
+                    (Problem:ValidationFailure path "n" "expected finite number"))))
+              (do
+                (mark-stage "validation")
+                (if (< value:n 0)
+                  (Result:Err
+                    (obj :problem
+                      (Problem:ValidationFailure path "n" "must be non-negative")))
+                  (Result:Ok value)))))))))))
+
+(func increment-record
+  :args (:string path :object record)
+  :returns :Result
+  :body
+  (mark-stage "increment")
+  (bind next-n (+ record:n 1))
+  (if (not (Number:is-finite next-n))
+    (Result:Err
+      (obj :problem
+        (Problem:ValidationFailure path "n" "increment must remain finite")))
+    (Result:Ok (assoc record :n next-n))))
+
+(func load-increment
+  :args (:string path)
+  :returns :Result
+  :body
+  (match (read-result path)
+    ((Result:Err problem) (return (Result:Err problem)))
+    ((Result:Ok raw)
+      (match (decode-result path raw)
+        ((Result:Err problem) (return (Result:Err problem)))
+        ((Result:Ok value)
+          (match (validate-result path value)
+            ((Result:Err problem) (return (Result:Err problem)))
+            ((Result:Ok record) (return (increment-record path record)))))))))
+
+(func classify
+  :args (:Result result)
+  :returns :string
+  :body
+  (match result
+    ((Result:Ok value) (template "ok:" value:n))
+    ((Result:Err problem)
+      (match problem:problem
+        ((Problem:ReadFailure path original kind)
+          (template "read:" path ":" kind ":" (instanceof original Error)))
+        ((Problem:JsonFailure path original)
+          (template "json:" path ":SyntaxError:" (instanceof original SyntaxError)))
+        ((Problem:ShapeFailure path field reason)
+          (template "shape:" path ":" field ":" reason))
+        ((Problem:ValidationFailure path field reason)
+          (template "validation:" path ":" field ":" reason))))))
+
+(func choose
+  :args (:boolean condition :function yes :function no)
+  :returns :number
+  :body
+  (if condition (yes) (no)))
+
+(func assert-equal
+  :args (:string label :any expected :any actual)
+  :returns :void
+  :body
+  (if (!= expected actual)
+    (throw (new Error
+      (template label " expected=" expected " actual=" actual)))))
+
+(func map-ok
+  :args (:Result result :function transform)
+  :returns :Result
+  :body
+  (match result
+    ((Result:Ok value) (Result:Ok (transform value)))
+    ((Result:Err problem) (Result:Err problem))))
+
+(func inspect-result
+  :args (:any candidate)
+  :returns :string
+  :body
+  (match candidate
+    ((Result:Ok value) "ok")
+    ((Result:Err problem) "err")
+    (_ (throw (new TypeError "Expected a Result family value")))))
+
+(func count-call
+  :args (:array events :string label :number value)
+  :returns :number
+  :body
+  (events:push label)
+  value)
+
+(func capture-callback
+  :args (:function callback)
+  :returns :any
+  :body
+  (try
+    (callback)
+    (catch thrown thrown)))
+
+(bind cases
+  #a(
+    #a("zero" "target/local-result/cc/fixtures/zero.json")
+    #a("forty-one" "target/local-result/cc/fixtures/forty-one.json")
+    #a("missing" "target/local-result/cc/fixtures/missing.json")
+    #a("denied" "target/local-result/cc/fixtures/denied.json")
+    #a("malformed" "target/local-result/cc/fixtures/malformed.json")
+    #a("array" "target/local-result/cc/fixtures/array.json")
+    #a("absent-n" "target/local-result/cc/fixtures/absent-n.json")
+    #a("null-n" "target/local-result/cc/fixtures/null-n.json")
+    #a("wrong-n" "target/local-result/cc/fixtures/wrong-n.json")
+    #a("infinite" "target/local-result/cc/fixtures/infinite.json")
+    #a("negative" "target/local-result/cc/fixtures/negative.json")))
+
+(for-of (array label path) cases
+  (reset! stage-events #a())
+  (bind actual (classify (load-increment path)))
+  (assert-equal label
+    (match label
+      ("zero" "ok:1")
+      ("forty-one" "ok:42")
+      ("missing" "read:target/local-result/cc/fixtures/missing.json:NotFound:true")
+      ("denied" "read:target/local-result/cc/fixtures/denied.json:NotCapable:true")
+      ("malformed" "json:target/local-result/cc/fixtures/malformed.json:SyntaxError:true")
+      ("array" "shape:target/local-result/cc/fixtures/array.json:<record>:n must be a JSON record")
+      ("absent-n" "shape:target/local-result/cc/fixtures/absent-n.json:n:field is absent")
+      ("null-n" "shape:target/local-result/cc/fixtures/null-n.json:n:explicit null")
+      ("wrong-n" "shape:target/local-result/cc/fixtures/wrong-n.json:n:expected number")
+      ("infinite" "validation:target/local-result/cc/fixtures/infinite.json:n:expected finite number")
+      ("negative" "validation:target/local-result/cc/fixtures/negative.json:n:must be non-negative"))
+    actual)
+  (console:log (template label "=" actual))
+  (bind trace (JSON:stringify (express stage-events)))
+  (assert-equal (template label " stage trace")
+    (match label
+      ("zero" "[\"read\",\"json\",\"shape\",\"own-n\",\"finite\",\"validation\",\"increment\"]")
+      ("forty-one" "[\"read\",\"json\",\"shape\",\"own-n\",\"finite\",\"validation\",\"increment\"]")
+      ("missing" "[\"read\"]")
+      ("denied" "[\"read\"]")
+      ("malformed" "[\"read\",\"json\"]")
+      ("array" "[\"read\",\"json\",\"shape\"]")
+      ("absent-n" "[\"read\",\"json\",\"shape\",\"own-n\"]")
+      ("null-n" "[\"read\",\"json\",\"shape\",\"own-n\"]")
+      ("wrong-n" "[\"read\",\"json\",\"shape\",\"own-n\"]")
+      ("infinite" "[\"read\",\"json\",\"shape\",\"own-n\",\"finite\"]")
+      ("negative" "[\"read\",\"json\",\"shape\",\"own-n\",\"finite\",\"validation\"]"))
+    trace)
+  (console:log (template label ".stages=" trace)))
+
+(bind effect-events (cell #a()))
+(bind selected
+  (choose true
+    (fn () (count-call (express effect-events) "chosen" 7))
+    (fn () (count-call (express effect-events) "skipped" 9))))
+(console:log (template "branch=" selected ";effects=" (express effect-events)))
+(assert-equal "selected branch result" 7 selected)
+(assert-equal "selected branch effects" "chosen" (get (express effect-events) 0))
+(assert-equal "only selected branch ran" 1
+  (get (express effect-events) "length"))
+
+(bind eager-events (cell #a()))
+(bind eager-fallback
+  (?? (count-call (express eager-events) "fallback" 13) 17))
+(console:log (template "eager=" eager-fallback ";effects=" (express eager-events)))
+(assert-equal "eager fallback result" 13 eager-fallback)
+(assert-equal "eager fallback ran" "fallback" (get (express eager-events) 0))
+
+(bind lazy-events (cell #a()))
+(bind lazy-choice
+  (choose true
+    (fn () 19)
+    (fn () (count-call (express lazy-events) "fallback" 23))))
+(console:log (template "lazy=" lazy-choice ";effects=" (express lazy-events)))
+(assert-equal "lazy fallback result" 19 lazy-choice)
+(assert-equal "lazy fallback skipped" 0
+  (get (express lazy-events) "length"))
+
+(bind callback-problem (new Error "callback sentinel"))
+(bind callback-caught
+  (capture-callback (fn () (throw callback-problem))))
+(console:log
+  (template "callback-error-same=" (= callback-caught callback-problem)))
+(assert-equal "callback exception identity" true (= callback-caught callback-problem))
+
+(bind mapped-callback-caught
+  (capture-callback
+    (fn ()
+      (map-ok (Result:Ok 1)
+        (fn (:number value)
+          (throw callback-problem)))))
+  )
+(assert-equal "map callback exception identity" true
+  (= mapped-callback-caught callback-problem))
+
+(bind nullish-null (?? null "fallback"))
+(bind nullish-undefined (?? undefined "fallback"))
+(bind nullish-false (?? false "fallback"))
+(console:log
+  (template "nullish=" nullish-null "," nullish-undefined "," nullish-false))
+(assert-equal "nullish null" "fallback" nullish-null)
+(assert-equal "nullish undefined" "fallback" nullish-undefined)
+(assert-equal "nullish false retained" false nullish-false)
+
+(bind wrong-family
+  (match (Result:Ok 3)
+    ((Result:Ok value) (template "ok:" value))
+    ((Result:Err problem) (template "err:" problem))))
+(console:log (template "family=" wrong-family))
+(assert-equal "family match" "ok:3" wrong-family)
+
+(bind wrong-family-error
+  (capture-callback
+    (fn ()
+      (inspect-result (Maybe:Some 3)))))
+(console:log
+  (template "wrong-family-throws=" (instanceof wrong-family-error Error)))
+(assert-equal "wrong family throws" true
+  (instanceof wrong-family-error Error))
+
+(bind unrelated-thrown-value
+  (capture-callback (fn () (throw 17))))
+(assert-equal "unrelated thrown value rethrown" 17 unrelated-thrown-value)
+
+(bind async-raw
+  (fs:read-file
+    :mode :async
+    :path "target/local-result/cc/fixtures/zero.json"))
+(bind async-record (JSON:parse async-raw))
+(assert-equal "async fs read value" 0 async-record:n)
+(console:log (template "async-read=" async-record:n))

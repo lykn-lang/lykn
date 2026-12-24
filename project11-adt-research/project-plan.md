@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.61"
+version: "1.62"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
 ---
@@ -9,6 +9,11 @@ related: [project03-language-evolution, project07-core-library-research, project
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-23. [Arc06 S01 engineering review](arc06-option-result-and-propagation/slice01-local-result-design/cdc-verification.md)
+is complete. [The API and propagation decisions](arc06-option-result-and-propagation/slice01-local-result-design/artifacts/contract.md)
+remain with Duncan. Project03 receives the lexical return and prelude
+evidence. Keep AD-09 open and implementation held.
 
 2026-12-23. [Arc05 integrated](arc05-parametric-callables-and-modules/promotion.md)
 on compiler `c69dbae3` and Book `34fc767`. Both GitHub runs passed.
@@ -376,6 +381,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-23 v1.62 — Submit the S01 reader, explicit controls and draft decisions for review.
 
 - 2026-12-23 v1.61 — Promote AD-08 and open Arc06 S01.
 

@@ -1,0 +1,112 @@
+;; Local value-first controls. No implicit imports.
+(type Option (Some :any value) None)
+(type Result (Ok :any value) (Err :any error))
+
+(func from-nullish :args (:any value) :returns :Option :body
+  (if (or (= value null) (= value undefined)) Option:None (Option:Some value)))
+
+(func checked-option :args (:any answer) :returns :Option :body
+  (match answer
+    ((Option:Some _) answer)
+    (Option:None answer)
+    (_ (do (throw (new TypeError "expected Option"))))))
+
+(func checked-result :args (:any answer) :returns :Result :body
+  (match answer
+    ((Result:Ok _) answer)
+    ((Result:Err _) answer)
+    (_ (do (throw (new TypeError "expected Result"))))))
+
+(func map-option :args (:Option item :function f) :returns :Option :body
+  (match item
+    ((Option:Some x) (Option:Some (f x)))
+    (Option:None item)))
+
+(func and-then-option :args (:Option item :function f) :returns :Option :body
+  (match item
+    ((Option:Some x) (checked-option (f x)))
+    (Option:None item)))
+
+(func fold-option :args (:Option item :function yes :function no) :returns :any :body
+  (match item
+    ((Option:Some x) (yes x))
+    (Option:None (no))))
+
+(func option-or :args (:Option item :any fallback) :returns :any :body
+  (match item
+    ((Option:Some x) x)
+    (Option:None fallback)))
+
+(func map-result :args (:Result item :function f) :returns :Result :body
+  (match item
+    ((Result:Ok x) (Result:Ok (f x)))
+    ((Result:Err _) item)))
+
+(func map-error :args (:Result item :function f) :returns :Result :body
+  (match item
+    ((Result:Err e) (Result:Err (f e)))
+    ((Result:Ok _) item)))
+
+(func and-then-result :args (:Result item :function f) :returns :Result :body
+  (match item
+    ((Result:Ok x) (checked-result (f x)))
+    ((Result:Err _) item)))
+
+(func fold-result :args (:Result item :function yes :function no) :returns :any :body
+  (match item
+    ((Result:Ok x) (yes x))
+    ((Result:Err e) (no e))))
+
+(func result-or :args (:Result item :any fallback) :returns :any :body
+  (match item
+    ((Result:Ok x) x)
+    ((Result:Err _) fallback)))
+
+;; Check case, identity, exact callback sequence and exceptional paths.
+(bind events #a())
+(bind passed (cell 0))
+(func expect :args (:any actual :any desired) :returns :void :body
+  (if (not (Object:is actual desired))
+    (throw (new Error (template "saw " actual " expected " desired))))
+  (swap! passed (fn (:number n) (+ n 1))))
+(func effect :args (:string name :any x) :returns :any :body
+  (events:push name) x)
+(func never :args () :returns :any :body
+  (do (throw (new Error "unselected branch ran"))))
+(func observe-throw :args (:function f) :returns :any :body
+  (try (f) (catch e e)))
+
+(bind some (Option:Some false))
+(bind absent Option:None)
+(bind good (Result:Ok 0))
+(bind cause (new Error "sentinel"))
+(bind bad (Result:Err cause))
+(for-of value #a(0 false "")
+  (expect (option-or (from-nullish value) "absent") value))
+(for-of value #a(null undefined)
+  (expect (from-nullish value) absent)
+  (expect (option-or (Option:Some value) "absent") value))
+(expect (option-or (map-option some (fn (:any x) (effect "map-option" null))) 1) null)
+(expect (map-option absent never) absent)
+(expect (and-then-option some (fn (:any x) (effect "then-option" absent))) absent)
+(expect (and-then-option absent never) absent)
+(expect (fold-option some (fn (:any x) (effect "some" x)) never) false)
+(expect (fold-option absent never (fn () (effect "none" "empty"))) "empty")
+(expect (option-or some (effect "eager-option" 1)) false)
+(expect (option-or absent 1) 1)
+
+(expect (result-or (map-result good (fn (:any x) (effect "map-result" undefined))) 1) undefined)
+(expect (get (map-result bad never) :error) cause)
+(expect (get (map-error bad (fn (:any e) (effect "map-error" e))) :error) cause)
+(expect (result-or (map-error good never) 1) 0)
+(expect (and-then-result good (fn (:any x) (effect "then-result" bad))) bad)
+(expect (get (and-then-result bad never) :error) cause)
+(expect (fold-result good (fn (:any x) (effect "ok" x)) never) 0)
+(expect (fold-result bad never (fn (:any e) (effect "err" e))) cause)
+(expect (result-or good (effect "eager-result" 1)) 0)
+(expect (result-or bad 1) 1)
+(expect (observe-throw (fn () (map-result good (fn (:any x) (throw cause))))) cause)
+(expect (instanceof (observe-throw (fn () (and-then-result good (fn (:any x) some)))) TypeError) true)
+(expect (instanceof (observe-throw (fn () (and-then-option some (fn (:any x) bad)))) TypeError) true)
+(expect (events:join ",") "map-option,then-option,some,none,eager-option,map-result,map-error,then-result,ok,err,eager-result")
+(console:log "helper assertions" (express passed) (events:join ","))

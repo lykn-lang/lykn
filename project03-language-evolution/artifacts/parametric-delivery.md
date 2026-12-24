@@ -1,5 +1,12 @@
 # Receiving the parametric type contract
 
+2026-12-23. [Project11 S01 review](../../project11-adt-research/arc06-option-result-and-propagation/slice01-local-result-design/cdc-verification.md)
+supplies R1 with a [constructor baseline](../../project11-adt-research/arc06-option-result-and-propagation/slice01-local-result-design/artifacts/prelude.md).
+R2 receives [IIFE, RETN, TAIL and TEXP](../../backlog/discoveries.md#d-2612-texp--native-try-initializer-emits-invalid-javascript).
+First reconcile expression completion, explicit returns and checked exit
+behavior before relying on them for propagation. No implementation
+assignment or propagation approval yet.
+
 2026-12-23. [Project11 Arc05 integrated](../../project11-adt-research/arc05-parametric-callables-and-modules/promotion.md)
 on compiler `c69dbae3` and Book `34fc767`. R1 and R2 remain held
 while Project11 prepares the local design controls.
