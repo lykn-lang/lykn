@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc05-parametric-callables-and-modules
 status: active
-version: "0.16"
+version: "0.17"
 planned-release: null
 depends-on: [arc03-parametric-type-contract, arc04-local-parametric-adts]
 related: [project03-language-evolution, project07-core-library-research]
@@ -12,7 +12,23 @@ related: [project03-language-evolution, project07-core-library-research]
 
 [Local component promoted](ledger.md). The v1 prerequisite passed. M1
 has [accepted readers](../../project03-language-evolution/arc17-parametric-module-interfaces/slice02-versioned-graph-readers/closing-report.md).
-[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) [passed CI](../../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md). [M2](../../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../../project03-language-evolution/arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. [Immutable default activation](../../project03-language-evolution/arc20-immutable-adt-default/closing-report.md) passed privately with all seven packages rebuilt. Review PG-03/04/06 together and retain the PG-07 fallback finding.
+[Producer verification](../../project03-language-evolution/arc17-parametric-module-interfaces/producer-promotion.md) passed CI. [M1 consumers](../../project03-language-evolution/arc17-parametric-module-interfaces/closing-report.md) [passed CI](../../project03-language-evolution/arc17-parametric-module-interfaces/consumer-promotion.md). [M2](../../project03-language-evolution/arc18-imported-helper-evidence/promotion.md) passed CI at compiler `6f2774dd` and Book `d305b49`. [M3](../../project03-language-evolution/arc19-module-compatibility/closing-report.md) passed privately for one rebuilt 0.6 graph. [Immutable default activation](../../project03-language-evolution/arc20-immutable-adt-default/promotion.md) passed hosted checks at compiler `438fdc2a` and Book `d805d824` after all seven packages were rebuilt. Review PG-03/04/06 together and retain the PG-07 fallback finding.
+
+## Acceptance assignment · 2026-12-23
+
+Duncan authorized Autonomous Mode for the remaining ADT acceptance
+after [Arc20 promotion](../../project03-language-evolution/arc20-immutable-adt-default/promotion.md)
+on compiler `438fdc2a` and Book `d805d824`. Both hosted checks passed.
+Use the [review prompt](cc-prompt.md) and [ledger](ledger.md). Receive
+S01–04 from Project03. Reconcile PG-01–07 on the integrated pair,
+including default immutability, stale products and open subjects.
+The primary coordinator owns canonical evidence and Git. Luna 6 High
+CC exercises the combined graph and Sol 6.1 High CDC independently
+judges it. Preserve denominators and distinguish a missing required
+fallback from an incorrect assertion of helper provenance. Repeat
+affected controls on any scoped correction, with Project03 retaining
+compiler ownership. Keep broader language policy, general legacy
+migration, R1/R2, package publication and further integration separate.
 
 ## Prior assignments
 
@@ -94,6 +110,8 @@ Pair Chapters 10 and 16 with this comparison and Chapter 14 with the JS
 boundary. Cover the first callable change when S01 ships.
 
 ## Version history
+
+- 2026-12-23 v0.17 — Open the integrated Arc05 acceptance review after both hosted checks passed.
 
 - 2026-12-23 v0.16 — Record M3 promotion, immutable constructors and the private library rebuild.
 

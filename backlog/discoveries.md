@@ -2964,3 +2964,16 @@ Using both qualified cases hides the problem.
   witness. The precise cause has not been isolated.
 - **Kind / status** · diagnostic defect, open. Retain negative controls
   for genuinely unused names.
+
+### `D-2612-EPID` — EPUB link targets lack heading IDs
+
+- **Where** · Book main `d805d824`, [Arc20 promotion](../project03-language-evolution/arc20-immutable-adt-default/promotion.md).
+- **How found** · compared generated HTML and packaged XHTML. Links
+  to `#try-a-frozen-outer-reading` and
+  `#a-frozen-case-crosses-a-module-boundary` have destinations in HTML.
+  Both EPUB headings lack IDs in this build and in the earlier
+  `4befccc` rolling asset. The ZIP and page XML parse successfully.
+- **Guess** · check how the EPUB renderer handles heading IDs before
+  changing lesson links. Confirm with a reader after repair.
+- **Kind / status** · navigation defect, open. Keep a cross-chapter
+  check against actual packaged XHTML alongside HTML links.
