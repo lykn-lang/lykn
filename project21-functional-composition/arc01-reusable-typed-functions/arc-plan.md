@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.11"
+version: "1.12"
 planned-release: unassigned
 ---
 
@@ -65,9 +65,12 @@ the temporary budget adjustment at 33587bde. The local release branch
 fast-forwarded over exactly those two commits. The
 [release checks and six GitHub jobs](artifacts/release-0c440763.md)
 passed at 0c440763 before LS-05 opened.
-Next review LS-05 and the six outstanding ordinary-body observations,
-then complete LS-06. The two native skipped module calls need a
-use check that preserves literal branch result inference.
+[LS-05 at d1c82ab8](artifacts/ls05-composition.md) resolves the six
+ordinary-body observations on the callback branch. Native skipped
+module arguments get a use check without changing the selected value.
+Unknown results retain their runtime checks. Next is LS-06, covering
+the runnable lesson, Guide 06, authoring skill, Book and final review.
+Integration of d1c82ab8 remains a separate release checkpoint.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
@@ -150,6 +153,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-24 v1.12 — Record LS-05 proof at d1c82ab8 and keep LS-06 open.
 - 2026-12-24 v1.11 — Record the 0c440763 release scope and LS-05 authorization.
 
 - 2026-12-24 v1.10 — Apply Duncan's temporary 120 KiB DD-37 decision after S02d.
