@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: unassigned
 ---
 
@@ -33,8 +33,14 @@ was in force for all five S02d iterations. After the last measurement
 of 114,734 gzip bytes, Duncan declined a separate inspector split and
 authorized a temporary increase to 120 KiB (122,880 bytes). Apply that
 policy to the current task branch and preserve the original failure.
-Further integration, deployment, registry publication and Arc02
-transition remain separate.
+
+Duncan authorized the next fast-forward from 4d6dcb27 to 0c440763,
+validation on release/0.6.x, a normal push to GitHub and a wait for
+green CI on the exact SHA. Only then begin LS-05 on the dedicated
+callback branch, with the existing lead, Sol 6.1 High CDC and Luna 6
+High CC in Autonomous Mode. This release authorization ends at
+0c440763. Further integration, deployment, registry publication and
+Arc02 transition remain separate.
 
 Planning is lang/.worktrees/planning on planning. Initial dedicated
 source is lang/.worktrees/p21-a01-callbacks on codex/p21-a01-callbacks
@@ -55,8 +61,10 @@ the S02a checkpoint and the first native S02b increment only.
 The [release record](artifacts/release-4d6dcb27.md) confirms the push
 and all six CI jobs at 4d6dcb27. LS-04 resumed from that tip. The
 [local checkpoint](artifacts/ls04-amended.md) at 0c440763 includes
-the temporary budget adjustment at 33587bde. Both commits remain
-on codex/p21-a01-callbacks pending separate release integration.
+the temporary budget adjustment at 33587bde. The local release branch
+fast-forwarded over exactly those two commits. The
+[release checks and six GitHub jobs](artifacts/release-0c440763.md)
+passed at 0c440763 before LS-05 opened.
 Next review LS-05 and the six outstanding ordinary-body observations,
 then complete LS-06. The two native skipped module calls need a
 use check that preserves literal branch result inference.
@@ -141,6 +149,8 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-24 v1.11 — Record the 0c440763 release scope and LS-05 authorization.
 
 - 2026-12-24 v1.10 — Apply Duncan's temporary 120 KiB DD-37 decision after S02d.
 
