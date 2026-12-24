@@ -8,6 +8,9 @@ Err reconstruction motivate a language-level exit. The [helper controls](helpers
 are independent of the reader. The [prelude inventory](prelude.md) explains
 why the example supplies its own family.
 
+For the Book and guide walkthrough, see [Why and-then?](option-walkthrough.md).
+This follow-up outline sits outside the frozen trial archive.
+
 [Trial archive](trial.tar.gz) · [checksum](trial.sha256). It contains the
 staged fs and named-options products, CC reader and fixtures, CDC controls
 and raw observations, coordinator checks, earlier attempts and emitted
