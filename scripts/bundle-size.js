@@ -105,7 +105,7 @@ console.log(`Gzipped:  ${gzBytes.length} bytes (${gzKB} KB)`);
 // Report the historical comparison and enforce the release budget in check mode.
 const baseline = Deno.env.get("BASELINE_GZIPPED");
 if (baseline) {
-  const budgetKiB = 112;
+  const budgetKiB = 120;
   const budgetBytes = budgetKiB * 1024;
   const baselineBytes = parseInt(baseline, 10);
   const delta = gzBytes.length - baselineBytes;

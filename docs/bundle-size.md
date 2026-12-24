@@ -11,10 +11,14 @@ The command exports the original DD-37 pre-pilot source from fixed commit
 measures it and the current source using the same script, configuration,
 dependency lockfile, and runtime. It bundles `packages/browser/mod.js` with
 esbuild, minifies it, and compresses it with Deno's `CompressionStream("gzip")`.
-The temporary 0.6.x hard cap is 112 KiB (114,688 bytes), approved for
-LI-01 on 2026-12-22. The pinned C2 compiler measured 110,086 bytes.
+The previous temporary 0.6.x hard cap was 112 KiB (114,688 bytes), approved
+for LI-01 on 2026-12-22. The pinned C2 compiler measured 110,086 bytes.
 The imported ADT reader and source checks measured 114,016 bytes, an
-increase of 3,930 bytes. This leaves 672 bytes under the revised cap.
+increase of 3,930 bytes. This left 672 bytes under that cap.
+The Project21 Arc01 compiler measured 114,734 bytes and failed the 112 KiB
+check by 46 bytes. The Operator approved a temporary 120 KiB cap
+(122,880 bytes) for Project21 Arc01 delivery. Review the budget at Arc01
+closing or before any further increase.
 These numbers describe the browser compiler. They do not measure a
 compiled application or a single imported module.
 
