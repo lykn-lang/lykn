@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 ---
 
@@ -34,6 +34,11 @@ Record changes of worktree and source pin in the next slice.
 
 ## Increments
 
+[S01](slice01-callback-expression-bodies/closing-report.md) verified
+on codex/p21-a01-callbacks f388e149, planning 7b2ba643.
+[S02](slice02-stored-function-signatures/slice-plan.md) is active
+on the same task branch. Release integration is separate.
+
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
    Preserve object-expression meaning in sync and async arrows, including
@@ -50,6 +55,8 @@ Record changes of worktree and source pin in the next slice.
    correct argument and result evidence for the returned function, then a
    fixed generic capture. Test wrong captures and aliases. Reuse existing
    rank-one analysis. Separate a wider compiler dependency if necessary.
+   Use a [provably finite offset](artifacts/offsets-and-scope.md).
+   An arbitrary number parameter can carry infinity.
 4. S04 saved composition and partials. Compare explicit closures to a
    binary left-to-right unary composer in Lykn. Show construction once
    and applications twice, changed intermediate types, error and receiver
@@ -68,4 +75,6 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-23 v1.1 — Close S01 and open S02. Distinguish a finite
+  captured offset from an arbitrary number in the factory controls.
 - 2026-12-23 v1.0 — Open S01 and order the remaining typed function work.
