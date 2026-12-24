@@ -140,6 +140,23 @@ impl JsWriter {
         self.buf.push(c);
     }
 
+    /// Group the text written since `start` when its first token is an object
+    /// literal. `start` must be a byte boundary captured from this writer.
+    pub(crate) fn group_if_starts_with_object(&mut self, start: usize) {
+        if self
+            .buf
+            .get(start..)
+            .is_some_and(|written| written.starts_with('{'))
+        {
+            self.buf.insert(start, '(');
+            self.buf.push(')');
+        }
+    }
+
+    pub(crate) fn position(&self) -> usize {
+        self.buf.len()
+    }
+
     /// Emit a newline character and mark the next write as line-start.
     pub fn newline(&mut self) {
         self.buf.push('\n');
@@ -250,5 +267,25 @@ mod tests {
         w.indent();
         w.write("x");
         assert_eq!(w.finish(), "  x");
+    }
+
+    #[test]
+    fn groups_only_new_object_led_text() {
+        let mut w = JsWriter::new();
+        w.write("prefix => ");
+        let start = w.buf.len();
+        w.write("{ value: 7 }[\"value\"]");
+        w.group_if_starts_with_object(start);
+        assert_eq!(w.finish(), "prefix => ({ value: 7 }[\"value\"])");
+    }
+
+    #[test]
+    fn leaves_non_object_led_text_unchanged() {
+        let mut w = JsWriter::new();
+        w.write("prefix => ");
+        let start = w.buf.len();
+        w.write("x + 1");
+        w.group_if_starts_with_object(start);
+        assert_eq!(w.finish(), "prefix => x + 1");
     }
 }

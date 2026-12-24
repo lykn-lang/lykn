@@ -629,7 +629,9 @@ fn emit_arrow(w: &mut JsWriter, args: &[SExpr], is_async: bool) -> Result<(), Ly
             emit_block_body(w, &values[1..])?;
             return Ok(());
         }
+        let body_start = w.position();
         emit_expr(w, &body[0], 0)?;
+        w.group_if_starts_with_object(body_start);
     } else {
         // Multiple statements → block body.
         emit_block_body(w, body)?;
@@ -2159,6 +2161,61 @@ mod tests {
         let body = atom("x");
         let expr = list(vec![atom("=>"), params, body]);
         assert_eq!(emit_to_string(&expr), "x => x");
+    }
+
+    #[test]
+    fn arrow_groups_object_led_expressions_and_preserves_expression_shape() {
+        let arrow = |body| list(vec![atom("=>"), list(vec![atom("x")]), body]);
+        let object = list(vec![atom("object"), list(vec![atom("value"), num(7.0)])]);
+        assert_eq!(
+            emit_to_string(&arrow(object.clone())),
+            "x => ({ value: 7 })"
+        );
+
+        let member = list(vec![atom("get"), object.clone(), str_lit("value")]);
+        assert_eq!(
+            emit_to_string(&arrow(member)),
+            "x => ({ value: 7 }[\"value\"])"
+        );
+
+        let binary = list(vec![atom("+"), object.clone(), num(1.0)]);
+        assert_eq!(emit_to_string(&arrow(binary)), "x => ({ value: 7 } + 1)");
+
+        let conditional = list(vec![atom("??"), object.clone(), num(1.0)]);
+        assert_eq!(
+            emit_to_string(&arrow(conditional)),
+            "x => ({ value: 7 } ?? 1)"
+        );
+
+        let ternary = list(vec![atom("?"), object.clone(), num(7.0), num(9.0)]);
+        assert_eq!(
+            emit_to_string(&arrow(ternary)),
+            "x => ({ value: 7 } ? 7 : 9)"
+        );
+
+        let object_pattern = list(vec![atom("object"), atom("value")]);
+        let default = list(vec![atom("default"), object_pattern, num(0.0)]);
+        assert_eq!(emit_to_string(&arrow(default)), "x => ({value} = 0)");
+
+        let ordinary = arrow(list(vec![atom("+"), atom("x"), num(1.0)]));
+        assert_eq!(emit_to_string(&ordinary), "x => x + 1");
+    }
+
+    #[test]
+    fn arrow_keeps_explicit_block_and_bound_block_call_distinct() {
+        let arrow = |body| list(vec![atom("=>"), list(vec![]), body]);
+        let block = list(vec![atom("block"), list(vec![atom("return"), num(7.0)])]);
+        assert_eq!(emit_to_string(&arrow(block)), "() => {\n  return 7;\n}");
+
+        let bound = atom("block").with_name_res(crate::ast::sexpr::NameRes::BindingRef);
+        let bound_call = list(vec![bound, num(7.0)]);
+        assert_eq!(emit_to_string(&arrow(bound_call)), "() => block(7)");
+
+        let bound_object = atom("object").with_name_res(crate::ast::sexpr::NameRes::BindingRef);
+        assert_eq!(
+            emit_to_string(&arrow(list(vec![bound_object, num(7.0)]))),
+            "() => object(7)"
+        );
     }
 
     #[test]

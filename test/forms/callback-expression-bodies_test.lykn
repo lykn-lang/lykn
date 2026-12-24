@@ -1,0 +1,22 @@
+(import-macros "testing"
+  (test test-async is-equal))
+
+(bind empty (fn () (obj)))
+(bind one (fn () (obj :value 7)))
+(bind two (fn () (obj :left 7 :right 9)))
+(bind member (fn () (get (obj :value 7) "value")))
+(bind make-nested (fn (:any value) (fn () (obj :picked (obj :value value)))))
+(bind nested (make-nested 8))
+(bind callbacks (obj :read (fn () (obj :value 10))))
+
+(test "concise callback objects return their values"
+  (is-equal (empty) (obj))
+  (is-equal (one) (obj :value 7))
+  (is-equal (two) (obj :left 7 :right 9))
+  (is-equal (member) 7)
+  (is-equal (nested) (obj :picked (obj :value 8)))
+  (is-equal (callbacks:read) (obj :value 10)))
+
+(test-async "async concise callback object returns its value"
+  (bind value (await ((async (fn () (obj :value 11))))))
+  (is-equal value (obj :value 11)))
