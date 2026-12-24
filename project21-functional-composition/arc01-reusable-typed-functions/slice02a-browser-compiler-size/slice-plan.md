@@ -1,0 +1,87 @@
+---
+project: project21-functional-composition
+arc: arc01-reusable-typed-functions
+slice: slice02a-browser-compiler-size
+status: active
+version: "1.0"
+---
+
+# Fit the unchanged browser compiler cap
+
+Duncan retained 112 KiB and approved a focused size refactor when needed. The lead
+authorized this named follow-up after the full functional S02 gate went green.
+S02 remains open; ST-04 belongs to a later scoped follow-up, not this refactor.
+The [lead size design](../artifacts/size-options.md), [ledger](ledger.md) and
+[CC prompt](cc-prompt.md) govern this increment.
+
+## Input and ownership
+
+Use the same dedicated source worktree/branch from `f388e149`, preserving all
+uncommitted functional S02 work. Lead's exact input hashes are
+`target/p21-lead/packaged.sha256`, with its saved patch/example and logs. The
+[frozen functional receipt](../artifacts/s02-functional.md) was saved at planning
+commit `52407ff5`. The input is 847,332 raw, 391,240 minified and 115,097 gzip
+bytes: 409 bytes over the 114,688-byte cap.
+Current expander SHA256 is
+`86a8ddf4e48855f10af8a0a19de8d1920e5a41e964cc9e97efb5d5af324f018b`;
+classifier is `4440212338fe0c54025c197eefcb1c149d4bab174eb0f4153785b2ea1046b3b0`.
+Lead full gate: 2,449 Rust tests, 1,972 suite tests with 121 steps, and 501 docs,
+including M6.
+
+Same approved Sol 6.1 High CDC independently reviews Luna 6 High CC. Lead owns
+architecture, Git, full gates/replays, bin replacement and arc records. CDC owns
+this slice's planning. CC alone edits the allowed product paths and its named
+execution record. No other slice, native semantics, Book, cache implementation,
+dependency, metric, cap, API or release change. No Git mutations or make clean.
+
+## Worked route
+
+First share the duplicate finite/unproved name-marker operations and copying
+of finite/unproved/arm metadata around `copyFactEnv` in expander-core.js. Preserve
+the three independent stores, nonempty/absent behavior and independent Set copies;
+do not alias environments. Share repeated typed-binding validation/registration
+where its input/normal-exit/effect contracts are identical, retaining generic
+fresh instantiation and precise diagnostics. Measure each isolated coherent step.
+
+If insufficient, classifier.js has a source-grounded reduction:
+`literalizeDiscardAliasKeys` already handles default/rest/spread at its root;
+array/object child branches repeat that same descent. Factor/reuse the existing
+root recursion while keeping object alias key normalization exclusive to object
+members, preserving initializer tails and exact AST/source metadata. Fn/genfn
+parameter preparation is another bounded fallback, but must retain header capture
+order, yield instrumentation and tail-try/return differences. No general rewrite.
+
+## Proof and substrate
+
+Compare each isolated change to its immediate predecessor and the frozen full
+functional input with unchanged pinned DD-37 measurement; report raw/min/gzip,
+exit and warnings. Historical reference 27,906 is distinct from the S01 baseline
+114,627 and functional input 115,097. Keep failed attempts and readable rationale; no
+feature/diagnostic/source-map removal, obfuscation or hidden dependency.
+
+Keep raw expander/classifier and their tracked embedded mirrors byte-identical
+by mechanical copy, then cmp. M6 caught the initially omitted S02 mirror; retain
+that failure in S02 history. All macro-sensitive native replays require a matching
+CLI payload and a fresh absolute XDG_CACHE_HOME per payload, with normal
+DENO_DIR (`/Users/oubiwann/Library/Caches/deno`) and post-execution cmp. Cache
+repair is out of scope; see the [freshness reproduction](../artifacts/embedded-compiler-freshness.md).
+CC may refresh staged packages with bin/lykn build;
+coordinate matching native CLI refresh with lead. Do not touch target/p21-lead.
+
+Use existing regression tests and unchanged source/value/diagnostic/effect
+oracles. Lead owns 144 original, 120 core and 80 scope observations and final full,
+citation and pinned size gates. CDC independently reviews/reproduces focused
+claims. Evidence home `artifacts/cc-execution.md`; scratch target/p21-cc/s02a
+and target/p21-cdc/s02a. No new verifier is needed. All helper logic is Lykn.
+
+Author readiness: current source above and relevant metadata/callback/binding
+paths, classifier recursion/preparation and lead design inspected; constraints,
+implementation shape and discriminating existing suites are in the prompt.
+Close only with all ledger rows met, independent proof and retrospective.
+
+## Assignment history
+
+| Date | Assignment | State | Owner |
+| --- | --- | --- | --- |
+| 2026-12-23 | cc-prompt.md | Prepared from frozen functional input; lead full-gate green authorizes dispatch | CC |
+| 2026-12-23 | Readability pass | Lead-requested spacing and receipt links only; issued scope and obligations unchanged | CDC |
