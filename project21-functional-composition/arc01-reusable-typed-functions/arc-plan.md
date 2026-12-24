@@ -1,0 +1,69 @@
+---
+project: project21-functional-composition
+arc: arc01-reusable-typed-functions
+status: active
+version: "1.0"
+planned-release: unassigned
+---
+
+# Reusable typed functions
+
+[Project](../project-plan.md) · [design](../artifacts/design.md) ·
+[baseline](../artifacts/inventory.md) · [ledger](ledger.md)
+
+## Assignment
+
+Duncan authorized Autonomous Mode for this arc. The lead coordinates
+architecture, examples, worktree and Git operations and higher-level
+composition. OpenAI gpt-6.1-sol high CDC owns slice guidance, directs
+and reviews OpenAI gpt-6-luna high CC, and reports independent results
+to the lead. CC implements in source and reports to CDC. Both assignments
+are explicit. Retain durable prompts and readbacks, named failures and
+follow-ups, CDC verification and retrospective per slice. Never count
+the implementer's own run as independent. The lead reviews handoffs and
+checks composition before closure. Preserve human readability review.
+Escalate unresolved language, API, release and scope choices to Duncan.
+No merge, push, deployment, registry publication or Arc02 transition.
+
+Planning is lang/.worktrees/planning on planning. Initial dedicated
+source is lang/.worktrees/p21-a01-callbacks on codex/p21-a01-callbacks
+from refreshed release/0.6.x c69dbae3. Recheck Git at each handoff.
+Book main 34fc767 is the reference. Use a separate task branch if
+Book changes are needed. All new tooling is Lykn. Follow AGENTS.md.
+Record changes of worktree and source pin in the next slice.
+
+## Increments
+
+1. S01 callback expression bodies. Own D-2612-AROB once here in
+   coordination with Project03. Reproduce silent and parse failures.
+   Preserve object-expression meaning in sync and async arrows, including
+   stripped nested callbacks. Keep actual blocks and non-object expressions
+   correct. Re-run the shipped collection fold and both compiler paths.
+2. S02 precise stored function bindings. Make ordinary typed lambda
+   bindings work on Public as on native. Check wrong results at source,
+   independently of unrelated declarations and stripping. Keep unrelated
+   ordinary broad functions intact. Distinguish contextual typing from
+   evidence actually established. No automatic generalization.
+3. S03 returned closures. Start with a captured concrete adder. Require
+   correct argument and result evidence for the returned function, then a
+   fixed generic capture. Test wrong captures and aliases. Reuse existing
+   rank-one analysis. Separate a wider compiler dependency if necessary.
+4. S04 saved composition and partials. Compare explicit closures to a
+   binary left-to-right unary composer in Lykn. Show construction once
+   and applications twice, changed intermediate types, error and receiver
+   behavior. Repair runnable threading guidance and example assumptions.
+   Recheck Book and guides, real consumers and budget. Return source and
+   any public API recommendation for review before further expansion.
+
+Each increment delivers usable behavior and relevant regression tests,
+examples, diagnostics and teaching checks. For every source checkpoint
+run focused tests, full make check and committed citation checks.
+Retain the 36-case observations and compare all four routes with explicit
+expected deltas. Preserve the browser limit. Leave holes, new syntax,
+prelude injection, generic package widening and Option/Result design out
+of scope. Require independent acceptance before opening the next slice.
+Check integration status at each accepted checkpoint.
+
+## Version history
+
+- 2026-12-23 v1.0 — Open S01 and order the remaining typed function work.

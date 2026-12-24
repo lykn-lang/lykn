@@ -1,7 +1,7 @@
 ---
 project: project21-functional-composition
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -19,9 +19,9 @@ when the function runs.
 Duncan asked whether general function composition could remove the need
 for a special `and-then-with` helper. [Findings](artifacts/inventory.md)
 and [design and decision tests](artifacts/design.md) answer the four
-questions. The [ledger](ledger.md) defines completion. No arc is active.
-This assignment covers research and planning only. No API, package name,
-compiler syntax, release, implementation or publication is approved.
+questions. The [ledger](ledger.md) defines completion. [Arc01](arc01-reusable-typed-functions/arc-plan.md)
+is active. Arc02, public API choices, package name, new syntax, release
+and publication remain held.
 
 ## Two increments
 
@@ -79,9 +79,11 @@ and the unchanged browser budget. Keep integration and publication separate.
 
 ## Workflow
 
-Default two-contributor planning. CDC prepares the plan and coordinates
-the work. Assign CC only with implementation authority. No staffing
-or model selection inherited from another arc. At each slice retain
+2026-12-23. Duncan selected Autonomous Mode through Arc01. The current
+lead context owns project direction, design guidance, Git and integration
+checks. OpenAI Sol 6.1 High CDC directs OpenAI Luna 6 High CC and
+independently verifies her implementation. CDC reports to the lead.
+Use the dedicated branch and boundaries in the arc plan. At each slice retain
 the original observations, CC handoff and independent reproduction in
 `cdc-verification.md`. No closed criteria in this inventory. Escalate
 public API, syntax, scope and release choices to Duncan. Close with
@@ -90,6 +92,8 @@ review and Duncan's acceptance. Use fresh remote checks and linear
 history throughout.
 
 ## Version history
+
+- 2026-12-23 v1.1 — Start Arc01 on Duncan's implementation authorization.
 
 - 2026-12-23 v1.0 — Open a two-arc plan from the Arc06 API discussion.
   Record the existing controls, language gaps and handback before implementation.
