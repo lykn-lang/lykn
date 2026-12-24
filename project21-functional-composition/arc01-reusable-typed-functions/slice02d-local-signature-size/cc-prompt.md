@@ -1,14 +1,14 @@
 # S02d — focused local signature sharing
 
-Prepared, not yet issued. Start only after CDC/lead confirms the final functional
-source/binary receipt and gives the start signal. Same Luna 6 High CC and
+Issued after independent functional green and explicit lead go. Same Luna 6 High CC and
 Sol 6.1 High CDC on callbacks codex/p21-a01-callbacks. Lead owns Git, full gates,
-fresh CLI and functional input capture. Do not modify product before that pin.
+fresh CLI and functional input capture. Preserve the pin before product edits.
 
 Required-full, in order: this prompt, slice-plan.md, ledger.md, current source
-AGENTS.md, and the final functional receipt supplied at dispatch. These establish
-scope, policy, data identity and observable preservation. Required-section: S02b
-ledger LS-01 through LS-06 and artifacts/cdc-local-signatures.md, including the
+AGENTS.md, and [the functional receipt](../artifacts/ls04-functional.md). These establish
+scope, policy, data identity and observable preservation. Required-section:
+[S02b ledger](../slice02b-local-stored-signatures/ledger.md), LS-01 through LS-06,
+and [CDC evidence](../slice02b-local-stored-signatures/artifacts/cdc-local-signatures.md), including the
 current functional disposition; these distinguish accepted work and retained
 boundaries. Reference-only: S02a size history and earlier rejected S02b candidates.
 Apply installed framework/prompt-authoring, JS/Deno and testing guidance plus
@@ -17,9 +17,15 @@ Record loaded extents and a short source-backed contract readback in
 artifacts/cc-execution.md before dependent edits. Missing input blocks those edits.
 
 Binding: save source/binary hashes, patch, exact pinned size output and test
-receipt first; do not overwrite historical input. Provisional product JS is
-a66d2599 expander / baaeea11 binding with mirrors, 114,941 gzip. Final Rust/input
-identity is still pending; do not mistake that provisional number for the pin.
+receipt first; do not overwrite historical input. Frozen product JS is
+a66d2599 expander / baaeea11 binding with mirrors, 114,941 gzip. Native hashes
+are 14804a03 parametric, f3177705 binding, 15b7da4e resolver. The nine-path patch
+is fdcb5e5c3da21a6f0f26f3781d2878824f4b22d484ce3062d41bcc761c95a630;
+CLI at target/p21-lead/ls-functional/bin/lykn is
+5c936c319b0daa1e20959606960f7568d270989af6f87b12d2f0149ca7e08119.
+Its immutable export and 920-entry packet are the input; never edit that tree.
+Lead verified 464 local outcomes, 548 earlier records and 16 private controls;
+CDC passed 120 asserted four-route observations and 67 focused JS tests.
 
 Recommended implementation, after rechecking the final source:
 

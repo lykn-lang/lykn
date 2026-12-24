@@ -70,3 +70,58 @@ and mirror/test extension, with unchanged public traversal signatures/results
 and no observer on arbitrary public options. CC received this before any
 binding.js edit. Reserved-name order, input versus afterPass0, strict/kernel,
 macro operands and no false activation remain explicit review obligations.
+
+## Functional review, still open
+
+Lead draft replay found four native failures despite Public/browser 188/188:
+ordinary nested function parameter masking, grouped finite capture, grouped
+bad call and let bad call. Repeated classification was also flagged. Canonical
+slot indexing, not a spelling-based checker, is now the corrective boundary.
+The lead added role, identity and layout controls, including local generic let,
+erased finite evidence and slot reordering. It approves the common slot-finite
+fix: Public/browser do-erased now rejects like native. The two module
+host-argument call-through-branch cases are explicitly deferred to a distinct
+LS-05 assignment; literal-branch inference must remain unchanged.
+
+CDC independently replayed exact staged/source JS a66d2599 and binding baaeea11.
+The expanded observer retains 104 observations (native rows use the old CLI
+and are not candidate evidence). Its separate Lykn check-public validator
+passed **48/48 Public/browser assertions**: six positive and six negative
+families, standalone/generic neighbour. Positives include two aliases into
+a typed closure (42 g), restored outer slot (42), local specialization (42),
+separate same-spelled locals (42 tea), broad parameter masking and nested
+function masking (tea). Negatives assert exact incompatible-input, arity,
+signature-evidence and finite-callback diagnostics, including an unused closure.
+Four precise ordinary-formal route observations retain the separate baseline
+rejection and are excluded from the 48 claim.
+
+One positive fixture initially used callable name label at the ordinary tail:
+JS printed undefined. CDC confirmed the archived f75 Public compiler does the
+same with a plain broad local label lambda, so this is preexisting tail-head
+behavior. The original label control and outputs are retained; the acceptance
+fixture now uses describe. No compiler repair was requested for it.
+
+The lead's accumulated replay changed known-result gensym4 to gensym2 while
+retaining the same runtime rejection. CDC compared fresh-process archived f75
+Public and staged Public: isolated known-result output is byte-identical,
+both gensym0 (diff exit 0). This supports accumulated prior compilation state,
+not different isolated inference; the exact preceding probe is not isolated.
+The initial helper's unsupported dynamic-import form produced invalid generated
+syntax and missing dependent outputs; static alias imports repaired the helper.
+No product source changed. Helper files and before/after JS remain in scratch.
+
+CC reported a functional proposal with 78 native tests / 44 focused JS tests,
+mirror parity, formatted Rust and clean diff. Its size was 843,202 raw /
+389,119 minified / 114,941 gzip, exit 2 (253 over cap). Source identities:
+expander a66d2599, binding baaeea11, Rust 3c2c421f. Lead confirmed 3c2c differs
+from its 2b23b4b1 snapshot only in test formatting; valid generic-let still
+exposed bad native roles. A subsequent fc890a proposal passed 79 module tests
+but accepted BindingDef in exact generic context. CDC rejected that proposal
+under the lead's explicit source-role directive. The resolver had mislabeled
+an initializer as a definition; ast/sexpr.rs states definitions never dispatch.
+[Iteration 3](../cc-prompt-iteration03.md) authorizes canonical resolver/binding
+slot repair and role/shadow tests, preserving both superseded proposals.
+
+S02d is prepared separately for focused size sharing. It is not issued and no
+size edits may begin before the final functional source/binary receipt and
+coordinated start. LS-04 remains open; no candidate native acceptance is claimed.
