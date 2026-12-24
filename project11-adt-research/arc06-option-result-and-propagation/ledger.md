@@ -1,5 +1,9 @@
 # Arc06 Option, Result and propagation ledger
 
+2026-12-23. RP-01 and RP-03 retain [the FP comparison](../../project21-functional-composition/artifacts/design.md)
+as design input. Hold `and-then-with`. Review the typed retry case
+when Project21 returns. Keep every RP row open.
+
 2026-12-23. [S01 controls](slice01-local-result-design/ledger.md)
 verified. The [decision draft](slice01-local-result-design/artifacts/contract.md)
 remains unapproved. All parent criteria remain open.

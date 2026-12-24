@@ -1,14 +1,20 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.62"
+version: "1.63"
 planned-release: null
-related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem]
+related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port, project15-named-options-and-filesystem, project21-functional-composition]
 ---
 
 # Lykn ADT research
 
 ## Current assignment
+
+2026-12-23. Pause this Arc06 design thread for [Project21](../project21-functional-composition/project-plan.md).
+Hold `and-then-with`. Return with a working comparison of closures,
+composition and existing sequencing before expanding the API. Preserve
+S01, the accepted design choices and unresolved AD-09 obligations.
+This does not change the status of concurrent compiler work.
 
 2026-12-23. [Arc06 S01 engineering review](arc06-option-result-and-propagation/slice01-local-result-design/cdc-verification.md)
 is complete. [The API and propagation decisions](arc06-option-result-and-propagation/slice01-local-result-design/artifacts/contract.md)
@@ -381,6 +387,8 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-23 v1.63 — Route the composition questions to Project21 and retain the Arc06 decision point.
 
 - 2026-12-23 v1.62 — Submit the S01 reader, explicit controls and draft decisions for review.
 

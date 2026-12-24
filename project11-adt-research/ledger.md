@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-23. AD-09 stays open. [Project21 FP-04/08](../project21-functional-composition/ledger.md)
+will inform the Arc06 API review. The current discussion of new
+sequencing helpers is paused. No transfer of package or propagation ownership.
+
 2026-12-23. [Arc06 S01 engineering review](arc06-option-result-and-propagation/slice01-local-result-design/cdc-verification.md)
 is complete. [The API and propagation decisions](arc06-option-result-and-propagation/slice01-local-result-design/artifacts/contract.md)
 remain with Duncan. Project03 receives the lexical return and prelude

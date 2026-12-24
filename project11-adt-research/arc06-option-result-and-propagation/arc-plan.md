@@ -2,12 +2,20 @@
 project: project11-adt-research
 arc: arc06-option-result-and-propagation
 status: active
-version: "0.4"
+version: "0.5"
 planned-release: null
-related: [project03-language-evolution, project07-core-library-research, project15-named-options-and-filesystem]
+related: [project03-language-evolution, project07-core-library-research, project15-named-options-and-filesystem, project21-functional-composition]
 ---
 
 # Option, Result and structured propagation
+
+2026-12-23. Pause the next design step for [Project21](../../project21-functional-composition/project-plan.md).
+Duncan placed `and-then-with` on hold. Compare adapting a stage's
+failure before `and-then` with a specialized helper. Bring back an
+idiomatic, typed example and any compiler limits. Preserve the
+[walkthrough](slice01-local-result-design/artifacts/option-walkthrough.md)
+and decisions on Option defaults, qualified constructors, value-first
+helpers and composable errors. No new overload, protocol or S02 opening.
 
 2026-12-23. [S01 review](slice01-local-result-design/cdc-verification.md)
 is ready. [A/B/C](slice01-local-result-design/artifacts/contract.md)
@@ -138,6 +146,8 @@ it ships in Book Chapters 10, 13, 14 and 16 and the filesystem lesson,
 with runnable examples, a corrected diagnostic and rendered review.
 
 ## Version history
+
+- 2026-12-23 v0.5 — Hold the additional sequencing helper for the FP comparison.
 
 - 2026-12-23 v0.4 — Record S01 controls and hold for API and completion decisions.
 

@@ -23,6 +23,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project18-wav](project18-wav/project-plan.md) — inspect, split and analyse PCM and floating-point audio by frame.
 - [project19-dawproject](project19-dawproject/project-plan.md) — map Harmony clips to a bounce and create a separate arrangement with relative media links.
 - [project20-midi](project20-midi/project-plan.md) — preserve controller and note events across file interchange and derive pedal-aware durations.
+- [project21-functional-composition](project21-functional-composition/project-plan.md) — reusable typed functions, partial application, fallible composition and a bounded transducer decision. [Baseline](project21-functional-composition/artifacts/inventory.md).
 
 - [Planning status dashboards](status/status.html)
 - [Cross-project backlog](backlog/README.md)

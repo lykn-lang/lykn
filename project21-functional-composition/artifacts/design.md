@@ -1,0 +1,174 @@
+# What should compose?
+
+[Project21](../project-plan.md) · [Baseline and replay](inventory.md).
+These are proposals. The notation below describes relationships between
+types. It does not add built-ins, implied imports or new call syntax.
+
+## 1. Ordinary composition
+
+Use `->` for a value available now. Build a reusable function with a
+closure when it is clearer. This works today with concrete inputs.
+
+```lisp
+(bind add-two (fn (:number x) (+ x 2)))
+(bind twice (fn (:number x) (* x 2)))
+(bind saved (fn (:number x) (-> x (add-two) (twice))))
+```
+
+A helpful abstraction should save the repeated plumbing when the stages
+themselves are supplied by the caller. Compare the closure against a
+two-function Lykn helper. Give the alternatives an unambiguous order.
+
+```text
+pipe(f, g)(x) = g(f(x))           f : A → B, g : B → C
+comp(g, f)(x) = g(f(x))           answer : A → C
+pipe(add-two, twice)(3) = 10
+pipe(twice, add-two)(3) = 8
+```
+
+**Recommendation.** Start with the left-to-right binary form. Require
+a number → text → boolean example and the reverse-order negative case.
+Nest binary composition before considering arbitrary arity. Derive
+`comp` by reversing the operands if both orders earn their place.
+Call the candidate `fp:pipe` in sketches. The optional package name
+and its public contents await review.
+
+Test construction separately from calls. Evaluate each stage-producing
+expression once in written order, run no stage during construction, and
+reuse the same captured functions on subsequent calls. Preserve lexical
+scope, fresh per-call values, source exceptions and ordinary argument
+evaluation. Do not inject a receiver or additional array callback
+arguments. Deliberately cross an opaque JS boundary and reject reliance
+on missing static proof. No implicit awaiting, catching or fusion.
+
+## 2. Partial application and checked callbacks
+
+For an argument in any position, use a named closure. For expensive
+fixed inputs, evaluate them once outside the closure or inside a factory.
+A call in the closure body runs on each invocation. Decide whether
+a helper improves this common case only after comparing source.
+
+```lisp
+(bind maximum (read-limit))
+(bind within-limit? (fn (:number n) (<= n maximum)))
+```
+
+Test a captured cell separately from a primitive snapshot. Verify
+shadowing, zero and false, repeated calls, receiver-based methods and a
+throwing argument expression. Preserve existing multi-clause dispatch
+and wrong-arity behavior. Reusing `_` as an argument hole would interact
+with existing discards and ordinary expressions. Keep that spelling,
+automatic currying, missing-argument overloading and new grammar out of v1.
+[Project03 A7](../../project03-language-evolution/BACKLOG.md) addresses
+placement of a value *during* evaluation and can be decided separately.
+
+**First compiler question.** Can a checked function return a closure
+whose input and output are known? Start with a concrete captured adder,
+then quantify A, B and C at the outer head of a fixed-arity composer.
+The returned function has one instance. This does not require passing a
+universally quantified callback. Require the same typed binding rules
+in a standalone file and beside generic declarations. Keep a single
+inferred instance at a stored use. Diagnose mismatched stage boundaries,
+missing evidence and incompatible results even on skipped branches and
+under stripping. Do not turn a local proof into imported authority.
+
+If a pure Lykn helper cannot retain those guarantees, isolate the
+smallest missing compiler fact. Compare an explicit closure to a
+hygienic expansion only if needed. Require the same single evaluation
+of stage expressions, capture, shadowing, diagnostics and output size.
+An anonymous macro expansion cannot substitute for an importable
+first-class function when a consumer needs a value. A source-only
+fallback needs an explicit scope decision and leaves unmet rows visible.
+
+## 3. Fallible composition
+
+The recurring need is to adapt the **output of one function** before
+sequencing it. Start with the [approved error design direction](../../project11-adt-research/artifacts/option-result-api-proposal.md).
+For any unary function `f` and error constructor `wrap`, compare these
+equations with an explicit match.
+
+```text
+adapt(f, wrap)(x) = map-error(f(x), wrap)
+and-then-with(r, f, wrap) = and-then(r, adapt(f, wrap))
+```
+
+Put the mapping inside the next step. It may convert the new failure
+only. Applying it to the output of the entire chain could relabel a
+previous read failure as a parse failure. Check this with separate error
+constructors, original cause references and an exact callback trace.
+
+Ordinary composition suffices after the callback has been adapted.
+Here is the construction, with no requirement for special reduced arities.
+
+```text
+read  : Path   → Result<Text, ConfigError>
+parse : Text   → Result<Data, ConfigError>
+check : Data   → Result<Config, ConfigError>
+
+lift(f)    = r ↦ and-then(r, f)
+load       = pipe(pipe(read, lift(parse)), lift(check))
+load(path) = and-then(and-then(read(path), parse), check)
+```
+
+The same construction works for Option. Equivalently, two functions
+returning a common kind of container can compose directly via
+`(f >=> g)(x) = and-then(f(x), g)`. This is
+[Kleisli composition](https://hackage.haskell.org/package/base/docs/Control-Monad.html#v:-62--61--62-).
+For Result the error parameter stays fixed after adaptation. There is
+no automatic conversion. The notation describes the relationship and
+does not propose an operator.
+
+**Decision test.** Run a local Option lookup and a Result pipeline
+using explicit matching, closures plus ordinary composition, and the
+smallest specialized alternative. Compare readability with Duncan and
+record inferred types, emitted JS, bytes and error diagnostics. Require
+a real passing constructor as callback, including
+`ConfigError:InvalidRetries`, and a wrong-owner negative. Exercise the
+[generic retry failures](../../project11-adt-research/arc06-option-result-and-propagation/slice01-local-result-design/artifacts/option-walkthrough.md#9-who-owns-a-retry-error).
+Keep domain adapter names when they help. Use a private control for a
+typed blocker and send it to the owner. Never infer package success
+from the broad local carrier. Do not pre-approve `result:pipe`,
+`option:pipe`, `bimap`, one-argument overloads or `and-then-with`.
+The ordinary package must not import either family.
+
+## 4. Does Lykn need transducers?
+
+A unary stage that transforms a Result is different from a transformation
+of a reducer. The latter receives the downstream reducing operation and
+returns a new reducing operation. It can skip a value, emit one or emit
+several. [Clojure's protocol](https://clojure.org/reference/transducers)
+also handles initialisation, completion, state and early termination.
+Partial application alone supplies none of that protocol.
+
+**Recommendation.** Use native receiver methods and lazy iterators now.
+Bound Arc02 to one comparison. Filter even numbers, multiply by ten and
+take two. Use the same transformation over an array and a fresh generator,
+delivering to both a sum and a collecting sink. Expect 60 and [20, 40].
+Compare methods, a plain loop and one private reducer transformation.
+Count source pulls, sink calls and intermediate collections rather than
+claiming speed from smaller source. Record the cost of defining and reusing
+the reduction in each style.
+
+- Instrument the generator. Stop after the fourth input. Close it once.
+  Test empty input, zero limit, early downstream stop, a throwing callback
+  and two independent runs. Do not pull after termination.
+- Give each run fresh state. Verify noncommuting filter/map order. A
+  wrapped reducer's composition order can differ from left-to-right data
+  flow. Prove the output and trace before reusing `pipe` or `comp`.
+- If source/sink independence buys concrete reuse beyond the iterator
+  baseline, propose a separate opt-in facility. Require an explicit
+  completion and exception policy, reduced marker, buffered flush and
+  cancellation tests before public delivery. Otherwise record the working
+  idiom and stop. No stream runtime or speed target in Project21.
+
+## Related work
+
+| When | Candidate | Reopen when |
+| --- | --- | --- |
+| Next practical need | `as->`, nil-safe placement, correcting the free-function threading lesson | A documented middle-position consumer needs it. A7 and D-2607-K9RT already own the question. Correct broken examples independently of syntax. |
+| Next practical need | Fixed leading/trailing partials, `flip`, argument adapters, `identity`, `constantly`, `complement`, `juxt` | Two real consumers repeat a closure and an ordinary typed function improves the example. Check receiver and arity semantics. |
+| After the retry trial | `bimap`, `sequence`, `traverse`, Option/Result conversion, validation collecting multiple errors | Project11 sees repeated domain uses. Preserve first-failure semantics separately from accumulation. |
+| After the reducer comparison | `into`, `transduce`, `eduction`, partitioning, scanning, iterator adapters | At least two sinks or a non-iterator driver benefit. Define buffering, close and completion first. |
+| After synchronous composition | Async sequencing, cancellation, async iterators and concurrency limits | The Project07/15 reader needs them. Separate rejected promises from Result and preserve explicit await. |
+| Later type research | Variadic heterogeneous chains, generic exports beyond the checked profile, higher ranks, constraints, effects, ownership | A small rejected consumer survives explicit specialization and typed closure alternatives. See [callback research](../../project11-adt-research/artifacts/callback-effects.md) and [constraints](../../project11-adt-research/artifacts/where-constraints.md). |
+| Later optimisation | Fusion, allocation removal, memoization, trampolines, parallel folds | A measured workload shows a cost and a proof preserves evaluation order, effects, stack or cancellation behavior. |

@@ -1,0 +1,144 @@
+annotated-closure/browser rejected
+annotated-closure/native "42"
+annotated-closure/public rejected
+annotated-closure/stripped "42"
+arity/browser TypeError
+arity/native TypeError
+arity/public TypeError
+arity/stripped "number"
+as-thread/browser ReferenceError: asTo is not defined
+as-thread/native ReferenceError: asTo is not defined
+as-thread/public ReferenceError: asTo is not defined
+as-thread/stripped ReferenceError: asTo is not defined
+bad-use/browser rejected
+bad-use/native rejected
+bad-use/public rejected
+bad-use/stripped rejected
+church-numerals/browser "[0,3,5,25]"
+church-numerals/native "[0,3,5,25]"
+church-numerals/public "[0,3,5,25]"
+church-numerals/stripped "[0,3,5,25]"
+closure/browser "10 20 2"
+closure/native "10 20 2"
+closure/public "10 20 2"
+closure/stripped "10 20 2"
+collection-folds/browser "{\"range\":[-2,9],\"single\":[7,7],\"empty\":null,\"date\":\"240207\"}"
+collection-folds/native "{\"range\":[-2,9],\"single\":[7,7],\"empty\":null,\"date\":\"240207\"}"
+collection-folds/public "{\"range\":[-2,9],\"single\":[7,7],\"empty\":null,\"date\":\"240207\"}"
+collection-folds/stripped SyntaxError
+comp/browser ReferenceError: comp is not defined
+comp/native ReferenceError: comp is not defined
+comp/public ReferenceError: comp is not defined
+comp/stripped ReferenceError: comp is not defined
+factory-use/browser rejected
+factory-use/native "42"
+factory-use/public rejected
+factory-use/stripped "42"
+free-names/browser "undefined undefined undefined undefined undefined undefined undefined"
+free-names/native "undefined undefined undefined undefined undefined undefined undefined"
+free-names/public "undefined undefined undefined undefined undefined undefined undefined"
+free-names/stripped "undefined undefined undefined undefined undefined undefined undefined"
+generic-return/browser rejected
+generic-return/native rejected
+generic-return/public rejected
+generic-return/stripped rejected
+guide06/browser ReferenceError: reduce is not defined
+guide06/native ReferenceError: reduce is not defined
+guide06/public ReferenceError: reduce is not defined
+guide06/stripped ReferenceError: reduce is not defined
+hole/browser ReferenceError: _ is not defined
+hole/native ReferenceError: _ is not defined
+hole/public ReferenceError: _ is not defined
+hole/stripped ReferenceError: _ is not defined
+lambda/browser rejected
+lambda/native rejected
+lambda/public rejected
+lambda/stripped rejected
+lazy/browser "[20,40] [1,2,3,4,\"closed\"]"
+lazy/native "[20,40] [1,2,3,4,\"closed\"]"
+lazy/public "[20,40] [1,2,3,4,\"closed\"]"
+lazy/stripped "[20,40] [1,2,3,4,\"closed\"]"
+methods/browser "18\n10"
+methods/native "18\n10"
+methods/public "18\n10"
+methods/stripped "18\n10"
+named-callable/browser rejected
+named-callable/native rejected
+named-callable/public rejected
+named-callable/stripped rejected
+named-partial/browser "[2,3,4]"
+named-partial/native "[2,3,4]"
+named-partial/public "[2,3,4]"
+named-partial/stripped "[2,3,4]"
+object-one/browser "{\"value\":42}"
+object-one/native "{\"value\":42}"
+object-one/public "{\"value\":42}"
+object-one/stripped "undefined"
+object-two/browser "{\"a\":42,\"b\":7}"
+object-two/native "{\"a\":42,\"b\":7}"
+object-two/public "{\"a\":42,\"b\":7}"
+object-two/stripped SyntaxError
+original/browser rejected
+original/native rejected
+original/public rejected
+original/stripped rejected
+partial/browser ReferenceError: partial is not defined
+partial/native ReferenceError: partial is not defined
+partial/public ReferenceError: partial is not defined
+partial/stripped ReferenceError: partial is not defined
+pipeline/browser ReferenceError: pipe is not defined
+pipeline/native ReferenceError: pipe is not defined
+pipeline/public ReferenceError: pipe is not defined
+pipeline/stripped ReferenceError: pipe is not defined
+result-pipeline/browser "42 g"
+result-pipeline/native "42 g"
+result-pipeline/public "42 g"
+result-pipeline/stripped "42 g"
+retries/browser "{\"tag\":\"Ok\",\"value\":0}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"NegativeRetries\",\"value\":-1}}}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"ExcessiveRetries\",\"value\":12,\"maximum\":10}}}"
+retries/native "{\"tag\":\"Ok\",\"value\":0}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"NegativeRetries\",\"value\":-1}}}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"ExcessiveRetries\",\"value\":12,\"maximum\":10}}}"
+retries/public "{\"tag\":\"Ok\",\"value\":0}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"NegativeRetries\",\"value\":-1}}}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"ExcessiveRetries\",\"value\":12,\"maximum\":10}}}"
+retries/stripped "{\"tag\":\"Ok\",\"value\":0}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"NegativeRetries\",\"value\":-1}}}\n{\"tag\":\"Err\",\"error\":{\"tag\":\"InvalidRetries\",\"reason\":{\"tag\":\"ExcessiveRetries\",\"value\":12,\"maximum\":10}}}"
+specialize/browser "42 tea"
+specialize/native "42 tea"
+specialize/public "42 tea"
+specialize/stripped "42 tea"
+thread-controls/browser "3 -3\n-2 2\nnull null"
+thread-controls/native "3 -3\n-2 2\nnull null"
+thread-controls/public "3 -3\n-2 2\nnull null"
+thread-controls/stripped "3 -3\n-2 2\nnull null"
+threading/browser ReferenceError: str is not defined
+threading/native ReferenceError: str is not defined
+threading/public ReferenceError: str is not defined
+threading/stripped ReferenceError: str is not defined
+transduce/browser "undefined undefined undefined undefined"
+transduce/native "undefined undefined undefined undefined"
+transduce/public "undefined undefined undefined undefined"
+transduce/stripped "undefined undefined undefined undefined"
+typed-direct/browser "42 g"
+typed-direct/native "42 g"
+typed-direct/public "42 g"
+typed-direct/stripped "42 g"
+typed-lambda-context/browser rejected
+typed-lambda-context/native "42 tea"
+typed-lambda-context/public rejected
+typed-lambda-context/stripped "42 tea"
+typed-mismatch/browser rejected
+typed-mismatch/native rejected
+typed-mismatch/public rejected
+typed-mismatch/stripped rejected
+typed-return/browser rejected
+typed-return/native rejected
+typed-return/public rejected
+typed-return/stripped rejected
+typed-value/browser "3"
+typed-value/native "3"
+typed-value/public "3"
+typed-value/stripped "3"
+typed/browser rejected
+typed/native rejected
+typed/public rejected
+typed/stripped rejected
+wrong-output/browser rejected
+wrong-output/native rejected
+wrong-output/public rejected
+wrong-output/stripped rejected

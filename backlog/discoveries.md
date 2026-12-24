@@ -2128,6 +2128,14 @@ returns undefined. See lead/shadow.lykn, shadow-m3.js, shadow-m3.log
 and shadow.js in the rebuild packet. Include runtime return values
 alongside syntax checks when repairing this.
 
+2026-12-23 · [Project21 preflight](../project21-functional-composition/artifacts/inventory.md)
+at c69dbae3 extends D-2612-AROB. The shipped collection-folds.lykn and
+a minimal two-field callback fail to parse on native stripped. A one-field
+callback silently returns undefined. The same three inputs return the
+expected values on native checked and Public/browser checked under Deno.
+[FP-01](../project21-functional-composition/ledger.md) requires a single
+coordinated repair and replay. No implementation or closure yet.
+
 ## Full-stack intake — 2026-12-16
 
 From Mycelium Project07, planning commit `c578864`. Native lang baseline:
