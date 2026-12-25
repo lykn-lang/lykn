@@ -1,9 +1,13 @@
-;; Exact stored signatures keep ordinary callback arguments and results checked.
-(bind by-two 2)
-(bind (:function (:number) :number) add-two
-  (fn (:number value) (+ value by-two)))
-(bind add-two-again add-two)
-(bind (:function (:number) :string) describe
-  (fn (:number value) (template value " g")))
+;; Store a local callback with one input and result type.
+(func stored-results :args () :returns :array :body
+  (bind by-two 2)
+  (bind (:function (:number) :number) add-two
+    (fn (:number value) (+ value by-two)))
+  (bind add-two-again add-two)
+  (bind (:function (:number) :string) describe
+    (fn (:number value) (template value " g")))
+  (array (add-two 40) (add-two-again 40) (describe (add-two 40))))
 
-(array (add-two 40) (add-two-again 40) (describe (add-two 40)))
+(bind results (stored-results))
+(console:log (JSON:stringify results))  ;; [42,42,"42 g"]
+results

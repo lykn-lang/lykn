@@ -472,6 +472,47 @@ field.
 
 ---
 
+### Store one exact callback signature
+
+Use `(:function (input-types...) result-type)` when a local binding
+needs one fixed signature. The input list comes first and the result
+type follows it. An unannotated alias retains the proved signature.
+Here the callback captures the immutable finite scalar 2.
+
+```lykn
+(func stored-results :args () :returns :array :body
+  (bind by-two 2)
+  (bind (:function (:number) :number) add-two
+    (fn (:number value) (+ value by-two)))
+  (bind add-two-again add-two)
+  (bind (:function (:number) :string) describe
+    (fn (:number value) (template value " g")))
+  (array (add-two 40) (add-two-again 40) (describe (add-two 40))))
+
+(bind results (stored-results))
+(console:log (JSON:stringify results))  ;; [42,42,"42 g"]
+results
+```
+
+Run [the complete lesson](../../examples/surface/stored-functions.lykn)
+with `lykn run examples/surface/stored-functions.lykn`. Calling
+`(add-two-again "tea")` instead is a compile-time error. A function
+returning `:string` cannot use a proved numeric stored-call result
+directly. Use `(String (add-two 40))` to convert it explicitly.
+
+A bare `:function` only describes callability. An alias cannot restore
+the exact proof from `:any` or a broad function. An arbitrary numeric
+offset can be infinite, so the
+finite-offset argument above does not establish safety for every
+addition. Unknown host results and ordinary non-slot returns retain
+their existing checks. Runtime checks may be stripped. A factory
+returning `:function` remains callable, with no inferred exact
+returned signature. Named generic identity can choose a fresh type
+at each direct call; storing it requires one complete signature
+(see ID-01).
+
+---
+
 ## ID-03: No `this` in Surface Code — Callback Safety for Free
 
 **Status**: ELIMINATED BY LANGUAGE DESIGN
@@ -768,20 +809,21 @@ scoped. There is no `var` in lykn. No scope leakage can occur.
 
 ---
 
-## ID-12: No Temporal Dead Zone Confusion
+## ID-12: Initialize Bindings Before Use
 
-**Status**: ELIMINATED BY LANGUAGE DESIGN
+**Strength**: SHOULD
 
 **Summary**: In JavaScript, `let` and `const` have a Temporal Dead Zone
 between scope entry and declaration, while `var` hoists to `undefined`.
 
-lykn eliminates this: `bind` produces `const`, and there is no `var`.
-The TDZ still exists in the compiled JS, but lykn's structure
-(definitions before use) naturally avoids it.
+`bind` produces an immutable binding, and the temporal dead zone
+still exists. Define a binding before reading it. A closure can refer
+to a later binding, but calling it before that binding is initialized
+can throw. Initialization order and invocation order both matter.
 
 ---
 
-## ID-13: `func` Is Not Hoisted — Define Before Use
+## ID-13: Define Functions Before Use for Readability
 
 **Strength**: SHOULD
 

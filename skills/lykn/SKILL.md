@@ -309,6 +309,15 @@ setup, sends, and awaits separate when effects interleave, as in
 
 **Built-in type keywords**: `:number` (excludes NaN), `:string`, `:boolean`, `:function`, `:object`, `:array`, `:symbol`, `:bigint`, `:any`, `:void`, `:promise`.
 
+For a locally stored callback, use a complete signature such as
+`(:function (:number) :number)` when its input and result must agree
+with that type. An unannotated alias retains proved signature facts.
+An alias of a broad `:function` or `:any` cannot restore that proof. A known finite
+immutable offset can support arithmetic proof; arbitrary numbers can be
+infinite. Broad factory returns remain callable without an inferred exact
+signature. See [Guide 06](../../docs/guides/06-functions-closures.md#store-one-exact-callback-signature)
+and [the runnable lesson](../../examples/surface/stored-functions.lykn).
+
 ---
 
 ## Generators
