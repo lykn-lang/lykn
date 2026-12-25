@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.12"
+version: "1.13"
 planned-release: unassigned
 ---
 
@@ -42,6 +42,13 @@ High CC in Autonomous Mode. This release authorization ends at
 0c440763. Further integration, deployment, registry publication and
 Arc02 transition remain separate.
 
+Duncan authorized the next release checkpoint from 0c440763 to d1c82ab8
+by fast-forward, followed by validation, push and an exact-commit CI wait.
+Green CI opens LS-06 in Autonomous Mode with the same Sol 6.1 High CDC
+and Luna 6 High CC. Keep teaching edits on dedicated task branches in
+their respective repositories. Further release integration, Book main
+integration, deployment and publication remain separate.
+
 Planning is lang/.worktrees/planning on planning. Initial dedicated
 source is lang/.worktrees/p21-a01-callbacks on codex/p21-a01-callbacks
 from refreshed release/0.6.x c69dbae3. Recheck Git at each handoff.
@@ -70,7 +77,10 @@ ordinary-body observations on the callback branch. Native skipped
 module arguments get a use check without changing the selected value.
 Unknown results retain their runtime checks. Next is LS-06, covering
 the runnable lesson, Guide 06, authoring skill, Book and final review.
-Integration of d1c82ab8 remains a separate release checkpoint.
+The [release checkpoint](artifacts/release-d1c82ab8.md) passed all
+six GitHub jobs. LS-06 uses the same callback branch for source and
+`.worktrees/p21-a01-book` on `codex/p21-a01-book` from 34fc767 for the
+Book, relative to the Lykn workspace root.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
@@ -153,6 +163,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-25 v1.13 — Record the d1c82ab8 release scope and LS-06 assignment.
 - 2026-12-24 v1.12 — Record LS-05 proof at d1c82ab8 and keep LS-06 open.
 - 2026-12-24 v1.11 — Record the 0c440763 release scope and LS-05 authorization.
 
