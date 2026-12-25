@@ -1,6 +1,11 @@
 # S02b — local stored signatures
 
-Status open; LS-01 through LS-05 accepted, LS-06 remains. Same Sol 6.1 High CDC / Luna 6 High
+Status closed at source 48c6660e and Book bce682b9 for the bounded S02b
+local-signature/ordinary-result/teaching assignment. Parent S02 remains open:
+native module call-site gap D-2612-MCAL belongs to the lead's S02e corrective
+increment. [Independent verification](cdc-verification.md),
+[closing report](closing-report.md), [retrospective](cdc-retrospective.md).
+Same Sol 6.1 High CDC / Luna 6 High
 CC; lead owns Git/full gates. Source is callbacks worktree
 codex/p21-a01-callbacks, from 6f6a68bb through 4d6dcb27 to accepted 0c440763.
 [Arc](../arc-plan.md), [S02](../slice02-stored-function-signatures/ledger.md),
@@ -117,3 +122,90 @@ Temporary policy remains 120 KiB with 7,638 bytes margin, reviewed at Arc01
 closing/before another increase. LS-06 teaching, observable example, Guide 06
 ID-12, skill and Book obligations remain open. S02b and parent S02 are not
 closed; no LS-06, factory or release integration work is authorized here.
+
+## LS-06 authorized assignment
+
+The preceding checkpoint's hold is superseded only for LS-06. Duncan authorized
+continued Arc01 Autonomous Mode; lead verified release push and all six hosted
+jobs at exact `d1c82ab8bf8f2d17a83a4b333f92df01949434d2`, run 51864595664.
+Lead then explicitly opened LS-06 with the same OpenAI gpt-6.1-sol high CDC
+and one OpenAI gpt-6-luna high CC. Current assignment is
+[cc-prompt-ls06.md](cc-prompt-ls06.md), preserving this slice's existing
+checkpoint-prompt naming and all previously issued prompts.
+
+Source home is `lang/.worktrees/p21-a01-callbacks`,
+`codex/p21-a01-callbacks` at d1c82ab8. Book home is exclusively
+`.worktrees/p21-a01-book`, `codex/p21-a01-book` at 34fc767. Planning remains
+`lang/.worktrees/planning` on planning. Lead owns all Git, source/release full
+validation, whole Book baseline/final and mdbook gates, broad replay, parent S02
+and higher-scale dispositions. No push or publication. CDC owns this slice's
+plan, ledger, independent review and close/retrospective records; CC supplies
+the implementation report in `artifacts/cc-ls06.md`. This explicit coordination
+does not turn CDC's assembly into independent verification of her own product
+implementation; all product edits belong to CC.
+
+Improve `examples/surface/stored-functions.lykn` around an ordinary local exact
+callback capturing the finite constant 2. Keep the three original results and
+the final array expression expected by its sole tracked eval-based consumer,
+while printing JSON so a reader running the file sees `[42,42,"42 g"]`.
+Update Guide 06, including ID-12's misleading eliminated-TDZ claim, and the
+repo Lykn authoring skill. Audit Book references to stored functions, exact
+signatures, generic identity and broad closure returns; update the appropriate
+Chapter 7 lesson/boundary passages without extending into S03 returned-signature
+inference or unrelated Book repairs. Preserve the named generic-identity lesson.
+Lead agreed this source shape after CDC native compile/run produced the exact
+JSON output in `target/p21-cdc/s02b-ls06/lesson-shape.*`.
+
+Verification includes actual reader-facing runs, targeted changed Guide/skill/
+Book fences, the existing stored-lesson consumer, negative call/result controls,
+alias identity, broad-result/Any limits and cross-route replay on the accepted
+compiler. Native uses the absolute release CLI; immutable staged compiler
+inputs and new observer outputs stay in each contributor's ignored target
+scratch. No shared build/staging, compiler features, new dependencies, Git or
+acceptance of other work. Helpers and evidence processing are Lykn only; no
+Python or substitute scripts. New findings follow Book's language-planning
+routing protocol and return to lead before a scope extension.
+
+LS-01–05 remain met at their pinned states. LS-06 stays open through edits,
+independent targeted review and lead final gates; retain explicit human
+readability/operator review. Its row is not authority to close parent S02.
+Durable new evidence belongs in this slice's `artifacts/`; raw contributor
+scratch is captured for later lead archival replay. A new `cc-ls06.md` serves
+implementation/intake and focused Book audit evidence; a separate CDC record
+serves independent targeted evidence, avoiding competing acceptance accounts.
+
+Author readiness: inspected the exact source lesson and its consumer
+`test/forms/parametric-callables.test.js:174`, Guide 06 ID-01/02/06–13,
+Lykn skill functions/types, Book Chapter 7 named generic/functions-as-values/
+closures passages, current accepted LS-04/05/finite-offset records and both
+AGENTS files. The recipe retains the eval result and adds observable output;
+exact local captures use proved finite immutable facts, broad results retain
+their limits, and TDZ is corrected without compiler work. Reader output and
+negative mutation checks distinguish implementation from merely plausible
+prose. Lead explicitly retains whole gates and Git, with no unresolved product
+choice delegated to CC.
+
+## LS-06 accepted delivery and parent boundary
+
+CDC independently reviewed the five-file freeze. Source commit is
+`48c6660eb73dc6b3134e1c3124115dc7ea485945`; Book commit is
+`bce682b97c6cbb2419fbc21693ec37aa82d0eeb7`. Both worktrees are clean and the
+committed hashes equal the tested freeze. The original eval array survives,
+reader runs print its JSON, Guide 06 corrects TDZ and ordinary exact guidance,
+the skill supplies concise authoring guidance, and Book Chapter 7 adds the
+lesson without changing named generic identity. CDC reproduced 68 teaching/
+boundary controls, 120 of 128 cumulative local records (eight preexisting
+precise-formal observations separate), 63 focused tests and all 59 changed-file
+fences in the appropriate fixture contexts. Lead full/replay/citation/size and
+Book gates are reconciled in the verification record; explicit Duncan arc
+readability/acceptance and release integration remain separate.
+
+The initial bare skipped-call probe exposed a wider parent defect. A bare
+module selection can accept a wrong stored argument natively while JS rejects;
+the original host-operand witness still rejects on all routes. Lead additionally
+found selected bad calls and typed-binding initializer cases. This is not
+accepted general module-call correctness. Lead owns D-2612-MCAL and
+`slice02e-module-stored-calls`; ST-02 and RF-02 remain open. S02b's LS-01–05
+proof stays restricted to the actual local/ordinary/host-operand claims and
+pinned observations. S02b closure does not close parent S02 or authorize a
+compiler repair, S03, push or publication.

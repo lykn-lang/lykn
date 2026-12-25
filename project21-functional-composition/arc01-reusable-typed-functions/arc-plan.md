@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.13"
+version: "1.14"
 planned-release: unassigned
 ---
 
@@ -75,12 +75,21 @@ passed at 0c440763 before LS-05 opened.
 [LS-05 at d1c82ab8](artifacts/ls05-composition.md) resolves the six
 ordinary-body observations on the callback branch. Native skipped
 module arguments get a use check without changing the selected value.
-Unknown results retain their runtime checks. Next is LS-06, covering
-the runnable lesson, Guide 06, authoring skill, Book and final review.
+Unknown results retain their runtime checks. LS-06 covers the runnable
+lesson, Guide 06, authoring skill, Book and final review.
 The [release checkpoint](artifacts/release-d1c82ab8.md) passed all
 six GitHub jobs. LS-06 uses the same callback branch for source and
 `.worktrees/p21-a01-book` on `codex/p21-a01-book` from 34fc767 for the
 Book, relative to the Lykn workspace root.
+
+The [LS-06 review](artifacts/ls06-composition.md) covers the teaching
+commits 48c6660e and Book bce682b. Removing the outer host call from
+a regression example exposed an unchecked argument. The follow-up
+also found skipped calls in module binding initializers. Keep the
+[parent review](slice02-stored-function-signatures/ledger.md) open for
+[S02e](slice02e-module-stored-calls/slice-plan.md) before S03. The
+separate assignment of an exact callback to bare `:function` needs a
+policy decision (D-2612-EXBR). Preserve ordinary aliases in the lesson.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
@@ -139,6 +148,11 @@ Book, relative to the Lykn workspace root.
      full suite. Neither a small build nor correct local behavior alone
      suffices. Return the verified result to S02b. Leave broader result
      inference, ordinary returns and teaching review there.
+   - S02e module expressions. Close D-2612-MCAL across native and
+     both JavaScript entries. Check both arms with incoming lexical
+     facts and propagate only selected effects. Require the exact
+     [control matrix](slice02e-module-stored-calls/ledger.md) and full
+     prior replay before reconsidering ST-02.
 3. S03 returned closures. Start with a captured concrete adder. Require
    correct argument and result evidence for the returned function, then a
    fixed generic capture. Test wrong captures and aliases. Reuse existing
@@ -163,6 +177,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-25 v1.14 — Record LS-06 and isolate the module call gap before S03.
 - 2026-12-25 v1.13 — Record the d1c82ab8 release scope and LS-06 assignment.
 - 2026-12-24 v1.12 — Record LS-05 proof at d1c82ab8 and keep LS-06 open.
 - 2026-12-24 v1.11 — Record the 0c440763 release scope and LS-05 authorization.

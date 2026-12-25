@@ -3,10 +3,23 @@ project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice02-stored-function-signatures
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Precise stored function signatures
+
+## Current disposition
+
+The [LS-06 teaching review](../artifacts/ls06-composition.md) covers
+source 48c6660e and Book bce682b. The [independent review](cdc-verification.md)
+and [lead comparison](../slice02e-module-stored-calls/slice-plan.md)
+leave ST-02 open. Native admits a selected invalid module call and
+all four routes admit skipped invalid calls in module initializers.
+See D-2612-MCAL and the [interim retrospective](retrospective.md).
+Complete S02e and replay the cumulative gates before parent closure.
+The original prompts below retain their historical scope.
+
+## Original scope and budget
 
 The [temporary budget decision](../artifacts/ls04-amended.md) now governs
 ST-06. Duncan approved 120 KiB after the last focused size trial missed
@@ -130,6 +143,7 @@ remain explicitly unaccepted. Native was still the S01 binary for that replay.
 
 ## Version history
 
+- 2026-12-25 v1.3 — Retain ST-02 and prepare S02e after the teaching review.
 - 2026-12-24 v1.2 — Record the amended temporary size limit after S02d.
 
 - 2026-12-23 v1.1 — Record Duncan's unchanged-cap/focused-refactor decision and

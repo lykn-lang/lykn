@@ -3068,6 +3068,9 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Kind / status** · bug, open. Project21 RF-02 owns the local case.
   Keep broad guards and exact stored evidence distinct. Test diagnostics
   at the binding, alias and call. Preserve existing generic specialization.
+- **Progress** · [S02b](../project21-functional-composition/arc01-reusable-typed-functions/slice02b-local-stored-signatures/closing-report.md)
+  verifies local signatures and ordinary results. Retain the parent
+  obligation until D-2612-MCAL has an independent disposition.
 
 ### D-2612-EMCF — stale compiler after a same-version rebuild
 
@@ -3081,3 +3084,49 @@ trial reproduced D-2612-SOME separately. Both remain open.
   of the callback change. Preserve standalone Cargo packaging.
 - **Disposition** · CLOSED in [S02c](../project21-functional-composition/arc01-reusable-typed-functions/slice02c-compiler-freshness/closing-report.md).
   Release 0.6.x fast-forwarded to 9c69bcb9, with the same tip confirmed on GitHub.
+
+### D-2612-BK29 — Book fence depends on the surrounding compiler project
+
+- **Where** · Book 34fc767, `src/part6/chapter29/7-running-tests.md` line 20.
+  The first block imports the generated provider's testing macros.
+- **How found** · probe during Project21 Arc01 LS-06 with d1c82ab8.
+  At the standalone Book root, `lykn test --docs src --fence lisp` passed
+  543 of 544 and failed to resolve `testing`. From the built compiler
+  root with the same absolute documentation tree, all 544 passed. The
+  generated project's test file matches the block byte for byte. Its
+  build, four tests and dist all pass. The docs runner from that child
+  also needs the compiler's `astring` mapping.
+- **Guess** · moderate. The canonical Book check changes with checkout
+  location. The generated example itself works.
+- **Kind / status** · gap, open. Book tooling follow-up after Project02
+  Arc16. Provide reproducible standalone fence resolution and retain the
+  generated project test. Keep the closed edition review intact.
+
+### D-2612-EXBR — exact local callback assigned to bare :function
+
+- **Where** · Project21 Arc01 LS-06, d1c82ab8. See
+  `export/target/p21-lead/lesson/inputs/widen-only.lykn` in the
+  [lesson evidence](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/ls06-composition.tar.gz).
+- **How found** · cdc-review. After an exact number-to-number local
+  `add-two`, native check and both compiles reject
+  `(bind :function saved add-two)` at the assignment with a constructor
+  payload diagnostic. Public and browser accept it and print 42. An
+  unannotated alias and an explicitly `:any` alias execute on all four.
+  Adding a later attempt to recover the signature makes all routes
+  reject, concealing the earlier difference in admission.
+- **Guess** · moderate. Portable code can use the ordinary alias. The
+  mismatch is visible even without trying to recover a precise type.
+- **Kind / status** · gap, open. Settle explicit widening separately from
+  stored signature soundness. Preserve rejection of unsupported narrowing.
+
+### D-2612-MCAL — exact calls escape checking in module expressions
+
+- **Where** · d1c82ab8, native parametric construction and Public/browser
+  module initializers. [Reproducer and assignment](../project21-functional-composition/arc01-reusable-typed-functions/slice02e-module-stored-calls/slice-plan.md).
+- **How found** · probe during LS-06. Removing a surrounding host call
+  exposes a missed native argument check. A selected invalid call throws
+  only with assertions. In a module binding all compilers miss the skipped
+  invalid call. Independent review and a 25-source comparison isolate the
+  differences from the ordinary-function and host-argument controls.
+- **Guess** · high. A type error can disappear under assertion stripping.
+- **Kind / status** · bug, routed to Project21 Arc01 S02e. Blocks ST-02.

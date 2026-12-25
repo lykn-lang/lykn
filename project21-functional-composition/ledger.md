@@ -5,6 +5,12 @@ FP-01 verified on the task branch. The preflight includes known failures. Keep t
 results, compare against current behavior and require independent reproduction
 of the accepted outcome at close.
 
+The [local callback review](arc01-reusable-typed-functions/artifacts/ls06-composition.md)
+accepts S02b on the task branches. FP-02 stays open for the
+[module expressions](arc01-reusable-typed-functions/slice02e-module-stored-calls/slice-plan.md)
+and subsequent returned-function work. The latest integrated compiler is
+[d1c82ab8](arc01-reusable-typed-functions/artifacts/release-d1c82ab8.md).
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FP-01 | Callback bodies preserve their values | A one-field object returns its property, two-field objects parse and retain both fields, and the shipped collection fold gives the same complete output on each supported route, including native stripped. Include zero-argument and explicit block controls. | correctness-grade | Arc01, D-2612-AROB | done | [S01](arc01-reusable-typed-functions/slice01-callback-expression-bodies/closing-report.md) · [lead](arc01-reusable-typed-functions/artifacts/s01-integration.md) | f388e149 on the task branch. Integration separate. |
