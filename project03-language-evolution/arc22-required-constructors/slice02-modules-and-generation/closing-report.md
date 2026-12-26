@@ -1,5 +1,7 @@
 # S02 · Local acceptance
 
+[Independent review](cdc-verification.md) · [Retrospective](cdc-retrospective.md)
+
 Sol CDC independently accepted the Luna implementation on 2026-12-26
 at `2400fa8b30ce7d982b92d8d1e2cc87526c248128` on
 `codex/p03-a22-constructors` in `lang/.worktrees/p03-a22-constructors`.

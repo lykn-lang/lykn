@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc22-required-constructors
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: "0.6.0"
 ---
 
@@ -63,6 +63,7 @@ Earlier evidence stays attached to the commits that produced it.
 | --- | --- | --- |
 | [S01 · Declaration grammar](slice01-declaration-grammar/slice-plan.md) | Trace declaration paths and implement one grammar in native and Public. Cover simple and parametric types, malformed clauses and unrelated forms. | RC-01 and RC-02 |
 | [S02 · Modules and generated declarations](slice02-modules-and-generation/slice-plan.md) | Check producer discovery, macro output, generated type forms for imports and fresh multi-file consumers. Exercise browser default and opt-in module entry points within their supported profiles. | RC-03 |
+| [S02b · Reader intent](slice02b-reader-intent/slice-plan.md) | Preserve literal origin for structural list checks in both compilers. | RC-02 extension |
 | [S03 · Tooling and first-party code](slice03-tooling-and-consumers/slice-plan.md) | Check formatter, diagnostics and binding roles. Update active libraries, tests, embedded source strings, runnable examples and reviewed snapshots. Rebuild from clean inputs. | RC-04 |
 | [S04 · Teaching and acceptance](slice04-teaching-and-acceptance/slice-plan.md) | Update the Lykn skill, guides and Book. Exercise examples, review source shape with Duncan and run independent full checks on the complete candidate. | RC-05 and RC-06 |
 
@@ -78,9 +79,9 @@ independent checks and the retrospective with the owning slice.
 
 [S01 accepted locally](slice01-declaration-grammar/closing-report.md)
 at `494b1cba` on 2026-12-26. [S02 accepted locally](slice02-modules-and-generation/closing-report.md)
-at `2400fa8b`. Pause before S03 to discuss field readability. Carry the
-[reader shorthand question](../../backlog/discoveries.md#d-2612-rlit--reader-shorthand-inside-a-constructor-clause)
-to S04. Keep the separate duplicate-name defect in the discovery register.
+at `2400fa8b`. [Duncan's review](artifacts/source-review.md) settled
+type-first fields and opened S02b before S03. Use the same roles and
+continue through S04. Keep the separate duplicate-name defect in the discovery register.
 
 [Arc21 S01](../arc21-lexical-composition/release-ac262de0.md) landed at
 `ac262de0` with green CI. On 2026-12-26 Duncan authorised Arc22 **S01

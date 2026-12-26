@@ -3395,8 +3395,8 @@ trial reproduced D-2612-SOME separately. Both remain open.
   Even `#a()` becomes a nonempty list containing `array`. All four
   compiler profiles agree with the equivalent explicit lists.
 - **Guess** · medium for source clarity. **Kind** · trap.
-- **Status** · held-for-design. Review the treatment of literal shorthand
-  in declaration positions during S04. The current grammar applies to
+- **Status** · assigned to [Arc22 S02b](../project03-language-evolution/arc22-required-constructors/slice02b-reader-intent/slice-plan.md)
+  after Duncan's review. The S01 grammar applies to
   the forms produced by the reader. Special-casing the name `array`
   would also forbid a genuine constructor and cannot distinguish the inputs.
 

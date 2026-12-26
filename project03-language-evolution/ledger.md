@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-26. [S02](arc22-required-constructors/slice02-modules-and-generation/closing-report.md)
+completed RC-03 at 2400fa8b. Duncan chose type-first fields and opened
+[S02b](arc22-required-constructors/slice02b-reader-intent/slice-plan.md)
+to preserve reader intent generally before the remaining Arc22 work.
+
 2026-12-26. [LC-01 landed](arc21-lexical-composition/release-ac262de0.md)
 with six green jobs. [Arc22 S01](arc22-required-constructors/slice01-declaration-grammar/closing-report.md)
 closed DG-01 through DG-05 and RC-01 and RC-02 locally at `494b1cba`.
