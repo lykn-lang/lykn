@@ -93,7 +93,9 @@ proceeding without an extra permission request.
    JS `packages/lang/expander-core.js` parseType, generic signature/rigid
    verification, parseAppliedFunction, inferExpression callback/call paths,
    checkExactFunction/local binding and final output bind registration; existing
-   `test/forms/parametric-callables.test.js` helpers and S02e preservation tests.
+   `test/forms/parametric-callables.test.js` helpers and S02e preservation tests;
+   native tests `higher_order_rigid_guards_invalidate_abstract_values` and
+   `higher_order_opaque_callback_preserves_only_stable_snapshots` completely.
    Follow the actual call path through relevant definitions, rather than
    reading the entire9000-line analysis file. Inspect classification/lowering
    only where current annotations require it. Record changed-path scope.
@@ -124,6 +126,17 @@ Wrong source/result/input/arity, ordinary-return mismatch and unproved or
 incompatible normal arms reject statically even if skipped or stripped. Retain
 normal argument inference and lexical identity; effects occur once on the
 selected execution path, never during speculative body validation.
+
+Generic definition proof does not establish retained capture lifetime. Required
+capture instantiations are stable scalar number/string/boolean values. Reject
+mutable ADT/object/alias instances unless existing evidence proves the full
+retained contract; report a stronger supported profile before relying on it.
+Never globally preserve CallableParameter facts through opaque effects. Pair
+mutable captured alias rejection with scalar success after an opaque effect;
+keep the two named native higher-order effect tests unchanged. Recommended:
+validate a pure returned closure against its rigid expected result in an
+isolated lexical context, then enforce its captured-parameter stability
+obligation at factory instantiation. This does not change general invalidation.
 
 Arbitrary number offsets (even an actual caller using2), Infinity and dynamic
 cell/mutable captures remain unproved for the precise numeric result. Existing

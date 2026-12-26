@@ -81,6 +81,18 @@ retains one fixed instance: aliasing or later contextual annotation cannot turn
 at each closure call. Opaque/Any/broad function erasure supplies no precise
 construction authority.
 
+Generic definition proof and capture lifetime are separate obligations. A
+returned closure can outlive mutable contents behind an abstract A. This slice
+requires stable scalar number/string/boolean capture instances; reject mutable
+ADT/object/alias capture instances unless existing evidence soundly proves the
+full retained contract. Record any stronger accepted profile and its proof
+before relying on it. Never globally preserve CallableParameter facts across
+opaque effects to admit the new pure closure form. Existing native
+`higher_order_rigid_guards_invalidate_abstract_values` and
+`higher_order_opaque_callback_preserves_only_stable_snapshots` remain negative
+and positive controls. Pair a mutable captured alias negative with scalar
+success before and after an unrelated opaque effect.
+
 ## Scope and explicit boundary dispositions
 
 Required behavior includes fixed positional direct local factories, primitive
@@ -122,6 +134,10 @@ unconditional facts. Existing inline checking preserves/restores lexical flow;
 new speculative proof must preserve the complete state and isolate definition
 checking from execution. Body declarations are sequential and result obligations
 cover every normal arm. Do not enroll unrelated generic/value forms.
+Recommended: retain pure lexical rigid evidence only while validating the
+returned closure against its exact result, and associate any capture stability
+obligation with the proved factory result for checking at instantiation. Do not
+change the general opaque-effect invalidation rule to make abstract values stable.
 
 JS `parseAppliedFunction` currently rejects function-shaped list returns as
 non-ADT applications; its body checker assumes one constructor expression.
