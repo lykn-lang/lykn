@@ -1643,6 +1643,15 @@ All source corrections remain open.
 
 ## D-2611-NUMI — native integral-number formatting range risk
 
+- **2026-12-26 follow-up** · At 6e5a5513 the
+  [Project21 controls](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-baseline.md#literal-representation)
+  reproduce this at runtime. Multiplication by a literal of magnitude
+  10²⁰ with input 1 prints ±9223372036854776000 in native checked and
+  stripped, ±100000000000000000000 in Public and browser. Inspect the
+  positive, negative, 9007199254740994 and decimal controls together.
+  The original risk assessment below is preserved. The emission fix
+  remains with Project03.
+
 - **Discovered:**2026-11-13 during Project03 Arc05 S02 numeric alias readiness.
 - **Source:** assigned contract-predicate-lowering worktree,
   codex/qualified-adt-core, baseline49982409,
@@ -3194,3 +3203,34 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Kind / status** · open composition boundary. Check the explicit S04
   composer against both examples before promising wrapper support. Preserve
   the negative controls for mutable captures and opaque calls.
+
+### D-2612-THAR — a stripped conditional throw becomes an invalid arrow body
+
+- **Where** · Lykn 6e5a5513, native stripped output. See
+  [Project21 S04 inputs](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-baseline.md)
+  and the captured `use/inputs/ternary.lykn` under `base/export/target/p21-lead`.
+- **How found** · A stage raising the original error failed to parse.
+  Removing composition entirely still shows the problem. A lambda
+  `(fn (:number n) (? (= n 0) (throw cause) (+ n 1)))` produces
+  `n => if (...)` without a block after stripping. Native checked,
+  Public and browser catch the identical cause, then return 4 for 3.
+- **Guess** · high. The compiler accepts a program and writes invalid
+  JavaScript for one assertion mode. Compare the statement-prefix
+  control `use/inputs/bare.lykn` and expression-only `ternary-good.lykn`.
+- **Kind / status** · bug, open. Route to Project03 native emission.
+  Require valid output and equal thrown identity, evaluation counts and
+  normal return under both assertion settings. No new syntax required.
+
+### D-2612-LNUM — numeric exponent and range disagreement
+
+- **Where** · Lykn 6e5a5513, [four-route captures](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-baseline.md#literal-representation).
+- **How found** · A plain lambda multiplying 1 by `1e-10` gives 1e-10
+  on both native paths. Public and browser emit `1e10` and give
+  10000000000. A separate 340-digit positive decimal emits a reference
+  to `inf` in native output and `null` as the JS multiplier. Ordinary
+  small decimal notation agrees across all four.
+- **Guess** · high. Both the sign of an exponent and a nonfinite
+  literal can change program behavior without a compile diagnostic.
+- **Kind / status** · open bug. Project03 should determine the supported
+  spellings and test parsing, interchange, emitted code and runtime on
+  both paths. Keep the finite integral clamp D-2611-NUMI distinct.
