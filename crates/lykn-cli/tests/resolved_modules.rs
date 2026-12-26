@@ -6,10 +6,10 @@ use std::{
     process::{Command, Output},
 };
 
-const LEAF: &str = "(type (Receipt T) (Issued :T value) Pending)
-(type (Pair L R) (Both :L left :R right))
-(type (Wrapper T) (Wrap (:Receipt :T) item))
-(type Partner (Kept :number amount))
+const LEAF: &str = "(type (Receipt T) :constructors ((Issued :T value) Pending))
+(type (Pair L R) :constructors ((Both :L left :R right)))
+(type (Wrapper T) :constructors ((Wrap (:Receipt :T) item)))
+(type Partner :constructors ((Kept :number amount)))
 (exports (type Receipt) (type Pair) (type Wrapper) (type Partner))";
 const BARREL: &str = "(import \"./a.js\" ((alias Receipt Bill) Pair Wrapper Partner)) (exports Bill Pair Wrapper Partner)";
 const MAIN: &str = "(import \"./a.js\" (Receipt))
@@ -40,6 +40,53 @@ fn cli(dir: &Path, args: &[&str]) -> Output {
 fn succeeds(dir: &Path, args: &[&str]) {
     let result = cli(dir, args);
     assert!(result.status.success(), "{args:?}: {result:?}");
+}
+
+#[test]
+fn generated_constructor_clauses_preserve_keyword_nodes() {
+    let scratch = tempfile::tempdir().unwrap();
+    let dir = scratch.path();
+    fs::write(
+        dir.join("generated.lykn"),
+        r#"
+(macro define-label (annotation)
+  `(type Label :constructors ((Text ,annotation value) (Literal :string value) Empty)))
+(define-label :string)
+(macro define-spliced (fields) `(type Spliced :constructors (,@fields Empty)))
+(define-spliced ((Number :number value) (Text :string value)))
+(bind item (Label:Text "macro"))
+(bind literal (Label:Literal "literal"))
+(bind number (Spliced:Number 7))
+(console:log (match item ((Label:Text value) value) ((Label:Literal value) value) (Label:Empty "empty")) literal:value number:value)
+"#,
+    )
+    .unwrap();
+    succeeds(dir, &["check", "generated.lykn"]);
+    succeeds(dir, &["compile", "generated.lykn", "-o", "generated.js"]);
+    let run = Command::new("deno")
+        .current_dir(dir)
+        .args([
+            "run",
+            "--no-config",
+            "--cached-only",
+            "--no-remote",
+            "--no-npm",
+            "generated.js",
+        ])
+        .output()
+        .unwrap();
+    assert!(run.status.success(), "{run:?}");
+    assert_eq!(String::from_utf8_lossy(&run.stdout), "macro literal 7\n");
+    fs::write(
+        dir.join("bad.lykn"),
+        "(macro bad () `(type Bad First Second)) (bad)",
+    )
+    .unwrap();
+    let bad = cli(dir, &["check", "bad.lykn"]);
+    assert!(
+        !bad.status.success() && String::from_utf8_lossy(&bad.stderr).contains(":constructors"),
+        "{bad:?}"
+    );
 }
 
 fn setup(dir: &Path, stripped: bool) {
@@ -343,7 +390,7 @@ fn rejects_shared_declaration_destinations_and_changed_source() {
     .unwrap();
     fs::write(
         dir.join("a.lykn"),
-        format!("{LEAF}\n(type Extra ExtraCase)"),
+        format!("{LEAF}\n(type Extra :constructors (ExtraCase))"),
     )
     .unwrap();
     let stale = cli(

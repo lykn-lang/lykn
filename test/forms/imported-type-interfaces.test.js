@@ -169,7 +169,7 @@ Deno.test("current source declarations and ABI must match the supplied graph", (
   const graph = fixture();
   graph.currentModuleId = "pkg/label";
   graph.modules = [graph.modules[0]];
-  const source = "(type Label MissingField (Text :string value)) (exports (type Label))";
+  const source = "(type Label :constructors (MissingField (Text :string value))) (exports (type Label))";
   for (const compile of [lykn, compileLykn]) {
     equal(compile(source, { typeInterfaces: graph }).includes("__lykn_adt_v1_owner_Label"), true);
     rejects(() => compile(source.replace(":string", ":number"), { typeInterfaces: graph }), "different field");
@@ -188,7 +188,7 @@ Deno.test("current source declarations and ABI must match the supplied graph", (
         name: "label", type: { kind: "adt", ownerRef: { moduleId: "pkg/label", declarationId: "Label" } },
       }] }],
     });
-    equal(typeof compile(`${source} (type Wrapper (Wrap :Label label))`, { typeInterfaces: nested }), "string");
+    equal(typeof compile(`${source} (type Wrapper :constructors ((Wrap :Label label)))`, { typeInterfaces: nested }), "string");
   }
 });
 
@@ -225,7 +225,7 @@ Deno.test("imported full guards require a token for each nominal field owner", (
 Deno.test("real renamed ESM preserves token, guards and qualified patterns", async () => {
   const directory = await Deno.makeTempDir();
   try {
-    const producer = `(type Label MissingField (Text :string value)) (exports (type Label))`;
+    const producer = `(type Label :constructors (MissingField (Text :string value))) (exports (type Label))`;
     const barrel = `(import "./label.js" ((alias Label Renamed))) (exports Renamed)`;
     const consumer = `(import "./barrel.js" ((alias Renamed label) (alias Renamed alternate)))
       (func consume :args (:label item) :returns :string :body
@@ -278,7 +278,7 @@ Deno.test("generated ABI imports preserve authored ESM evaluation order", async 
       await Deno.writeTextFile(`${root}/effect.js`, compile('(globalThis:__li01Order:push "effect")'));
       await Deno.writeTextFile(`${root}/label.js`, compile(`
         (globalThis:__li01Order:push "label")
-        (type Label MissingField (Text :string value)) (exports (type Label))`, { typeInterfaces: legacyProducerGraph() }));
+        (type Label :constructors (MissingField (Text :string value))) (exports (type Label))`, { typeInterfaces: legacyProducerGraph() }));
       await Deno.writeTextFile(`${root}/barrel.js`, compile(`
         (import "./label.js" ((alias Label Renamed))) (exports Renamed)
         (globalThis:__li01Order:push "barrel")`, { typeInterfaces: barrel }));
@@ -315,8 +315,8 @@ Deno.test("graph-described private owners retain nominal constructor field check
         caseExports: { Stamped: "__lykn_adt_v1_case_Label_Stamped" } }],
     }],
   };
-  const source = `(type Metadata (Code :string code))
-    (type Label (Stamped :Metadata metadata)) (exports (type Label))`;
+  const source = `(type Metadata :constructors ((Code :string code)))
+    (type Label :constructors ((Stamped :Metadata metadata))) (exports (type Label))`;
   const directory = await Deno.makeTempDir();
   try {
     for (const [index, compile] of [lykn, compileLykn].entries()) {

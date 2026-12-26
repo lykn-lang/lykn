@@ -1,5 +1,5 @@
 (type (Receipt T)
-  (Issued :T value)
-  Pending)
+  :constructors ((Issued :T value)
+                 Pending))
 
 (exports (type Receipt))

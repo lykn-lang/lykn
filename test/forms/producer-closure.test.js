@@ -1,8 +1,8 @@
 import { createProducerCompiler } from "../../packages/lang/producer-build.js";
 import { readTypeInterfaces } from "../../packages/lang/versioned-type-interfaces.js";
 
-const leaf = "(type (Receipt T) (Issued :T value) Pending) " +
-  "(type Partner (Made :number count)) (exports (type Receipt) (type Partner))";
+const leaf = "(type (Receipt T) :constructors ((Issued :T value) Pending)) " +
+  "(type Partner :constructors ((Made :number count))) (exports (type Receipt) (type Partner))";
 const bill = '(import "./a.js" ((alias Receipt Bill))) (exports Bill)';
 const catalog = `(import "./bill.js" ((alias Bill Through)))
   (import "./a.js" ((alias Receipt Direct) Partner))
@@ -150,7 +150,7 @@ Deno.test("normalized names resolve through both defining and forwarding boundar
       options: { moduleId: id(path) },
       imports: imports.map((specifier) => ({ specifier, targetModuleId: id(specifier) })) });
     const input = { currentModuleId: id("c.js"), units: [
-      unit("a.js", "(type tax-receipt Paid) (exports (type tax-receipt))", []),
+      unit("a.js", "(type tax-receipt :constructors (Paid)) (exports (type tax-receipt))", []),
       unit("b.js", '(import "./a.js" ((alias taxReceipt my-bill))) (exports my-bill)', ["./a.js"]),
       unit("c.js", '(import "./b.js" ((alias myBill Final))) (exports Final)', ["./b.js"]),
     ] };

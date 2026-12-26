@@ -2,7 +2,7 @@ import { buildModules, compile } from "../../packages/lang/modules.js";
 import { lykn } from "../../packages/lang/mod.js";
 import { resetGensym } from "../../packages/lang/expander-core.js";
 
-const leaf = "(type (Receipt T) (Issued :T value) Pending) (exports (type Receipt))";
+const leaf = "(type (Receipt T) :constructors ((Issued :T value) Pending)) (exports (type Receipt))";
 const barrel = '(import "./a.js" ((alias Receipt Bill))) (exports Bill)';
 const source = `(import "./a.js" ((alias Receipt Direct)))
   (import "./bill.js" (Bill))
@@ -97,11 +97,11 @@ Deno.test("opt-in entry preserves local compilation and rejects unsupported opti
 });
 
 Deno.test("nested positional arguments and private fields remain scoped", () => {
-  const text = `(type (Receipt T) (Issued :T value) Pending)
-    (type (Pair L R) (Both :L left :R right))
-    (type (Secret T) (Hidden :T value))
-    (type (Envelope T) (Wrap (:Pair :string (:Receipt :T)) data)
-      (Private (:Secret :T) secret) Empty)
+  const text = `(type (Receipt T) :constructors ((Issued :T value) Pending))
+    (type (Pair L R) :constructors ((Both :L left :R right)))
+    (type (Secret T) :constructors ((Hidden :T value)))
+    (type (Envelope T) :constructors ((Wrap (:Pair :string (:Receipt :T)) data)
+      (Private (:Secret :T) secret) Empty))
     (exports (type Receipt) (type Pair) (type Envelope))`;
   const units = [{ moduleId: "nested", source: text, imports: [], options: { moduleId: "nested" } }];
   const products = buildModules({ currentModuleId: "nested", units });

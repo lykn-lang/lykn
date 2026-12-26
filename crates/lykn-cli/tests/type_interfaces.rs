@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::{Command, Output};
 
 const LABEL: &str = r#"(exports (type Label))
-(type Label MissingField (Text :string value))
+(type Label :constructors (MissingField (Text :string value)))
 (console:log "producer ran")"#;
 const BARREL: &str = r#"(import "./label.js" ((alias Label Renamed)))
 (exports Renamed)"#;
@@ -171,8 +171,8 @@ fn private_payload_is_described_without_exporting_implementation_bindings() {
     let dir = temp.path();
     fs::write(
         dir.join("stamps.lykn"),
-        r#"(type Metadata (Code :string code))
-(type Stamp (Stamped :Metadata metadata))
+        r#"(type Metadata :constructors ((Code :string code)))
+(type Stamp :constructors ((Stamped :Metadata metadata)))
 (exports (type Stamp))"#,
     )
     .unwrap();

@@ -1,5 +1,7 @@
 import { lykn } from "../../packages/lang/mod.js";
 import { compileLykn, run } from "../../packages/browser/compiler.js";
+import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { resetMacros } from "../../packages/lang/expander.js";
 
 function rejects(action, expected) {
   try {
@@ -39,4 +41,33 @@ Deno.test("browser run cannot drop typed options before evaluation", () => {
   } finally {
     delete globalThis[marker];
   }
+});
+
+Deno.test("macro-generated declarations preserve constructor clauses and quoted roles", () => {
+  const source = `
+    (macro define-label-type (annotation)
+      \`(type Label :constructors ((Text ,annotation value) (Literal :string value) Empty)))
+    (define-label-type :string)
+    (macro splice-constructor-list (fields) \`(type Spliced :constructors (,@fields Empty)))
+    (splice-constructor-list ((Number :number value) (Text :string value)))
+    (bind item (Label:Text "macro"))
+    (bind literal (Label:Literal "literal"))
+    (bind spliced (Spliced:Number 7))
+    (bind result (match item ((Label:Text value) value) (Label:Empty "empty") ((Label:Literal value) value)))
+    (bind data (obj :type "type" :constructors "data"))
+  `;
+  for (const compile of [lykn, compileLykn]) {
+    resetMacros();
+    const direct = compile("(macro return-keyword () \`:string) (return-keyword)");
+    assertEquals(direct, compile(":string"));
+    resetMacros();
+    const output = compile(source);
+    assertEquals(new Function(output + "\nreturn [result, literal.value, spliced.value, data.type, data.constructors];")(),
+      ["macro", "literal", 7, "type", "data"]);
+    assertThrows(() => compile("(macro malformed-type () \`(type Bad First Second)) (malformed-type)"),
+      Error, ":constructors");
+    const quoted = compile("(quote (type Legacy First Second))");
+    assertEquals(quoted.includes("quote(type(Legacy, First, Second))"), true);
+  }
+  resetMacros();
 });

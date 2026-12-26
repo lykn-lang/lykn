@@ -307,6 +307,14 @@ const compileStrategy = {
       array(sym('value'), form),
     );
   },
+  /** Preserve keyword nodes in the macro's returned syntax. */
+  keywordLiteral(form) {
+    return array(
+      sym('object'),
+      array(sym('type'), { type: 'string', value: 'keyword' }),
+      array(sym('value'), { type: 'string', value: form.value }),
+    );
+  },
   /** Concatenate spliced and non-spliced parts via $concat. */
   makeConcat(...args) {
     return array(sym('$concat'), ...args);
@@ -341,6 +349,9 @@ const expandStrategy = {
   numberLiteral(form) {
     return form;
   },
+  keywordLiteral(form) {
+    return form;
+  },
   makeConcat(...args) {
     return array(sym('append'), ...args);
   },
@@ -368,7 +379,8 @@ function walkQuasiquote(form, depth, strategy) {
   }
 
   // Other self-evaluating types pass through unchanged
-  if (form.type === 'string' || form.type === 'keyword') {
+  if (form.type === 'keyword') return strategy.keywordLiteral(form);
+  if (form.type === 'string') {
     return form;
   }
 
@@ -483,6 +495,9 @@ function walkQQElement(element, depth, strategy) {
 
   if (element.type === 'string') {
     return { node: element, isSplice: false, isLiteral: true };
+  }
+  if (element.type === 'keyword') {
+    return { node: strategy.keywordLiteral(element), isSplice: false, isLiteral: true };
   }
 
   // Atom: wrap via strategy

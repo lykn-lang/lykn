@@ -3,8 +3,8 @@ import { macroEnv } from "../../packages/lang/expander-core.js";
 import { readTypeInterfaces } from "../../packages/lang/versioned-type-interfaces.js";
 import { lykn } from "../../packages/lang/mod.js";
 
-const source = "(type Reading (Recorded :object measurement) Missing) " +
-  "(type Partner (Made)) (exports (type Reading) (type Partner))";
+const source = "(type Reading :constructors ((Recorded :object measurement) Missing)) " +
+  "(type Partner :constructors ((Made))) (exports (type Reading) (type Partner))";
 const options = { moduleId: "reading" };
 function assert(value, message = "assertion failed") { if (!value) throw new Error(message); }
 function rejects(f, fragment) {
@@ -65,7 +65,7 @@ Deno.test("private producer builds emit actual mutable and frozen bindings", asy
 });
 
 Deno.test("private field owners are nominal and stay private", async () => {
-  const text = "(type Metadata (Code :number code)) (type Label (Stamped :Metadata metadata)) (exports (type Label))";
+  const text = "(type Metadata :constructors ((Code :number code))) (type Label :constructors ((Stamped :Metadata metadata))) (exports (type Label))";
   const product = createProducerCompiler().build(text, { moduleId: "private", profile: "lykn.adt.v2", owner: "Label" });
   const graph = product.typeInterfaces.modules[0];
   assert(graph.typeDefinitions[0].visibility === "private");
@@ -78,7 +78,7 @@ Deno.test("private field owners are nominal and stay private", async () => {
 });
 
 Deno.test("source spelling survives Unicode and hyphenated names", async () => {
-  const text = "(type Δείγμα (Νέα-τιμή :number μέτρο) Κενό) (exports (type Δείγμα))";
+  const text = "(type Δείγμα :constructors ((Νέα-τιμή :number μέτρο) Κενό)) (exports (type Δείγμα))";
   const product = createProducerCompiler().build(text, { moduleId: "unicode" });
   const definition = product.typeInterfaces.modules[0].typeDefinitions[0];
   assert(definition.ownerRef.declarationId === "Δείγμα");
@@ -113,7 +113,7 @@ Deno.test("unsupported inputs and ambient macros cannot execute during a build",
 
 Deno.test("frozen selection requires an exported non-builtin owner", () => {
   const compiler = createProducerCompiler();
-  const text = "(type Hidden (Secret :number value)) (type Public (Wrap :Hidden item)) (exports (type Public))";
+  const text = "(type Hidden :constructors ((Secret :number value))) (type Public :constructors ((Wrap :Hidden item))) (exports (type Public))";
   rejects(() => compiler.build(text, { moduleId: "p", profile: "lykn.adt.v2", owner: "Hidden" }),
     "explicitly exported");
   rejects(() => compiler.build(text, { moduleId: "p", profile: "lykn.adt.v2", owner: "Absent" }),
@@ -121,23 +121,23 @@ Deno.test("frozen selection requires an exported non-builtin owner", () => {
   rejects(() => compiler.build(text + " (exports (type Public))", { moduleId: "p" }), "unique explicit");
   for (const name of ["void", "any", "number", "string", "boolean", "function", "object",
     "array", "symbol", "bigint", "promise"]) {
-    rejects(() => compiler.build(`(type ${name} Empty) (exports (type ${name}))`, { moduleId: "p" }),
+    rejects(() => compiler.build(`(type ${name} :constructors (Empty)) (exports (type ${name}))`, { moduleId: "p" }),
       "unique direct");
   }
-  assert(compiler.build("(type voiding Empty) (exports (type voiding))",
+  assert(compiler.build("(type voiding :constructors (Empty)) (exports (type voiding))",
     { moduleId: "p", profile: "lykn.adt.v2", owner: "voiding" }).javascript.length > 0);
   assert(compiler.build(text, { moduleId: "p", profile: "lykn.adt.v2", owner: "Public" })
     .typeInterfaces.modules[0].typeDefinitions[0].visibility === "private");
 });
 
-const mixed = `(type (Receipt T) (Issued :T value) Pending)
-(type (Pair L R) (Both :L left :R right))
-(type (Batch T)
+const mixed = `(type (Receipt T) :constructors ((Issued :T value) Pending))
+(type (Pair L R) :constructors ((Both :L left :R right)))
+(type (Batch T) :constructors (
   (Pack (:Pair :string (:Receipt :T)) data :number count)
   (Next (:Batch :T) tail)
   (Hidden (:Tag :T) label)
-  Empty)
-(type (Tag T) (Label :T item))
+  Empty))
+(type (Tag T) :constructors ((Label :T item)))
 (exports (type Receipt) (type Pair) (type Batch))`;
 
 Deno.test("generic producers retain scoped applications and actual nominal guards", async () => {
@@ -193,8 +193,8 @@ Deno.test("generic producer rejects malformed scopes, applications and export ro
 });
 
 Deno.test("monomorphic producers retain applied generic fields", async () => {
-  const text = "(type (Receipt T) (Issued :T value) Pending) " +
-    "(type Invoice (Billed (:Receipt :number) paid)) (exports (type Invoice) (type Receipt))";
+  const text = "(type (Receipt T) :constructors ((Issued :T value) Pending)) " +
+    "(type Invoice :constructors ((Billed (:Receipt :number) paid))) (exports (type Invoice) (type Receipt))";
   const product = createProducerCompiler().build(text, { moduleId: "invoice" });
   const graph = readTypeInterfaces(product.typeInterfaces);
   const field = graph.owner({ moduleId: "invoice", declarationId: "Invoice" }).cases[0].fields[0];
