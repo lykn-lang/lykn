@@ -77,7 +77,8 @@ independent checks and the retrospective with the owning slice.
 ## Sequence and handback
 
 [S01 accepted locally](slice01-declaration-grammar/closing-report.md)
-at `494b1cba` on 2026-12-26. S02 is next. Carry the
+at `494b1cba` on 2026-12-26. [S02 accepted locally](slice02-modules-and-generation/closing-report.md)
+at `2400fa8b`. Pause before S03 to discuss field readability. Carry the
 [reader shorthand question](../../backlog/discoveries.md#d-2612-rlit--reader-shorthand-inside-a-constructor-clause)
 to S04. Keep the separate duplicate-name defect in the discovery register.
 

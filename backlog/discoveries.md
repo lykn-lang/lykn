@@ -2657,6 +2657,13 @@ still requires integration. Value-flow exhaustiveness remains with AE-02.
 
 ## D-2612-QKEY — literal keyword in a quasiquoted object
 
+2026-12-26. [Arc22 S02](../project03-language-evolution/arc22-required-constructors/slice02-modules-and-generation/slice-plan.md)
+preserves keyword nodes during macro compilation at task revision
+`2400fa8b`. The original object witness, syntax argument and a typed
+function header ran on all four routes. The typed header previously
+compiled to free names on native and failed during expansion on Public.
+Verified locally, pending integration.
+
 2026-12-20. [Arc11](../project03-language-evolution/arc11-annotation-and-function-head-diagnostics/arc-plan.md)
 also observes a function-header example on `c2fdff16`. A quasiquoted
 `(func f :args () :returns (:Reading :number) :body 1)` emits ordinary
@@ -3392,3 +3399,16 @@ trial reproduced D-2612-SOME separately. Both remain open.
   in declaration positions during S04. The current grammar applies to
   the forms produced by the reader. Special-casing the name `array`
   would also forbid a genuine constructor and cannot distinguish the inputs.
+
+### D-2612-IBDG — ordinary imported owner inside a generic constructor
+
+- **Where** · native resolved modules, release `ac262de0` and Arc22.
+- **How found** · cdc-review in [S02](../project03-language-evolution/arc22-required-constructors/slice02-modules-and-generation/slice-plan.md).
+  Export ordinary Badge and generic Envelope with a Stamped case
+  carrying a Badge. An imported `(bind :Badge badge (Badge:Named "approved"))`
+  fails the declared-field check when passed to `Envelope:Stamped`.
+  Both checked and stripped compilers reproduce it before and after the
+  syntax change. See the proper-import-baseline probes in the S02 packet.
+- **Guess** · medium for typed library composition. **Kind** · gap.
+- **Status** · open. Investigate evidence for an ordinary imported owner
+  in payload position and require rejection for separate installations.
