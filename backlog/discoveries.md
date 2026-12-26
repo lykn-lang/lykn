@@ -3176,3 +3176,21 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Kind / status** · reproducibility gap, open. Consider source ordering
   within each unused-warning group. Preserve diagnostic text, locations,
   multiplicity and the relative order of errors. No gate was changed.
+
+### D-2612-FXCT — factory construction effects differ across compilers
+
+- **Where** · Project21 Arc01 S03 at 6e5a5513.
+  See the [composition replay](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s03-composition.md).
+- **How found** · In `compose/inputs/returned.lykn`, a second ordinary
+  factory returns the result of a direct call to the proved first factory.
+  Native checked and stripped print 42. Public and browser reject the
+  call as opaque. In `lifetime/inputs/call-once.lykn`, updating an external
+  counter in the factory body prints 42, 5 and 1 on native and encounters
+  the mutable-operation restriction on the other two routes.
+- **Guess** · moderate. Distinguish effects during construction, effects
+  deferred until invocation and mutations that invalidate retained evidence.
+  Moving the counter to a factory argument proves single evaluation on all
+  four routes without requiring general effect analysis.
+- **Kind / status** · open composition boundary. Check the explicit S04
+  composer against both examples before promising wrapper support. Preserve
+  the negative controls for mutable captures and opaque calls.

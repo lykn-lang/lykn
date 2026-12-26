@@ -6,15 +6,18 @@ results, compare against current behavior and require independent reproduction
 of the accepted outcome at close.
 
 The [stored signature review](arc01-reusable-typed-functions/slice02-stored-function-signatures/closing-report.md)
-closes S02 on the task branch at 72d9a31c. FP-02 stays open for returned
-functions. [Book bce682b9](arc01-reusable-typed-functions/artifacts/release-48c6660e.md)
+closes S02 on the task branch at 72d9a31c.
+[Book bce682b9](arc01-reusable-typed-functions/artifacts/release-48c6660e.md)
 includes the lesson. [Release 72d9a31c](arc01-reusable-typed-functions/artifacts/release-72d9a31c.md)
 includes the S02e repair. All six hosted jobs passed before S03 opened.
+The [S03 review](arc01-reusable-typed-functions/slice03-returned-closures/closing-report.md)
+completes FP-02 locally at 6e5a5513 and Book 94d727e. Release integration,
+saved composition and operator review remain open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FP-01 | Callback bodies preserve their values | A one-field object returns its property, two-field objects parse and retain both fields, and the shipped collection fold gives the same complete output on each supported route, including native stripped. Include zero-argument and explicit block controls. | correctness-grade | Arc01, D-2612-AROB | done | [S01](arc01-reusable-typed-functions/slice01-callback-expression-bodies/closing-report.md) · [lead](arc01-reusable-typed-functions/artifacts/s01-integration.md) | f388e149 on the task branch. Integration separate. |
-| FP-02 | Returned and stored functions preserve a fixed signature | Replay precise adder, typed binding with and without generic neighbours, typed factory use, generic capture and stored identity. Require 42 where applicable. Reject bad arguments, incorrect return, unresolved escape and unwanted re-generalization at the correct site. | correctness-grade | Arc01, C1/C2 | open | — | A broad callable guard alone is insufficient. |
+| FP-02 | Returned and stored functions preserve a fixed signature | Replay precise adder, typed binding with and without generic neighbours, typed factory use, generic capture and stored identity. Require 42 where applicable. Reject bad arguments, incorrect return, unresolved escape and unwanted re-generalization at the correct site. | correctness-grade | Arc01, C1/C2 | done | [Stored](arc01-reusable-typed-functions/slice02-stored-function-signatures/closing-report.md) · [Returned](arc01-reusable-typed-functions/artifacts/s03-composition.md) | Direct local factories with stable scalar generic captures. A broad callable guard alone is insufficient. |
 | FP-03 | Reusable composition and partial application are predictable | Build stages once, call twice on distinct inputs. Check 10 vs 8, changed intermediate type, captured cell vs snapshot, shadowing, thrown identity, stage and callback counts. Negative controls for invalid joins, receiver loss and added arguments. Preserve all four thread forms and discard rules. | correctness-grade | Arc01, user questions 1 and 2 | open | — | Decide helper or explicit closure from real source. |
 | FP-04 | Option and Result compose without losing failure context | Compare explicit match, ordinary composition and a specialized candidate. Preserve zero and None. Skip all later calls after a failure. An earlier Err is never relabelled. Preserve cause and domain payload. Test the constructor callback, −1 and 12/10, mismatched E, wrong owner and explicit conversion. | correctness-grade | Arc02, user question 3 | open | — | Distinguish local, generic and imported evidence. |
 | FP-05 | The transducer decision has a reproducible basis | Compare one transformation with an array and a generator, sum and collection, receiving 60 and [20,40]. Compare eager, lazy, loop and reducer order, pulls, stop, completion, throws and independent state. Record the decision and any future owner. | serious | Arc02, user question 4 | open | — | No production transducer commitment. |

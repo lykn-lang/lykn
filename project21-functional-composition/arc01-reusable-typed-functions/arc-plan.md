@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.17"
+version: "1.18"
 planned-release: unassigned
 ---
 
@@ -104,7 +104,7 @@ The [S02e replay](artifacts/s02e-composition.md) at 72d9a31c closes
 RF-02e and RF-02. Duncan authorized a fast-forward, validation, push
 and exact green CI wait for that commit. [All six jobs passed](artifacts/release-72d9a31c.md).
 
-Open RF-03 on the clean `codex/p21-a01-callbacks` worktree at 72d9a31c.
+RF-03 opened on the clean `codex/p21-a01-callbacks` worktree at 72d9a31c.
 Planning remains in `lang/.worktrees/planning` on `planning`. Duncan
 selected Autonomous Mode with OpenAI Sol 6.1 High CDC directing and
 independently reviewing OpenAI Luna 6 High CC. The lead owns design
@@ -113,6 +113,16 @@ the 120 KiB hard cap, five substantive correction limit and original
 operator review gates. The endpoint is S03 returned closures, with
 local commits only. The next release, S04 and arc acceptance remain
 separate. Use the named Book task worktree if affected.
+
+[S03](slice03-returned-closures/closing-report.md) and its
+[composition check](artifacts/s03-composition.md) close RF-03 on the task
+branches at compiler 6e5a5513 and Book 94d727e. Reconcile both with
+the remote tips before release integration. S04 is next after that
+checkpoint. Test a reusable left-to-right composer against an explicit
+closure. Begin with construction versus invocation and the
+[factory effects](../../backlog/discoveries.md#d-2612-fxct--factory-construction-effects-differ-across-compilers)
+that remain outside the direct factory proof. Keep the readability and
+composition decisions open.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
@@ -200,6 +210,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-26 v1.18 — Verify S03 returned closures and record the construction-effect boundary.
 - 2026-12-25 v1.17 — Record S02e release and authorize S03 on the same branch.
 - 2026-12-25 v1.16 — Close S02e and parent S02 on the task branch.
 - 2026-12-25 v1.15 — Record both LS-06 deliveries and open S02e.

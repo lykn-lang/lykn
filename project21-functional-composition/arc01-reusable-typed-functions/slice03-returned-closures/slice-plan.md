@@ -2,8 +2,8 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice03-returned-closures
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # S03 — retain a proved returned closure signature
@@ -11,15 +11,21 @@ version: "1.0"
 [Arc v1.17](../arc-plan.md) · [RF-03](../ledger.md) · [Acceptance](ledger.md) ·
 [Assignment](cc-prompt.md) · [Finite offset contract](../artifacts/offsets-and-scope.md)
 
+Closed at language `6e5a551336a356f23af1d52fc05c6b9244021138` and Book
+`94d727e6f87ad82788c684ef71e85337cf682655`; all six rows are independently
+accepted. See [verification](cdc-verification.md), [close](closing-report.md)
+and [retrospective](cdc-retrospective.md). Source/build ownership was returned
+to lead; no next slice or release operation is opened by this close.
+
 ## Authority and entry state
 
 Duncan authorized S03 after release/0.6.x at
 `72d9a31c11f9f20fe49f2b92927ad72bfa254110` passed all six hosted jobs in run
 51879535610. The [release receipt](../artifacts/release-72d9a31c.md) is the entry
-gate. Source is the clean `codex/p21-a01-callbacks` worktree
+gate. Initial source was the clean `codex/p21-a01-callbacks` worktree
 `lang/.worktrees/p21-a01-callbacks`; planning is `lang/.worktrees/planning` on
 `planning`. Book changes use only `.worktrees/p21-a01-book` on
-`codex/p21-a01-book` at clean bce682b9, relative to the Lykn workspace root.
+`codex/p21-a01-book`, initially clean bce682b9, relative to the Lykn workspace root.
 
 Autonomous Mode assignments remain explicit: OpenAI Sol 6.1 High CDC owns this
 slice's design/prompt, direction, independent verification, disposition and
@@ -202,13 +208,20 @@ retrospective are written when evidence exists.
 
 | Date | Prompt | Predecessor | Purpose | Status |
 | --- | --- | --- | --- | --- |
-| 2026-12-26 | `cc-prompt.md` | none | Initial S03 returned closure implementation and teaching | active |
+| 2026-12-26 | `cc-prompt.md` | none | Initial S03 returned closure implementation and teaching | delivered; accepted with follow-ups |
+| 2026-12-26 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Lead debug01 evidence supplement during initial implementation: local/result/skipped/construction obligations | delivered; carried into final review |
+| 2026-12-26 | `cc-prompt-iteration02.md` | `cc-prompt-iteration01.md` | Substantive correction 1: independently reproduced unrelated callback diagnostic and applied-ADT policy enrollment in preview2 | accepted at 6e5a5513/94d727e6 |
 
-Current substantive correction count: **0**. Current assignment: `cc-prompt.md`.
+Final substantive correction count: **1**. Accepted assignment:
+`cc-prompt-iteration02.md`, carrying forward the initial prompt and iteration01.
+The initial debug01 evidence supplement predates a returned candidate/freeze;
+initial focused green did not establish the remaining rows. Preview2's actual
+unrelated admission/diagnostic regressions are counted substantively even before
+freeze, rather than hidden as an unbounded initial repair loop.
 Preserve issued prompts; follow-ups use the next numbered sibling prompt.
 Escalate before a sixth substantive correction rather than silently renewing.
 
-## Author readiness
+## Author readiness at issue — retained
 
 CDC inspected live clean source/Book identities, arc v1.17, inventory and finite
 contract, native callable collection/return/lambda/invocation/flow paths, JS
@@ -223,5 +236,10 @@ headroom; the CC must recover any truncation before dependent edits.
 
 ## Version history
 
+- 2026-12-26 v1.1 — Close six rows at the committed language/Book pair after
+  independent final replay, one preserved substantive correction and all lead
+  full/citation/size/historical/Book gates. Retain late intake/overwritten-output
+  limitations, all boundary dispositions and D-2612-FXCT for lead arc follow-up.
+  The next release, S04 and Operator arc acceptance remain separate.
 - 2026-12-26 v1.0 — Open S03 after exact green release CI; preserve finite
   arithmetic and rigid/fixed-instance contracts, lead gate ownership and S02e.
