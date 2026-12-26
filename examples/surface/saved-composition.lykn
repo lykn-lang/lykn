@@ -80,8 +80,8 @@
 (bind live (fn (:number n) (+ n (express rate))))
 (bind frozen (fn (:number n) (+ n snapshot)))
 (reset! rate 5)
-(let (snapshot 100)
-  (consl:log "live, snapshot, shadow:" (live 3) (frozen 3) snapshot)) ;; 8 5 100
+(let (comparison 100)
+  (consl:log "live, snapshot, comparison:" (live 3) (frozen 3) comparison)) ;; 8 5 100
 
 ;; Host methods need their receiver. A wrapper calls it on the original value.
 (bind word "hello")
