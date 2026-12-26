@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc22-required-constructors
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: "0.6.0"
 ---
 
@@ -76,10 +76,15 @@ independent checks and the retrospective with the owning slice.
 
 ## Sequence and handback
 
-[Arc21 S01](../arc21-lexical-composition/slice01-stable-callback-forwarding/closing-report.md)
-is verified privately at `ac262de0`. Integrate that independent checkpoint
-first when authorised. Refresh the source baseline before starting S01.
-This plan authorises no integration, publication or release.
+[Arc21 S01](../arc21-lexical-composition/release-ac262de0.md) landed at
+`ac262de0` with green CI. On 2026-12-26 Duncan authorised Arc22 **S01
+only** in Autonomous Mode after that gate. The lead owns design, scope,
+Git and integrated checks. OpenAI Sol 6.1 High CDC directs OpenAI Luna 6
+High CC and independently verifies each candidate. Record the review and
+retrospective in S01. Keep the five-pass correction limit. Use
+`lang/.worktrees/p03-a22-constructors` on `codex/p03-a22-constructors`
+from the refreshed release and `lang/.worktrees/planning` for records.
+Stop after local S01 disposition. No Arc22 promotion, push or publication.
 
 After all six checks pass, resume [Arc21 LC-02](../arc21-lexical-composition/ledger.md)
 and [Project21 GC-02](../../project21-functional-composition/arc02-generalised-composition/ledger.md)

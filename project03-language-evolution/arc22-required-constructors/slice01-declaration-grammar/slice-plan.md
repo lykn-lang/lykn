@@ -2,7 +2,8 @@
 
 [Arc](../arc-plan.md) · [Checks](ledger.md) · [Starting points](../artifacts/impact.md)
 
-Planned. No implementation or release work has started under this slice.
+Opened 2026-12-26 at `ac262de0` after the [release gate](../../arc21-lexical-composition/release-ac262de0.md).
+See [assignment](cc-prompt.md) and the arc for roles and endpoint.
 
 1. Pin the refreshed compiler revision. Trace direct, exported, generic
    and expanded declarations from read forms to checks and emission.

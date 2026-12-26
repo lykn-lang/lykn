@@ -3,7 +3,8 @@
 [Plan](arc-plan.md)
 
 LC-02 awaits [required constructor lists](../arc22-required-constructors/ledger.md).
-The LC-01 result remains scoped to its original revision.
+The LC-01 revision [landed on release/0.6.x](release-ac262de0.md)
+with six green hosted jobs. LC-02 through LC-04 remain open.
 
 | ID | Requirement | Evidence |
 | --- | --- | --- |
