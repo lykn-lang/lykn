@@ -1,5 +1,8 @@
 # S01 · Declaration grammar
 
+[Completed locally](closing-report.md) at `494b1cba` on 2026-12-26.
+All five [checks](ledger.md) passed after one test-only correction.
+
 [Arc](../arc-plan.md) · [Checks](ledger.md) · [Starting points](../artifacts/impact.md)
 
 Opened 2026-12-26 at `ac262de0` after the [release gate](../../arc21-lexical-composition/release-ac262de0.md).
@@ -28,3 +31,12 @@ keyword or value when present. Preserve specific existing errors for
 bad type parameters, duplicate names and invalid field declarations.
 Bound negative tests to complete S-expressions so they test declaration
 validation directly.
+
+## Correction 01 · 2026-12-26
+
+The first staged candidate passed the selected declaration tests.
+The full classifier and binding filters exposed one positional fixture
+among 313 tests. It failed before checking the intended `:void`
+diagnostic. [Correction 01](cc-prompt-iteration01.md) updates only that
+fixture and makes the JS diagnostic and role assertions specific. Keep
+the first result and the corrected run. No compiler change was requested.

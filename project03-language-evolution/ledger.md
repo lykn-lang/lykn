@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-26. [LC-01 landed](arc21-lexical-composition/release-ac262de0.md)
+with six green jobs. [Arc22 S01](arc22-required-constructors/slice01-declaration-grammar/closing-report.md)
+closed DG-01 through DG-05 and RC-01 and RC-02 locally at `494b1cba`.
+RC-03 through RC-06 remain open. No promotion of the syntax change.
+
 2026-12-26. [Arc22](arc22-required-constructors/ledger.md) tracks the
 required constructor clause. RC-01 through RC-06 are open. The decision
 excludes compatibility and migration work. LC-01 remains verified

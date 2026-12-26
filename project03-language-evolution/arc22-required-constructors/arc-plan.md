@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc22-required-constructors
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: "0.6.0"
 ---
 
@@ -75,6 +75,11 @@ Use the project's Autonomous Mode review roles and keep failed attempts,
 independent checks and the retrospective with the owning slice.
 
 ## Sequence and handback
+
+[S01 accepted locally](slice01-declaration-grammar/closing-report.md)
+at `494b1cba` on 2026-12-26. S02 is next. Carry the
+[reader shorthand question](../../backlog/discoveries.md#d-2612-rlit--reader-shorthand-inside-a-constructor-clause)
+to S04. Keep the separate duplicate-name defect in the discovery register.
 
 [Arc21 S01](../arc21-lexical-composition/release-ac262de0.md) landed at
 `ac262de0` with green CI. On 2026-12-26 Duncan authorised Arc22 **S01

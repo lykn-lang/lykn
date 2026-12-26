@@ -3307,7 +3307,8 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · high for checked closures. **Kind** · parity gap.
 - **Status** · routed to [Project03](../project03-language-evolution/artifacts/composition-evidence.md).
 - **Disposition** · [Verified on task ac262de0](../project03-language-evolution/arc21-lexical-composition/slice01-stable-callback-forwarding/closing-report.md).
-  Release integration remains separate.
+- **Status on 2026-12-26** · CLOSED. [Release integration](../project03-language-evolution/arc21-lexical-composition/release-ac262de0.md)
+  reproduced the accepted comparison and passed all six hosted jobs.
 
 ### D-2612-KMCB — generic callback with a nested signature differs by backend
 
@@ -3362,3 +3363,32 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · high for editor feedback. **Kind** · bug.
 - **Status** · open. Handle at the top-level reader boundary. Preserve
   valid lists, strings and comments. Require a bounded regression.
+
+### D-2612-MDUP — duplicate names escape ordinary ADT validation
+
+- **Where** · Lykn `release/0.6.x` at `ac262de0`, Public declaration
+  emission in `packages/lang/classifier.js`.
+- **How found** · cdc-review during [Arc22 S01](../project03-language-evolution/arc22-required-constructors/slice01-declaration-grammar/slice-plan.md).
+  On that release, `(type Flag (Case :number field :number field))`
+  emits duplicate parameters. `(type Flag A A)` emits duplicate constants.
+  Both compile, then Deno rejects the emitted modules with syntax errors.
+  These cases predate the required constructor list.
+- **Guess** · high for author feedback and emitted program validity. **Kind** · bug.
+- **Status** · open. Reject duplicates at their source names. Compare
+  native, Public and browser, bare and qualified use, and generic owners.
+  Keep equal names on distinct owners valid.
+
+### D-2612-RLIT — reader shorthand inside a constructor clause
+
+- **Where** · [Arc22 S01](../project03-language-evolution/arc22-required-constructors/slice01-declaration-grammar/slice-plan.md)
+  on `codex/p03-a22-constructors`, native reader `parser.rs` and
+  Public `packages/lang/reader.js` at the `ac262de0` starting point.
+- **How found** · cdc-review. Both readers turn `#a(Case)` into
+  `(array Case)`. S01 therefore sees two names inside the clause.
+  Even `#a()` becomes a nonempty list containing `array`. All four
+  compiler profiles agree with the equivalent explicit lists.
+- **Guess** · medium for source clarity. **Kind** · trap.
+- **Status** · held-for-design. Review the treatment of literal shorthand
+  in declaration positions during S04. The current grammar applies to
+  the forms produced by the reader. Special-casing the name `array`
+  would also forbid a genuine constructor and cannot distinguish the inputs.
