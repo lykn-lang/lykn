@@ -3682,9 +3682,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   const valueFacts = new Map();
   const lostValueNames = new Set();
   let checkingCallback = 0;
+  let checkingStoredUses = 0;
+  let checkedGuardCalls = null;
   const finiteNumberBindings = new WeakMap();
   function clearValueFacts() {
-    if (checkingCallback) return;
+    if (checkingCallback || checkingStoredUses) return;
     for (const [name, fact] of valueFacts) {
       if (fact?.owner && Array.isArray(fact.args)) lostValueNames.add(name);
     }
@@ -4196,6 +4198,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const localCallable = head && env.get(head);
     if (Array.isArray(localCallable?.inputs) && headNode.binding !== "ref") {
+      checkedGuardCalls?.add(node);
       const args = node.values.slice(1);
       if (args.length !== localCallable.inputs.length) parametricError("application", `callback '${head}' has wrong arity`);
       for (let index = 0; index < args.length; index++) {
@@ -4230,6 +4233,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     }
     const instance = head && (env.get(head)?.callable ?? (!env.has(head) && instanceFunctions.get(head)));
     if (instance && headNode.binding !== "ref") {
+      checkedGuardCalls?.add(node);
       return instantiateCall(instance, node.values.slice(1), expected, env);
     }
     const generic = head && !env.has(head) && !shadowedNames.has(head) && genericFunctions.get(head);
@@ -4280,7 +4284,11 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         invalidateAfterArgument(condition, env, null, true);
       }
       if (!rigidFunction && !checkingCallback && isSymbol(condition) && ["true", "false"].includes(condition.value)) {
-        return inferExpression(node.values[condition.value === "true" ? 2 : 3], expected, env, allowPartial, callbackPosition);
+        const selected = condition.value === "true" ? 2 : 3;
+        const incoming = copyFactEnv(env);
+        const result = inferExpression(node.values[selected], expected, env, allowPartial, callbackPosition);
+        checkStoredUses(node.values[selected === 2 ? 3 : 2], incoming);
+        return result;
       }
       const captured = expected?.owner && guardedReconstructionPayload(node, expected);
       let trueEnv = env;
@@ -4714,7 +4722,21 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       armPayloadNames.set(armEnv, payloadNames);
       const bodyStart = guarded ? 3 : 1;
       if (guarded) {
-        inferExpression(clause.values[2], null, armEnv, true);
+        const guard = clause.values[2];
+        const incomingGuard = copyFactEnv(armEnv);
+        const previousGuardCalls = checkedGuardCalls;
+        checkedGuardCalls = new Set();
+        try {
+          inferExpression(guard, null, armEnv, true);
+          checkingStoredUses++;
+          try {
+            checkStoredUses(guard, incomingGuard);
+          } finally {
+            checkingStoredUses--;
+          }
+        } finally {
+          checkedGuardCalls = previousGuardCalls;
+        }
         invalidateAfterArgument(clause.values[2], armEnv, fallthroughEnv, true);
         subject = fallthroughEnv.get(subjectKey) ?? null;
       }
@@ -4943,6 +4965,12 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const head = node.values[0];
     if (head?.type === "atom" && (head.value === "quote" || head.value === "quasiquote")) return false;
     if (head?.type === "atom" && head.binding !== "ref" && !env?.has(head.value) &&
+        !shadowedNames.has(head.value) && ["if", "?"].includes(head.value) &&
+        isSymbol(node.values[1]) && ["true", "false"].includes(node.values[1].value)) {
+      return hasOpaqueCall(node.values[node.values[1].value === "true" ? 2 : 3],
+        safeFrozenTargets, trackedWrites, env);
+    }
+    if (head?.type === "atom" && head.binding !== "ref" && !env?.has(head.value) &&
         !shadowedNames.has(head.value) && genericFunctions.get(head.value)?.pure) {
       return node.values.slice(1).some((child) => hasOpaqueCall(child, safeFrozenTargets, trackedWrites, env));
     }
@@ -5007,7 +5035,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
 
   function factEnvironments(env, extraEnv) {
     return new Set([env, ...(Array.isArray(extraEnv) ? extraEnv : [extraEnv]),
-      ...(checkingCallback ? [] : [valueFacts])]);
+      ...(checkingCallback || checkingStoredUses ? [] : [valueFacts])]);
   }
 
   function invalidateAfterArgument(node, env = valueFacts, extraEnv = null, preservePayloads = false) {
@@ -5314,6 +5342,138 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (fact?.callable || Array.isArray(fact?.inputs)) return fact;
     const callable = !env.has(node.value) && instanceFunctions.get(node.value);
     return callable ? { callable } : null;
+  }
+
+  // Check only resolved exact slots in an unselected expression. This walk
+  // keeps its own lexical facts and never installs module declarations or
+  // applies effects to the live environment.
+  function checkStoredUses(node, env) {
+    const literal = primitiveFact(node);
+    if (literal) return literal;
+    if (node?.type === "atom") return env.get(node.value) ?? null;
+    if (node?.type !== "list" || !node.values.length) return null;
+    const head = node.values[0];
+    const name = head?.type === "atom" ? head.value : null;
+    const form = head?.binding !== "ref" && !env.has(name) && !shadowedNames.has(name);
+    if (form && ["quote", "quasiquote", "syntax-quote"].includes(name)) return null;
+    const bind = (binding, local) => {
+      const fact = binding.exact ? null : checkStoredUses(binding.valueNode, local);
+      const alias = localStoredAlias(binding.valueNode, local);
+      if (binding.exact) {
+        checkingStoredUses++;
+        try {
+          checkExactFunction(binding.valueNode, binding.exact, copyFactEnv(local));
+        } finally {
+          checkingStoredUses--;
+        }
+      }
+      const value = binding.exact ?? (["any", "function"].includes(binding.typeKw?.value)
+        ? null : alias ?? fact);
+      for (const site of bindingNamesInPattern(binding.nameNode)) {
+        local.set(site.name, binding.nameNode?.type === "atom" ? value : null);
+      }
+    };
+    if (form && name === "let" && node.values[1]?.type === "list") {
+      const local = copyFactEnv(env);
+      for (const binding of classifyLocalBindings("let", node.values[1].values)) bind(binding, local);
+      let result = null;
+      for (const body of node.values.slice(2)) result = checkStoredUses(body, local);
+      return result;
+    }
+    if (form && name === "do") {
+      const local = copyFactEnv(env);
+      let result = null;
+      for (const child of node.values.slice(1)) {
+        if (isLocalBind(child, local)) {
+          for (const binding of classifyLocalBindings("bind", child.values.slice(1))) bind(binding, local);
+          result = null;
+        } else result = checkStoredUses(child, local);
+      }
+      return result;
+    }
+    if (form && name === "match") {
+      checkingStoredUses++;
+      try {
+        const previousCalls = checkedGuardCalls;
+        checkedGuardCalls = new Set();
+        let subject = null;
+        try {
+          const scratch = copyFactEnv(env);
+          try {
+            subject = inferExpression(node.values[1], null, scratch, true) ??
+              inferMonomorphicSubject(node.values[1], scratch);
+          } catch (failure) {
+            if (!(failure instanceof Error) || !failure.message.startsWith("parametric type ")) throw failure;
+            // The use walk owns diagnostics. Failed speculative proof
+            // cannot supply a payload fact or suppress a later check.
+            checkedGuardCalls.clear();
+          }
+          checkStoredUses(node.values[1], copyFactEnv(env));
+        } finally {
+          checkedGuardCalls = previousCalls;
+        }
+        const fallthrough = copyFactEnv(env);
+        for (const clause of node.values.slice(2)) {
+          if (clause?.type !== "list" || clause.values.length < 2) continue;
+          const arm = copyFactEnv(fallthrough);
+          const payloadNames = new Set();
+          const pattern = clause.values[0];
+          const owner = ownerOfFact(subject);
+          const patternOwner = matchPatternInfo(pattern)?.owner;
+          if (owner && (!patternOwner || patternOwner === owner)) {
+            bindMatchPattern(pattern, subject, arm, payloadNames);
+          } else {
+            bindUnprovedPattern(pattern, arm);
+          }
+          armPayloadNames.set(arm, payloadNames);
+          const guarded = clause.values[1]?.type === "keyword" && clause.values[1].value === "when";
+          if (guarded) {
+            checkStoredUses(clause.values[2], arm);
+            invalidateAfterArgument(clause.values[2], arm, fallthrough, true);
+          }
+          for (const body of clause.values.slice(guarded ? 3 : 1)) {
+            checkStoredUses(body, arm);
+            invalidateAfterArgument(body, arm, null, true);
+          }
+        }
+        return null;
+      } finally {
+        checkingStoredUses--;
+      }
+    }
+    if (form && name === "bind") {
+      for (const binding of classifyLocalBindings("bind", node.values.slice(1))) bind(binding, env);
+      return null;
+    }
+    const local = env.get(name);
+    const fixed = head?.binding !== "ref" && !env.has(name) ? instanceFunctions.get(name) : null;
+    if (form && ["fn", "lambda"].includes(name) && node.values[1]?.type === "list") {
+      const local = copyFactEnv(env);
+      const params = node.values[1].values;
+      for (let index = 0; index < params.length; index++) {
+        const type = params[index];
+        let fact = null;
+        if (type?.type === "keyword") {
+          fact = builtinFacts.has(type.value) ? type.value : null;
+          index++;
+        }
+        for (const site of bindingNamesInPattern(params[index])) local.set(site.name, fact);
+      }
+      for (const body of node.values.slice(2)) checkStoredUses(body, local);
+      return null;
+    }
+    const signature = head?.binding !== "ref" && (Array.isArray(local?.inputs) ? local : local?.callable);
+    if (Array.isArray(signature?.inputs) || signature?.params || fixed) {
+      if (checkedGuardCalls?.has(node)) return null;
+      checkingStoredUses++;
+      try {
+        return inferExpression(node, null, copyFactEnv(env), true);
+      } finally {
+        checkingStoredUses--;
+      }
+    }
+    for (const child of node.values.slice(1)) checkStoredUses(child, copyFactEnv(env));
+    return null;
   }
 
   function checkValueTree(node, env = valueFacts, returnType = null, tail = false) {

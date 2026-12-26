@@ -4,6 +4,113 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 
 const identity = "(func (identity A) :args (:A value) :returns :A :body value)";
 
+Deno.test("stored call admission includes unselected initializer paths", () => {
+  const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+  for (const compile of [lykn, compileLykn]) {
+    for (const initializer of [
+      '(? true 42 (step "tea"))',
+      '(? false 42 (step "tea"))',
+      '(? true 42 (do (step)))',
+    ]) {
+      for (const annotation of ["", ":number "]) {
+        assertThrows(() => compile(`${slot} (bind ${annotation}answer ${initializer}) answer`),
+          Error, initializer.includes("(step)") ? "expects 1 argument" : "incompatible",
+          `${annotation}${initializer}`);
+      }
+    }
+    assertEquals((0, eval)(compile(`${slot}
+      (bind answer (? true 42 (let (step (fn (:string x) x)) (step "tea"))))
+      answer`)), 42);
+  }
+});
+
+Deno.test("stored call admission follows lexical scope and selected effects", () => {
+  const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+  for (const compile of [lykn, compileLykn]) {
+    for (const neighbor of ["", identity]) {
+      const prefix = `${neighbor} ${slot}`;
+      for (const body of [
+        '(bind again step) (bind answer (? true 42 (again "tea"))) answer',
+        '(bind x "tea") (? true 42 (step x))',
+        '(? true (let (step (fn (:string x) x)) (step "tea")) (step "tea"))',
+        '(bind pick (= 1 1)) (bind answer (? pick (step 40) (step "tea"))) answer',
+      ]) {
+        assertThrows(() => compile(`${prefix} ${body}`), Error, "incompatible");
+      }
+      for (const body of [
+        '(bind again step) (again 40)',
+        '(let (step (fn (:string x) x)) (step "tea")) (step 40)',
+        '(do (bind step (fn (:string x) x)) (step "tea")) (step 40)',
+        '(bind answer (? true 42 (let (step (fn (:string x) x)) (step "tea")))) answer',
+        '(bind answer (? true 42 (quote (step "tea")))) answer',
+      ]) {
+        assertEquals((0, eval)(compile(`${prefix} ${body}`)), 42);
+      }
+      assertEquals((0, eval)(compile(`${prefix}
+        (bind box (obj :n 0))
+        (bind answer (? true (step 40) (do (set! box:n 1) (step 0))))
+        (array answer box:n)`)), [42, 0]);
+      assertEquals((0, eval)(compile(`${prefix}
+        (bind box (obj :n 0))
+        (bind answer (? false (step 40) (do (set! box:n (+ 1 box:n)) (step 0))))
+        (array answer box:n)`)), [2, 1]);
+      for (const pick of ["0", "1"]) {
+        assertEquals((0, eval)(compile(`${prefix}
+          (bind box (obj :n 0))
+          (bind answer (? (= box:n ${pick})
+            (do (set! box:n 7) (step 40)) (do (set! box:n 8) (step 0))))
+          (array answer box:n)`)), pick === "0" ? [42, 7] : [2, 8]);
+      }
+    }
+  }
+});
+
+Deno.test("stored use checks leave unrelated admission and skipped state unchanged", () => {
+  const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+  for (const compile of [lykn, compileLykn]) {
+    for (const prefix of ["", slot]) {
+      for (const declaration of [identity, "(type (Box T) (Pack :T value))"]) {
+        const value = declaration === identity ? "id" : "Box";
+        const source = declaration === identity
+          ? declaration.replace("identity", "id") : declaration;
+        assertEquals((0, eval)(compile(`${source} ${prefix}
+          (bind n (? true 42 ${value})) n`)), 42);
+      }
+    }
+    assertEquals((0, eval)(compile(`${slot} (bind x 40)
+      (bind box (obj :n 0))
+      (bind answer (? true 42 (do (set! box:n 1) (step x))))
+      (array answer (step x) box:n)`)), [42, 42, 0]);
+    assertThrows(() => compile(`${slot} (console:log (? false (step "tea") (step)))`),
+      Error, "incompatible");
+    assertEquals((0, eval)(compile(`${slot} (bind n (? true 42 (quote (step "tea")))) n`)), 42);
+    compile(`${slot} (quote (step "tea")) (console:log 42)`);
+  }
+});
+
+Deno.test("exact arguments retain normal inference and parameter shadows", () => {
+  const generic = "(func (id T) :args (:T x) :returns :T :body x)";
+  const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+  for (const compile of [lykn, compileLykn]) {
+    for (const condition of ["true", "false"]) {
+      const choose = (value) => condition === "true"
+        ? `(? true ${value} 42)` : `(? false 42 ${value})`;
+      for (const argument of ["(id 40)", "(? true 40 1)", "(let (x 40) x)"]) {
+        assertEquals((0, eval)(compile(`${generic} ${slot} ${choose(`(step ${argument})`)}`)), 42);
+      }
+      assertEquals((0, eval)(compile(`${generic} ${slot}
+        (bind answer (? ${condition} 42 (do
+          (bind echo (fn (:function step) (step "tea"))) 42))) answer`)), 42);
+      const invalid = (value) => condition === "true"
+        ? `(? true ${value} 42)` : `(? false 42 ${value})`;
+      assertThrows(() => compile(`${generic} ${slot}
+        ${invalid("(step (+ 39 1))")}`), Error, "has no proved type");
+      assertThrows(() => compile(`${generic} ${slot}
+        ${invalid('(step (id "tea"))')}`), Error, "conflicting evidence");
+    }
+  }
+});
+
 Deno.test("ordinary returns compare only proved stored slot results", () => {
   const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
   for (const compile of [lykn, compileLykn]) {
@@ -325,6 +432,86 @@ Deno.test("conflicting call evidence identifies both types and their origins", (
   for (const compile of [lykn, compileLykn]) {
     for (const [source, message] of cases) {
       assertEquals(assertThrows(() => compile(source), Error).message, message);
+    }
+  }
+});
+
+Deno.test("stored calls use match payloads and clause-local shadows", () => {
+  const prefix = `
+    (type (Parcel T) (Wrap :T item))
+    (bind (:Parcel :string) packet (Parcel:Wrap "tea"))
+    (bind :number offset 2)
+    (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const condition of ["true", "false"]) {
+      for (const arm of [
+        "((Parcel:Wrap offset) (step offset))",
+        "((Parcel:Wrap offset) :when (= (step offset) 2) 42) (_ 42)",
+        "((Parcel:Wrap offset) :when (not (= (step offset) 2)) 42) (_ 42)",
+        "((Parcel:Wrap offset) :when (do (= (step offset) 2)) 42) (_ 42)",
+        "((Parcel:Wrap offset) :when (? true (= (step offset) 2) false) 42) (_ 42)",
+        "((Parcel:Wrap offset) (let (saved step) (saved offset)))",
+      ]) {
+        const source = `${prefix} (bind answer (? ${condition} 42 (match packet ${arm}))) answer`;
+        assertThrows(() => compile(source), Error, "incompatible type");
+      }
+      for (const [arm, wanted] of [
+        ['((Parcel:Wrap step) (? true 42 (step "tea")))', 42],
+        ["((Parcel:Wrap offset) (let (offset 40) (step offset)))", 42],
+        ["((Parcel:Wrap other) (step offset))", condition === "true" ? 42 : 4],
+        ["((Parcel:Wrap offset) :when false 42) (_ (step offset))", condition === "true" ? 42 : 4],
+        ["((Parcel:Wrap other) :when (not (= (step offset) 2)) 42) (_ 42)", 42],
+      ]) {
+        const source = `${prefix} (bind answer (? ${condition} 42 (match packet ${arm}))) answer`;
+        assertEquals((0, eval)(compile(source)), wanted);
+      }
+      const numeric = `
+        (type (Parcel T) (Wrap :T item))
+        (bind (:Parcel :number) packet (Parcel:Wrap 40))
+        (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))
+        (bind answer (? ${condition} 42 (match packet ((Parcel:Wrap value) (step value)))))
+        answer`;
+      assertEquals((0, eval)(compile(numeric)), 42);
+    }
+  }
+});
+
+Deno.test("match payload cannot supply finite numeric capture proof", () => {
+  const closure = "(bind (:function (:number) :number) plus (fn (:number n) (+ n offset)))";
+  for (const compile of [lykn, compileLykn]) {
+    for (const [type, value] of [[":number", "40"], [":string", '"tea"']]) {
+      const source = `
+        (type (Parcel T) (Wrap :T item)) (bind offset 2)
+        (bind (:Parcel ${type}) packet (Parcel:Wrap ${value}))
+        (match packet ((Parcel:Wrap offset) (do ${closure} (plus 40))))`;
+      assertThrows(() => compile(source), Error);
+    }
+    for (const arm of [
+      `((Parcel:Wrap other) (do ${closure} (plus 40)))`,
+      `((Parcel:Wrap offset) (do (bind offset 2) ${closure} (plus 40)))`,
+    ]) {
+      const source = `
+        (type (Parcel T) (Wrap :T item)) (bind offset 2)
+        (bind (:Parcel :number) packet (Parcel:Wrap 40))
+        (bind result (match packet ${arm})) result`;
+      assertEquals((0, eval)(compile(source)), 42);
+    }
+  }
+});
+
+Deno.test("inline match subjects retain checked payload evidence", () => {
+  const prefix = `(type (Parcel T) (Wrap :T item))
+    (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const prelude of ["", "(bind (:Parcel :number) packet (Parcel:Wrap 40)) (bind :number offset 2)"]) {
+      for (const condition of ["true", "false"]) {
+        const source = `${prefix} ${prelude}
+          (bind answer (? ${condition} 42 (match (Parcel:Wrap 40) ((Parcel:Wrap value) (step value)))))
+          answer`;
+        assertEquals((0, eval)(compile(source)), 42);
+        const wrong = source.replace("(Parcel:Wrap 40) ((Parcel:Wrap value)", '(Parcel:Wrap "tea") ((Parcel:Wrap value)');
+        assertThrows(() => compile(wrong), Error);
+      }
     }
   }
 });

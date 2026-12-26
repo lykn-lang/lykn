@@ -76,6 +76,7 @@ pub(super) fn check(
         runtime_assertion_matches: Vec::new(),
         checking_callable: false,
         checking_stored_host_operands: false,
+        checking_stored_uses_only: false,
         signatures: std::collections::HashMap::new(),
         generic_functions: std::collections::HashMap::new(),
         function_slots: std::collections::HashMap::new(),
@@ -157,6 +158,41 @@ pub(super) fn check(
                 checker.checking_stored_host_operands = false;
                 checker.clear_invalidated_facts_after(&expression);
             }
+            SurfaceForm::KernelPassthrough { raw, .. } => {
+                checker.check_stored_function_uses(Some(raw));
+                if checker.has_opaque_call(raw) {
+                    checker.clear_invalidated_facts_after(raw);
+                }
+            }
+            SurfaceForm::Do { body, span } => {
+                let mut values = vec![SExpr::atom("do", *span)];
+                values.extend(body.iter().cloned());
+                let expression = SExpr::List {
+                    values,
+                    span: *span,
+                };
+                checker.check_stored_function_uses(Some(&expression));
+                if checker.has_opaque_call(&expression) {
+                    checker.clear_invalidated_facts_after(&expression);
+                }
+            }
+            SurfaceForm::And { args, span } | SurfaceForm::Or { args, span } => {
+                let head = if matches!(form, SurfaceForm::And { .. }) {
+                    "and"
+                } else {
+                    "or"
+                };
+                let mut values = vec![SExpr::atom(head, *span)];
+                values.extend(args.iter().cloned());
+                let expression = SExpr::List {
+                    values,
+                    span: *span,
+                };
+                checker.check_stored_function_uses(Some(&expression));
+                if checker.has_opaque_call(&expression) {
+                    checker.clear_invalidated_facts_after(&expression);
+                }
+            }
             SurfaceForm::Match {
                 target,
                 clauses,
@@ -215,6 +251,7 @@ struct Checker<'a> {
     runtime_assertion_matches: Vec<Span>,
     checking_callable: bool,
     checking_stored_host_operands: bool,
+    checking_stored_uses_only: bool,
     signatures: std::collections::HashMap<String, CallableSignature>,
     generic_functions: std::collections::HashMap<String, Vec<String>>,
     function_slots: std::collections::HashMap<String, TypeTerm>,
@@ -1562,10 +1599,11 @@ impl Checker<'_> {
             if exact
                 || alias
                 || matches!(value, SExpr::Number { .. })
-                || checker.contains_imported_call(value)
-                || annotation.is_some_and(|ann| {
-                    ann.application.is_some() && checker.mentions_imported_call(value)
-                })
+                || (!checker.checking_stored_uses_only
+                    && (checker.contains_imported_call(value)
+                        || annotation.is_some_and(|ann| {
+                            ann.application.is_some() && checker.mentions_imported_call(value)
+                        })))
             {
                 // A local binding must not enter the module-level function catalog.
                 let checking = checker.checking_callable;
@@ -1746,6 +1784,83 @@ impl Checker<'_> {
                     target,
                     clauses,
                     span,
+                }) if checker.checking_stored_uses_only => {
+                    // Infer only the subject on scratch flow. The use walk
+                    // below owns its diagnostics and the live evaluation.
+                    let scratch = checker.flow_facts();
+                    let slots = checker.function_slots.clone();
+                    let trusted_formals = checker.trusted_formals.clone();
+                    let assertion_count = checker.runtime_assertion_matches.len();
+                    let diagnostic_count = checker.diagnostics.len();
+                    let subject = checker.infer_expr(&target, None);
+                    let proved = checker.diagnostics.len() == diagnostic_count;
+                    checker.diagnostics.truncate(diagnostic_count);
+                    checker.restore_flow_facts(scratch);
+                    checker.function_slots = slots;
+                    checker.trusted_formals = trusted_formals;
+                    checker.runtime_assertion_matches.truncate(assertion_count);
+                    let subject = subject.filter(|term| proved && checker.is_complete(term));
+                    visit(checker, &target, None, false);
+                    let incoming = checker.flow_facts();
+                    let (source, path) = checker.nested_source_context(&target, span);
+                    let mut fallthrough = incoming.clone();
+                    for clause in clauses {
+                        checker.restore_flow_facts(fallthrough.clone());
+                        let stale = checker.nested_path_is_invalidated(&source, &path)
+                            || checker.binding_has_stale_referents(&target);
+                        let mut names = Vec::new();
+                        pattern_bindings(&clause.pattern, &mut names);
+                        for name in &names {
+                            checker.facts.remove(name);
+                            checker.finite_number_bindings.remove(name);
+                            checker.helper_results.remove(name);
+                            checker.unproved_formals.remove(name);
+                            checker.trusted_formal_names.remove(name);
+                            checker.selected_arm_bindings.remove(name);
+                            checker.stale_selected_arm_bindings.remove(name);
+                            checker.nested_binding_sources.remove(name);
+                        }
+                        if let Some(subject) = subject.as_ref() {
+                            if let Pattern::Binding { name, .. } = &clause.pattern {
+                                if !stale {
+                                    checker.facts.insert(name.clone(), subject.clone());
+                                    checker
+                                        .nested_binding_sources
+                                        .insert(name.clone(), (source.clone(), path.clone()));
+                                }
+                            } else if matches!(subject, TypeTerm::Application { .. }) {
+                                checker.project_pattern_bindings(
+                                    &clause.pattern,
+                                    subject,
+                                    &source,
+                                    &path,
+                                    stale,
+                                );
+                            }
+                        }
+                        if let Some(guard) = &clause.guard {
+                            visit(checker, guard, None, false);
+                            if checker.has_opaque_call(guard) {
+                                checker.clear_invalidated_facts_after(guard);
+                                let body_flow = checker.flow_facts();
+                                for name in &names {
+                                    checker.restore_lexical_shadow(name, &fallthrough);
+                                }
+                                fallthrough = checker.flow_facts();
+                                checker.restore_flow_facts(body_flow);
+                            }
+                        }
+                        for body in &clause.body {
+                            visit(checker, body, None, false);
+                        }
+                    }
+                    checker.restore_flow_facts(incoming);
+                    return;
+                }
+                Some(SurfaceForm::Match {
+                    target,
+                    clauses,
+                    span,
                 }) if checker.has_generic_pattern(&clauses)
                     || target
                         .as_atom()
@@ -1775,7 +1890,9 @@ impl Checker<'_> {
                         visit(checker, test, expected, false);
                     }
                     let selected = values.get(1).and_then(literal_boolean);
+                    let incoming = checker.flow_facts();
                     for (index, child) in values.iter().enumerate().skip(2).take(2) {
+                        checker.restore_flow_facts(incoming.clone());
                         let active =
                             selected.is_none_or(|value| index == if value { 2 } else { 3 });
                         visit(
@@ -1785,6 +1902,7 @@ impl Checker<'_> {
                             tail && active,
                         );
                     }
+                    checker.restore_flow_facts(incoming);
                     return;
                 }
                 if head == Some("do") {
@@ -1806,7 +1924,8 @@ impl Checker<'_> {
                     head.name_res() == NameRes::BindingRef
                         && head.as_atom().is_some_and(|name| {
                             matches!(checker.facts.get(name), Some(TypeTerm::Function { .. }))
-                                || (!checker.facts.contains_key(name)
+                                || (!checker.checking_stored_uses_only
+                                    && !checker.facts.contains_key(name)
                                     && checker.generic_functions.contains_key(name))
                         })
                 }) {
@@ -1845,7 +1964,10 @@ impl Checker<'_> {
         }
         if let Some(expression) = expression {
             let incoming = self.flow_facts();
+            let previous = self.checking_stored_uses_only;
+            self.checking_stored_uses_only = true;
             visit(self, expression, None, false);
+            self.checking_stored_uses_only = previous;
             self.restore_flow_facts(incoming);
             return;
         }
@@ -4291,7 +4413,7 @@ impl Checker<'_> {
                 self.restore_do_binding_scope(scope);
                 result
             }
-            Some("throw" | "return") => None,
+            Some("throw" | "return" | "quote" | "quasiquote" | "syntax-quote") => None,
             _ => {
                 // A member call without a resolved owner can be an ordinary
                 // lexical object shadowing an imported namespace. Its head
@@ -4348,10 +4470,7 @@ impl Checker<'_> {
         }
         if let Some(selected) = literal_boolean(test) {
             if self.checking_stored_host_operands {
-                let skipped = if selected { 3 } else { 2 };
-                if let Some(branch) = values.get(skipped) {
-                    // Check uses in the unselected arm without treating its
-                    // value or effects as part of ordinary execution.
+                if let Some(branch) = values.get(if selected { 3 } else { 2 }) {
                     let incoming = self.flow_facts();
                     let result = if selected {
                         values
@@ -4369,6 +4488,21 @@ impl Checker<'_> {
                     if selected {
                         return result;
                     }
+                }
+            } else if let Some(branch) = values.get(if selected { 3 } else { 2 }) {
+                // Check the earlier source arm first, without exporting its flow.
+                if !selected {
+                    self.check_stored_function_uses(Some(branch));
+                } else {
+                    let incoming = self.flow_facts();
+                    let result = values
+                        .get(2)
+                        .and_then(|value| self.infer_expr(value, expected));
+                    let outgoing = self.flow_facts();
+                    self.restore_flow_facts(incoming);
+                    self.check_stored_function_uses(Some(branch));
+                    self.restore_flow_facts(outgoing);
+                    return result;
                 }
             }
             return if selected {
@@ -5420,6 +5554,15 @@ impl Checker<'_> {
         if let SExpr::List { values, .. } = expr {
             if matches!(
                 values.first().and_then(SExpr::as_form_head),
+                Some("if" | "?")
+            ) && let Some(selected) = values.get(1).and_then(literal_boolean)
+            {
+                return values
+                    .get(if selected { 2 } else { 3 })
+                    .is_some_and(|branch| self.has_opaque_call(branch));
+            }
+            if matches!(
+                values.first().and_then(SExpr::as_form_head),
                 Some("fn" | "lambda")
             ) {
                 // Creating a closure does not run its body. Invoking it is
@@ -6225,6 +6368,149 @@ mod tests {
         .expect_err("skipped host operands still check stored-slot arguments")
         .to_string();
         assert!(error.contains("does not match expected :number"), "{error}");
+    }
+
+    #[test]
+    fn test_stored_slot_module_admission() {
+        let slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+        for expression in [
+            "(? true 42 (step \"tea\"))",
+            "(? false 42 (step \"tea\"))",
+            "(bind answer (? true 42 (step \"tea\")))",
+            "(bind :number answer (? true 42 (step \"tea\")))",
+            "(and false (step \"tea\"))",
+            "(do (? true 42 (step \"tea\")) 17)",
+        ] {
+            let source = format!("{slot} {expression}");
+            let error = analyze(&source).expect_err(&source).to_string();
+            assert!(error.contains("does not match expected :number"), "{error}");
+        }
+        let source = format!("{slot} (? true 42 (step))");
+        let error = analyze(&source).expect_err(&source).to_string();
+        assert!(error.contains("argument"), "{error}");
+    }
+
+    #[test]
+    fn test_stored_slot_match_lexical_evidence() {
+        let prefix = "(type (Parcel T) (Wrap :T item)) \
+            (bind (:Parcel :string) packet (Parcel:Wrap \"tea\")) \
+            (bind :number offset 2) \
+            (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+        for condition in ["true", "false"] {
+            for arm in [
+                "((Parcel:Wrap offset) (step offset))",
+                "((Parcel:Wrap offset) :when (= (step offset) 2) 42) (_ 42)",
+                "((Parcel:Wrap offset) (let (saved step) (saved offset)))",
+            ] {
+                let source =
+                    format!("{prefix} (bind answer (? {condition} 42 (match packet {arm})))");
+                let error = analyze(&source).expect_err(&source).to_string();
+                assert!(
+                    error.contains("does not match expected :number"),
+                    "{source}: {error}"
+                );
+            }
+            for arm in [
+                "((Parcel:Wrap step) (? true 42 (step \"tea\")))",
+                "((Parcel:Wrap offset) (let (offset 40) (step offset)))",
+                "((Parcel:Wrap other) (step offset))",
+                "((Parcel:Wrap offset) :when false 42) (_ (step offset))",
+            ] {
+                let source =
+                    format!("{prefix} (bind answer (? {condition} 42 (match packet {arm})))");
+                assert!(analyze(&source).is_ok(), "{source}");
+            }
+            let source = format!(
+                "(type (Parcel T) (Wrap :T item)) (bind (:Parcel :number) packet (Parcel:Wrap 40)) \
+                 (bind (:function (:number) :number) step (fn (:number n) (+ n 2))) \
+                 (bind answer (? {condition} 42 (match packet ((Parcel:Wrap value) (step value)))))"
+            );
+            assert!(analyze(&source).is_ok(), "{source}");
+        }
+    }
+
+    #[test]
+    fn test_match_payload_does_not_inherit_finite_capture() {
+        let prefix = "(type (Parcel T) (Wrap :T item)) (bind offset 2)";
+        let closure = "(bind (:function (:number) :number) plus (fn (:number n) (+ n offset)))";
+        for ty in [":number", ":string"] {
+            let value = if ty == ":number" { "40" } else { "\"tea\"" };
+            let source = format!(
+                "{prefix} (bind (:Parcel {ty}) packet (Parcel:Wrap {value})) \
+                 (bind answer (? true 42 (match packet ((Parcel:Wrap offset) (do {closure} (plus 40))))))"
+            );
+            let error = analyze(&source).expect_err(&source).to_string();
+            assert!(
+                error.contains("no checked construction evidence"),
+                "{source}: {error}"
+            );
+        }
+        for arm in [
+            format!("((Parcel:Wrap other) (do {closure} (plus 40)))"),
+            format!("((Parcel:Wrap offset) (do (bind offset 2) {closure} (plus 40)))"),
+        ] {
+            let source = format!(
+                "{prefix} (bind (:Parcel :number) packet (Parcel:Wrap 40)) (bind answer (? true 42 (match packet {arm})))"
+            );
+            assert!(analyze(&source).is_ok(), "{source}");
+        }
+    }
+
+    #[test]
+    fn test_stored_slot_inline_match_subject() {
+        let prefix = "(type (Parcel T) (Wrap :T item)) \
+            (bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+        for prelude in [
+            "",
+            "(bind (:Parcel :number) packet (Parcel:Wrap 40)) (bind :number offset 2)",
+        ] {
+            for condition in ["true", "false"] {
+                let source = format!(
+                    "{prefix} {prelude} (bind answer (? {condition} 42 \
+                     (match (Parcel:Wrap 40) ((Parcel:Wrap value) (step value)))))"
+                );
+                assert!(analyze(&source).is_ok(), "{source}");
+                let source = format!(
+                    "{prefix} {prelude} (bind answer (? {condition} 42 \
+                     (match (Parcel:Wrap \"tea\") ((Parcel:Wrap value) (step value)))))"
+                );
+                let error = analyze(&source).expect_err(&source).to_string();
+                assert!(
+                    error.contains("does not match expected :number"),
+                    "{source}: {error}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_stored_slot_use_only_preserves_other_admission() {
+        let slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";
+        let generic = "(func (id T) :args (:T x) :returns :T :body x)";
+        for prefix in [String::new(), slot.to_owned()] {
+            for value in ["id", "(id 1 2)"] {
+                let source =
+                    format!("{generic} {prefix} (bind n (? true 42 {value})) (console:log n)");
+                assert!(analyze(&source).is_ok(), "{source}");
+            }
+            let source =
+                format!("(type (Box T) (Pack :T value)) {prefix} (bind n (? true 42 Box))");
+            assert!(analyze(&source).is_ok(), "{source}");
+        }
+        assert!(analyze(&format!("{slot} (quote (step \"tea\")) (console:log 42)")).is_ok());
+        for condition in ["true", "false"] {
+            let source = format!("{slot} (console:log (? {condition} (step \"tea\") (step)))");
+            let error = analyze(&source).expect_err(&source).to_string();
+            assert!(error.contains("does not match expected :number"), "{error}");
+            assert!(!error.starts_with("2:36"), "{error}");
+            let source =
+                format!("{generic} {slot} (bind answer (? {condition} 42 (step (id 40))))");
+            assert!(analyze(&source).is_ok(), "{source}");
+            let source =
+                format!("{generic} {slot} (bind answer (? {condition} 42 (step (id \"tea\"))))");
+            let error = analyze(&source).expect_err(&source).to_string();
+            assert!(error.contains("conflicting types"), "{error}");
+        }
     }
 
     #[test]
