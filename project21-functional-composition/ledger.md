@@ -15,6 +15,7 @@ completes FP-02 at 6e5a5513 and Book 94d727e.
 [Both integrations passed](arc01-reusable-typed-functions/artifacts/release-6e5a5513.md).
 [S04](arc01-reusable-typed-functions/slice04-saved-composition-and-partials/closing-report.md)
 completes the local FP-03 comparison at ab1706ab and Book bf31620.
+[Both changes landed and passed CI](arc01-reusable-typed-functions/artifacts/release-ab1706ab.md).
 Duncan's source review, any public API decision and arc acceptance remain open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

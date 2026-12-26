@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.20"
+version: "1.21"
 planned-release: unassigned
 ---
 
@@ -145,6 +145,27 @@ binary local helper for stages supplied independently. Keep the
 choice of any library surface open. RF-05 still requires the human
 readability decision and overall arc reconciliation.
 
+On 2026-12-26 Duncan authorized integration of the accepted S04 task
+commits from `codex/p21-a01-callbacks` and `codex/p21-a01-book`.
+The lead owns both fast-forwards, fresh release validation, GitHub pushes
+and exact-commit CI verification. The only delivery targets are Lykn
+`release/0.6.x` at ab1706ab and Book `main` at bf31620, including
+the usual Pages and rolling EPUB update. OpenAI Sol 6.1 High CDC
+directs OpenAI Luna 6 High CC in Autonomous Mode and independently
+checks the integration. CC checks the actual lesson inputs against
+the accepted evidence. No new product implementation or correction
+is assigned. Keep planning in `lang/.worktrees/planning`. End at
+the interactive Arc01 source review after both hosted runs pass.
+Duncan retains the readability, API and arc acceptance decisions.
+
+[Release and Book verification](artifacts/release-ab1706ab.md) confirms
+both requested commits on GitHub and both hosted runs green. Start the
+source review with one operation written three ways. Given `add-two`
+and `twice`, compare threading a value now, closing over the fixed
+steps and saving a call to the lesson's local `pipe` helper. Ask which
+form reads most naturally before choosing a teaching order or API.
+Keep RF-05 open for Duncan's judgement and arc reconciliation.
+
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
    Preserve object-expression meaning in sync and async arrows, including
@@ -230,6 +251,8 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-26 v1.21 — Integrate S04 and begin the source review with Duncan.
 
 - 2026-12-26 v1.20 — Record S04 implementation, review and local delivery.
 
