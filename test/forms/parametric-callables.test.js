@@ -1,8 +1,100 @@
-import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { assertEquals, assertMatch, assertThrows } from "jsr:@std/assert";
 import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 
 const identity = "(func (identity A) :args (:A value) :returns :A :body value)";
+
+Deno.test("returned closures retain one proved instance", () => {
+  const factory = `(func make-step :args () :returns (:function (:number) :number) :body
+    (bind by 2) (fn (:number n) (+ n by)))`;
+  const generic = `(func (capture A) :args (:A value) :returns (:function () :A) :body (fn () value))
+    (func (keep A) :args (:A fallback) :returns (:function (:A) :A) :body (fn (:A item) fallback))`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const neighbor of ["", identity]) {
+      assertEquals((0, eval)(compile(`${neighbor} ${factory}
+        (bind step (make-step)) (bind saved step) (array (step 40) (saved 3))`)), [42, 5]);
+      assertEquals((0, eval)(compile(`${neighbor} ${generic}
+        (bind num (capture 42)) (bind text (capture "tea")) (bind once (keep 42))
+        (array (num) (text) (once 3))`)), [42, "tea", 42]);
+      for (const use of ['(step "bad")', '(step)', '((make-step) "bad")',
+        '(? true 42 (step "bad"))']) {
+        assertThrows(() => compile(`${neighbor} ${factory} (bind step (make-step)) ${use}`), Error);
+      }
+      assertThrows(() => compile(`${neighbor} ${generic} (bind once (keep 42)) (once "bad")`), Error);
+    }
+  }
+});
+
+Deno.test("returned closure proof covers branches, local slots and effects", () => {
+  const factory = `(func make-step :args () :returns (:function (:number) :number) :body
+    (bind by 2) (bind (:function (:number) :number) add (fn (:number n) (+ n by))) add)`;
+  for (const compile of [lykn, compileLykn]) {
+    for (const neighbor of ["", identity]) {
+      const prefix = `${neighbor} ${factory} (bind step (make-step))`;
+      assertEquals((0, eval)(compile(`${prefix}
+        (func read :args () :returns :number :body (bind local step) (local 40)) (read)`)), 42);
+      assertEquals((0, eval)(compile(`${prefix} (bind box (obj :n 0))
+        (bind answer (? true (step (do (set! box:n (+ box:n 1)) 40))
+          (step (do (set! box:n 99) 0)))) (array answer box:n)`)), [42, 1]);
+      for (const use of ['(? true 42 (step "bad"))', '(? false (step) 42)',
+        '(func wrong :args () :returns :string :body (step 40))',
+        '(bind (:function (:number) :string) wrong step)']) {
+        const error = assertThrows(() => compile(`${prefix} ${use}`), Error, "parametric type");
+        assertMatch(error.message, /incompatible input|wrong arity|does not match|no matching signature/);
+      }
+      for (const condition of ["true", "false"]) {
+        assertThrows(() => compile(`${neighbor}
+          (func bad :args () :returns (:function (:number) :number) :body
+            (? ${condition} (fn (:number n) (+ n 2)) (fn (:number n) "tea")))`), Error, "parametric type");
+      }
+      assertEquals((0, eval)(compile(`${neighbor}
+        (func choose :args () :returns (:function (:number) :number) :body
+          (bind by 2) (? true (fn (:number n) (+ n by)) (fn (:number n) (+ n 1))))
+        ((choose) 40)`)), 42);
+    }
+  }
+});
+
+Deno.test("factory arguments execute once before returned calls", () => {
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(`
+      (bind calls (obj :n 0))
+      (func make-step :args (:number ignored) :returns (:function (:number) :number) :body
+        (bind by 2) (fn (:number n) (+ n by)))
+      (bind step (make-step (do (set! calls:n (+ 1 calls:n)) 0)))
+      (bind saved step) (array (step 40) (saved 3) calls:n)`)), [42, 5, 1]);
+  }
+});
+
+Deno.test("returned rigid captures require stable scalar instances", () => {
+  const capture = "(func (capture A) :args (:A value) :returns (:function () :A) :body (fn () value))";
+  const parcel = "(type (Parcel T) (Wrap :T value)) (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet)";
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(`${capture} (bind first (capture 42))
+      (console:log "between") (bind second (capture "tea")) (bind flag (capture true))
+      (bind zero (capture 0)) (bind no (capture false))
+      (array (first) (second) (flag) (zero) (no))`)), [42, "tea", true, 0, false]);
+    assertThrows(() => compile(`${capture} ${parcel} (bind bad (capture alias)) (bad)`), Error, "parametric type");
+    for (const bad of [
+      "(func (bad A) :args (:A value) :returns (:function () :A) :body (fn () 42))",
+      "(func (bad A B) :args (:A value :B other) :returns (:function () :A) :body (fn () other))",
+      "(func (bad A) :args (:A value) :returns (:function () :A) :body (fn () (let (value 1) value)))",
+    ]) {
+      const error = assertThrows(() => compile(bad), Error, "parametric type");
+      assertMatch(error.message, /does not match|no matching type|conflicting|does not prove/);
+    }
+  }
+});
+
+Deno.test("returned greeter checks its captured argument", () => {
+  const factory = `(func make-greeter :args (:string prefix) :returns (:function (:string) :string) :body
+    (fn (:string name) (template prefix name)))`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(`${factory} (bind greet (make-greeter "Hi ")) (greet "Duncan")`)), "Hi Duncan");
+    const error = assertThrows(() => compile(`${factory} (make-greeter 42)`), Error, "parametric type");
+    assertMatch(error.message, /argument 1.*expects|incompatible type/);
+  }
+});
 
 Deno.test("stored call admission includes unselected initializer paths", () => {
   const slot = "(bind (:function (:number) :number) step (fn (:number n) (+ n 2)))";

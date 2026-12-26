@@ -67,6 +67,7 @@ pub struct EmitterContext {
     pub(super) annotation_owner_ordinals: HashMap<AnnotationOccurrenceId, usize>,
     pub(super) named_type_guards: HashMap<usize, NamedTypeGuard>,
     pub(super) producer_field_guards: Option<Vec<Vec<ProducerFieldGuard>>>,
+    pub(super) callable_type_parameters: Vec<String>,
     /// Deterministic name generator for intermediate bindings.
     pub gensym: EmitterGensym,
     /// Whether we're currently inside a class body (enables `assign`).
@@ -97,6 +98,7 @@ impl EmitterContext {
             annotation_owner_ordinals: HashMap::new(),
             named_type_guards: HashMap::new(),
             producer_field_guards: None,
+            callable_type_parameters: Vec::new(),
             in_class_body: false,
             legacy_statement_match: false,
             direct_return_region: false,

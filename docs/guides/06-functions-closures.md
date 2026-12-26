@@ -766,6 +766,33 @@ captured configuration.
 
 ---
 
+### Return one exact signature
+
+A local factory can promise `(:function (:number) :number)` as its
+result. The returned closure must prove that signature. Plain bindings,
+exact bindings and aliases retain it.
+
+```lykn
+(func make-step :args () :returns (:function (:number) :number) :body
+  (bind by 2)
+  (fn (:number n) (+ n by)))
+(bind step (make-step))
+(bind saved step)
+(console:log (step 40) (saved 3))  ;; 42 5
+```
+
+The local 2 is finite. An arbitrary `:number` offset can be infinite,
+and a runtime finite check supplies no static refinement. A broad
+`:function` return remains useful for stateful closures without promising
+an exact signature.
+
+Generic factories check their bodies for the declared type parameter.
+Each call fixes a separate instance, and the stored closure keeps it.
+Captured number, string and boolean values have stable scalar evidence.
+Mutable objects, including aliases to them, do not supply the required capture
+lifetime proof.
+See the [runnable lesson](../../examples/surface/returned-closures.lykn).
+
 ## ID-10: Beware Closing over `cell` — It Reflects Current State
 
 **Strength**: SHOULD

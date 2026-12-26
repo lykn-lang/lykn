@@ -1,0 +1,19 @@
+;; Each call creates a closure with one proved signature.
+(func make-step :args () :returns (:function (:number) :number) :body
+  (bind by 2)
+  (fn (:number n) (+ n by)))
+
+(bind step (make-step))
+(bind saved step)
+(console:log (step 40) (saved 3))  ;; 42 5
+
+;; Each generic call fixes its own captured type.
+(func (capture A) :args (:A value) :returns (:function () :A) :body
+  (fn () value))
+(func (keep A) :args (:A fallback) :returns (:function (:A) :A) :body
+  (fn (:A item) fallback))
+
+(bind number-answer (capture 42))
+(bind text-answer (capture "tea"))
+(bind once (keep 42))
+(console:log (number-answer) (text-answer) (once 3))  ;; 42 tea 42

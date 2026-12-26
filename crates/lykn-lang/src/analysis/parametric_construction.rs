@@ -82,6 +82,7 @@ pub(super) fn check(
         function_slots: std::collections::HashMap::new(),
         current_generic: None,
         inferring_callable_argument: false,
+        proving_returned_closure: false,
         expected_origin: None,
         callback_result_origin: None,
         primitive_signatures: std::collections::HashMap::new(),
@@ -257,6 +258,7 @@ struct Checker<'a> {
     function_slots: std::collections::HashMap<String, TypeTerm>,
     current_generic: Option<String>,
     inferring_callable_argument: bool,
+    proving_returned_closure: bool,
     expected_origin: Option<Span>,
     callback_result_origin: Option<CallbackResultOrigin>,
     primitive_signatures: std::collections::HashMap<String, Vec<TypeTerm>>,
@@ -922,7 +924,9 @@ impl Checker<'_> {
     }
 
     fn checking_callable_flow(&self) -> bool {
-        self.inferring_callable_argument || self.current_generic.is_some()
+        self.inferring_callable_argument
+            || self.current_generic.is_some()
+            || self.proving_returned_closure
     }
     fn clear_invalidated_facts(&mut self) {
         let invalidated = self
@@ -1313,7 +1317,14 @@ impl Checker<'_> {
                 .count()
                 != 1
                 || self.callable_name_is_shadowed(&name)
-                || self.callable_name_escapes(&name)
+                || self.callable_name_escapes(
+                    &name,
+                    clause.returns.as_ref().is_some_and(|ann| {
+                        ann.application
+                            .as_deref()
+                            .is_some_and(|reference| reference.name == "function")
+                    }),
+                )
             {
                 self.diagnostics.push(diagnostic(
                     format!(
@@ -1598,6 +1609,7 @@ impl Checker<'_> {
                 .is_some_and(|term| matches!(term, TypeTerm::Function { .. }));
             if exact
                 || alias
+                || checker.is_returned_function_call(value)
                 || matches!(value, SExpr::Number { .. })
                 || (!checker.checking_stored_uses_only
                     && (checker.contains_imported_call(value)
@@ -1920,6 +1932,20 @@ impl Checker<'_> {
                     checker.restore_let_scope(incoming, checker.has_opaque_call(expr));
                     return;
                 }
+                if values
+                    .first()
+                    .is_some_and(|head| checker.is_returned_function_call(head))
+                {
+                    let result = checker.infer_expr(expr, if tail { expected } else { None });
+                    if tail && expected.is_some() && result.is_none() {
+                        checker.diagnostics.push(diagnostic(
+                            "returned function call has no checked result evidence".into(),
+                            expr.span(),
+                            None,
+                        ));
+                    }
+                    return;
+                }
                 if values.first().is_some_and(|head| {
                     head.name_res() == NameRes::BindingRef
                         && head.as_atom().is_some_and(|name| {
@@ -2160,7 +2186,10 @@ impl Checker<'_> {
 
     fn check_expected_return(&mut self, expression: &SExpr, expected: &TypeTerm) {
         let diagnostic_count = self.diagnostics.len();
+        let previous = self.proving_returned_closure;
+        self.proving_returned_closure = matches!(expected, TypeTerm::Function { .. });
         let actual = self.infer_expr(expression, Some(expected));
+        self.proving_returned_closure = previous;
         let runtime_asserted_match = self
             .runtime_assertion_matches
             .iter()
@@ -2247,7 +2276,7 @@ impl Checker<'_> {
         shadowed
     }
 
-    fn callable_name_escapes(&self, name: &str) -> bool {
+    fn callable_name_escapes(&self, name: &str, allow_generic_neighbor: bool) -> bool {
         fn allowed_calls(expr: &SExpr, name: &str) -> bool {
             match expr {
                 SExpr::Atom(_) => {
@@ -2278,6 +2307,10 @@ impl Checker<'_> {
                     bindings.iter().map(|binding| &binding.value).collect()
                 }
                 SurfaceForm::Func { clauses, .. } => clauses
+                    .iter()
+                    .flat_map(|clause| clause.body.iter())
+                    .collect(),
+                SurfaceForm::GenericFunc { clauses, .. } if allow_generic_neighbor => clauses
                     .iter()
                     .flat_map(|clause| clause.body.iter())
                     .collect(),
@@ -2481,7 +2514,15 @@ impl Checker<'_> {
                 && reachable
                 && index + 1 == body.len()
             {
-                result = self.infer_expr(expression, None).filter(is_stable_scalar);
+                let function_context =
+                    expected.filter(|term| matches!(term, TypeTerm::Function { .. }));
+                result = self
+                    .infer_expr(expression, function_context)
+                    .filter(|term| {
+                        is_stable_scalar(term)
+                            || function_context.is_some()
+                                && matches!(term, TypeTerm::Function { .. })
+                    });
             } else {
                 self.check_expr(expression, None);
             }
@@ -3348,6 +3389,22 @@ impl Checker<'_> {
         // The closure may run after an opaque call or a write through a
         // captured alias. Only stable outer facts are available in its body.
         self.clear_facts_preserving_frozen();
+        // A returned closure in a generic definition is checked for the
+        // definition's rigid parameters. Its caller must separately establish
+        // scalar capture lifetime. Ordinary opaque invalidation still applies
+        // inside the body and everywhere outside this proof.
+        if self.proving_returned_closure
+            && !saved_inferring_argument
+            && matches!(expected, Some(TypeTerm::Function { .. }))
+            && let Some(owner) = self.current_generic.as_ref()
+        {
+            for (name, term) in &saved_facts {
+                if matches!(term, TypeTerm::CallableParameter { owner: actual, .. } if actual == owner)
+                {
+                    self.facts.insert(name.clone(), term.clone());
+                }
+            }
+        }
         for (name, term) in names.iter().zip(&arguments) {
             self.facts.insert(name.clone(), term.clone());
             self.finite_number_bindings.remove(name);
@@ -3454,6 +3511,16 @@ impl Checker<'_> {
             .map(|term| substitute_callable(term, callback, &slots))
             .collect::<Option<Vec<_>>>();
         let result = substitute_callable(&actual_output, callback, &slots);
+        if matches!(actual_output, TypeTerm::Function { .. })
+            && slots.iter().flatten().any(|term| !is_stable_scalar(term))
+        {
+            self.diagnostics.push(diagnostic(
+                format!("returned closure of `{callback}` requires stable scalar capture evidence"),
+                span,
+                None,
+            ));
+            return None;
+        }
         match (arguments, result) {
             (Some(arguments), Some(result)) if slots.iter().all(Option::is_some) => {
                 Some(TypeTerm::Function {
@@ -3993,6 +4060,19 @@ impl Checker<'_> {
             ));
             return None;
         };
+        if matches!(result, TypeTerm::Function { .. })
+            && substitutions.iter().flatten().any(|term| {
+                !is_stable_scalar(term)
+                    && !matches!(term, TypeTerm::CallableParameter { owner, .. } if Some(owner.as_str()) == self.current_generic.as_deref())
+            })
+        {
+            self.diagnostics.push(diagnostic(
+                format!("returned closure of `{name}` requires stable scalar capture evidence"),
+                span,
+                None,
+            ));
+            return None;
+        }
         Some(result)
     }
 
@@ -4001,6 +4081,12 @@ impl Checker<'_> {
             .as_atom()
             .filter(|_| head.name_res() == NameRes::BindingRef)
         else {
+            if self.is_returned_function_call(head) {
+                let mut values = vec![head.clone()];
+                values.extend_from_slice(actuals);
+                self.infer_expr(&SExpr::List { values, span }, None);
+                return;
+            }
             for actual in actuals {
                 self.check_expr(actual, None);
             }
@@ -4015,30 +4101,7 @@ impl Checker<'_> {
             return;
         }
         if let Some(TypeTerm::Function { arguments, .. }) = self.facts.get(name).cloned() {
-            if arguments.len() != actuals.len() {
-                self.diagnostics.push(diagnostic(
-                    format!(
-                        "function slot `{name}` expects {} arguments, got {}",
-                        arguments.len(),
-                        actuals.len()
-                    ),
-                    span,
-                    None,
-                ));
-                return;
-            }
-            for (actual, expected) in actuals.iter().zip(arguments) {
-                let before = self.diagnostics.len();
-                if self.infer_expr(actual, Some(&expected)).is_none()
-                    && self.diagnostics.len() == before
-                {
-                    self.diagnostics.push(diagnostic(
-                        format!("argument to `{name}` has no checked type evidence"),
-                        actual.span(),
-                        None,
-                    ));
-                }
-            }
+            self.check_function_arguments(name, &arguments, actuals, span);
             return;
         }
         if !self.checked_callable_reference(head) {
@@ -4159,6 +4222,51 @@ impl Checker<'_> {
         }
     }
 
+    fn check_function_arguments(
+        &mut self,
+        name: &str,
+        arguments: &[TypeTerm],
+        actuals: &[SExpr],
+        span: Span,
+    ) {
+        if arguments.len() != actuals.len() {
+            self.diagnostics.push(diagnostic(
+                format!(
+                    "function slot `{name}` expects {} arguments, got {}",
+                    arguments.len(),
+                    actuals.len()
+                ),
+                span,
+                None,
+            ));
+            return;
+        }
+        for (actual, expected) in actuals.iter().zip(arguments) {
+            let before = self.diagnostics.len();
+            if self.infer_expr(actual, Some(expected)).is_none() && self.diagnostics.len() == before
+            {
+                self.diagnostics.push(diagnostic(
+                    format!("argument to `{name}` has no checked type evidence"),
+                    actual.span(),
+                    None,
+                ));
+            }
+            if self.has_opaque_call(actual) {
+                self.clear_invalidated_facts_after(actual);
+            }
+        }
+    }
+
+    fn is_returned_function_call(&self, head: &SExpr) -> bool {
+        head.as_list()
+            .and_then(|parts| parts.first())
+            .filter(|name| name.name_res() == NameRes::BindingRef)
+            .and_then(SExpr::as_atom)
+            .filter(|name| !self.facts.contains_key(*name))
+            .and_then(|name| self.signatures.get(name))
+            .is_some_and(|signature| matches!(signature.returns, Some(TypeTerm::Function { .. })))
+    }
+
     fn infer_expr(&mut self, expr: &SExpr, expected: Option<&TypeTerm>) -> Option<TypeTerm> {
         match crate::classifier::classify_nested_statement(expr) {
             Some(SurfaceForm::ThreadFirst { initial, steps, .. }) => {
@@ -4232,9 +4340,28 @@ impl Checker<'_> {
                     })))
         {
             self.check_direct_call(head, &values[1..], expr.span());
-            // C3 checks the signature boundary but intentionally does not
-            // promote the function result to a constructor producer fact.
+            if let Some(result @ TypeTerm::Function { .. }) = head
+                .as_atom()
+                .and_then(|name| self.signatures.get(name))
+                .and_then(|signature| signature.returns.clone())
+            {
+                return self.check_expected(result, expected, expr.span());
+            }
+            // Other ordinary results retain their existing evidence policy.
             return None;
+        }
+        if let Some(values) = expr.as_list()
+            && let Some(head @ SExpr::List { .. }) = values.first()
+            && self.is_returned_function_call(head)
+            && let Some(TypeTerm::Function { arguments, result }) = self.infer_expr(head, None)
+        {
+            self.check_function_arguments(
+                "returned function",
+                &arguments,
+                &values[1..],
+                expr.span(),
+            );
+            return self.check_expected(*result, expected, expr.span());
         }
         if let Some(form) = crate::classifier::classify_nested_statement(expr)
             && let SurfaceForm::Match {
@@ -4317,6 +4444,21 @@ impl Checker<'_> {
                     self.diagnostics.push(diagnostic(
                         format!(
                             "parametric function `{name}` does not match the exact function slot"
+                        ),
+                        expr.span(),
+                        None,
+                    ));
+                    return None;
+                }
+                if matches!(actual_result, TypeTerm::Function { .. })
+                    && substitutions
+                        .iter()
+                        .flatten()
+                        .any(|term| !is_stable_scalar(term))
+                {
+                    self.diagnostics.push(diagnostic(
+                        format!(
+                            "returned closure of `{name}` requires stable scalar capture evidence"
                         ),
                         expr.span(),
                         None,
@@ -6820,6 +6962,93 @@ mod tests {
                 "{setup} (bind :number safe (apply packet (fn ((:Parcel :number) current) {callback})))"
             )).expect("sibling paths and primitive snapshots remain valid");
         }
+    }
+
+    #[test]
+    fn returned_closures_retain_fixed_instances() {
+        let factory = "(func make-step :args () :returns (:function (:number) :number) :body (bind by 2) (fn (:number n) (+ n by)))";
+        let generic = "(func (capture A) :args (:A value) :returns (:function () :A) :body (fn () value)) (func (keep A) :args (:A fallback) :returns (:function (:A) :A) :body (fn (:A item) fallback))";
+        for neighbor in [
+            "",
+            "(func (identity A) :args (:A value) :returns :A :body value)",
+        ] {
+            analyze(&format!(
+                "{neighbor} {factory} (bind step (make-step)) (bind saved step) (step 40) (saved 3)"
+            ))
+            .expect("returned concrete function retains its signature");
+            analyze(&format!("{neighbor} {generic} (bind num (capture 42)) (bind text (capture \"tea\")) (bind once (keep 42)) (num) (text) (once 3)"))
+                .expect("returned generic function has independent instances");
+            for use_site in [
+                "(step \"bad\")",
+                "(step)",
+                "((make-step) \"bad\")",
+                "(? true 42 (step \"bad\"))",
+            ] {
+                analyze(&format!(
+                    "{neighbor} {factory} (bind step (make-step)) {use_site}"
+                ))
+                .expect_err("returned function checks every call");
+            }
+            analyze(&format!(
+                "{neighbor} {generic} (bind once (keep 42)) (once \"bad\")"
+            ))
+            .expect_err("a stored instance cannot be generalized");
+        }
+    }
+
+    #[test]
+    fn returned_closure_proof_tracks_local_flow_and_capture_lifetime() {
+        let factory = "(func make-step :args () :returns (:function (:number) :number) :body (bind by 2) (bind (:function (:number) :number) add (fn (:number n) (+ n by))) add)";
+        for neighbor in [
+            "",
+            "(func (identity A) :args (:A value) :returns :A :body value)",
+        ] {
+            analyze(&format!("{neighbor} {factory} (func read :args () :returns :number :body (bind local (make-step)) (local 40)) (read)"))
+                .expect("ordinary function retains the local factory result");
+            for body in [
+                "(func read :args () :returns :string :body (bind local (make-step)) (local 40))",
+                "(func read :args () :returns :number :body (bind local (make-step)) (bind alias local) (? true 42 (alias \"bad\")))",
+                "(? true 42 ((make-step) \"bad\"))",
+                "(bind :string text ((make-step) 40))",
+            ] {
+                assert!(
+                    analyze(&format!("{neighbor} {factory} {body}")).is_err(),
+                    "{body}"
+                );
+            }
+            for condition in ["true", "false"] {
+                let body = format!(
+                    "(func bad :args () :returns (:function (:number) :number) :body (? {condition} (fn (:number n) (+ n 2)) (fn (:number n) \"tea\")))"
+                );
+                assert!(analyze(&format!("{neighbor} {body}")).is_err(), "{body}");
+            }
+        }
+        let capture =
+            "(func (capture A) :args (:A value) :returns (:function () :A) :body (fn () value))";
+        analyze(&format!("{capture} (bind first (capture 0)) (console:log 1) (bind second (capture false)) (first) (second)"))
+            .expect("scalar capture survives unrelated effects");
+        for body in [
+            "(type (Parcel T) (Wrap :T value)) (bind (:Parcel :number) packet (Parcel:Wrap 8)) (bind alias packet) (capture alias)",
+            "(func (bad A) :args (:A value) :returns (:function () :A) :body (fn () (let (value 1) value)))",
+            "(func (bad A B) :args (:A value :B other) :returns (:function () :A) :body (fn () other))",
+            "(func adder :args (:number by) :returns (:function (:number) :number) :body (fn (:number n) (+ n by))) (adder 2)",
+        ] {
+            assert!(analyze(&format!("{capture} {body}")).is_err(), "{body}");
+        }
+    }
+
+    #[test]
+    fn returned_closure_rigid_lowering_restores_nominal_guards() {
+        let unit = analyze(r#"
+          (type A (Wrap :number value))
+          (func (keep A) :args (:A fallback) :returns (:function (:A) :A) :body (fn (:A item) fallback))
+          (func inspect :args (:A item) :returns :number :body 1)
+          (bind once (keep 42)) (once 3)
+        "#).expect("rigid and nominal annotations have separate scopes");
+        let kernel = crate::emitter::emit(&unit, false).expect("emit scoped guards");
+        let js = crate::codegen::emit_module_js(&kernel).expect("generate scoped guards");
+        assert!(!js.contains("anonymous: arg 'item' expected A"), "{js}");
+        assert!(js.contains("inspect: arg 'item' expected A"), "{js}");
     }
 
     #[test]

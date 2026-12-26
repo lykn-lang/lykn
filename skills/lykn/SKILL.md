@@ -318,6 +318,13 @@ infinite. Broad factory returns remain callable without an inferred exact
 signature. See [Guide 06](../../docs/guides/06-functions-closures.md#store-one-exact-callback-signature)
 and [the runnable lesson](../../examples/surface/stored-functions.lykn).
 
+For a local factory that proves its returned closure, use an exact
+`:returns (:function (:number) :number)` signature. Each generic factory
+call fixes one instance, with stable scalar capture evidence for number,
+string and boolean values. Aliases to mutable objects cannot establish capture lifetime.
+See [returned closures](../../examples/surface/returned-closures.lykn) and
+[Guide 06 ID-09](../../docs/guides/06-functions-closures.md#id-09-factory-functions-that-return-closures).
+
 ---
 
 ## Generators

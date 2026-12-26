@@ -614,7 +614,16 @@ fn emit_form_inner(
                     annotation.name = "any".into();
                 }
             }
-            emit_func(name, *name_span, &erased, *span, ctx, registry)
+            let saved = std::mem::replace(
+                &mut ctx.callable_type_parameters,
+                parameters
+                    .iter()
+                    .map(|parameter| parameter.name.clone())
+                    .collect(),
+            );
+            let result = emit_func(name, *name_span, &erased, *span, ctx, registry);
+            ctx.callable_type_parameters = saved;
+            result
         }
         SurfaceForm::Genfunc {
             name,

@@ -87,6 +87,9 @@ pub(super) fn emit_annotation_type_check(
     check_span: Span,
     ctx: &mut EmitterContext,
 ) -> Option<SExpr> {
+    if annotation.application.is_none() && ctx.callable_type_parameters.contains(&annotation.name) {
+        return None;
+    }
     let guard = annotation
         .occurrence
         .and_then(|occurrence| ctx.annotation_owner_ordinals.get(&occurrence))
@@ -163,7 +166,11 @@ pub(super) fn emit_annotation_return_type_check(
     func_name: &str,
     ctx: &mut EmitterContext,
 ) -> Option<SExpr> {
-    if annotation.name == "any" || annotation.name == "void" {
+    if annotation.name == "any"
+        || annotation.name == "void"
+        || (annotation.application.is_none()
+            && ctx.callable_type_parameters.contains(&annotation.name))
+    {
         return None;
     }
     let actual = atom(result_var);
