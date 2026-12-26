@@ -7,8 +7,9 @@ of the accepted outcome at close.
 
 The [stored signature review](arc01-reusable-typed-functions/slice02-stored-function-signatures/closing-report.md)
 closes S02 on the task branch at 72d9a31c. FP-02 stays open for returned
-functions. [Release 48c6660e and Book bce682b9](arc01-reusable-typed-functions/artifacts/release-48c6660e.md)
-include the lesson. The subsequent S02e repair awaits promotion.
+functions. [Book bce682b9](arc01-reusable-typed-functions/artifacts/release-48c6660e.md)
+includes the lesson. [Release 72d9a31c](arc01-reusable-typed-functions/artifacts/release-72d9a31c.md)
+includes the S02e repair. All six hosted jobs passed before S03 opened.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

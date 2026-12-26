@@ -3162,3 +3162,17 @@ trial reproduced D-2612-SOME separately. Both remain open.
   may lose evidence that survives across two separate bindings.
 - **Kind / status** · gap, open. Review sequential fact installation
   separately and preserve shadowing and invalidation controls.
+
+### D-2612-UORD — unstable native unused-binding warning order
+
+- **Where** · Project21 Arc01 release replay at 72d9a31c on
+  `release/0.6.x`. See the [release receipt](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/release-72d9a31c.md).
+- **How found** · probe. Compiling the same `contrast/inputs/incoming.lykn`
+  three times with the same native binary gave step/x, x/step, step/x
+  warning order and byte-identical JavaScript. Seven of 2,112 release
+  comparisons differed only in two complete unused-warning blocks.
+- **Guess** · high. In `crates/lykn-lang/src/analysis/scope.rs` both
+  scope exit and finalization visit `HashMap` values in iteration order.
+- **Kind / status** · reproducibility gap, open. Consider source ordering
+  within each unused-warning group. Preserve diagnostic text, locations,
+  multiplicity and the relative order of errors. No gate was changed.
