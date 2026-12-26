@@ -34,6 +34,16 @@ positive control. D-2612-EXBR records the difference separately.
   useful regression assertion but a reader running the file saw nothing.
   The lesson now prints the result and still evaluates to the array.
 
+## Checking a skipped branch
+
+A branch can supply no runtime effects and still contain a call whose
+arguments must be checked. Check in a copy of the incoming environment.
+The distinction also applies to names. Hiding an outer binding prevents
+a false proof, but the pattern itself may supply a valid inner type.
+Always pair the wrong-type test with a valid use of that same name.
+The [match review](../artifacts/s02e-review.md) turned a passing build
+into an actionable hold by testing guards, arms and sibling scopes.
+
 ## Next design question
 
 What evidence can a function return across a call boundary? Start from

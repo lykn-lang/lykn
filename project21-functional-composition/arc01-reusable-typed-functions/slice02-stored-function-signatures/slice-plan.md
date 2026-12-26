@@ -2,13 +2,20 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice02-stored-function-signatures
-status: active
-version: "1.3"
+status: closed
+version: "1.4"
 ---
 
 # Precise stored function signatures
 
 ## Current disposition
+
+The [S02e review](../slice02e-module-stored-calls/cdc-verification.md)
+and [lead replay](../artifacts/s02e-composition.md) close ST-02 at
+72d9a31c on the callback branch. [All six rows](closing-report.md)
+are met. Integration and S03 remain separate.
+
+## Earlier hold
 
 The [LS-06 teaching review](../artifacts/ls06-composition.md) covers
 source 48c6660e and Book bce682b. The [independent review](cdc-verification.md)
@@ -143,6 +150,7 @@ remain explicitly unaccepted. Native was still the S01 binary for that replay.
 
 ## Version history
 
+- 2026-12-25 v1.4 — Close S02 after module and match replay at 72d9a31c.
 - 2026-12-25 v1.3 — Retain ST-02 and prepare S02e after the teaching review.
 - 2026-12-24 v1.2 — Record the amended temporary size limit after S02d.
 

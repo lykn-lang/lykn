@@ -5,11 +5,10 @@ FP-01 verified on the task branch. The preflight includes known failures. Keep t
 results, compare against current behavior and require independent reproduction
 of the accepted outcome at close.
 
-The [local callback review](arc01-reusable-typed-functions/artifacts/ls06-composition.md)
-accepts S02b on the task branches. FP-02 stays open for the
-[module expressions](arc01-reusable-typed-functions/slice02e-module-stored-calls/slice-plan.md)
-and subsequent returned-function work. The latest integrated compiler is
-[d1c82ab8](arc01-reusable-typed-functions/artifacts/release-d1c82ab8.md).
+The [stored signature review](arc01-reusable-typed-functions/slice02-stored-function-signatures/closing-report.md)
+closes S02 on the task branch at 72d9a31c. FP-02 stays open for returned
+functions. [Release 48c6660e and Book bce682b9](arc01-reusable-typed-functions/artifacts/release-48c6660e.md)
+include the lesson. The subsequent S02e repair awaits promotion.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

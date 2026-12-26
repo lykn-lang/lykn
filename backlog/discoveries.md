@@ -3065,12 +3065,13 @@ trial reproduced D-2612-SOME separately. Both remain open.
   function as number-to-number and print a string. Public and browser
   reject the binding form even for a valid lambda.
 - **Guess** · high. A precise promise can fail silently in checked code.
-- **Kind / status** · bug, open. Project21 RF-02 owns the local case.
+- **Kind / status** · bug, resolved within Project21 RF-02 on the task branch at 72d9a31c.
   Keep broad guards and exact stored evidence distinct. Test diagnostics
   at the binding, alias and call. Preserve existing generic specialization.
 - **Progress** · [S02b](../project21-functional-composition/arc01-reusable-typed-functions/slice02b-local-stored-signatures/closing-report.md)
-  verifies local signatures and ordinary results. Retain the parent
-  obligation until D-2612-MCAL has an independent disposition.
+  verifies local signatures and ordinary results. The
+  [parent review](../project21-functional-composition/arc01-reusable-typed-functions/slice02-stored-function-signatures/closing-report.md)
+  closes the remaining module obligation after D-2612-MCAL verification.
 
 ### D-2612-EMCF — stale compiler after a same-version rebuild
 
@@ -3129,4 +3130,35 @@ trial reproduced D-2612-SOME separately. Both remain open.
   invalid call. Independent review and a 25-source comparison isolate the
   differences from the ordinary-function and host-argument controls.
 - **Guess** · high. A type error can disappear under assertion stripping.
-- **Kind / status** · bug, routed to Project21 Arc01 S02e. Blocks ST-02.
+- **Kind / status** · bug, resolved on the task branch at 72d9a31c.
+  [S02e verification](../project21-functional-composition/arc01-reusable-typed-functions/slice02e-module-stored-calls/cdc-verification.md)
+  resolves the ST-02 hold. Release integration is separate.
+
+### D-2612-QVAL — explicit quote in a module initializer
+
+- **Where** · Project21 Arc01 S02e. See `edges/inputs/quoted.lykn` in
+  the [first freeze](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s02e-match-hold.tar.gz)
+  under `final/export/target/p21-lead`.
+- **How found** · cdc-review. An initializer `(quote (step "tea"))`
+  must not check the enclosed call as executable. After correcting
+  that native admission error, all four routes emit a call to
+  `quote` and fail with `ReferenceError: quote is not defined`.
+  The JS routes already emitted exactly this program on the baseline.
+- **Guess** · moderate. A valid compile is insufficient evidence of
+  usable quoted data. Establish the intended source contract outside
+  macro expansion and check both compilers at runtime.
+- **Kind / status** · gap, open. Decide between supporting the value
+  and diagnosing unsupported usage. Keep the stored-call exclusion.
+
+### D-2612-GRPF — grouped scalar evidence in a module binding
+
+- **Where** · 48c6660e, Project21 Arc01 S02e
+  [order controls](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s02e-baseline.md).
+- **How found** · probe. Given an exact number-to-number `step` that
+  adds two, `(bind x 40 answer (? false 42 (step x)))` followed by
+  `(console:log answer)` prints 42 in native checked and stripped.
+  Public and browser cannot prove the type of `x` at this call.
+- **Guess** · moderate. An earlier scalar in the same binding group
+  may lose evidence that survives across two separate bindings.
+- **Kind / status** · gap, open. Review sequential fact installation
+  separately and preserve shadowing and invalidation controls.

@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.15"
+version: "1.16"
 planned-release: unassigned
 ---
 
@@ -60,8 +60,8 @@ Record changes of worktree and source pin in the next slice.
 
 [S01](slice01-callback-expression-bodies/closing-report.md) verified
 on codex/p21-a01-callbacks f388e149, planning 7b2ba643.
-[S02](slice02-stored-function-signatures/slice-plan.md) is active
-on the same task branch. After the S02c fast-forward to 9c69bcb9, S01
+[S02](slice02-stored-function-signatures/closing-report.md) closed at
+72d9a31c on the same task branch. After the S02c fast-forward to 9c69bcb9, S01
 rebased to 27b34b68 with an equal range-diff and identical in-progress
 S02 patch and example. The second integration covers this rebased S01,
 the S02a checkpoint and the first native S02b increment only.
@@ -85,9 +85,9 @@ Book, relative to the Lykn workspace root.
 The [LS-06 review](artifacts/ls06-composition.md) covers the teaching
 commits 48c6660e and Book bce682b. Removing the outer host call from
 a regression example exposed an unchecked argument. The follow-up
-also found skipped calls in module binding initializers. Keep the
-[parent review](slice02-stored-function-signatures/ledger.md) open for
-[S02e](slice02e-module-stored-calls/slice-plan.md) before S03. The
+also found skipped calls in module binding initializers. That held the
+[parent review](slice02-stored-function-signatures/ledger.md) until
+[S02e](slice02e-module-stored-calls/closing-report.md) passed. The
 separate assignment of an exact callback to bare `:function` needs a
 policy decision (D-2612-EXBR). Preserve ordinary aliases in the lesson.
 
@@ -99,6 +99,10 @@ Lead owns integration, scope, composition, Git and full gates. OpenAI
 Sol 6.1 High CDC directs and independently reviews OpenAI Luna 6 High
 CC. Return to the S02 acceptance review after the repair. Keep the
 next source promotion and returned closures separate.
+
+The [S02e replay](artifacts/s02e-composition.md) at 72d9a31c closes
+RF-02e and RF-02. RF-03 is next and remains unassigned. The arc stays
+open for returned functions, composition, delivery and human review.
 
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
@@ -186,6 +190,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-25 v1.16 — Close S02e and parent S02 on the task branch.
 - 2026-12-25 v1.15 — Record both LS-06 deliveries and open S02e.
 
 - 2026-12-25 v1.14 — Record LS-06 and isolate the module call gap before S03.
