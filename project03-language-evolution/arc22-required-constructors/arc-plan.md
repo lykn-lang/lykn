@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc22-required-constructors
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: "0.6.0"
 ---
 
@@ -62,9 +62,9 @@ Earlier evidence stays attached to the commits that produced it.
 | Slice | Work | Completion |
 | --- | --- | --- |
 | [S01 · Declaration grammar](slice01-declaration-grammar/slice-plan.md) | Trace declaration paths and implement one grammar in native and Public. Cover simple and parametric types, malformed clauses and unrelated forms. | RC-01 and RC-02 |
-| S02 · Modules and generated declarations | Check producer discovery, macro output, generated type forms for imports and fresh multi-file consumers. Exercise browser default and opt-in module entry points within their supported profiles. | RC-03 |
-| S03 · Tooling and first-party code | Check formatter, diagnostics and binding roles. Update active libraries, tests, embedded source strings, runnable examples and reviewed snapshots. Rebuild from clean inputs. | RC-04 |
-| S04 · Teaching and acceptance | Update the Lykn skill, guides and Book. Exercise examples, review source shape with Duncan and run independent full checks on the complete candidate. | RC-05 and RC-06 |
+| [S02 · Modules and generated declarations](slice02-modules-and-generation/slice-plan.md) | Check producer discovery, macro output, generated type forms for imports and fresh multi-file consumers. Exercise browser default and opt-in module entry points within their supported profiles. | RC-03 |
+| [S03 · Tooling and first-party code](slice03-tooling-and-consumers/slice-plan.md) | Check formatter, diagnostics and binding roles. Update active libraries, tests, embedded source strings, runnable examples and reviewed snapshots. Rebuild from clean inputs. | RC-04 |
+| [S04 · Teaching and acceptance](slice04-teaching-and-acceptance/slice-plan.md) | Update the Lykn skill, guides and Book. Exercise examples, review source shape with Duncan and run independent full checks on the complete candidate. | RC-05 and RC-06 |
 
 Use one dedicated compiler task branch and a companion Book branch.
 Keep each slice independently reviewable. Update any fixtures or library
@@ -89,7 +89,13 @@ High CC and independently verifies each candidate. Record the review and
 retrospective in S01. Keep the five-pass correction limit. Use
 `lang/.worktrees/p03-a22-constructors` on `codex/p03-a22-constructors`
 from the refreshed release and `lang/.worktrees/planning` for records.
-Stop after local S01 disposition. No Arc22 promotion, push or publication.
+The original S01 endpoint was reached. Duncan then authorised completion
+of the entire arc in Autonomous Mode with the same roles. Continue from
+494b1cba through S02, S03 and S04 with independent verification and a
+retrospective for each. Use `.worktrees/book-a22-constructors` on
+`codex/book-a22-constructors` from Book main ed248c7. The lead owns
+planning, integration checks and Git. Preserve Duncan's source review.
+Stop at local arc disposition. No Arc22 promotion, push or publication.
 
 After all six checks pass, resume [Arc21 LC-02](../arc21-lexical-composition/ledger.md)
 and [Project21 GC-02](../../project21-functional-composition/arc02-generalised-composition/ledger.md)
