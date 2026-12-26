@@ -3298,3 +3298,48 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Kind / status** · open bug. Project03 should distinguish object
   expressions from genuine blocks and preserve evaluation order.
   The skill uses a named receiver. The S01 arrow-body fix was separate.
+
+### D-2612-KFWD — Public loses the second stage after a nested call
+
+- **Where** · Lykn 692c6bdd, Project21 Arc02 S01, `edge/scalar-forward`.
+- **How found** · probe. Native prints 6. Public and browser reject
+  argument two in `(relay (start x) finish)` for missing evidence.
+- **Guess** · high for checked closures. **Kind** · parity gap.
+- **Status** · routed to [Project03](../project03-language-evolution/artifacts/composition-evidence.md).
+
+### D-2612-KMCB — generic callback with a nested signature differs by backend
+
+- **Where** · Lykn 692c6bdd, Project21 Arc02 S01, `contract/named`.
+- **How found** · probe. Native accepts a direct generic `join-option`.
+  Public and browser require the pre-specialized value in `contract/three`.
+- **Guess** · medium. **Kind** · gap.
+- **Status** · routed to [Project03](../project03-language-evolution/artifacts/composition-evidence.md).
+
+### D-2612-KLEX — native loses applied evidence across a let alias
+
+- **Where** · Lykn 692c6bdd, Project21 Arc02 S01, `selection/lexical-control`.
+- **How found** · probe. The let expression calling the local alias
+  fails native typed construction. Both JS compilers accept and execute it.
+  Replacing the ordinary name with `>>=` preserves the discrepancy.
+- **Guess** · medium. **Kind** · parity gap.
+- **Status** · routed to [Project03](../project03-language-evolution/artifacts/composition-evidence.md).
+
+### D-2612-KIMP — passing named functions to a raw module differs by backend
+
+- **Where** · Lykn 692c6bdd, Project21 Arc02 S01, `fixed/alias` and `fixed/plain`.
+- **How found** · probe. Numeric composition prints 10 and 20 on native.
+  Public and browser reject the named callback escape. Inline works on all
+  four. A checked saved output fails everywhere without interface evidence.
+- **Guess** · medium. **Kind** · boundary gap.
+- **Status** · routed to [Project03](../project03-language-evolution/artifacts/composition-evidence.md).
+
+### D-2612-KSHF — unbound composition spellings already shift values
+
+- **Where** · Lykn 692c6bdd, Project21 Arc02 S01, `edge/unbound-composer`
+  and `edge/unbound-bind`.
+- **How found** · probe. Two functions passed to unbound `>>>` yield 0.
+  A property on the left of unbound `>>=` gets a shift assignment.
+  Explicit local and imported bindings can instead make these calls.
+- **Guess** · high for accidental use. **Kind** · trap.
+- **Status** · held-for-design with [Project21](../project21-functional-composition/arc02-generalised-composition/slice01-context-and-dispatch/artifacts/selection.md)
+  and [Project03](../project03-language-evolution/artifacts/composition-evidence.md).

@@ -1,0 +1,28 @@
+(type (Result T E) (Ok :T value) (Err :E error))
+
+(func (>>= A B E)
+  :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (next value))
+    ((Result:Err problem) (Result:Err problem))))
+(func (continue-result A B E)
+  :args ((:function (:A) (:Result :B :E)) next (:Result :A :E) wrapped)
+  :returns (:Result :B :E)
+  :body (>>= wrapped next))
+(func (>=> X A B E)
+  :args ((:function (:X) (:Result :A :E)) first (:function (:A) (:Result :B :E)) next)
+  :returns (:function (:X) (:Result :B :E))
+  :body (fn (:X x) (continue-result next (first x))))
+(bind (:function (:number) (:Result :number :string)) r-start
+  (fn (:number x) (if (= x -1) (Result:Err "early") (Result:Ok x))))
+(bind (:function (:number) (:Result :string :string)) r-step
+  (fn (:number n) (if (= n 12) (Result:Err "later") (Result:Ok (template "r=" n)))))
+(bind (:function (:number) (:Result :string :string)) r-saved (>=> r-start r-step))
+(bind (:Result :string :string) one (r-saved 0))
+(console:log (match one ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :string :string) two (r-saved -1))
+(console:log (match two ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :string :string) three (r-saved 12))
+(console:log (match three ((Result:Ok s) s) ((Result:Err e) e)))

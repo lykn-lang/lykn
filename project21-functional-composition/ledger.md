@@ -18,7 +18,9 @@ completes the local FP-03 comparison at ab1706ab and Book bf31620.
 [Both changes landed and passed CI](arc01-reusable-typed-functions/artifacts/release-ab1706ab.md).
 Duncan chose [`>>>`, `>>=` and `>=>`](artifacts/design.md#composition-spellings).
 [S05](arc01-reusable-typed-functions/slice05-composition-lesson/slice-plan.md)
-teaches the local forms. FP-04 must verify the [shared language contract](artifacts/design.md#shared-language-contract).
+teaches the local forms. [Both hosted S05 runs passed](arc01-reusable-typed-functions/artifacts/release-692c6bdd.md).
+[Arc02 S01](arc02-generalised-composition/slice01-context-and-dispatch/closing-report.md)
+establishes explicit controls. FP-04 must verify the [shared language contract](artifacts/design.md#shared-language-contract).
 Typed generic delivery, the rest of the review and arc acceptance remain open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

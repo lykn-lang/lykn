@@ -2,6 +2,10 @@
 
 [Plan](arc-plan.md) · [Project requirements](../ledger.md)
 
+[S05 release and deployment](artifacts/release-692c6bdd.md) passed before
+[Arc02](../arc02-generalised-composition/arc-plan.md) opened. RF-05 retains
+its separate human review.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | RF-01 | Callbacks preserve object returns | Execute zero, one and multiple fields and collection folds. Compare checked, stripped, Public and browser. Include blocks, nested and async controls. | correctness-grade | FP-01 | done | [CDC](slice01-callback-expression-bodies/cdc-verification.md) · [Composition](artifacts/s01-integration.md) at f388e149 |

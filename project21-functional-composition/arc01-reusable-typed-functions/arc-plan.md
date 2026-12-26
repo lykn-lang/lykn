@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.23"
+version: "1.24"
 planned-release: unassigned
 ---
 
@@ -12,6 +12,20 @@ planned-release: unassigned
 [baseline](../artifacts/inventory.md) · [ledger](ledger.md)
 
 ## Assignment
+
+2026-12-26. Duncan authorized the S05 fast-forwards, validation and
+normal pushes to Lykn `release/0.6.x` at 692c6bdd and Book `main` at
+ed248c7, including the Book workflow's Pages and latest EPUB update.
+Both exact hosted runs must pass before Arc02 generalisation begins.
+The lead owns integration and Git. In Autonomous Mode OpenAI Sol 6.1
+High CDC directs OpenAI Luna 6 High CC to compare the landed teaching
+files with the accepted S05 evidence and independently verifies the
+landed lesson on four routes. Keep their evidence separate. Use
+`lang/.worktrees/planning` for the integration record. This promotes
+the reviewed lesson. Preserve the separate human acceptance decision.
+
+[Both exact commits passed](artifacts/release-692c6bdd.md). The chapter
+is live and [Arc02](../arc02-generalised-composition/arc-plan.md) is active.
 
 Duncan authorized Autonomous Mode for this arc. The lead coordinates
 architecture, examples, worktree and Git operations and higher-level
@@ -271,6 +285,8 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-26 v1.24 — Promote S05 and gate Arc02 on both exact hosted results.
 
 - 2026-12-26 v1.23 — Record S05 local verification and return RF-05 to reader review.
 

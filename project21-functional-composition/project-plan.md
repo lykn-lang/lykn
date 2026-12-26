@@ -1,7 +1,7 @@
 ---
 project: project21-functional-composition
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -20,12 +20,14 @@ Duncan asked whether general function composition could remove the need
 for a special `and-then-with` helper. [Findings](artifacts/inventory.md)
 and [design and decision tests](artifacts/design.md) answer the four
 questions. The [ledger](ledger.md) defines completion. [Arc01](arc01-reusable-typed-functions/arc-plan.md)
-is in reader review after [S04 delivery](arc01-reusable-typed-functions/artifacts/release-ab1706ab.md).
+is in reader review after [S05 delivery](arc01-reusable-typed-functions/artifacts/release-692c6bdd.md).
 Duncan selected [`>>>`, `>>=` and `>=>`](artifacts/design.md#composition-spellings)
 for ordinary composition, monadic bind and Kleisli composition.
 The [shared language contract](artifacts/design.md#shared-language-contract)
-is the goal for library authors. Arc02 still needs to prove typed dispatch
-and delivery. Package ownership and publication remain open.
+is the goal for library authors. [Arc02](arc02-generalised-composition/arc-plan.md)
+is active. Its [first comparison](arc02-generalised-composition/slice01-context-and-dispatch/closing-report.md)
+separates explicit implementation arguments, lexical imports and automatic
+selection. Typed dispatch, package ownership and publication remain open.
 
 ## Two increments
 
@@ -96,6 +98,9 @@ review and Duncan's acceptance. Use fresh remote checks and linear
 history throughout.
 
 ## Version history
+
+- 2026-12-26 v1.4 — Both S05 integrations passed. Duncan continued the
+  same Autonomous Mode roles for Arc02. Record the first comparison.
 
 - 2026-12-26 v1.3 — Record value-first `>>=` and a shared language-level `>=>`.
 

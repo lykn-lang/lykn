@@ -1,0 +1,54 @@
+(type (Option T) (Some :T value) None)
+
+(func (join-option A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body
+  (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+(type (Result T E) (Ok :T value) (Err :E error))
+
+(func (join-result A B E)
+  :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (next value))
+    ((Result:Err problem) (Result:Err problem))))
+(type (Writer T) (Note :T value :string notes))
+
+(func (prepend B)
+  :args (:string prefix (:Writer :B) written)
+  :returns (:Writer :B)
+  :body (match written
+    ((Writer:Note out suffix) (Writer:Note out (template prefix suffix)))))
+
+(func (join-writer A B)
+  :args ((:Writer :A) writer (:function (:A) (:Writer :B)) next)
+  :returns (:Writer :B)
+  :body (match writer
+    ((Writer:Note value left) (prepend left (next value)))))
+(func (join-using M A N)
+  :args (:M wrapped (:function (:A) :N) next
+         (:function (:M (:function (:A) :N)) :N) implementation)
+  :returns :N
+  :body (implementation wrapped next))
+(bind (:function ((:Option :number) (:function (:number) (:Option :string))) (:Option :string)) use-option join-option)
+(bind (:function (:number) (:Option :string)) opt-step
+  (fn (:number n) (Option:Some (template "n=" n))))
+(bind (:Option :number) initial (Option:Some 0))
+(bind (:Option :string) answer (join-using initial opt-step use-option))
+(console:log (match answer ((Option:Some text) text) (Option:None "none")))
+(bind (:function ((:Result :number :string) (:function (:number) (:Result :string :string))) (:Result :string :string)) use-result join-result)
+(bind (:function (:number) (:Result :string :string)) result-step
+  (fn (:number n) (Result:Ok (template "r=" n))))
+(bind (:Result :number :string) current (Result:Ok 7))
+(bind (:Result :string :string) result-answer (join-using current result-step use-result))
+(console:log (match result-answer ((Result:Ok text) text) ((Result:Err e) e)))
+(bind (:function ((:Writer :number) (:function (:number) (:Writer :string))) (:Writer :string)) use-writer join-writer)
+(bind (:function (:number) (:Writer :string)) writer-step
+  (fn (:number n) (Writer:Note (template "w=" n) "g")))
+(bind (:Writer :number) record (Writer:Note 5 "f"))
+(bind (:Writer :string) recorded (join-using record writer-step use-writer))
+(console:log (match recorded ((Writer:Note text notes) (template text notes))))

@@ -1,0 +1,82 @@
+(type (Option T) (Some :T value) None)
+
+(func (join-option A B)
+  :args ((:Option :A) option (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body
+  (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+(type (Result T E) (Ok :T value) (Err :E error))
+
+(func (join-result A B E)
+  :args ((:Result :A :E) result (:function (:A) (:Result :B :E)) next)
+  :returns (:Result :B :E)
+  :body
+  (match result
+    ((Result:Ok value) (next value))
+    ((Result:Err problem) (Result:Err problem))))
+(type (Writer T) (Note :T value :string notes))
+
+(func (prepend B)
+  :args (:string prefix (:Writer :B) written)
+  :returns (:Writer :B)
+  :body (match written
+    ((Writer:Note out suffix) (Writer:Note out (template prefix suffix)))))
+
+(func (join-writer A B)
+  :args ((:Writer :A) writer (:function (:A) (:Writer :B)) next)
+  :returns (:Writer :B)
+  :body (match writer
+    ((Writer:Note value left) (prepend left (next value)))))
+(func (continue-option A B)
+  :args ((:function (:A) (:Option :B)) next (:Option :A) wrapped)
+  :returns (:Option :B)
+  :body (join-option wrapped next))
+(func (chain-option X A B)
+  :args ((:function (:X) (:Option :A)) first (:function (:A) (:Option :B)) next)
+  :returns (:function (:X) (:Option :B))
+  :body (fn (:X x) (continue-option next (first x))))
+(bind (:function (:number) (:Option :number)) opt-start
+  (fn (:number x) (if (= x -1) Option:None (Option:Some x))))
+(bind (:function (:number) (:Option :string)) opt-step
+  (fn (:number n) (Option:Some (template "n=" n))))
+(bind (:function (:number) (:Option :string)) opt-saved (chain-option opt-start opt-step))
+(bind (:Option :string) a (opt-saved 0))
+(console:log (match a ((Option:Some s) s) (Option:None "missing")))
+(bind (:Option :string) b (opt-saved -1))
+(console:log (match b ((Option:Some s) s) (Option:None "missing")))
+(func (continue-result A B E)
+  :args ((:function (:A) (:Result :B :E)) next (:Result :A :E) wrapped)
+  :returns (:Result :B :E)
+  :body (join-result wrapped next))
+(func (chain-result X A B E)
+  :args ((:function (:X) (:Result :A :E)) first (:function (:A) (:Result :B :E)) next)
+  :returns (:function (:X) (:Result :B :E))
+  :body (fn (:X x) (continue-result next (first x))))
+(bind (:function (:number) (:Result :number :string)) r-start
+  (fn (:number x) (if (= x -1) (Result:Err "early") (Result:Ok x))))
+(bind (:function (:number) (:Result :string :string)) r-step
+  (fn (:number n) (if (= n 12) (Result:Err "later") (Result:Ok (template "r=" n)))))
+(bind (:function (:number) (:Result :string :string)) r-saved (chain-result r-start r-step))
+(bind (:Result :string :string) one (r-saved 0))
+(console:log (match one ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :string :string) two (r-saved -1))
+(console:log (match two ((Result:Ok s) s) ((Result:Err e) e)))
+(bind (:Result :string :string) three (r-saved 12))
+(console:log (match three ((Result:Ok s) s) ((Result:Err e) e)))
+(func (continue-writer A B)
+  :args ((:function (:A) (:Writer :B)) next (:Writer :A) wrapped)
+  :returns (:Writer :B)
+  :body (join-writer wrapped next))
+(func (chain-writer X A B)
+  :args ((:function (:X) (:Writer :A)) first (:function (:A) (:Writer :B)) next)
+  :returns (:function (:X) (:Writer :B))
+  :body (fn (:X x) (continue-writer next (first x))))
+(bind (:function (:number) (:Writer :number)) w-start
+  (fn (:number x) (Writer:Note x "f")))
+(bind (:function (:number) (:Writer :string)) w-step
+  (fn (:number n) (Writer:Note (template "w=" n) "g")))
+(bind (:function (:number) (:Writer :string)) w-saved (chain-writer w-start w-step))
+(bind (:Writer :string) final-w (w-saved 5))
+(console:log (match final-w ((Writer:Note s notes) (template s notes))))

@@ -1,0 +1,81 @@
+;; Explicit implementation control. Each owner defines its own join.
+(type Option (Some :number value) None)
+(type Result (Ok :number value) (Err :string reason))
+(type Writer (Written :number value :string notes))
+
+;; The common boundary is deliberately broad. It proves execution, not
+;; compatibility of arbitrary contexts or callback signatures.
+(func join-using :args (:any wrapped :function next :function implementation) :returns :any
+  :body (implementation wrapped next))
+(func compose-using :args (:function first :function next :function implementation) :returns :function
+  :body (fn (:any value) (join-using (first value) next implementation)))
+
+(func option-join :args (:Option wrapped :function next) :returns :Option :body
+  (match wrapped
+    ((Option:Some value) (next value))
+    (Option:None wrapped)))
+(func result-join :args (:Result wrapped :function next) :returns :Result :body
+  (match wrapped
+    ((Result:Ok value) (next value))
+    ((Result:Err _) wrapped)))
+(func writer-join :args (:Writer wrapped :function next) :returns :Writer :body
+  (match wrapped
+    ((Writer:Written value notes)
+      (bind :Writer produced (next value))
+      (match produced
+        ((Writer:Written next-value next-notes)
+          (Writer:Written next-value (template notes "," next-notes)))))))
+
+(func show-option :args (:Option wrapped) :returns :string :body
+  (match wrapped
+    ((Option:Some value) (template "Some:" value))
+    (Option:None "None")))
+(func show-result :args (:Result wrapped) :returns :string :body
+  (match wrapped
+    ((Result:Ok value) (template "Ok:" value))
+    ((Result:Err reason) (template "Err:" reason))))
+(func show-writer :args (:Writer wrapped) :returns :string :body
+  (match wrapped
+    ((Writer:Written value notes) (template value ":" notes))))
+
+(func run :args () :returns :void :body
+  ;; Trace state belongs to this run and is never used to select a join.
+  (bind calls #a())
+  (bind original-error (Result:Err "parse"))
+  (bind option-first (fn (:number n)
+    (calls:push (template "option-first:" n))
+    (? (< n 0) Option:None (Option:Some n))))
+  (bind option-next (fn (:number n)
+    (calls:push (template "option-next:" n))
+    (Option:Some (+ n 2))))
+  (bind result-first (fn (:number n)
+    (calls:push (template "result-first:" n))
+    (? (< n 0) original-error (Result:Ok n))))
+  (bind result-next (fn (:number n)
+    (calls:push (template "result-next:" n))
+    (? (> n 10) (Result:Err "range") (Result:Ok (* n 2)))))
+  (bind writer-calls #a())
+  (bind writer-first (fn (:number n)
+    (writer-calls:push (template "first:" n))
+    (Writer:Written (* n 2) "first")))
+  (bind writer-next (fn (:number n)
+    (writer-calls:push (template "second:" n))
+    (Writer:Written (+ n 2) "second")))
+  (bind option-saved (compose-using option-first option-next option-join))
+  (bind result-saved (compose-using result-first result-next result-join))
+  (bind writer-saved (compose-using writer-first writer-next writer-join))
+  (console:log "calls at construction:" calls:length writer-calls:length)
+  (console:log "option:" (show-option (option-saved 0)) (show-option (option-saved 3))
+    (show-option (option-saved -1)))
+  (bind failed (result-saved -1))
+  (console:log "same error:" (= failed original-error))
+  (console:log "result:" (show-result (result-saved 0)) (show-result (result-saved 4))
+    (show-result (result-saved 12)))
+  (console:log "calls:" (calls:join ","))
+  (console:log "direct join:" (show-option (join-using (Option:Some 5) option-next option-join)))
+  (console:log "writer:" (show-writer (writer-saved 3)) (show-writer (writer-saved 0)))
+  (bind reversed (compose-using writer-next writer-first writer-join))
+  (console:log "reversed:" (show-writer (reversed 3)))
+  (console:log "writer calls:" (writer-calls:join ",")))
+
+(run)
