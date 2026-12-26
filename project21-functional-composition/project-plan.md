@@ -1,7 +1,7 @@
 ---
 project: project21-functional-composition
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -20,8 +20,10 @@ Duncan asked whether general function composition could remove the need
 for a special `and-then-with` helper. [Findings](artifacts/inventory.md)
 and [design and decision tests](artifacts/design.md) answer the four
 questions. The [ledger](ledger.md) defines completion. [Arc01](arc01-reusable-typed-functions/arc-plan.md)
-is active. Arc02, public API choices, package name, new syntax, release
-and publication remain held.
+is in reader review after [S04 delivery](arc01-reusable-typed-functions/artifacts/release-ab1706ab.md).
+Duncan selected [`>>>` and `>=>`](artifacts/design.md#composition-spellings)
+for ordinary and Kleisli composition. Arc02, public exports, package
+ownership and publication remain open.
 
 ## Two increments
 
@@ -92,6 +94,8 @@ review and Duncan's acceptance. Use fresh remote checks and linear
 history throughout.
 
 ## Version history
+
+- 2026-12-26 v1.2 — Record Duncan's composition spellings and the next reader example.
 
 - 2026-12-23 v1.1 — Start Arc01 on Duncan's implementation authorization.
 

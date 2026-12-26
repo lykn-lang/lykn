@@ -1,8 +1,69 @@
 # What should compose?
 
 [Project21](../project-plan.md) · [Baseline and replay](inventory.md).
-These are proposals. The notation below describes relationships between
-types. It does not add built-ins, implied imports or new call syntax.
+The notation describes relationships between types. The spelling decision
+below leaves built-ins, imports and package delivery undecided.
+
+## Composition spellings
+
+On 2026-12-26 Duncan chose the following left-to-right pair in the
+Arc01 reader review. The symmetry makes the relationship visible.
+`pipe` has several meanings across programming languages and shell
+environments. Use the mathematical names when introducing the operators.
+
+| Form | Meaning | What reaches the second function |
+| --- | --- | --- |
+| `(>>> f g)` | Ordinary composition | The entire result of `f` |
+| `(>=> f g)` | Kleisli composition | For Result or Option, the value inside Ok or Some. Err or None skips `g`. |
+
+Keep `->` for immediate threading. Both composition forms save a function.
+The [S04 lesson](../arc01-reusable-typed-functions/artifacts/release-ab1706ab.md)
+used a local `pipe`. Preserve that evidence. Reconcile the lesson, Guide 06,
+skill and Book with the chosen spellings before closing the teaching review.
+Arc02 still needs to establish the typed Option and Result behaviour,
+including error adaptation. The spelling alone settles neither generic
+dispatch nor where the functions will be exported.
+
+### Reader example
+
+The lead ran the following with `bin/lykn run --no-prompt --cached-only`
+in `lang/.worktrees/0.6.x` on `release/0.6.x` at `ab1706ab`.
+This native CLI check uses the typed S04 helper under the selected name
+and fixes a middle argument in the next example for review.
+
+```lykn
+(func (>>> A B C)
+  :args ((:function (:A) :B) first (:function (:B) :C) second)
+  :returns (:function (:A) :C)
+  :body (fn (:A value) (second (first value))))
+
+(bind (:function (:number) :number) add-two (fn (:number n) (+ n 2)))
+(bind (:function (:number) :number) twice (fn (:number n) (* n 2)))
+(bind saved (>>> add-two twice))
+(bind reversed (>>> twice add-two))
+(console:log (saved 3) (saved 8) (reversed 3) (reversed 8))
+
+(func format-item
+  :args (:string prefix :number count :boolean active)
+  :returns :string
+  :body (template prefix ":" count ":" active))
+
+(bind with-count
+  (fn (:string prefix :boolean active)
+    (format-item prefix 0 active)))
+
+(console:log (with-count "items" false))
+(console:log (with-count "tasks" true))
+```
+
+```text
+10 20 8 18
+items:0:false
+tasks:0:true
+```
+
+The check exited 0. It covers local prefix calls only. The earlier
+[operator probes](#a-runnable-spelling-experiment) have separate scope.
 
 ## 1. Ordinary composition
 
@@ -20,17 +81,17 @@ themselves are supplied by the caller. Compare the closure against a
 two-function Lykn helper. Give the alternatives an unambiguous order.
 
 ```text
-pipe(f, g)(x) = g(f(x))           f : A → B, g : B → C
+(f >>> g)(x) = g(f(x))            f : A → B, g : B → C
 comp(g, f)(x) = g(f(x))           answer : A → C
-pipe(add-two, twice)(3) = 10
-pipe(twice, add-two)(3) = 8
+(add-two >>> twice)(3) = 10
+(twice >>> add-two)(3) = 8
 ```
 
 **Recommendation.** Start with the left-to-right binary form. Require
 a number → text → boolean example and the reverse-order negative case.
 Nest binary composition before considering arbitrary arity. Derive
 `comp` by reversing the operands if both orders earn their place.
-Call the candidate `fp:pipe` in sketches. The optional package name
+Use `(>>> first second)` in Lykn sketches. The optional package name
 and its public contents await review.
 
 Test construction separately from calls. Evaluate each stage-producing
@@ -106,7 +167,7 @@ parse : Text   → Result<Data, ConfigError>
 check : Data   → Result<Config, ConfigError>
 
 lift(f)    = r ↦ and-then(r, f)
-load       = pipe(pipe(read, lift(parse)), lift(check))
+load       = (read >>> lift(parse)) >>> lift(check)
 load(path) = and-then(and-then(read(path), parse), check)
 ```
 
@@ -117,7 +178,7 @@ returning a common kind of container can compose directly via
 For Result the error parameter stays fixed after adaptation. There is
 no automatic conversion. The notation describes the relationship and
 initially served as notation. Duncan subsequently proposed trying
-the exact spelling. Keep it as a candidate alongside named helpers.
+the exact spelling and selected it in the [reader review](#composition-spellings).
 
 ### A runnable spelling experiment
 
@@ -198,7 +259,7 @@ the reduction in each style.
   and two independent runs. Do not pull after termination.
 - Give each run fresh state. Verify noncommuting filter/map order. A
   wrapped reducer's composition order can differ from left-to-right data
-  flow. Prove the output and trace before reusing `pipe` or `comp`.
+  flow. Prove the output and trace before reusing `>>>` or `comp`.
 - If source/sink independence buys concrete reuse beyond the iterator
   baseline, propose a separate opt-in facility. Require an explicit
   completion and exception policy, reduced marker, buffered flush and
