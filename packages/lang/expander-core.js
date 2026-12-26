@@ -4234,6 +4234,29 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
       return localCallable.result;
     }
     if (headNode.binding !== "ref" && !env.has(head) && !shadowedNames.has(head) && !declaredNames.has(head)) {
+      if (checkingCallback && !macroEnv.has(head) && head === "*" && node.values.length === 3) {
+        const args = node.values.slice(1);
+        const boundedLiteral = (arg) => arg?.type === "number" &&
+          Number.isFinite(Number(arg.value)) && Number(arg.value) !== 0 &&
+          Math.abs(Number(arg.value)) <= Number.MAX_SAFE_INTEGER;
+        if (args.some(boundedLiteral)) {
+          let proved = true;
+          for (const arg of args) {
+            proved = (inferExpression(arg, null, env, true) === "number") && proved;
+            invalidateAfterArgument(arg, env, null, true);
+          }
+          return proved ? "number" : null;
+        }
+      }
+      if (checkingCallback && !macroEnv.has(head) && head === "=" && node.values.length === 3) {
+        const operands = [];
+        for (const arg of node.values.slice(1)) {
+          operands.push(inferExpression(arg, null, env, true));
+          invalidateAfterArgument(arg, env, null, true);
+        }
+        return ["number", "string", "boolean"].includes(operands[0]) && sameFact(operands[0], operands[1])
+          ? "boolean" : null;
+      }
       if (checkingCallback && ["+", "-"].includes(head)) {
         const args = node.values.slice(1);
         const finiteRight = args[1]?.type === "number" && Number.isFinite(Number(args[1].value)) ||

@@ -4,6 +4,70 @@ import { compileLykn } from "../../packages/browser/compiler.js";
 
 const identity = "(func (identity A) :args (:A value) :returns :A :body value)";
 
+Deno.test("exact text callbacks require proved scalar parts", () => {
+  const check = "(bind (:function (:number) :number) check (fn (:number n) n))";
+  for (const compile of [lykn, compileLykn]) {
+    for (const wrapper of ["String", "template"]) {
+      for (const part of ["n", '"tea"', "false", "(check n)", "(+ n 1)"]) {
+        assertEquals((0, eval)(compile(`${check}
+          (bind (:function (:number) :string) show (fn (:number n) (${wrapper} ${part})))
+          (show 3)`)), part === "n" || part === "(check n)" ? "3" :
+          part === '"tea"' ? "tea" : part === "false" ? "false" : "4");
+      }
+      for (const part of ["null", "#a(3)", '(js:eval "3")', "((fn (:number x) x) n)",
+        '((fn (:number x) x) "bad")', '(check "bad")', '(+ n "bad")',
+        '(? true 3 (check "bad"))']) {
+        assertThrows(() => compile(`${check}
+          (bind (:function (:number) :string) show (fn (:number n) (${wrapper} ${part})))`),
+        Error, "parametric type", `${wrapper} ${part}`);
+      }
+      assertThrows(() => compile(`(bind (:function (:any) :string) show
+        (fn (:any n) (${wrapper} n)))`), Error, "parametric type");
+      compile(`(bind (:function (:bigint) :string) show (fn (:bigint n) (${wrapper} n)))`);
+    }
+  }
+});
+
+Deno.test("exact scalar callbacks prove bounded literal products and equality", () => {
+  for (const compile of [lykn, compileLykn]) {
+    for (const body of [
+      "(func (scale A) :args (:A tag :number n) :returns :number :body (* n 2))",
+      "(func (equal A) :args (:A tag :number n) :returns :boolean :body (= n 2))",
+    ]) {
+      const error = assertThrows(() => compile(body), Error, "parametric type");
+      assertMatch(error.message, /does not prove its rigid result/);
+    }
+    assertEquals((0, eval)(compile(`
+      (func (scaled A) :args (:A tag) :returns (:function (:number) :number)
+        :body (fn (:number n) (* n 2)))
+      (bind twice (scaled true)) (twice 21)`)), 42);
+    for (const expression of ["(* n 2)", "(* 2 n)", "(* n -2)", "(* 0.5 n)", "(* n 0.00000001)"]) {
+      assertEquals((0, eval)(compile(`(bind (:function (:number) :number) scale
+        (fn (:number n) ${expression})) (scale 3)`)),
+      expression === "(* n -2)" ? -6 : expression === "(* 0.5 n)" ? 1.5 :
+        expression === "(* n 0.00000001)" ? 3 * 0.00000001 : 6);
+    }
+    for (const expression of ["(* n 0)", "(* -0 n)", "(* n Infinity)", "(* n 9007199254740992)",
+      "(* n (+ 1 1))", "(* n 2 3)", "(+ n n)", '(* n "2")',
+      '(let (* (fn (:number a :number b) "bad")) (* n 2))',
+      `(* n 0.${"0".repeat(400)}1)`]) {
+      assertThrows(() => compile(`(bind (:function (:number) :number) scale
+        (fn (:number n) ${expression}))`), Error, "parametric type", expression);
+    }
+    for (const [type, expression] of [[":number", "(= n 42)"], [":string", '(= "42" n)'],
+      [":boolean", "(= n false)"]]) {
+      assertEquals((0, eval)(compile(`(bind (:function (${type}) :boolean) same
+        (fn (${type} n) ${expression})) true`)), true);
+    }
+    for (const expression of ["(!= n 42)", "(= n)", "(= n 42 3)", '(= n "42")',
+      '(= n (js:eval "42"))',
+      '(let (= (fn (:number a :number b) "bad")) (= n 42))']) {
+      assertThrows(() => compile(`(bind (:function (:number) :boolean) same
+        (fn (:number n) ${expression}))`), Error, "parametric type", expression);
+    }
+  }
+});
+
 Deno.test("returned closures retain one proved instance", () => {
   const factory = `(func make-step :args () :returns (:function (:number) :number) :body
     (bind by 2) (fn (:number n) (+ n by)))`;
@@ -374,6 +438,66 @@ Deno.test("stored function surface lesson runs on both compiler routes", async (
   const source = await Deno.readTextFile("examples/surface/stored-functions.lykn");
   for (const compile of [lykn, compileLykn]) {
     assertEquals((0, eval)(compile(source)), [42, 42, "42 g"]);
+  }
+});
+
+Deno.test("saved composition lesson preserves timing, partials and receivers", async () => {
+  const source = await Deno.readTextFile("examples/surface/saved-composition.lykn");
+  for (const compile of [lykn, compileLykn]) {
+    const calls = [];
+    const consl = { log: (...args) => calls.push(args) };
+    const output = compile(source);
+    const executable = output.replace(/^import consl from "@lykn\/consl";\n/m, "");
+    assertEquals(executable === output, false);
+    eval(executable);
+    assertEquals(calls, [
+      ["saved:", 10, 20], ["reversed:", 8, 18], ["explicit:", 10, 20], ["now:", 10],
+      ["matches:", true, false], ["nested:", "10", "20"], ["constructed:", "A,B"],
+      ["called:", 10, 20, "A,B,f,g,f,g"], ["same error:", true],
+      ["after success:", 6, "A,B,f,g,f,g,after"],
+      ["items:0:false", "items:0:false", "items:0:false"],
+      ["fixed and fresh:", 11, 21, 12, 23, 3], ["live, snapshot, shadow:", 8, 5, 100],
+      ["extracted method lost its receiver"], ["wrapped:", "HELLO"], ["mapped:", [10, 20]],
+      ["discard:", 0], ["clauses:", "number:3", "text:tea"], ["missing argument is rejected"],
+    ]);
+  }
+});
+
+Deno.test("threading lesson runs on both JavaScript entries", async () => {
+  const source = await Deno.readTextFile("examples/surface/threading.lykn");
+  for (const compile of [lykn, compileLykn]) {
+    const calls = [];
+    const consl = {
+      log: (...args) => calls.push(args),
+      logLines: (lines) => calls.push(...lines.map((line) => [line])),
+    };
+    const output = compile(source);
+    const executable = output.replace(/^import consl from "@lykn\/consl";\n/m, "");
+    assertEquals(executable === output, false);
+    eval(executable);
+    assertEquals(calls, [
+      ["thread-first:", "HELLO"], ["5 + 3 then * 2:", 16], ["sum of evens*10:", 300],
+      ["city: TULSA"], ["missing: undefined"], ["some->> result:", 40],
+      ["found:", "Duncan", "age:", 42], ["not found"], ["got name:", "Duncan"],
+      ["no name"], ["value present: 42"], ["doubled: 84"],
+    ]);
+  }
+});
+
+Deno.test("threading places values and stops only for nil", () => {
+  const source = `
+    (bind seen #a())
+    (func mark :args (:any value) :returns :any :body (seen:push value) value)
+    (func prefix-text :args (:string prefix :string value) :returns :string
+      :body (template prefix value))
+    (func scale-items :args (:number factor :array items) :returns :array
+      :body (items:map (fn (:number n) (* n factor))))
+    (array (-> "x" (:to-upper-case)) (->> #a(2 3) (scale-items 4))
+      (some-> null (mark)) (some->> undefined (mark))
+      (some-> false (mark)) (some->> 0 (mark))
+      (some->> "x" (prefix-text "A") (prefix-text "B")) seen)`;
+  for (const compile of [lykn, compileLykn]) {
+    assertEquals((0, eval)(compile(source)), ["X", [8, 12], null, undefined, false, 0, "BAx", [false, 0]]);
   }
 });
 

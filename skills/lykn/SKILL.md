@@ -440,21 +440,34 @@ immutable update, rest destructuring for `dissoc`, and a copied array for
 - **`->` (thread-first)**: pipes a value through a series of transformations, inserting as first argument. **SHOULD**
 - **`->>` (thread-last)**: inserts as last argument. **SHOULD**
 - **`some->` / `some->>` (nil-safe threading)**: short-circuits on `null`/`undefined`. Replaces `?.` chaining. **SHOULD**
-- **Method calls in threading**: `(:method-name)` calls a method on the threaded value. **MUST** use this syntax for method calls in threading position.
+- **Method calls in threading**: `(:method-name)` calls a method on the threaded value in thread-first position. Thread-last inserts the value as the last argument of a function call. Use a data-last wrapper for a receiver method. **MUST**
 
 ```lykn
 ;; Thread-first: x is inserted as first arg at each step
 (-> 5 (+ 3) (* 2))   ;; => (5 + 3) * 2 = 16
 
-;; Thread-last: items inserted as last arg
-(->> items (filter even?) (map double))
+;; Thread-last: a local function accepts the collection last
+(func scale-items :args (:number factor :array items) :returns :array
+  :body (items:map (fn (:number n) (* n factor))))
+(->> #a(1 2 3) (scale-items 2))  ;; [2, 4, 6]
 
 ;; Method call in threading position
+(bind user (obj :name "Duncan"))
 (-> user (get :name) (:to-upper-case))
 
 ;; Nil-safe threading (replaces ?. chains)
-(some-> user (get :address) (get :street))
+(func prefix-text :args (:string label :string value) :returns :string
+  :body (template label value))
+(some->> "x" (prefix-text "A") (prefix-text "B")) ;; BAx
+(some->> null (prefix-text "A")) ;; null
 ```
+
+Threading evaluates the supplied value immediately. Save a typed `fn`
+for repeated calls, or use a local two-stage composer when stages are
+supplied independently. See [saved composition](../../examples/surface/saved-composition.lykn).
+Explicit partials fix arguments in a closure. Bind a scalar snapshot
+outside the body for one-time evaluation, and read a cell with `express`
+inside the body for current state. A parameter `_` discards its argument.
 
 ---
 

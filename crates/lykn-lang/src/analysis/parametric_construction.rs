@@ -4503,14 +4503,28 @@ impl Checker<'_> {
                 )
             }
             Some("String") if values.len() == 2 && self.inferring_callable_argument => {
-                self.check_expr(&values[1], None);
-                self.check_expected(
-                    TypeTerm::Builtin(BuiltinDtsType::String),
-                    expected,
-                    expr.span(),
-                )
+                let input = self.infer_expr(&values[1], None);
+                if self.has_opaque_call(&values[1]) {
+                    self.clear_invalidated_facts_after(&values[1]);
+                }
+                is_proved_text_part(input.as_ref())
+                    .then(|| self.check_expected(TypeTerm::Builtin(BuiltinDtsType::String), expected, expr.span()))
+                    .flatten()
             }
             Some("template") => {
+                if self.inferring_callable_argument {
+                    let mut proved = true;
+                    for value in values.iter().skip(1) {
+                        let input = self.infer_expr(value, None);
+                        proved &= is_proved_text_part(input.as_ref());
+                        if self.has_opaque_call(value) {
+                            self.clear_invalidated_facts_after(value);
+                        }
+                    }
+                    return proved
+                        .then(|| self.check_expected(TypeTerm::Builtin(BuiltinDtsType::String), expected, expr.span()))
+                        .flatten();
+                }
                 for value in values.iter().skip(1) {
                     self.check_expr(value, None);
                 }
@@ -4519,6 +4533,44 @@ impl Checker<'_> {
                     expected,
                     expr.span(),
                 )
+            }
+            Some("*")
+                if self.inferring_callable_argument
+                    && values.len() == 3
+                    && values[1..].iter().any(|value| matches!(value,
+                        SExpr::Number { value, .. }
+                            if value.is_finite() && *value != 0.0 && value.abs() <= 9_007_199_254_740_991.0
+                    )) =>
+            {
+                // A finite nonzero literal cannot turn a non-NaN number into NaN.
+                // Check in source order so effects cannot preserve stale evidence.
+                let number = TypeTerm::Builtin(BuiltinDtsType::Number);
+                let mut proved = true;
+                for value in &values[1..] {
+                    proved &= self.infer_expr(value, Some(&number)).is_some();
+                    if self.has_opaque_call(value) {
+                        self.clear_invalidated_facts_after(value);
+                    }
+                }
+                proved.then(|| self.check_expected(number, expected, expr.span())).flatten()
+            }
+            Some("=")
+                if self.inferring_callable_argument && values.len() == 3 =>
+            {
+                let mut operands = Vec::new();
+                for value in &values[1..] {
+                    operands.push(self.infer_expr(value, None));
+                    if self.has_opaque_call(value) {
+                        self.clear_invalidated_facts_after(value);
+                    }
+                }
+                let scalar = matches!(operands[0],
+                    Some(TypeTerm::Builtin(BuiltinDtsType::Number | BuiltinDtsType::String | BuiltinDtsType::Boolean)));
+                if scalar && operands[0] == operands[1] {
+                    self.check_expected(TypeTerm::Builtin(BuiltinDtsType::Boolean), expected, expr.span())
+                } else {
+                    None
+                }
             }
             Some("+" | "-")
                 if (self.inferring_callable_argument || self.current_generic.is_some())
@@ -6345,6 +6397,18 @@ fn is_parametric_term(term: &TypeTerm) -> bool {
     }
 }
 
+fn is_proved_text_part(term: Option<&TypeTerm>) -> bool {
+    matches!(
+        term,
+        Some(TypeTerm::Builtin(
+            BuiltinDtsType::Number
+                | BuiltinDtsType::String
+                | BuiltinDtsType::Boolean
+                | BuiltinDtsType::Bigint
+        ))
+    )
+}
+
 fn is_stable_scalar(term: &TypeTerm) -> bool {
     matches!(
         term,
@@ -6932,6 +6996,120 @@ mod tests {
                 "{RESULT_HELPERS} {source} (bind (:Result :number :string) out (map-result r (fn (:number n) {expression})))"
             )).expect_err("unproved arithmetic cannot establish a numeric callback result");
         }
+    }
+
+    #[test]
+    fn exact_scalar_callbacks_prove_only_bounded_literal_products_and_equality() {
+        for body in [
+            "(func (scale A) :args (:A tag :number n) :returns :number :body (* n 2))",
+            "(func (equal A) :args (:A tag :number n) :returns :boolean :body (= n 2))",
+        ] {
+            assert!(analyze(body).is_err(), "ordinary generic body: {body}");
+        }
+        analyze("(func (scaled A) :args (:A tag) :returns (:function (:number) :number) :body (fn (:number n) (* n 2))) (bind twice (scaled true)) (twice 21)")
+            .expect("a returned exact callback proves the product");
+        for expression in [
+            "(* n 2)",
+            "(* 2 n)",
+            "(* n -2)",
+            "(* 0.5 n)",
+            "(* n 0.00000001)",
+        ] {
+            analyze(&format!(
+                "(bind (:function (:number) :number) scale (fn (:number n) {expression})) (scale 3)"
+            ))
+            .expect("a nonzero bounded literal preserves non-NaN numeric evidence");
+        }
+        for expression in [
+            "(* n 0)",
+            "(* -0 n)",
+            "(* n Infinity)",
+            "(* n 9007199254740992)",
+            "(* n (+ 1 1))",
+            "(* n 2 3)",
+            "(+ n n)",
+            "(* n \"2\")",
+            "(let (* (fn (:number a :number b) \"bad\")) (* n 2))",
+        ] {
+            assert!(
+                analyze(&format!(
+                    "(bind (:function (:number) :number) scale (fn (:number n) {expression}))"
+                ))
+                .is_err(),
+                "{expression}"
+            );
+        }
+        let tiny_zero = format!("0.{}1", "0".repeat(400));
+        assert!(
+            analyze(&format!(
+                "(bind (:function (:number) :number) scale (fn (:number n) (* n {tiny_zero})))"
+            ))
+            .is_err()
+        );
+        for (input, expression) in [
+            (":number", "(= n 42)"),
+            (":string", "(= \"42\" n)"),
+            (":boolean", "(= n false)"),
+        ] {
+            analyze(&format!(
+                "(bind (:function ({input}) :boolean) same (fn ({input} n) {expression}))"
+            ))
+            .expect("same scalar equality proves boolean");
+        }
+        for expression in [
+            "(!= n 42)",
+            "(= n)",
+            "(= n 42 42)",
+            "(= n \"42\")",
+            "(= n (js:eval \"42\"))",
+            "(let (= (fn (:number a :number b) \"bad\")) (= n 42))",
+        ] {
+            assert!(
+                analyze(&format!(
+                    "(bind (:function (:number) :boolean) same (fn (:number n) {expression}))"
+                ))
+                .is_err(),
+                "{expression}"
+            );
+        }
+    }
+
+    #[test]
+    fn exact_text_callbacks_require_proved_scalar_parts() {
+        let check = "(bind (:function (:number) :number) check (fn (:number n) n))";
+        for wrapper in ["String", "template"] {
+            for part in ["n", "\"tea\"", "false", "(check n)", "(+ n 1)"] {
+                analyze(&format!(
+                    "{check} (bind (:function (:number) :string) show (fn (:number n) ({wrapper} {part}))) (show 3)"
+                )).expect("proved scalar text part");
+            }
+            for part in [
+                "null",
+                "#a(3)",
+                "(js:eval \"3\")",
+                "((fn (:number x) x) n)",
+                "((fn (:number x) x) \"bad\")",
+                "(check \"bad\")",
+                "(+ n \"bad\")",
+                "(? true 3 (check \"bad\"))",
+            ] {
+                assert!(analyze(&format!(
+                    "{check} (bind (:function (:number) :string) show (fn (:number n) ({wrapper} {part})))"
+                )).is_err(), "{wrapper} {part}");
+            }
+            assert!(
+                analyze(&format!(
+                    "(bind (:function (:any) :string) show (fn (:any n) ({wrapper} n)))"
+                ))
+                .is_err()
+            );
+            analyze(&format!(
+                "(bind (:function (:bigint) :string) show (fn (:bigint n) ({wrapper} n)))"
+            ))
+            .expect("existing bigint type is a proved text part");
+        }
+        analyze("(func (show A) :args (:A value) :returns :string :body (template value))")
+            .expect("ordinary generic template retains its existing policy");
     }
 
     #[test]

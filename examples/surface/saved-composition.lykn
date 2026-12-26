@@ -1,0 +1,105 @@
+;; Save a function for later calls. Threading evaluates a value immediately.
+(import "@lykn/consl" consl)
+
+;; A local helper composes two unary functions from left to right.
+(func (pipe A B C)
+  :args ((:function (:A) :B) first (:function (:B) :C) second)
+  :returns (:function (:A) :C)
+  :body (fn (:A value) (second (first value))))
+
+(bind (:function (:number) :number) add-two (fn (:number n) (+ n 2)))
+(bind (:function (:number) :number) twice (fn (:number n) (* n 2)))
+(bind saved (pipe add-two twice))
+(bind reversed (pipe twice add-two))
+(bind (:function (:number) :number) explicit
+  (fn (:number n) (-> n (add-two) (twice))))
+(consl:log "saved:" (saved 3) (saved 8))       ;; 10 20
+(consl:log "reversed:" (reversed 3) (reversed 8)) ;; 8 18
+(consl:log "explicit:" (explicit 3) (explicit 8)) ;; 10 20
+(consl:log "now:" (-> 3 (add-two) (twice)))    ;; 10
+
+;; The intermediate value can have a different type.
+(bind (:function (:number) :string) show (fn (:number n) (String n)))
+(bind (:function (:string) :boolean) is-answer (fn (:string s) (= s "42")))
+(bind matches (pipe show is-answer))
+(bind matches-again matches)
+(bind nested (pipe (pipe add-two twice) show))
+(consl:log "matches:" (matches 42) (matches-again 3)) ;; true false
+(consl:log "nested:" (nested 3) (nested 8)) ;; "10" "20"
+
+;; Stage expressions run once at construction. The stages run on each call.
+(bind events #a())
+(bind traced
+  (pipe
+    (do (events:push "A") (fn (:number n) (do (events:push "f") (+ n 2))))
+    (do (events:push "B") (fn (:number n) (do (events:push "g") (* n 2))))))
+(consl:log "constructed:" (events:join ",")) ;; A,B
+(bind first-result (traced 3))
+(bind second-result (traced 8))
+(consl:log "called:" first-result second-result (events:join ",")) ;; 10 20 A,B,f,g,f,g
+
+;; A thrown value passes through unchanged and prevents the next stage.
+(bind cause (new Error "positive input required"))
+(func require-positive :args (:number n) :returns :void :body
+  (if (<= n 0) (throw cause)))
+(bind guarded
+  (pipe
+    (fn (:number n) (do (require-positive n) (+ n 1)))
+    (fn (:number n) (do (events:push "after") (+ n 2)))))
+(try (guarded 0)
+  (catch err (consl:log "same error:" (= err cause)))) ;; true
+(consl:log "after success:" (guarded 3) (events:join ",")) ;; 6, then one "after"
+
+;; Partials fix any argument position with an ordinary closure.
+(func format-item :args (:string prefix :number count :boolean active) :returns :string
+  :body (template prefix ":" count ":" active))
+(bind
+  with-prefix
+  (fn (:number count :boolean active) (format-item "items" count active)))
+(bind with-count (fn (:string prefix :boolean active) (format-item prefix 0 active)))
+(bind with-status (fn (:string prefix :number count) (format-item prefix count false)))
+(consl:log (with-prefix 0 false) (with-count "items" false) (with-status "items" 0))
+
+;; A value computed outside the closure is fixed once. A body call runs each time.
+(bind reads (cell 0))
+(func read-limit :args () :returns :number :body
+  (swap! reads (fn (:number n) (+ n 1)))
+  (express reads))
+(bind limit (read-limit))
+(bind fixed (fn (:number n) (+ n limit)))
+(bind fresh (fn (:number n) (+ n (read-limit))))
+(bind fixed-a (fixed 10))
+(bind fixed-b (fixed 20))
+(bind fresh-a (fresh 10))
+(bind fresh-b (fresh 20))
+(consl:log "fixed and fresh:" fixed-a fixed-b fresh-a fresh-b (express reads)) ;; 11 21 12 23 3
+
+;; A cell remains live. Copy its scalar value for a snapshot.
+(bind rate (cell 2))
+(bind snapshot (express rate))
+(bind live (fn (:number n) (+ n (express rate))))
+(bind frozen (fn (:number n) (+ n snapshot)))
+(reset! rate 5)
+(let (snapshot 100)
+  (consl:log "live, snapshot, shadow:" (live 3) (frozen 3) snapshot)) ;; 8 5 100
+
+;; Host methods need their receiver. A wrapper calls it on the original value.
+(bind word "hello")
+(bind extracted word:to-upper-case)
+(try (extracted) (catch err (consl:log "extracted method lost its receiver")))
+(bind upper (fn (:string s) (s:to-upper-case)))
+(consl:log "wrapped:" (upper word)) ;; HELLO
+
+;; Array map supplies extra arguments to saved, while each stage gets one.
+(bind inputs #a(3 8))
+(consl:log "mapped:" (inputs:map saved)) ;; [10, 20]
+
+;; A discard consumes a position. It never stands for a missing argument.
+(bind second-only (fn (:number _ :number value) value))
+(consl:log "discard:" (second-only 99 0)) ;; 0
+(func describe
+  (:args (:number n) :returns :string :body (template "number:" n))
+  (:args (:string s) :returns :string :body (template "text:" s)))
+(consl:log "clauses:" (describe 3) (describe "tea")) ;; number:3 text:tea
+(try (describe)
+  (catch err (consl:log "missing argument is rejected")))

@@ -935,13 +935,18 @@ With bare functions (not lists):
 Threads a value as the **last** argument:
 
 ```lykn
-(->> items (filter even?) (map double))
+(import "@lykn/consl" consl)
+(func larger-than :args (:number floor :array items) :returns :array
+  :body (items:filter (fn (:number n) (> n floor))))
+(func scale-items :args (:number factor :array items) :returns :array
+  :body (items:map (fn (:number n) (* n factor))))
+(consl:log (->> #a(-1 2 3) (larger-than 0) (scale-items 2))) ;; [4, 6]
 ```
 
 With bare functions, `->` and `->>` behave identically (single-arg calls):
 
 ```lykn
-(->> x f g)
+(->> 3 String)
 ```
 
 ### some-> / some->> (nil-safe threading)
@@ -950,15 +955,26 @@ Like `->` / `->>` but short-circuits on `null`/`undefined`. Compiles to
 an IIFE with null checks at each step.
 
 ```lykn
-(some-> user (get :name) (:to-upper-case))
+(import "@lykn/consl" consl)
+(bind user (obj :name "Duncan"))
+(consl:log (some-> user (get :name) (:to-upper-case))) ;; DUNCAN
+(consl:log (some-> null (get :name) (:to-upper-case))) ;; null
 ```
 
 ```lykn
-(some->> items (filter even?) (map double))
+(import "@lykn/consl" consl)
+(func prefix-text :args (:string label :string value) :returns :string
+  :body (template label value))
+(consl:log (some->> "x" (prefix-text "A") (prefix-text "B"))) ;; BAx
+(consl:log (some->> null (prefix-text "A"))) ;; null
+(func identity-value :args (:any value) :returns :any :body value)
+(consl:log (some->> 0 (identity-value)) (some->> false (identity-value))) ;; 0 false
 ```
 
 The null check uses `== null` (loose equality), which catches both
-`null` and `undefined`.
+`null` and `undefined`. Zero and false continue through the steps.
+Each form evaluates the supplied value immediately. For a reusable
+sequence, put threading in a `fn` body or save a composed function.
 
 **Putting it together:**
 

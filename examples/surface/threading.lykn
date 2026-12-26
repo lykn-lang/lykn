@@ -6,9 +6,9 @@
 
 (bind greeting
   (-> "  hello, world  "
-      (str:trim)
-      (str:toUpperCase)
-      (str:slice 0 5)))
+      (:trim)
+      (:to-upper-case)
+      (:slice 0 5)))
 
 (consl:log "thread-first:" greeting)
 
@@ -31,11 +31,19 @@
 
 (bind numbers #a(1 2 3 4 5 6 7 8 9 10))
 
+;; These local functions take the collection last.
+(func filter-by :args (:function predicate :array items) :returns :array
+  :body (items:filter predicate))
+(func map-with :args (:function transform :array items) :returns :array
+  :body (items:map transform))
+(func sum-from :args (:number initial :array items) :returns :number
+  :body (items:reduce (fn (:number acc :number n) (+ acc n)) initial))
+
 (bind total
   (->> numbers
-       (filter (fn (:number n) (= (% n 2) 0)))
-       (map (fn (:number n) (* n 10)))
-       (reduce (fn (:number acc :number n) (+ acc n)) 0)))
+       (filter-by (fn (:number n) (= (% n 2) 0)))
+       (map-with (fn (:number n) (* n 10)))
+       (sum-from 0)))
 
 (consl:log "sum of evens*10:" total)
 
@@ -48,13 +56,13 @@
   (some-> user
           (get :address)
           (get :city)
-          (str:toUpperCase)))
+          (:to-upper-case)))
 
 (bind missing-city
   (some-> no-address
           (get :address)
           (get :city)
-          (str:toUpperCase)))
+          (:to-upper-case)))
 
 (consl:log-lines
   #a(
@@ -70,10 +78,13 @@
   :returns :any
   :body (arr:find pred))
 
+(func scale-by :args (:number factor :number value) :returns :number
+  :body (* factor value))
+
 (bind result
   (some->> items
            (find-first (fn (:any x) (> x 3)))
-           (multiply 10)))
+           (scale-by 10)))
 
 (consl:log "some->> result:" result)
 

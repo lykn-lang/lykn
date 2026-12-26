@@ -944,23 +944,23 @@ lykn, the inheritance is irrelevant for surface code.
 
 ---
 
-## ID-18: No Method Extraction Bug
+## ID-18: Preserve Host Method Receivers
 
-**Status**: ELIMINATED BY LANGUAGE DESIGN
+**Strength**: SHOULD
 
-**Summary**: In JS, storing a method in a variable loses `this`. In
-lykn, there is no `this` to lose. Functions are values — extracting
-them always works correctly.
+**Summary**: Surface functions have no `this`. A JavaScript method
+can still require its receiver. Keep the receiver in the call or wrap
+the method call in a function that retains it.
 
 ---
 
-## ID-19: No `call`/`apply`/`bind` Needed
+## ID-19: Lexical Capture and Host Binding
 
-**Status**: ELIMINATED BY LANGUAGE DESIGN
+**Strength**: SHOULD
 
-**Summary**: In JS, `.call()`, `.apply()`, and `.bind()` are needed to
-set `this`. Without `this` in surface lykn, these are unnecessary.
-For JS interop, use `js:bind`.
+**Summary**: Surface functions use lexical capture. For a host method,
+call it on its receiver inside an explicit closure. JavaScript interop
+can also use `js:bind` when a bound method is required.
 
 ---
 
@@ -1093,19 +1093,8 @@ or when the primary purpose is side effects.
 
 **Strength**: SHOULD
 
-**Summary**: The `->` (thread-first) macro replaces JS's `pipe()`
-pattern. It is built into the language — no utility function needed.
-
-```lykn
-;; Good — threading replaces nested function calls
-(bind result (-> name
-  (:trim)
-  (:to-lower-case)
-  (:replace (regex "\\s+" "g") "-")))
-
-;; Equivalent JS pipe pattern (verbose):
-;; pipe(trim, toLowerCase, s => s.replace(/\s+/g, "-"))(name)
-```
+**Summary**: `->` evaluates a value through successive steps now.
+Save a closure when the same steps will be applied to future values.
 
 ```lykn
 (import "@lykn/consl" consl)
@@ -1120,10 +1109,9 @@ pattern. It is built into the language — no utility function needed.
 
 The logged result is `hello-world`.
 
-**Rationale**: `->` and `->>` are built-in threading macros that
-replace the `pipe()`/`compose()` utility pattern. They read left-to-
-right in execution order, require no utility function, and compile
-to clean JS method chains or nested calls.
+**Rationale**: Threading reads left to right in execution order and
+expands to method calls or nested calls. A saved function can accept
+a new input on each call.
 
 **See also**: `00-lykn-surface-forms.md` Threading Macros
 
@@ -1133,58 +1121,50 @@ to clean JS method chains or nested calls.
 
 **Strength**: SHOULD
 
-**Summary**: Use closures (factory functions) for partial application.
-lykn's `fn` makes this concise.
+**Summary**: Use an explicit closure to fix arguments in any position.
+Evaluate an expensive fixed expression outside the closure when it should
+run once.
 
 ```lykn
-;; Good — explicit, named, arguments in any position
-(bind double (fn (:number x) (* 2 x)))
-(bind to-upper (fn (:string s) (s:to-upper-case)))
-(bind get-age (fn (:any user) user:age))
-
-;; Good — factory for configuration
-(func create-filter
-  :args (:function predicate)
-  :returns :function
-  :body
-  (bind filterer (fn (:array items) (items:filter predicate)))
-  filterer)
-
-(bind get-adults (create-filter (fn (:any u) (>= u:age 18))))
-(get-adults users)
+(import "@lykn/consl" consl)
+(func format-item :args (:string prefix :number count :boolean active)
+  :returns :string :body (template prefix ":" count ":" active))
+(bind with-prefix (fn (:number n :boolean active) (format-item "items" n active)))
+(bind with-count (fn (:string prefix :boolean active) (format-item prefix 0 active)))
+(bind with-status (fn (:string prefix :number n) (format-item prefix n false)))
+(consl:log (with-prefix 3 true) (with-count "items" true) (with-status "items" 3))
 ```
 
-**Rationale**: Closures are explicit, composable, and produce clear
-stack traces. Combined with `->` threading, they enable powerful
-function composition without dedicated utilities.
+These closures fix the first, middle and last argument respectively.
+Reading a cell in the body observes its current value. Bind its scalar
+value before creating the closure to retain a snapshot. An underscore
+in a parameter list discards an argument and still consumes its position.
 
 ---
 
-## ID-27: `->` and `->>` Replace `pipe()` and `compose()`
+## ID-27: Threading and Saved Composition
 
 **Strength**: SHOULD
 
-**Summary**: lykn has built-in threading macros. No `pipe()` or
-`compose()` utility is needed.
+**Summary**: Threading applies steps to a value. A local function can
+compose stages for reuse. An explicit closure is often clearest for
+one fixed sequence.
 
 ```lykn
-;; -> thread-first: value flows as first argument
-(-> user
-  (get :name)
-  (:to-upper-case)
-  (:slice 0 10))
+(import "@lykn/consl" consl)
+(bind user (obj :name "Duncan"))
+(consl:log (-> user (get :name) (:to-upper-case))) ;; DUNCAN
+(consl:log (some-> null (:to-upper-case)))        ;; null
 
-;; ->> thread-last: value flows as last argument
-(->> data
-  (filter valid?)
-  (map transform)
-  (reduce combine initial))
-
-;; some-> nil-safe: short-circuits on null
-(some-> config
-  :database
-  :host
-  (:to-upper-case))
+(func (pipe A B C)
+  :args ((:function (:A) :B) first (:function (:B) :C) second)
+  :returns (:function (:A) :C)
+  :body (fn (:A value) (second (first value))))
+(bind (:function (:number) :number) add-two (fn (:number n) (+ n 2)))
+(bind (:function (:number) :number) twice (fn (:number n) (* n 2)))
+(bind saved (pipe add-two twice))
+(bind explicit (fn (:number n) (-> n (add-two) (twice))))
+(consl:log (saved 3) (saved 8) (explicit 3)) ;; 10 20 10
 ```
 
 | Macro | Inserts at | Nil-safe | Use for |
@@ -1193,6 +1173,10 @@ function composition without dedicated utilities.
 | `->>` | Last arg | No | Data-last function pipelines |
 | `some->` | First arg | Yes | Safe property traversal |
 | `some->>` | Last arg | Yes | Safe data pipelines |
+
+The helper is local lesson source. Its returned function retains one
+proved scalar signature. See [saved composition](../../examples/surface/saved-composition.lykn)
+for stage timing, explicit partials and receiver wrappers.
 
 ---
 
@@ -1326,16 +1310,16 @@ overload retains its declared argument slots and types.
 | 15 | Module scope | SHOULD | Private by default |
 | 16 | No `this` rules | ELIMINATED | `this` doesn't exist |
 | 17 | No `this` inheritance | ELIMINATED | Arrow's `this` irrelevant |
-| 18 | No method extraction bug | ELIMINATED | No `this` to lose |
-| 19 | No `call`/`apply`/`bind` needed | ELIMINATED | Use `js:bind` for interop |
+| 18 | Preserve host receivers | SHOULD | Wrap receiver-dependent methods |
+| 19 | Lexical capture | SHOULD | Bind host methods when interop requires it |
 | 20 | `:map`/`:filter`/`:reduce` | SHOULD | Transform, select, aggregate |
 | 21 | `:find`/`:findIndex` | SHOULD | Short-circuit search |
 | 22 | `:some`/`:every` | SHOULD | Boolean aggregates |
 | 23 | `:flatMap` | SHOULD | Map + flatten in one pass |
 | 24 | `for-of` for control flow | SHOULD | `break`, `continue`, `await` |
-| 25 | `->` is native pipe | SHOULD | Built-in, no utility needed |
+| 25 | `->` for immediate evaluation | SHOULD | Thread the current value |
 | 26 | Closures for partial application | SHOULD | Named, flexible |
-| 27 | `->` / `->>` replace pipe/compose | SHOULD | Threading macros |
+| 27 | Threading and saved composition | SHOULD | Save a closure for reuse |
 | 28 | Pure functions | SHOULD | Same input → same output |
 | 29 | Side effects at edges | SHOULD | Pure core, I/O at boundaries |
 | 30 | Multi-clause `func` | SHOULD | Overloaded dispatch |
