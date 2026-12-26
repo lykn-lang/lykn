@@ -11,8 +11,9 @@ closes S02 on the task branch at 72d9a31c.
 includes the lesson. [Release 72d9a31c](arc01-reusable-typed-functions/artifacts/release-72d9a31c.md)
 includes the S02e repair. All six hosted jobs passed before S03 opened.
 The [S03 review](arc01-reusable-typed-functions/slice03-returned-closures/closing-report.md)
-completes FP-02 locally at 6e5a5513 and Book 94d727e. Release integration,
-saved composition and operator review remain open.
+completes FP-02 at 6e5a5513 and Book 94d727e.
+[Both integrations passed](arc01-reusable-typed-functions/artifacts/release-6e5a5513.md).
+Saved composition and operator review remain open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

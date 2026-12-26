@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.18"
+version: "1.19"
 planned-release: unassigned
 ---
 
@@ -124,6 +124,18 @@ closure. Begin with construction versus invocation and the
 that remain outside the direct factory proof. Keep the readability and
 composition decisions open.
 
+On 2026-12-26 UTC Duncan authorized the fast-forwards and pushes for
+compiler 6e5a5513 and Book 94d727e, validation and green CI before S04.
+[Both exact runs passed](artifacts/release-6e5a5513.md). Proceed with S04
+in Autonomous Mode. The lead owns direction, Git and composition.
+OpenAI Sol 6.1 High CDC directs and independently verifies OpenAI Luna 6
+High CC. Keep the same dedicated `codex/p21-a01-callbacks` and
+`codex/p21-a01-book` worktrees at the newly integrated tips. Preserve
+the five-correction limit, 120 KiB cap and explicit readability review.
+This authorization ends at S04 local verification and its arc-level
+handoff. Public API selection, further pushes, Arc02 and acceptance
+remain separate decisions.
+
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
    Preserve object-expression meaning in sync and async arrows, including
@@ -210,6 +222,7 @@ Check integration status at each accepted checkpoint.
 
 ## Version history
 
+- 2026-12-26 v1.19 — Record the two S03 integrations and open S04 after both hosted runs.
 - 2026-12-26 v1.18 — Verify S03 returned closures and record the construction-effect boundary.
 - 2026-12-25 v1.17 — Record S02e release and authorize S03 on the same branch.
 - 2026-12-25 v1.16 — Close S02e and parent S02 on the task branch.
