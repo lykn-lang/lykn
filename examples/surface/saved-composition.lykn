@@ -2,15 +2,15 @@
 (import "@lykn/consl" consl)
 
 ;; A local helper composes two unary functions from left to right.
-(func (pipe A B C)
+(func (>>> A B C)
   :args ((:function (:A) :B) first (:function (:B) :C) second)
   :returns (:function (:A) :C)
   :body (fn (:A value) (second (first value))))
 
 (bind (:function (:number) :number) add-two (fn (:number n) (+ n 2)))
 (bind (:function (:number) :number) twice (fn (:number n) (* n 2)))
-(bind saved (pipe add-two twice))
-(bind reversed (pipe twice add-two))
+(bind saved (>>> add-two twice))
+(bind reversed (>>> twice add-two))
 (bind (:function (:number) :number) explicit
   (fn (:number n) (-> n (add-two) (twice))))
 (consl:log "saved:" (saved 3) (saved 8))       ;; 10 20
@@ -21,16 +21,16 @@
 ;; The intermediate value can have a different type.
 (bind (:function (:number) :string) show (fn (:number n) (String n)))
 (bind (:function (:string) :boolean) is-answer (fn (:string s) (= s "42")))
-(bind matches (pipe show is-answer))
+(bind matches (>>> show is-answer))
 (bind matches-again matches)
-(bind nested (pipe (pipe add-two twice) show))
+(bind nested (>>> (>>> add-two twice) show))
 (consl:log "matches:" (matches 42) (matches-again 3)) ;; true false
 (consl:log "nested:" (nested 3) (nested 8)) ;; "10" "20"
 
 ;; Stage expressions run once at construction. The stages run on each call.
 (bind events #a())
 (bind traced
-  (pipe
+  (>>>
     (do (events:push "A") (fn (:number n) (do (events:push "f") (+ n 2))))
     (do (events:push "B") (fn (:number n) (do (events:push "g") (* n 2))))))
 (consl:log "constructed:" (events:join ",")) ;; A,B
@@ -43,7 +43,7 @@
 (func require-positive :args (:number n) :returns :void :body
   (if (<= n 0) (throw cause)))
 (bind guarded
-  (pipe
+  (>>>
     (fn (:number n) (do (require-positive n) (+ n 1)))
     (fn (:number n) (do (events:push "after") (+ n 2)))))
 (try (guarded 0)
@@ -103,3 +103,47 @@
 (consl:log "clauses:" (describe 3) (describe "tea")) ;; number:3 text:tea
 (try (describe)
   (catch err (consl:log "missing argument is rejected")))
+
+;; A fallible stage returns a Result. Bind joins a value with the next
+;; function. Kleisli composition saves a function that will do this later.
+(type RetryResult (Ok :number value) (Err :string reason))
+(func >>= :args (:RetryResult wrapped :function next) :returns :RetryResult :body
+  (match wrapped
+    ((RetryResult:Ok value) (next value))
+    ((RetryResult:Err _) wrapped)))
+(func >=> :args (:function first :function next) :returns :function :body
+  (fn (:string raw) (>>= (first raw) next)))
+(bind retry-events #a())
+(bind parse-error (RetryResult:Err "expected digits"))
+(bind parse-retries
+  (fn (:string raw)
+    (retry-events:push "parse")
+    (? (raw:match (regex "^[0-9]+$")) (RetryResult:Ok (Number raw)) parse-error)))
+(bind validate-retries
+  (fn (:number n)
+    (retry-events:push "validate")
+    (? (> n 10) (RetryResult:Err "at most 10 retries") (RetryResult:Ok n))))
+(bind read-retries (>=> parse-retries validate-retries))
+(bind bad-retries (read-retries "bad"))
+(bind zero-retries (read-retries "0"))
+(bind range-retries (read-retries "12"))
+(func show-retries :args (:RetryResult result) :returns :string :body
+  (match result
+    ((RetryResult:Ok n) (template "Ok:" n))
+    ((RetryResult:Err reason) (template "Err:" reason))))
+(consl:log "same parse error:" (= bad-retries parse-error))
+(consl:log "retry results:" (show-retries zero-retries) (show-retries range-retries))
+(consl:log "retry calls:" (retry-events:join ","))
+
+;; Fix the middle count from the successful result for each status label.
+(func retry-label
+  :args (:RetryResult result)
+  :returns :string
+  :body
+    (match result
+    ((RetryResult:Ok count)
+      (let (format-retry-count
+             (fn (:string prefix :boolean active) (format-item prefix count active)))
+        (format-retry-count "retries" (> count 0))))
+    ((RetryResult:Err reason) (template "error: " reason))))
+(consl:log "retry labels:" (retry-label zero-retries) (retry-label (read-retries "3")))

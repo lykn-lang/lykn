@@ -1,8 +1,8 @@
 # Functions & Closures
 
 The heart of lykn composition. Covers function forms (`func`, `fn`,
-`lambda`), closure mechanics, scope, higher-order functions, threading
-macros (lykn's native pipe/compose), partial application, generators,
+`lambda`), closure mechanics, scope, higher-order functions, threading,
+saved composition, partial application, generators,
 and pure function discipline. lykn eliminates `this` from the surface
 language entirely, removing an entire category of JavaScript bugs.
 
@@ -1089,7 +1089,7 @@ or when the primary purpose is side effects.
 
 ---
 
-## ID-25: `->` Threading Is lykn's Native Pipe
+## ID-25: `->` for Immediate Evaluation
 
 **Strength**: SHOULD
 
@@ -1156,13 +1156,13 @@ one fixed sequence.
 (consl:log (-> user (get :name) (:to-upper-case))) ;; DUNCAN
 (consl:log (some-> null (:to-upper-case)))        ;; null
 
-(func (pipe A B C)
+(func (>>> A B C)
   :args ((:function (:A) :B) first (:function (:B) :C) second)
   :returns (:function (:A) :C)
   :body (fn (:A value) (second (first value))))
 (bind (:function (:number) :number) add-two (fn (:number n) (+ n 2)))
 (bind (:function (:number) :number) twice (fn (:number n) (* n 2)))
-(bind saved (pipe add-two twice))
+(bind saved (>>> add-two twice))
 (bind explicit (fn (:number n) (-> n (add-two) (twice))))
 (consl:log (saved 3) (saved 8) (explicit 3)) ;; 10 20 10
 ```
@@ -1175,8 +1175,21 @@ one fixed sequence.
 | `some->>` | Last arg | Yes | Safe data pipelines |
 
 The helper is local lesson source. Its returned function retains one
-proved scalar signature. See [saved composition](../../examples/surface/saved-composition.lykn)
-for stage timing, explicit partials and receiver wrappers.
+proved scalar signature. `->` takes a value now, while `(>>> first second)`
+returns a function for later. The order is first, then second.
+
+For functions that return a Result or Option, `>=>` saves a function that
+joins the wrapped results. `(>>= wrapped next)` takes a wrapped value and
+the next function. In `(>=> first next)`, both arguments are functions.
+For Result, `Ok` passes its payload on and `Err` skips the next stage.
+For Option, `Some` passes its payload on and `None` skips it. Zero and
+false can be payloads. Nil-safe threading checks `null` and `undefined`.
+
+These names are intended for reusable language-level operations. The
+examples define local helpers for particular types. A local `:function`
+annotation checks callability without proving that the stages fit.
+See [saved composition](../../examples/surface/saved-composition.lykn)
+for a Result example, stage timing, explicit partials and receiver wrappers.
 
 ---
 

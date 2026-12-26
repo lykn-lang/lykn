@@ -459,6 +459,9 @@ Deno.test("saved composition lesson preserves timing, partials and receivers", a
       ["fixed and fresh:", 11, 21, 12, 23, 3], ["live, snapshot, comparison:", 8, 5, 100],
       ["extracted method lost its receiver"], ["wrapped:", "HELLO"], ["mapped:", [10, 20]],
       ["discard:", 0], ["clauses:", "number:3", "text:tea"], ["missing argument is rejected"],
+      ["same parse error:", true], ["retry results:", "Ok:0", "Err:at most 10 retries"],
+      ["retry calls:", "parse,parse,validate,parse,validate"],
+      ["retry labels:", "retries:0:false", "retries:3:true"],
     ]);
   }
 });

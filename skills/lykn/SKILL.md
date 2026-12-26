@@ -464,7 +464,14 @@ immutable update, rest destructuring for `dissoc`, and a copied array for
 
 Threading evaluates the supplied value immediately. Save a typed `fn`
 for repeated calls, or use a local two-stage composer when stages are
-supplied independently. See [saved composition](../../examples/surface/saved-composition.lykn).
+supplied independently. `(>>> first next)` saves ordinary composition.
+`(>=> first next)` saves Kleisli composition for stages returning a
+common kind of container. `(>>= wrapped next)` binds a wrapped value to
+the next function. For Result and Option, `Err` and `None` skip the next
+stage, while `Ok` and `Some` pass their payloads, including zero or false.
+These names are intended for reusable language-level operations. The
+lesson defines local helpers for particular types. See
+[saved composition](../../examples/surface/saved-composition.lykn).
 Explicit partials fix arguments in a closure. Bind a scalar snapshot
 outside the body for one-time evaluation, and read a cell with `express`
 inside the body for current state. A parameter `_` discards its argument.
