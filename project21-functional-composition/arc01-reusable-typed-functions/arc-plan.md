@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.14"
+version: "1.15"
 planned-release: unassigned
 ---
 
@@ -91,6 +91,15 @@ also found skipped calls in module binding initializers. Keep the
 separate assignment of an exact callback to bare `:function` needs a
 policy decision (D-2612-EXBR). Preserve ordinary aliases in the lesson.
 
+Duncan authorized fast-forwards, validation, normal GitHub pushes and
+an exact green CI wait for release/0.6.x at 48c6660e and Book main at
+bce682b9. [Both runs passed](artifacts/release-48c6660e.md). Proceed
+with S02e on codex/p21-a01-callbacks from 48c6660e in Autonomous Mode.
+Lead owns integration, scope, composition, Git and full gates. OpenAI
+Sol 6.1 High CDC directs and independently reviews OpenAI Luna 6 High
+CC. Return to the S02 acceptance review after the repair. Keep the
+next source promotion and returned closures separate.
+
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
    Preserve object-expression meaning in sync and async arrows, including
@@ -176,6 +185,8 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-25 v1.15 — Record both LS-06 deliveries and open S02e.
 
 - 2026-12-25 v1.14 — Record LS-06 and isolate the module call gap before S03.
 - 2026-12-25 v1.13 — Record the d1c82ab8 release scope and LS-06 assignment.

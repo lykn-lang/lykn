@@ -1,9 +1,12 @@
 # S02e — exact stored calls in module expressions
 
-**Status** — prepared after the LS-06 acceptance probe on December 25.
+**Status** — active after [both CI runs](../artifacts/release-48c6660e.md).
+Duncan selected Autonomous Mode, Sol 6.1 High CDC directing and independently
+reviewing Luna 6 High CC. Work on codex/p21-a01-callbacks at 48c6660e.
+Lead owns Git, full checks and higher-scale review. No new release push.
 Parent [ST-02](../slice02-stored-function-signatures/ledger.md) and
 [RF-02](../ledger.md) remain open. Implement before returned closures.
-No compiler change in this preparation.
+The initial preparation made no compiler changes.
 
 ## Why this needs its own check
 
