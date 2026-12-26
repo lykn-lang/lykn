@@ -2856,13 +2856,10 @@ fn classify_type<'tree>(
     span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<SurfaceForm, Diagnostic> {
-    if args.len() < 2 {
-        return Err(err(
-            "type requires a name and at least one constructor",
-            span,
-        ));
-    }
-    let (name, name_span, parameters) = match &args[0] {
+    let Some(head) = args.first() else {
+        return Err(err("type requires a name and :constructors", span));
+    };
+    let (name, name_span, parameters) = match head {
         SExpr::Atom { .. } => {
             let (name, name_span) = args[0].atom_parts().expect("atom has parts");
             (name.to_string(), name_span, Vec::new())
@@ -2898,12 +2895,31 @@ fn classify_type<'tree>(
             }
             (owner.0.to_string(), owner.1, parameters)
         }
-        _ => {
-            return Err(err("type: first argument must be a type name", span));
-        }
+        _ => return Err(err("type: first argument must be a type name", head.span())),
     };
+    let Some(clause) = args.get(1) else {
+        return Err(err("type requires :constructors (First Second)", span));
+    };
+    if !matches!(clause, SExpr::Keyword { value, .. } if value == "constructors") {
+        return Err(err(
+            "type requires :constructors (First Second)",
+            clause.span(),
+        ));
+    }
+    let Some(cases) = args.get(2) else {
+        return Err(err(":constructors requires a nonempty list", clause.span()));
+    };
+    let Some(constructors_list) = cases.as_list().filter(|cases| !cases.is_empty()) else {
+        return Err(err(":constructors requires a nonempty list", cases.span()));
+    };
+    if let Some(extra) = args.get(3) {
+        return Err(err(
+            "type accepts only one :constructors clause",
+            extra.span(),
+        ));
+    }
     let mut constructors = Vec::new();
-    for ctor in &args[1..] {
+    for ctor in constructors_list {
         match ctor {
             a @ SExpr::Atom { .. } => {
                 let (value, cspan) = a.atom_parts().unwrap();
@@ -2922,7 +2938,7 @@ fn classify_type<'tree>(
             } if !values.is_empty() => {
                 let ctor_name = match values[0].atom_parts() {
                     Some((value, nspan)) => (value.to_string(), nspan),
-                    None => return Err(err("constructor name must be an atom", *cspan)),
+                    None => return Err(err("constructor name must be an atom", values[0].span())),
                 };
                 record_binding(capture, &values[0], BindingKind::Bind);
                 let fields = parse_simple_typed_params_with_capture(&values[1..], *cspan, capture)?;
@@ -2938,7 +2954,12 @@ fn classify_type<'tree>(
                     span: *cspan,
                 });
             }
-            _ => return Err(err("type: constructor must be an atom or list", span)),
+            _ => {
+                return Err(err(
+                    "type: constructor must be an atom or nonempty list",
+                    ctor.span(),
+                ));
+            }
         }
     }
 
@@ -4070,7 +4091,7 @@ fn parse_simple_typed_params_with_capture<'tree>(
                     is_rest: false,
                 });
             }
-            None => return Err(err("parameter name must be an atom", span)),
+            None => return Err(err("parameter name must be an atom", values[i + 1].span())),
         }
     }
     Ok(params)
@@ -5073,7 +5094,8 @@ mod tests {
                 "type",
                 vec![
                     atom("Result"),
-                    list(vec![atom("Some"), kw("void"), atom("value")]),
+                    kw("constructors"),
+                    list(vec![list(vec![atom("Some"), kw("void"), atom("value")])]),
                 ],
             ),
         ] {
@@ -5684,10 +5706,46 @@ mod tests {
     // ---------------------------------------------------------------
 
     #[test]
+    fn required_constructor_clause_diagnostics_point_to_offending_syntax() {
+        for (source, message, offending) in [
+            ("(type Flag Ready)", ":constructors", "Ready"),
+            ("(type Flag :unknown (Ready))", ":constructors", ":unknown"),
+            ("(type Flag :constructors ())", "nonempty list", "()"),
+            ("(type Flag :constructors Ready)", "nonempty list", "Ready"),
+            (
+                "(type Flag :constructors (Ready) :constructors (On))",
+                "only one",
+                ":constructors (On)",
+            ),
+            (
+                "(type Flag :constructors (Ready :green Blue))",
+                "constructor must be",
+                ":green",
+            ),
+        ] {
+            let forms = crate::reader::read(source).expect("complete source");
+            let diagnostic = classify_form(&forms[0]).expect_err("invalid declaration");
+            assert!(
+                diagnostic.message.contains(message),
+                "{source}: {diagnostic:?}"
+            );
+            assert_eq!(
+                diagnostic.span.start.column as usize,
+                source.find(offending).unwrap() + 1,
+                "{source}"
+            );
+        }
+    }
+
+    #[test]
     fn test_classify_type_atom_constructors() {
         let result = form(
             "type",
-            vec![atom("Color"), atom("Red"), atom("Green"), atom("Blue")],
+            vec![
+                atom("Color"),
+                kw("constructors"),
+                list(vec![atom("Red"), atom("Green"), atom("Blue")]),
+            ],
         )
         .unwrap();
         match result {
@@ -5709,7 +5767,12 @@ mod tests {
             "type",
             vec![
                 atom("Shape"),
-                list(vec![atom("Circle"), kw("number"), atom("radius")]),
+                kw("constructors"),
+                list(vec![list(vec![
+                    atom("Circle"),
+                    kw("number"),
+                    atom("radius"),
+                ])]),
             ],
         )
         .unwrap();
@@ -5729,12 +5792,7 @@ mod tests {
     fn test_classify_type_too_few_args() {
         let result = form("type", vec![atom("Color")]);
         assert!(result.is_err());
-        assert!(
-            result
-                .unwrap_err()
-                .message
-                .contains("at least one constructor")
-        );
+        assert!(result.unwrap_err().message.contains(":constructors"));
     }
 
     #[test]
@@ -5759,11 +5817,12 @@ mod tests {
             "type",
             vec![
                 list(vec![atom("Envelope"), atom("T")]),
-                list(vec![
+                kw("constructors"),
+                list(vec![list(vec![
                     atom("Nested"),
                     list(vec![kw("Option"), kw("T")]),
                     atom("value"),
-                ]),
+                ])]),
             ],
         )
         .expect("parameterized owner and application classify");
@@ -5795,7 +5854,7 @@ mod tests {
     #[test]
     fn parametric_escape_scan_skips_authenticated_match_patterns_but_checks_expressions() {
         let forms = crate::reader::read(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (bind (:Option :number) result (Option:Some 0))\n\
              (match result ((Option:Some value) value) (Option:None 0))",
         )
@@ -5806,7 +5865,7 @@ mod tests {
         );
 
         let escaped = crate::reader::read(
-            "(type (Option T) (Some :T value) None)\n\
+            "(type (Option T) :constructors ((Some :T value) None))\n\
              (console:log Option:Some)",
         )
         .expect("owner escape source reads");
@@ -5818,19 +5877,29 @@ mod tests {
 
     #[test]
     fn test_classify_type_empty_list_constructor_error() {
-        let result = form("type", vec![atom("T"), list(vec![])]);
+        let result = form(
+            "type",
+            vec![atom("T"), kw("constructors"), list(vec![list(vec![])])],
+        );
         assert!(result.is_err());
         assert!(
             result
                 .unwrap_err()
                 .message
-                .contains("constructor must be an atom or list")
+                .contains("constructor must be an atom or nonempty list")
         );
     }
 
     #[test]
     fn test_classify_type_non_atom_constructor_name_error() {
-        let result = form("type", vec![atom("T"), list(vec![num(1.0)])]);
+        let result = form(
+            "type",
+            vec![
+                atom("T"),
+                kw("constructors"),
+                list(vec![list(vec![num(1.0)])]),
+            ],
+        );
         assert!(result.is_err());
         assert!(
             result
@@ -5843,13 +5912,16 @@ mod tests {
     #[test]
     fn test_classify_type_invalid_constructor_form() {
         // A keyword as a constructor is neither atom nor list-with-values
-        let result = form("type", vec![atom("T"), kw("bad")]);
+        let result = form(
+            "type",
+            vec![atom("T"), kw("constructors"), list(vec![kw("bad")])],
+        );
         assert!(result.is_err());
         assert!(
             result
                 .unwrap_err()
                 .message
-                .contains("constructor must be an atom or list")
+                .contains("constructor must be an atom or nonempty list")
         );
     }
 
@@ -5859,9 +5931,12 @@ mod tests {
             "type",
             vec![
                 atom("Result"),
-                atom("Loading"),
-                list(vec![atom("Ok"), kw("any"), atom("value")]),
-                list(vec![atom("Err"), kw("string"), atom("msg")]),
+                kw("constructors"),
+                list(vec![
+                    atom("Loading"),
+                    list(vec![atom("Ok"), kw("any"), atom("value")]),
+                    list(vec![atom("Err"), kw("string"), atom("msg")]),
+                ]),
             ],
         )
         .unwrap();

@@ -746,6 +746,51 @@ mod tests {
     use super::*;
 
     #[test]
+    fn required_constructors_checked_and_stripped() {
+        let path = Path::new("required-constructors.lykn");
+        let source = "(type Leaf :constructors ((Text :string value) Empty))\n\
+            (type Tree :constructors ((Branch :Leaf child) Other))\n\
+            (type (Option T) :constructors ((Some :T value) None))\n\
+            (func visit :args (:Tree tree) :returns :string :body\n\
+              (match tree ((Tree:Branch child) (match child ((Leaf:Text value) value) (Leaf:Empty \"empty\"))) (Tree:Other \"other\")))\n\
+            (bind callback (lambda (:Tree tree) (visit tree)))\n\
+            (bind result (callback (Tree:Branch (Leaf:Text \"hello\"))))";
+        for stripped in [false, true] {
+            let output = compile_source(source, Some(path), stripped, true)
+                .expect("new declarations compile in both modes");
+            assert!(output.contains("Branch") && output.contains("Text"));
+            for (invalid, message) in [
+                ("(type Flag Ready)", ":constructors"),
+                ("(type Flag :constructors ())", "nonempty list"),
+                (
+                    "(type Flag :constructors (Ready) :constructors (On))",
+                    "only one",
+                ),
+                (
+                    "(type Flag :constructors ((Text :string)))",
+                    "keyword-name pairs",
+                ),
+                (
+                    "(type First :constructors ((A :number value) B)) (bind x (First:A 1 2))",
+                    "expects 1 argument",
+                ),
+                (
+                    "(type First :constructors (A B)) (bind item First:A) (match item (First:A 1))",
+                    "non-exhaustive",
+                ),
+                (
+                    "(type First :constructors (A B)) (type Second :constructors (C D)) (bind item First:A) (match item (Second:C 1) (First:B 2))",
+                    "mixed constructor types",
+                ),
+            ] {
+                let error = compile_source(invalid, Some(path), stripped, true)
+                    .expect_err("invalid source must be rejected before emission");
+                assert!(error.to_string().contains(message), "{invalid}: {error}");
+            }
+        }
+    }
+
+    #[test]
     fn compile_validation_preserves_all_messages_in_the_first_group() {
         let forms = lykn_lang::reader::read(
             "(func default :args () :body 1)\n(func class :args () :body 2)",

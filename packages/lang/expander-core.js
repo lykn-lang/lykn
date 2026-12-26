@@ -44,6 +44,7 @@ import { admitSourceSyntax, copyExecutionFacts, isAsyncTarget, isSourceSyntax, m
 import { createGeneratedNameAllocator, physicalIdentifierKeys } from './identifier.js';
 import { consumeFunctionBody, deferredFunctionBody, deferFunctionBody } from './deferred-function-body.js';
 import { markGroupedMutationStatement } from './grouped-mutation-statement.js';
+import { typeConstructors } from './type-constructors.js';
 
 // --- AST Node API ---
 
@@ -3186,7 +3187,7 @@ function rejectKnownFrozenOuterWrites(forms, selection) {
   const { ownerName, declarationForm, ordinary = false } = selection;
   // Bare and qualified uses share an arity. A singleton is read, never called.
   const arities = new Map();
-  for (const entry of declarationForm.values.slice(2)) {
+  for (const entry of typeConstructors(declarationForm.values.slice(1))) {
     if (entry.type === "atom") arities.set(entry.value, -1);
     else if (entry.type === "list") arities.set(entry.values[0]?.value,
       entry.values.length === 1 ? -1 : (entry.values.length - 1) / 2);
@@ -3400,7 +3401,8 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
     }
     const params = head?.type === "list" ? head.values.slice(1) : [];
     if (isBuiltinTypeName(name)) parametricError("head", `built-in owner '${name}'`);
-    const owner = { name, form, generic: params.length > 0, slots: new Map(), cases: new Set(), fields: [] };
+    const constructors = typeConstructors(form.values.slice(1));
+    const owner = { name, form, constructors, generic: params.length > 0, slots: new Map(), cases: new Set(), fields: [] };
     for (const param of params) {
       const parameter = parametricName(param, "head");
       if (isBuiltinTypeName(parameter) || parameter === name) parametricError("head", `invalid binder '${parameter}' in '${name}'`);
@@ -3450,7 +3452,7 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
     if ((!owner.generic && !producerBuild) || owner.state === 2) return;
     if (owner.state === 1) parametricError("cycle", `cycle '${owner.name}'`);
     owner.state = 1;
-    for (const ctor of owner.form.values.slice(2)) {
+    for (const ctor of owner.constructors) {
       const caseName = parametricName(ctor?.type === "atom" ? ctor : ctor?.values?.[0], "owner");
       const caseKey = toJsIdentifier(caseName);
       if (owner.cases.has(caseKey)) parametricError("owner", `duplicate case '${caseName}' in '${owner.name}'`);
@@ -3475,7 +3477,7 @@ function validateParametricTypeModule(forms, producerSelection = null, producerB
 
   for (const owner of owners.values()) {
     if (owner.generic || producerBuild) resolveOwner(owner);
-    else for (const ctor of owner.form.values.slice(2)) {
+    else for (const ctor of owner.constructors) {
       if (ctor?.type !== "list") continue;
       const fields = ctor.values.slice(1);
       if (fields.some((field) => field?.type === "list" && field.values[0]?.type === "keyword")) {
@@ -3506,7 +3508,7 @@ function lowerParametricTypeDeclaration(form, parametricTypes) {
   const head = form.values[1];
   const owner = parametricTypes.owners.get(head.values[0].value);
   const typeName = { ...head.values[0] };
-  const loweredCases = form.values.slice(2).map((ctor) => {
+  const loweredCases = owner.constructors.map((ctor) => {
     if (ctor?.type !== "list") return { ...ctor };
     const fields = [];
     for (let index = 1; index < ctor.values.length; index += 2) {
@@ -3518,7 +3520,8 @@ function lowerParametricTypeDeclaration(form, parametricTypes) {
     }
     return { ...ctor, values: [{ ...ctor.values[0] }, ...fields] };
   });
-  const lowered = { ...form, values: [{ ...form.values[0] }, typeName, ...loweredCases] };
+  const lowered = { ...form, values: [{ ...form.values[0] }, typeName, form.values[2],
+    { ...form.values[3], values: loweredCases }] };
   parametricTypes.loweredForms.set(form, lowered);
   return lowered;
 }
@@ -3670,7 +3673,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
   };
 
   function caseFact(owner, caseName) {
-    for (const ctor of owner.form.values.slice(2)) {
+    for (const ctor of owner.constructors) {
       const name = ctor?.type === "atom" ? ctor.value : ctor?.values?.[0]?.value;
       if (name !== caseName) continue;
       const values = ctor.type === "list" ? ctor.values : [];
@@ -3863,7 +3866,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
         parametricError("application", `argument ${index + 1} to '${signature.name}' has no proved type`);
       }
       const frozen = actual.owner && actual.owner.name === parametricTypes.selectedProducerOwnerName &&
-        actual.owner.form.values.slice(2).every((ctor) => {
+        actual.owner.constructors.every((ctor) => {
           const name = ctor.type === "atom" ? ctor.value : ctor.values[0].value;
           const subst = new Map([...actual.owner.slots.values()].map((slot) => [slot, actual.args[slot.index]]));
           return caseFact(actual.owner, name)?.every((field) =>
@@ -4475,14 +4478,14 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     if (matrix.some((row) => row.every(isWildcardPattern))) return null;
     if (matrix.length === 0) {
       const owner = ownerOfFact(types[0]);
-      const ctor = owner?.form.values.slice(2).find((item) => item?.type === "atom" || item?.type === "list");
+      const ctor = owner?.constructors.find((item) => item?.type === "atom" || item?.type === "list");
       const name = ctor?.type === "atom" ? ctor.value : ctor?.values?.[0]?.value;
       return [...prefix, owner && name ? `${owner.name}:${name}` : "<unmatched value>"];
     }
     const type = types[0];
     const owner = ownerOfFact(type);
     if (owner && matrix.some((row) => matchPatternInfo(row[0])?.owner === owner)) {
-      for (const ctor of owner.form.values.slice(2)) {
+      for (const ctor of owner.constructors) {
         const name = ctor?.type === "atom" ? ctor.value : ctor?.values?.[0]?.value;
         if (!name) continue;
         const subst = substitutionsForFact(type, owner);
@@ -4693,7 +4696,7 @@ function checkParametricConstruction(forms, parametricTypes, producerBuild = fal
     const owner = parts && owners.get(parts.base);
     if (!owner || owner.generic || head.binding === "ref" || shadowedNames.has(parts.base) ||
         env.has(parts.base)) return null;
-    const ctor = owner.form.values.slice(2).find((item) =>
+    const ctor = owner.constructors.find((item) =>
       (item?.type === "atom" ? item.value : item?.values?.[0]?.value) === parts.property);
     if (!ctor) return null;
     const fields = ctor.type === "list" ? ctor.values.slice(1) : [];

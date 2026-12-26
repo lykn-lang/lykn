@@ -18,6 +18,7 @@ import { isKernel } from "./kernel-mark.js";
 import { FUNC_CLAUSE_KEYS, parseKeywordClauses } from "./function-clauses.js";
 import { atOccurrencePath, classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS } from "./kernel-forms.js";
+import { constructorClause } from "./type-constructors.js";
 
 /** @typedef {'param'|'bind'|'loop-binding'|'class-method-param'} BindingKind */
 /**
@@ -795,24 +796,23 @@ function importSpecs(specs, out) {
 }
 
 /**
- * type: `(type NAME (CtorName :type field…) …)` lowers to `function CtorName(
+ * type: `(type NAME :constructors ((CtorName :type field…) …))` lowers to `function CtorName(
  * field…)` per constructor — the constructor name and every field are binders
  * (sweep finding). The type name itself is erased (not a runtime binder).
  */
 function typeConstructorNames(args) {
   const out = [];
-  for (const ctor of args.slice(1)) {
+  const constructors = constructorClause(args) ?? [];
+  for (const ctor of constructors) {
     if (ctor?.type === "atom" && ctor.value !== "_") {
       out.push({ name: ctor.value, kind: "bind", node: ctor });
     }
-  }
-  for (const ctor of args.slice(1)) {
     if (ctor?.type !== "list" || ctor.values.length === 0) continue;
     const head = ctor.values[0];
     if (head.type === "atom" && head.value !== "_") {
       out.push({ name: head.value, kind: "bind", node: head }); // constructor name
     }
-    for (const field of ctor.values.slice(1)) {
+    for (const field of ctor.values.filter((_, index) => index > 0 && index % 2 === 0)) {
       if (field.type === "atom" && field.value !== "_") {
         out.push({ name: field.value, kind: "param", node: field }); // field param
       }

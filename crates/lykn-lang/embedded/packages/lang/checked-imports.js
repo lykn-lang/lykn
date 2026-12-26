@@ -70,9 +70,9 @@ export function importedOwners(graph, wire, bindings, forms) {
     };
     declarations.push(list(atom("type"),
       slots.size ? list(atom(name), ...[...slots.values()].map(atom)) : atom(name),
-      ...owner.cases.map((c) => c.fields.length
+      keyword("constructors"), list(...owner.cases.map((c) => c.fields.length
         ? list(atom(c.name), ...c.fields.flatMap((f) => [type(f.type), atom(f.name)]))
-        : atom(c.name))));
+        : atom(c.name)))));
   }
   const aliases = [];
   for (const binding of bindings) {

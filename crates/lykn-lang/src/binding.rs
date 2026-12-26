@@ -857,23 +857,7 @@ pub(crate) fn binding_occurrences(form: &SExpr) -> Vec<BindingOccurrence<'_>> {
             crate::classifier::forms::classify_form_with_bindings(form).unwrap_or_default()
         }
         "kernel:lambda" => args.first().map(kernel_param_names).unwrap_or_default(),
-        "type" => {
-            let mut out =
-                crate::classifier::forms::classify_form_with_bindings(form).unwrap_or_default();
-            for ctor in args
-                .iter()
-                .skip(1)
-                .filter(|ctor| ctor.atom_parts().is_some())
-            {
-                if ctor.as_atom() != Some("_") {
-                    out.push(BindingOccurrence {
-                        atom: ctor,
-                        kind: BindingKind::Bind,
-                    });
-                }
-            }
-            out
-        }
+        "type" => crate::classifier::forms::classify_form_with_bindings(form).unwrap_or_default(),
         "for-of"
         | "for-in"
         | "for-await-of"
@@ -1710,8 +1694,10 @@ mod tests {
     #[test]
     fn type_constructor_names_and_fields() {
         assert_eq!(
-            names("(type Shape (Circle :number r) (Rect :number w :number h))"),
-            vec!["Circle", "r", "Rect", "w", "h"]
+            names(
+                "(type Shape :constructors ((Circle :number r) (Rect :number w :number h) Empty))"
+            ),
+            vec!["Circle", "r", "Rect", "w", "h", "Empty"]
         );
     }
 

@@ -1,3 +1,4 @@
+import { typeConstructors } from "./type-constructors.js";
 // DD-37 JS-side classifier (Phase 0 pilot).
 // Pass-through wrapper around existing surface dispatch.
 // Currently only handles `not`; other forms pass through to the
@@ -402,7 +403,7 @@ export function classifySurfaceForm(head, args) {
       if (args[0].type !== "atom") {
         throw new Error("type: first argument must be a type name");
       }
-      return TypeDef(args[0], args.slice(1));
+      return TypeDef(args[0], typeConstructors(args));
     default:
       return null;
   }

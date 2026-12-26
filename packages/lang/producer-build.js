@@ -7,6 +7,7 @@ import { isBuiltinTypeName } from "./surface-type-context.js";
 import { validateReservedNames } from "./binding.js";
 import { readTypeInterfaces } from "./versioned-type-interfaces.js";
 import { buildHelper } from "./verified-helper.js";
+import { typeConstructors } from "./type-constructors.js";
 
 const builtins = new Set(["any", "number", "string", "boolean", "function", "object",
   "array", "symbol", "bigint", "promise"]);
@@ -64,7 +65,7 @@ function admit(forms, options) {
         slots.add(parameter.value);
       }
       owners.set(name.value, slots);
-      for (const variant of form.values.slice(2)) {
+      for (const variant of typeConstructors(form.values.slice(1))) {
         if (atom(variant)) continue;
         if (variant?.type !== "list" || !atom(variant.values[0]) || variant.values.length < 1 ||
             variant.values.length % 2 !== 1) fail("expected a case with typed fields");
@@ -115,9 +116,9 @@ function preserveApplicationGuards(types) {
   for (const owner of types.owners.values()) {
     const lowered = types.loweredForms.get(owner.form) ?? (!owner.generic ? owner.form : null);
     if (!lowered) fail("generic declaration was not lowered");
-    for (const [index, variant] of owner.form.values.slice(2).entries()) {
+    for (const [index, variant] of owner.constructors.entries()) {
       if (variant.type !== "list") continue;
-      const target = lowered.values[index + 2];
+      const target = lowered.values[3].values[index];
       for (let i = 1; i < variant.values.length; i += 2) {
         if (variant.values[i].type !== "list") continue;
         const fieldName = variant.values[i + 1].value;
