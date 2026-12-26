@@ -2,6 +2,9 @@
 
 [Plan](arc-plan.md) · [Project ledger](../ledger.md)
 
+GC-02 resumes after [Project03 Arc22](../../project03-language-evolution/arc22-required-constructors/ledger.md).
+The [author sketch](arc-plan.md#author-review) is still under review.
+
 Duncan selected lexical import on 2026-12-26. The [local trial](artifacts/lexical-imports.md)
 exercises actual imports, shadowing and selective aliases with one
 monomorphic provider. [Project03 Arc21](../../project03-language-evolution/arc21-lexical-composition/ledger.md)

@@ -1,5 +1,9 @@
 # Project21 acceptance ledger
 
+2026-12-26. [Project03 Arc22](../project03-language-evolution/arc22-required-constructors/ledger.md)
+precedes the next Arc02 owner trial. No composition criterion closes
+from the syntax decision alone.
+
 [Plan](project-plan.md) · [Design](artifacts/design.md) · [Existing observations](artifacts/inventory.md).
 FP-01 verified on the task branch. The preflight includes known failures. Keep the pinned
 results, compare against current behavior and require independent reproduction

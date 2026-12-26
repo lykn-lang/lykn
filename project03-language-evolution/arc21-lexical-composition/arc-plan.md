@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc21-lexical-composition
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: unassigned
 ---
 
@@ -38,3 +38,11 @@ Duncan requested examples together before choosing the library-author
 syntax. See the [runnable Option control and the two sketches](../../project21-functional-composition/arc02-generalised-composition/artifacts/lexical-imports.md#library-author-review).
 Preserve S01 independently. Hold declaration grammar, implicit dispatch
 and module changes for the review. The consumer import syntax is settled.
+
+## Declaration prerequisite · 2026-12-26
+
+Duncan chose a required `:constructors` list for all ADT declarations.
+[Arc22](../arc22-required-constructors/arc-plan.md) owns that change.
+Keep S01 independent. Resume LC-02 after Arc22, starting with a
+type-local `:implements` example and its exact proof obligations.
+The mapping syntax and dispatch rules are still open.

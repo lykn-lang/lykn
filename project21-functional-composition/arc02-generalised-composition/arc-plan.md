@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc02-generalised-composition
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Generalised composition
@@ -57,3 +57,26 @@ The [local trial](artifacts/lexical-imports.md) and its checked module
 controls isolate the delivery gap. The operator requested a walkthrough
 of library-author examples before deciding on the declaration form.
 Keep these proposals distinct from the approved consumer syntax.
+
+## Author review
+
+On 2026-12-26 Duncan preferred the capability on the type itself. He chose a required
+`:constructors` list even for a single, simple constructor and ruled out
+migration work. [Project03 Arc22](../../project03-language-evolution/arc22-required-constructors/arc-plan.md)
+owns the clean syntax break. Preserve earlier trials at their original
+revisions. Use the new shape for subsequent owner examples.
+
+After Arc22, review this candidate alongside a third-party type.
+
+```lykn
+(type (Result T E)
+  :constructors ((Ok :T value)
+                 (Err :E error))
+  :implements ((>>= and-then)))
+```
+
+Only the constructor clause is settled. The final line is a sketch.
+Show how the compiler proves that the named function changes the
+payload while preserving E, when it resolves the name, and how it
+rejects duplicates or a wrong signature. Check whether the same
+declaration suffices to derive `>=>`. Keep consumer imports lexical.

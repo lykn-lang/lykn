@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-26. [Arc22](arc22-required-constructors/ledger.md) tracks the
+required constructor clause. RC-01 through RC-06 are open. The decision
+excludes compatibility and migration work. LC-01 remains verified
+privately. Resume LC-02 after the new declaration shape is accepted.
+
 2026-12-26. [Arc21](arc21-lexical-composition/ledger.md) opened for
 the accepted lexical import design. LC-01 through LC-04 are tracked there.
 

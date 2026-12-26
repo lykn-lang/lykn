@@ -2,6 +2,9 @@
 
 [Plan](arc-plan.md)
 
+LC-02 awaits [required constructor lists](../arc22-required-constructors/ledger.md).
+The LC-01 result remains scoped to its original revision.
+
 | ID | Requirement | Evidence |
 | --- | --- | --- |
 | LC-01 | Stable stage forwarding in native, stripped, Public and browser with accurate rejection and mutation controls | [S01](slice01-stable-callback-forwarding/closing-report.md) verified on ac262de0 |

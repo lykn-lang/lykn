@@ -1,14 +1,19 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.133"
+version: "1.134"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
-related: ["project04-c-lang", "project07-core-library-research", "project11-adt-research"]
+related: ["project04-c-lang", "project07-core-library-research", "project11-adt-research", "project21-functional-composition"]
 ---
 
 # Language evolution
+
+2026-12-26. [Arc22](arc22-required-constructors/arc-plan.md) makes
+`:constructors` mandatory on every surface ADT declaration. This is a
+pre-0.6.0 syntax break. Complete it before Arc21 owner selection.
+The scope includes current first-party code and teaching materials.
 
 2026-12-26. [Arc21](arc21-lexical-composition/arc-plan.md) owns the
 compiler support for Project21's explicitly imported composition
@@ -1415,6 +1420,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-26 v1.134 — Plan required constructor lists in Arc22.
 
 - 2026-12-26 v1.133 — Open Arc21 after the lexical import decision.
 

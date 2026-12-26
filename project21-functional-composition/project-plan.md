@@ -1,7 +1,7 @@
 ---
 project: project21-functional-composition
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -9,6 +9,11 @@ related: [project03-language-evolution, project07-core-library-research, project
 ---
 
 # Functional composition in Lykn
+
+2026-12-26. The next owner-selection trial in Arc02 awaits
+[Project03 Arc22](../project03-language-evolution/arc22-required-constructors/arc-plan.md).
+The consumer import choice stands. Keep library-author syntax separate
+from the required constructor list.
 
 **First useful result.** Define a reusable transformation once, pass it
 as a callback, then invoke it on different inputs with the same checked
@@ -99,6 +104,8 @@ review and Duncan's acceptance. Use fresh remote checks and linear
 history throughout.
 
 ## Version history
+
+- 2026-12-26 v1.6 — Sequence owner selection after required constructor lists.
 
 - 2026-12-26 v1.5 — Adopt lexical imports and open the compiler work.
 

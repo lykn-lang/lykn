@@ -1,0 +1,88 @@
+---
+project: project03-language-evolution
+arc: arc22-required-constructors
+status: planned
+version: "1.0"
+planned-release: "0.6.0"
+---
+
+# Required constructor lists
+
+[Language evolution](../project-plan.md) · [Acceptance](ledger.md) · [Impact survey](artifacts/impact.md)
+
+## Decision · 2026-12-26
+
+Duncan chose one spelling for every surface ADT declaration, including
+the smallest. The type head stays first. A required `:constructors`
+clause takes one nonempty list of data constructors. Keep the current
+constructor and field grammar inside that list.
+
+```lykn
+(type Switch :constructors (Off On))
+
+(type Label
+  :constructors ((Text :string value)))
+
+(type (Option T)
+  :constructors ((Some :T value) None))
+
+(type (Result T E)
+  :constructors ((Ok :T value)
+                 (Err :E error)))
+```
+
+A single fielded constructor needs both pairs of parentheses. The outer
+pair collects the alternatives. The inner pair groups the constructor
+name with its fields. The clause belongs to the type even when there
+are no parameters and only one alternative.
+
+This is a clean break before 0.6.0. Accept only the new grammar. No
+legacy reader, warning period, switch, converter, backwards compatibility
+suite or migration guide. Update current first-party sources in place.
+Earlier evidence stays attached to the commits that produced it.
+
+## Boundaries
+
+- Change the declaration, leaving calls, constructor values, match
+  patterns, qualified names, field types and export references alone.
+  Keep checks for owner identity, scope and exhaustiveness. Keep existing
+  immutability, runtime behaviour and module representation.
+- Recognise a declaration in context. Decode its clause once per
+  compiler into the existing ordered constructors with original spans.
+  Look for earlier consumers of raw forms before choosing that boundary.
+  The ordinary S-expression reader already handles keywords and lists.
+- Reserve no new keywords outside this form. This decision adds neither
+  `:doc` nor `:implements`. The latter is the leading design for attaching
+  a capability to its owner. Decide its contents and how to prove the
+  binding separately in [lexical composition](../arc21-lexical-composition/arc-plan.md).
+  Do not build a general protocol system here.
+
+## Work in dependency order
+
+| Slice | Work | Completion |
+| --- | --- | --- |
+| [S01 · Declaration grammar](slice01-declaration-grammar/slice-plan.md) | Trace declaration paths and implement one grammar in native and Public. Cover simple and parametric types, malformed clauses and unrelated forms. | RC-01 and RC-02 |
+| S02 · Modules and generated declarations | Check producer discovery, macro output, generated type forms for imports and fresh multi-file consumers. Exercise browser default and opt-in module entry points within their supported profiles. | RC-03 |
+| S03 · Tooling and first-party code | Check formatter, diagnostics and binding roles. Update active libraries, tests, embedded source strings, runnable examples and reviewed snapshots. Rebuild from clean inputs. | RC-04 |
+| S04 · Teaching and acceptance | Update the Lykn skill, guides and Book. Exercise examples, review source shape with Duncan and run independent full checks on the complete candidate. | RC-05 and RC-06 |
+
+Use one dedicated compiler task branch and a companion Book branch.
+Keep each slice independently reviewable. Update any fixtures or library
+sources needed to exercise a slice as part of that slice. S03 catches the
+remainder. Do not promote a partially updated tree. Rebuild embedded
+compiler copies from their source. Use Lykn for any new research tooling.
+Use the project's Autonomous Mode review roles and keep failed attempts,
+independent checks and the retrospective with the owning slice.
+
+## Sequence and handback
+
+[Arc21 S01](../arc21-lexical-composition/slice01-stable-callback-forwarding/closing-report.md)
+is verified privately at `ac262de0`. Integrate that independent checkpoint
+first when authorised. Refresh the source baseline before starting S01.
+This plan authorises no integration, publication or release.
+
+After all six checks pass, resume [Arc21 LC-02](../arc21-lexical-composition/ledger.md)
+and [Project21 GC-02](../../project21-functional-composition/arc02-generalised-composition/ledger.md)
+on the new declaration shape. Try the owner clause with Option, Result
+and a third family. Preserve the consumer's lexical imports. Project11
+retains the library and propagation decisions.
