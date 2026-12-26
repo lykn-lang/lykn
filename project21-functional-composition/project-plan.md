@@ -1,7 +1,7 @@
 ---
 project: project21-functional-composition
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -21,9 +21,11 @@ for a special `and-then-with` helper. [Findings](artifacts/inventory.md)
 and [design and decision tests](artifacts/design.md) answer the four
 questions. The [ledger](ledger.md) defines completion. [Arc01](arc01-reusable-typed-functions/arc-plan.md)
 is in reader review after [S04 delivery](arc01-reusable-typed-functions/artifacts/release-ab1706ab.md).
-Duncan selected [`>>>` and `>=>`](artifacts/design.md#composition-spellings)
-for ordinary and Kleisli composition. Arc02, public exports, package
-ownership and publication remain open.
+Duncan selected [`>>>`, `>>=` and `>=>`](artifacts/design.md#composition-spellings)
+for ordinary composition, monadic bind and Kleisli composition.
+The [shared language contract](artifacts/design.md#shared-language-contract)
+is the goal for library authors. Arc02 still needs to prove typed dispatch
+and delivery. Package ownership and publication remain open.
 
 ## Two increments
 
@@ -94,6 +96,8 @@ review and Duncan's acceptance. Use fresh remote checks and linear
 history throughout.
 
 ## Version history
+
+- 2026-12-26 v1.3 — Record value-first `>>=` and a shared language-level `>=>`.
 
 - 2026-12-26 v1.2 — Record Duncan's composition spellings and the next reader example.
 

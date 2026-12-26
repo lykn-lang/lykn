@@ -1,12 +1,12 @@
 # What should compose?
 
 [Project21](../project-plan.md) · [Baseline and replay](inventory.md).
-The notation describes relationships between types. The spelling decision
-below leaves built-ins, imports and package delivery undecided.
+The notation describes relationships between types. The operator contract
+below leaves the implementation mechanism and package delivery undecided.
 
 ## Composition spellings
 
-On 2026-12-26 Duncan chose the following left-to-right pair in the
+On 2026-12-26 Duncan chose the following left-to-right operations in the
 Arc01 reader review. The symmetry makes the relationship visible.
 `pipe` has several meanings across programming languages and shell
 environments. Use the mathematical names when introducing the operators.
@@ -14,15 +14,49 @@ environments. Use the mathematical names when introducing the operators.
 | Form | Meaning | What reaches the second function |
 | --- | --- | --- |
 | `(>>> f g)` | Ordinary composition | The entire result of `f` |
+| `(>>= wrapped g)` | Monadic bind | The context determines how to continue with `g`. Result passes an Ok payload. Option passes a Some payload. |
 | `(>=> f g)` | Kleisli composition | For Result or Option, the value inside Ok or Some. Err or None skips `g`. |
 
 Keep `->` for immediate threading. Both composition forms save a function.
 The [S04 lesson](../arc01-reusable-typed-functions/artifacts/release-ab1706ab.md)
-used a local `pipe`. Preserve that evidence. Reconcile the lesson, Guide 06,
-skill and Book with the chosen spellings before closing the teaching review.
+used a local `pipe`. The [S05 comparison](../arc01-reusable-typed-functions/artifacts/s05-teaching.md)
+preserves that evidence and aligns the example, Guide 06, skill and Book
+with the chosen spellings on their task branches.
 Arc02 still needs to establish the typed Option and Result behaviour,
 including error adaptation. The spelling alone settles neither generic
 dispatch nor where the functions will be exported.
+
+### Shared language contract
+
+Duncan wants `>=>` available at language level to libraries generally.
+He selected `>>=` as the value-first operation behind it. Define the
+relationship once, with the first stage evaluated exactly once per call.
+
+```text
+((>>> f g) x) = (g (f x))
+((>=> f g) x) = (>>= (f x) g)
+```
+
+The plain name `bind` still introduces a lexical binding. With a Result,
+`(>>= r g)` has the behaviour proposed for `(result:and-then r g)`.
+With an Option it has the corresponding Option behaviour. This choice
+leaves the usefulness of named aliases for Project11 to evaluate.
+The implementation must preserve a single context including a fixed
+error type for Result. Neither operation implicitly catches exceptions
+or adapts unrelated errors. Other contexts can have different rules.
+
+Arc02 should demonstrate the same source operations for Option, Result
+and a third library-defined context. Compare an explicit implementation
+argument against statically resolved calls. Require lexical resolution,
+single evaluation, correct payload and result types, and rejection of
+ambiguous, missing and mismatched implementations. Include nested
+calls, imported consumers, erasure and unused bytes. Check local names
+against existing JavaScript shift and assignment syntax on both compilers.
+Avoid a mutable global registry or a switch on constructor strings.
+Any wider type-system work needs a scoped Project03 design. Project11's
+[parametric contract](../../project11-adt-research/arc03-parametric-type-contract/arc-plan.md)
+deferred higher kinds and type classes. No particular mechanism is
+implied by the spelling decision.
 
 ### Reader example
 

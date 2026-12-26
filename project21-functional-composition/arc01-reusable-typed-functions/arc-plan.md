@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.21"
+version: "1.23"
 planned-release: unassigned
 ---
 
@@ -166,6 +166,26 @@ steps and saving a call to the lesson's local `pipe` helper. Ask which
 form reads most naturally before choosing a teaching order or API.
 Keep RF-05 open for Duncan's judgement and arc reconciliation.
 
+On 2026-12-26 Duncan chose `>>>` and `>=>` and requested a dedicated
+Book section with a contextual partial application example. He resumed
+Autonomous Mode for the [teaching increment](slice05-composition-lesson/slice-plan.md)
+through the Arc01 review. The lead owns Book prose, Git, composition and
+reporting. OpenAI Sol 6.1 High CDC directs OpenAI Luna 6 High CC on
+the runnable language lesson and guides, then independently verifies
+both worktrees. Keep the existing planning, source and Book branches.
+Record the review in `cdc-verification.md`. The names, left-to-right
+direction and semantics are settled. Duncan added value-first `>>=`
+as the general operation behind language-level `>=>` during S05.
+Use local implementations to teach both now. Import paths and typed dispatch
+remain for Arc02. No release push, publication or arc acceptance here.
+
+[S05 local delivery](slice05-composition-lesson/closing-report.md)
+and the [reader comparison](artifacts/s05-teaching.md) establish four
+working local forms. Both teaching branches are ready for integration
+review. Return to Duncan for the source and teaching judgement. The
+operator choices are settled. The remaining delivery question is how
+library authors supply and select typed implementations.
+
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
    Preserve object-expression meaning in sync and async arrows, including
@@ -251,6 +271,10 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-26 v1.23 — Record S05 local verification and return RF-05 to reader review.
+
+- 2026-12-26 v1.22 — Resume Autonomous Mode for S05 teaching and operator alignment.
 
 - 2026-12-26 v1.21 — Integrate S04 and begin the source review with Duncan.
 
