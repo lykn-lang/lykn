@@ -2,8 +2,8 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 slice: slice04-saved-composition-and-partials
-status: active
-version: "1.0"
+status: closed
+version: "1.2"
 ---
 
 # S04 — save a scalar composition and use explicit partials
@@ -11,6 +11,13 @@ version: "1.0"
 [Project](../../project-plan.md) · [Arc](../arc-plan.md) ·
 [FP-03](../../ledger.md) · [Design §§1–2](../../artifacts/design.md) ·
 [Acceptance](ledger.md) · [Assignment](cc-prompt.md)
+
+Closed locally at language `ab1706abdd3a8cd8ba32b1c606db06c8a06ba738` and Book
+`bf316209b6f28d79e959cf0849319338074c300b`. All twelve rows are independently
+accepted; see [verification](cdc-verification.md), [close](closing-report.md),
+[retrospective](cdc-retrospective.md) and [lead receipt](../artifacts/s04-composition.md).
+Source/build ownership is returned to lead. No next slice, API, release or
+publication action is opened by this close.
 
 ## Authority, entry and endpoint
 
@@ -30,13 +37,14 @@ explicit freeze, then returns the shared build window to lead. CDC executes
 only in separate ignored scratch. Neither CDC nor CC may mutate Git or write
 release/main source, shared lead evidence or another contributor's build.
 
-Lead approved intake. **The assignment activates on explicit CDC dispatch after
-lead supplies the planning commit.** CC remains idle until that dispatch.
+Lead approved intake and supplied planning `f0d7dffd`; CDC explicitly dispatched
+the initial assignment on 2026-12-26. CC completed the five preserved follow-ups
+named below; no product work remains active.
 Maximum substantive corrections:
 five; preserve each actual correction, its failures and distinct prompt. The
 endpoint is a locally usable, independently reviewed S04 candidate with useful
-teaching and a readability recommendation. Acceptance, integration, publication,
-Arc01 closure and any public API decision remain separate gates.
+teaching and a readability recommendation. S04 independent acceptance is complete;
+integration, publication, Arc01 closure and public API decisions remain separate.
 
 ## Useful result and binding design
 
@@ -104,6 +112,16 @@ the natural exact `twice` and boolean stage currently lack result evidence.
    Honor lexical head binding, parameter/let/match shadowing and macro override.
    Unknown, mixed, opaque or malformed expressions supply no new precise fact.
 
+Lead's correction02 decision makes native String/template proof uniform inside
+precise callbacks (`inferring_callable_argument`), matching Public: infer every
+operand/part normally and require proved number/string/boolean/bigint. This
+intentionally rejects prior native-only exact Any/opaque/unproved wrappers; pair
+each disclosed diagnostic delta with scalar/known-call success. Preserve ordinary
+untyped forms and the old non-callback/direct rigid-template boundary. No new
+equality-only state flag or unrelated coercion/invocation inference. Report any
+legitimate historical exact-example change immediately. The preserved
+[correction02](cc-prompt-iteration02.md) carries the reproduced evidence and recipe.
+
 Use existing compiler inference and lexical metadata, not text matching or a
 new evaluator. Ordinary untyped operations retain their existing behavior;
 missing precise proof is not a new universal ban. No grammar change: native
@@ -134,6 +152,9 @@ existing multi-clause/arity behavior. Broad host interop examples are behavioral
 controls, not authority to erase exact composer contracts.
 
 Repair Guide06 ID-25–27, and assess ID-06/08/10/18/19 and summary cross-links;
+lead additionally authorized the closely related Guide00 thread-last/nil-safe
+summary sections, including the undefined data-last helpers cited by D-2607-K9RT;
+leave unrelated Guide00 content intact. This addition is in iteration01.
 repair the skill's Threading Macros section and relevant partial/discard wording.
 The recommendation must compare the saved explicit closure with the actual local
 helper and immediate threading source. Retain working typed closure/factory and
@@ -200,17 +221,32 @@ Guide06/skill and affected Book threading chapters, parent plans/design/FP-03,
 S03 retrospective and lead's stage/scalar/throw specimens. Narrow proofs and
 working throw approach were approved by lead. The source recipe, observables,
 domain applications and bounded intake are in the prompt. Lead approved intake;
-explicit CDC dispatch awaits lead's planning pin. Required reading is an execution
+the reviewed open set was committed at `f0d7dffd` and CDC dispatched the preserved
+prompt on 2026-12-26 after lead's explicit instruction. Required reading is an execution
 obligation, not a claim of comprehension or independent acceptance.
 
 | Assignment | Date | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| `cc-prompt.md` | 2026-12-26 | S03 closed | Initial S04 implementation and teaching | Intake approved; activates on explicit CDC dispatch after planning pin |
+| `cc-prompt.md` | 2026-12-26 | S03 closed | Initial S04 implementation and teaching | Completed through five preserved refinements; no acceptance of the rejected first draft is inferred |
+| `cc-prompt-iteration01.md` | 2026-12-26 | cc-prompt.md | Narrow new native generic context; lead-authorized Guide00 adjacent summary | Accepted in final candidate; first native admission failure retained |
+| `cc-prompt-iteration02.md` | 2026-12-26 | iteration01 | Uniform precise native String/template operand proof; intentional native-only deltas; partial name repair evidence | Accepted; before/failure/after and deliberate diagnostic changes retained |
+| `cc-prompt-iteration03.md` | 2026-12-26 | iteration02 | Observable binary data-last placement and qualified threading/receiver teaching | Accepted; exact outputs and source comparison verified |
+| `cc-prompt-iteration04.md` | 2026-12-26 | iteration03 | Full gate lesson lint shadow: comparison name/output only, retain scope controls | Accepted at 154f9fca; original lint failure and two-file delta retained |
+| `cc-prompt-iteration05.md` | 2026-12-26 | iteration04 | Obsolete * n 1 rejection in contextual callback contract test | Accepted at ab1706ab; old red, new green and repeated full gates retained |
 
-Substantive corrections used: **0 / 5**. Prepared assignment: **cc-prompt.md**;
-dispatch pending lead's planning pin.
+Substantive corrections used: **5 / 5**. No assignment remains active. The last
+assignment was **cc-prompt-iteration05.md**, independently accepted at ab1706ab
+after the repeated full gates. CLI/staged compiler and Book stayed frozen across
+the test-only delta. The sealed arc-owned composition packet is the lead-authorized
+durable archive for ignored scratch; its digest is recorded in the verification.
 
 ## Version history
 
+- 2026-12-26 v1.2 — Close SC-01–12 at ab1706ab / bf316209 after all five corrections,
+  independent replay, repeated full gates and sealed archive; preserve separate
+  API/readability and higher-scale authority.
+- 2026-12-26 v1.1 — Record dispatch and corrections01–03: narrow callback-only
+  builtin proof, lead-authorized uniform native String/template primitive proof
+  with disclosed prior native-only diagnostics, and observable threading teaching.
 - 2026-12-26 v1.0 — Prepare the bounded S04 open set after exact green release CI;
   lead approved intake; activate on explicit CDC dispatch after planning commit.

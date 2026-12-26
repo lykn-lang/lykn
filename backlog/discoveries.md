@@ -466,6 +466,12 @@ and an explicit-argument comparison. No global keyword reservation.
 - **Also settled:** `->>` *is* implemented, correctly, in **both** compilers
   (14/14 byte-identical parity). The "not implemented" reading was a retelling
   artifact — `D-2607-V8DM`.
+- **2026-12-26 follow-up** · [Project21 Arc01 S04](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-composition.md)
+  repaired the named examples locally at 154f9fca. All four routes
+  produced HELLO, 300 for the transformed evens and TULSA for the
+  address. The data-last functions are local definitions. The guide
+  and Book check observable argument order. A collection prelude and
+  wider style policy remain separate design decisions.
 
 ### `D-2607-W7KD` — no idiomatic answer for accumulate-over-a-sequence
 
@@ -480,6 +486,10 @@ and an explicit-argument comparison. No global keyword reservation.
 - **Note:** The *doc* half (an "Iteration and accumulation" section ranking
   method `:reduce` → recursion → `cell` → kernel loop) can land without the
   design call. The design call is whether a fold primitive should exist.
+- **2026-12-26 follow-up** · The local `sum-from` in the repaired
+  [threading lesson](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-composition.md)
+  demonstrates a receiver-based reduce with an explicit initial value.
+  This leaves the wider accumulation guidance and fold decision open.
 
 ### `D-2607-XXXX` — PLACEHOLDER: further `fences.lykn` discoveries pending
 
@@ -3234,3 +3244,57 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Kind / status** · open bug. Project03 should determine the supported
   spellings and test parsing, interchange, emitted code and runtime on
   both paths. Keep the finite integral clamp D-2611-NUMI distinct.
+
+### D-2612-GLCB — exact local function binding inside a generic body
+
+- **Where** · Project21 Arc01 S04, Lykn 6e5a5513. See the
+  [composition evidence](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-composition.md)
+  under `base/export/target/p21-lead/inside` and `correction01`.
+- **How found** · A generic function with a concrete local typed
+  callback is different from returning a function directly. For
+  `(func (scale A) :args (:A tag :number n) :returns :number :body
+  (do (bind (:function (:number) :number) scale-local (fn (:number x) x))
+  (scale-local n)))`, both native routes print 3 for input 3. Public and
+  browser reject the nested binding as an unsupported function
+  operation. Addition reproduces this on the same release. A multiplier
+  gains native proof in S04 and exhibits the same existing Public limit.
+- **Guess** · high. Check the rigid body traversal and local binding
+  scope independently of callback result inference.
+- **Kind / status** · open parity gap. Project03 should retain both
+  accepted controls, reject invalid inputs even on a skipped path, and
+  distinguish returned closures from local typed bindings.
+
+### D-2612-LBLR — Public loses the return of a function called label
+
+- **Where** · Lykn 6e5a5513. The
+  [Project21 S04 packet](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-composition.md)
+  contains five sources under `base/export/target/p21-lead/label`, plus
+  the original partials in `correction01/export/target/p21-lead/teaching`.
+- **How found** · All processes succeeded but the three partials printed
+  undefined instead of `items:0:false`. With a local function
+  `(func label :args (:number x) :returns :number :body (+ x 2))`,
+  call `(bind step (fn (:number x) (label x)))` on 40. Native checked
+  and stripped return 42. Public and browser spell the call
+  `\u006cabel(x);` and omit the return. Using `format-label`, a
+  `do` body, explicit return or addition of zero restores 42 in all four.
+- **Guess** · high for the outcome. Inspect the distinction between a
+  lexical reference and a kernel statement in implicit return lowering.
+- **Kind / status** · open compiler bug. Route to Project03. Keep the
+  genuine statement case working and compare actual output on all routes.
+
+### D-2612-OBST — native statement starts with a bare object literal
+
+- **Where** · Lykn 6e5a5513, checked and stripped native output.
+  See the [Project21 S04 packet](../project21-functional-composition/arc01-reusable-typed-functions/artifacts/s04-composition.md)
+  at `base/export/target/p21-lead/objstmt` and CC attempt10.
+- **How found** · A standalone `(-> (obj :name "Duncan") (get :name)
+  (:to-upper-case))` emits `{ name: "Duncan" }["name"].toUpperCase();`.
+  JavaScript interprets the initial braces as a block. The array
+  has no such method. Two fields in a standalone get yield a syntax
+  error even without threading. Both JS routes execute the same
+  sources, as do all four on the named receiver and consumed controls.
+- **Guess** · high. Inspect native expression-statement emission,
+  including a member or call whose leftmost child is an object.
+- **Kind / status** · open bug. Project03 should distinguish object
+  expressions from genuine blocks and preserve evaluation order.
+  The skill uses a named receiver. The S01 arrow-body fix was separate.

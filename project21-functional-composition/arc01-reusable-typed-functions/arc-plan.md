@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc01-reusable-typed-functions
 status: active
-version: "1.19"
+version: "1.20"
 planned-release: unassigned
 ---
 
@@ -136,6 +136,15 @@ This authorization ends at S04 local verification and its arc-level
 handoff. Public API selection, further pushes, Arc02 and acceptance
 remain separate decisions.
 
+[S04](slice04-saved-composition-and-partials/closing-report.md) and
+the [composition replay](artifacts/s04-composition.md) complete the
+technical comparison on local source ab1706ab and Book bf31620.
+Show the immediate thread, the saved closure and the local composer
+to Duncan together. Recommend a closure for a fixed sequence and a
+binary local helper for stages supplied independently. Keep the
+choice of any library surface open. RF-05 still requires the human
+readability decision and overall arc reconciliation.
+
 1. S01 callback expression bodies. Own D-2612-AROB once here in
    coordination with Project03. Reproduce silent and parse failures.
    Preserve object-expression meaning in sync and async arrows, including
@@ -221,6 +230,8 @@ of scope. Require independent acceptance before opening the next slice.
 Check integration status at each accepted checkpoint.
 
 ## Version history
+
+- 2026-12-26 v1.20 — Record S04 implementation, review and local delivery.
 
 - 2026-12-26 v1.19 — Record the two S03 integrations and open S04 after both hosted runs.
 - 2026-12-26 v1.18 — Verify S03 returned closures and record the construction-effect boundary.
