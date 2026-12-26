@@ -2,7 +2,7 @@
 project: project21-functional-composition
 arc: arc02-generalised-composition
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # Generalised composition
@@ -38,13 +38,22 @@ limit. Work in dependency order. Keep unaffected evidence and open
 criteria visible. No Python, Node ecosystem additions or new tooling in
 other languages. Reuse accepted Lykn observers with offline compiler bytes.
 
-## Next increment after S01
+## Lexical imports · 2026-12-26
 
-The [comparison](slice01-context-and-dispatch/closing-report.md) supports
-[lexical opt-in and owner selection](slice01-context-and-dispatch/artifacts/selection.md)
-for review. Keep that choice open. Start with the
+Duncan accepted [lexical opt-in and owner selection](slice01-context-and-dispatch/artifacts/selection.md)
+after reviewing the [comparison](slice01-context-and-dispatch/closing-report.md).
+Use `(import "@lykn/fp" (>>> >>= >=>))` as the working spelling.
+The path is a local trial target. No package has been published.
+Check individual names, aliases in both directions and module isolation.
+The lead owns a private import trial. [Project03 Arc21](../../project03-language-evolution/arc21-lexical-composition/arc-plan.md)
+owns compiler work under the same assignment. Start with the
 [isolated callback discrepancies](../../project03-language-evolution/artifacts/composition-evidence.md)
-in Project03, beginning with scalar forwarding. Once the language boundary
-is approved, test one scope with three owners and fixed non-payload slots
+in Project03, beginning with scalar forwarding. Test one scope with
+three owners and fixed non-payload slots
 before changing any module metadata. Require the same spelling across
 all three in that scope. Then test imported evidence and the consumers.
+
+The [local trial](artifacts/lexical-imports.md) and its checked module
+controls isolate the delivery gap. The operator requested a walkthrough
+of library-author examples before deciding on the declaration form.
+Keep these proposals distinct from the approved consumer syntax.

@@ -1,0 +1,23 @@
+(type (Option T)
+  (Some :T value)
+  None)
+
+(func (and-then A B)
+  :args ((:Option :A) option
+         (:function (:A) (:Option :B)) next)
+  :returns (:Option :B)
+  :body
+  (match option
+    ((Option:Some value) (next value))
+    (Option:None Option:None)))
+
+(bind (:function (:number) (:Option :string)) describe
+  (fn (:number n) (Option:Some (template "retries=" n))))
+
+(bind (:Option :number) present (Option:Some 0))
+(bind (:Option :string) first (and-then present describe))
+(console:log (match first ((Option:Some text) text) (Option:None "missing")))
+
+(bind (:Option :number) absent Option:None)
+(bind (:Option :string) second (and-then absent describe))
+(console:log (match second ((Option:Some text) text) (Option:None "missing")))

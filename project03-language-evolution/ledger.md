@@ -1,5 +1,8 @@
 # project03-language-evolution ledger
 
+2026-12-26. [Arc21](arc21-lexical-composition/ledger.md) opened for
+the accepted lexical import design. LC-01 through LC-04 are tracked there.
+
 2026-12-23. [Project11 Arc05 integrated](../project11-adt-research/arc05-parametric-callables-and-modules/promotion.md)
 on compiler `c69dbae3` and Book `34fc767`. R1 and R2 remain held
 while Project11 prepares the local design controls.

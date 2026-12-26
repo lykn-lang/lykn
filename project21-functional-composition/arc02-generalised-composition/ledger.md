@@ -2,6 +2,12 @@
 
 [Plan](arc-plan.md) · [Project ledger](../ledger.md)
 
+Duncan selected lexical import on 2026-12-26. The [local trial](artifacts/lexical-imports.md)
+exercises actual imports, shadowing and selective aliases with one
+monomorphic provider. [Project03 Arc21](../../project03-language-evolution/arc21-lexical-composition/ledger.md)
+owns the compiler prerequisites. Keep automatic selection and imported
+proof open.
+
 | ID | Acceptance and evidence | Status |
 | --- | --- | --- |
 | GC-01 | Same-program control across Option, Result and a third library owner. Verify value first and saved steps, distinguish implementation choice from typed proof. | [S01 local comparison](slice01-context-and-dispatch/closing-report.md) verified for three local owners. Independent packages remain under GC-03. |

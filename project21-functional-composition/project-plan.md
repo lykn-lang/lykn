@@ -1,7 +1,7 @@
 ---
 project: project21-functional-composition
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: unassigned
 depends-on: []
 blocks: []
@@ -27,7 +27,8 @@ The [shared language contract](artifacts/design.md#shared-language-contract)
 is the goal for library authors. [Arc02](arc02-generalised-composition/arc-plan.md)
 is active. Its [first comparison](arc02-generalised-composition/slice01-context-and-dispatch/closing-report.md)
 separates explicit implementation arguments, lexical imports and automatic
-selection. Typed dispatch, package ownership and publication remain open.
+selection. Duncan chose [lexical imports](arc02-generalised-composition/artifacts/lexical-imports.md).
+Typed dispatch, package ownership and publication remain open.
 
 ## Two increments
 
@@ -98,6 +99,8 @@ review and Duncan's acceptance. Use fresh remote checks and linear
 history throughout.
 
 ## Version history
+
+- 2026-12-26 v1.5 — Adopt lexical imports and open the compiler work.
 
 - 2026-12-26 v1.4 — Both S05 integrations passed. Duncan continued the
   same Autonomous Mode roles for Arc02. Record the first comparison.

@@ -23,6 +23,10 @@ teaches the local forms. [Both hosted S05 runs passed](arc01-reusable-typed-func
 establishes explicit controls. FP-04 must verify the [shared language contract](artifacts/design.md#shared-language-contract).
 Typed generic delivery, the rest of the review and arc acceptance remain open.
 
+[Lexical imports](arc02-generalised-composition/artifacts/lexical-imports.md)
+are the selected direction for FP-04. The private trial leaves generic
+module proof and dispatch open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FP-01 | Callback bodies preserve their values | A one-field object returns its property, two-field objects parse and retain both fields, and the shipped collection fold gives the same complete output on each supported route, including native stripped. Include zero-argument and explicit block controls. | correctness-grade | Arc01, D-2612-AROB | done | [S01](arc01-reusable-typed-functions/slice01-callback-expression-bodies/closing-report.md) · [lead](arc01-reusable-typed-functions/artifacts/s01-integration.md) | f388e149 on the task branch. Integration separate. |

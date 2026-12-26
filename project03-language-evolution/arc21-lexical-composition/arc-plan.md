@@ -1,0 +1,40 @@
+---
+project: project03-language-evolution
+arc: arc21-lexical-composition
+status: active
+version: "1.0"
+planned-release: unassigned
+---
+
+# Lexical composition
+
+Duncan accepted explicit lexical imports on 2026-12-26 and asked to
+implement them. This is the compiler work for [Project21 Arc02](../../project21-functional-composition/arc02-generalised-composition/arc-plan.md).
+Use `(import "@lykn/fp" (>>> >>= >=>))` as the local consumer target.
+Allow subsets and ordinary aliases. Preserve shifts outside the chosen
+bindings. See [the comparison](../../project21-functional-composition/arc02-generalised-composition/slice01-context-and-dispatch/artifacts/selection.md)
+and [compiler intake](../artifacts/composition-evidence.md).
+
+In continuing Autonomous Mode the lead manages design, evidence and Git.
+Sol 6.1 High CDC directs Luna 6 High CC and independently reviews each
+candidate. Keep verification and retrospective in each slice. Use
+`lang/.worktrees/p21-a02-composition` on `codex/p21-a02-composition`,
+starting at 692c6bdd, and `lang/.worktrees/planning` for plans. Limit
+implementation to this capability and its proven prerequisites. Keep
+the five-pass correction limit, 120 KiB browser budget, full checks and
+separate human review. No assumption of a release, push, licensing,
+publication or new general-purpose type system.
+
+[Ledger](ledger.md). Start with [S01](slice01-stable-callback-forwarding/slice-plan.md).
+Check stable lexical forwarding independently of ADTs. Then test narrow
+local selection and explicit owner evidence before encoding it at module
+boundaries. Only require unrelated discrepancies if they block that path.
+Keep public package and consumer evidence in Project21. Stop at verified
+delivery or a concrete design or evidence boundary.
+
+## Owner declaration review
+
+Duncan requested examples together before choosing the library-author
+syntax. See the [runnable Option control and the two sketches](../../project21-functional-composition/arc02-generalised-composition/artifacts/lexical-imports.md#library-author-review).
+Preserve S01 independently. Hold declaration grammar, implicit dispatch
+and module changes for the review. The consumer import syntax is settled.

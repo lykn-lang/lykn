@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.132"
+version: "1.133"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,11 @@ related: ["project04-c-lang", "project07-core-library-research", "project11-adt-
 ---
 
 # Language evolution
+
+2026-12-26. [Arc21](arc21-lexical-composition/arc-plan.md) owns the
+compiler support for Project21's explicitly imported composition
+operators. Start with stable forwarding in the existing release line.
+Release integration remains separate.
 
 2026-12-23. [Project11 Arc05 integrated](../project11-adt-research/arc05-parametric-callables-and-modules/promotion.md)
 on compiler `c69dbae3` and Book `34fc767`. R1 and R2 remain held
@@ -1410,6 +1415,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-26 v1.133 — Open Arc21 after the lexical import decision.
 
 - 2026-12-23 v1.132 — Record hosted generic fallback and Book integration.
 

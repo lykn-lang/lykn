@@ -3306,6 +3306,8 @@ trial reproduced D-2612-SOME separately. Both remain open.
   argument two in `(relay (start x) finish)` for missing evidence.
 - **Guess** · high for checked closures. **Kind** · parity gap.
 - **Status** · routed to [Project03](../project03-language-evolution/artifacts/composition-evidence.md).
+- **Disposition** · [Verified on task ac262de0](../project03-language-evolution/arc21-lexical-composition/slice01-stable-callback-forwarding/closing-report.md).
+  Release integration remains separate.
 
 ### D-2612-KMCB — generic callback with a nested signature differs by backend
 
@@ -3343,3 +3345,20 @@ trial reproduced D-2612-SOME separately. Both remain open.
 - **Guess** · high for accidental use. **Kind** · trap.
 - **Status** · held-for-design with [Project21](../project21-functional-composition/arc02-generalised-composition/slice01-context-and-dispatch/artifacts/selection.md)
   and [Project03](../project03-language-evolution/artifacts/composition-evidence.md).
+- **Decision** · Duncan selected [lexical opt-in](../project21-functional-composition/arc02-generalised-composition/artifacts/lexical-imports.md).
+  Keep both legacy unbound operations. Static selection is still open.
+
+### D-2612-RPAR — a stray closing delimiter stalls the Public reader
+
+- **Where** · Lykn 692c6bdd, `packages/lang/reader.js` in the task
+  checkout `codex/p21-a02-composition`, readExpr and top-level loop.
+- **How found** · probe after two interrupted test drafts during
+  [Project03 Arc21 S01](../project03-language-evolution/arc21-lexical-composition/slice01-stable-callback-forwarding/slice-plan.md).
+  On a lone `)` native reports the unexpected token at 1:1. The
+  supervised Public process was still running at 1800 ms and was
+  terminated, as was the full malformed fixture. A balanced control
+  completed. readExpr returns null without advancing at a closing
+  delimiter. A list consumes its terminator but the outer loop does not.
+- **Guess** · high for editor feedback. **Kind** · bug.
+- **Status** · open. Handle at the top-level reader boundary. Preserve
+  valid lists, strings and comments. Require a bounded regression.

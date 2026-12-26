@@ -58,6 +58,23 @@ Any wider type-system work needs a scoped Project03 design. Project11's
 deferred higher kinds and type classes. No particular mechanism is
 implied by the spelling decision.
 
+### Lexical opt-in decision · 2026-12-26
+
+Duncan chose lexical imports. Use the existing named-import grammar.
+
+```lykn
+(import "@lykn/fp" (>>> >>= >=>))
+```
+
+An importing module may take just one operation, or alias a binding
+such as `(alias >>> compose)`. A nearer ordinary binding wins.
+Other modules retain their own meanings. Preserve existing JavaScript
+shifts and assignments wherever the names are unbound. A call to the
+imported operator with incompatible arguments must never retry a shift.
+Treat `@lykn/fp` as the intended local spelling. The published package,
+evidence format and owner declaration are separate decisions. Track
+[Arc02](../arc02-generalised-composition/arc-plan.md) for implementation.
+
 ### Reader example
 
 The lead ran the following with `bin/lykn run --no-prompt --cached-only`
